@@ -46,7 +46,9 @@ python3 -m pytest bench/test_bench.py -q -p no:cacheprovider
 ## Run
 
 ```bash
-export ANTHROPIC_API_KEY=...        # or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`
+export CLAUDE_CODE_OAUTH_TOKEN=...  # from `claude setup-token` in your own terminal; or ANTHROPIC_API_KEY
+# When both are set, only CLAUDE_CODE_OAUTH_TOKEN is passed in: under `claude -p` the API key
+# would otherwise win and bill your API account.
 python3 bench/run.py                # 5 tasks x 2 arms x 1 trial
 python3 bench/run.py --tasks slugify-bug --trials 3 --model <model-id>
 ```

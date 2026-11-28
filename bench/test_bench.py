@@ -100,3 +100,13 @@ def test_containers_run_unattended_in_both_arms(monkeypatch):
     for args in seen:
         index = args.index("FACTORY_UNATTENDED=1")
         assert args[index - 1] == "--env" and index < args.index("img")
+
+
+@pytest.mark.parametrize("env, expected", [
+    ({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": "t"}, ["CLAUDE_CODE_OAUTH_TOKEN"]),
+    ({"CLAUDE_CODE_OAUTH_TOKEN": "t"}, ["CLAUDE_CODE_OAUTH_TOKEN"]),
+    ({"ANTHROPIC_API_KEY": "k"}, ["ANTHROPIC_API_KEY"]),
+    ({"ANTHROPIC_API_KEY": "", "CLAUDE_CODE_OAUTH_TOKEN": ""}, []),
+])
+def test_auth_vars_passes_one_variable(env: dict, expected: list):
+    assert run.auth_vars(env) == expected

@@ -91,16 +91,24 @@ def check_marketplace() -> None:
         raise BenchError(f"marketplace.json does not list {missing}; the factory arm needs them")
 
 
+def auth_vars(env) -> list[str]:
+    """The one auth variable to pass in. Under `claude -p` ANTHROPIC_API_KEY beats
+    CLAUDE_CODE_OAUTH_TOKEN, so passing both would bill the API key silently; the OAuth
+    token wins here when both are set (code.claude.com/docs/en/authentication)."""
+    if env.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return ["CLAUDE_CODE_OAUTH_TOKEN"]
+    return ["ANTHROPIC_API_KEY"] if env.get("ANTHROPIC_API_KEY") else []
+
+
 def start_container(image: str, name: str, with_auth: bool) -> list[str]:
     """Start a container. Auth goes in by variable name only, so values never enter argv or logs.
 
     FACTORY_UNATTENDED=1 is set for both arms: the factory parks on a question instead of
     waiting, and the baseline never reads it."""
     args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1"], []
-    for var in AUTH_ENV if with_auth else ():
-        if os.environ.get(var):
-            args += ["--env", var]
-            used.append(var)
+    for var in auth_vars(os.environ) if with_auth else ():
+        args += ["--env", var]
+        used.append(var)
     must(sh(args + [image, "sleep", "infinity"]), "docker run")
     return used
 
