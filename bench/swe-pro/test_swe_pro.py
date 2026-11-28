@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -67,12 +68,14 @@ def test_open_network_copy_rejects_a_task_without_a_locked_agent(tmp_path, monke
         run_swe_pro.open_network_copy("task-1", tmp_path / "out")
 
 
-def _trial(job: Path, name: str, reward: float, arm_meta: dict | None = None) -> None:
+def _trial(job: Path, name: str, reward: float, arm_meta: dict | None = None,
+           exception: dict | None = None) -> None:
     trial = job / name
     (trial / "agent").mkdir(parents=True)
     (trial / "regrade").mkdir()
     (trial / "verifier").mkdir()
     (trial / "config.json").write_text("{}")
+    (trial / "result.json").write_text(json.dumps({"exception_info": exception}))
     (trial / "regrade" / "regrade.json").write_text(json.dumps({"reward": reward}))
     (trial / "verifier" / "reward.txt").write_text(f"{reward}\n")
     init = {"type": "system", "subtype": "init", "plugins": [{"name": "factory"}]}
@@ -132,3 +135,55 @@ def test_session_totals_keep_the_cumulative_cost():
 
 def test_a_run_record_counts_as_loop_ran():
     assert summarize.loop_ran([], {"runs": [{"ticket": "t-1"}]})
+
+
+TIMEOUT = {"exception_type": "AgentTimeoutError", "policy": {"has_valid_reward": True}}
+SETUP_FAILED = {"exception_type": "NetworkConnectionError", "policy": {"has_valid_reward": False}}
+
+
+def test_an_agent_timeout_is_a_scored_outcome(tmp_path):
+    run = tmp_path / "run"
+    _trial(run / "baseline__t1", "t1__a", 0.0, exception=TIMEOUT)
+    assert summarize.valid(summarize.collect(run)[0])
+
+
+def test_a_setup_failure_voids_the_trial(tmp_path):
+    run = tmp_path / "run"
+    _trial(run / "baseline__t1", "t1__a", 0.0, exception=SETUP_FAILED)
+    assert not summarize.valid(summarize.collect(run)[0])
+
+
+def test_pairing_skips_invalid_trials(tmp_path):
+    run = tmp_path / "run"
+    _trial(run / "baseline__t1", "t1__a", 0.0, exception=SETUP_FAILED)
+    _trial(run / "baseline__t1", "t1__b", 1.0)
+    _trial(run / "factory__t1", "t1__c", 0.0, {"plugins_ok": True})
+    assert summarize.paired(summarize.collect(run)) == [(True, False)]
+
+
+def _capture_in(tmp_path: Path, factory: bool) -> list[str]:
+    """Run the real CAPTURE script against a local repo laid out like a task container."""
+    import capture as arms
+    app, state, logs = tmp_path / "app", tmp_path / "state", tmp_path / "logs"
+    for d in (app, state, logs):
+        d.mkdir()
+    script = (arms.CAPTURE.replace(arms.STATE, str(state)).replace("/logs/agent", str(logs))
+              .replace("git -C /app", f"git -C {app}").replace("echo /app", f"echo {app}"))
+    setup = "git add -A; git commit -qm 'factory setup';" if factory else ""
+    prepare = f"""set -e; cd {app}; git init -q; git config user.email t@t; git config user.name t
+echo base > a.txt; git add -A; git commit -qm base
+mkdir dump; echo r1 > dump/x.aof; echo r1 > 'dump/sp ace.rdb'
+git ls-files --others --exclude-standard > {state}/untracked_at_start
+{setup} git rev-parse HEAD > {state}/setup_sha
+echo fix >> a.txt; echo r2 > dump/x.aof; echo new > b.txt; git add -A; git commit -qm agent
+echo more >> a.txt; echo r3 > 'dump/sp ace.rdb'
+"""
+    subprocess.run(["sh", "-c", prepare], check=True, capture_output=True)
+    subprocess.run(["sh", "-c", script], check=True, capture_output=True)
+    patch = (logs / "model.patch").read_text()
+    return [line.split()[2] for line in patch.splitlines() if line.startswith("diff --git")]
+
+
+@pytest.mark.parametrize("factory", [False, True])
+def test_capture_keeps_agent_work_and_drops_preexisting_untracked_files(tmp_path, factory):
+    assert _capture_in(tmp_path, factory) == ["a/a.txt", "a/b.txt"]

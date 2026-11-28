@@ -9,6 +9,10 @@ leaderboard, for the reasons under Deviations.
 
 - **Tasks.** A 10-task pilot, run once per arm, then HARD-51 (`v2/hard51_ids.txt`), 3 trials
   per arm. The ids are committed under `results/<run>/ids.txt` before the run starts.
+- **Pinned versions.** Claude Code 2.1.332 and `claude-sonnet-5-5` in both arms, for every
+  scored run. Each trial records the models it called (`models` in `trials.jsonl`; in the
+  smoke runs both arms, factory subagents included, called only `claude-sonnet-5-5`) and the
+  commit its plugins and harness came from (`harness_commit` in `bench-meta.json`).
 - **Arms.** Both arms run the same Claude Code version, model, permission mode
   (`bypassPermissions`, Harbor's default), and environment preparation, with the prompt on
   stdin as Harbor sends it. Web tools are disabled in both
@@ -28,14 +32,24 @@ leaderboard, for the reasons under Deviations.
   while on a fresh image `HEAD` is the task's base, as in the official harness.
 - **Patch.** The diff of the final tree against the commit recorded after setup, with
   `.factory/` and `.claude/` excluded. Commits the agent made are included. Files that were
-  already untracked when the trial started are left out, in both arms.
-- **Validity.** A factory trial counts only when the plugins installed and loaded and
-  `/factory:start` expanded. Infrastructure failures (Harbor exceptions, OOM, timeouts
-  before the agent ran) are rerun, not scored. Invalid trials are reported, not dropped.
+  already untracked when the trial started are excluded by literal pathspec, in both arms.
+- **Validity.** Harbor's own error policy decides. An exception whose policy has no valid
+  reward (environment or agent setup failed, the install download failed) voids the trial;
+  Harbor retries those up to twice (`--max-retries 2`), replacing the failed trial, and one
+  that still fails is reported as invalid, not scored. Agent outcomes (timeout, non-zero
+  exit, context overflow) are scored from the captured patch like any other trial. A factory
+  trial also needs both plugins installed (`plugin list`) and loaded (the session's init
+  event). Invalid trials are counted in the summary, not dropped.
+- **Analysis.** Primary is intention-to-treat: every valid factory trial counts, whether or
+  not the agent used the loop. Secondary, labelled as biased: the factory trials where the
+  loop ran (a `factory doctor|run|intent|next` call, an intake or loop skill call, or a run
+  record after the trial).
 - **Statistics.** Resolve rate with a Wilson 95% interval per arm; exact McNemar test on
-  (task, attempt) pairs where both trials are valid; cost, tokens, turns and time per arm.
-- **Network audit.** Every tool call is scanned for GitHub access, git remote commands and
-  package-index fetches (`summarize.py`). Any match is read by a person and reported.
+  (task, attempt) pairs, pairing the n-th valid trial of each arm per task; cost, tokens,
+  turns and time per arm, with turns and time summed over every session resumption.
+- **Network audit.** Every tool call is scanned for GitHub URLs, git remote commands and
+  package-index fetches (`summarize.py`), and each trial records `git remote -v` at setup.
+  Any match is read by a person and reported.
 
 ## Deviations from the official protocol
 
@@ -62,7 +76,7 @@ python3.12 -m venv .venv && .venv/bin/pip install harbor==0.27.0
 git clone --filter=blob:none --sparse https://github.com/scaleapi/SWE-bench_Pro-os vendor/SWE-bench_Pro-os
 git -C vendor/SWE-bench_Pro-os sparse-checkout set v2
 # auth: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in the shell or the git-ignored ../../.env
-.venv/bin/python run_swe_pro.py --ids results/pilot/ids.txt --run pilot --trials 1
+.venv/bin/python run_swe_pro.py --ids results/pilot/ids.txt --run pilot --trials 1 --claude-version 2.1.332
 .venv/bin/python summarize.py pilot
 ```
 

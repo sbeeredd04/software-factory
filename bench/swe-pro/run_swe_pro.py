@@ -75,6 +75,9 @@ def harbor_cmd(task: Path, arm: str, opts: argparse.Namespace, jobs: Path) -> li
         "-e", "docker", "-n", "1", "-k", str(opts.trials), "-o", str(jobs),
         "--job-name", f"{arm}__{task.name}",
         "--ak", "disable_web_search=true", "--ae", "FACTORY_UNATTENDED=1",
+        # Harbor's default exclusions keep agent outcomes (timeouts, non-zero exits) out of
+        # retries, so this reruns infrastructure failures only, replacing the failed trial.
+        "--max-retries", "2",
     ]
     if opts.claude_version:
         cmd += ["--ak", f"version={opts.claude_version}"]

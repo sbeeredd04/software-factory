@@ -85,6 +85,7 @@ def session_totals(results: list[dict]) -> dict:
         "total_cost_usd": max((r.get("total_cost_usd") or 0) for r in results),
         "usage": usage,
         "result_events": len(results),
+        "models": sorted({m for r in results for m in (r.get("modelUsage") or {})}),
     }
 
 
@@ -112,7 +113,7 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         "reward_in_place": read_float(trial / "verifier" / "reward.txt"),
         "apply_failed": regrade.get("apply_failed"),
         "patch_bytes": regrade.get("patch_bytes"),
-        "exception": (trial / "exception.txt").exists(),
+        **exception_fields(trial),
         "result_subtype": result.get("subtype"),
         "cost_usd": result.get("total_cost_usd"),
         "turns": result.get("num_turns"),
@@ -123,6 +124,7 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         "model": init.get("model"),
         "claude_version": init.get("claude_code_version"),
         "result_events": result.get("result_events"),
+        "models": result.get("models"),
         "git_remotes": meta.get("git_remotes"),
         "audit": {name: sum(bool(rx.search(c)) for c in calls) for name, rx in AUDIT.items()},
     }
@@ -148,6 +150,19 @@ def loop_ran(calls: list[str], runs) -> bool:
         return True
     records = runs.get("runs") if isinstance(runs, dict) else runs
     return bool(records) if isinstance(records, list) else False
+
+
+def exception_fields(trial: Path) -> dict:
+    """Harbor's own error policy decides whether an exception voids the trial: setup and
+    install failures do; agent outcomes (timeout, non-zero exit, context overflow) do not."""
+    try:
+        info = json.loads((trial / "result.json").read_text()).get("exception_info") or {}
+    except (OSError, json.JSONDecodeError):
+        info = {"exception_type": "missing result.json", "policy": {"has_valid_reward": False}}
+    return {
+        "exception_type": info.get("exception_type"),
+        "exception": bool(info) and not (info.get("policy") or {}).get("has_valid_reward", True),
+    }
 
 
 def valid(row: dict) -> bool:
@@ -197,7 +212,7 @@ def paired(rows: list[dict]) -> list[tuple[bool, bool]]:
     by_key: dict[tuple[str, int], dict[str, dict]] = {}
     for arm in ("baseline", "factory"):
         per_task: dict[str, list[dict]] = {}
-        for r in sorted((r for r in rows if r["arm"] == arm), key=lambda r: r["trial"]):
+        for r in sorted((r for r in rows if r["arm"] == arm and valid(r)), key=lambda r: r["trial"]):
             per_task.setdefault(r["task"], []).append(r)
         for task, trials in per_task.items():
             for i, r in enumerate(trials):
@@ -205,7 +220,7 @@ def paired(rows: list[dict]) -> list[tuple[bool, bool]]:
     out = []
     for pair in by_key.values():
         a, f = pair.get("baseline"), pair.get("factory")
-        if a and f and valid(a) and valid(f):
+        if a and f:
             out.append((a["reward"] == 1.0, f["reward"] == 1.0))
     return out
 

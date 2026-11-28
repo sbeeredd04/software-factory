@@ -39,11 +39,27 @@ def image_of(task: Path) -> str:
     raise ValueError(f"no docker_image in {task / 'task.toml'}")
 
 
+def agent_ran(trial: Path) -> bool:
+    """False when Harbor's own error policy says the trial has no valid reward (setup or
+    install failed before the agent's work could count). Timeouts and non-zero exits are
+    outcomes and are graded."""
+    try:
+        info = json.loads((trial / "result.json").read_text()).get("exception_info")
+    except (OSError, json.JSONDecodeError):
+        return True
+    return not info or bool((info.get("policy") or {}).get("has_valid_reward", True))
+
+
 def regrade(trial: Path, timeout: int) -> dict:
     task = task_dir(trial)
     patch = trial / "agent" / "model.patch"
     out = trial / "regrade"
     out.mkdir(exist_ok=True)
+    if not agent_ran(trial):
+        result = {"trial": trial.name, "patch_bytes": None, "apply_failed": False,
+                  "timeout": False, "reward": None, "skipped": "infrastructure failure"}
+        (out / "regrade.json").write_text(json.dumps(result, indent=1))
+        return result
     with tempfile.TemporaryDirectory() as tmp:
         replay = Path(tmp)
         (replay / "model.patch").write_bytes(patch.read_bytes() if patch.exists() else b"")

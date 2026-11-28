@@ -21,25 +21,12 @@ from harbor.agents.installed.claude_code import ClaudeCode
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
+from capture import CAPTURE, REPO, STATE
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = "/opt/factory-src"
-STATE = "/installed-agent/bench"
 MARKETPLACE = "software-factory"
 MODULES = ("factory", "factory-design")
-REPO = (
-    'repo=$(git -C /app rev-parse --show-toplevel 2>/dev/null '
-    '|| git -C /testbed rev-parse --show-toplevel 2>/dev/null || echo /app); cd "$repo"'
-)
-EXCLUDE = "':(exclude).factory' ':(exclude).claude'"
-# Files already untracked when the trial starts (a database dump left in the image, say) are
-# not the agent's work: they are unstaged again before the diff, in both arms.
-CAPTURE = (
-    f"{REPO}; mkdir -p /logs/agent; git add -A 2>/dev/null; "
-    f"[ -s {STATE}/untracked_at_start ] && tr '\\n' '\\0' < {STATE}/untracked_at_start "
-    "| xargs -0 git reset -q -- 2>/dev/null; "
-    f"git diff --cached --binary \"$(cat {STATE}/setup_sha)\" -- . {EXCLUDE} > /logs/agent/model.patch; "
-    "git reset -q 2>/dev/null; wc -c < /logs/agent/model.patch"
-)
 # Generic per-language test command, as a developer would configure it. Never derived from
 # the task's hidden tests.
 CHECKS = (
@@ -74,6 +61,15 @@ def stage_plugins() -> Path:
     ).stdout
     subprocess.run(["tar", "-x", "-C", str(out)], input=archive, check=True)
     return out
+
+
+def harness_commit() -> str:
+    """The commit the plugins were staged from, with `+dirty` when tracked files differ."""
+    sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                         capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+                           capture_output=True, text=True).stdout.strip()
+    return sha + ("+dirty" if dirty else "")
 
 
 def trust_script(config_dir: str) -> str:
@@ -162,6 +158,7 @@ class BaselineClaude(ClaudeCode):
         py = await self.exec_as_root(environment, NEWER_PYTHON, timeout_sec=900)
         remotes = await self.exec_as_agent(environment, f"{REPO}; git remote -v")
         self._meta(arm="factory" if self.FACTORY else "baseline", base_sha=base,
+                   harness_commit=harness_commit(),
                    dirty_files_at_start=int(dirty), repo=repo,
                    newer_python=(py.stdout or "").strip()[-80:],
                    git_remotes=(remotes.stdout or "").strip()[:1000])
