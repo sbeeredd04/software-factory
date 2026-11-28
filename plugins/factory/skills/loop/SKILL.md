@@ -82,6 +82,8 @@ question, give your recommendation and the evidence. Read `references/escalate.m
 
 ## Rules for every step
 
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Every change to `.factory/` goes through a `factory` command. Read files there with
   Read; never write them.
 - Never ask the developer to run a command. If a command is denied, read the deny reason,

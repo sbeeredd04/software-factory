@@ -69,6 +69,8 @@ that says the bug is not yet reproduced. Read the "Cannot reproduce" part of
 
 ## Rules
 
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Every change to `.factory/` goes through a `factory` command. Never write files there.
 - You run every command yourself. If a command is denied, read the reason, try the
   alternative it names, and if none is left, report what is blocked and what you need.

@@ -162,6 +162,16 @@ def parse_result(stdout: str) -> dict:
     return {}
 
 
+def denied_calls(data: dict) -> list[str]:
+    """Each denied call as `Tool: input`, cut to 200 characters, so a denial can be diagnosed."""
+    out = []
+    for d in data.get("permission_denials") or []:
+        inp = d.get("tool_input") or {}
+        detail = inp.get("command") or inp.get("file_path") or json.dumps(inp, sort_keys=True)
+        out.append(f"{d.get('tool_name')}: {detail}"[:200])
+    return out
+
+
 def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str) -> dict:
     prompt = (task / "prompt.md").read_text().strip()
     if arm == "factory":
@@ -205,6 +215,7 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "output_tokens": usage.get("output_tokens"),
         "cache_read_tokens": usage.get("cache_read_input_tokens"),
         "permission_denials": len(data.get("permission_denials") or []),
+        "denied": denied_calls(data),
         "asked_question": "?" in text,
         "result_tail": text[-500:],
     }
@@ -338,6 +349,10 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
         passed = sum(1 for r in mine if r.get("hidden_pass"))
         lines.append(f"- {arm}: {passed}/{len(mine)} hidden passes, total cost {cost:.2f} USD")
     lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")
+    denied = [(r, d) for r in rows for d in r.get("denied") or []]
+    if denied:
+        lines += ["", "Denied calls:", ""]
+        lines += [f"- {r['arm']} {r['task']} {r['trial']}: `{d}`" for r, d in denied]
     return "\n".join(lines) + "\n"
 
 

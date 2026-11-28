@@ -71,6 +71,11 @@ Ask one question, with your recommendation and the evidence, when one commit mix
 slices, a restack merge conflicts (run `git merge --abort` first), a slice fails the
 checks alone, or a denied command leaves no other approach. Run every command yourself.
 
+## Rules
+
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
+
 ## Hand back to the loop
 
 Only when the run's phase is `integrate`, finish with the session id the loop uses:

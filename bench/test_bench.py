@@ -110,3 +110,11 @@ def test_containers_run_unattended_in_both_arms(monkeypatch):
 ])
 def test_auth_vars_passes_one_variable(env: dict, expected: list):
     assert run.auth_vars(env) == expected
+
+
+def test_denied_calls_names_tool_and_command():
+    data = {"permission_denials": [
+        {"tool_name": "Bash", "tool_input": {"command": "factory doctor; cat /opt/x"}},
+        {"tool_name": "Read", "tool_input": {"file_path": "/etc/x"}},
+    ]}
+    assert run.denied_calls(data) == ["Bash: factory doctor; cat /opt/x", "Read: /etc/x"]

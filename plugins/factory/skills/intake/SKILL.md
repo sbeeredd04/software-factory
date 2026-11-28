@@ -98,6 +98,11 @@ with `claimed_by_other`.
 - `not_frozen`: the examples are not frozen or changed since the freeze. Run step 8 again,
   then retry step 9.
 
+## Rules
+
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
+
 ## Report
 
 End with the ticket id, the phase, the intent entry id, the frozen example files, and the

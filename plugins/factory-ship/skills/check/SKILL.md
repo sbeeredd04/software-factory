@@ -57,6 +57,8 @@ including an `{"error": ...}` object, so the report can see it.
 
 ## Rules
 
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Run every command yourself. If one is denied or fails, put what it returned in the
   bundle and say in the report which command was blocked and what it needs.
 - Never merge, push, rebase, comment or change a pull request here. Fixing a blocker is

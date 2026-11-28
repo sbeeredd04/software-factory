@@ -35,6 +35,8 @@ finish with a report. You do not start work on tickets; `factory:start` does tha
 
 ## Rules
 
+- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
+  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Change factory state only with `factory` commands. Record test and lint commands with
   `factory config set-checks`; never hand-edit `.factory/overrides.toml`. The rest of that
   file belongs to the developer.
