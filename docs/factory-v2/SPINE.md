@@ -1,0 +1,434 @@
+---
+name: 'factory-v2-core'
+type: architecture-spine
+purpose: build-substrate
+altitude: initiative
+paradigm: 'microkernel (core plugin + module plugins); the loop is a persisted state machine'
+scope: 'Factory v2 core: plugin layout, module contract, setup, project state, intent record, run record, loop, verify, tiers, permission profile, skill evals; first modules ship, bugs, stacks'
+status: final
+created: '2026-11-27'
+updated: '2026-11-27'
+binds: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15]
+sources: [_bmad-output/initiative-factory-v2-core/initiative-factory-v2-core.md, docs/factory-v2/ARCHITECTURE.md, docs/factory-v2/TRACKER.md, docs/factory-v2/PRINCIPLES.md]
+---
+
+# Architecture Spine: factory-v2-core
+
+## Design Paradigm
+
+The design is a microkernel.
+
+- **The core plugin, `factory`, owns the kernel.** The kernel is one deterministic CLI, `factory`, and it is the only writer of project state.
+- **The core plugin also owns the loop.** That means its skills, agents and hooks.
+- **Module plugins add capability.** They declare it through a manifest and reach the kernel only through the CLI.
+- **The loop is a state machine.** Inside the kernel, its state is the run record.
+
+```mermaid
+flowchart LR
+    skills["Core skills, agents, hooks"] --> cli["factory CLI (bin/factory)"]
+    mods["Module plugins"] --> cli
+    mods -. may invoke .-> skills
+    cli --> state[(".factory/ project state")]
+    skills -. read only .-> state
+    mods -. read only .-> state
+```
+
+Dependency rules:
+
+- Arrows point only as drawn.
+- The core never imports a module or names one.
+- Nothing but the CLI writes `.factory/`. One exception: BMad intake writes ticket files under `.factory/tickets/` through its own skills, and the CLI then freezes and locks them.
+
+## Invariants & Rules
+
+### AD-1: Where v2 lives
+
+- **Binds:** all.
+- **Prevents:** builders mixing v1 and v2 files.
+- **Rule:**
+  - v2 is built on the branch `feat/factory-v2`, cut from `dev`. The v1 tree is removed there.
+  - `docs/factory-v2/` and `docs/research/factory-v2/` are canonical, and this spine is copied to `docs/factory-v2/SPINE.md`.
+  - Pull requests target `dev`.
+
+### AD-2: Name and addressing [ASSUMPTION]
+
+- **Binds:** all skills, agents, scripts.
+- **Prevents:** collisions with v1 `sf-*` names, and renaming skills one by one after M1.
+- **Rule:**
+  - The core plugin is `factory`.
+  - Its skills are addressed as `factory:<skill>`, with short names: `start`, `setup`, `intake`, `loop`, `principles`.
+  - Module plugins are named `factory-<module>`.
+  - Renaming after M1 changes plugin names only.
+
+### AD-3: Every module is a Claude Code plugin
+
+- **Binds:** R1, R2.
+- **Prevents:**
+  - two module formats;
+  - a second dependency resolver;
+  - modules that install by copying files into `.claude/`.
+- **Rule:**
+  - **Layout:** each module, the core included, is a plugin directory `plugins/<name>/`. The repo's `.claude-plugin/marketplace.json` lists it with a relative `./plugins/<name>` source.
+  - **Dependencies:**
+    - They go in the native `dependencies` array of `.claude-plugin/plugin.json`, as bare names.
+    - Version ranges are added only once release tags `<plugin>--v<version>` exist, because ranges resolve against those tags.
+    - A module depends on `factory`.
+  - **Module manifest:** beside plugin.json sits `factory-module.json`: `{"schema": 1, "name", "version", "adds": {"skills": [], "agents": [], "hooks": [], "checks": []}}`. Doctor reads it.
+  - **Static check:** `factory module check` validates every plugin under a root. It checks:
+    - names agree across plugin.json, the manifest and the marketplace;
+    - versions agree across plugin.json and the manifest, and with the marketplace entry when it gives a `version`;
+    - every dependency exists in the marketplace;
+    - there are no cycles;
+    - every `adds` path exists.
+  - **Install time:** Claude Code enforces dependencies and refuses to disable a plugin that others depend on.
+  - **Missing dependency:** doctor reports a missing dependency as `missing_dependency`.
+
+### AD-4: One writer of project state
+
+- **Binds:** R2, R3, R8, R9, R12, R13, R14.
+- **Prevents:**
+  - state written in different shapes;
+  - races between runs;
+  - one giant file that every builder edits.
+- **Rule:**
+  - **The CLI:** the kernel is `plugins/factory/bin/factory`, a `python3` script.
+    - It is on the Bash tool's PATH while the plugin is enabled.
+    - Its code lives in the package `plugins/factory/factory_cli/`.
+    - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
+    - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths) and `override_checks` (the `[checks]` splice behind `config set-checks`).
+    - It uses the Python stdlib only, version 3.11 or later.
+  - **Who calls it and how:**
+    - Skills run `factory <command>` and grant `allowed-tools: Bash(factory *)`.
+    - Hooks run `"${CLAUDE_PLUGIN_ROOT}/bin/factory"`.
+    - Tests run the file directly.
+  - **Project root:** `--project DIR`, else `CLAUDE_PROJECT_DIR`, else the git top level of the cwd.
+  - **Writes are atomic:** write a temp file in the same directory, then rename it.
+  - **Output and exit codes:** every command prints one JSON object on stdout.
+    - Exit 0: ok.
+    - Exit 1: refused, with `{"error": {"code", "message"}}`. An unexpected Python error is reported the same way with code `internal`, never as a traceback.
+    - Exit 2: usage error.
+
+### AD-5: Tracked project state layout
+
+- **Binds:** R3, R8, R9, R12, R13.
+- **Prevents:** intent or evidence landing in ignored folders.
+- **Rule:** the target project's state lives under `.factory/`:
+
+```text
+.factory/
+  overrides.toml          # project-owned; setup creates it once and never rewrites it; config set-checks rewrites only [checks]
+  installed.json          # schema, core_version, settings_added (what setup merged into .claude/settings.json)
+  intent/log.jsonl        # append-only intent entries
+  intent/INTENT.md        # rendered from log.jsonl; never edited by hand
+  tickets/<id>/           # BMad output_folder: ticket.md, examples/, examples.lock
+  runs/<id>.json          # run records, tracked
+  runs/<id>.lock          # claim locks, ignored
+  cache/                  # ignored
+```
+
+- **Defaults:** they ship in `plugins/factory/defaults.toml`.
+- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key.
+- **Unknown keys:** doctor reports an unknown key in overrides. It is never dropped.
+- **Check commands:** `factory config set-checks [--test CMD]... [--lint CMD]...` atomically rewrites only the `[checks]` table of `overrides.toml`.
+  - The `[checks]` block (its header line through its last key line) is rewritten whole, so comments and other keys inside it are dropped. Every other byte of the file stays as it was, comments and other tables included; the file and the table are created when missing. A commented `# [checks]` template block is left as it is.
+  - A flag not given keeps that key's current value; running it twice with the same commands changes nothing.
+  - An empty, `*` or all-of-Bash command is refused (`unsafe_permission`); a `[checks]` it cannot rewrite safely, such as dotted `checks.*` keys, is refused (`unsupported_override`).
+- **Ticket ids:** a ticket id is a slug, `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` without `..`; it names `tickets/<id>/` and `runs/<id>.json`. The BMad story it came from is recorded in `ticket.md` frontmatter as `source:`.
+
+### AD-6: Intent record
+
+- **Binds:** R7, R8, R13.
+- **Prevents:** edited history, and runs that can't say which intent they used.
+- **Rule:**
+  - **Entry shape:** each line of `intent/log.jsonl` is `{"id": "I<n>", "at", "type": "spec|principle|decision|preference|note", "text", "source": "prompt|intake|developer|event", "supersedes": [], "status": "active|pending"}`.
+  - **No edits:** lines are never edited.
+    - A change appends a line that supersedes an earlier one.
+    - A pending entry is resolved by appending an active entry that supersedes it.
+  - **Versions:** the version is the line count, and every run record stores the `intent_version` it read.
+  - **Principles:**
+    - Project principles are `type: principle` entries.
+    - The factory's own principles ship in the plugin (`references/principles.md`) and are cited, not copied.
+  - **Rendering:** `factory intent render` rewrites INTENT.md: active entries grouped by type, with pending ones flagged. It prints `version`, `active[]`, `pending[]` and the `path` it wrote. Doctor flags an INTENT.md that differs from its render.
+
+### AD-7: Frozen acceptance examples
+
+- **Binds:** R4, R9.
+- **Prevents:** the implementer weakening the checks it is judged by.
+- **Rule:**
+  - **Examples:** intake writes `tickets/<id>/examples/` with at least one `accept-*` and one `reject-*` case, or a `NO_REJECT.md` stating why there is none.
+  - **Freeze:** `factory freeze <id>` writes `examples.lock`, shaped `{"schema": 1, "files": {"<relpath>": "<sha256>"}}`.
+  - **Guard:** `factory guard` runs as a PreToolUse hook on `Write|Edit|MultiEdit|NotebookEdit|Bash`.
+    - It denies writes to a ticket's `examples/` or `examples.lock` unless that ticket's run phase is `intake`.
+    - For Bash, it matches the paths that appear in the command.
+  - **Verify:** `factory verify-lock <id>` recomputes the hashes. It fails on any mismatch, missing file or extra file.
+  - **Changing an example after freeze** takes a new intent entry and a new intake.
+
+### AD-8: Run record, claims and phases
+
+- **Binds:** R5, R12.
+- **Prevents:**
+  - two runs on one ticket;
+  - lost state after a crash;
+  - endless retries;
+  - an undefined loop.
+- **Rule:**
+  - **Record shape:** `runs/<id>.json` is `{"schema": 1, "ticket", "phase", "branch", "base_sha", "intent_version", "tier": "low|medium|high", "attempts", "budget": {"max_attempts"}, "question", "claim": {"session", "lease_until"}, "history": [{"at", "phase", "event", "detail"}]}`.
+  - **Claims:**
+    - A claim creates `runs/<id>.lock` with an exclusive create.
+    - An expired lease can be taken over, and the takeover is logged.
+    - Another session's writes to a claimed record are refused.
+  - **Phase changes:** only `factory run advance` changes the phase, and it allows only these transitions:
+
+| From | To | When |
+| --- | --- | --- |
+| (created) | ground | run create |
+| ground | intake, plan | no approved ticket / approved ticket |
+| intake | plan, parked | examples frozen / intent gap (question set) |
+| plan | build, parked | ok / new scope or tier high (question set) |
+| build | verify, parked | change ready / blocked, or the tier rose to high mid-build (question set) |
+| verify | integrate, build, parked | pass / fail with budget left (attempts +1) / budget spent, environment, mismatch (question set) |
+| integrate | report, ground | merged clean / conflict or base moved |
+| report | done | report written |
+| parked | ground, closed | answered / rejected |
+
+- **Not phases:**
+  - Idle means no record exists.
+  - A flaky re-run is a `rerun` history event inside `verify`.
+- **Budget:** when `attempts > budget.max_attempts`, the run is forced to `parked` with a question and the evidence.
+- **Parking:** every move to `parked` requires a `question` (`question_required`).
+- **Gates the kernel checks on advance:**
+  - intake -> plan needs the ticket's examples frozen and matching `examples.lock` (`not_frozen`).
+  - plan -> build at tier `high` needs an answered park (`parked -> ground` with `--answer`) logged after the latest event that raised the tier to high (`approval_required`). An answer given before the raise does not count.
+  - verify is left only through `factory run verdict` (`verdict_required`).
+- **Resuming:** only `parked -> ground` accepts `--answer TEXT` (what the developer decided; blank is `invalid_answer`) and `--max-attempts N` (a new verify budget: attempts reset to 0, and the old budget and attempts are logged). Anywhere else they are refused (`resume_only`).
+
+### AD-9: Independent verify
+
+- **Binds:** R5, R9.
+- **Prevents:** the builder grading its own work.
+- **Rule:**
+  - Verify runs in a fresh subagent, `factory:verifier` (`agents/verifier.md`), without Write, Edit or NotebookEdit.
+  - The verifier runs `factory verify-lock`, the frozen examples and the project's tests.
+  - It returns `{"verdict": "pass|fail|flaky|environment|mismatch", "evidence": [...]}`.
+  - The loop records that result with `factory run verdict`.
+
+### AD-10: Risk tier outside the change's reach
+
+- **Binds:** R14.
+- **Prevents:** an agent lowering its own risk.
+- **Rule:**
+  - **Computing the tier:** `factory tier <id>` reads `git diff --numstat <base_sha>`.
+    - **high:** any changed file matches `tier.protected_paths`, or more than `tier.high_lines` lines changed.
+    - **medium:** more than `tier.medium_lines` lines changed.
+    - **low:** everything else.
+    - **Not counted:** kernel bookkeeping (`.factory/runs/<id>.json` and `.lock`) is left out of the change. Files under `.factory/tickets/` and `.factory/intent/` still meet the protected-path check, but their lines do not count toward the size of the change.
+    - `.factory/overrides.toml` is always a protected path, whatever the overrides say.
+    - A run without a valid hex `base_sha` is refused (`invalid_base`); a failing git call is `git_failed`.
+  - **Storing it:** the stored tier is the higher of the stored and computed tiers. `factory run raise-tier` can raise it, never lower it.
+  - **High tiers:** a `high` tier sends plan to the developer, as `parked` with a question; the plan -> build gate (AD-8) enforces it. A tier that rises to high during build parks from build.
+
+### AD-11: Permission profile
+
+- **Binds:** R15.
+- **Prevents:**
+  - prompts on routine commands;
+  - agents asking the developer to run commands with `!`.
+- **Rule:**
+  - **What setup merges:** `factory setup` merges these into the project's `.claude/settings.json`:
+    - `defaults.toml` `[permissions] allow`: narrow rules for git (status, diff, log, show, branch, `branch --show-current`, switch, `checkout -b`, add, commit, fetch, merge, rev-parse, worktree, push, stash, rebase), gh (read commands and `pr create`), the `factory` CLI, `factory-ship-report`, and the test and lint commands named in config;
+    - `[permissions] deny`: force pushes, pushes to the default branch, admin merges, `git reset --hard`, `git clean -f`, bare `sh`, `bash` or `zsh` after a pipe, `rm -rf` on root, home or parent paths, the `claude`, `codex` and `cursor-agent` CLIs, and secret reads;
+    - `extraKnownMarketplaces` and `enabledPlugins` for the factory marketplace.
+  - **How it merges:**
+    - It only adds; it never removes the project's own entries.
+    - Permission overrides are additive only: `[permissions]` in overrides can add allow and deny rules, never remove a shipped one, so `deny = []` keeps every shipped deny. An added allow rule that opens every Bash command (`Bash`, `Bash(*)`, `*` and the like) is refused (`unsafe_permission`), and doctor reports it, or an override that turns off a guard switch, as `unsafe_override`.
+    - Setup refuses when the project's settings file is the user-level one, for example a project at the home directory (`user_settings`).
+    - It records what it added in `installed.json.settings_added`, so that uninstall and repair are exact.
+    - It never writes `defaultMode` or `autoMode`, which project files ignore, and it never writes user-level settings. Instead, doctor prints user-level recommendations.
+  - **Factory hooks:**
+    - They never return `ask` or `allow`. They deny or stay silent.
+    - `factory guard` denies only the destructive cases that text rules miss: a push or commit on the default branch, `git -C ... push --force`, and `rm -rf` targets that resolve outside the repo and the temp directory. It also enforces the AD-7 freeze.
+    - Two denials need no config, so a missing or broken `overrides.toml` cannot switch them off: any force push (a force option, `--force-with-lease`, `--force-if-includes` or a `+refspec`), and direct changes to kernel-owned state (run records and claim locks, `intent/log.jsonl`, `INTENT.md`, `installed.json`) and to frozen examples, through file tools or Bash.
+    - `[guard].destructive` holds the project's own extra regex rules and ships empty.
+    - Every deny reason tells the agent what to do instead, for example "work on a branch" or "remove only paths inside the repo".
+  - **Prompts:** no factory skill, reason or prompt tells the agent to ask the developer to run a command.
+
+### AD-12: Context pulled per step
+
+- **Binds:** R6.
+- **Prevents:** large always-loaded instructions.
+- **Rule:**
+  - **Skill size:** each `SKILL.md` is at most 120 lines, frontmatter included, and routes to `references/<step>.md`, read only when that step runs.
+  - **Session start:** nothing is injected except one status line. The SessionStart hook runs `factory status --hook`, which prints `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": <line>}}` and always exits 0. Plain `factory status` prints `{line}`.
+  - **Measurement:** `factory context-size --plugin-root DIR` reports `{start_bytes, status_bytes, full_bytes}`, which is the R6 baseline.
+    - `status_bytes` is the measured status line of the project plus its newline.
+    - `start_bytes` counts skill frontmatter descriptions (and `when_to_use`) plus `status_bytes`.
+    - `full_bytes` adds every SKILL.md and reference.
+
+### AD-13: Skill craft and evals
+
+- **Binds:** R10, R11.
+- **Prevents:** skills shipped without review or evals, and eval runs inside this repository.
+- **Rule:**
+  - **Standard:** every skill passes `docs/factory-v2/SKILL-STANDARD.md`, checked two ways.
+    - `scripts/skill_lint.py` checks the frontmatter, the description (it opens with what the skill does, then the triggers starting with `Use when`; `description` plus `when_to_use` at most 1,536 characters), that references exist, and length (at most 120 lines, AD-12).
+    - A reviewer who did not write the skill reviews it.
+  - **Evals:** each plugin has a `claude plugin eval` suite at `plugins/<p>/evals/<case>/prompt.md` plus `graders/`.
+    - It has trigger cases (positive and negative) and behaviour cases.
+    - Suites run only in the isolated runner.
+
+### AD-14: Entry point and intake
+
+- **Binds:** R4, R5.
+- **Prevents:** two ways to start work.
+- **Rule:**
+  - `factory:start` is the only entry. It runs `factory doctor`, then routes:
+    - to `factory:setup` when the project is unhealthy;
+    - to `factory:intake` when the ask has no approved ticket (BMad v7: Sofia writes the ticket into `.factory/tickets/`, then `factory freeze` locks it; the run cannot leave intake for plan until the lock verifies, AD-8);
+    - to `factory:loop` when it has one.
+  - Events and modules enter through the same skill.
+
+### AD-15: First modules
+
+- **Binds:** tracker V8, E7, E8.
+- **Prevents:** ship, bug and stack logic leaking into the core.
+- **Rule:**
+  - **The modules:** three module plugins, each depending on `factory`:
+    - `factory-ship`: V8 ship readiness;
+    - `factory-bugs`: E7, a bug report turned into a reproducible issue with a failing check;
+    - `factory-stacks`: E8 stacked PRs.
+  - **Access:**
+    - They read state through `factory run show`, and write only through the CLI's public commands.
+    - Their GitHub calls go through `gh`.
+  - **Order:** they are built after the core.
+
+## Kernel CLI
+
+| Command | Effect | Output keys |
+| --- | --- | --- |
+| `doctor` | check project and plugins | `healthy`, `faults[{code, path, message, repair}]`, `recommendations[]` |
+| `setup` | create `.factory/`, overrides once, merge settings | `created[]`, `merged{}` |
+| `repair` | fix each repairable fault | `repaired[]`, `remaining[]` |
+| `uninstall` | remove exactly `settings_added`; keep `.factory/` | `removed{}` |
+| `module check [--root DIR]` | static manifest check | `modules[]`, `problems[]` |
+| `config show` / `config get KEY` | effective config | `config` / `value`, `unknown_keys[]` |
+| `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
+| `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry | `id`, `version` |
+| `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
+| `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
+| `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
+| `run claim ID --session [--lease-minutes]` / `run release ID --session` | claim lock | `claimed`, `taken_over` |
+| `run advance ID PHASE --session [--detail] [--question] [--answer] [--max-attempts]` | checked, gated transition; `--answer`/`--max-attempts` only parked -> ground | record |
+| `run verdict ID --session --verdict --evidence-file F` | record verify result, apply budget | record |
+| `run show ID` / `run list` | read | record / `runs[]` |
+| `run raise-tier ID TIER --session` | raise only | record |
+| `tier ID` | compute, store max | `tier`, `reasons[]` |
+| `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
+| `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line` / `hookSpecificOutput` |
+| `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
+
+Doctor fault codes:
+
+| Code | Meaning |
+| --- | --- |
+| `missing_file` | a required project file is missing |
+| `edited_render` | INTENT.md differs from its render |
+| `version_mismatch` | `installed.json` core_version differs from the plugin version |
+| `missing_dependency` | a declared dependency is not present |
+| `corrupt_config` | a config file does not parse |
+| `unknown_key` | overrides contain a key the defaults do not |
+| `python_version` | Python is older than 3.11 |
+| `unsafe_override` | overrides allow every Bash command or turn off a guard switch |
+| `settings_drift` | a profile entry setup added is gone from `.claude/settings.json` (repair: yes) |
+
+Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code, message}}`):
+
+| Code | Meaning |
+| --- | --- |
+| `user_settings` | the project's settings file is the user-level one; setup will not write it |
+| `unsafe_permission` | an override allow rule or check command would allow every Bash command |
+| `internal` | an unexpected error inside the CLI, reported as JSON |
+| `not_frozen` | intake -> plan without frozen, matching examples |
+| `approval_required` | plan -> build at tier high without an answered park after the raise |
+| `resume_only` | `--answer` or `--max-attempts` outside parked -> ground |
+| `invalid_answer` | a blank `--answer` |
+| `verdict_required` | `run advance` out of verify; use `run verdict` |
+| `git_failed` | a git call the kernel needs failed |
+| `invalid_base` | the run has no valid hex `base_sha` |
+| `unsupported_override` | `config set-checks` cannot rewrite this `[checks]` safely |
+
+## Consistency Conventions
+
+| Concern | Convention |
+| --- | --- |
+| Ids | Tickets use slug ids (AD-5), with the BMad story ref in `ticket.md` `source:`; intent entries `I<n>`; history events lower_snake_case verbs (`created`, `claimed`, `advanced`, `verdict`, `rerun`, `taken_over`) |
+| Time | ISO-8601 UTC with `Z`; tests inject time via `FACTORY_NOW` |
+| JSON | 2-space indent, sorted keys, trailing newline; every stored document has `"schema": <int>` |
+| CLI output | one JSON object on stdout; errors `{"error": {"code", "message"}}`; logs to stderr |
+| Config | TOML; defaults in the plugin, project values in `.factory/overrides.toml` |
+| Skill prose | plain words, second person to the agent, one job per skill; no emojis |
+| Tests | pytest under `tests/`, one file per CLI area, `tmp_path` only, no network |
+
+## Stack
+
+| Name | Version |
+| --- | --- |
+| Python (CLI, lint, tests) | 3.11+ stdlib |
+| pytest | 8.x (dev only) |
+| Claude Code plugin format | docs as of 2026-11 |
+| BMad Method (intake) | v7 preview 6.13.0-next |
+| gh CLI (modules) | 2.x |
+
+## Structural Seed
+
+```text
+.claude-plugin/marketplace.json
+plugins/factory/
+  .claude-plugin/plugin.json
+  factory-module.json
+  defaults.toml
+  bin/factory
+  factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,tier,guard,context}.py
+  factory_cli/{claims,settings,shell,protect,override_checks}.py   # helpers, no commands
+  skills/{start,setup,intake,loop,principles}/SKILL.md + references/
+  references/principles.md
+  agents/verifier.md
+  hooks/hooks.json
+  evals/<case>/prompt.md, graders/
+plugins/factory-ship/, plugins/factory-bugs/, plugins/factory-stacks/
+tests/fixtures/plugins/{toy-a,toy-b}/
+scripts/skill_lint.py, scripts/check.sh
+docs/factory-v2/ (SPINE.md, SKILL-STANDARD.md), docs/research/factory-v2/
+AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
+```
+
+## Capability → Architecture Map
+
+| Capability | Lives in | Governed by |
+| --- | --- | --- |
+| R1 module contract | plugin.json dependencies, factory-module.json, `factory module check`, doctor | AD-3 |
+| R2 setup and doctor | `factory:setup`, `factory setup/doctor/repair` | AD-4, AD-5 |
+| R3 overrides | `.factory/overrides.toml`, defaults.toml | AD-5 |
+| R4 intake | `factory:intake` + BMad v7 | AD-7, AD-14 |
+| R5 loop | `factory:loop`, `factory run` | AD-8, AD-9, AD-14 |
+| R6 router | SKILL.md + references, `factory context-size` | AD-12 |
+| R7 principles | `factory:principles`, intent entries | AD-6 |
+| R8, R13 intent record | `.factory/intent/` | AD-5, AD-6 |
+| R9 frozen examples | `factory freeze/verify-lock/guard` | AD-7 |
+| R10, R11 skill craft | SKILL-STANDARD.md, skill_lint.py, evals/ | AD-13 |
+| R12 run record | `.factory/runs/`, `factory run` | AD-8 |
+| R14 risk tier | `factory tier` | AD-10 |
+| R15 permission profile | `factory setup`, `factory guard` | AD-11 |
+
+## Deferred
+
+- **Event triggers and GitHub Action wiring (E1 to E6):** they come after the core loop runs, and they enter through AD-14.
+- **Full gates (V1):** they build on AD-9 verdicts.
+- **Prompt capture (I2):** when built, it appends `source: prompt` entries through AD-6.
+- **The benchmark runner (B1):** it lives outside this repository.
+- **Version ranges on dependencies:** they wait until release tags exist.
+- **Sandbox settings:** these are optional. They are offered once validated with auto mode in the isolated runner.
+- **Unverified until the isolated runner runs:**
+  - install-time dependency enforcement, including uninstalling a depended-on plugin;
+  - the `claude plugin eval` suites;
+  - `claude plugin validate`;
+  - whether bare-shell denies leave `bash scripts/...` allowed.

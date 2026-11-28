@@ -1,0 +1,98 @@
+"""Thin dispatcher. Each area module exposes register(subparsers); handlers take
+(args, ctx) and return a dict printed as one JSON object (SPINE AD-4).
+
+Only common is imported at module level, so an old Python still gets a JSON
+python_version answer instead of an ImportError (the areas need 3.11 for tomllib).
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import sys
+
+from factory_cli.common import (
+    MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project,
+)
+
+AREA_NAMES = ("project", "config", "setup", "modules", "intent", "tickets", "runs", "tier", "guard", "context")
+_INTERNAL = (OSError, KeyError, TypeError, ValueError)
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:  # usage errors exit 2 with JSON
+        sys.stdout.write(dumps({"error": {"code": "usage", "message": message}}))
+        raise SystemExit(2)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = _Parser(prog="factory", description="Software Factory kernel CLI")
+    parser.add_argument("--project", help="project root (default: CLAUDE_PROJECT_DIR or git top level)")
+    sub = parser.add_subparsers(dest="command", parser_class=_Parser)
+    for name in AREA_NAMES:
+        importlib.import_module(f"factory_cli.{name}").register(sub)
+    return parser
+
+
+def _command(argv: list[str]) -> str | None:
+    """The first positional word, skipping --project and its value."""
+    skip = False
+    for word in argv:
+        if skip:
+            skip = False
+        elif word == "--project":
+            skip = True
+        elif not word.startswith("-"):
+            return word
+    return None
+
+
+def python_gate(argv: list[str]) -> tuple[int, dict | None] | None:
+    """(exit code, JSON or None) when Python is older than MIN_PYTHON, else None.
+
+    doctor reports a python_version fault; status says so in its line; guard stays
+    silent, as it does on any fault; every other command is refused.
+    """
+    major, minor = python_version()
+    if (major, minor) >= MIN_PYTHON:
+        return None
+    need = ".".join(str(part) for part in MIN_PYTHON)
+    message = f"Python {major}.{minor} is older than {need}; run the factory CLI with python3 {need} or later"
+    command = _command(argv)
+    if command == "doctor":
+        fault = {"code": "python_version", "path": sys.executable, "message": message, "repair": False}
+        return 0, {"healthy": False, "faults": [fault], "recommendations": []}
+    if command == "status":
+        line = f"Factory: {message}."
+        if "--hook" in argv:
+            return 0, {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}}
+        return 0, {"line": line}
+    if command == "guard":
+        sys.stderr.write(f"factory guard: {message}; staying silent\n")
+        return 0, None
+    return 1, {"error": {"code": "python_version", "message": message}}
+
+
+def main(argv: list[str]) -> int:
+    gated = python_gate(argv)
+    if gated is not None:
+        if gated[1] is not None:
+            sys.stdout.write(dumps(gated[1]))
+        return gated[0]
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    handler = getattr(args, "func", None)
+    if handler is None:
+        parser.error("a command is required")
+    try:
+        ctx = Context(project=resolve_project(args.project), plugin_root=plugin_root())
+        result = handler(args, ctx)
+    except FactoryError as exc:
+        sys.stdout.write(dumps({"error": {"code": exc.code, "message": exc.message}}))
+        return 1
+    except _INTERNAL as exc:
+        sys.stdout.write(dumps({"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}}))
+        return 1
+    if result is not None:
+        sys.stdout.write(dumps(result))
+    return 0

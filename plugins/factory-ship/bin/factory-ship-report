@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Turn a ship evidence bundle into a ship or hold verdict (tracker V8).
+
+Reads one JSON object (the bundle) from stdin or --input FILE and prints one JSON object:
+{"schema", "ticket", "verdict": "ship|hold", "items": [...], "blocking": [...]}.
+Each item is {id, required, ok, detail, fix}. Any required item that is not ok holds.
+Missing, malformed or unknown evidence fails closed. Exit 0 for ship and hold; exit 1
+with {"error": {code, message}} when the bundle cannot be read. Python 3.11+ stdlib only.
+
+Bundle keys, all gathered by the factory-ship:check skill:
+  integration_branch  string, from `factory config get run.integration_branch` (value)
+  run                 object, `factory run show <id>`
+  verify_lock         object, `factory verify-lock <id>` (an {"error": ...} object holds)
+  tier                object, `factory tier <id>` (informational; falls back to run.tier)
+  pr                  object or null, `gh pr view <n> --json number,url,state,isDraft,
+                      baseRefName,headRefName,mergeable,reviewDecision`
+  checks              list, `gh pr checks <n> --json name,state,bucket` ([] holds)
+  review_threads      list of {isResolved}, from the reviewThreads GraphQL query
+  behind              int, commits on origin/<integration_branch> missing from
+                      origin/<run.branch>
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+SCHEMA = 1
+SHIPPED_PHASES = ("integrate", "report", "done")
+PASSING_BUCKETS = ("pass", "skipping")
+TIERS = ("low", "medium", "high")
+REVIEW_OK = ("", "APPROVED")  # "" means no review is required or given
+
+
+def _item(item_id: str, ok: bool, detail: str, fix: str, required: bool = True) -> dict:
+    return {"id": item_id, "required": required, "ok": ok, "detail": detail,
+            "fix": "" if ok else fix}
+
+
+def _is_error(doc: Any) -> bool:
+    return isinstance(doc, dict) and isinstance(doc.get("error"), dict)
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _last_verdict(history: Any) -> str | None:
+    if not isinstance(history, list):
+        return None
+    for event in reversed(history):
+        if isinstance(event, dict) and event.get("event") == "verdict":
+            detail = event.get("detail")
+            return detail.get("verdict") if isinstance(detail, dict) else None
+    return None
+
+
+def check_verify(run: Any) -> dict:
+    fix = "Finish the factory loop: verify must record a pass and the run must reach integrate."
+    if not isinstance(run, dict) or _is_error(run):
+        return _item("verify_pass", False, "no run record in the bundle", fix)
+    phase, last = run.get("phase"), _last_verdict(run.get("history"))
+    ok = phase in SHIPPED_PHASES and last == "pass"
+    return _item("verify_pass", ok, f"phase {phase}, last verdict {last}", fix)
+
+
+def check_lock(lock: Any) -> dict:
+    fix = "Restore the frozen examples; changing one needs a new intent entry and a new intake."
+    if _is_error(lock):
+        error = lock["error"]
+        return _item("examples_lock", False, f"verify-lock refused: {error.get('code')}", fix)
+    if not isinstance(lock, dict) or lock.get("ok") is not True:
+        mismatches = lock.get("mismatches") if isinstance(lock, dict) else None
+        return _item("examples_lock", False, f"lock does not match: {mismatches}", fix)
+    return _item("examples_lock", True, "examples match examples.lock", fix)
+
+
+def check_pr(pr: Any, run: Any, integration: Any) -> dict:
+    fix = (f"Open a ready (not draft) pull request from the run's branch into {integration}; "
+           "the factory loop's integrate step does this.")
+    if not isinstance(pr, dict) or _is_error(pr):
+        return _item("pr_open", False, "no pull request found", fix)
+    branch = run.get("branch") if isinstance(run, dict) else None
+    problems = []
+    if pr.get("state") != "OPEN":
+        problems.append(f"state {pr.get('state')}")
+    if pr.get("isDraft") is not False:
+        problems.append("draft or unknown draft state")
+    if not isinstance(integration, str) or pr.get("baseRefName") != integration:
+        problems.append(f"base {pr.get('baseRefName')} is not {integration}")
+    if pr.get("headRefName") != branch:
+        problems.append(f"head {pr.get('headRefName')} is not the run branch {branch}")
+    detail = "; ".join(problems) or f"pull request {pr.get('number')} open into {integration}"
+    return _item("pr_open", not problems, detail, fix)
+
+
+def check_ci(checks: Any) -> dict:
+    fix = "Fix the failing checks, or wait for pending checks to finish, then run the ship check again."
+    if not isinstance(checks, list):
+        return _item("ci_checks", False, "no check results in the bundle", fix)
+    if not checks:
+        return _item("ci_checks", False, "no checks reported yet",
+                     "Wait for CI to register, then run the ship check again.")
+    bad = sorted(
+        f"{c.get('name')}={c.get('bucket')}" if isinstance(c, dict) else repr(c)
+        for c in checks
+        if not isinstance(c, dict) or c.get("bucket") not in PASSING_BUCKETS
+    )
+    detail = f"not passing: {', '.join(bad)}" if bad else f"{len(checks)} checks pass"
+    return _item("ci_checks", not bad, detail, fix)
+
+
+def check_mergeable(pr: Any) -> dict:
+    fix = ("Resolve conflicts by rebasing on the integration branch through the factory loop; "
+           "if GitHub reports UNKNOWN, run the ship check again in a minute.")
+    state = pr.get("mergeable") if isinstance(pr, dict) else None
+    return _item("mergeable", state == "MERGEABLE", f"mergeable {state}", fix)
+
+
+def tier_of(bundle: dict) -> str | None:
+    tier = bundle.get("tier")
+    value = tier.get("tier") if isinstance(tier, dict) else None
+    if value is None and isinstance(bundle.get("run"), dict):
+        value = bundle["run"].get("tier")
+    return value if value in TIERS else None
+
+
+def check_review(pr: Any) -> dict:
+    fix = "Address the requested changes or get the required review, then run the ship check again."
+    decision = pr.get("reviewDecision") if isinstance(pr, dict) else None
+    ok = decision in REVIEW_OK
+    return _item("review", ok, f"review decision {decision!r}", fix)
+
+
+def check_threads(threads: Any) -> dict:
+    fix = "Answer or fix each unresolved review thread, resolve it, then run the ship check again."
+    if not isinstance(threads, list):
+        return _item("review_threads", False, "no review thread data in the bundle", fix)
+    open_count = sum(
+        1 for t in threads if not isinstance(t, dict) or t.get("isResolved") is not True
+    )
+    return _item("review_threads", open_count == 0, f"{open_count} unresolved", fix)
+
+
+def check_behind(behind: Any, integration: Any) -> dict:
+    fix = (f"Rebase the branch on origin/{integration} through the factory loop's integrate "
+           "step, verify again, then run the ship check again.")
+    if not _is_count(behind):
+        return _item("up_to_date", False, "no behind count in the bundle", fix)
+    return _item("up_to_date", behind == 0, f"{behind} commits behind origin/{integration}", fix)
+
+
+def tier_item(bundle: dict) -> dict:
+    tier = tier_of(bundle)
+    reasons = bundle.get("tier", {}).get("reasons") if isinstance(bundle.get("tier"), dict) else None
+    detail = f"tier {tier}" + (f": {'; '.join(map(str, reasons))}" if reasons else "")
+    return _item("tier", True, detail, "", required=False)
+
+
+def evaluate(bundle: dict) -> dict:
+    """Apply the rules: any required item that is not ok makes the verdict hold."""
+    run, pr = bundle.get("run"), bundle.get("pr")
+    integration = bundle.get("integration_branch")
+    items = [
+        check_verify(run),
+        check_lock(bundle.get("verify_lock")),
+        tier_item(bundle),
+        check_pr(pr, run, integration),
+        check_ci(bundle.get("checks")),
+        check_mergeable(pr),
+        check_review(pr),
+        check_threads(bundle.get("review_threads")),
+        check_behind(bundle.get("behind"), integration),
+    ]
+    blocking = [{"id": i["id"], "detail": i["detail"], "fix": i["fix"]}
+                for i in items if i["required"] and not i["ok"]]
+    ticket = run.get("ticket") if isinstance(run, dict) else None
+    return {"schema": SCHEMA, "ticket": ticket, "verdict": "hold" if blocking else "ship",
+            "items": items, "blocking": blocking}
+
+
+def dumps(doc: Any) -> str:
+    return json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def read_bundle(source: str | None) -> dict:
+    try:
+        text = Path(source).read_text(encoding="utf-8") if source else sys.stdin.read()
+        bundle = json.loads(text)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read the evidence bundle: {exc}") from exc
+    if not isinstance(bundle, dict):
+        raise ValueError("the evidence bundle must be one JSON object")
+    return bundle
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="factory-ship-report", description=__doc__.split("\n")[0])
+    parser.add_argument("--input", help="bundle file (default: stdin)")
+    args = parser.parse_args(argv)
+    try:
+        bundle = read_bundle(args.input)
+    except ValueError as exc:
+        sys.stdout.write(dumps({"error": {"code": "invalid_bundle", "message": str(exc)}}))
+        return 1
+    sys.stdout.write(dumps(evaluate(bundle)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

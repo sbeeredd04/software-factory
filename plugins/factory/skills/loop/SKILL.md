@@ -1,0 +1,89 @@
+---
+name: loop
+description: >-
+  Drives one approved ticket through ground, plan, build, verify, integrate and report,
+  keeping every state change in the factory run record. Use when factory:start hands over a
+  ticket, or the developer says "run the loop on X", "work on ticket X", "resume X",
+  "continue the run" or "X is answered, carry on". Not for writing or changing a ticket
+  (use factory:intake) and not for choosing what to work on (use factory:start).
+allowed-tools: >-
+  Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
+  Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
+  Bash(git show *), Bash(git branch *), Bash(git switch *), Bash(git checkout -b *),
+  Bash(git add *), Bash(git commit *), Bash(git fetch *), Bash(git rev-parse *),
+  Bash(git push *), Bash(git rebase *),
+  Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr create *),
+  Bash(gh pr edit *), Bash(gh pr comment *)
+---
+
+# Loop
+
+You own one ticket from grounding to a report. The run record is the state machine
+(SPINE AD-8). You change it only with `factory run ...` commands, and every command prints
+one JSON object. After each `factory run advance` or `factory run verdict`, read the
+`phase` it returns and go to the step for that phase. Do not track attempts or phases in
+your head; the record is the truth.
+
+## Session id
+
+Use the session id factory:start handed you, unchanged, for every `--session` flag. If you
+were invoked directly with none, use `${CLAUDE_SESSION_ID}` when that text was replaced with
+an id; otherwise mint one once as `factory-<UTC timestamp>` from
+`date -u +%Y%m%dT%H%M%SZ` (for example `factory-20261127T153000Z`) and state it in one line.
+
+## Phase to step
+
+| Phase in the record | Step | Read |
+| --- | --- | --- |
+| no record, or `ground` | Ground | `references/ground.md` |
+| `intake` | Hand the ticket to factory:intake and stop | `references/ground.md` |
+| `plan` | Plan | `references/plan.md` |
+| `build` | Build | `references/build.md` |
+| `verify` | Verify | `references/verify.md` |
+| `integrate` | Integrate | `references/integrate.md` |
+| `report` | Report | `references/report.md` |
+| `parked` | Ground (answered or rejected) | `references/ground.md` |
+| `done`, `closed` | Report the outcome and stop | `references/report.md` |
+
+Read a reference only when you reach its step. Each one ends by naming the next command.
+
+## Steps in order
+
+1. **Ground.** Read `factory status`, `factory intent show` and `factory run show <id>`.
+   Create the run if there is none, then claim it. Read `references/ground.md`.
+2. **Plan.** Scale the plan to the tier from `factory tier <id>`. A high tier parks the
+   run with one question; the developer's answer resumes it, and only then does the kernel
+   allow plan to build. Read `references/plan.md`.
+3. **Build.** Work on the run's branch, never the default branch, in small commits.
+   Read `references/build.md`.
+4. **Verify.** Dispatch the `factory:verifier` subagent in a fresh context and record its
+   verdict with `factory run verdict --evidence-file`. Read `references/verify.md`.
+5. **Integrate.** Rebase on the integration branch and open or update the pull request
+   with `gh`. A conflict or a moved base sends the run back to ground.
+   Read `references/integrate.md`.
+6. **Report.** Say what is done, what is next, what is blocked, and the evidence.
+   Read `references/report.md`.
+
+## Escalate only for four reasons
+
+New scope, a conflict with a principle, a mismatch with the intent record, or a real risk.
+Everything else inside the approved ticket you decide yourself. When you escalate, ask one
+question, give your recommendation and the evidence. Read `references/escalate.md`.
+
+## Rules for every step
+
+- Every change to `.factory/` goes through a `factory` command. Read files there with
+  Read; never write them.
+- Never ask the developer to run a command. If a command is denied, read the deny reason,
+  change your approach, and if no approach is left, escalate with one question.
+- On `lease_expired`, run `factory run claim <id> --session <session>` again to renew,
+  then repeat the refused command. On `claimed_by_other`, stop and report; another session
+  holds the ticket.
+- On `approval_required`, park from plan with one question (`references/plan.md`). On
+  `not_frozen`, hand the ticket to factory:intake. On `verdict_required`, leave verify with
+  `factory run verdict`.
+- On any other refusal (`illegal_transition`, `question_required`, `resume_only`,
+  `invalid_answer`, `invalid_evidence`), read its message, fix the call, and retry once.
+  If it is refused again, escalate.
+- Release your claim with `factory run release <id> --session <session>` when the run
+  reaches `done`, `closed` or `parked`, or when you stop.

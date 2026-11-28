@@ -1,0 +1,6 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "Software Factory core: turns intent into verified changes through one loop.",
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "adds": {
+    "agents": [],
+    "checks": [],
+    "hooks": [],
+    "skills": [
+      "skills/stack"
+    ]
+  },
+  "name": "factory-stacks",
+  "schema": 1,
+  "version": "0.1.0"
+}

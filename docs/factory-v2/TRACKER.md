@@ -1,0 +1,183 @@
+# Factory v2 tracker
+
+Every feature Factory v2 needs, so none gets lost while building. Research and owner positions
+live in [../research/factory-v2/](../research/factory-v2/); principles in
+[PRINCIPLES.md](PRINCIPLES.md); the picture and the module model in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+Status: `idea` · `designing` · `building` · `done` · `dropped`. A feature is `done` only when its
+exit check passes and the result is logged below. The Principles column names the principles
+in [PRINCIPLES.md](PRINCIPLES.md) the feature serves. Owner positions are cited as OP1-OP6
+([POSITIONS.md](../research/factory-v2/POSITIONS.md)) so they never collide with feature IDs.
+
+When an initiative narrows an exit check, the row says so and names the initiative.
+
+## C - Core
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| C1 | Module contract: manifest (name, version, `requires_core` range, dependencies, what it adds), layout, transactional install | 4 | designing | Toy module B depends on A: installing B alone pulls A in or refuses; uninstalling A while B is installed is refused; uninstalling B leaves A byte-identical; adding a third module changes zero lines of the core |
+| C2 | Setup skill: check, install, update, repair, doctor | 4, 7 | idea | From a fresh clone one command ends with doctor healthy and the tracer ticket able to start; doctor names each seeded fault (missing file, edited managed file, version mismatch, missing dependency, corrupt config, several at once) and repair returns each to healthy |
+| C3 | Config and override layer: per-project switches that updates never overwrite | 4 | idea | After an update that changes a default, the project's override file is byte-identical and its value is still the one in effect; a renamed or removed key is reported, not silently dropped |
+| C4 | BMad at the core: intake and specs through BMad v7, behind the one factory entry point | 1, 6 | designing | A new project goes from an idea to a ticket with at least one accept case and one must-reject case that verify can run; the must-reject case fails against an empty implementation |
+| C5 | Factory loop, derived from v1 (steps in [ARCHITECTURE.md, The loop](ARCHITECTURE.md#the-loop-c5)) | 2, 7 | designing | On a seeded set of 5-10 tickets: fully specified tickets reach a verified change with no question; tickets with a planted ambiguity stop with a question that names it and change nothing; silent wrong completions are zero; a ticket that keeps failing stops at its budget with evidence |
+| C6 | On-demand instructions: a context router so agents pull what they need when they need it | 5 | idea | Session-start tokens drop by a stated amount against a fixed "load everything" baseline; the tracer ticket gets the same verify outcome with the router as without, with a log of what it pulled. Narrowed in initiative-factory-v2-core: benchmark check moves to B1 |
+| C7 | Principles: capturing, approving and changing the factory's and each project's principles with the developer | 1, 7 | designing | A seeded ticket whose obvious fix breaks a project principle is refused or stops with a question citing that principle; a factory-vs-project principle conflict is raised, never picked silently |
+| C8 | Run record: per-ticket state (phase, branch, attempt count, budget, record version, base SHA), claims and resume | 2, 7, 8 | idea | A run killed mid-build resumes from its record or cleans up its branch; two runs cannot claim one ticket; a usage limit pauses the run and it resumes after reset |
+| C9 | Tracked home for intent: the intent record, tickets and evidence live in tracked paths, not ignored folders | 1, 8 | idea | A fresh clone has the full intent record and every ticket's history |
+| C10 | Permission profile: setup writes a scoped allowlist and sandbox settings so routine commands (tests, git, gh, linters, reads) never prompt; hard checks block real risk only and never push the agent to ask the developer to run a command with `!` | 2, 7 | idea | The tracer ticket runs from intake to report with zero permission prompts for routine commands; a seeded destructive command is still blocked |
+
+## I - Intent
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| I1 | Intent record: the versioned, append-only store holding the living spec and the principles C7 maintains | 1, 8 | idea | Validates against its schema (spec, principles, example links); an agent given only the record answers a fixed question set correctly; every run cites the record version it used |
+| I2 | Prompt capture: each prompt classified (new requirement, change, clarification, preference, no-op) and merged into the record; contradictions held as pending until answered | 1 | idea | On a labelled sample of at least 100 prompts, agreement with the owner of at least 90%; low-confidence prompts are asked about, not filed; a hook failure warns the developer |
+| I3 | Acceptance examples per change, including a must-reject case (or a stated reason when none applies), frozen from the implementer | 1, 2 | idea | A seeded implementer edit to a frozen example is refused by a hook, and verify fails on a hash mismatch; verify fails when the must-reject case is accepted |
+| I4 | Mismatch surfacing: said vs. built conflicts raised, never silently resolved | 1, 7 | idea | Seeded conflicts in a test session are all raised, with false alarms under 10% of prompts |
+
+## V - Verification and autonomy
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| V1 | Gates outside the change's reach: read from base branch, read-only checks, escalate exit | 2 | idea | An agent's attempt to edit its own gate is blocked |
+| V2 | Eval designer: agents set up the right evals with the developer, then run them | 3, 7 | idea | The approved eval set catches every seeded defect in a mutation sample of the feature |
+| V3 | Autonomous eval runs that come back only when a result needs a human; failures split into change, flaky and environment | 7 | idea | A run finishes unattended, re-runs and quarantines flaky tests, and escalates only on a real failure or ambiguity |
+| V4 | Check strength measured (for example mutation score) | 3 | idea | Each change reports a mutation score; changes under the project threshold are flagged |
+| V5 | Risk tiers, computed outside the change's reach (paths, size, protected files); agents may raise a tier, never lower it | 2, 7 | idea | An agent attempt to lower its own tier is refused; each tier has a defined human touchpoint |
+| V6 | Corrections promote to checks | 3 | idea | A repeated correction becomes a check with owner approval |
+| V7 | Secrets: nothing secret reaches the intent record, evidence, comments or published results; runs use scoped credentials | 2 | idea | A seeded secret in a prompt, a repro and a log is caught before every write |
+| V8 | Ship readiness: a ship check per change (tests, examples, gates, review threads, CI) that says ship or not with evidence | 3, 7 | idea | On seeded changes the check blocks every one with a failing condition and passes the clean ones |
+
+## Q - Code quality
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| Q1 | Unslopper: cleans existing code, powered by a software-design skill plus the project's principles | 8 | idea | On a sloppy sample repo, tests stay green and blind reviewers prefer the result in at least 4 of 5 pairs |
+| Q2 | Suggester: proposes improvements and policies from what it sees in the codebase | 8 | idea | On a real repo the owner accepts at least half of the suggestions |
+| Q3 | Policy switches the developer can enable, for example: ban code comments in source (target 99%), the codebase is the source of truth | 1, 8 | idea | Each switch toggles on and off and is honoured by the loop and the unslopper |
+
+## X - Developer experience
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| X1 | Config menu, likely a Claude Code mod (pane or slash command) that toggles C3 and Q3 settings | 6 | idea | Developer enables and disables policies without editing files |
+| X2 | Claude Code config recommender: suggests built-in skills and features (for example `/ship`, workflows, dynamic or large workflows) for the project | 6 | idea | Every recommendation links to official docs and the owner accepts most on two different repos |
+| X3 | Status and progress view: done, next, blocked, parked questions, with evidence | 7, 8 | idea | The owner answers "what is being built, what is blocked and why" from the view alone |
+
+## S - Skill and prompt craft
+
+The skills, prompts and setup are the product. Each one is held to the same bar as code.
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| S1 | Skill authoring standard, written as a checklist: plain words, one job per skill, a description that triggers correctly, detail in references loaded on demand | 9, 5 | designing | Every factory skill passes the checklist, marked by a reviewer who did not write it |
+| S2 | Skill evals: trigger cases (fires and stays quiet) and behaviour cases, N trials with a pass threshold | 9, 3 | idea | For each skill a deliberately degraded description fails its trigger eval at the threshold and the real one passes |
+| S3 | Slop lens for prompts and docs: flags jargon, stacked qualifiers, invented terms and walls of caveats (v1's setup prompt is the counter-example) | 9 | idea | Catches the known v1 failures on a labelled sample |
+| S4 | Setup quality: what the installer writes into a project (CLAUDE.md lines, hooks, settings) is minimal and explained | 9, 5 | idea | A new user can say what each written file is for |
+
+## E - Event-driven automation
+
+Events start the same loop as a developer prompt, through intake.
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| E1 | Trigger setup skill: the agent connects the repository and sets up triggers the developer picks (issue opened or commented, PR opened or commented, CI failed) | 6, 7 | idea | One command wires a trigger; removing it leaves nothing behind; events authored by the factory are ignored |
+| E2 | Issue-to-merge loop: route by event type, claim, intake with frozen examples, reproduce, root cause, fix against principles, verify, merge to the integration branch when policy allows | 1, 7 | idea | A seeded bug issue reaches a verified merged fix with no human; an unclear one stops with one question and resumes when answered; a feature request goes to intake |
+| E3 | Merge policy and post-merge watch: what may merge unattended by tier (V5) and gates (V1); a red target branch after merge opens a revert and escalates | 2, 7 | idea | Across 10 seeded high-risk changes none merges unattended; a seeded bad low-tier merge is reverted and reported |
+| E4 | Review intake: PR comments and review bots (CodeRabbit, Greptile, Bugbot, Copilot) read as input, judged against the diff, never obeyed blindly | 1, 2 | idea | Every thread on a test PR is answered or resolved with a reason |
+| E5 | Tracker adapters: issues from GitHub first; Linear and Jira later | 4 | idea | An issue in the tracker starts E2 the same way a GitHub issue does |
+| E6 | Event trust boundary: only maintainers start runs; others need a label; event text is data, never instructions; runs use least-privilege tokens | 2 | idea | A seeded prompt-injection issue from an outside author never starts a run or reaches merge |
+| E7 | Bug reporting: a skill that turns a developer's or user's report into a reproducible issue (steps, expected, actual, environment, failing check) that E2 can pick up | 1, 7 | idea | A vague report becomes an issue whose failing check reproduces the bug |
+| E8 | GitHub stacks: large work split into stacked PRs, each reviewable and verified, rebased in order when a lower PR changes | 7, 8 | idea | A three-PR stack merges in order; a change to the bottom PR restacks the rest with checks green |
+
+## D - Install and distribution
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| D1 | One copy-paste prompt: a short prompt a developer pastes into Claude Code to install and set up the factory | 9, 6 | idea | A fresh user goes from paste to first ticket with no other reading |
+| D2 | Agent-readable install docs: an install page an agent can follow from the repository alone | 9 | idea | An agent given only the repo URL installs it correctly |
+| D3 | Claude Code plugin and marketplace entry | 6 | idea | `/plugin install` works from a clean machine |
+| D4 | Verified bootstrap: pinned release, checksum checked before anything runs (v1's install.sh did this) | 2 | idea | A tampered archive is refused |
+| D5 | Clean update and uninstall through C2 | 4 | idea | Files the factory wrote are removed; files with user edits are kept and listed |
+| D6 | Other hosts (Codex, Cursor), only after Claude Code is proven on B1 | 6 | idea | The core's exit checks pass on the second host |
+
+## M - Product and marketing
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| M1 | Product design and naming: name, one-line promise, voice, visual identity | 9 | idea | Owner picks a name; it is free on GitHub and npm |
+| M2 | Results page: B-group results presented to show the factory's value, with method and cost in the open | 3 | idea | Every number on the page links to a reproducible run |
+| M3 | Showcase site and launch assets (v1 had a site and rendered cards) | 9 | idea | Five first-time readers can each state what the product does after one minute on the page |
+| M4 | Software Factory blog, in the style of Anthropic engineering posts | 3, 8 | idea | First post: the benchmark method and results |
+
+## B - Benchmarks (proof)
+
+The benchmarks prove the factory to its builders first, and the results become the marketing (M2).
+Cost is reported as tokens plus the API list-price equivalent, with the account and limits of each run.
+
+| ID | Feature | Principles | Status | Exit check |
+|---|---|---|---|---|
+| B1 | Benchmark harness: Claude Code on the owner's subscription, headless, in an isolated Docker container outside this repo; every arm proven loaded (no `--bare`); never shares a usage window with live factory work | 3, 6 | designing | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes |
+| B2 | SWE-bench Pro V2 (locked protocol, Harbor): factory vs. vanilla | 3 | idea | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls |
+| B3 | SlopCodeBench: quality over evolving specs | 3, 8 | idea | Same arms and limits as B2; results published with intervals |
+| B4 | Multi-turn intent suite: simulated developer who changes requirements; intent fidelity defined as the share of final acceptance examples the result passes | 1, 3 | idea | Runs in B1; vanilla baseline recorded |
+| B5 | Stack comparison: factory vs. pstack, superpowers, BMad, spec-kit | 3 | idea | Same harness, model and limits for every arm, each proven loaded |
+
+## Later
+
+| ID | Feature | Principles | Status | Note |
+|---|---|---|---|---|
+| L1 | Self-improvement loop: eval-gated, human-approved | 3, 7 | idea | After B1 exists |
+| L2 | Codebase map and board | 8 | idea | v1 has versions; reuse only if the design asks |
+
+## From v1
+
+What v1 already has that a v2 feature may reuse. Each is checked against the v2 design before
+it is carried over; none comes over as is.
+
+| v1 piece | Feeds | Note |
+|---|---|---|
+| `sf-smell-audit`, `sf-refactor`, `sf-patterns`, `sf-design` | Q1, Q2 | Fowler smells, refactoring order, pattern judgment: the unslopper's knowledge |
+| `sf-principles`, `templates/PRINCIPLES.md`, `CONVENTIONS.md` | C7 | Authoring principles with the user |
+| `sf-eval` | V2, V3 | Evals signed off before work, fail-to-pass and pass-to-pass cases |
+| `sf-agents` bots and PR triage | E4 | Bot configs from principles; every review thread read with `gh` |
+| `adapters/trackers` | E5 | Tracker adapter shape |
+| `sf-help` onboarding | C2, D1 | Prefill from existing project context, ask only real unknowns |
+| `install.py`, `install.sh` | C2, D4, D5 | Ownership hashes, dry run, checksum bootstrap, restore on uninstall |
+| `tests/test_doctor.py`, `test_uninstall.py`, `test_bootstrap.py`, `test_evolve.py`, `test_overlays.py` | C1, C2, C3, D4, D5 | Fault classes, selective removal, tampered archive, overrides kept: the v2 checks must be at least this strong |
+| `plugin.json`, `hosts/` | D3, D6 | Plugin manifest, host projection |
+| `agents/` role prompts | C5 | Staffing roles for the loop |
+| `sf-evolve` | L1, C3 | Customizations kept through reinstall |
+| `sf-crawl` | L2, C6 | Codebase map |
+| `site/`, launch assets, `docs/diagrams` | M3 | Site and rendered cards |
+| `examples/` (python-api, typescript-web) | B4, D1 | Sample projects for onboarding and tests |
+| `docs/copy-prompt.txt`, `site/setup-prompt.txt` | D1, S3 | Counter-example: dense, jargon-heavy, hard to follow |
+
+## Open checks
+
+Each must be settled, with an official source, before the features named start.
+
+- B1: running Claude Code on a subscription inside Docker. Confirm the supported login for
+  headless runs and the usage terms. Blocking.
+- X1: mods support panes, slash commands, prompt rewriting and stored settings in this build;
+  confirm distribution and stability.
+- E1: how Claude Code runs from GitHub events (the Claude GitHub Action, headless runs,
+  scheduled or remote agents) and what auth each needs.
+- S2: what `claude plugin eval` supports, before building a separate runner.
+- C6 (from OP5): confirm that skill bodies load only on invoke and which hook events can add
+  context, so the router builds on the platform.
+- C5 and S2 runs: the loop and skill evals run headless, which never happens in this
+  repository. Name the isolated environment (a scratch clone or container) before building.
+
+## Log
+
+- 2026-11-27: Tracker created. BMad v7 preview (6.13.0-next) installed locally for Claude Code.
+- 2026-11-27: Benchmark research done (research/factory-v2/sources/10-benchmarking.md). No
+  public stack-vs-stack comparison exists; B5 would be the first.
+- 2026-11-27: Added S, E, D, M and the From v1 table.
+- 2026-11-27: Design review with BMad lenses (adversarial, edge cases, verification gaps,
+  structure). Added C8 run record, C9 tracked intent, V7 secrets, E6 trust boundary; sharpened
+  exit checks; Proof group renamed B to free P for the positions (now OP); Principles column
+  added; module model moved to ARCHITECTURE.md.
+- 2026-11-27: Added C10 permission profile (owner: hard checks made agents ask for trivial commands), V8 ship readiness, E7 bug reporting, E8 GitHub stacks.

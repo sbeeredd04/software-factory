@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Factory kernel CLI entry point. See docs/factory-v2/SPINE.md, Kernel CLI."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from factory_cli.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

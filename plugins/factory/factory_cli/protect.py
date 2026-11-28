@@ -1,0 +1,138 @@
+"""Paths the agent must never change directly (SPINE AD-7, AD-11).
+
+Frozen examples belong to intake; run records, the intent log, its render and
+installed.json belong to the kernel. A path is protected when it is one of these,
+lies inside one, or is a directory that holds one inside .factory/ (so rm -rf of the
+ticket or the runs folder counts). The guard checks file tools against
+protected_block, and Bash commands through bash_block.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from factory_cli import runs, shell, tickets
+from factory_cli.common import Context, FactoryError
+
+FROZEN_REASON = (
+    "Examples for ticket {ticket} are frozen. To change one, append an intent entry "
+    "(factory intent append) and re-run intake for the ticket; do not edit {path} directly."
+)
+KERNEL_REASON = (
+    "{path} is factory kernel state. Change it only through factory commands: "
+    "factory run for run records, factory intent append and factory intent render for intent, "
+    "factory setup or factory repair for installed.json. Do not write, move or delete it directly."
+)
+KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md")
+KERNEL_DIRS = ("", "runs", "intent")  # "" is .factory itself
+READ_ONLY = {
+    "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
+    "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "jq", "mkdir", "factory",
+    "pwd", "true", "realpath", "readlink", "basename", "dirname", "awk", "sort", "uniq", "cut", "tr",
+}
+GIT_READS = {"add", "commit", "diff", "status", "log", "show", "blame", "ls-files", "grep", "rev-parse", "fetch"}
+_FIND_WRITES = ("-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls")
+DEST_ONLY = {"cp", "rsync", "install"}
+
+
+def _ticket_frozen(ctx: Context, ticket: str) -> bool:
+    try:
+        lock = tickets.lock_path(ctx, ticket)
+    except FactoryError:
+        return False
+    record = runs.load(ctx, ticket)
+    if record is not None:
+        return record.get("phase") != "intake"
+    return lock.exists()  # drafted examples are not frozen until the lock exists
+
+
+def _frozen_tickets(ctx: Context, path: Path) -> list[str]:
+    """Tickets whose frozen files path is, is inside, or contains (within tickets/)."""
+    root = tickets.tickets_root(ctx).resolve(strict=False)
+    if path == root:
+        return sorted(d.name for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
+    if path.parent == root:
+        return [path.name]
+    ticket = tickets.frozen_ticket_for(ctx, path)
+    return [ticket] if ticket else []
+
+
+def _kernel(ctx: Context, path: Path) -> bool:
+    try:
+        rel = path.relative_to(ctx.state.resolve(strict=False)).as_posix()
+    except ValueError:
+        return False
+    rel = "" if rel == "." else rel
+    return rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", *(f"{f}/" for f in KERNEL_FILES)))
+
+
+def protected_block(ctx: Context, path: Path) -> str | None:
+    """The deny reason when writing, moving or deleting path would change protected state."""
+    resolved = path.resolve(strict=False)
+    if _kernel(ctx, resolved):
+        return KERNEL_REASON.format(path=path)
+    for ticket in _frozen_tickets(ctx, resolved):
+        if _ticket_frozen(ctx, ticket):
+            return FROZEN_REASON.format(ticket=ticket, path=path)
+    return None
+
+
+def _redirects(tokens: list[str]) -> list[str]:
+    return [tokens[i + 1] for i, tok in enumerate(tokens[:-1]) if ">" in tok and shell.is_operator(tok)]
+
+
+def _operands(words: list[str]) -> list[str]:
+    """Every argument, with the value of --opt=value forms as well."""
+    found: list[str] = []
+    for word in words:
+        if "=" in word:
+            found.append(word.split("=", 1)[1])  # --out=PATH and dd's of=PATH
+        if not word.startswith("-"):
+            found.append(word)
+    return found
+
+
+def _words(tokens: list[str]) -> list[str]:
+    """The command words: operators and redirect targets removed, prefixes stripped."""
+    kept = [t for i, t in enumerate(tokens) if not shell.is_operator(t)
+            and not (i and ">" in tokens[i - 1] and shell.is_operator(tokens[i - 1]))]
+    return shell.strip_prefix(kept)
+
+
+def touched(tokens: list[str]) -> list[str]:
+    """Operands a segment may write, move or delete. Read-only commands touch none;
+    cp, rsync and install touch only the destination; sed only with -i."""
+    words = _words(tokens)
+    name = shell.command_name(words)
+    args = words[1:]
+    if name == "git":
+        parsed = shell.git_args(words, None)
+        return [] if parsed is None or parsed[0] in GIT_READS else _operands(parsed[1])
+    if name in READ_ONLY or (name == "find" and not any(a in _FIND_WRITES for a in args)):
+        return []
+    if name == "sed" and not any(a.startswith(("-i", "--in-place")) for a in args):
+        return []
+    operands = _operands(args)
+    return operands[-1:] if name in DEST_ONLY else operands
+
+
+def _path_for(token: str, cwd: Path | None) -> Path | None:
+    text = shell.expand(token, cwd)
+    if not shell.resolvable(text):
+        return None
+    directory, globbed = shell.glob_prefix(text)
+    return shell.absolute(directory if globbed else text, cwd)
+
+
+def bash_block(ctx: Context, steps: list[shell.Step]) -> str | None:
+    """The deny reason when any segment would change a protected path."""
+    for tokens, cwd in steps:
+        parsed = shell.git_args(tokens, cwd)
+        base = parsed[2] if parsed is not None else cwd
+        pairs = [*((t, cwd) for t in _redirects(tokens)), *((t, base) for t in touched(tokens))]
+        for token, where in pairs:
+            path = _path_for(token, where)
+            reason = protected_block(ctx, path) if path is not None else None
+            if reason:
+                return reason
+    return None

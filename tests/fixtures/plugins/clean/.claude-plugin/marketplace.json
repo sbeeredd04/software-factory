@@ -1,0 +1,20 @@
+{
+  "name": "toy-market",
+  "owner": {
+    "name": "Test fixtures"
+  },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugins/factory"
+    },
+    {
+      "name": "toy-a",
+      "source": "./plugins/toy-a"
+    },
+    {
+      "name": "toy-b",
+      "source": "./plugins/toy-b"
+    }
+  ]
+}

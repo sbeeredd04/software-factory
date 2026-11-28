@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "name": "factory-ship",
+  "version": "0.1.0",
+  "adds": {"skills": ["skills/check"], "agents": [], "hooks": [], "checks": ["bin/factory-ship-report"]}
+}

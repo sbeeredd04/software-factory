@@ -1,0 +1,95 @@
+# Install
+
+This page is for people and for agents. If you are an agent installing the factory for a
+developer, follow the steps in order and report each result.
+
+## Before you start
+
+- Claude Code with plugin support.
+- Python 3.11 or later on `PATH` as `python3`. The kernel CLI uses the standard library only.
+- A git repository for the project you want to set up.
+
+v2 is not on the default branch of `sbeeredd04/software-factory` yet. That branch holds v1,
+which has no `.claude-plugin/marketplace.json`, so these steps work only after v2 merges.
+
+## Install
+
+Run the first two lines in a terminal at the root of your project:
+
+```bash
+claude plugin marketplace add sbeeredd04/software-factory
+claude plugin install factory@software-factory --scope project
+```
+
+Then open Claude Code in the project and run:
+
+```text
+/factory:setup
+```
+
+Needs verification in the isolated runner: both `claude plugin` commands, and that the
+installed plugin puts `factory` on the Bash tool's `PATH`. The kernel side of setup is
+covered by tests here; the end-to-end install is not.
+
+## Add a module
+
+Modules are listed in the same marketplace. Install one the same way as the core, for
+example:
+
+```bash
+claude plugin install factory-ship@software-factory --scope project
+```
+
+The other modules are `factory-bugs` and `factory-stacks`. Each module declares `factory` as
+a dependency. Needs verification in the isolated runner: that `claude plugin install`
+enforces that dependency at install time and refuses to remove `factory` while a module
+depends on it. Here, `factory module check` checks the manifests and the dependency graph
+without Claude Code.
+
+## What setup changes
+
+`/factory:setup` runs `factory setup`. It is safe to run again; it only adds what is missing.
+
+- **Creates `.factory/`** in your project:
+  - `overrides.toml`, your project settings. Setup creates it once and never rewrites it.
+  - `intent/log.jsonl`, the append-only intent record. `intent/INTENT.md` is rendered from it
+    later, by `factory intent render`.
+  - `tickets/` and `runs/` for tickets and run records, and `cache/`.
+  - `installed.json`, which records exactly what setup added to your settings.
+  - A `.gitignore` for run locks and the cache. Everything else in `.factory/` is meant to be
+    committed.
+- **Merges into `.claude/settings.json`** (project settings, not user settings):
+  - `permissions.allow`: narrow rules for routine git and gh commands, the `factory` CLI, and
+    the test and lint commands you name in `overrides.toml` under `[checks]`. Setup records
+    those commands with `factory config set-checks`.
+  - `permissions.deny`: force pushes, pushes to the default branch, admin merges, bare
+    shells, `rm -rf` on root, home or parent paths, the `claude`, `codex` and
+    `cursor-agent` CLIs, and reads of `.env` files and keys.
+  - `extraKnownMarketplaces` and `enabledPlugins`, so everyone who clones the project gets
+    the same plugin.
+- **It never removes** your own settings entries, never writes `defaultMode` or `autoMode`,
+  and never writes user-level settings. Doctor prints recommendations for user-level
+  settings instead.
+
+The plugin also adds two hooks while it is enabled: a guard that denies destructive commands
+and edits to frozen acceptance examples, and a one-line status at session start. The status
+hook calls `factory status --hook`.
+
+To check the project later, run `/factory:start` or ask Claude Code to run `factory doctor`.
+
+## Uninstall
+
+1. In Claude Code, ask it to run `factory uninstall`. This removes exactly the entries setup
+   recorded in `.factory/installed.json` from `.claude/settings.json`. It keeps `.factory/`,
+   so your intent record, tickets and run history stay.
+2. Then remove the plugin in a terminal:
+
+```bash
+claude plugin uninstall factory@software-factory --scope project
+```
+
+3. If you no longer want the intent record and run history, delete `.factory/` yourself.
+
+Needs verification in the isolated runner: `claude plugin uninstall` and its `--scope` flag,
+and how it interacts with the `enabledPlugins` entry that both the install and setup touch.
+Run step 1 before step 2; once the plugin is removed, the `factory` command is gone.

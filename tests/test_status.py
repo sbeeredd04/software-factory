@@ -1,0 +1,129 @@
+"""SessionStart status line (SPINE AD-12): one line, never a hard failure."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from factory_cli import project as project_mod
+from factory_cli.common import Context, dumps
+from conftest import PLUGIN
+
+
+def set_up(root: Path) -> Path:
+    state = root / ".factory"
+    (state / "runs").mkdir(parents=True)
+    (state / "intent").mkdir()
+    (state / "installed.json").write_text(
+        dumps({"schema": 1, "core_version": "0.1.0", "settings_added": {}}), encoding="utf-8",
+    )
+    return state
+
+
+def add_run(state: Path, ticket: str, phase: str, question: str | None = None) -> None:
+    record = {"schema": 1, "ticket": ticket, "phase": phase, "question": question}
+    (state / "runs" / f"{ticket}.json").write_text(dumps(record), encoding="utf-8")
+
+
+def test_empty_project_says_not_set_up(project, cli):
+    code, data, _ = cli(project, "status")
+    assert code == 0
+    assert "not set up" in data["line"]
+    assert "factory:setup" in data["line"]
+
+
+def test_populated_project_summarises(project, cli):
+    state = set_up(project)
+    entries = [{"id": f"I{n}", "type": "note", "text": "t"} for n in (1, 2, 3)]
+    (state / "intent" / "log.jsonl").write_text(
+        "".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8",
+    )
+    add_run(state, "T1", "build")
+    add_run(state, "T2", "build")
+    add_run(state, "T3", "parked", question="Which API?")
+    add_run(state, "T4", "done")
+    add_run(state, "T5", "closed")
+    code, data, _ = cli(project, "status")
+    assert code == 0
+    assert data["line"] == (
+        "Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1."
+    )
+
+
+def test_set_up_without_runs_or_intent(project, cli):
+    set_up(project)
+    _, data, _ = cli(project, "status")
+    assert data["line"] == (
+        "Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0."
+    )
+
+
+def test_status_is_single_line(project, cli):
+    state = set_up(project)
+    add_run(state, "T1", "verify")
+    _, data, _ = cli(project, "status")
+    assert "\n" not in data["line"]
+
+
+def test_corrupt_installed_degrades_to_not_set_up(project, cli):
+    state = project / ".factory"
+    state.mkdir()
+    (state / "installed.json").write_text("{broken", encoding="utf-8")
+    code, data, _ = cli(project, "status")
+    assert code == 0
+    assert "not set up" in data["line"]
+
+
+def test_corrupt_run_record_is_counted_not_fatal(project, cli):
+    state = set_up(project)
+    add_run(state, "T1", "build")
+    (state / "runs" / "T9.json").write_text("not json", encoding="utf-8")
+    (state / "runs" / "T8.json").write_text('{"phase": 3}', encoding="utf-8")
+    code, data, _ = cli(project, "status")
+    assert code == 0
+    assert data["line"] == (
+        "Factory 0.1.0: set up; intent v0; runs: build 1; parked questions: 0. "
+        "2 unreadable run records; run factory doctor."
+    )
+
+
+def test_read_installed_api(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    assert project_mod.read_installed(ctx) is None
+    set_up(project)
+    assert project_mod.installed_path(ctx) == project / ".factory" / "installed.json"
+    assert project_mod.read_installed(ctx)["core_version"] == "0.1.0"
+
+
+# ---------- status --hook (SessionStart hook shape) ----------
+
+def hook_context(data: dict) -> str:
+    assert list(data) == ["hookSpecificOutput"]
+    output = data["hookSpecificOutput"]
+    assert output["hookEventName"] == "SessionStart"
+    return output["additionalContext"]
+
+
+def test_hook_wraps_the_status_line(project, cli):
+    set_up(project)
+    _, plain, _ = cli(project, "status")
+    code, data, _ = cli(project, "status", "--hook")
+    assert (code, hook_context(data)) == (0, plain["line"])
+
+
+def test_hook_on_empty_project_says_not_set_up(project, cli):
+    code, data, _ = cli(project, "status", "--hook")
+    assert code == 0 and "not set up" in hook_context(data)
+
+
+def test_hook_on_corrupt_state_exits_zero(project, cli):
+    state = project / ".factory"
+    state.mkdir()
+    (state / "installed.json").write_text("{broken", encoding="utf-8")
+    code, data, _ = cli(project, "status", "--hook")
+    assert code == 0 and "not set up" in hook_context(data)
+
+
+def test_hook_on_old_python_keeps_the_shape(project, cli):
+    code, data, _ = cli(project, "status", "--hook", env={"FACTORY_FAKE_PYTHON": "3.10"})
+    assert code == 0 and "3.10" in hook_context(data)

@@ -1,0 +1,109 @@
+# AGENTS.md
+
+How to work in this repository. Read it before you change anything. The binding design is
+[docs/factory-v2/SPINE.md](docs/factory-v2/SPINE.md); when this file and the spine disagree,
+the spine wins.
+
+## What this repository is
+
+Software Factory v2 is a Claude Code plugin marketplace. It holds:
+
+- **The core plugin, `factory`.** It owns the kernel CLI, the loop skills, the verifier agent
+  and the hooks. The CLI is the only writer of project state.
+- **Module plugins, `factory-<module>`.** Each adds one capability, depends on `factory`, and
+  reaches project state only through the CLI. The first three are `factory-ship`,
+  `factory-bugs` and `factory-stacks`.
+
+The kernel is plain Python 3.11+ with the standard library only. Skills, agents and evals are
+Markdown and JSON.
+
+## Repository map
+
+```text
+.claude-plugin/marketplace.json   the marketplace: lists each plugin by ./plugins/<name>
+plugins/
+  factory/                        core plugin
+    .claude-plugin/plugin.json    plugin manifest
+    factory-module.json           module manifest (what the plugin adds)
+    defaults.toml                 default config; projects override in .factory/overrides.toml
+    bin/factory                   kernel CLI entry point (python3)
+    factory_cli/                  CLI package: one module per area, cli.py dispatches
+    skills/                       start, setup, intake, loop, principles (SKILL.md + references/)
+    agents/verifier.md            independent verify subagent (no write tools)
+    hooks/hooks.json              PreToolUse guard and SessionStart status line
+    references/principles.md      the factory's own principles, cited by skills
+    evals/                        plugin eval cases; run only in the isolated runner
+  factory-ship/                   module: ship readiness (skill check, bin/factory-ship-report)
+  factory-bugs/                   module: bug report to reproducible issue (skill report)
+  factory-stacks/                 module: stacked pull requests (skill stack)
+scripts/
+  check.sh                        the verification gate
+  skill_lint.py                   skill linter (SKILL-STANDARD.md)
+tests/
+  conftest.py                     runs the real CLI against a temp git project
+  test_<area>.py                  one file per CLI area, plus the linter and modules
+  fixtures/plugins/<scenario>/    small marketplaces for module check (clean, cycle, ...)
+docs/factory-v2/                  SPINE (binding), ARCHITECTURE, PRINCIPLES, TRACKER,
+                                  SKILL-STANDARD
+docs/research/factory-v2/         research sources, synthesis and owner positions
+.github/
+  workflows/ci.yml                runs scripts/check.sh on Python 3.11
+  ISSUE_TEMPLATE/                 bug_report.yml and feature_request.yml (plugin, version, doctor)
+  pull_request_template.md        summary, verification, safety, target branch
+  dependabot.yml                  weekly updates for the CI actions
+```
+
+Each module plugin has the same shape as the core: `.claude-plugin/plugin.json`,
+`factory-module.json`, `skills/<name>/SKILL.md` with `references/`, and `evals/`.
+
+## Commands
+
+Run everything from the repository root.
+
+| Command | What it does |
+| --- | --- |
+| `bash scripts/check.sh` | The gate: pytest, skill lint on every plugin, `factory module check`, JSON validity, and a scan for home-directory paths. Exits non-zero on any failure. |
+| `python3 -m pytest -q -p no:cacheprovider` | The test suite alone. Do not use `-n` or xdist. |
+| `python3 -m pytest tests/test_<area>.py -q -p no:cacheprovider` | One area's tests. |
+| `python3 scripts/skill_lint.py plugins/<name>` | Lint one plugin's skills. |
+| `plugins/factory/bin/factory module check` | Check every plugin manifest against the marketplace. |
+| `plugins/factory/bin/factory --project DIR <command>` | Run any kernel command against a project. The full table is in the spine, under Kernel CLI. |
+
+Every CLI command prints one JSON object. Exit 0 is ok, 1 is a refusal with
+`{"error": {"code", "message"}}`, 2 is a usage error. A command that reports findings can
+exit 0 and still fail: `module check` exits 0 with `"ok": false` when it finds problems, so
+read `ok` and `problems`, not only the exit code.
+
+## Hard boundaries
+
+- **Never run the `claude`, `codex` or `cursor-agent` CLIs here.** Not even `--version`. That
+  includes `claude plugin validate` and `claude plugin eval`.
+- **Evals and benchmarks run only in the isolated runner**, a separate checkout set aside for
+  headless runs. Write eval cases here; never run them here.
+- **Pull requests target `dev`.** Never push to `main` and never force-push.
+- **Project state changes only through the `factory` CLI.** Nothing else writes `.factory/`.
+  The one exception is BMad intake, which writes ticket files under `.factory/tickets/`;
+  the CLI then freezes and locks them with `factory freeze`.
+- **The core never imports or names a module.** Modules depend on the core, not the reverse.
+- **Python is stdlib only**, version 3.11 or later. pytest is the only dev dependency.
+- **Tracked files stay public-clean.** No personal names, emails, home-directory paths or
+  credentials. `scripts/check.sh` fails on home-directory paths.
+- **Run `bash scripts/check.sh` before handing off a change** and report its real result.
+
+## Conventions
+
+- JSON: 2-space indent, sorted keys, trailing newline. Every stored document has `"schema"`.
+- Time: ISO-8601 UTC with `Z`. Tests set it through `FACTORY_NOW`.
+- CLI errors: raise `FactoryError(code, message)`. Logs go to stderr, never stdout.
+- Tests: pytest under `tests/`, `tmp_path` only, no network.
+- Skills: each `SKILL.md` stays under 120 lines and routes to `references/<step>.md`. Every
+  skill passes [SKILL-STANDARD.md](docs/factory-v2/SKILL-STANDARD.md).
+- Commits: conventional commits, one logical change each.
+
+## Writing style
+
+- Plain words and short sentences. Say what a thing does, not how good it is.
+- Skills speak to the agent in the second person and do one job.
+- No marketing filler, no emojis, no stacked caveats.
+- Never write an instruction that tells the agent to ask the developer to run a command.
+- Mark anything not yet proven as unverified, and say where it will be checked.
