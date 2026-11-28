@@ -114,5 +114,16 @@ def test_a_factory_doctor_call_counts_as_loop_ran():
     assert summarize.loop_ran([call], {"runs": []})
 
 
+def test_session_totals_sum_turns_across_resumptions():
+    results = [{"num_turns": 66, "duration_ms": 146000, "total_cost_usd": 0.68},
+               {"num_turns": 4, "duration_ms": 15000, "total_cost_usd": 0.68}]
+    assert summarize.session_totals(results)["num_turns"] == 70
+
+
+def test_session_totals_keep_the_cumulative_cost():
+    results = [{"total_cost_usd": 0.5}, {"total_cost_usd": 0.68}]
+    assert summarize.session_totals(results)["total_cost_usd"] == 0.68
+
+
 def test_a_run_record_counts_as_loop_ran():
     assert summarize.loop_ran([], {"runs": [{"ticket": "t-1"}]})

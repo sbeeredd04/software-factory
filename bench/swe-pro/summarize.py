@@ -66,6 +66,27 @@ def tool_inputs(events: list[dict]) -> list[str]:
     return out
 
 
+def session_totals(results: list[dict]) -> dict:
+    """One `result` event is emitted per resumption of the session (for example when a
+    background task wakes it), each counting only its own turns and time, while the cost is
+    cumulative. Sum turns, time and usage; take the cost's maximum."""
+    if not results:
+        return {}
+    usage: dict[str, int] = {}
+    for r in results:
+        for key, value in (r.get("usage") or {}).items():
+            if isinstance(value, int):
+                usage[key] = usage.get(key, 0) + value
+    return {
+        "subtype": results[-1].get("subtype"),
+        "num_turns": sum(r.get("num_turns") or 0 for r in results),
+        "duration_ms": sum(r.get("duration_ms") or 0 for r in results),
+        "total_cost_usd": max((r.get("total_cost_usd") or 0) for r in results),
+        "usage": usage,
+        "result_events": len(results),
+    }
+
+
 def read_float(path: Path) -> float | None:
     try:
         return float(path.read_text().strip())
@@ -76,7 +97,7 @@ def read_float(path: Path) -> float | None:
 def trial_row(trial: Path, arm: str, task: str) -> dict:
     agent = trial / "agent"
     events = stream_events(agent / "claude-code.txt")
-    result = next((e for e in reversed(events) if e.get("type") == "result"), {})
+    result = session_totals([e for e in events if e.get("type") == "result"])
     init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     meta = json.loads((agent / "bench-meta.json").read_text()) if (agent / "bench-meta.json").exists() else {}
     regrade = json.loads((trial / "regrade" / "regrade.json").read_text()) if (trial / "regrade" / "regrade.json").exists() else {}
@@ -100,6 +121,8 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         + (usage.get("cache_creation_input_tokens") or 0),
         "model": init.get("model"),
         "claude_version": init.get("claude_code_version"),
+        "result_events": result.get("result_events"),
+        "git_remotes": meta.get("git_remotes"),
         "audit": {name: sum(bool(rx.search(c)) for c in calls) for name, rx in AUDIT.items()},
     }
     if arm == "factory":

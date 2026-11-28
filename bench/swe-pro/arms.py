@@ -153,9 +153,11 @@ class BaselineClaude(ClaudeCode):
             "git config --global user.name bench && git config --global user.email bench@localhost",
         )
         py = await self.exec_as_root(environment, NEWER_PYTHON, timeout_sec=900)
+        remotes = await self.exec_as_agent(environment, f"{REPO}; git remote -v")
         self._meta(arm="factory" if self.FACTORY else "baseline", base_sha=base,
                    dirty_files_at_start=int(dirty), repo=repo,
-                   newer_python=(py.stdout or "").strip()[-80:])
+                   newer_python=(py.stdout or "").strip()[-80:],
+                   git_remotes=(remotes.stdout or "").strip()[:1000])
         if self.FACTORY:
             await self._factory_setup(environment)
         await self.exec_as_agent(environment, f"{REPO}; git rev-parse HEAD > {STATE}/setup_sha")
