@@ -25,3 +25,8 @@ dist/
 
 # Test and tool caches
 .pytest_cache/
+
+# SWE-bench Pro harness: local venv, vendored upstream, Harbor job output
+bench/swe-pro/.venv/
+bench/swe-pro/vendor/
+bench/swe-pro/jobs/
