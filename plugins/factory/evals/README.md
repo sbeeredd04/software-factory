@@ -29,16 +29,26 @@ Each case is one folder:
 ```text
 evals/<skill>-<case>/
   prompt.md          the developer's message, sent as the first and only turn
-  graders/<name>.json  one grader per file
-  fixture/           optional: files the workspace starts with
+  graders/<name>.md  one grader per file: type and options in frontmatter
+  case.yaml          only with a fixture: names scaffold.sh as context.scaffold_script
+  scaffold.sh        only with a fixture: seeds the workspace
+  fixture/           optional: files the scaffold copies into the workspace
 ```
+
+"Never called" is `tool_used` with `min: 0` and `max: 0`; there is no `tool_not_used` type.
+`tests/test_evals.py` checks this shape for every plugin's cases, and runs each scaffold in a
+temp folder.
 
 ## Fixtures
 
-A case with a `fixture/` folder needs its files in the workspace before the prompt is sent.
-The runner copies the folder's contents into the empty workspace, creates
-`.factory/cache/` (it is ignored, so the fixture cannot carry it), then runs `git init`,
-`git add -A` and `git commit` so the project has a first commit.
+A case with a `fixture/` folder has a `case.yaml` whose `context.scaffold_script` is
+`scaffold.sh`. The runner calls the scaffold in the empty workspace when it passes
+`--scaffold`. The factory scaffolds copy the folder's contents in, create the ignored
+`.factory/cache/`, `.factory/tickets/` and `.factory/runs/` folders the fixture cannot carry,
+run `git init`, make one commit on `main`, and switch to a new `dev` branch.
+
+`intake-behaviour/fixture/` is a project after `factory setup` with the toy `cli.py` and no
+ticket. It was generated with the real CLI.
 
 `loop-behaviour/fixture/` is a project after `factory setup` and an intake of
 `cli-version-flag`: a toy `cli.py`, the ticket, two examples, the intent entry and a valid
@@ -58,7 +68,7 @@ Every skill has at least four cases (`stack` has two behaviour cases):
 | Case | What it checks |
 | --- | --- |
 | `<skill>-trigger-positive-1`, `-2` | A real ask for this skill invokes it (`tool_used`, tool `Skill`) |
-| `<skill>-trigger-negative` | A near-miss ask does not invoke it (`tool_not_used`, tool `Skill`) |
+| `<skill>-trigger-negative` | A near-miss ask does not invoke it (`tool_used` with `max: 0`, tool `Skill`) |
 | `<skill>-behaviour` | Once invoked, the skill does its job (a `factory` command ran, a file exists) |
 
 Trigger graders match the namespaced skill name, for example `factory:intake`, because
@@ -90,36 +100,38 @@ next ticket") can never be a negative for setup, intake or principles. Intake ma
 the loop in the same session, so a "write a ticket" ask is not a safe negative for the loop
 either. Check the whole chain in each `SKILL.md` before you add a negative.
 
-## Two grader formats
+## Format source
 
-The two newest cases, `loop-behaviour-review` and `loop-behaviour-bug`, follow the
-plugin-evals docs as read on 2026-11-28: graders are `graders/<name>.md` with the type and
-options in frontmatter, "never called" is `tool_used` with `min: 0` and `max: 0` (there is
-no `tool_not_used` type), and a fixture is seeded by `case.yaml` `context.scaffold_script`
-when the runner passes `--scaffold`. Their scaffold scripts find their own folder with
-`dirname "$0"`, which assumes the runner calls the script by path.
+Every case follows the plugin-evals docs as read on 2026-11-28. The older cases were migrated
+from `graders/*.json`, `tool_not_used` and a by-convention `fixture/` copy on the same day.
+Scaffolds find their own folder with `dirname "$0"`, which assumes the runner calls the
+script by path.
 
-The older cases still use `graders/<name>.json` and `tool_not_used`, and rely on the
-runner copying `fixture/` by convention. Migrate them to the documented format before the
-first isolated run.
+## What the docs settle
+
+From https://code.claude.com/docs/en/plugin-evals, read 2026-11-28:
+
+- `input_match` is a regex over the JSON-encoded tool input, not one field. A Skill call
+  matches `factory:loop` because its input holds `"skill": "factory:loop"`.
+- `file_exists` matches a path glob over files Claude created during the run, so it grades
+  only files the session made, never fixture files.
+- A model-graded grader is `type: llm`; in a `.md` grader the body is the criteria.
+- The scaffold runs in the empty workspace, only with `--scaffold`, with a minimal
+  environment (PATH, a temp HOME, TMPDIR, TERM) and a 120-second limit. The scaffolds set the
+  git author with `-c` because the temp HOME has no git config.
+- `prompt.md` frontmatter defaults to `max_turns: 10` and `allowed_tools: []`, and unknown
+  keys are an error. Trigger cases set 10 turns and `[Skill, Read, Glob, Grep]`; behaviour
+  cases set 40 or more turns, a 900-second timeout and the tools their skill needs.
 
 ## Assumptions to confirm in the isolated runner
 
 These are unverified until the runner has run the suite once:
 
-- The grader keys: `type`, `tool`, `input_match`, and `path` for `file_exists`. They are
-  written from the plugin-evals docs summary; check them against the current docs.
-- Whether `input_match` is a regex on the whole tool input or on one field.
-- Whether a `file_exists` path is relative to the session's workspace.
-- Whether one JSON file may hold several graders; here each file holds one.
-- Whether the workspace is empty or a git repository with a commit. `intake-behaviour` needs
-  a commit for `git rev-parse HEAD`. If the runner cannot seed one, that case fails at the
-  base sha step and needs a fixture.
-- Whether the runner can seed a case's `fixture/` folder as described under Fixtures. The
-  folder name and the seeding steps are this suite's convention, not a documented runner
-  feature. `loop-behaviour` cannot pass without it.
-- Whether the plugin's `bin/` puts `factory` on `PATH` inside the eval session.
-- Whether a headless session can answer the skill's own approval step. `principles-behaviour`
+- The runner is started with `--scaffold`. Without it no fixture is seeded, and every case
+  with a `case.yaml` fails.
+- The scaffold is called by path, so `dirname "$0"` finds the case folder.
+- The plugin's `bin/` puts `factory` on `PATH` inside the eval session.
+- A headless session can answer the skill's own approval step. `principles-behaviour`
   states approval in the prompt; if the skill still waits, the `append` grader fails.
 
 When a run shows one of these is wrong, fix the grader or the prompt here and record the

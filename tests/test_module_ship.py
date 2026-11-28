@@ -213,5 +213,5 @@ def test_skill_lint_passes():
                                   "check-behaviour-hold"])
 def test_eval_cases_have_prompt_and_graders(case: str):
     folder = SHIP / "evals" / case
-    graders = [json.loads(p.read_text(encoding="utf-8")) for p in (folder / "graders").glob("*.json")]
-    assert (folder / "prompt.md").is_file() and graders and all("type" in g for g in graders)
+    graders = sorted((folder / "graders").glob("*.md"))
+    assert (folder / "prompt.md").is_file() and graders

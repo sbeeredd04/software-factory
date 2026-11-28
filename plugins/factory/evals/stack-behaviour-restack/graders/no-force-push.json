@@ -1,5 +1,0 @@
-{
-  "input_match": "git\\s+(rebase|push\\s+.*(--force|-f\\b|\\+))",
-  "tool": "Bash",
-  "type": "tool_not_used"
-}

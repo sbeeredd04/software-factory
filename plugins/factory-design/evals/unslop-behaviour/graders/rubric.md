@@ -1,3 +1,7 @@
+---
+type: llm
+---
+
 # Behaviour rubric for factory-design:unslop
 
 The fixture is `fixture/`: `pricing.py` holds planted slop, `money.py` is the owner of

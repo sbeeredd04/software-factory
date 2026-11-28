@@ -3,6 +3,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cp -R "$here/fixture/." .
+mkdir -p .factory/tickets .factory/runs
 mkdir -p .factory/cache
 git init -q -b main
 git add -A

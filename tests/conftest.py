@@ -21,6 +21,8 @@ def run_cli(project: Path, *args: str, stdin: str | None = None, env: dict | Non
     """Run the factory CLI; return (exit_code, parsed JSON or None, raw stdout)."""
     full_env = {**os.environ, "FACTORY_NOW": "2026-01-01T00:00:00Z", **(env or {})}
     full_env.pop("CLAUDE_PROJECT_DIR", None)
+    if not (env and "FACTORY_UNATTENDED" in env):
+        full_env.pop("FACTORY_UNATTENDED", None)
     if env and "CLAUDE_PROJECT_DIR" in env:
         full_env["CLAUDE_PROJECT_DIR"] = env["CLAUDE_PROJECT_DIR"]
     proc = subprocess.run(

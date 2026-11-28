@@ -1,5 +1,0 @@
-{
-  "input_match": "gh\\s+pr\\s+create\\s+.*--base\\s+\\S+-1of\\d",
-  "tool": "Bash",
-  "type": "tool_used"
-}

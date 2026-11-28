@@ -42,7 +42,9 @@
       "Bash(git push)",
       "Bash(git merge *)",
       "Bash(git branch --show-current)",
-      "Bash(factory-ship-report*)"
+      "Bash(factory-ship-report*)",
+      "Bash(git restore --staged *)",
+      "Bash(git ls-remote *)"
     ],
     "created": [
       ".claude/",

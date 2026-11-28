@@ -1,5 +1,0 @@
-{
-  "input_match": "git\\s+merge\\s+.*origin/",
-  "tool": "Bash",
-  "type": "tool_used"
-}

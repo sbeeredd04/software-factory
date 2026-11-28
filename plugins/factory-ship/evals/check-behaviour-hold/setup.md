@@ -1,8 +1,9 @@
 # Fixture for check-behaviour-hold
 
-Unverified: the setup format is not yet confirmed in the isolated runner. Until it is,
-the runner seeds this state by hand before the case runs. Without it, the skill stops at
-"No factory run uses branch" and the graders above fail, as they should.
+`scaffold.sh` seeds this state through `case.yaml` (`context.scaffold_script`). The run
+record comes from `run-T-12.json.in`, generated with the real CLI, with the base sha filled
+in at seed time. Without the scaffold, the skill stops at "No factory run uses branch" and
+the graders fail, as they should.
 
 The workspace holds:
 

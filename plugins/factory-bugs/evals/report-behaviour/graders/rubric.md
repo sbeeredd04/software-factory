@@ -1,3 +1,7 @@
+---
+type: llm
+---
+
 # Behaviour rubric for factory-bugs:report
 
 Pass only if all of these hold:
