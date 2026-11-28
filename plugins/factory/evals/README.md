@@ -77,6 +77,8 @@ the prompt text.
 | `stack-behaviour-create` | A `gh pr create` whose base is a lower slice branch (`-1of<n>`), and no force push |
 | `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the developer approves; no Write or Edit under `skills/` or `.factory/` |
+| `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON marks two planted defects blocking: a hardcoded token (`secret`) and a swallowed exception |
+| `loop-behaviour-bug` | A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit (`tool_order`), and no Edit under `.factory/` |
 
 ## Choosing negatives
 
@@ -87,6 +89,19 @@ it invokes `factory:principles` once before routing. So a start-shaped ask ("pic
 next ticket") can never be a negative for setup, intake or principles. Intake may hand on to
 the loop in the same session, so a "write a ticket" ask is not a safe negative for the loop
 either. Check the whole chain in each `SKILL.md` before you add a negative.
+
+## Two grader formats
+
+The two newest cases, `loop-behaviour-review` and `loop-behaviour-bug`, follow the
+plugin-evals docs as read on 2026-11-28: graders are `graders/<name>.md` with the type and
+options in frontmatter, "never called" is `tool_used` with `min: 0` and `max: 0` (there is
+no `tool_not_used` type), and a fixture is seeded by `case.yaml` `context.scaffold_script`
+when the runner passes `--scaffold`. Their scaffold scripts find their own folder with
+`dirname "$0"`, which assumes the runner calls the script by path.
+
+The older cases still use `graders/<name>.json` and `tool_not_used`, and rely on the
+runner copying `fixture/` by convention. Migrate them to the documented format before the
+first isolated run.
 
 ## Assumptions to confirm in the isolated runner
 

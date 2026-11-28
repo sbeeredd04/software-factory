@@ -22,7 +22,7 @@ yourself, and you do not fix, push or merge anything.
 The check fits after the loop's integrate and report steps (ARCHITECTURE, The loop):
 verify passed, the branch sits on the integration branch, and a pull request is open.
 The run record is the source of truth for that (SPINE AD-8). Read it with
-`factory run show`. Never write files under `.factory/`.
+`factory run show <id>`. Never write files under `.factory/`.
 
 ## Steps in order
 

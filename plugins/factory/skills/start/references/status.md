@@ -5,7 +5,7 @@ Read this when the ask only wants to know where things stand: "what's running", 
 
 ## Steps
 
-1. Run `factory status`. It prints `{"line": "..."}`. Show the line as it is.
+1. Run `factory status`. It prints `{"line": "...", "unattended": true|false}`. Show the line as it is.
 2. Run `factory run list`. It prints `{"runs": [...]}`, one record per ticket.
 3. Show one row per run: ticket, phase, tier, attempts out of `budget.max_attempts`, and
    the branch.

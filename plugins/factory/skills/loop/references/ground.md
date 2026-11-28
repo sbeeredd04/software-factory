@@ -24,7 +24,11 @@ Create and claim before any `factory run advance`; advance refuses a run you do 
 2. Base sha: `git rev-parse origin/<integration_branch>`. With no remote, or when the
    fetch fails, use `git rev-parse HEAD` and say so once in your report.
 3. Branch name: `factory/<id>`. It must not equal `default_branch` or
-   `integration_branch`.
+   `integration_branch`. Exception, a follow-up ticket (PR feedback, `feedback.md`): when
+   its `source` says `follow-up of <old id>` and that run's pull request is still open,
+   use that run's branch and its pushed tip as the base instead:
+   `git rev-parse origin/<old branch>`, then create with `--branch <old branch>` and switch
+   to that branch rather than cutting a new one.
 4. `factory run create <id> --branch factory/<id> --base-sha <sha>`.
    Pass `--max-attempts` only when the ticket names a budget.
 5. Cut the run's branch now: `git switch -c factory/<id> <sha>`. Every record this run
@@ -44,6 +48,10 @@ Create and claim before any `factory run advance`; advance refuses a run you do 
 ## 4. Check the ticket is approved
 
 - Read `.factory/tickets/<id>/ticket.md` and list `.factory/tickets/<id>/examples/`.
+  Run `factory ticket show <id>` for its `kind` (default `feature`) and `after` list. `factory next`
+  already holds a ticket back until every id in `after` has a run in `done`, so you need
+  not check the order yourself; if you were handed one directly whose `after` ids are not
+  all `done` (`factory run show <after id>`), say so and run `factory next` instead.
 - Run `factory verify-lock <id>`. `ok: true` means the examples are frozen and the ticket
   is approved.
 - If there is no ticket folder, no `examples.lock`, or `ok` is false, the ticket is not

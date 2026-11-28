@@ -45,6 +45,16 @@ lines at the top of the plan.
   The kernel enforces this: step 5 is refused with `approval_required` until an answered
   park comes after the latest raise to high. On that refusal, park as above.
 
+## 3a. Shape the plan by kind
+
+Read `kind` from the ticket front matter (default `feature`).
+
+- `bug`: step one of the plan is a test that reproduces the bug and fails on the current
+  code; the fix comes after it (`build.md`, section "Bug: reproduce first").
+- `spike`: the plan is the question, the options and how you will judge them. The
+  outcome is one decision entry, not code (`build.md`, section "Spike").
+- `refactor`: behaviour stays the same; the existing tests are the check.
+
 ## 4. Check scope
 
 If the plan needs work the ticket does not ask for, that is new scope. Park with one

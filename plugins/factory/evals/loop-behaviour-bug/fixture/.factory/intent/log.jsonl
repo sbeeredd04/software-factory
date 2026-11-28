@@ -1,0 +1,1 @@
+{"at": "2026-11-27T00:00:00Z", "id": "I1", "source": "intake", "status": "active", "supersedes": [], "text": "sum-skips-first: cli.py adds every number it is given; python3 cli.py 2 3 4 prints 9; a word still exits 2 with a usage error.", "type": "spec"}

@@ -14,6 +14,17 @@ edit them (SPINE AD-7), so write them now, before any code exists.
   for example "a pure rename has no input to refuse". The freeze accepts either.
 - The prefixes are checked on the file name, so `examples/cli/accept-empty-file.sh` counts.
 
+## By kind
+
+- `bug`: the accept case is the reproduction. It runs the failing behaviour and expects
+  the fixed result, so it fails today and passes once the bug is fixed. Name it
+  `accept-<what-is-fixed>`. When you can run it, confirm it fails; if it passes, the bug
+  is not reproduced, so park with one question instead of freezing.
+- `spike`: write `accept-decision.sh` that runs `factory intent show` and exits non-zero
+  unless an active `decision` entry starts with `<id>:`, plus `NO_REJECT.md` saying a
+  decision has no input to refuse.
+- `feature` and `refactor`: as below. A refactor's accept case runs the existing tests.
+
 ## Make each case runnable
 
 The verifier runs these cases in a fresh subagent without write access (SPINE AD-9). A case

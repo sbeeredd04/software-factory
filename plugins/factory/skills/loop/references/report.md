@@ -12,7 +12,10 @@ Goal: the developer knows in under a minute what happened and what is next.
 
 Four short sections, in this order, plain words:
 
-- **Done**: what changed, in one to three lines, with the pull request link.
+- **Done**: what changed, in one to three lines, with "PR open: <link>" and its CI state
+  (`passing`, `pending` or `failing`) from `gh pr checks <number>`. A run in `done` means
+  verified and PR open, not merged. Never call a change merged unless `gh pr view
+  <number> --json state` says `MERGED`.
 - **Next**: the one thing that should happen next, and who does it (for example "review
   and merge the pull request", or "answer the question below").
 - **Blocked**: what is blocked and why, or "nothing".
@@ -64,7 +67,8 @@ Run `factory next --session <session>`. It prints `{"ticket": <id or null>, "rea
 ## Final report
 
 When you stop, list every ticket you touched in this conversation, one line each: the
-ticket, its phase now, the pull request link, and the open question for any parked run.
+ticket, its phase now, "PR open" with the link and CI state, and the open question for
+any parked run.
 Keep that line per ticket as you go. Each run's record is committed on its own branch, so
 after a compaction rebuild the list from `git branch --list 'factory/*'` and
 `git show factory/<id>:.factory/runs/<id>.json`, keeping runs whose history has a

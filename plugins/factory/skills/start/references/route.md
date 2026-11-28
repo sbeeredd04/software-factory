@@ -29,8 +29,9 @@ and the loop have nothing project-specific to check work against, so route to
 - Tell the developer in one line why you are setting up principles before the work.
 - If the developer declines, or records none, go on to step 6 with the verbatim ask. Do
   not ask again in this conversation.
-- When the ask comes from an event or a module with no developer present, skip this
-  detour and report that the project has no principles yet.
+- When the ask comes from an event or a module with no developer present, or
+  `factory status` shows `unattended: true` (no questions; a gap parks the run), skip
+  this detour and report that the project has no principles yet.
 
 ## Find the ticket the ask names
 
@@ -71,4 +72,6 @@ and a new intake (SPINE AD-7). Ask whether to start that intake.
   error with code `not_found` is normal: no run exists yet and the loop creates it. If it
   shows a run in `parked`, include its `question` so the loop can resume from the answer.
 - A run in `done` or `closed` is finished. If the ask wants more work on it, route to
-  intake as new work.
+  intake as new work. Exception: "fix CI on X" or "address review comments on X / PR #n"
+  goes to `factory:loop` with the ticket id or PR number, whatever the phase; the loop
+  reads the checks and comments and opens any follow-up ticket itself.

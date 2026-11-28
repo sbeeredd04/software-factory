@@ -40,13 +40,18 @@ and reuse it. Pass it to factory:intake and factory:loop with the ask.
    id, report the route in one line, and stop.
 5. **Principles first?** Run `factory intent show`. If no entry in `active` or `pending`
    has `type` `principle`, invoke `factory:principles` once, then come back here with the
-   same verbatim ask. Read `references/route.md`, section "No principles yet".
+   same verbatim ask. Run `factory status`; skip this detour when it shows `unattended: true`, and
+   say in your report that the project has no principles yet. Read `references/route.md`,
+   section "No principles yet".
 6. **Find the ticket.** Decide whether the ask has an approved ticket. Read
    `references/route.md` for what "approved" means and how to check it.
 7. **Route.**
    - No approved ticket: invoke `factory:intake` with the verbatim ask and the session id.
    - Approved ticket: invoke `factory:loop` with the ticket id, the verbatim ask and the
      session id.
+   - "Fix CI on X" or "address review comments on X / PR #n": invoke `factory:loop` with
+     the ticket id or PR number, the verbatim ask and the session id. The loop reads the
+     checks and comments; you do not.
 8. **Report the route.** Say in one line which skill you handed to and why.
 
 ## Rules

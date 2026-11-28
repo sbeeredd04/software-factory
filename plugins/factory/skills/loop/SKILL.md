@@ -4,16 +4,16 @@ description: >-
   Drives approved tickets through ground, plan, build, verify, integrate and report,
   keeping every state change in the factory run record, then continues with the next
   workable ticket. Use when factory:start hands over a ticket, or the developer says "run
-  the loop on X", "work on ticket X", "resume X", "continue the run", "keep going" or "X is
-  answered, carry on". Not for writing or changing a ticket (use factory:intake).
+  the loop on X", "work on ticket X", "resume X", "continue the run", "keep going", "X is
+  answered, carry on", "fix CI on X" or "address review comments on X". Not for writing or changing a ticket (use factory:intake).
 allowed-tools: >-
   Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
   Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
   Bash(git show *), Bash(git branch *), Bash(git switch *), Bash(git checkout -b *),
   Bash(git add *), Bash(git commit *), Bash(git fetch *), Bash(git rev-parse *),
-  Bash(git push *), Bash(git rebase *),
+  Bash(git push *), Bash(git rebase *), Bash(git restore --staged *), Bash(git ls-remote *),
   Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr create *),
-  Bash(gh pr edit *), Bash(gh pr comment *)
+  Bash(gh pr edit *), Bash(gh pr comment *), Bash(gh pr diff *), Bash(gh run view *)
 ---
 
 # Loop
@@ -48,6 +48,7 @@ an id; otherwise mint one once as `factory-<UTC timestamp>` from
 | `report` | Report | `references/report.md` |
 | `parked` | Ground (answered or rejected) | `references/ground.md` |
 | `done`, `closed` | Report the outcome, then run `factory next` | `references/report.md` |
+| any, ask is "fix CI" or "address review comments" | PR feedback | `references/feedback.md` |
 
 Read a reference only when you reach its step. Each one ends by naming the next command.
 
@@ -61,8 +62,9 @@ Read a reference only when you reach its step. Each one ends by naming the next 
    Read `references/plan.md`.
 3. **Build.** Work on the run's branch, never the default branch, in small commits. Run
    `factory-design:unslop` on the diff when it is installed. Read `references/build.md`.
-4. **Verify.** Dispatch the `factory:verifier` subagent in a fresh context and record its
-   verdict with `factory run verdict --evidence-file`. Read `references/verify.md`.
+4. **Verify.** Dispatch `factory:verifier` and `factory:reviewer` in parallel, fresh,
+   combine their results and record one verdict with `factory run verdict --evidence-file`.
+   Read `references/verify.md`.
 5. **Integrate.** Rebase on the integration branch and open or update the pull request
    with `gh`, or a stack with `factory:stack` when the change is too large for one
    review. A conflict or a moved base sends the run back to ground.

@@ -2,27 +2,41 @@
 
 Goal: an independent verdict. You built the change, so you do not grade it.
 
-## 1. Dispatch the verifier
+## 1. Dispatch the verifier and the reviewer
 
-Start the `factory:verifier` subagent with the Agent tool. It runs in a fresh context and
-cannot write files. Give it only:
+Start two subagents with the Agent tool, in parallel, in one message. Each runs in a fresh
+context and cannot write files.
 
-- the ticket id, the branch and the `base_sha` from `factory run show <id>`;
-- the project root.
+- `factory:verifier`: give it the ticket id, the branch and the `base_sha` from
+  `factory run show <id>`, and the project root. It returns
+  `{"verdict": "pass|fail|flaky|environment|mismatch", "evidence": [...]}`.
+- `factory:reviewer`: give it the ticket id, the branch, the `base_sha` and the `tier`
+  from the same record. It returns `{"findings": [{"kind", "file", "line", "detail",
+  "blocking"}]}`.
 
-Do not pass your plan, your reasoning or your own test results; that would bias it.
+Do not pass either one your plan, your reasoning or your own test results; that would
+bias it.
 
-It returns one JSON object: `{"verdict": "pass|fail|flaky|environment|mismatch",
-"evidence": [...]}`. If the reply is not that shape, dispatch it once more. If it fails
-again, treat the verdict as `environment` with the reply as evidence.
+If a reply is not its shape, dispatch that agent once more. A verifier that fails again
+counts as `environment` with the reply as evidence. A reviewer that fails again makes the
+verdict `environment`, with one evidence item `{"check": "review:error", "command": "",
+"result": "error", "detail": "reviewer reply was not valid JSON"}`, so a broken review
+parks the run instead of passing silently.
 
-## 2. Write the evidence file
+## 2. Combine and write the evidence file
 
-`factory run verdict` reads a file that holds a JSON list. Write only the `evidence`
-array, not the whole object, with the Write tool to a file outside the repository's
-tracked paths and outside `.factory/`, for example
-`<temp dir>/factory-<id>-evidence.json`. Use that one path per ticket and overwrite it
-for each verdict.
+Start from the verifier's verdict and its `evidence` list.
+
+- Add one evidence item per blocking finding, whatever the verdict, so one retry fixes
+  both:
+  `{"check": "review:<kind>", "command": "", "result": "fail", "detail": "<file>:<line> <detail>"}`.
+- Verdict `pass` and any blocking finding: the verdict becomes `fail`.
+- Otherwise keep the verifier's verdict. Non-blocking findings go in the report only.
+
+`factory run verdict` reads a file that holds a JSON list. Write only the combined
+evidence array with the Write tool to a file outside the repository's tracked paths and
+outside `.factory/`, for example `<temp dir>/factory-<id>-evidence.json`. Use that one
+path per ticket and overwrite it for each verdict.
 
 ## 3. Record the verdict
 
@@ -42,12 +56,13 @@ The kernel applies the budget (SPINE AD-8). Read the returned `phase`:
 ## 4. Flaky
 
 A flaky verdict means a check failed, then passed on a re-run, with nothing else wrong.
+Re-dispatch only the verifier; keep the reviewer's findings from this attempt.
 
 Count the `rerun` events in the record's history (`factory run show <id>`) since the
 last `advanced` event into `verify`. Do not count from memory.
 
-- No earlier `rerun` in this attempt: dispatch the verifier again, fresh, and record its
-  new verdict.
+- No earlier `rerun` in this attempt: dispatch the verifier again, fresh, combine its
+  new verdict with the reviewer's findings as in step 2, and record it.
 - One earlier `rerun` in this attempt: do not loop. Record it as `environment`, adding one
   evidence item `{"check": "loop", "result": "flaky_twice", "detail": "<the check>"}`, so
   the run parks and the developer sees the unstable check.

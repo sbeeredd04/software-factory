@@ -12,6 +12,8 @@ id: <id>
 title: "<what works when this is done>"
 source: "<where the ask came from: prompt, issue url, or BMad story path>"
 risk: low | medium | high
+kind: feature | bug | refactor | spike
+after: []
 ---
 
 # <title>
@@ -40,6 +42,19 @@ Cite the intent entries it rests on, for example "Serves I3, I7".>
    Then <the observable refusal>
    Example: `examples/reject-<name>.<ext>`
 ```
+
+## Kind and order
+
+- `kind` defaults to `feature`. Use `bug` when the ask reports wrong behaviour that exists
+  today, `refactor` when behaviour must stay the same, and `spike` when the outcome is a
+  decision, not code.
+- A `bug` ticket's Problem states how to reproduce it: the input, the steps, what happens
+  and what should happen.
+- A `spike` ticket's Acceptance has one item: a decision entry `<id>: ...` exists in the
+  intent record and answers the question the ticket asks. The loop writes no code for it.
+- `after` lists ticket ids this ticket depends on. Fill it only when the developer says
+  so ("after X", "depends on X", "once X is done"). `factory next` skips the ticket until
+  every listed id has a run in phase `done`. Leave `after: []` otherwise.
 
 ## Rules
 

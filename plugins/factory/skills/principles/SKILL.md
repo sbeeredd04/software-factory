@@ -21,6 +21,12 @@ You record nothing the developer has not approved. You change the intent record 
 `factory intent` commands; the log is append-only, so a change is a new entry that supersedes
 the old one.
 
+## Unattended
+
+Run `factory status`. When it shows `unattended: true`, no developer is there to approve. Record
+nothing, say in your report that principle capture was skipped because the run is
+unattended, and hand back to factory:start with the original ask.
+
 ## Steps
 
 1. **Read what exists.** Run `factory intent show`. List the active `principle` entries with

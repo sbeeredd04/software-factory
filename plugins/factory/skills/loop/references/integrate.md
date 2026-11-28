@@ -24,7 +24,9 @@ on the run's branch:
    `git status --short .factory/tickets/<id> .factory/intent .factory/runs/<id>.json`.
    Empty output means nothing to commit; go to section 3.
 2. `git add .factory/tickets/<id> .factory/intent/log.jsonl .factory/intent/INTENT.md .factory/runs/<id>.json`
-3. `git commit -m "chore(factory): record ticket and run <id>"`
+3. Run `git diff --cached` and check it for secrets as `build.md` step 3 says; unstage
+   with `git restore --staged <path>` and remove any you find.
+4. `git commit -m "chore(factory): record ticket and run <id>"`
 
 Never add `.factory/runs/<id>.lock`; it is ignored. The record changes again after this
 commit; the next integrate or the developer's merge carries that.
@@ -55,12 +57,19 @@ Only when the base did not move. When the change is too large to review in one g
    One exists: `gh pr edit <number> --body "<body>"`.
 4. The body states the ticket id, the intent version, the tier, the verdict evidence in
    short, and what the change does. No secrets, no home paths.
-5. Read `gh pr checks <number>` once and keep the result as evidence. Pending checks are
-   fine; failing checks go in the report.
+5. Read `gh pr checks <number>` once and keep the CI state as evidence: `passing` (all
+   checks pass), `pending` (any still running) or `failing` (any failed). Pending is fine;
+   failing goes in the report.
+
+If a push or `gh pr create` gave no clear result (a timeout, or an error that does not
+say whether it worked), check before you retry, so you never push twice or open a second
+pull request: `git ls-remote origin <branch>` shows whether the branch is there and at
+which sha, and `gh pr list --head <branch> --state all --json number,url,state` shows
+whether the pull request exists. Retry only the part that did not happen.
 
 You do not merge. Merging belongs to the developer or a module.
 
 ## 5. Move on
 
 Branch on the integration tip, pushed, pull request open:
-`factory run advance <id> report --session <session> --detail "<pr url>"`
+`factory run advance <id> report --session <session> --detail "<pr url>; CI <state>"`

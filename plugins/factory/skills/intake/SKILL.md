@@ -45,7 +45,9 @@ with `claimed_by_other`.
    - `not_found`: use the loop's base. Run `factory config get run.integration_branch`,
      `git fetch origin <branch>`, then `git rev-parse origin/<branch>`. With no remote or a
      failed fetch, use `git rev-parse HEAD` and say so in your report. Then
-     `factory run create <id> --branch factory/<id> --base-sha <sha>`.
+     `factory run create <id> --branch factory/<id> --base-sha <sha>`. For a follow-up of
+     an open pull request (`source: "follow-up of <old id>"`), use the old run's branch and
+     `git rev-parse origin/<old branch>` as the base instead.
    - Then `factory run claim <id> --session <session>`.
    - Phase `ground`: run `factory run advance <id> intake --session <session>`.
    - Phase `parked` with an answer from the developer: resume as `references/questions.md`
@@ -61,10 +63,13 @@ with `claimed_by_other`.
    `factory run advance <id> parked --session <session> --question "<one question>"`.
    Then `factory run release <id> --session <session>`, so the session that gets the answer
    can claim the run. Report the question, your recommendation and the evidence, then stop.
+   Run `factory status`; when it shows `unattended: true`, never wait for an answer;
+   parking with the one question is the correct outcome there.
 
 5. **Write the ticket.** If BMad is installed in the project, read `references/bmad.md` and
    have Sofia write it. Otherwise read `references/ticket-shape.md` and write `ticket.md`
-   yourself in the same shape.
+   yourself in the same shape. Set `kind` (`feature`, `bug`, `refactor`, `spike`) and,
+   when the developer says this ticket depends on another, `after: [<id>, ...]`.
 
 6. **Write the examples.** Read `references/examples.md`. Write the cases under
    `.factory/tickets/<id>/examples/`.

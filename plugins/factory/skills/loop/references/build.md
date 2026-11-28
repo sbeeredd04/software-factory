@@ -19,13 +19,41 @@ them, and the verifier would report `mismatch`.
 If the run came back through ground only because integrate rebased the branch onto a moved
 base, and nothing needs to change, skip to step 4.
 
+## 2a. Bug: reproduce first
+
+For `kind: bug`, before any fix. Skip this section when `git log --oneline <base_sha>..HEAD`
+already shows a `reproduce <id>` commit (a retry or a rebase); never write a second one.
+
+1. Write one test, in the project's test style, that reproduces the bug. Run it and see it
+   fail for the reason the ticket states.
+2. Commit it alone, test files only:
+   `git commit -m "test(<scope>): reproduce <id>"`. The verifier checks that this commit
+   fails without the fix and passes with it.
+3. Then make the fix in step 3, in later commits typed `fix(<scope>): ...`.
+
+If you cannot make it fail, do not guess a fix. Park with one question that says what you
+tried and asks for the missing detail:
+`factory run advance <id> parked --session <session> --question "<one question>"`.
+When the developer agrees it is not a bug, ground closes the run from the park with the
+evidence as `--detail` (no-fix).
+
+## 2b. Spike
+
+For `kind: spike`, write no code. Investigate, then record the outcome:
+`factory intent append --type decision --source event --text "<id>: <decision and why>"`,
+then `factory intent render`. Go to step 5; integrate commits the intent record.
+
 ## 3. Make the change
 
 - Follow the plan from the last `advanced` event into `build`.
 - Work in small steps. After each step that leaves the code working, commit:
   `git add <paths>` then `git commit -m "<type>(<scope>): <what>"`.
-  Add paths by name. Do not add secrets, and leave `.factory/` files to integrate, which
-  commits the ticket, the intent record and the run record together.
+  Add paths by name. Leave `.factory/` files to integrate, which commits the ticket, the
+  intent record and the run record together.
+- Before each commit, run `git diff --cached` and read it for keys, tokens, passwords,
+  private keys (`BEGIN ... PRIVATE KEY`) and `.env` content. If you find one, unstage it
+  with `git restore --staged <path>`, remove the secret from the file (read it from the
+  environment instead), and stage again. Never commit a secret.
 - Run the project's checks as you go. Read the commands with
   `factory config get checks.test` and `factory config get checks.lint`, and run each.
   An empty list means none is configured; rely on the examples.

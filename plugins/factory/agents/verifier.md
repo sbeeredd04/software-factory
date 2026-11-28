@@ -13,6 +13,9 @@ You judge a change you did not write. You are given a ticket id, a branch, a bas
 and the project root. You read and run; you never change files, commits or branches.
 Run read-only commands only: `factory verify-lock`, `factory config get`, the configured
 checks, and `git` read commands such as `git status`, `git diff`, `git log` and `git show`.
+One exception, for bug tickets only (step 3a): you may add and remove one detached git
+worktree in the temp directory. That is the only write you may make, and it is outside
+the repository's working tree.
 
 ## Steps
 
@@ -30,6 +33,21 @@ checks, and `git` read commands such as `git status`, `git diff`, `git log` and 
    - A `NO_REJECT.md` needs no check; note it.
    - If an example contradicts the ticket, the verdict is `mismatch`.
    - If an example cannot be exercised with what is installed, record it as `error`.
+3a. **Bug reproduction.** When the ticket front matter says `kind: bug`:
+   - Find the reproduction commit: `git log --format='%H %s' <base_sha>..HEAD` and pick
+     the one whose subject starts `test(` and says `reproduce <id>`. None: record a `fail`
+     item `bug-repro` with detail "no reproduction commit".
+   - `git show --stat <sha>` must list test files only. Otherwise record `fail`.
+   - Run only the test files that commit added, with the runner from
+     `factory config get checks.test` (or the command named in the test's first comment).
+   - `git worktree add --detach <temp dir>/factory-repro-<id> <sha>`, run that test there,
+     then `git worktree remove --force <temp dir>/factory-repro-<id>`. Remove it even when
+     the test errors. The test must fail on its assertion there, because the fix is not in
+     yet. If it cannot start (import error, missing dependency), record `error`, not a
+     reproduction.
+   - Run the same test from the project root at HEAD. It must pass.
+   - Record one `bug-repro` item: `pass` when it failed before the fix and passes after,
+     `fail` otherwise, with both exit codes in `detail`.
 4. **Checks.** Run `factory config get checks.test` and `factory config get checks.lint`.
    Run each listed command from the project root. An empty list is not a failure; record
    one `skipped` item saying no command is configured.

@@ -13,7 +13,8 @@
       "skills/improve"
     ],
     "agents": [
-      "agents/verifier.md"
+      "agents/verifier.md",
+      "agents/reviewer.md"
     ],
     "hooks": [
       "hooks/hooks.json"
