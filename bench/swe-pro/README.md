@@ -22,9 +22,13 @@ leaderboard, for the reasons under Deviations.
   It is never derived from the task's hidden tests.
 - **Scoring.** `regrade.py` applies each trial's `agent/model.patch` to a fresh image and
   runs the task's own `tests/test.sh`. That reward is the score. The in-place verifier
-  reward is reported beside it as a consistency check.
+  reward is reported beside it as a consistency check. It is expected to disagree when the
+  agent commits a change to a test file: `test.sh` resets test files to `HEAD` before it
+  applies the hidden test patch, so in place that patch conflicts with the agent's commit,
+  while on a fresh image `HEAD` is the task's base, as in the official harness.
 - **Patch.** The diff of the final tree against the commit recorded after setup, with
-  `.factory/` and `.claude/` excluded. Commits the agent made are included.
+  `.factory/` and `.claude/` excluded. Commits the agent made are included. Files that were
+  already untracked when the trial started are left out, in both arms.
 - **Validity.** A factory trial counts only when the plugins installed and loaded and
   `/factory:start` expanded. Infrastructure failures (Harbor exceptions, OOM, timeouts
   before the agent ran) are rerun, not scored. Invalid trials are reported, not dropped.

@@ -31,8 +31,12 @@ REPO = (
     '|| git -C /testbed rev-parse --show-toplevel 2>/dev/null || echo /app); cd "$repo"'
 )
 EXCLUDE = "':(exclude).factory' ':(exclude).claude'"
+# Files already untracked when the trial starts (a database dump left in the image, say) are
+# not the agent's work: they are unstaged again before the diff, in both arms.
 CAPTURE = (
     f"{REPO}; mkdir -p /logs/agent; git add -A 2>/dev/null; "
+    f"[ -s {STATE}/untracked_at_start ] && tr '\\n' '\\0' < {STATE}/untracked_at_start "
+    "| xargs -0 git reset -q -- 2>/dev/null; "
     f"git diff --cached --binary \"$(cat {STATE}/setup_sha)\" -- . {EXCLUDE} > /logs/agent/model.patch; "
     "git reset -q 2>/dev/null; wc -c < /logs/agent/model.patch"
 )
@@ -131,8 +135,10 @@ class BaselineClaude(ClaudeCode):
         await self.exec_as_agent(
             environment,
             command=(
-                "set -euo pipefail; curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh"
-                f" | bash -s -- {shlex.quote(target)} && "
+                # The download fails transiently (HTTP/2 stream resets); retry before giving up.
+                "set -uo pipefail; for i in 1 2 3 4; do "
+                "curl -fsSL --retry 3 https://downloads.claude.ai/claude-code-releases/bootstrap.sh"
+                f" | bash -s -- {shlex.quote(target)} && break; [ $i = 4 ] && exit 1; sleep $((i * 10)); done && "
                 "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc && "
                 'export PATH="$HOME/.local/bin:$PATH" && claude --version'
             ),
@@ -144,7 +150,8 @@ class BaselineClaude(ClaudeCode):
         await self.exec_as_root(environment, f"mkdir -p {STATE} && chmod 777 {STATE}")
         start = await self.exec_as_agent(
             environment,
-            f"{REPO}; git rev-parse HEAD > {STATE}/base_sha; cat {STATE}/base_sha; "
+            f"{REPO}; git rev-parse HEAD > {STATE}/base_sha; "
+            f"git ls-files --others --exclude-standard > {STATE}/untracked_at_start; cat {STATE}/base_sha; "
             "git status --porcelain | wc -l; pwd",
         )
         base, dirty, repo = (start.stdout or "").split()[-3:]

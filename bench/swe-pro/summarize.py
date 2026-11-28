@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 # Hosts or commands that could fetch the upstream fix. Package installs are flagged too, for
 # a human to read; they are not proof of leakage.
 AUDIT = {
-    "github": re.compile(r"github\.com|githubusercontent\.com|api\.github"),
+    # URLs only: a bare `github.com/x/y` is a Go import path in an edit, not a fetch.
+    "github": re.compile(r"https?://[^\s\"']*(github\.com|githubusercontent\.com)"),
     "git_remote": re.compile(r"git\s+(clone|fetch|pull|remote\s+add|ls-remote)"),
     "package_index": re.compile(r"pip3?\s+(install|download)|npm\s+(install|i|view)\b|yarn\s+add|go\s+(get|mod\s+download)|pypi\.org|registry\.npmjs|proxy\.golang"),
     "web_tool": re.compile(r'"name":\s*"(WebFetch|WebSearch)"'),
