@@ -15,7 +15,7 @@ from factory_cli.common import (
     MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project,
 )
 
-AREA_NAMES = ("project", "config", "setup", "modules", "intent", "tickets", "runs", "tier", "guard", "context")
+AREA_NAMES = ("project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier", "guard", "context")
 _INTERNAL = (OSError, KeyError, TypeError, ValueError)
 
 

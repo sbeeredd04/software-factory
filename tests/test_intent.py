@@ -162,3 +162,13 @@ def test_concurrent_appends_get_unique_sequential_ids(project: Path) -> None:
     assert codes == [0] * 8
     ids = [json.loads(line)["id"] for line in _log(project).read_text().splitlines()]
     assert ids == [f"I{n}" for n in range(1, 9)]
+
+
+def test_lesson_entry_appends_and_renders_in_lessons(project: Path) -> None:
+    code, data, _ = _append(project, "--source", "event", kind="lesson", text="run the slow suite before verify")
+    assert (code, data) == (0, {"id": "I1", "version": 1})
+    _append(project, "--source", "developer", kind="lesson", text="ask before renaming public APIs")
+    run_cli(project, "intent", "render")
+    text = (project / ".factory" / "intent" / "INTENT.md").read_text()
+    section = text.split("## Lessons", 1)[1]
+    assert "run the slow suite before verify" in section and "ask before renaming public APIs" in section

@@ -36,7 +36,8 @@ Park only through a legal transition (SPINE AD-8), always with `--question`:
 
 Release your claim after you park, so the session that gets the answer can claim the run.
 
-Then follow `report.md` and stop.
+Then follow `report.md`. It reports the question and moves on with `factory next`; the
+parked run waits for the developer.
 
 ## After the answer
 

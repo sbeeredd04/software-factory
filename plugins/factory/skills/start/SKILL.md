@@ -35,16 +35,19 @@ and reuse it. Pass it to factory:intake and factory:loop with the ask.
    too: a status answer never invokes `factory:setup`.
 3. **Unhealthy?** If `healthy` is false, invoke `factory:setup`. When setup reports the
    project healthy, come back to step 1 once. If it is still unhealthy, stop and report.
-4. **Principles first?** Run `factory intent show`. If no entry in `active` or `pending`
+4. **Improve ask?** If the ask wants to improve the factory, asks what runs have taught
+   us, or asks for a retro, invoke `factory:improve` with the verbatim ask and the session
+   id, report the route in one line, and stop.
+5. **Principles first?** Run `factory intent show`. If no entry in `active` or `pending`
    has `type` `principle`, invoke `factory:principles` once, then come back here with the
    same verbatim ask. Read `references/route.md`, section "No principles yet".
-5. **Find the ticket.** Decide whether the ask has an approved ticket. Read
+6. **Find the ticket.** Decide whether the ask has an approved ticket. Read
    `references/route.md` for what "approved" means and how to check it.
-6. **Route.**
+7. **Route.**
    - No approved ticket: invoke `factory:intake` with the verbatim ask and the session id.
    - Approved ticket: invoke `factory:loop` with the ticket id, the verbatim ask and the
      session id.
-7. **Report the route.** Say in one line which skill you handed to and why.
+8. **Report the route.** Say in one line which skill you handed to and why.
 
 ## Rules
 

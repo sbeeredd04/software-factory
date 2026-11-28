@@ -44,7 +44,9 @@ commit; the next integrate or the developer's merge carries that.
 
 ## 4. Push and open or update the pull request
 
-Only when the base did not move:
+Only when the base did not move. When the change is too large to review in one go (tier
+`medium` or `high` with commits that split into parts a reviewer reads apart), invoke
+`factory:stack` instead of the steps below; it opens the stack and advances the run.
 
 1. `git push -u origin <branch>`. Never push to the default or integration branch.
    If the push is rejected, read the reason, and go to ground as in step 3.

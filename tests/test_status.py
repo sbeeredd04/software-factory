@@ -46,7 +46,8 @@ def test_populated_project_summarises(project, cli):
     code, data, _ = cli(project, "status")
     assert code == 0
     assert data["line"] == (
-        "Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1."
+        "Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. "
+        "Read .factory/intent/INTENT.md before changing behaviour."
     )
 
 
@@ -56,6 +57,22 @@ def test_set_up_without_runs_or_intent(project, cli):
     assert data["line"] == (
         "Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0."
     )
+
+
+def test_read_intent_hint_is_last_even_after_unreadable_note(project, cli):
+    state = set_up(project)
+    (state / "intent" / "log.jsonl").write_text('{"id": "I1", "type": "note", "text": "t"}\n', encoding="utf-8")
+    (state / "runs" / "T9.json").write_text("not json", encoding="utf-8")
+    _, data, _ = cli(project, "status")
+    assert data["line"].endswith(
+        "1 unreadable run records; run factory doctor. Read .factory/intent/INTENT.md before changing behaviour."
+    )
+
+
+def test_no_read_intent_hint_at_intent_v0(project, cli):
+    set_up(project)
+    _, data, _ = cli(project, "status")
+    assert "INTENT.md" not in data["line"]
 
 
 def test_status_is_single_line(project, cli):

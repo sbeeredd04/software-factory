@@ -3,9 +3,21 @@
   "name": "factory",
   "version": "0.1.0",
   "adds": {
-    "skills": ["skills/start", "skills/setup", "skills/intake", "skills/loop", "skills/principles"],
-    "agents": ["agents/verifier.md"],
-    "hooks": ["hooks/hooks.json"],
+    "skills": [
+      "skills/start",
+      "skills/setup",
+      "skills/intake",
+      "skills/loop",
+      "skills/principles",
+      "skills/stack",
+      "skills/improve"
+    ],
+    "agents": [
+      "agents/verifier.md"
+    ],
+    "hooks": [
+      "hooks/hooks.json"
+    ],
     "checks": []
   }
 }

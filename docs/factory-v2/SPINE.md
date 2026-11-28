@@ -4,7 +4,7 @@ type: architecture-spine
 purpose: build-substrate
 altitude: initiative
 paradigm: 'microkernel (core plugin + module plugins); the loop is a persisted state machine'
-scope: 'Factory v2 core: plugin layout, module contract, setup, project state, intent record, run record, loop, verify, tiers, permission profile, skill evals; first modules ship, bugs, stacks'
+scope: 'Factory v2 core: plugin layout, module contract, setup, project state, intent record, run record, loop, verify, tiers, permission profile, skill evals; first modules ship, bugs, design'
 status: final
 created: '2026-11-27'
 updated: '2026-11-27'
@@ -56,7 +56,7 @@ Dependency rules:
 - **Prevents:** collisions with v1 `sf-*` names, and renaming skills one by one after M1.
 - **Rule:**
   - The core plugin is `factory`.
-  - Its skills are addressed as `factory:<skill>`, with short names: `start`, `setup`, `intake`, `loop`, `principles`.
+  - Its skills are addressed as `factory:<skill>`, with short names: `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`.
   - Module plugins are named `factory-<module>`.
   - Renaming after M1 changes plugin names only.
 
@@ -140,10 +140,11 @@ Dependency rules:
 - **Binds:** R7, R8, R13.
 - **Prevents:** edited history, and runs that can't say which intent they used.
 - **Rule:**
-  - **Entry shape:** each line of `intent/log.jsonl` is `{"id": "I<n>", "at", "type": "spec|principle|decision|preference|note", "text", "source": "prompt|intake|developer|event", "supersedes": [], "status": "active|pending"}`.
+  - **Entry shape:** each line of `intent/log.jsonl` is `{"id": "I<n>", "at", "type": "spec|principle|decision|preference|note|lesson", "text", "source": "prompt|intake|developer|event", "supersedes": [], "status": "active|pending"}`.
   - **No edits:** lines are never edited.
     - A change appends a line that supersedes an earlier one.
     - A pending entry is resolved by appending an active entry that supersedes it.
+  - **Lessons:** `type: lesson` entries record what a run taught (`--source event` when the loop learns it, `--source developer` when the developer says it). The loop's report step writes one after a hard run (retries, a park, a rerun or a mismatch); `factory:improve` promotes repeats into principles, checks or factory issues. INTENT.md shows them under Lessons.
   - **Versions:** the version is the line count, and every run record stores the `intent_version` it read.
   - **Principles:**
     - Project principles are `type: principle` entries.
@@ -258,7 +259,7 @@ Dependency rules:
 - **Prevents:** large always-loaded instructions.
 - **Rule:**
   - **Skill size:** each `SKILL.md` is at most 120 lines, frontmatter included, and routes to `references/<step>.md`, read only when that step runs.
-  - **Session start:** nothing is injected except one status line. The SessionStart hook runs `factory status --hook`, which prints `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": <line>}}` and always exits 0. Plain `factory status` prints `{line}`.
+  - **Session start:** nothing is injected except one status line. The SessionStart hook runs `factory status --hook`, which prints `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": <line>}}` and always exits 0. Plain `factory status` prints `{line}`. When the intent version is above 0, the line ends with "Read .factory/intent/INTENT.md before changing behaviour."
   - **Measurement:** `factory context-size --plugin-root DIR` reports `{start_bytes, status_bytes, full_bytes}`, which is the R6 baseline.
     - `status_bytes` is the measured status line of the project plus its newline.
     - `start_bytes` counts skill frontmatter descriptions (and `when_to_use`) plus `status_bytes`.
@@ -290,16 +291,28 @@ Dependency rules:
 ### AD-15: First modules
 
 - **Binds:** tracker V8, E7, E8.
-- **Prevents:** ship, bug and stack logic leaking into the core.
+- **Prevents:** ship, bug and design logic leaking into the core.
 - **Rule:**
   - **The modules:** three module plugins, each depending on `factory`:
     - `factory-ship`: V8 ship readiness;
     - `factory-bugs`: E7, a bug report turned into a reproducible issue with a failing check;
-    - `factory-stacks`: E8 stacked PRs.
+    - `factory-design`: design review and cleanup, with the skills `design` (router), `smell-audit`, `refactor`, `pattern-judgment` and `unslop`.
+  - **Stacked PRs (E8) are core:** `factory:stack` lives in the core plugin. Stacking is a workflow on top of the loop, not a capability that needs its own install, so it is not a module.
   - **Access:**
     - They read state through `factory run show`, and write only through the CLI's public commands.
     - Their GitHub calls go through `gh`.
   - **Order:** they are built after the core.
+
+### AD-16: Long-horizon work and memory
+
+- **Binds:** R5, R8, R12.
+- **Prevents:** a loop that stops after one ticket, and memory kept outside the repo.
+- **Rule:**
+  - **Continue:** after a run reaches `done` or `parked`, the loop calls `factory next` and keeps going with the ticket it names. A park reports its question and the loop moves on to the next ticket. It stops when `next` returns `ticket: null`, or when the same ticket comes back with its phase unchanged.
+  - **Pick order:** `factory next [--session S]` returns `{ticket, reason}`. It picks the oldest run (by its `created` event) that is not `done`, `closed` or `parked` and not held by another session's live claim; else a frozen ticket with no run record, by id; else `null`, with a reason naming the parked runs that wait on the developer.
+  - **Memory:** the intent log (specs, principles, decisions, lessons) and the run records. Both are tracked in the repo, so any session, on any machine, picks up where the last one stopped. There is no other memory store.
+  - **Improve:** later runs read lessons through INTENT.md; `factory:improve` proposes at most three promotions of repeated lessons, each approved by the developer.
+  - **Optional modules:** a core skill may name a module skill only as "when installed" (for example `factory-design:unslop`); the core never depends on one.
 
 ## Kernel CLI
 
@@ -312,7 +325,7 @@ Dependency rules:
 | `module check [--root DIR]` | static manifest check | `modules[]`, `problems[]` |
 | `config show` / `config get KEY` | effective config | `config` / `value`, `unknown_keys[]` |
 | `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
-| `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry | `id`, `version` |
+| `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
 | `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
 | `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
@@ -321,6 +334,7 @@ Dependency rules:
 | `run verdict ID --session --verdict --evidence-file F` | record verify result, apply budget | record |
 | `run show ID` / `run list` | read | record / `runs[]` |
 | `run raise-tier ID TIER --session` | raise only | record |
+| `next [--session S]` | pick the next workable ticket (AD-16) | `ticket` (id or null), `reason` |
 | `tier ID` | compute, store max | `tier`, `reasons[]` |
 | `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line` / `hookSpecificOutput` |
@@ -387,14 +401,14 @@ plugins/factory/
   factory-module.json
   defaults.toml
   bin/factory
-  factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,tier,guard,context}.py
+  factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks}.py   # helpers, no commands
-  skills/{start,setup,intake,loop,principles}/SKILL.md + references/
+  skills/{start,setup,intake,loop,principles,stack,improve}/SKILL.md + references/
   references/principles.md
   agents/verifier.md
   hooks/hooks.json
   evals/<case>/prompt.md, graders/
-plugins/factory-ship/, plugins/factory-bugs/, plugins/factory-stacks/
+plugins/factory-ship/, plugins/factory-bugs/, plugins/factory-design/
 tests/fixtures/plugins/{toy-a,toy-b}/
 scripts/skill_lint.py, scripts/check.sh
 docs/factory-v2/ (SPINE.md, SKILL-STANDARD.md), docs/research/factory-v2/
@@ -409,10 +423,10 @@ AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
 | R2 setup and doctor | `factory:setup`, `factory setup/doctor/repair` | AD-4, AD-5 |
 | R3 overrides | `.factory/overrides.toml`, defaults.toml | AD-5 |
 | R4 intake | `factory:intake` + BMad v7 | AD-7, AD-14 |
-| R5 loop | `factory:loop`, `factory run` | AD-8, AD-9, AD-14 |
+| R5 loop | `factory:loop`, `factory run`, `factory next` | AD-8, AD-9, AD-14, AD-16 |
 | R6 router | SKILL.md + references, `factory context-size` | AD-12 |
 | R7 principles | `factory:principles`, intent entries | AD-6 |
-| R8, R13 intent record | `.factory/intent/` | AD-5, AD-6 |
+| R8, R13 intent record | `.factory/intent/` | AD-5, AD-6, AD-16 |
 | R9 frozen examples | `factory freeze/verify-lock/guard` | AD-7 |
 | R10, R11 skill craft | SKILL-STANDARD.md, skill_lint.py, evals/ | AD-13 |
 | R12 run record | `.factory/runs/`, `factory run` | AD-8 |
@@ -424,7 +438,7 @@ AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
 - **Event triggers and GitHub Action wiring (E1 to E6):** they come after the core loop runs, and they enter through AD-14.
 - **Full gates (V1):** they build on AD-9 verdicts.
 - **Prompt capture (I2):** when built, it appends `source: prompt` entries through AD-6.
-- **The benchmark runner (B1):** it lives outside this repository.
+- **The benchmark runner (B1):** the harness lives in `bench/`; every trial runs in a Docker container, never in this checkout.
 - **Version ranges on dependencies:** they wait until release tags exist.
 - **Sandbox settings:** these are optional. They are offered once validated with auto mode in the isolated runner.
 - **Unverified until the isolated runner runs:**

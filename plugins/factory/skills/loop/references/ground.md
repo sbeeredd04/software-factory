@@ -27,6 +27,10 @@ Create and claim before any `factory run advance`; advance refuses a run you do 
    `integration_branch`.
 4. `factory run create <id> --branch factory/<id> --base-sha <sha>`.
    Pass `--max-attempts` only when the ticket names a budget.
+5. Cut the run's branch now: `git switch -c factory/<id> <sha>`. Every record this run
+   writes, and any lesson, then lands on its own branch, and the next ticket starts clean.
+   If git refuses because of local changes, show `git status --short` and escalate with
+   one question.
 
 ## 3. Claim
 
@@ -73,7 +77,8 @@ it, that is an intent mismatch: escalate (`escalate.md`).
     then `factory intent render`.
   - Rejected: `factory run advance <id> closed --session <session> --detail "<reason>"`,
     then report. Do not pass `--answer` here; only parked to ground takes it.
-  - No answer yet: report the open question, release your claim, and stop.
+  - No answer yet: report the open question, release your claim, and run
+    `factory next` (`report.md`, section "Next ticket").
 
 ## Base moved or branch already pushed
 

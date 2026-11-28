@@ -1,11 +1,11 @@
 ---
 name: loop
 description: >-
-  Drives one approved ticket through ground, plan, build, verify, integrate and report,
-  keeping every state change in the factory run record. Use when factory:start hands over a
-  ticket, or the developer says "run the loop on X", "work on ticket X", "resume X",
-  "continue the run" or "X is answered, carry on". Not for writing or changing a ticket
-  (use factory:intake) and not for choosing what to work on (use factory:start).
+  Drives approved tickets through ground, plan, build, verify, integrate and report,
+  keeping every state change in the factory run record, then continues with the next
+  workable ticket. Use when factory:start hands over a ticket, or the developer says "run
+  the loop on X", "work on ticket X", "resume X", "continue the run", "keep going" or "X is
+  answered, carry on". Not for writing or changing a ticket (use factory:intake).
 allowed-tools: >-
   Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
   Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
@@ -18,11 +18,15 @@ allowed-tools: >-
 
 # Loop
 
-You own one ticket from grounding to a report. The run record is the state machine
+You take one ticket at a time from grounding to a report, then pick up the next one
+with `factory next` until no workable ticket is left. The run record is the state machine
 (SPINE AD-8). You change it only with `factory run ...` commands, and every command prints
 one JSON object. After each `factory run advance` or `factory run verdict`, read the
 `phase` it returns and go to the step for that phase. Do not track attempts or phases in
 your head; the record is the truth.
+
+All state lives in the run record and the intent log. After a compaction or in a new
+session, resume with `factory next` and ground on the ticket it returns.
 
 ## Session id
 
@@ -43,7 +47,7 @@ an id; otherwise mint one once as `factory-<UTC timestamp>` from
 | `integrate` | Integrate | `references/integrate.md` |
 | `report` | Report | `references/report.md` |
 | `parked` | Ground (answered or rejected) | `references/ground.md` |
-| `done`, `closed` | Report the outcome and stop | `references/report.md` |
+| `done`, `closed` | Report the outcome, then run `factory next` | `references/report.md` |
 
 Read a reference only when you reach its step. Each one ends by naming the next command.
 
@@ -53,16 +57,20 @@ Read a reference only when you reach its step. Each one ends by naming the next 
    Create the run if there is none, then claim it. Read `references/ground.md`.
 2. **Plan.** Scale the plan to the tier from `factory tier <id>`. A high tier parks the
    run with one question; the developer's answer resumes it, and only then does the kernel
-   allow plan to build. Read `references/plan.md`.
-3. **Build.** Work on the run's branch, never the default branch, in small commits.
-   Read `references/build.md`.
+   allow plan to build. For a high tier or a new subsystem, fix the invariants first.
+   Read `references/plan.md`.
+3. **Build.** Work on the run's branch, never the default branch, in small commits. Run
+   `factory-design:unslop` on the diff when it is installed. Read `references/build.md`.
 4. **Verify.** Dispatch the `factory:verifier` subagent in a fresh context and record its
    verdict with `factory run verdict --evidence-file`. Read `references/verify.md`.
 5. **Integrate.** Rebase on the integration branch and open or update the pull request
-   with `gh`. A conflict or a moved base sends the run back to ground.
+   with `gh`, or a stack with `factory:stack` when the change is too large for one
+   review. A conflict or a moved base sends the run back to ground.
    Read `references/integrate.md`.
-6. **Report.** Say what is done, what is next, what is blocked, and the evidence.
-   Read `references/report.md`.
+6. **Report.** Say what is done, what is next, what is blocked, and the evidence. Record
+   one lesson when the run was hard. Read `references/report.md`.
+7. **Next ticket.** Run `factory next --session <session>`. A ticket: ground on it.
+   `null`: stop and give the final report. Read `references/report.md`, section "Next ticket".
 
 ## Escalate only for four reasons
 

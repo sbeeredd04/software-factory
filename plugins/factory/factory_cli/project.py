@@ -15,6 +15,7 @@ from factory_cli.common import Context, FactoryError, read_json
 INSTALLED_FILE = "installed.json"
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
+READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
 
 
@@ -82,12 +83,15 @@ def status_line(ctx: Context) -> str:
         return NOT_SET_UP
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
+    intent_version = _intent_version(ctx)
     line = (
-        f"Factory {version}: set up; intent v{_intent_version(ctx)}; "
+        f"Factory {version}: set up; intent v{intent_version}; "
         f"runs: {_format_counts(counts)}; parked questions: {questions}."
     )
     if unreadable:
         line += f" {unreadable} unreadable run records; run factory doctor."
+    if intent_version > 0:
+        line += f" {READ_INTENT}"
     return line
 
 

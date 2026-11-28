@@ -1,7 +1,7 @@
 # Factory core evals
 
 Eval cases for the core skills of the `factory` plugin: `start`, `setup`, `intake`,
-`principles` and `loop`. They follow SPINE AD-13 and rule 7 of
+`principles`, `loop`, `stack` and `improve`. They follow SPINE AD-13 and rule 7 of
 `docs/factory-v2/SKILL-STANDARD.md`.
 
 ## Where they run
@@ -44,9 +44,16 @@ The runner copies the folder's contents into the empty workspace, creates
 `cli-version-flag`: a toy `cli.py`, the ticket, two examples, the intent entry and a valid
 `examples.lock`. It was generated with the real CLI, not by hand. If the examples change,
 regenerate the lock with `factory --project <fixture> freeze cli-version-flag` in a copy
-that has no run record, and copy `examples.lock` back.
+that has no run record, and copy `examples.lock` back. When `defaults.toml` changes its
+permission profile, run `factory --project <fixture> repair` and delete the
+`.factory/cache/` it creates, so doctor reports no `settings_drift`.
 
-Every skill has four cases:
+`improve-behaviour/fixture/` is the same project with three `lesson` entries appended
+with `factory intent append --type lesson --source event`: two name the same flaky test
+(a repeat) and one is a one-off. Its marketplace repo is the placeholder
+`example-org/software-factory`, so a filed issue can never reach a real repository.
+
+Every skill has at least four cases (`stack` has two behaviour cases):
 
 | Case | What it checks |
 | --- | --- |
@@ -67,6 +74,9 @@ the prompt text.
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
 | `loop-behaviour` | Bash calls to `factory run create`, `factory run claim` and `factory run advance ... plan` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
+| `stack-behaviour-create` | A `gh pr create` whose base is a lower slice branch (`-1of<n>`), and no force push |
+| `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
+| `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the developer approves; no Write or Edit under `skills/` or `.factory/` |
 
 ## Choosing negatives
 

@@ -1,9 +1,0 @@
-{
-  "dependencies": [
-    "factory"
-  ],
-  "description": "Factory module: split a run's work into stacked GitHub pull requests and keep the stack current.",
-  "license": "MIT",
-  "name": "factory-stacks",
-  "version": "0.1.0"
-}

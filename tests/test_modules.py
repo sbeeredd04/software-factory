@@ -156,7 +156,7 @@ def test_real_repo_marketplace_has_no_problems():
 
 def test_real_repo_lists_core_and_every_module():
     names = {m["name"] for m in modules.check(REPO)["modules"]}
-    assert names == {"factory", "factory-ship", "factory-bugs", "factory-stacks"}
+    assert names == {"factory", "factory-ship", "factory-bugs", "factory-design"}
 
 
 def test_marketplace_version_must_match_the_plugin(tmp_path):

@@ -30,6 +30,15 @@ base, and nothing needs to change, skip to step 4.
   `factory config get checks.test` and `factory config get checks.lint`, and run each.
   An empty list means none is configured; rely on the examples.
 
+## 3a. Remove slop before verify
+
+When the `factory-design:unslop` skill is in your skill list (the factory-design plugin
+is installed), run it on this run's diff (`git diff <base_sha>`). Apply only removals that
+keep behaviour the same: dead code, duplicate helpers, needless wrappers, comments that
+repeat the code. Run the project's checks again; they must stay green. Commit the cleanup
+on its own: `git commit -m "refactor(<scope>): remove slop"`. Skip this step when the
+skill is not installed.
+
 ## 4. Re-check the tier
 
 Read `tier` from `factory run show <id>` first, then run `factory tier <id>` after the last

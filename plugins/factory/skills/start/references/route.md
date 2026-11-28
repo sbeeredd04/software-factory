@@ -1,7 +1,7 @@
 # Route the ask
 
 Read this when you check health (step 1), when the project has no principles yet
-(step 4), and when you decide where the ask goes (steps 5 and 6).
+(step 5), and when you decide where the ask goes (steps 6 and 7).
 
 ## Read the doctor result
 
@@ -27,7 +27,7 @@ and the loop have nothing project-specific to check work against, so route to
 - Do this once per conversation, and only for asks that start work, never for a status
   question.
 - Tell the developer in one line why you are setting up principles before the work.
-- If the developer declines, or records none, go on to step 5 with the verbatim ask. Do
+- If the developer declines, or records none, go on to step 6 with the verbatim ask. Do
   not ask again in this conversation.
 - When the ask comes from an event or a module with no developer present, skip this
   detour and report that the project has no principles yet.
@@ -38,9 +38,10 @@ and the loop have nothing project-specific to check work against, so route to
 2. If there is none, list `.factory/tickets/` with Glob (`.factory/tickets/*/ticket.md`)
    and run `factory run list`. Match the ask to a ticket only when the match is plain,
    for example "continue the parked run" with exactly one parked run.
-3. Words like "pick up the next ticket" mean: an approved ticket that has no run, or whose
-   run is not in `done` or `closed`. Prefer one with a run in progress. If more than one
-   fits, list them and ask the developer which one, as your one question.
+3. Words like "pick up the next ticket" or "keep going": run
+   `factory next --session <session>`. It prints `{"ticket": <id or null>, "reason"}`.
+   A ticket id is the one to route to the loop. `null` means nothing is workable; report
+   the `reason` and stop.
 
 ## What "approved" means
 

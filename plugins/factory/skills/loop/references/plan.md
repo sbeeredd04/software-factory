@@ -22,6 +22,14 @@ Goal: a plan sized to the risk, inside the approved ticket.
    Above `tier.medium_lines`, raise to `medium` the same way.
 3. A tier is raised, never lowered. Do not argue it down.
 
+## 2a. Fix the invariants first for big changes
+
+For a high tier, or a change that adds a new subsystem (a new service, store, module or
+public interface), use the `bmad-architecture` skill when it is installed to write down
+the few rules the parts must keep before you plan the steps. Keep its output short and
+cite it in the plan. When it is not installed, list those rules yourself in three to five
+lines at the top of the plan.
+
 ## 3. Write the plan at the tier's depth
 
 - **low**: two to five lines: files, the change, the checks that prove it.
@@ -47,5 +55,5 @@ inside the ticket's purpose are not new scope.
 
 `factory run advance <id> build --session <session> --detail "<the plan, short>"`
 
-On `approval_required`, park as in step 3 (high) and stop. The detail is stored in the run
-history, so the plan survives a crash.
+On `approval_required`, park as in step 3 (high) and go to `report.md`. The detail is
+stored in the run history, so the plan survives a crash.

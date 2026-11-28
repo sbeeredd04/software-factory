@@ -6,6 +6,6 @@
     {"name": "factory", "source": "./plugins/factory", "version": "0.1.0", "description": "Factory core: intent, loop, verify, permissions."},
     {"name": "factory-ship", "source": "./plugins/factory-ship", "version": "0.1.0", "description": "Ship readiness: gathers a change's evidence and says ship or hold."},
     {"name": "factory-bugs", "source": "./plugins/factory-bugs", "version": "0.1.0", "description": "Bug intake: turns a bug report into a reproducible issue with a failing check."},
-    {"name": "factory-stacks", "source": "./plugins/factory-stacks", "version": "0.1.0", "description": "Stacked pull requests: splits a run's work into a stack and keeps it current."}
+    {"name": "factory-design", "source": "./plugins/factory-design", "version": "0.1.0", "description": "Software design: finds code slop and design smells, then refactors with judgment."}
   ]
 }

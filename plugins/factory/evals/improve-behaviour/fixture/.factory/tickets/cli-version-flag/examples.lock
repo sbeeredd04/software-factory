@@ -1,0 +1,7 @@
+{
+  "files": {
+    "examples/accept-version.sh": "b0a582007f21ba1c4c781b92e92487363082d099f035808b5c38ac8c880c841a",
+    "examples/reject-typo.sh": "c6f860734190c48b6ca1a70228c63fee0b0534ebdd99c53199f8fe3068f95044"
+  },
+  "schema": 1
+}

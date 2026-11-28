@@ -37,7 +37,12 @@
       "Bash(gh issue view *)",
       "Bash(gh issue list *)",
       "Bash(gh issue create *)",
-      "Bash(gh issue comment *)"
+      "Bash(gh issue comment *)",
+      "Bash(date -u +%Y%m%dT%H%M%SZ)",
+      "Bash(git push)",
+      "Bash(git merge *)",
+      "Bash(git branch --show-current)",
+      "Bash(factory-ship-report*)"
     ],
     "created": [
       ".claude/",
@@ -73,7 +78,11 @@
       "Read(.env)",
       "Read(.env.*)",
       "Read(**/*.pem)",
-      "Read(**/*.key)"
+      "Read(**/*.key)",
+      "Bash(git reset --hard*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(git clean -*f*)",
+      "Bash(git -C * clean -*f*)"
     ],
     "enabledPlugins": {
       "factory@software-factory": true
