@@ -63,14 +63,17 @@ def _sha256(path: Path) -> str:
 
 
 def hash_examples(base: Path) -> dict[str, str]:
-    """Map every file under base/examples/ to its sha256, keyed relative to base."""
+    """Map every file under base/examples/ to its sha256, keyed relative to base.
+
+    Python bytecode caches are skipped: running an example with pytest writes them.
+    """
     examples = base / EXAMPLES
     if not examples.is_dir():
         return {}
     return {
         path.relative_to(base).as_posix(): _sha256(path)
         for path in sorted(examples.rglob("*"))
-        if path.is_file()
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     }
 
 

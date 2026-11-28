@@ -58,6 +58,15 @@ def test_verify_lock_clean(project, cli):
     assert (code, data) == (0, {"ok": True, "mismatches": []})
 
 
+def test_verify_lock_ignores_bytecode_from_running_examples(project, cli):
+    examples = make_ticket(project)
+    cli(project, "freeze", "T-1")
+    (examples / "__pycache__").mkdir()
+    (examples / "__pycache__" / "test_x.cpython-312.pyc").write_bytes(b"\x00")
+    code, data, _ = cli(project, "verify-lock", "T-1")
+    assert (code, data) == (0, {"ok": True, "mismatches": []})
+
+
 def test_verify_lock_detects_changed(project, cli):
     examples = make_ticket(project)
     cli(project, "freeze", "T-1")

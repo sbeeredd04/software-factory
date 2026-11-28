@@ -99,6 +99,13 @@ def _words(tokens: list[str]) -> list[str]:
     return shell.strip_prefix(kept)
 
 
+def _is_pytest(name: str, args: list[str]) -> bool:
+    """pytest runs the files it names; it does not write them (the verifier runs frozen examples)."""
+    if name in {"pytest", "py.test"}:
+        return True
+    return name.startswith("python") and args[:2] == ["-m", "pytest"]
+
+
 def touched(tokens: list[str]) -> list[str]:
     """Operands a segment may write, move or delete. Read-only commands touch none;
     cp, rsync and install touch only the destination; sed only with -i."""
@@ -108,6 +115,8 @@ def touched(tokens: list[str]) -> list[str]:
     if name == "git":
         parsed = shell.git_args(words, None)
         return [] if parsed is None or parsed[0] in GIT_READS else _operands(parsed[1])
+    if _is_pytest(name, args):
+        return [a.split("=", 1)[1] for a in args if a.startswith("-") and "=" in a]  # --junitxml=PATH
     if name in READ_ONLY or (name == "find" and not any(a in _FIND_WRITES for a in args)):
         return []
     if name == "sed" and not any(a.startswith(("-i", "--in-place")) for a in args):

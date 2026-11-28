@@ -126,6 +126,8 @@ def test_other_ticket_files_silent(project, cli):
     f"truncate -s 0 {EXAMPLE}",
     f"git status && rm -f {LOCK}",
     f"rm .factory/tickets/{TICKET}/examples/*",
+    f"pytest --junitxml={EXAMPLE} tests",
+    f"python3 -m pytest tests && rm {EXAMPLE}",
 ])
 def test_bash_writes_to_frozen_example_denied(project, cli, command):
     frozen(project)
@@ -138,6 +140,9 @@ def test_bash_writes_to_frozen_example_denied(project, cli, command):
     f"cp {EXAMPLE} /tmp/copy.md",
     f"grep accept {EXAMPLE} > /tmp/out.txt",
     f"factory verify-lock {TICKET}",
+    f"python3 -m pytest -q {EXAMPLE}",
+    f"pytest .factory/tickets/{TICKET}/examples",
+    f"PYTHONPATH=. python3 -m pytest .factory/tickets/{TICKET}/examples/*",
 ])
 def test_bash_reads_of_frozen_example_silent(project, cli, command):
     frozen(project)

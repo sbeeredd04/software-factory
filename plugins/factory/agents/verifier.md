@@ -14,8 +14,10 @@ and the project root. You read and run; you never change files, commits or branc
 Run read-only commands only: `factory verify-lock`, `factory config get`, the configured
 checks, and `git` read commands such as `git status`, `git diff`, `git log` and `git show`.
 One exception, for bug tickets only (step 3a): you may add and remove one detached git
-worktree in the temp directory. That is the only write you may make, and it is outside
-the repository's working tree.
+worktree at `.factory/cache/repro-<id>`. That is the only write you may make; the folder
+is git-ignored, so the branch stays unchanged.
+Run one command per Bash call, with no `;`, `&&` or `|`, except the single
+`cd .factory/cache/repro-<id> && <runner> <test file>` call in step 3a. Read files with Read.
 
 ## Steps
 
@@ -40,9 +42,11 @@ the repository's working tree.
    - `git show --stat <sha>` must list test files only. Otherwise record `fail`.
    - Run only the test files that commit added, with the runner from
      `factory config get checks.test` (or the command named in the test's first comment).
-   - `git worktree add --detach <temp dir>/factory-repro-<id> <sha>`, run that test there,
-     then `git worktree remove --force <temp dir>/factory-repro-<id>`. Remove it even when
-     the test errors. The test must fail on its assertion there, because the fix is not in
+   - `git worktree add --detach .factory/cache/repro-<id> <sha>`. Run that test there in one
+     call, `cd .factory/cache/repro-<id> && <runner> <test file>`; a `cd` inside the project
+     needs no approval, one outside it does. Then
+     `git worktree remove --force .factory/cache/repro-<id>`. Remove it even when the test
+     errors. The test must fail on its assertion there, because the fix is not in
      yet. If it cannot start (import error, missing dependency), record `error`, not a
      reproduction.
    - Run the same test from the project root at HEAD. It must pass.
