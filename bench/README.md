@@ -12,8 +12,12 @@ the agent has finished.
 ## Build
 
 ```bash
-docker build -t factory-bench:dev --build-arg CLAUDE_CODE_VERSION=2.1.326 bench
+docker build -t localhost/factory-bench:dev --build-arg CLAUDE_CODE_VERSION=2.1.326 bench
 ```
+
+The `localhost/` prefix is deliberate: with Docker Desktop's containerd image store, a short
+name such as `factory-bench:dev` was listed by `docker images` but not found by
+`docker run` or `docker image inspect`. A name with a registry host is never expanded.
 
 The image pins Node 22 LTS and the Claude Code CLI version, and it runs as a non-root user.
 The Claude Code npm package needs Node 22 or later.

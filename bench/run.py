@@ -358,7 +358,7 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--image", default="factory-bench:dev")
+    ap.add_argument("--image", default="localhost/factory-bench:dev")
     ap.add_argument("--tasks", nargs="*", help="task ids (default: all)")
     ap.add_argument("--arms", nargs="*", choices=ARMS, default=list(ARMS))
     ap.add_argument("--trials", type=int, default=1)
