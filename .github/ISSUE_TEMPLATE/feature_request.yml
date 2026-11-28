@@ -17,7 +17,7 @@ body:
         - factory
         - factory-ship
         - factory-bugs
-        - factory-stacks
+        - factory-design
         - New module
         - Not sure
     validations:

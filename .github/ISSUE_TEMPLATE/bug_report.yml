@@ -16,7 +16,7 @@ body:
         - factory
         - factory-ship
         - factory-bugs
-        - factory-stacks
+        - factory-design
         - Not sure
     validations:
       required: true

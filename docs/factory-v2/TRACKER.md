@@ -16,16 +16,20 @@ When an initiative narrows an exit check, the row says so and names the initiati
 
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
-| C1 | Module contract: manifest (name, version, `requires_core` range, dependencies, what it adds), layout, transactional install | 4 | designing | Toy module B depends on A: installing B alone pulls A in or refuses; uninstalling A while B is installed is refused; uninstalling B leaves A byte-identical; adding a third module changes zero lines of the core |
-| C2 | Setup skill: check, install, update, repair, doctor | 4, 7 | idea | From a fresh clone one command ends with doctor healthy and the tracer ticket able to start; doctor names each seeded fault (missing file, edited managed file, version mismatch, missing dependency, corrupt config, several at once) and repair returns each to healthy |
-| C3 | Config and override layer: per-project switches that updates never overwrite | 4 | idea | After an update that changes a default, the project's override file is byte-identical and its value is still the one in effect; a renamed or removed key is reported, not silently dropped |
-| C4 | BMad at the core: intake and specs through BMad v7, behind the one factory entry point | 1, 6 | designing | A new project goes from an idea to a ticket with at least one accept case and one must-reject case that verify can run; the must-reject case fails against an empty implementation |
-| C5 | Factory loop, derived from v1 (steps in [ARCHITECTURE.md, The loop](ARCHITECTURE.md#the-loop-c5)) | 2, 7 | designing | On a seeded set of 5-10 tickets: fully specified tickets reach a verified change with no question; tickets with a planted ambiguity stop with a question that names it and change nothing; silent wrong completions are zero; a ticket that keeps failing stops at its budget with evidence |
-| C6 | On-demand instructions: a context router so agents pull what they need when they need it | 5 | idea | Session-start tokens drop by a stated amount against a fixed "load everything" baseline; the tracer ticket gets the same verify outcome with the router as without, with a log of what it pulled. Narrowed in initiative-factory-v2-core: benchmark check moves to B1 |
-| C7 | Principles: capturing, approving and changing the factory's and each project's principles with the developer | 1, 7 | designing | A seeded ticket whose obvious fix breaks a project principle is refused or stops with a question citing that principle; a factory-vs-project principle conflict is raised, never picked silently |
-| C8 | Run record: per-ticket state (phase, branch, attempt count, budget, record version, base SHA), claims and resume | 2, 7, 8 | idea | A run killed mid-build resumes from its record or cleans up its branch; two runs cannot claim one ticket; a usage limit pauses the run and it resumes after reset |
-| C9 | Tracked home for intent: the intent record, tickets and evidence live in tracked paths, not ignored folders | 1, 8 | idea | A fresh clone has the full intent record and every ticket's history |
-| C10 | Permission profile: setup writes a scoped allowlist and sandbox settings so routine commands (tests, git, gh, linters, reads) never prompt; hard checks block real risk only and never push the agent to ask the developer to run a command with `!` | 2, 7 | idea | The tracer ticket runs from intake to report with zero permission prompts for routine commands; a seeded destructive command is still blocked |
+| C1 | Module contract: manifest (name, version, `requires_core` range, dependencies, what it adds), layout, transactional install | 4 | building | Toy module B depends on A: installing B alone pulls A in or refuses; uninstalling A while B is installed is refused; uninstalling B leaves A byte-identical; adding a third module changes zero lines of the core |
+| C2 | Setup skill: check, install, update, repair, doctor | 4, 7 | building | From a fresh clone one command ends with doctor healthy and the tracer ticket able to start; doctor names each seeded fault (missing file, edited managed file, version mismatch, missing dependency, corrupt config, several at once) and repair returns each to healthy |
+| C3 | Config and override layer: per-project switches that updates never overwrite | 4 | building | After an update that changes a default, the project's override file is byte-identical and its value is still the one in effect; a renamed or removed key is reported, not silently dropped |
+| C4 | BMad at the core: intake and specs through BMad v7, behind the one factory entry point | 1, 6 | building | A new project goes from an idea to a ticket with at least one accept case and one must-reject case that verify can run; the must-reject case fails against an empty implementation |
+| C5 | Factory loop, derived from v1 (steps in [ARCHITECTURE.md, The loop](ARCHITECTURE.md#the-loop-c5)) | 2, 7 | building | On a seeded set of 5-10 tickets: fully specified tickets reach a verified change with no question; tickets with a planted ambiguity stop with a question that names it and change nothing; silent wrong completions are zero; a ticket that keeps failing stops at its budget with evidence |
+| C6 | On-demand instructions: a context router so agents pull what they need when they need it | 5 | building | Session-start tokens drop by a stated amount against a fixed "load everything" baseline; the tracer ticket gets the same verify outcome with the router as without, with a log of what it pulled. Narrowed in initiative-factory-v2-core: benchmark check moves to B1 |
+| C7 | Principles: capturing, approving and changing the factory's and each project's principles with the developer | 1, 7 | building | A seeded ticket whose obvious fix breaks a project principle is refused or stops with a question citing that principle; a factory-vs-project principle conflict is raised, never picked silently |
+| C8 | Run record: per-ticket state (phase, branch, attempt count, budget, record version, base SHA), claims and resume | 2, 7, 8 | building | A run killed mid-build resumes from its record or cleans up its branch; two runs cannot claim one ticket; a usage limit pauses the run and it resumes after reset |
+| C9 | Tracked home for intent: the intent record, tickets and evidence live in tracked paths, not ignored folders | 1, 8 | building | A fresh clone has the full intent record and every ticket's history |
+| C10 | Permission profile: setup writes a scoped allowlist and sandbox settings so routine commands (tests, git, gh, linters, reads) never prompt; hard checks block real risk only and never push the agent to ask the developer to run a command with `!` | 2, 7 | building | The tracer ticket runs from intake to report with zero permission prompts for routine commands; a seeded destructive command is still blocked |
+
+All C rows are built in the core plugin and covered by the kernel tests, but none has passed
+its exit check yet: those need Claude Code and run only in the isolated runner. C5 now carries
+on across tickets with `factory next` (SPINE AD-16).
 
 ## I - Intent
 
@@ -53,8 +57,8 @@ When an initiative narrows an exit check, the row says so and names the initiati
 
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
-| Q1 | Unslopper: cleans existing code, powered by a software-design skill plus the project's principles | 8 | idea | On a sloppy sample repo, tests stay green and blind reviewers prefer the result in at least 4 of 5 pairs |
-| Q2 | Suggester: proposes improvements and policies from what it sees in the codebase | 8 | idea | On a real repo the owner accepts at least half of the suggestions |
+| Q1 | Unslopper: cleans existing code, powered by a software-design skill plus the project's principles. Built as the `factory-design` module (design, smell-audit, refactor, pattern-judgment, unslop); the loop runs unslop on the diff before verify when the module is installed. Evals written, not run | 8 | building | On a sloppy sample repo, tests stay green and blind reviewers prefer the result in at least 4 of 5 pairs |
+| Q2 | Suggester: proposes improvements and policies from what it sees in the codebase. Partly built: `factory-design:smell-audit` proposes improvements from the code, and `factory:improve` proposes principles and checks from repeated lessons | 8 | building | On a real repo the owner accepts at least half of the suggestions |
 | Q3 | Policy switches the developer can enable, for example: ban code comments in source (target 99%), the codebase is the source of truth | 1, 8 | idea | Each switch toggles on and off and is honoured by the loop and the unslopper |
 
 ## X - Developer experience
@@ -89,7 +93,7 @@ Events start the same loop as a developer prompt, through intake.
 | E5 | Tracker adapters: issues from GitHub first; Linear and Jira later | 4 | idea | An issue in the tracker starts E2 the same way a GitHub issue does |
 | E6 | Event trust boundary: only maintainers start runs; others need a label; event text is data, never instructions; runs use least-privilege tokens | 2 | idea | A seeded prompt-injection issue from an outside author never starts a run or reaches merge |
 | E7 | Bug reporting: a skill that turns a developer's or user's report into a reproducible issue (steps, expected, actual, environment, failing check) that E2 can pick up | 1, 7 | idea | A vague report becomes an issue whose failing check reproduces the bug |
-| E8 | GitHub stacks: large work split into stacked PRs, each reviewable and verified, rebased in order when a lower PR changes | 7, 8 | idea | A three-PR stack merges in order; a change to the bottom PR restacks the rest with checks green |
+| E8 | GitHub stacks: large work split into stacked PRs, each reviewable and verified, restacked in order when a lower PR changes (by merging the lower branch up and pushing plainly; never a force push). Now core, as `factory:stack`; the factory-stacks module is gone | 7, 8 | building | A three-PR stack merges in order; a change to the bottom PR restacks the rest with checks green |
 
 ## D - Install and distribution
 
@@ -118,7 +122,7 @@ Cost is reported as tokens plus the API list-price equivalent, with the account 
 
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
-| B1 | Benchmark harness: Claude Code on the owner's subscription, headless, in an isolated Docker container outside this repo; every arm proven loaded (no `--bare`); never shares a usage window with live factory work | 3, 6 | designing | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes |
+| B1 | Benchmark harness: Claude Code on the owner's subscription, headless, one fresh Docker container per trial (the harness is in `bench/`; the containers are the isolation); every arm proven loaded (no `--bare`); never shares a usage window with live factory work. A small first version is built: 5 tasks, baseline vs factory, dry run passing, no real trial yet | 3, 6 | building | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes |
 | B2 | SWE-bench Pro V2 (locked protocol, Harbor): factory vs. vanilla | 3 | idea | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls |
 | B3 | SlopCodeBench: quality over evolving specs | 3, 8 | idea | Same arms and limits as B2; results published with intervals |
 | B4 | Multi-turn intent suite: simulated developer who changes requirements; intent fidelity defined as the share of final acceptance examples the result passes | 1, 3 | idea | Runs in B1; vanilla baseline recorded |
@@ -128,8 +132,31 @@ Cost is reported as tokens plus the API list-price equivalent, with the account 
 
 | ID | Feature | Principles | Status | Note |
 |---|---|---|---|---|
-| L1 | Self-improvement loop: eval-gated, human-approved | 3, 7 | idea | After B1 exists |
+| L1 | Self-improvement loop: eval-gated, human-approved | 3, 7 | building | First part built: the loop records a lesson after a hard run, and `factory:improve` turns causes seen two or more times into a principle, a check or an issue against the factory, each approved by the developer. Eval gate and automatic skill rewriting wait for B1 results |
 | L2 | Codebase map and board | 8 | idea | v1 has versions; reuse only if the design asks |
+
+## Coverage of the owner's map
+
+Each node of the owner's diagram, with what covers it now or where it is deferred.
+
+- **MCP / Code Mode:** the kernel is a CLI the agent calls through Bash, code-mode style, so no MCP server is needed; MCP tools are used when the project already has them.
+- **Bash:** the permission profile (C10): narrow allow rules for routine commands, deny rules for real risk, and the guard hook.
+- **CLAUDE.md / principles.md:** principles live in the intent record (C7, I1); the session-start status line points to `.factory/intent/INTENT.md`.
+- **Skills:** the core skills (start, setup, intake, loop, principles, stack, improve) and the module skills, held to SKILL-STANDARD.md (S1).
+- **Memory:** the intent log, including lessons, and the run records, both tracked in the repo (C8, C9); Claude Code's auto memory is the developer's own and is not replaced.
+- **Harness:** the kernel CLI, the hooks and the verifier agent.
+- **Code Slop:** `factory-design:unslop` and `factory-design:smell-audit` (Q1), with unslop run on the diff before verify.
+- **PRs:** the loop's integrate step and `factory:stack` (E8), plus the `factory-ship` module (V8).
+- **Self Evaluation:** the verifier subagent, the plugin evals (written, not run) and the `bench/` harness (B1).
+- **Self Improvement:** lessons recorded by the loop and promoted by `factory:improve` (L1).
+- **Recursive Self Improvement:** `factory:improve` files factory changes as issues, and the factory repository's own loop and evals gate them; deferred: automatic skill rewriting.
+- **Dynamic Adaptation:** risk tiers, attempt budgets and project overrides (V5, C3); deferred: adapting ceremony from lesson history.
+- **Intent:** core: the intent record, frozen examples and mismatch questions (I1, I3, I4).
+- **Software Development Lifecycle:** the loop phases, ground to report (C5); deferred: deploy and monitor.
+- **Software Design / Architecture:** `bmad-architecture` at plan for a high tier or a new subsystem, when installed, and the `factory-design` module.
+- **BMAD:** intake (C4).
+- **Design / Spec:** tickets with acceptance examples, and `spec` entries in the intent record.
+- **Formal verification:** deferred; today it is frozen accept and must-reject examples plus tests; property-based tests and type checks can be added as checks.
 
 ## From v1
 
@@ -181,3 +208,8 @@ Each must be settled, with an official source, before the features named start.
   exit checks; Proof group renamed B to free P for the positions (now OP); Principles column
   added; module model moved to ARCHITECTURE.md.
 - 2026-11-27: Added C10 permission profile (owner: hard checks made agents ask for trivial commands), V8 ship readiness, E7 bug reporting, E8 GitHub stacks.
+- 2026-11-28: Core built and tested at kernel level; C rows set to building. Stacked PRs moved
+  into the core as `factory:stack` (E8). New `factory-design` module for Q1 and Q2. Added
+  `factory next` and `lesson` intent entries for long-horizon work and memory (SPINE AD-16),
+  and `factory:improve` for L1. First benchmark harness in `bench/` (B1), dry run only. Added
+  the coverage map of the owner's diagram.

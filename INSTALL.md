@@ -14,11 +14,17 @@ which has no `.claude-plugin/marketplace.json`, so these steps work only after v
 
 ## Install
 
-Run the first two lines in a terminal at the root of your project:
+Run this block in a terminal at the root of your project. It adds the marketplace, the core
+plugin and the design module. The last two lines are optional modules; drop them if you do
+not want them.
 
 ```bash
 claude plugin marketplace add sbeeredd04/software-factory
 claude plugin install factory@software-factory --scope project
+claude plugin install factory-design@software-factory --scope project
+# optional
+claude plugin install factory-ship@software-factory --scope project
+claude plugin install factory-bugs@software-factory --scope project
 ```
 
 Then open Claude Code in the project and run:
@@ -27,24 +33,24 @@ Then open Claude Code in the project and run:
 /factory:setup
 ```
 
-Needs verification in the isolated runner: both `claude plugin` commands, and that the
-installed plugin puts `factory` on the Bash tool's `PATH`. The kernel side of setup is
-covered by tests here; the end-to-end install is not.
+What each plugin adds:
 
-## Add a module
+- `factory`: the kernel CLI, the skills `start`, `setup`, `intake`, `loop`, `principles`,
+  `stack` (stacked pull requests) and `improve` (turns repeated lessons into fixes you
+  approve), the verifier agent and the hooks.
+- `factory-design`: the skills `design`, `smell-audit`, `refactor`, `pattern-judgment` and
+  `unslop`. With it installed, the loop runs `unslop` on each change before verify.
+- `factory-ship` (optional): says ship or hold for a change, with evidence.
+- `factory-bugs` (optional): turns a bug report into a reproducible issue with a failing check.
 
-Modules are listed in the same marketplace. Install one the same way as the core, for
-example:
+Each module declares `factory` as a dependency. You can add a module later with the same
+`claude plugin install` line.
 
-```bash
-claude plugin install factory-ship@software-factory --scope project
-```
-
-The other modules are `factory-bugs` and `factory-stacks`. Each module declares `factory` as
-a dependency. Needs verification in the isolated runner: that `claude plugin install`
-enforces that dependency at install time and refuses to remove `factory` while a module
-depends on it. Here, `factory module check` checks the manifests and the dependency graph
-without Claude Code.
+Needs verification in the isolated runner: the `claude plugin` commands, that the installed
+plugin puts `factory` on the Bash tool's `PATH`, and that `claude plugin install` enforces the
+module dependency and refuses to remove `factory` while a module depends on it. The kernel
+side of setup is covered by tests here, and `factory module check` checks the manifests and
+the dependency graph without Claude Code; the end-to-end install is not covered.
 
 ## What setup changes
 
@@ -52,8 +58,9 @@ without Claude Code.
 
 - **Creates `.factory/`** in your project:
   - `overrides.toml`, your project settings. Setup creates it once and never rewrites it.
-  - `intent/log.jsonl`, the append-only intent record. `intent/INTENT.md` is rendered from it
-    later, by `factory intent render`.
+  - `intent/log.jsonl`, the append-only intent record: specs, principles, decisions and the
+    lessons hard runs leave behind. `intent/INTENT.md` is rendered from it later, by
+    `factory intent render`.
   - `tickets/` and `runs/` for tickets and run records, and `cache/`.
   - `installed.json`, which records exactly what setup added to your settings.
   - A `.gitignore` for run locks and the cache. Everything else in `.factory/` is meant to be
@@ -73,7 +80,8 @@ without Claude Code.
 
 The plugin also adds two hooks while it is enabled: a guard that denies destructive commands
 and edits to frozen acceptance examples, and a one-line status at session start. The status
-hook calls `factory status --hook`.
+hook calls `factory status --hook`. Once the intent record has entries, the line ends with
+"Read .factory/intent/INTENT.md before changing behaviour."
 
 To check the project later, run `/factory:start` or ask Claude Code to run `factory doctor`.
 
@@ -85,8 +93,12 @@ To check the project later, run `/factory:start` or ask Claude Code to run `fact
 2. Then remove the plugin in a terminal:
 
 ```bash
+claude plugin uninstall factory-design@software-factory --scope project
 claude plugin uninstall factory@software-factory --scope project
 ```
+
+   Remove modules first (`factory-design`, and `factory-ship` or `factory-bugs` if you added
+   them), then `factory`.
 
 3. If you no longer want the intent record and run history, delete `.factory/` yourself.
 

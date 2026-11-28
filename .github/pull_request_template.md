@@ -6,7 +6,7 @@ and never force-push.
 ## Summary
 
 <!-- What changed, and why. One or two sentences. Name the plugins touched: factory,
-factory-ship, factory-bugs, factory-stacks. -->
+factory-ship, factory-bugs, factory-design. -->
 
 ## Verification
 

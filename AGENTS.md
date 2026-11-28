@@ -8,11 +8,14 @@ the spine wins.
 
 Software Factory v2 is a Claude Code plugin marketplace. It holds:
 
-- **The core plugin, `factory`.** It owns the kernel CLI, the loop skills, the verifier agent
+- **The core plugin, `factory`.** It owns the kernel CLI, the loop skills (including
+  `stack` for stacked pull requests and `improve` for promoting lessons), the verifier agent
   and the hooks. The CLI is the only writer of project state.
 - **Module plugins, `factory-<module>`.** Each adds one capability, depends on `factory`, and
-  reaches project state only through the CLI. The first three are `factory-ship`,
-  `factory-bugs` and `factory-stacks`.
+  reaches project state only through the CLI. The first three are `factory-design`,
+  `factory-ship` and `factory-bugs`.
+- **A small benchmark, `bench/`.** It compares Claude Code alone with Claude Code plus the
+  factory on five tasks, one Docker container per trial.
 
 The kernel is plain Python 3.11+ with the standard library only. Skills, agents and evals are
 Markdown and JSON.
@@ -28,14 +31,23 @@ plugins/
     defaults.toml                 default config; projects override in .factory/overrides.toml
     bin/factory                   kernel CLI entry point (python3)
     factory_cli/                  CLI package: one module per area, cli.py dispatches
-    skills/                       start, setup, intake, loop, principles (SKILL.md + references/)
+                                  (next.py holds `factory next`)
+    skills/                       start, setup, intake, loop, principles, stack, improve
+                                  (SKILL.md + references/)
     agents/verifier.md            independent verify subagent (no write tools)
     hooks/hooks.json              PreToolUse guard and SessionStart status line
     references/principles.md      the factory's own principles, cited by skills
     evals/                        plugin eval cases; run only in the isolated runner
+  factory-design/                 module: design, smell-audit, refactor, pattern-judgment,
+                                  unslop; references/ shared at plugin level
   factory-ship/                   module: ship readiness (skill check, bin/factory-ship-report)
   factory-bugs/                   module: bug report to reproducible issue (skill report)
-  factory-stacks/                 module: stacked pull requests (skill stack)
+bench/
+  run.py                          A/B harness: baseline vs factory, one container per trial
+  slop.py                         slop metrics (net lines, duplicates, unused imports)
+  tasks/<task>/                   repo, prompt, hidden grader tests, reference solution
+  test_bench.py                   grader checks without Docker or a model
+  Dockerfile, README.md           image and how to run; results/ is git-ignored
 scripts/
   check.sh                        the verification gate
   skill_lint.py                   skill linter (SKILL-STANDARD.md)
@@ -55,6 +67,8 @@ docs/research/factory-v2/         research sources, synthesis and owner position
 
 Each module plugin has the same shape as the core: `.claude-plugin/plugin.json`,
 `factory-module.json`, `skills/<name>/SKILL.md` with `references/`, and `evals/`.
+`factory-design` keeps one shared `references/` folder at plugin level, linked from each skill
+as `../../references/<file>.md`.
 
 ## Commands
 
@@ -65,6 +79,7 @@ Run everything from the repository root.
 | `bash scripts/check.sh` | The gate: pytest, skill lint on every plugin, `factory module check`, JSON validity, and a scan for home-directory paths. Exits non-zero on any failure. |
 | `python3 -m pytest -q -p no:cacheprovider` | The test suite alone. Do not use `-n` or xdist. |
 | `python3 -m pytest tests/test_<area>.py -q -p no:cacheprovider` | One area's tests. |
+| `python3 -m pytest bench/test_bench.py -q -p no:cacheprovider` | The benchmark's grader checks, without Docker or a model. Not part of the default suite (`pytest.ini` collects `tests/` only). |
 | `python3 scripts/skill_lint.py plugins/<name>` | Lint one plugin's skills. |
 | `plugins/factory/bin/factory module check` | Check every plugin manifest against the marketplace. |
 | `plugins/factory/bin/factory --project DIR <command>` | Run any kernel command against a project. The full table is in the spine, under Kernel CLI. |
@@ -79,7 +94,9 @@ read `ok` and `problems`, not only the exit code.
 - **Never run the `claude`, `codex` or `cursor-agent` CLIs here.** Not even `--version`. That
   includes `claude plugin validate` and `claude plugin eval`.
 - **Evals and benchmarks run only in the isolated runner**, a separate checkout set aside for
-  headless runs. Write eval cases here; never run them here.
+  headless runs. Write eval cases here; never run them here. `bench/run.py --dry-run` makes no
+  model calls; a real bench run calls Claude Code inside its containers, and only the owner
+  starts one.
 - **Pull requests target `dev`.** Never push to `main` and never force-push.
 - **Project state changes only through the `factory` CLI.** Nothing else writes `.factory/`.
   The one exception is BMad intake, which writes ticket files under `.factory/tickets/`;

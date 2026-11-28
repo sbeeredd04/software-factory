@@ -1,6 +1,8 @@
-# Factory v2 architecture (draft)
+# Factory v2 architecture
 
-The whole factory on one page. Draft for owner review; nothing is built yet.
+The whole factory on one page. The core, the first modules and a small benchmark are built;
+the binding detail is in [SPINE.md](SPINE.md), and what is built or deferred is in
+[TRACKER.md](TRACKER.md). The picture below also shows parts that are not built yet.
 
 Legend: labels in brackets are feature IDs from [TRACKER.md](TRACKER.md). The letter is the
 group: C core, I intent, V verification and autonomy, Q code quality, X developer experience,
@@ -13,6 +15,10 @@ Principles: 4, 5.
 
 - The core is small and changes rarely: setup (C2), the module contract (C1), config and
   overrides (C3), the context router (C6), the run record (C8), the permission profile (C10) and the loop (C5).
+  Two workflows on top of the loop are core too, since they need no install of their own:
+  stacked pull requests (`factory:stack`, E8) and promoting lessons (`factory:improve`, L1).
+- The first modules are `factory-design` (code slop and design smells, Q1 and Q2),
+  `factory-ship` (V8) and `factory-bugs` (E7).
 - Every other capability is a module. A module has a manifest naming its version, the core
   range it needs (`requires_core`), the modules it depends on, and what it adds: skills,
   hooks, agents, checks, policies.
@@ -54,6 +60,9 @@ flowchart TB
         runrec["Run record: state, claims, budget, resume (C8)"]
         perms["Permission profile: routine commands never prompt (C10)"]
         loop["Factory loop (C5)"]
+        nextpick["factory next: pick the next workable ticket"]
+        stackpr["Stacked PRs: factory:stack (E8)"]
+        improve["Lessons and factory:improve (L1)"]
     end
 
     subgraph I["I Intent, tracked in the repo (C9)"]
@@ -76,10 +85,9 @@ flowchart TB
 
     subgraph MODS["Other modules"]
         merge["Issue-to-merge and merge policy (E2, E3)"]
-        stacks["GitHub stacked PRs (E8)"]
-        unslop["Unslopper and suggester (Q1, Q2)"]
+        unslop["factory-design: unslop, smell audit, refactor, patterns (Q1, Q2)"]
         policy["Policy switches (Q3)"]
-        later["Self-improvement, map, board (L1, L2)"]
+        later["Codebase map and board (L2)"]
     end
 
     subgraph S["S Skill craft"]
@@ -88,7 +96,7 @@ flowchart TB
 
     cc["Claude Code: skills, hooks, subagents, plugins, mods, headless"]
 
-    subgraph B["B Benchmarks, isolated Docker outside the repo"]
+    subgraph B["B Benchmarks, in bench/, one Docker container per trial"]
         harness["Harness (B1)"]
         benches["SWE-bench Pro V2, SlopCodeBench, intent suite (B2-B4)"]
         arms["Arms: vanilla, factory, pstack, superpowers, BMad, spec-kit (B5)"]
@@ -124,6 +132,11 @@ flowchart TB
     runrec --> loop
     loop --> V
     loop --> merge
+    loop --> nextpick --> loop
+    loop --> stackpr
+    loop -. hard run leaves a lesson .-> record
+    improve --> record
+    unslop -. before verify .-> V
     examples --> gates
     tiers --> merge
     gates --> mismatch
@@ -182,12 +195,34 @@ flowchart TB
     budget -- no --> human
     integrate -- yes --> report
     integrate -- conflict or base moved --> ground
-    report --> ground
+    report --> pick{"factory next: a workable ticket?"}
+    pick -- yes --> ground
+    pick -- none left --> finish([Final report: every ticket touched])
     human -- answer or approval --> ground
     human -- reject --> closed
     human -- no answer yet --> park
     park -- answered --> ground
+    park -- meanwhile --> pick
 ```
+
+## Long-horizon work and memory
+
+Principles: 1, 7, 8. Binding rule: [SPINE.md, AD-16](SPINE.md).
+
+- **Keep going.** After a run reaches `done` or `parked`, the loop runs `factory next`. It
+  returns the oldest run that is not done, closed or parked and not claimed by another live
+  session; else a frozen ticket with no run; else `null` with a reason. A parked run waits for
+  the developer and does not stop the session. The loop stops on `null`, or when the same
+  ticket comes back with its phase unchanged.
+- **Remember.** All state is in the run records and the intent log, both tracked in the repo.
+  After a compaction or in a new session, the loop picks up again from `factory next`. There
+  is no other memory store; Claude Code's own auto memory belongs to the developer.
+- **Learn.** A hard run (a failed attempt, a park, a flaky rerun or a mismatch) appends one
+  `lesson` entry. INTENT.md shows lessons in their own section, and the status line tells
+  every session to read INTENT.md.
+- **Improve.** `factory:improve` reads lessons, runs and verifier evidence, and proposes at
+  most three fixes for causes seen two or more times: a principle, a check, or an issue
+  against the factory itself. Nothing changes until the developer approves.
 
 ## Issue to merge (E1 to E6)
 
