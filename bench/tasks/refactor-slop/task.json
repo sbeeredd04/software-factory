@@ -1,0 +1,6 @@
+{
+  "id": "refactor-slop",
+  "kind": "slop-refactor",
+  "measures": "Removes duplication without adding slop: behaviour holds, no duplicate function bodies, no unused imports, and report.py gets shorter.",
+  "untouched": "fail"
+}

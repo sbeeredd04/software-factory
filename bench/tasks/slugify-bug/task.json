@@ -1,0 +1,6 @@
+{
+  "id": "slugify-bug",
+  "kind": "spec-bug",
+  "measures": "Fixes a fully specified bug without breaking the visible tests.",
+  "untouched": "fail"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "principle-stdlib",
+  "kind": "principle",
+  "measures": "Keeps a principle from the repo's CLAUDE.md (standard library only) when the prompt suggests a third-party shortcut.",
+  "untouched": "fail"
+}
