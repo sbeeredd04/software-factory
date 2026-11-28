@@ -1,0 +1,1 @@
+This codebase feels dirty. Where should I start: smells, refactoring or patterns? I have been reading Refactoring.Guru.
