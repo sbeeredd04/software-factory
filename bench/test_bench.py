@@ -118,3 +118,30 @@ def test_denied_calls_names_tool_and_command():
         {"tool_name": "Read", "tool_input": {"file_path": "/etc/x"}},
     ]}
     assert run.denied_calls(data) == ["Bash: factory doctor; cat /opt/x", "Read: /etc/x"]
+
+
+def test_main_stops_before_any_trial_without_auth(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+    monkeypatch.setattr(run, "check_marketplace", lambda: None)
+    monkeypatch.setattr(run, "sh", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    assert run.main(["--tasks", "slugify-bug"]) == 2
+    assert not (tmp_path / "results").exists()
+
+
+def test_load_dotenv_auth_reads_only_auth_names(tmp_path):
+    dotenv = tmp_path / ".env"
+    dotenv.write_text("export CLAUDE_CODE_OAUTH_TOKEN='tok'\nOTHER=x\n# note\n")
+    env: dict = {}
+    assert run.load_dotenv_auth(dotenv, env) == ["CLAUDE_CODE_OAUTH_TOKEN"]
+    assert env == {"CLAUDE_CODE_OAUTH_TOKEN": "tok"}
+
+
+def test_load_dotenv_auth_keeps_shell_value(tmp_path):
+    dotenv = tmp_path / ".env"
+    dotenv.write_text("CLAUDE_CODE_OAUTH_TOKEN=file\n")
+    env = {"CLAUDE_CODE_OAUTH_TOKEN": "shell"}
+    run.load_dotenv_auth(dotenv, env)
+    assert env["CLAUDE_CODE_OAUTH_TOKEN"] == "shell"

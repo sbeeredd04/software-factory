@@ -91,6 +91,21 @@ def check_marketplace() -> None:
         raise BenchError(f"marketplace.json does not list {missing}; the factory arm needs them")
 
 
+def load_dotenv_auth(path: Path, env) -> list[str]:
+    """Fill missing auth variables from a git-ignored `.env` (KEY=VALUE lines, optional
+    `export`, optional quotes). Only AUTH_ENV names are read; values are never printed."""
+    if not path.is_file():
+        return []
+    loaded = []
+    for line in path.read_text().splitlines():
+        key, sep, value = line.strip().removeprefix("export ").partition("=")
+        key, value = key.strip(), value.strip().strip("'\"")
+        if sep and key in AUTH_ENV and value and not env.get(key):
+            env[key] = value
+            loaded.append(key)
+    return loaded
+
+
 def auth_vars(env) -> list[str]:
     """The one auth variable to pass in. Under `claude -p` ANTHROPIC_API_KEY beats
     CLAUDE_CODE_OAUTH_TOKEN, so passing both would bill the API key silently; the OAuth
@@ -376,6 +391,13 @@ def main(argv: list[str]) -> int:
         tasks = load_tasks(opts.tasks)
         check_marketplace()
         must(sh(["docker", "image", "inspect", opts.image]), f"image {opts.image} (build it first)")
+        if not opts.dry_run and not auth_vars(os.environ):
+            load_dotenv_auth(ROOT / ".env", os.environ)
+        if not opts.dry_run and not auth_vars(os.environ):
+            raise BenchError(
+                f"set one of {AUTH_ENV} in the shell that runs the bench, or in {ROOT / '.env'} "
+                "(git-ignored); a `!` command in Claude Code uses the session's shell"
+            )
     except BenchError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
