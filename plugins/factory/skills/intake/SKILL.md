@@ -85,8 +85,10 @@ with `claimed_by_other`.
 
 9. **Hand to the loop.** Run
    `factory run advance <id> plan --session <session> --detail "examples frozen"`.
-   Keep the claim when the loop continues in this session. Otherwise release it with
-   `factory run release <id> --session <session>`.
+   When factory:start sent you, keep the claim and invoke `factory:loop` with the ticket
+   id, the verbatim ask and the session id now; the ask is a change, not only a ticket.
+   Release the claim with `factory run release <id> --session <session>` only when the
+   developer asked for the ticket alone.
 
 ## Refusals
 

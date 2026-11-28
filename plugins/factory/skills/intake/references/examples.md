@@ -32,8 +32,11 @@ it cannot run is no check at all.
 
 - Prefer an executable check in the project's own test style: a test file, a shell script
   that exits non-zero on failure, or an input file plus an expected output file.
-- Name the command that runs it in the first comment line, for example
-  `# run: pytest examples/accept-iso-dates.py`.
+- Name the command that runs it in the first comment line. For a test file, use the
+  project's test command from `factory config get checks.test`, written exactly as that
+  command starts, for example `# run: python3 -m pytest examples/accept-iso-dates.py`.
+  Setup allows only the configured commands, so `pytest` or `python -m pytest` is denied
+  when the project configured `python3 -m pytest`.
 - Keep each case independent: its own input, its own expected result.
 - Use only files inside the ticket folder or the repository, and no network.
 
@@ -42,7 +45,7 @@ it cannot run is no check at all.
 - The reject case must fail against an empty or do-nothing implementation. If a stub that
   returns nothing would pass it, it does not test anything; rewrite it.
 - The accept case must fail against the current code when the ask is new behaviour. Run it
-  once if you can; note the result in your report.
+  once with the command from its `# run:` line; note the result in your report.
 
 ## After writing
 

@@ -47,6 +47,8 @@ and reuse it. Pass it to factory:intake and factory:loop with the ask.
    `references/route.md` for what "approved" means and how to check it.
 7. **Route.**
    - No approved ticket: invoke `factory:intake` with the verbatim ask and the session id.
+     When intake ends with the run in phase `plan`, invoke `factory:loop` with that ticket
+     id, the verbatim ask and the session id in the same turn. Stop only if intake parked.
    - Approved ticket: invoke `factory:loop` with the ticket id, the verbatim ask and the
      session id.
    - "Fix CI on X" or "address review comments on X / PR #n": invoke `factory:loop` with
