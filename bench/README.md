@@ -55,6 +55,10 @@ The key reaches the container by name only (`docker run --env NAME`), so its val
 appears in a command line, a log or a results file. If both variables are set, the CLI prefers
 the API key. Each results row records which variable name was passed, never its value.
 
+Every container also gets `FACTORY_UNATTENDED=1`, in both arms. It puts the factory in
+unattended mode (a question parks the run instead of waiting for an answer that never comes),
+and the baseline arm never reads it, so it does not change that arm.
+
 Results go to `bench/results/<timestamp>.jsonl`, with a markdown table next to it and each
 trial's raw CLI JSON in `bench/results/<timestamp>/`. Git ignores the results folder.
 

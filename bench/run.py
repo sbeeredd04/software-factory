@@ -92,8 +92,11 @@ def check_marketplace() -> None:
 
 
 def start_container(image: str, name: str, with_auth: bool) -> list[str]:
-    """Start a container. Auth goes in by variable name only, so values never enter argv or logs."""
-    args, used = ["docker", "run", "-d", "--name", name], []
+    """Start a container. Auth goes in by variable name only, so values never enter argv or logs.
+
+    FACTORY_UNATTENDED=1 is set for both arms: the factory parks on a question instead of
+    waiting, and the baseline never reads it."""
+    args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1"], []
     for var in AUTH_ENV if with_auth else ():
         if os.environ.get(var):
             args += ["--env", var]

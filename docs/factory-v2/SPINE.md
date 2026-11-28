@@ -134,6 +134,10 @@ Dependency rules:
   - A flag not given keeps that key's current value; running it twice with the same commands changes nothing.
   - An empty, `*` or all-of-Bash command is refused (`unsafe_permission`); a `[checks]` it cannot rewrite safely, such as dotted `checks.*` keys, is refused (`unsupported_override`).
 - **Ticket ids:** a ticket id is a slug, `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` without `..`; it names `tickets/<id>/` and `runs/<id>.json`. The BMad story it came from is recorded in `ticket.md` frontmatter as `source:`.
+- **Ticket order and kind:** `ticket.md` frontmatter may also carry:
+  - `after: [id, ...]`: tickets whose runs must reach `done` first (AD-16). It must be a flow list of valid ticket ids, not naming the ticket itself (`invalid_after`).
+  - `kind: feature|bug|refactor|spike`, default `feature` (`invalid_kind` otherwise). The kernel only stores and validates it; skills act on it.
+  - `factory ticket show <id>` prints `{ticket, kind, after, frozen}`, and `factory freeze` refuses a ticket whose `after` or `kind` is invalid.
 
 ### AD-6: Intent record
 
@@ -188,7 +192,7 @@ Dependency rules:
 | plan | build, parked | ok / new scope or tier high (question set) |
 | build | verify, parked | change ready / blocked, or the tier rose to high mid-build (question set) |
 | verify | integrate, build, parked | pass / fail with budget left (attempts +1) / budget spent, environment, mismatch (question set) |
-| integrate | report, ground | merged clean / conflict or base moved |
+| integrate | report, ground | verified and PR open / conflict or base moved |
 | report | done | report written |
 | parked | ground, closed | answered / rejected |
 
@@ -212,6 +216,7 @@ Dependency rules:
   - The verifier runs `factory verify-lock`, the frozen examples and the project's tests.
   - It returns `{"verdict": "pass|fail|flaky|environment|mismatch", "evidence": [...]}`.
   - The loop records that result with `factory run verdict`.
+  - **Review:** a second read-only subagent, `factory:reviewer` (`agents/reviewer.md`), reviews the change and returns findings, each with a `kind` and a `blocking` flag. The kernel does not know about it; the loop combines the two results. When the verifier says `pass` and any finding has `"blocking": true`, the loop records verdict `fail` with the verifier's evidence plus one evidence item per blocking finding, its check named `review:<kind>`. Non-blocking findings go into the report only.
 
 ### AD-10: Risk tier outside the change's reach
 
@@ -264,6 +269,7 @@ Dependency rules:
     - `status_bytes` is the measured status line of the project plus its newline.
     - `start_bytes` counts skill frontmatter descriptions (and `when_to_use`) plus `status_bytes`.
     - `full_bytes` adds every SKILL.md and reference.
+  - **Unattended mode:** on when the environment has `FACTORY_UNATTENDED=1` or config `run.unattended` is true (default false, in `defaults.toml`). `factory status` then prints `"unattended": true` (it always prints the key) and the line includes "Unattended: questions park the run; no capture detours." Skills read the flag: a question parks the run instead of waiting for an answer, and the loop takes no capture detours. The benchmark sets it in both arms.
 
 ### AD-13: Skill craft and evals
 
@@ -309,7 +315,8 @@ Dependency rules:
 - **Prevents:** a loop that stops after one ticket, and memory kept outside the repo.
 - **Rule:**
   - **Continue:** after a run reaches `done` or `parked`, the loop calls `factory next` and keeps going with the ticket it names. A park reports its question and the loop moves on to the next ticket. It stops when `next` returns `ticket: null`, or when the same ticket comes back with its phase unchanged.
-  - **Pick order:** `factory next [--session S]` returns `{ticket, reason}`. It picks the oldest run (by its `created` event) that is not `done`, `closed` or `parked` and not held by another session's live claim; else a frozen ticket with no run record, by id; else `null`, with a reason naming the parked runs that wait on the developer.
+  - **Pick order:** `factory next [--session S]` returns `{ticket, reason}`. It picks the oldest run (by its `created` event) that is not `done`, `closed` or `parked` and not held by another session's live claim; else a frozen ticket with no run record, by id; else `null`, with a reason naming the parked runs that wait on the developer, the blocked tickets with the ids they wait on, and tickets with invalid frontmatter.
+  - **Order between tickets:** a ticket whose `after` lists ids (AD-5) is skipped, with or without a run, until every listed id has a run in phase `done`. An unknown id counts as not done; a parked dependency keeps it blocked.
   - **Memory:** the intent log (specs, principles, decisions, lessons) and the run records. Both are tracked in the repo, so any session, on any machine, picks up where the last one stopped. There is no other memory store.
   - **Improve:** later runs read lessons through INTENT.md; `factory:improve` proposes at most three promotions of repeated lessons, each approved by the developer.
   - **Optional modules:** a core skill may name a module skill only as "when installed" (for example `factory-design:unslop`); the core never depends on one.
@@ -328,6 +335,7 @@ Dependency rules:
 | `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
 | `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
+| `ticket show ID` | read `ticket.md` frontmatter (AD-5) | `ticket`, `kind`, `after[]`, `frozen` |
 | `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
 | `run claim ID --session [--lease-minutes]` / `run release ID --session` | claim lock | `claimed`, `taken_over` |
 | `run advance ID PHASE --session [--detail] [--question] [--answer] [--max-attempts]` | checked, gated transition; `--answer`/`--max-attempts` only parked -> ground | record |
@@ -337,7 +345,7 @@ Dependency rules:
 | `next [--session S]` | pick the next workable ticket (AD-16) | `ticket` (id or null), `reason` |
 | `tier ID` | compute, store max | `tier`, `reasons[]` |
 | `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
-| `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line` / `hookSpecificOutput` |
+| `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
 
 Doctor fault codes:
@@ -369,6 +377,8 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `git_failed` | a git call the kernel needs failed |
 | `invalid_base` | the run has no valid hex `base_sha` |
 | `unsupported_override` | `config set-checks` cannot rewrite this `[checks]` safely |
+| `invalid_after` | `ticket.md` `after` is not a list of valid ticket ids, or names the ticket itself |
+| `invalid_kind` | `ticket.md` `kind` is not feature, bug, refactor or spike |
 
 ## Consistency Conventions
 
@@ -405,7 +415,7 @@ plugins/factory/
   factory_cli/{claims,settings,shell,protect,override_checks}.py   # helpers, no commands
   skills/{start,setup,intake,loop,principles,stack,improve}/SKILL.md + references/
   references/principles.md
-  agents/verifier.md
+  agents/verifier.md, agents/reviewer.md
   hooks/hooks.json
   evals/<case>/prompt.md, graders/
 plugins/factory-ship/, plugins/factory-bugs/, plugins/factory-design/

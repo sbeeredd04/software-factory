@@ -6,6 +6,9 @@ max_attempts = 3
 lease_minutes = 60
 default_branch = "main"
 integration_branch = "dev"
+# Unattended mode: a question parks the run instead of waiting, and the loop takes no
+# capture detours. FACTORY_UNATTENDED=1 in the environment turns it on as well.
+unattended = false
 
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]
@@ -25,6 +28,7 @@ allow = [
   "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)", "Bash(git switch *)",
   "Bash(git checkout -b *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git fetch *)",
   "Bash(git rev-parse *)", "Bash(git worktree add *)", "Bash(git worktree list *)", "Bash(git push)",
+  "Bash(git restore --staged *)", "Bash(git ls-remote *)",
   "Bash(git worktree remove *)", "Bash(git push *)", "Bash(git stash *)", "Bash(git rebase *)",
   "Bash(git merge *)", "Bash(git branch --show-current)", "Bash(factory-ship-report*)",
   "Bash(gh pr view *)", "Bash(gh pr list *)", "Bash(gh pr checks *)", "Bash(gh pr diff *)",

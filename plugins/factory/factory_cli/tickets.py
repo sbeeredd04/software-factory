@@ -3,6 +3,9 @@
 A ticket lives at .factory/tickets/<id>/ with examples/ and, once frozen, examples.lock
 shaped {"schema": 1, "files": {"<relpath>": "<sha256>"}}. Paths in the lock are relative
 to the ticket directory, POSIX style, for example "examples/accept-basic.md".
+
+ticket.md frontmatter may carry `kind: feature|bug|refactor|spike` (default feature) and
+`after: [id, ...]`, the tickets whose runs must be done first (SPINE AD-5, AD-16).
 """
 
 from __future__ import annotations
@@ -14,12 +17,15 @@ from pathlib import Path
 from typing import Any
 
 from factory_cli import runs
+from factory_cli.context import parse_frontmatter
 from factory_cli.common import Context, FactoryError, read_json, write_json
 
 LOCK_NAME = "examples.lock"
 EXAMPLES = "examples"
 NO_REJECT = "NO_REJECT.md"
 LOCK_SCHEMA = 1
+TICKET_FILE = "ticket.md"
+KINDS = ("feature", "bug", "refactor", "spike")
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
@@ -102,9 +108,53 @@ def _check_refreeze(ctx: Context, ticket: str) -> None:
     )
 
 
+def _parse_after(ticket: str, raw: str) -> list[str]:
+    """`[a, b]` or empty; anything else is invalid_after."""
+    text = raw.strip()
+    if not text:
+        return []
+    if not (text.startswith("[") and text.endswith("]")):
+        raise FactoryError(
+            "invalid_after", f"ticket {ticket}: after must be a list such as [a, b], got {raw!r}",
+        )
+    ids = [part.strip().strip("'\"") for part in text[1:-1].split(",")]
+    ids = [dep for dep in ids if dep]
+    bad = [dep for dep in ids if not _valid_id(dep)]
+    if bad:
+        raise FactoryError("invalid_after", f"ticket {ticket}: after names invalid ticket ids {bad}")
+    if ticket in ids:
+        raise FactoryError("invalid_after", f"ticket {ticket}: after cannot name the ticket itself")
+    return ids
+
+
+def meta(ctx: Context, ticket: str) -> dict[str, Any]:
+    """{kind, after} from ticket.md frontmatter; defaults when the file or keys are absent."""
+    path = ticket_dir(ctx, ticket) / TICKET_FILE
+    fields: dict[str, str] = {}
+    if path.is_file():
+        try:
+            fields, _ = parse_frontmatter(path.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise FactoryError("invalid_ticket", f"{path}: {exc}") from exc
+    kind = fields.get("kind", "").strip() or "feature"
+    if kind not in KINDS:
+        raise FactoryError(
+            "invalid_kind", f"ticket {ticket}: kind {kind!r} is not one of {', '.join(KINDS)}",
+        )
+    return {"kind": kind, "after": _parse_after(ticket, fields.get("after", ""))}
+
+
+def show(ctx: Context, ticket: str) -> dict[str, Any]:
+    """The ticket's kind, after and whether it is frozen."""
+    if not ticket_dir(ctx, ticket).is_dir():
+        raise FactoryError("not_found", f"ticket {ticket} has no directory under .factory/tickets/")
+    return {"ticket": ticket, **meta(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
+
+
 def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock."""
+    """Hash examples/ and write examples.lock. Refuses an invalid kind or after."""
     base = ticket_dir(ctx, ticket)
+    meta(ctx, ticket)
     if not (base / EXAMPLES).is_dir():
         raise FactoryError("not_found", f"ticket {ticket} has no {EXAMPLES}/ directory")
     files = hash_examples(base)
@@ -166,8 +216,17 @@ def _cmd_verify_lock(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     return verify(ctx, args.ticket)
 
 
+def _cmd_ticket_show(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
+    return show(ctx, args.ticket)
+
+
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add freeze and verify-lock."""
+    """Add freeze, verify-lock and ticket show."""
+    ticket_p = sub.add_parser("ticket", help="read a ticket's frontmatter")
+    ticket_sub = ticket_p.add_subparsers(dest="ticket_command", required=True)
+    show_p = ticket_sub.add_parser("show", help="print a ticket's kind, after and frozen state")
+    show_p.add_argument("ticket")
+    show_p.set_defaults(func=_cmd_ticket_show)
     freeze_p = sub.add_parser("freeze", help="hash a ticket's examples into examples.lock")
     freeze_p.add_argument("ticket")
     freeze_p.set_defaults(func=_cmd_freeze)

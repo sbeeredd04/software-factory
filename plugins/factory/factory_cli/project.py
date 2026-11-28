@@ -1,15 +1,18 @@
 """Project-level reads: installed.json and the SessionStart status line (SPINE AD-5, AD-12).
 
 `status` must never fail hard: any error yields a "not set up" line. `status --hook`
-wraps the line in the SessionStart hookSpecificOutput shape.
+wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
+FACTORY_UNATTENDED=1 or config run.unattended is true.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
+from factory_cli import config
 from factory_cli.common import Context, FactoryError, read_json
 
 INSTALLED_FILE = "installed.json"
@@ -17,6 +20,7 @@ TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
 READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
+UNATTENDED = "Unattended: questions park the run; no capture detours."
 
 
 def installed_path(ctx: Context) -> Path:
@@ -76,7 +80,18 @@ def _format_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{p} {counts[p]}" for p in known + extra)
 
 
-def status_line(ctx: Context) -> str:
+def unattended(ctx: Context) -> bool:
+    """True when FACTORY_UNATTENDED=1 or config run.unattended is true; never raises."""
+    if os.environ.get("FACTORY_UNATTENDED") == "1":
+        return True
+    try:
+        run = config.load(ctx).get("run")
+    except (FactoryError, OSError):
+        return False
+    return isinstance(run, dict) and run.get("unattended") is True
+
+
+def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     """One line for SessionStart. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
@@ -90,17 +105,23 @@ def status_line(ctx: Context) -> str:
     )
     if unreadable:
         line += f" {unreadable} unreadable run records; run factory doctor."
+    if unattended_mode:
+        line += f" {UNATTENDED}"
     if intent_version > 0:
         line += f" {READ_INTENT}"
     return line
 
 
 def status(ctx: Context) -> dict:
-    """{line}; never raises: unreadable installed state yields the not-set-up line."""
+    """{line, unattended}; never raises: unreadable installed state yields the not-set-up line."""
+    mode = unattended(ctx)
     try:
-        return {"line": status_line(ctx)}
+        line = status_line(ctx, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
-        return {"line": NOT_SET_UP}
+        line = NOT_SET_UP
+    if mode and line == NOT_SET_UP:
+        line += f" {UNATTENDED}"
+    return {"line": line, "unattended": mode}
 
 
 def hook_output(line: str) -> dict:

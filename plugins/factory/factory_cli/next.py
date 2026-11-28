@@ -4,8 +4,10 @@ Workable, in this order:
 1. a run that is not done, closed or parked, and not held by another session's live
    claim; oldest run first (by its `created` event), then by ticket id;
 2. a frozen ticket (it has examples.lock) with no run record at all; by ticket id.
-Otherwise ticket is null and the reason says why, naming parked runs that wait on
-the developer.
+A ticket whose ticket.md lists `after: [ids]` is skipped, with or without a run, until
+every listed id has a run in phase done; an unknown id counts as not done. A ticket
+with invalid frontmatter is skipped too. Otherwise ticket is null and the reason says
+why, naming parked runs, blocked tickets and invalid tickets.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from __future__ import annotations
 import argparse
 
 from factory_cli import claims, runs, tickets
-from factory_cli.common import Context
+from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
 
@@ -42,36 +44,61 @@ def _frozen_without_run(ctx: Context, have_run: set[str]) -> list[str]:
     )
 
 
+def _blockers(ctx: Context, ticket: str, done: set[str]) -> list[str] | None:
+    """Ids in `after` that are not done yet; None when the ticket's frontmatter is invalid."""
+    try:
+        after = tickets.meta(ctx, ticket)["after"]
+    except FactoryError:
+        return None
+    return [dep for dep in after if dep not in done]
+
+
 def pick(ctx: Context, session: str | None = None) -> dict:
     """{ticket, reason}: the next workable ticket, or null with the reason."""
     records = runs.list_runs(ctx)
-    parked = [r["ticket"] for r in records if r.get("phase") == "parked"]
-    held: list[str] = []
+    done = {r["ticket"] for r in records if r.get("phase") == "done"}
+    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": []}
+
+    def workable(ticket: str) -> bool:
+        blockers = _blockers(ctx, ticket, done)
+        if blockers is None:
+            skipped["invalid"].append(ticket)
+        elif blockers:
+            skipped["blocked"].append(f"{ticket} (after {', '.join(blockers)})")
+        return blockers == []
+
     open_runs: list[dict] = []
     for record in records:
+        if record.get("phase") == "parked":
+            skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
             continue
         if _held_by_other(ctx, record["ticket"], session):
-            held.append(record["ticket"])
-            continue
-        open_runs.append(record)
+            skipped["held"].append(record["ticket"])
+        elif workable(record["ticket"]):
+            open_runs.append(record)
     if open_runs:
         best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
         return {"ticket": best["ticket"],
                 "reason": f"oldest workable run, in phase {best['phase']}; claim it and continue"}
-    fresh = _frozen_without_run(ctx, {r["ticket"] for r in records})
+    fresh = [t for t in _frozen_without_run(ctx, {r["ticket"] for r in records}) if workable(t)]
     if fresh:
         return {"ticket": fresh[0],
                 "reason": "frozen ticket with no run; create the run with `factory run create`"}
-    return {"ticket": None, "reason": _none_reason(parked, held)}
+    return {"ticket": None, "reason": _none_reason(skipped)}
 
 
-def _none_reason(parked: list[str], held: list[str]) -> str:
+def _none_reason(skipped: dict[str, list]) -> str:
     parts = ["no workable ticket"]
-    if parked:
-        parts.append(f"{len(parked)} parked run(s) wait on the developer: {', '.join(parked)}")
-    if held:
-        parts.append(f"{len(held)} run(s) claimed by other live sessions: {', '.join(held)}")
+    labels = {
+        "parked": "parked run(s) wait on the developer",
+        "held": "run(s) claimed by other live sessions",
+        "blocked": "ticket(s) wait on unfinished tickets",
+        "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
+    }
+    for key, label in labels.items():
+        if skipped[key]:
+            parts.append(f"{len(skipped[key])} {label}: {', '.join(skipped[key])}")
     return "; ".join(parts)
 
 

@@ -85,3 +85,18 @@ def test_parse_result_reads_last_json_line():
 def test_claude_never_runs_in_dry_run():
     with pytest.raises(run.BenchError):
         run.claude_cli("unused", "--version", dry_run=True)
+
+
+def test_containers_run_unattended_in_both_arms(monkeypatch):
+    seen: list[list[str]] = []
+
+    def fake_sh(args, timeout=300):
+        seen.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(run, "sh", fake_sh)
+    for with_auth in (True, False):
+        run.start_container("img", "c", with_auth=with_auth)
+    for args in seen:
+        index = args.index("FACTORY_UNATTENDED=1")
+        assert args[index - 1] == "--env" and index < args.index("img")

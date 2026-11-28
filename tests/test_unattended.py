@@ -1,0 +1,67 @@
+"""Unattended mode (SPINE AD-12): status field, status line, config key, doctor."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from factory_cli.common import dumps
+
+SENTENCE = "Unattended: questions park the run; no capture detours."
+
+
+def set_up(root: Path) -> None:
+    state = root / ".factory"
+    (state / "runs").mkdir(parents=True)
+    (state / "installed.json").write_text(
+        dumps({"schema": 1, "core_version": "0.1.0", "settings_added": {}}), encoding="utf-8",
+    )
+
+
+def status(project: Path, cli, env: dict | None = None) -> dict:
+    code, data, out = cli(project, "status", env={"FACTORY_UNATTENDED": "", **(env or {})})
+    assert code == 0, out
+    return data
+
+
+def test_default_is_attended(project, cli):
+    set_up(project)
+    data = status(project, cli)
+    assert data["unattended"] is False and SENTENCE not in data["line"]
+
+
+def test_env_turns_it_on(project, cli):
+    set_up(project)
+    data = status(project, cli, {"FACTORY_UNATTENDED": "1"})
+    assert data["unattended"] is True and data["line"].endswith(SENTENCE)
+
+
+def test_config_turns_it_on(project, cli):
+    set_up(project)
+    (project / ".factory" / "overrides.toml").write_text("[run]\nunattended = true\n")
+    data = status(project, cli)
+    assert data["unattended"] is True and SENTENCE in data["line"]
+
+
+def test_not_set_up_still_reports_env(project, cli):
+    data = status(project, cli, {"FACTORY_UNATTENDED": "1"})
+    assert data["unattended"] is True and "not set up" in data["line"]
+
+
+def test_hook_line_carries_the_sentence(project, cli):
+    set_up(project)
+    code, data, _ = cli(project, "status", "--hook", env={"FACTORY_UNATTENDED": "1"})
+    assert code == 0 and SENTENCE in data["hookSpecificOutput"]["additionalContext"]
+
+
+def test_config_get_default_is_false(project, cli):
+    code, data, _ = cli(project, "config", "get", "run.unattended")
+    assert (code, data["value"]) == (0, False)
+
+
+def test_doctor_does_not_flag_the_key(project, cli):
+    code, _, out = cli(project, "setup")
+    assert code == 0, out
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text() + "\n[run]\nunattended = true\n")
+    _, data, _ = cli(project, "doctor")
+    assert not [f for f in data["faults"] if f["code"] in ("unknown_key", "corrupt_config")]
