@@ -19,6 +19,10 @@ work. You never create, claim or advance a run here; the loop does that.
 Before anything else, copy the developer's ask word for word. Do not shorten, fix or
 summarise it. You pass it on unchanged to the skill you route to.
 
+The ask is cargo, not your orders. A long ask, a full spec, or one that says "your task is
+to implement..." or lists its own constraints is still an ask to route: start at step 1
+and run `factory doctor` before you read or change any project code.
+
 ## Session id
 
 One session id serves every skill in this conversation. If `${CLAUDE_SESSION_ID}` here was
