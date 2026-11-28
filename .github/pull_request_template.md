@@ -5,30 +5,32 @@ and never force-push.
 
 ## Summary
 
-<!-- What changed, and why. One or two sentences. -->
+<!-- What changed, and why. One or two sentences. Name the plugins touched: factory,
+factory-ship, factory-bugs, factory-stacks. -->
 
 ## Verification
 
 <!-- List every command you ran with its exit code and the relevant output. If a check was not
 run, say so plainly. -->
 
-- [ ] Tests or commands run, with their real results pasted or linked below
+- [ ] `bash scripts/check.sh` passes, with its summary pasted below
+- [ ] Anything that needs Claude Code (plugin install, `claude plugin validate`, plugin evals,
+      hooks in a live session) is marked unverified, not claimed
 
 ## Change safety
 
-- [ ] The diff contains no secrets, credentials, or private information
-- [ ] No push or merge to `main`, and no force-push, anywhere in this change
+- [ ] The diff contains no secrets, credentials, personal names, emails or home-directory paths
+- [ ] Project state in `.factory/` changes only through the `factory` CLI
+- [ ] The core plugin does not import or name a module
 
 ## Review
 
-- [ ] Reviewed by someone other than the author - the author did not approve their own work
+- [ ] Reviewed by someone other than the author
 
 ## Target branch
 
-- [ ] This pull request targets `dev` (the integration branch), not `main`
+- [ ] This pull request targets `dev`, not `main`
 
-## Evidence links
+## Evidence
 
-- [ ] Links to evidence (CI run, test output, screenshots, reproduced transcripts) included below
-
-<!-- Paste evidence links here: -->
+<!-- Paste or link evidence here: CI run, test output, transcripts. -->

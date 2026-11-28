@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a new capability or an improvement to existing behavior
+description: Propose a new capability or an improvement to a factory plugin
 labels: [enhancement]
 body:
   - type: markdown
@@ -7,28 +7,50 @@ body:
       value: |
         Describe the outcome you want, not only the implementation. Search the open issues
         first to avoid duplicates.
-  - type: textarea
-    id: problem
+  - type: dropdown
+    id: plugin
     attributes:
-      label: What problem does this solve?
+      label: Plugin
+      description: Which plugin would this change? Pick "New module" for a capability that
+        belongs in its own factory-<module> plugin.
+      options:
+        - factory
+        - factory-ship
+        - factory-bugs
+        - factory-stacks
+        - New module
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The plugin version you use today, if any.
+      placeholder: 0.1.0
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happens today
       description: The situation or limitation today, and who it affects.
     validations:
       required: true
   - type: textarea
-    id: solution
+    id: expected
     attributes:
-      label: What would you like to happen?
-      description: The behavior you want, ideally with a short example. Keep the scope small and concrete.
+      label: Expected
+      description: The behavior you want, ideally with a short example. Keep the scope small.
     validations:
       required: true
   - type: textarea
-    id: alternatives
+    id: steps
     attributes:
-      label: What alternatives have you considered?
-      description: Other approaches, workarounds you use today, or reasons they fall short.
-  - type: checkboxes
-    id: contribution
+      label: Steps
+      description: The commands or prompts where the new behavior would apply.
+  - type: textarea
+    id: doctor
     attributes:
-      label: Contribution
-      options:
-        - label: I would like to implement this myself (see CONTRIBUTING.md for the fold-in path)
+      label: factory doctor output
+      description: If it relates to a project, run `factory doctor` there and paste its JSON
+        output. Redact secrets.
+      render: json

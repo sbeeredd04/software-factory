@@ -1,54 +1,45 @@
 name: Bug report
-description: Something in the pack does not work as documented
+description: A factory plugin does not work as documented
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug. Include the exact commands or prompts you
-        ran and their real output, and redact secrets, tokens, and private information.
+        Include the exact commands or prompts you ran and their real output. Redact secrets,
+        tokens and private information.
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Which plugin is affected?
+      options:
+        - factory
+        - factory-ship
+        - factory-bugs
+        - factory-stacks
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The plugin version from its plugin.json, or the commit you installed from.
+      placeholder: 0.1.0
+    validations:
+      required: true
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: What you observed, and what you expected instead.
-      placeholder: |
-        Observed - the installer ...
-        Expected - ...
+      label: What happened
+      description: What you observed. Quote error messages exactly.
     validations:
       required: true
-  - type: dropdown
-    id: area
+  - type: textarea
+    id: expected
     attributes:
-      label: Area
-      description: Which part of the pack is affected?
-      options:
-        - Orchestrator (software-factory skill)
-        - Design skills (sf-design, sf-smell-audit, sf-refactor, sf-patterns)
-        - Onboarding and integrations (sf-help, sf-agents, sf-evolve)
-        - Evals (sf-eval)
-        - Principles and project context (sf-principles)
-        - Codebase crawl (sf-crawl)
-        - Role agents
-        - Installer (install.py, install.sh)
-        - Kernel helpers and hooks
-        - Validation tooling and scanners
-        - Documentation
-        - Other
-    validations:
-      required: true
-  - type: dropdown
-    id: host
-    attributes:
-      label: Host
-      description: Which coding-agent host were you using?
-      options:
-        - Claude Code
-        - Cursor
-        - Codex
-        - Multiple hosts
-        - Not host-specific
-        - Not applicable
+      label: Expected
+      description: What you expected to happen instead.
     validations:
       required: true
   - type: textarea
@@ -57,19 +48,14 @@ body:
       label: Steps to reproduce
       description: A minimal, concrete sequence. Quote the exact commands or prompts.
       placeholder: |
-        1. Install the pack into a scratch repository with ...
+        1. Install factory into a scratch repository and run /factory:setup
         2. Run ...
         3. ...
     validations:
       required: true
   - type: textarea
-    id: environment
+    id: doctor
     attributes:
-      label: Environment
-      description: OS, Python version, host and its version, and how the pack was installed.
-      placeholder: macOS 15, Python 3.13, installed via install.sh
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Evidence
-      description: Command output, exit codes, or file excerpts that show the bug. Redact secrets.
+      label: factory doctor output
+      description: Run `factory doctor` in the project and paste its JSON output. Redact secrets.
+      render: json
