@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
 
 from factory_cli import project as project_mod
@@ -144,3 +146,30 @@ def test_hook_on_corrupt_state_exits_zero(project, cli):
 def test_hook_on_old_python_keeps_the_shape(project, cli):
     code, data, _ = cli(project, "status", "--hook", env={"FACTORY_FAKE_PYTHON": "3.10"})
     assert code == 0 and "3.10" in hook_context(data)
+
+
+def _fake_python(bin_dir: Path, name: str, marker: Path) -> None:
+    """A `python3.N` on PATH that records it ran, then runs the real interpreter unpinned."""
+    script = bin_dir / name
+    script.write_text(
+        f'#!/bin/sh\necho ran > "{marker}"\nunset FACTORY_FAKE_PYTHON\nexec "{sys.executable}" "$@"\n'
+    )
+    script.chmod(0o755)
+
+
+def test_old_python3_reruns_under_a_newer_python_on_path(project, cli, tmp_path):
+    bin_dir, marker = tmp_path / "bin", tmp_path / "ran"
+    bin_dir.mkdir()
+    _fake_python(bin_dir, "python3.19", marker)
+    path = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
+    code, data, _ = cli(project, "status", env={"FACTORY_FAKE_PYTHON": "3.9", "PATH": path})
+    assert (code, marker.exists(), "older than" in json.dumps(data)) == (0, True, False)
+
+
+def test_factory_python_overrides_the_path_search(project, cli, tmp_path):
+    bin_dir, marker = tmp_path / "bin", tmp_path / "ran"
+    bin_dir.mkdir()
+    _fake_python(bin_dir, "chosen-python", marker)
+    env = {"FACTORY_FAKE_PYTHON": "3.9", "FACTORY_PYTHON": str(bin_dir / "chosen-python")}
+    code, _, _ = cli(project, "status", env=env)
+    assert (code, marker.exists()) == (0, True)
