@@ -60,7 +60,8 @@ def stream_events(path: Path) -> list[dict]:
 def tool_inputs(events: list[dict]) -> list[str]:
     out = []
     for ev in events:
-        content = (ev.get("message") or {}).get("content")
+        message = ev.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
         if ev.get("type") != "assistant" or not isinstance(content, list):
             continue
         out += [json.dumps(c) for c in content if c.get("type") == "tool_use"]
@@ -209,14 +210,16 @@ def summarize(rows: list[dict]) -> str:
 
 
 def paired(rows: list[dict]) -> list[tuple[bool, bool]]:
-    by_key: dict[tuple[str, int], dict[str, dict]] = {}
+    """Pair the n-th valid trial of each arm per (task, run). Trial names carry a random
+    suffix, so the order within a run is independent of the outcome."""
+    by_key: dict[tuple[str, str, int], dict[str, dict]] = {}
     for arm in ("baseline", "factory"):
-        per_task: dict[str, list[dict]] = {}
+        per_task: dict[tuple[str, str], list[dict]] = {}
         for r in sorted((r for r in rows if r["arm"] == arm and valid(r)), key=lambda r: r["trial"]):
-            per_task.setdefault(r["task"], []).append(r)
-        for task, trials in per_task.items():
+            per_task.setdefault((r["task"], r.get("run", "")), []).append(r)
+        for (task, run), trials in per_task.items():
             for i, r in enumerate(trials):
-                by_key.setdefault((task, i), {})[arm] = r
+                by_key.setdefault((task, run, i), {})[arm] = r
     out = []
     for pair in by_key.values():
         a, f = pair.get("baseline"), pair.get("factory")
@@ -230,20 +233,23 @@ def collect(run_dir: Path) -> list[dict]:
     for job in sorted(p for p in run_dir.iterdir() if p.is_dir() and "__" in p.name):
         arm, task = job.name.split("__", 1)
         for cfg in sorted(job.glob("*/config.json")):
-            rows.append(trial_row(cfg.parent, arm, task))
+            rows.append({"run": run_dir.name, **trial_row(cfg.parent, arm, task)})
     return rows
 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("run", help="run name under jobs/")
+    ap.add_argument("runs", nargs="+", help="run names under jobs/ (several passes combine)")
+    ap.add_argument("--out", help="results folder name (default: the first run)")
     opts = ap.parse_args(argv)
-    rows = collect(HERE / "jobs" / opts.run)
-    out = HERE / "results" / opts.run
+    rows = [row for run in opts.runs for row in collect(HERE / "jobs" / run)]
+    name = opts.out or opts.runs[0]
+    out = HERE / "results" / name
     out.mkdir(parents=True, exist_ok=True)
     (out / "trials.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     text = summarize(rows)
-    (out / "summary.md").write_text(f"# SWE-bench Pro run `{opts.run}`\n\n{text}")
+    runs = ", ".join(f"`{r}`" for r in opts.runs)
+    (out / "summary.md").write_text(f"# SWE-bench Pro `{name}` (runs {runs})\n\n{text}")
     print(text)
     return 0
 

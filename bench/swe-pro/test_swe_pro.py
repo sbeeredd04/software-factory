@@ -187,3 +187,17 @@ echo more >> a.txt; echo r3 > 'dump/sp ace.rdb'
 @pytest.mark.parametrize("factory", [False, True])
 def test_capture_keeps_agent_work_and_drops_preexisting_untracked_files(tmp_path, factory):
     assert _capture_in(tmp_path, factory) == ["a/a.txt", "a/b.txt"]
+
+
+def test_tool_inputs_skip_events_whose_message_is_text():
+    events = [{"type": "assistant", "message": "rate limited"}]
+    assert summarize.tool_inputs(events) == []
+
+
+def test_pairing_matches_trials_from_the_same_pass(tmp_path):
+    rows = []
+    for run, (a, f) in {"r1": (1.0, 0.0), "r2": (0.0, 1.0)}.items():
+        _trial(tmp_path / run / "baseline__t1", f"t1__{run}a", a)
+        _trial(tmp_path / run / "factory__t1", f"t1__{run}b", f, {"plugins_ok": True})
+        rows += summarize.collect(tmp_path / run)
+    assert sorted(summarize.paired(rows)) == [(False, True), (True, False)]
