@@ -30,3 +30,4 @@ dist/
 bench/swe-pro/.venv/
 bench/swe-pro/vendor/
 bench/swe-pro/jobs/
+bench/swe-pro/results/smoke*/
