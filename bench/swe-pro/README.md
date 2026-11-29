@@ -7,8 +7,10 @@ leaderboard, for the reasons under Deviations.
 
 ## Protocol (fixed before any scored run)
 
-- **Tasks.** A 10-task pilot, run once per arm, then HARD-51 (`v2/hard51_ids.txt`), 3 trials
-  per arm. The ids are committed under `results/<run>/ids.txt` before the run starts.
+- **Tasks.** A 10-task pilot, run once per arm, then HARD-51 (`v2/hard51_ids.txt`) as three
+  one-trial passes per arm (`hard51-r1`, `hard51-r2`, `hard51-r3`). All three passes run
+  whatever pass 1 shows. The ids are committed under `results/<run>/ids.txt` before the run
+  starts.
 - **Pinned versions.** Claude Code 2.1.332 and `claude-sonnet-5-5` in both arms, for every
   scored run. Each trial records the models it called (`models` in `trials.jsonl`; in the
   smoke runs both arms, factory subagents included, called only `claude-sonnet-5-5`) and the
@@ -44,9 +46,12 @@ leaderboard, for the reasons under Deviations.
   not the agent used the loop. Secondary, labelled as biased: the factory trials where the
   loop ran (a `factory doctor|run|intent|next` call, an intake or loop skill call, or a run
   record after the trial).
-- **Statistics.** Resolve rate with a Wilson 95% interval per arm; exact McNemar test on
-  (task, attempt) pairs, pairing the n-th valid trial of each arm per task; cost, tokens,
-  turns and time per arm, with turns and time summed over every session resumption.
+- **Statistics.** Resolve rate with a Wilson 95% interval per arm. The primary test is the
+  exact McNemar test on (task, pass) pairs, pairing the valid trial of each arm per task and
+  pass. Because the three passes of one task are not independent, a task-level exact sign
+  test is reported beside it: per task, the resolve rate over all valid trials in each arm,
+  ties dropped. Cost, tokens, turns and time per arm, with turns and time summed over every
+  session resumption. The summary also counts the distinct `harness_commit` values seen.
 - **Network audit.** Every tool call is scanned for GitHub URLs, git remote commands and
   package-index fetches (`summarize.py`), and each trial records `git remote -v` at setup.
   Any match is read by a person and reported.
@@ -78,7 +83,15 @@ git -C vendor/SWE-bench_Pro-os sparse-checkout set v2
 # auth: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in the shell or the git-ignored ../../.env
 .venv/bin/python run_swe_pro.py --ids results/pilot/ids.txt --run pilot --trials 1 --claude-version 2.1.332
 .venv/bin/python summarize.py pilot
+# HARD-51: three passes, then one combined summary
+.venv/bin/python run_swe_pro.py --ids results/hard51/ids.txt --run hard51-r1 --trials 1 --claude-version 2.1.332
+.venv/bin/python summarize.py hard51-r1 hard51-r2 hard51-r3 --out hard51
 ```
+
+Rerunning the same `run_swe_pro.py` command resumes a pass: a job whose trials all have a
+regrade reward is skipped, and a void job is moved to `jobs/<run>-void/` and run again. The
+runner stops on an authentication, usage-limit or model error, or after three void jobs in a
+row, so an outage does not burn through the task list.
 
 `run_swe_pro.py --dry-run` prints the Harbor commands without running anything. Job output
 lands in `jobs/` (git-ignored); `summarize.py` writes the committed summary and per-trial

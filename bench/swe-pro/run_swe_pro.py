@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -24,6 +25,10 @@ ROOT = HERE.parents[1]
 VENDOR = HERE / "vendor" / "SWE-bench_Pro-os" / "v2"
 HARBOR = HERE / ".venv" / "bin" / "harbor"
 ARMS = {"baseline": "arms:BaselineClaude", "factory": "arms:FactoryClaude"}
+# Exceptions that will void every later trial too: stop the pass instead of burning through it.
+FATAL = {"AgentAuthenticationError", "AuthenticationError", "ApiUsageLimitError",
+         "PermissionDeniedError", "ModelNotFoundError"}
+MAX_CONSECUTIVE_VOID = 3
 
 
 def load_bench_run():
@@ -59,6 +64,37 @@ def open_network_copy(task_id: str, dest_root: Path) -> Path:
     if count != 1:
         raise SystemExit(f"{toml}: no [agent] network_mode = \"no-network\" to open")
     toml.write_text(text)
+    return dest
+
+
+def job_outcome(job: Path, trials: int) -> tuple[str, set[str]]:
+    """`scored` when every expected trial has a regrade reward, `missing` when the job never
+    ran, else `void`; plus the exception types the job's trials recorded."""
+    if not job.is_dir():
+        return "missing", set()
+    rewards, kinds = 0, set()
+    for result in job.glob("*/result.json"):
+        try:
+            info = json.loads(result.read_text()).get("exception_info") or {}
+        except (OSError, json.JSONDecodeError):
+            info = {}
+        if info.get("exception_type"):
+            kinds.add(info["exception_type"])
+        try:
+            graded = json.loads((result.parent / "regrade" / "regrade.json").read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        rewards += graded.get("reward") is not None
+    return ("scored" if rewards >= trials else "void"), kinds
+
+
+def set_aside(job: Path, run: str) -> Path:
+    """Move a void job out of the run, so a rerun starts clean and nothing scored is lost."""
+    void_root = job.parent.parent / f"{run}-void"
+    void_root.mkdir(exist_ok=True)
+    n = sum(1 for p in void_root.iterdir() if p.name.startswith(job.name))
+    dest = void_root / f"{job.name}.{n}"
+    job.rename(dest)
     return dest
 
 
@@ -112,18 +148,29 @@ def main(argv: list[str]) -> int:
     jobs = HERE / "jobs" / opts.run
     tasks_root = jobs / "tasks"
     tasks_root.mkdir(parents=True, exist_ok=True)
+    void_streak = 0
     for task_id in read_ids(opts.ids):
         task = open_network_copy(task_id, tasks_root)
         for arm in arms:
+            job = jobs / f"{arm}__{task_id}"
+            state, _ = job_outcome(job, opts.trials)
+            if state == "scored":
+                print(f"skip {job.name}: already scored", flush=True)
+                continue
             cmd = harbor_cmd(task, arm, opts, jobs)
             print(" ".join(cmd), flush=True)
             if opts.dry_run:
                 continue
+            if state == "void":
+                print(f"set aside void job: {set_aside(job, opts.run)}", flush=True)
             subprocess.run(cmd, env=env, cwd=HERE, check=False)
-            subprocess.run(
-                [sys.executable, str(HERE / "regrade.py"), str(jobs / f"{arm}__{task_id}")],
-                env=env, check=False,
-            )
+            subprocess.run([sys.executable, str(HERE / "regrade.py"), str(job)], env=env, check=False)
+            state, kinds = job_outcome(job, opts.trials)
+            void_streak = 0 if state == "scored" else void_streak + 1
+            if kinds & FATAL or void_streak >= MAX_CONSECUTIVE_VOID:
+                print(f"stopping: {sorted(kinds & FATAL) or f'{void_streak} void jobs in a row'}; "
+                      "fix the cause and rerun the same command to resume", flush=True)
+                return 2
         if not opts.dry_run and not opts.keep_images:
             subprocess.run(["docker", "rmi", image_of(task)], capture_output=True)
     return 0

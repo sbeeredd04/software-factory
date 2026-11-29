@@ -127,6 +127,7 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         "result_events": result.get("result_events"),
         "models": result.get("models"),
         "git_remotes": meta.get("git_remotes"),
+        "harness_commit": meta.get("harness_commit"),
         "audit": {name: sum(bool(rx.search(c)) for c in calls) for name, rx in AUDIT.items()},
     }
     if arm == "factory":
@@ -203,10 +204,32 @@ def summarize(rows: list[dict]) -> str:
         c = sum(1 for a, f in pairs if f and not a)
         lines += ["", f"Paired (task, attempt) trials where both arms are valid: {len(pairs)}. "
                   f"Baseline only: {b}. Factory only: {c}. Exact McNemar p = {mcnemar_exact(b, c):.3f}."]
+    worse, better = task_signs(rows)
+    if worse + better:
+        lines += ["", f"Task level: per-task resolve rate over all valid trials. Factory higher on {better} "
+                  f"tasks, baseline higher on {worse}. Exact sign test p = {mcnemar_exact(worse, better):.3f}."]
+    commits = sorted({r.get("harness_commit") or "unknown" for r in rows})
+    lines += ["", f"Harness commits seen: {len(commits)} ({', '.join(c[:12] for c in commits)})."]
     flagged = [r for r in rows if any(r["audit"].values())]
     lines += ["", f"Network audit: {len(flagged)} trials made calls matching the audit patterns "
               "(see trials.jsonl `audit`; a match needs a human read, it is not proof of leakage)."]
     return "\n".join(lines) + "\n"
+
+
+def task_signs(rows: list[dict]) -> tuple[int, int]:
+    """Count tasks where baseline's resolve rate beats factory's, and the reverse; ties drop.
+    Tasks missing a valid trial in either arm are left out."""
+    rates: dict[str, dict[str, list[bool]]] = {}
+    for r in rows:
+        if valid(r):
+            rates.setdefault(r["task"], {}).setdefault(r["arm"], []).append(r["reward"] == 1.0)
+    worse = better = 0
+    for arms in rates.values():
+        if "baseline" in arms and "factory" in arms:
+            diff = sum(arms["factory"]) / len(arms["factory"]) - sum(arms["baseline"]) / len(arms["baseline"])
+            worse += diff < 0
+            better += diff > 0
+    return worse, better
 
 
 def paired(rows: list[dict]) -> list[tuple[bool, bool]]:

@@ -201,3 +201,48 @@ def test_pairing_matches_trials_from_the_same_pass(tmp_path):
         _trial(tmp_path / run / "factory__t1", f"t1__{run}b", f, {"plugins_ok": True})
         rows += summarize.collect(tmp_path / run)
     assert sorted(summarize.paired(rows)) == [(False, True), (True, False)]
+
+
+def _job(root: Path, reward, exception_type: str | None = None) -> Path:
+    job = root / "baseline__t1"
+    trial = job / "t1__a"
+    (trial / "regrade").mkdir(parents=True)
+    info = {"exception_type": exception_type} if exception_type else None
+    (trial / "result.json").write_text(json.dumps({"exception_info": info}))
+    (trial / "regrade" / "regrade.json").write_text(json.dumps({"reward": reward}))
+    return job
+
+
+def test_a_graded_job_is_skipped_on_resume(tmp_path):
+    assert run_swe_pro.job_outcome(_job(tmp_path, 0.0), 1)[0] == "scored"
+
+
+def test_an_ungraded_job_is_void(tmp_path):
+    assert run_swe_pro.job_outcome(_job(tmp_path, None, "NetworkConnectionError"), 1)[0] == "void"
+
+
+def test_an_auth_failure_is_fatal(tmp_path):
+    _, kinds = run_swe_pro.job_outcome(_job(tmp_path, None, "AgentAuthenticationError"), 1)
+    assert kinds & run_swe_pro.FATAL
+
+
+def test_set_aside_moves_a_void_job_out_of_the_run(tmp_path):
+    job = _job(tmp_path / "jobs" / "r1", None)
+    run_swe_pro.set_aside(job, "r1")
+    assert (not job.exists(), (tmp_path / "jobs" / "r1-void" / "baseline__t1.0").is_dir()) == (True, True)
+
+
+def test_sign_test_compares_per_task_rates_and_drops_ties(tmp_path):
+    rows = []
+    outcomes = {"t1": ([1.0, 1.0], [1.0, 0.0]), "t2": ([0.0], [1.0]), "t3": ([1.0], [1.0])}
+    for task, (base, fac) in outcomes.items():
+        for i, reward in enumerate(base):
+            _trial(tmp_path / "r" / f"baseline__{task}", f"{task}__a{i}", reward)
+        for i, reward in enumerate(fac):
+            _trial(tmp_path / "r" / f"factory__{task}", f"{task}__b{i}", reward, {"plugins_ok": True})
+    assert summarize.task_signs(summarize.collect(tmp_path / "r")) == (1, 1)
+
+
+def test_rows_record_the_harness_commit(tmp_path):
+    _trial(tmp_path / "r" / "baseline__t1", "t1__a", 1.0, {"harness_commit": "abc"})
+    assert summarize.collect(tmp_path / "r")[0]["harness_commit"] == "abc"
