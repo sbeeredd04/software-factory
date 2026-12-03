@@ -162,6 +162,7 @@ Dependency rules:
 - **Rule:**
   - **Examples:** intake writes `tickets/<id>/examples/` with at least one `accept-*` and one `reject-*` case, or a `NO_REJECT.md` stating why there is none.
   - **Freeze:** `factory freeze <id>` writes `examples.lock`, shaped `{"schema": 1, "files": {"<relpath>": "<sha256>"}}`.
+  - **Red-first:** before it writes the lock, freeze runs each pytest `accept-*` case (its `# run:` line, from the project root) against the tree as it is. Each must fail: pytest exit 1 (a failing test) or 2 (a collection error, such as a module that does not exist yet). A case that passes is refused (`not_red`); one that cannot run (another exit code, pytest missing, a run line that needs a shell) is refused (`case_error`). Cases that are not pytest are listed as `unchecked`. `kind: refactor` tickets and `freeze.red_first = false` skip the check.
   - **Guard:** `factory guard` runs as a PreToolUse hook on `Write|Edit|MultiEdit|NotebookEdit|Bash`.
     - It denies writes to a ticket's `examples/` or `examples.lock` unless that ticket's run phase is `intake`.
     - For Bash, it matches the paths that appear in the command.
@@ -217,6 +218,17 @@ Dependency rules:
   - It returns `{"verdict": "pass|fail|flaky|environment|mismatch", "evidence": [...]}`.
   - The loop records that result with `factory run verdict`.
   - **Review:** a second read-only subagent, `factory:reviewer` (`agents/reviewer.md`), reviews the change and returns findings, each with a `kind` and a `blocking` flag. The kernel does not know about it; the loop combines the two results. When the verifier says `pass` and any finding has `"blocking": true`, the loop records verdict `fail` with the verifier's evidence plus one evidence item per blocking finding, its check named `review:<kind>`. Non-blocking findings go into the report only.
+
+### AD-17: Completion gate
+
+- **Binds:** R5, R9.
+- **Prevents:** a session ending, or claiming done, while its run's frozen cases or checks fail.
+- **Rule:**
+  - **`factory gate <id>`** checks the tree as it is now and never writes state: `verify-lock` passes, every pytest `accept-*` and `reject-*` case exits 0, and every command in `checks.test`, `checks.lint` and `checks.types` exits 0. It prints `ok`, `items[{check, command, result, detail}]`, `failing[]` and `unchecked[]`.
+  - Commands run from the project root without a shell; a command that needs one (`&&`, `|`, `;`, redirection) is an `error` item. Each command has `gate.timeout_seconds`.
+  - A case the gate cannot run (not pytest, or no `# run:` line) is `unchecked`. It fails the gate only when `gate.unchecked_cases = "block"`; the default `"report"` lists it.
+  - **Stop hook:** `factory gate --hook` runs on `Stop`. It stays silent unless the event's `session_id` holds an unexpired claim on a run in `build`, `verify`, `integrate` or `report`. For such a run it runs the gate; on failure it prints `{"decision": "block", "reason"}` and logs a `gate` history event with `blocked: true`. After `gate.max_blocks` blocked stops in a row for one run it lets the session end with a `systemMessage` and logs `released: true`; the phase does not change. Any internal fault stays silent, like the guard.
+  - The gate does not replace the verifier (AD-9): it is a deterministic floor the builder cannot talk past, not a verdict.
 
 ### AD-10: Risk tier outside the change's reach
 
@@ -334,7 +346,8 @@ Dependency rules:
 | `config set-checks [--test CMD]... [--lint CMD]... [--types CMD]...` | rewrite only `[checks]` in overrides; `types` is written only when given or already present | `path`, `checks{test, lint[, types]}`, `changed` |
 | `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
-| `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
+| `freeze ID` / `verify-lock ID` | red-first check, then lock / check examples (AD-7) | `files{}`, `red_first{checked[], unchecked[], skipped}` / `ok`, `mismatches[]` |
+| `gate ID` / `gate --hook` | run frozen cases and checks / the Stop hook (AD-17) | `ticket`, `phase`, `ok`, `items[]`, `failing[]`, `unchecked[]` / `decision`, `reason` or `systemMessage`, or nothing |
 | `ticket show ID` | read `ticket.md` frontmatter (AD-5) | `ticket`, `kind`, `after[]`, `frozen` |
 | `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
 | `run claim ID --session [--lease-minutes]` / `run release ID --session` | claim lock | `claimed`, `taken_over` |
@@ -379,6 +392,9 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `unsupported_override` | `config set-checks` cannot rewrite this `[checks]` safely |
 | `invalid_after` | `ticket.md` `after` is not a list of valid ticket ids, or names the ticket itself |
 | `invalid_kind` | `ticket.md` `kind` is not feature, bug, refactor or spike |
+| `not_red` | freeze: a pytest accept case already passes before the build (AD-7) |
+| `case_error` | freeze: a pytest accept case cannot run, or running it changed `examples/` (AD-7) |
+| `usage` | `gate` without a ticket id or `--hook` |
 
 ## Consistency Conventions
 
@@ -455,4 +471,6 @@ AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
   - install-time dependency enforcement, including uninstalling a depended-on plugin;
   - the `claude plugin eval` suites;
   - `claude plugin validate`;
-  - whether bare-shell denies leave `bash scripts/...` allowed.
+  - whether bare-shell denies leave `bash scripts/...` allowed;
+  - whether the `Stop` gate hook fires under `claude -p`, and how it combines with `/goal`;
+  - whether a claim's `session` matches the hook's `session_id` when the loop minted its own id instead of `${CLAUDE_SESSION_ID}`.

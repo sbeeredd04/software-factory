@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from factory_cli import runs
+from factory_cli import cases, config, runs
 from factory_cli.context import parse_frontmatter
 from factory_cli.common import Context, FactoryError, read_json, write_json
 
@@ -154,17 +154,55 @@ def show(ctx: Context, ticket: str) -> dict[str, Any]:
     return {"ticket": ticket, **meta(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
 
 
+def red_first(ctx: Context, ticket: str, kind: str) -> dict[str, Any]:
+    """Run each pytest accept-* case against the tree as it is now, before the build.
+
+    Every case must fail. A case that passes tests nothing new (not_red); one that cannot
+    run is no check (case_error). Cases that are not pytest are listed as unchecked.
+    Refactor tickets and red_first = false skip the check.
+    """
+    cfg = config.load(ctx)
+    if not cfg.get("freeze", {}).get("red_first", True):
+        return {"checked": [], "unchecked": [], "skipped": "freeze.red_first is false"}
+    if kind == "refactor":
+        return {"checked": [], "unchecked": [], "skipped": "refactor: the accept case runs tests that pass today"}
+    timeout = int(cfg.get("gate", {}).get("timeout_seconds", 300))
+    checked: list[dict[str, Any]] = []
+    unchecked: list[str] = []
+    for path in cases.case_files(ticket_dir(ctx, ticket) / EXAMPLES):
+        if not path.name.startswith("accept-"):
+            continue
+        item = cases.run_case(ctx, path, timeout)
+        if item["result"] == "unchecked":
+            unchecked.append(item["check"])
+        elif item["result"] == "pass":
+            raise FactoryError(
+                "not_red", f"ticket {ticket}: {item['check']} already passes before the build "
+                f"({item['command']}); an accept case must fail until the change exists",
+            )
+        elif item["result"] == "error":
+            raise FactoryError("case_error", f"ticket {ticket}: {item['check']} cannot run: {item['detail']}")
+        else:
+            checked.append({"case": item["check"], "exit_code": item["exit_code"]})
+    return {"checked": checked, "unchecked": unchecked, "skipped": None}
+
+
 def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock. Refuses an invalid kind or after."""
+    """Hash examples/ and write examples.lock. Refuses an invalid kind or after, and an
+    accept case that already passes (red-first)."""
     base = ticket_dir(ctx, ticket)
-    meta(ctx, ticket)
+    kind = meta(ctx, ticket)["kind"]
     if not (base / EXAMPLES).is_dir():
         raise FactoryError("not_found", f"ticket {ticket} has no {EXAMPLES}/ directory")
     files = hash_examples(base)
     _check_cases(ticket, files)
     _check_refreeze(ctx, ticket)
+    red = red_first(ctx, ticket, kind)
+    if hash_examples(base) != files:
+        raise FactoryError("case_error", f"ticket {ticket}: running the accept cases changed files under "
+                           f"{EXAMPLES}/; a case must not write there")
     write_json(base / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files})
-    return {"ticket": ticket, "files": files}
+    return {"ticket": ticket, "files": files, "red_first": red}
 
 
 def verify(ctx: Context, ticket: str) -> dict[str, Any]:

@@ -15,7 +15,7 @@ from factory_cli.common import (
     MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project,
 )
 
-AREA_NAMES = ("project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier", "guard", "context")
+AREA_NAMES = ("project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier", "guard", "context", "gate")
 _INTERNAL = (OSError, KeyError, TypeError, ValueError)
 
 
@@ -69,6 +69,9 @@ def python_gate(argv: list[str]) -> tuple[int, dict | None] | None:
         return 0, {"line": line}
     if command == "guard":
         sys.stderr.write(f"factory guard: {message}; staying silent\n")
+        return 0, None
+    if command == "gate" and "--hook" in argv:
+        sys.stderr.write(f"factory gate: {message}; staying silent\n")
         return 0, None
     return 1, {"error": {"code": "python_version", "message": message}}
 

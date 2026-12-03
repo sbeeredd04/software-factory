@@ -34,7 +34,9 @@ it cannot run is no check at all.
   that exits non-zero on failure, or an input file plus an expected output file.
 - Name the command that runs it in the first comment line. For a test file, use the
   project's test command from `factory config get checks.test`, written exactly as that
-  command starts, for example `# run: python3 -m pytest examples/accept-iso-dates.py`.
+  command starts, with the path from the project root, for example
+  `# run: python3 -m pytest .factory/tickets/<id>/examples/accept-iso-dates.py`.
+  `factory freeze` and `factory gate` run pytest cases from this line, without a shell.
   Setup allows only the configured commands, so `pytest` or `python -m pytest` is denied
   when the project configured `python3 -m pytest`.
 - Keep each case independent: its own input, its own expected result.
@@ -44,8 +46,10 @@ it cannot run is no check at all.
 
 - The reject case must fail against an empty or do-nothing implementation. If a stub that
   returns nothing would pass it, it does not test anything; rewrite it.
-- The accept case must fail against the current code when the ask is new behaviour. Run it
-  once with the command from its `# run:` line; note the result in your report.
+- The accept case must fail against the current code when the ask is new behaviour.
+  `factory freeze` checks this for pytest cases (red-first): it refuses a case that already
+  passes (`not_red`) or cannot run (`case_error`). Fix the case and freeze again. For other
+  cases, run the `# run:` command once yourself and note the result in your report.
 
 ## After writing
 

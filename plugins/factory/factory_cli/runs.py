@@ -269,6 +269,13 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
         return _save(ctx, record)
 
 
+def log_event(ctx: Context, ticket: str, event: str, detail: object) -> dict:
+    """Append one history event without changing the phase (the gate's Stop hook uses it)."""
+    with _open_record(ctx, ticket) as record:
+        _event(record, event, detail)
+        return _save(ctx, record)
+
+
 def _check_tier(tier: str) -> str:
     if tier not in TIERS:
         raise FactoryError("invalid_tier", f"tier must be one of {', '.join(TIERS)}")

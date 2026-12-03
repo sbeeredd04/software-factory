@@ -21,6 +21,23 @@ test = []
 lint = []
 types = []
 
+[freeze]
+# Red-first: `factory freeze` runs each pytest accept-* case and refuses the freeze when
+# one already passes (or cannot run). Refactor tickets are exempt: their accept case runs
+# the existing tests, which pass before the change.
+red_first = true
+
+[gate]
+# `factory gate` runs the frozen pytest cases and every [checks] command; the Stop hook
+# calls it so a session cannot end while its claimed run fails them.
+timeout_seconds = 300
+# A case the gate cannot run (not pytest, or no `# run:` line): "report" lists it as
+# unchecked; "block" makes the gate fail.
+unchecked_cases = "report"
+# The Stop hook blocks at most this many times in a row for one run, then lets the
+# session end and says why.
+max_blocks = 3
+
 [permissions]
 allow = [
   "Bash(date -u +%Y%m%dT%H%M%SZ)",

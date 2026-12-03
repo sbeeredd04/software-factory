@@ -20,6 +20,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" gate --hook",
+            "timeout": 900
+          }
+        ]
+      }
     ]
   }
 }

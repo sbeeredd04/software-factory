@@ -55,8 +55,11 @@ then `factory intent render`. Go to step 5; integrate commits the intent record.
   with `git restore --staged <path>`, remove the secret from the file (read it from the
   environment instead), and stage again. Never commit a secret.
 - Run the project's checks as you go. Read the commands with
-  `factory config get checks.test` and `factory config get checks.lint`, and run each.
+  `factory config get checks.test`, `checks.lint` and `checks.types`, and run each.
   An empty list means none is configured; rely on the examples.
+- Before you move to verify, run `factory gate <id>`. It runs the frozen pytest cases and
+  every configured check, and prints `ok` and `failing`. The Stop hook runs the same gate
+  and keeps the session going while it fails.
 
 ## 3a. Remove slop before verify
 

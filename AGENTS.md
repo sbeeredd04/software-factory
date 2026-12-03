@@ -35,7 +35,7 @@ plugins/
     skills/                       start, setup, intake, loop, principles, stack, improve
                                   (SKILL.md + references/)
     agents/verifier.md            independent verify subagent (no write tools)
-    hooks/hooks.json              PreToolUse guard and SessionStart status line
+    hooks/hooks.json              PreToolUse guard, SessionStart status line, Stop gate
     references/principles.md      the factory's own principles, cited by skills
     evals/                        plugin eval cases; run only in the isolated runner
   factory-design/                 module: design, smell-audit, refactor, pattern-judgment,
