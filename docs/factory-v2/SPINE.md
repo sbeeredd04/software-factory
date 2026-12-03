@@ -331,7 +331,7 @@ Dependency rules:
 | `uninstall` | remove exactly `settings_added`; keep `.factory/` | `removed{}` |
 | `module check [--root DIR]` | static manifest check | `modules[]`, `problems[]` |
 | `config show` / `config get KEY` | effective config | `config` / `value`, `unknown_keys[]` |
-| `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
+| `config set-checks [--test CMD]... [--lint CMD]... [--types CMD]...` | rewrite only `[checks]` in overrides; `types` is written only when given or already present | `path`, `checks{test, lint[, types]}`, `changed` |
 | `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
 | `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |

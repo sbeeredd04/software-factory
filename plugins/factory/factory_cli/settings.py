@@ -55,7 +55,7 @@ def write_settings(ctx: Context, doc: dict, raw: str) -> None:
     atomic_write(settings_path(ctx), text + ("\n" if not raw or raw.endswith("\n") else ""))
 
 
-def _commands(checks: dict, key: str) -> list[str]:
+def check_commands(checks: dict, key: str) -> list[str]:
     value = checks.get(key, [])
     value = [value] if isinstance(value, str) else value
     if not isinstance(value, list) or not all(isinstance(cmd, str) for cmd in value):
@@ -78,7 +78,7 @@ def broad_rules(rules: list[str]) -> list[str]:
 def project_allow(cfg: dict, shipped: dict) -> list[str]:
     """Allow rules the project adds: override allow rules not shipped, plus the check commands."""
     checks = cfg.get("checks", {})
-    commands = [*_commands(checks, "test"), *_commands(checks, "lint")]
+    commands = [cmd for key in ("test", "lint", "types") for cmd in check_commands(checks, key)]
     extra = [rule for rule in _rules(cfg.get("permissions", {}), "allow") if rule not in _rules(shipped, "allow")]
     return [*extra, *(f"Bash({cmd})" for cmd in commands)]
 

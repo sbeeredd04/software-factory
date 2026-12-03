@@ -52,7 +52,8 @@ Run one command per Bash call, with no `;`, `&&` or `|`, except the single
    - Run the same test from the project root at HEAD. It must pass.
    - Record one `bug-repro` item: `pass` when it failed before the fix and passes after,
      `fail` otherwise, with both exit codes in `detail`.
-4. **Checks.** Run `factory config get checks.test` and `factory config get checks.lint`.
+4. **Checks.** Run `factory config get checks.test`, `factory config get checks.lint` and
+   `factory config get checks.types`.
    Run each listed command from the project root. An empty list is not a failure; record
    one `skipped` item saying no command is configured.
 5. **Classify a failure.** Run each failing check or example once more.

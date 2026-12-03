@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from factory_cli import settings
 from factory_cli.setup import OVERRIDES_TEMPLATE
 
 BEFORE = (
@@ -126,3 +127,22 @@ def test_corrupt_overrides_refused(cli, project):
     write(project, "[checks\n")
     code, data, _ = set_checks(cli, project, "--test", "make test")
     assert (code, data["error"]["code"]) == (1, "corrupt_config")
+
+
+def test_set_checks_writes_types_only_when_given(project, cli):
+    code, data, _ = cli(project, "config", "set-checks", "--test", "python3 -m pytest -q")
+    assert code == 0 and "types" not in data["checks"]
+    code, data, _ = cli(project, "config", "set-checks", "--types", "mypy .")
+    assert code == 0 and data["checks"]["types"] == ["mypy ."]
+    _, data, _ = cli(project, "config", "get", "checks.types")
+    assert data["value"] == ["mypy ."]
+
+
+def test_default_types_is_empty(project, cli):
+    _, data, _ = cli(project, "config", "get", "checks.types")
+    assert data["value"] == []
+
+
+def test_setup_allows_the_types_command():
+    cfg = {"checks": {"test": [], "lint": [], "types": ["mypy ."]}, "permissions": {}}
+    assert "Bash(mypy .)" in settings.project_allow(cfg, {"allow": []})

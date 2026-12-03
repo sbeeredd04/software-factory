@@ -104,7 +104,7 @@ def _get(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def _set_checks(args: argparse.Namespace, ctx: Context) -> dict:
-    return override_checks.set_checks(ctx, overrides_path(ctx), args.test, args.lint)
+    return override_checks.set_checks(ctx, overrides_path(ctx), args.test, args.lint, args.types)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -121,4 +121,5 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     checks.add_argument("--test", action="append", metavar="CMD", help="a test command; repeat for more")
     checks.add_argument("--lint", action="append", metavar="CMD", help="a lint command; repeat for more")
+    checks.add_argument("--types", action="append", metavar="CMD", help="a type-check command; repeat for more")
     checks.set_defaults(func=_set_checks)

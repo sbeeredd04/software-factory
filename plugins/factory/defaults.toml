@@ -16,9 +16,10 @@ medium_lines = 150
 high_lines = 600
 
 [checks]
-# Commands the project uses to test and lint; setup allows exactly these.
+# Commands the project uses to test, lint and type-check; setup allows exactly these.
 test = []
 lint = []
+types = []
 
 [permissions]
 allow = [

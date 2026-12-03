@@ -7,15 +7,15 @@ Read this for the test and lint commands (step 3) and to explain the profile (st
 The factory runs the project's own tests and linters while it verifies work. Setup allows
 exactly the commands listed in `[checks]`, so they run without a prompt.
 
-1. Run `factory config get checks.test` and `factory config get checks.lint`. Each prints
+1. Run `factory config get checks.test`, `checks.lint` and `checks.types`. Each prints
    `{"value": [...]}`.
 2. Read `.factory/overrides.toml`. If it has an uncommented `[checks]` header, the
    developer has answered before, even if a list is empty. Skip to step 6. The commented
    `# [checks]` block from the template does not count.
 3. Look for the commands yourself first: CI workflows, the package manifest, a Makefile, or
    the contributing guide. Propose what you find.
-4. Ask the developer once which commands the project uses to test and to lint, showing
-   your proposal. Accept "none" for either.
+4. Ask the developer once which commands the project uses to test, to lint and to
+   type-check, showing your proposal. Accept "none" for any.
 5. Record the answer with one command, each command exactly as the developer gave it:
 
    ```bash
@@ -29,8 +29,9 @@ exactly the commands listed in `[checks]`, so they run without a prompt.
      writes an empty `[checks]` table, so the question is not asked again.
    - The command cannot clear a list. If the developer wants a command removed, say so
      and leave that edit of `[checks]` to them.
-   - It prints `{"path", "checks": {"test", "lint"}, "changed"}`. `changed: false` means
-     the values were already set.
+   - Add `--types "<command>"` for a type checker, such as `--types "mypy ."`.
+   - It prints `{"path", "checks": {"test", "lint"}, "changed"}`, plus `types` once set.
+     `changed: false` means the values were already set.
 6. Run `factory setup` again. It adds `Bash(<command>)` to the allow list for each command.
    Confirm the new rules appear in `merged.allow`, or were already present.
 
@@ -54,7 +55,7 @@ The allow list comes from the plugin's defaults. Group it for the developer:
 - everyday git: status, diff, log, show, branch, `branch --show-current`, switch,
   `checkout -b`, add, commit, fetch, merge, rev-parse, worktree, stash, rebase and push;
 - gh reads plus `pr create`, `pr edit`, `pr comment`, `issue create` and `issue comment`;
-- the test and lint commands from `[checks]`.
+- the test, lint and type-check commands from `[checks]`.
 
 ## What the profile denies
 
