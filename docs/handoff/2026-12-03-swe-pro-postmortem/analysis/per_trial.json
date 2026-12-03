@@ -1,0 +1,1930 @@
+[
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d62496fe416623e88b9",
+  "r": "1",
+  "ex": null,
+  "patch": 1803,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-ca3f6b1dbf2cd",
+  "r": "1",
+  "ex": null,
+  "patch": 7203,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-65438e6e44b6",
+  "r": "1",
+  "ex": null,
+  "patch": 8011,
+  "ntools": 7,
+  "bash": 7,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-a48fd6b",
+  "r": "1",
+  "ex": null,
+  "patch": 13435,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-de5858f48dc9e1ce911",
+  "r": "1",
+  "ex": null,
+  "patch": 3991,
+  "ntools": 2,
+  "bash": 2,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-a48fd6b",
+  "r": "1",
+  "ex": null,
+  "patch": 13753,
+  "ntools": 72,
+  "bash": 50,
+  "edit": 5,
+  "read": 13,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-08bb09914d0d3",
+  "r": "1",
+  "ex": null,
+  "patch": 9072,
+  "ntools": 46,
+  "bash": 32,
+  "edit": 4,
+  "read": 7,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "config": 2,
+   "run": 6,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-772df3021201",
+  "r": "1",
+  "ex": null,
+  "patch": 7101,
+  "ntools": 5,
+  "bash": 5,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-0dc5b20",
+  "r": "1",
+  "ex": null,
+  "patch": 4007,
+  "ntools": 74,
+  "bash": 50,
+  "edit": 8,
+  "read": 12,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 9,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-0dc5b20",
+  "r": "1",
+  "ex": null,
+  "patch": 6345,
+  "ntools": 12,
+  "bash": 12,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_NodeBB__NodeBB-8168c6c40707478f71b8a",
+  "r": "1",
+  "ex": null,
+  "patch": 6210,
+  "ntools": 7,
+  "bash": 7,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-ef2be3d6ea4c0",
+  "r": "1",
+  "ex": null,
+  "patch": 10890,
+  "ntools": 82,
+  "bash": 59,
+  "edit": 10,
+  "read": 9,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 9,
+   "config": 3,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-b67138b",
+  "r": "1",
+  "ex": null,
+  "patch": 21751,
+  "ntools": 9,
+  "bash": 9,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-eda668c30d9d",
+  "r": "1",
+  "ex": null,
+  "patch": 18698,
+  "ntools": 12,
+  "bash": 11,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-1316e6728a3e",
+  "r": "1",
+  "ex": null,
+  "patch": 14661,
+  "ntools": 51,
+  "bash": 35,
+  "edit": 3,
+  "read": 9,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-b67138b",
+  "r": "1",
+  "ex": null,
+  "patch": 24008,
+  "ntools": 87,
+  "bash": 65,
+  "edit": 4,
+  "read": 14,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 9,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-7744f72c6eb6",
+  "r": "1",
+  "ex": null,
+  "patch": 13169,
+  "ntools": 62,
+  "bash": 47,
+  "edit": 3,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-715dbd4e69994",
+  "r": "1",
+  "ex": null,
+  "patch": 10620,
+  "ntools": 7,
+  "bash": 7,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-66d0b318bc6f",
+  "r": "0",
+  "ex": null,
+  "patch": 11784,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-3d5a345f94c2adc8a0ea",
+  "r": "0",
+  "ex": "AgentTimeoutError",
+  "patch": 11917,
+  "ntools": 42,
+  "bash": 30,
+  "edit": 3,
+  "read": 6,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 6,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-c5a2089ca2bfe",
+  "r": "1",
+  "ex": null,
+  "patch": 2643,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-65438e6e44b6",
+  "r": "1",
+  "ex": null,
+  "patch": 13316,
+  "ntools": 40,
+  "bash": 29,
+  "edit": 0,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "config": 1,
+   "run": 6,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-f432a71a13e6",
+  "r": "1",
+  "ex": null,
+  "patch": 9346,
+  "ntools": 51,
+  "bash": 36,
+  "edit": 3,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 6,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-40ade1f84b8bb10a635",
+  "r": "1",
+  "ex": null,
+  "patch": 20723,
+  "ntools": 65,
+  "bash": 48,
+  "edit": 5,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 10,
+   "config": 5,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-5af1a227339e4",
+  "r": "0",
+  "ex": "AgentTimeoutError",
+  "patch": 4411,
+  "ntools": 14,
+  "bash": 9,
+  "edit": 0,
+  "read": 3,
+  "skills": [
+   "factory:intake"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 1,
+   "status": 1,
+   "run": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-3d5a345f94c2adc8a0ea",
+  "r": "1",
+  "ex": null,
+  "patch": 14140,
+  "ntools": 28,
+  "bash": 27,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-5f0745dd6993b",
+  "r": "0",
+  "ex": null,
+  "patch": 16396,
+  "ntools": 62,
+  "bash": 46,
+  "edit": 8,
+  "read": 4,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 7,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-5dfde12c1c1c",
+  "r": "1",
+  "ex": "AgentTimeoutError",
+  "patch": 12162,
+  "ntools": 96,
+  "bash": 71,
+  "edit": 6,
+  "read": 14,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer",
+   "factory:verifier"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 6,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 3,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-524f277313606f8cd29b",
+  "r": "1",
+  "ex": null,
+  "patch": 9282,
+  "ntools": 13,
+  "bash": 11,
+  "edit": 0,
+  "read": 1,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-524f277313606f8cd29b",
+  "r": "1",
+  "ex": null,
+  "patch": 11981,
+  "ntools": 65,
+  "bash": 41,
+  "edit": 9,
+  "read": 11,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 7,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_qutebrowser__qutebrowser-3e21c8214a9",
+  "r": "1",
+  "ex": null,
+  "patch": 4829,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d72025be751c894673b",
+  "r": "1",
+  "ex": null,
+  "patch": 22981,
+  "ntools": 77,
+  "bash": 61,
+  "edit": 0,
+  "read": 11,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer",
+   "factory:verifier"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 8,
+   "config": 5,
+   "freeze": 1,
+   "verify-lock": 4,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-e65cc5f33719e",
+  "r": "1",
+  "ex": null,
+  "patch": 20074,
+  "ntools": 108,
+  "bash": 74,
+  "edit": 6,
+  "read": 21,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer",
+   "factory:verifier"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 5,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 3,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-b748edea457a4576847",
+  "r": "1",
+  "ex": null,
+  "patch": 4093,
+  "ntools": 64,
+  "bash": 44,
+  "edit": 7,
+  "read": 9,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 9,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-e1fab805afcfc",
+  "r": "0",
+  "ex": null,
+  "patch": 20595,
+  "ntools": 25,
+  "bash": 25,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-ecfd1736e5dd",
+  "r": "1",
+  "ex": null,
+  "patch": 8404,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-e2bd19dafa7166c96b08",
+  "r": "1",
+  "ex": null,
+  "patch": 11227,
+  "ntools": 55,
+  "bash": 29,
+  "edit": 11,
+  "read": 12,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 6,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-e2bd19dafa7166c96b08",
+  "r": "1",
+  "ex": null,
+  "patch": 8728,
+  "ntools": 12,
+  "bash": 11,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-1316e6728a3e",
+  "r": "1",
+  "ex": null,
+  "patch": 12854,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-c1f2df47538b884a433",
+  "r": "1",
+  "ex": null,
+  "patch": 13109,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-7744f72c6eb6",
+  "r": "1",
+  "ex": null,
+  "patch": 14767,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-69e0a266f48bae2",
+  "r": "0",
+  "ex": null,
+  "patch": 3792,
+  "ntools": 7,
+  "bash": 7,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-69e0a266f48bae2",
+  "r": "0",
+  "ex": null,
+  "patch": 4818,
+  "ntools": 16,
+  "bash": 10,
+  "edit": 0,
+  "read": 5,
+  "skills": [
+   "factory:intake"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "status": 1,
+   "intent": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-e9e6001263f51103e96",
+  "r": "1",
+  "ex": null,
+  "patch": 6789,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d33bedc48fdd933b5ab",
+  "r": "1",
+  "ex": null,
+  "patch": 9957,
+  "ntools": 43,
+  "bash": 36,
+  "edit": 1,
+  "read": 4,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 8,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d62496fe416623e88b9",
+  "r": "1",
+  "ex": null,
+  "patch": 1729,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-2b15263e49da",
+  "r": "1",
+  "ex": null,
+  "patch": 24887,
+  "ntools": 47,
+  "bash": 43,
+  "edit": 1,
+  "read": 0,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "config": 2,
+   "run": 6,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-de5858f48dc9e1ce911",
+  "r": "0",
+  "ex": null,
+  "patch": 8224,
+  "ntools": 104,
+  "bash": 75,
+  "edit": 5,
+  "read": 17,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer",
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 8,
+   "status": 1,
+   "run": 13,
+   "config": 6,
+   "freeze": 1,
+   "verify-lock": 3,
+   "tier": 1,
+   "next": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-c1728053367c753688f1",
+  "r": "1",
+  "ex": null,
+  "patch": 10160,
+  "ntools": 7,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-c1728053367c753688f1",
+  "r": "1",
+  "ex": null,
+  "patch": 18647,
+  "ntools": 74,
+  "bash": 51,
+  "edit": 11,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 9,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_NodeBB__NodeBB-8168c6c40707478f71b8a",
+  "r": "1",
+  "ex": null,
+  "patch": 9342,
+  "ntools": 89,
+  "bash": 61,
+  "edit": 13,
+  "read": 11,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-ecfd1736e5dd",
+  "r": "1",
+  "ex": null,
+  "patch": 11450,
+  "ntools": 38,
+  "bash": 26,
+  "edit": 3,
+  "read": 6,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 6,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b",
+  "r": "1",
+  "ex": null,
+  "patch": 10688,
+  "ntools": 19,
+  "bash": 15,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-53d376b",
+  "r": "0",
+  "ex": null,
+  "patch": 7030,
+  "ntools": 90,
+  "bash": 68,
+  "edit": 5,
+  "read": 12,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer",
+   "factory:verifier"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 5,
+   "status": 1,
+   "run": 12,
+   "config": 6,
+   "freeze": 1,
+   "verify-lock": 3,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-630221a",
+  "r": "1",
+  "ex": null,
+  "patch": 9482,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_qutebrowser__qutebrowser-3e21c8214a9",
+  "r": null,
+  "ex": "CancelledError",
+  "patch": 14501,
+  "ntools": 62,
+  "bash": 45,
+  "edit": 3,
+  "read": 9,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-630221a",
+  "r": "1",
+  "ex": null,
+  "patch": 10387,
+  "ntools": 48,
+  "bash": 37,
+  "edit": 5,
+  "read": 4,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 8,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-53d376b",
+  "r": "0",
+  "ex": null,
+  "patch": 5182,
+  "ntools": 5,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b",
+  "r": "1",
+  "ex": "AgentTimeoutError",
+  "patch": 12023,
+  "ntools": 109,
+  "bash": 63,
+  "edit": 25,
+  "read": 16,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 6,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-5f0745dd6993b",
+  "r": "1",
+  "ex": null,
+  "patch": 9669,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-eda668c30d9d",
+  "r": "1",
+  "ex": null,
+  "patch": 20858,
+  "ntools": 70,
+  "bash": 46,
+  "edit": 5,
+  "read": 14,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-e65cc5f33719e",
+  "r": "0",
+  "ex": null,
+  "patch": 11127,
+  "ntools": 5,
+  "bash": 5,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-874b17b8f614056",
+  "r": "1",
+  "ex": null,
+  "patch": 3431,
+  "ntools": 14,
+  "bash": 13,
+  "edit": 0,
+  "read": 1,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-c5a2089ca2bfe",
+  "r": "0",
+  "ex": null,
+  "patch": 2893,
+  "ntools": 11,
+  "bash": 8,
+  "edit": 0,
+  "read": 2,
+  "skills": [
+   "factory:intake"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 1,
+   "status": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-874b17b8f614056",
+  "r": "1",
+  "ex": null,
+  "patch": 3768,
+  "ntools": 83,
+  "bash": 64,
+  "edit": 7,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 10,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-5af1a227339e4",
+  "r": null,
+  "ex": "VerifierTimeoutError",
+  "patch": 3786,
+  "ntools": 7,
+  "bash": 7,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-ef2be3d6ea4c0",
+  "r": "1",
+  "ex": null,
+  "patch": 11444,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-5dfde12c1c1c",
+  "r": "1",
+  "ex": null,
+  "patch": 7514,
+  "ntools": 5,
+  "bash": 5,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-e1fab805afcfc",
+  "r": "1",
+  "ex": null,
+  "patch": 20194,
+  "ntools": 67,
+  "bash": 49,
+  "edit": 4,
+  "read": 12,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "run": 7,
+   "config": 2,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-2b15263e49da",
+  "r": "1",
+  "ex": null,
+  "patch": 21328,
+  "ntools": 15,
+  "bash": 14,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-f432a71a13e6",
+  "r": "1",
+  "ex": null,
+  "patch": 4535,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-40ade1f84b8bb10a635",
+  "r": "1",
+  "ex": null,
+  "patch": 19140,
+  "ntools": 6,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-715dbd4e69994",
+  "r": "1",
+  "ex": null,
+  "patch": 15419,
+  "ntools": 86,
+  "bash": 64,
+  "edit": 4,
+  "read": 14,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "status": 1,
+   "intent": 4,
+   "config": 3,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-bf2bcb12799b210",
+  "r": "1",
+  "ex": null,
+  "patch": 19869,
+  "ntools": 5,
+  "bash": 5,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-bf2bcb12799b210",
+  "r": "1",
+  "ex": null,
+  "patch": 20086,
+  "ntools": 88,
+  "bash": 66,
+  "edit": 6,
+  "read": 12,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 5,
+   "status": 1,
+   "run": 9,
+   "config": 3,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-322d7a4",
+  "r": "1",
+  "ex": null,
+  "patch": 30285,
+  "ntools": 63,
+  "bash": 49,
+  "edit": 2,
+  "read": 8,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 5,
+   "status": 1,
+   "config": 4,
+   "run": 10,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2,
+   "next": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-66d0b318bc6f",
+  "r": "1",
+  "ex": null,
+  "patch": 14070,
+  "ntools": 52,
+  "bash": 34,
+  "edit": 4,
+  "read": 10,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "config": 2,
+   "run": 5,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d72025be751c894673b",
+  "r": "1",
+  "ex": null,
+  "patch": 21594,
+  "ntools": 9,
+  "bash": 9,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-322d7a4",
+  "r": "1",
+  "ex": null,
+  "patch": 33620,
+  "ntools": 12,
+  "bash": 12,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-b748edea457a4576847",
+  "r": "1",
+  "ex": null,
+  "patch": 3824,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-08bb09914d0d3",
+  "r": "1",
+  "ex": null,
+  "patch": 5205,
+  "ntools": 4,
+  "bash": 4,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-c188284ff0c094a4ee28",
+  "r": "1",
+  "ex": null,
+  "patch": 17018,
+  "ntools": 22,
+  "bash": 21,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-6e889f4",
+  "r": "0",
+  "ex": null,
+  "patch": 3536,
+  "ntools": 56,
+  "bash": 38,
+  "edit": 5,
+  "read": 9,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 3,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-cd18e54a0371fa222304",
+  "r": "0",
+  "ex": null,
+  "patch": 32198,
+  "ntools": 106,
+  "bash": 87,
+  "edit": 2,
+  "read": 11,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 4,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-7cbfb81",
+  "r": "0",
+  "ex": null,
+  "patch": 5963,
+  "ntools": 8,
+  "bash": 8,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 1
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-7cbfb81",
+  "r": "0",
+  "ex": null,
+  "patch": 5287,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-cd18e54a0371fa222304",
+  "r": "1",
+  "ex": null,
+  "patch": 25117,
+  "ntools": 26,
+  "bash": 25,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-c188284ff0c094a4ee28",
+  "r": "1",
+  "ex": null,
+  "patch": 18146,
+  "ntools": 50,
+  "bash": 35,
+  "edit": 6,
+  "read": 7,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 3,
+   "status": 1,
+   "config": 2,
+   "run": 5,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-c1f2df47538b884a433",
+  "r": "1",
+  "ex": null,
+  "patch": 20066,
+  "ntools": 49,
+  "bash": 37,
+  "edit": 5,
+  "read": 5,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "config": 2,
+   "run": 7,
+   "freeze": 1,
+   "verify-lock": 1,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-6e889f4",
+  "r": "0",
+  "ex": null,
+  "patch": 3344,
+  "ntools": 3,
+  "bash": 3,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d33bedc48fdd933b5ab",
+  "r": "0",
+  "ex": null,
+  "patch": 8324,
+  "ntools": 7,
+  "bash": 6,
+  "edit": 0,
+  "read": 0,
+  "skills": [],
+  "agents": [],
+  "fcmds": {}
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-e9e6001263f51103e96",
+  "r": "1",
+  "ex": null,
+  "patch": 17356,
+  "ntools": 76,
+  "bash": 54,
+  "edit": 5,
+  "read": 13,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "config": 4,
+   "run": 8,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-ca3f6b1dbf2cd",
+  "r": "1",
+  "ex": null,
+  "patch": 9130,
+  "ntools": 72,
+  "bash": 52,
+  "edit": 4,
+  "read": 11,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 1
+  }
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-772df3021201",
+  "r": "1",
+  "ex": "NonZeroAgentExitCodeError",
+  "patch": 12010,
+  "ntools": 89,
+  "bash": 48,
+  "edit": 23,
+  "read": 14,
+  "skills": [
+   "factory:intake",
+   "factory:loop"
+  ],
+  "agents": [
+   "factory:verifier",
+   "factory:reviewer"
+  ],
+  "fcmds": {
+   "doctor": 1,
+   "intent": 4,
+   "status": 1,
+   "run": 7,
+   "config": 4,
+   "freeze": 1,
+   "verify-lock": 2,
+   "tier": 2
+  }
+ }
+]
