@@ -222,10 +222,45 @@
       },
       "event": "released",
       "phase": "integrate"
+    },
+    {
+      "at": "2026-12-04T23:17:54Z",
+      "detail": {
+        "previous": null,
+        "session": "opus-t1"
+      },
+      "event": "claimed",
+      "phase": "integrate"
+    },
+    {
+      "at": "2026-12-04T23:17:58Z",
+      "detail": {
+        "from": "integrate",
+        "note": "merged to dev as 8978a1c (PR #8)"
+      },
+      "event": "advanced",
+      "phase": "report"
+    },
+    {
+      "at": "2026-12-04T23:17:59Z",
+      "detail": {
+        "from": "report",
+        "note": "shipped; its frozen cases join the regression set"
+      },
+      "event": "advanced",
+      "phase": "done"
+    },
+    {
+      "at": "2026-12-04T23:17:59Z",
+      "detail": {
+        "session": "opus-t1"
+      },
+      "event": "released",
+      "phase": "done"
     }
   ],
   "intent_version": 1,
-  "phase": "integrate",
+  "phase": "done",
   "question": null,
   "schema": 1,
   "ticket": "t1-regression-set",
