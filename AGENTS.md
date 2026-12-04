@@ -80,7 +80,7 @@ Run everything from the repository root.
 
 | Command | What it does |
 | --- | --- |
-| `bash scripts/check.sh` | The gate: pytest, skill lint on every plugin, `factory module check`, JSON validity, and a scan for home-directory paths. Exits non-zero on any failure. |
+| `bash scripts/check.sh` | The gate: doc checks (links, done-row artifacts, skill and CLI names, line budgets, version pins), pytest, skill lint on every plugin, `factory module check`, JSON validity, and a scan for home-directory paths. It is non-zero on any failure. |
 | `python3 -m pytest -q -p no:cacheprovider` | The test suite alone. Do not use `-n` or xdist. |
 | `python3 -m pytest tests/test_<area>.py -q -p no:cacheprovider` | One area's tests. |
 | `python3 -m pytest bench/test_bench.py -q -p no:cacheprovider` | The benchmark's grader checks, without Docker or a model. Not part of the default suite (`pytest.ini` collects `tests/` only). |

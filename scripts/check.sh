@@ -3,6 +3,9 @@
 #   bash scripts/check.sh
 # Each step runs even when an earlier one fails; the summary lists every result and the
 # script exits non-zero when any step failed. Python 3.11+ and pytest are the only needs.
+# The doc check is the one that guards a move of the research notes: links and paths
+# resolve, done rows cite artifacts, name lists match the tree and the CLI, line budgets
+# hold, and version pins live in docs/factory-v2/VERSIONS.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -90,6 +93,11 @@ sys.exit(1 if hits else 0)
 '
 }
 
+doc_check() {
+    python3 scripts/doc_check.py
+}
+
+step "doc checks (links, names, budgets, pins, done rows)" doc_check
 step "pytest" run_tests
 step "skill lint (every plugin)" lint_skills
 step "factory module check" module_check

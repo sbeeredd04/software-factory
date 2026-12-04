@@ -56,7 +56,10 @@ Dependency rules:
 - **Prevents:** collisions with v1 `sf-*` names, and renaming skills one by one after M1.
 - **Rule:**
   - The core plugin is `factory`.
-  - Its skills are addressed as `factory:<skill>`, with short names: `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`.
+  - Its skills are addressed as `factory:<skill>`. Short names:
+    <!-- check:skills plugins/factory/skills -->
+    `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`.
+    <!-- /check:skills -->
   - Module plugins are named `factory-<module>`.
   - Renaming after M1 changes plugin names only.
 
@@ -300,9 +303,18 @@ Dependency rules:
 - **Prevents:** ship, bug and design logic leaking into the core.
 - **Rule:**
   - **The modules:** three module plugins, each depending on `factory`:
-    - `factory-ship`: V8 ship readiness;
-    - `factory-bugs`: E7, a bug report turned into a reproducible issue with a failing check;
-    - `factory-design`: design review and cleanup, with the skills `design` (router), `smell-audit`, `refactor`, `pattern-judgment` and `unslop`.
+    - `factory-design`: design review and cleanup. Its skills:
+      <!-- check:skills plugins/factory-design/skills -->
+      `design`, `smell-audit`, `refactor`, `pattern-judgment`, `unslop`.
+      <!-- /check:skills -->
+    - `factory-ship`: V8 ship readiness. Its skill:
+      <!-- check:skills plugins/factory-ship/skills -->
+      `check`.
+      <!-- /check:skills -->
+    - `factory-bugs`: E7, a bug report turned into a reproducible issue with a failing check. Its skill:
+      <!-- check:skills plugins/factory-bugs/skills -->
+      `report`.
+      <!-- /check:skills -->
   - **Stacked PRs (E8) are core:** `factory:stack` lives in the core plugin. Stacking is a workflow on top of the loop, not a capability that needs its own install, so it is not a module.
   - **Access:**
     - They read state through `factory run show`, and write only through the CLI's public commands.
@@ -322,6 +334,8 @@ Dependency rules:
   - **Optional modules:** a core skill may name a module skill only as "when installed" (for example `factory-design:unslop`); the core never depends on one.
 
 ## Kernel CLI
+
+<!-- check:cli -->
 
 | Command | Effect | Output keys |
 | --- | --- | --- |
@@ -347,6 +361,8 @@ Dependency rules:
 | `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
+
+<!-- /check:cli -->
 
 Doctor fault codes:
 
@@ -413,7 +429,7 @@ plugins/factory/
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks}.py   # helpers, no commands
-  skills/{start,setup,intake,loop,principles,stack,improve}/SKILL.md + references/
+  skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md
   hooks/hooks.json

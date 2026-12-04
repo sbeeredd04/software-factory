@@ -14,7 +14,7 @@ their own. The runs below are the behavioural evidence.
 
 ## HARD-51 pass 1
 
-Source: [`bench/swe-pro/results/hard51/summary.md`](bench/swe-pro/results/hard51/summary.md)
+Source: [`bench/swe-pro/results/hard51/summary.md`](../bench/swe-pro/results/hard51/summary.md)
 and `trials.jsonl`, generated from `hard51-r1`. Claude Code 2.1.332 and `claude-sonnet-5-5`
 in both arms (the pins in [`factory-v2/VERSIONS.md`](factory-v2/VERSIONS.md)). One harness
 commit (`f97465df5aca`).
@@ -39,7 +39,7 @@ Limits, all of them apply to the table above:
 - The agent network was open in both arms. Harbor's egress lock needs the kernel option
   `CONFIG_NFT_FIB_INET`, which the host lacked. Web tools were disabled. This run is not
   comparable with the official locked leaderboard. See
-  [`bench/swe-pro/README.md`](bench/swe-pro/README.md), Deviations.
+  [`bench/swe-pro/README.md`](../bench/swe-pro/README.md), Deviations.
 - The baseline figure is possibly contaminated: 17 of 94 trials (7 baseline, 10 factory)
   were flagged by the network audit. A flag is a pattern match, not proof that a trial
   fetched a fix. The comparison holds: dropping the flagged trials leaves 31/39 and 28/36,
@@ -63,7 +63,7 @@ factory-only tasks (`ansible-d33bed`, `element-web-66d0b3`, `vuls-e1fab8`,
 
 ## SWE-Pro pilot
 
-Source: [`bench/swe-pro/results/pilot/summary.md`](bench/swe-pro/results/pilot/summary.md).
+Source: [`bench/swe-pro/results/pilot/summary.md`](../bench/swe-pro/results/pilot/summary.md).
 Same pins, same open network, same permission mode (`bypassPermissions`), one trial per arm.
 
 | | baseline | factory |
