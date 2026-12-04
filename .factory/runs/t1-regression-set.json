@@ -1,0 +1,80 @@
+{
+  "attempts": 0,
+  "base_sha": "90a9ad717936f163a3c1c4397f3d5014f2719508",
+  "branch": "feat/t1-regression-set",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-04T23:40:24Z",
+    "session": "opus-t1"
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:40:24Z",
+      "detail": {
+        "base_sha": "90a9ad717936f163a3c1c4397f3d5014f2719508",
+        "branch": "feat/t1-regression-set"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-04T22:40:24Z",
+      "detail": {
+        "previous": null,
+        "session": "opus-t1"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-04T22:40:24Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-04T22:41:00Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: regress.py + verify hook"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-04T22:46:05Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "417 lines changed in 9 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-04T22:46:05Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 1,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 417 lines changed in 9 files, more than tier.medium_lines 150). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "t1-regression-set",
+  "tier": "high"
+}
