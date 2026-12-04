@@ -26,18 +26,17 @@ and code-of-conduct materials are identified separately below:
 
 ## Copied schema material
 
-`schemas/plugins/portable.schema.json` is an unchanged copy of the Agent Plugins
-1.0.0 manifest schema from the Agent Plugins project. Source and license were
-verified at upstream revision `ff8ab5e392cc87bd88d87c060815a87490e51003`:
+v1 shipped an unchanged copy of the Agent Plugins 1.0.0 manifest schema. This v2 tree
+does not vendor that file. Source and license were verified at upstream revision
+`ff8ab5e392cc87bd88d87c060815a87490e51003`:
 
 - [Original schema](https://github.com/agentplugins/agent-plugins-spec/blob/ff8ab5e392cc87bd88d87c060815a87490e51003/schemas/1.0.0/plugin.schema.json).
 - [Upstream license mapping](https://github.com/agentplugins/agent-plugins-spec/blob/ff8ab5e392cc87bd88d87c060815a87490e51003/LICENSE.md)
   licenses schemas under Apache License 2.0, separately from documentation.
-- The complete upstream Apache License 2.0 text accompanies the schema at
-  `schemas/plugins/LICENSE-APACHE-2.0.txt`; it also remains available
+- The Apache License 2.0 text remains available
   [upstream](https://github.com/agentplugins/agent-plugins-spec/blob/ff8ab5e392cc87bd88d87c060815a87490e51003/LICENSES/Apache-2.0.txt).
 
-This third-party schema retains its Apache-2.0 license; the MIT license for
+That third-party schema retains its Apache-2.0 license; the MIT license for
 factory-authored content does not replace it. Native plugin bundles contain
 factory projections and this notice, but do not contain the validation schema.
 
@@ -69,10 +68,9 @@ name contains no BMad trademark.
 
 ## Showcase fonts
 
-The showcase self-hosts unmodified Bricolage Grotesque (700), Inter (400/600), and
+The v1 showcase self-hosted unmodified Bricolage Grotesque (700), Inter (400/600), and
 JetBrains Mono (400) WOFF2 fonts under SIL Open Font License 1.1. Copyright belongs
 to the Bricolage Grotesque Project Authors (2022), Inter Project Authors (2016),
-and JetBrains Mono Project Authors (2020). Each complete upstream notice is retained
-in its family directory under `site/fonts/`; immutable source revisions and SHA-256
-identities are recorded in [font sources](site/fonts/SOURCES.md). The fonts retain
-their OFL license separately from factory-authored MIT content.
+and JetBrains Mono Project Authors (2020). This v2 tree does not ship the site or those
+font files. Where the v1 site still serves them, the fonts keep their OFL license
+separately from factory-authored MIT content.

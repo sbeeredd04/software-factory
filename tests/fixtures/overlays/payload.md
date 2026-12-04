@@ -1,2 +1,0 @@
-
-Reviewed local regression lesson.

@@ -1,0 +1,141 @@
+"""Project-level reads: installed.json and the SessionStart status line (SPINE AD-5, AD-12).
+
+`status` must never fail hard: any error yields a "not set up" line. `status --hook`
+wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
+FACTORY_UNATTENDED=1 or config run.unattended is true.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+from factory_cli import config
+from factory_cli.common import Context, FactoryError, read_json
+
+INSTALLED_FILE = "installed.json"
+TERMINAL_PHASES = frozenset({"done", "closed"})
+PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
+READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
+NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
+UNATTENDED = "Unattended: questions park the run; no capture detours."
+
+
+def installed_path(ctx: Context) -> Path:
+    return ctx.state / INSTALLED_FILE
+
+
+def read_installed(ctx: Context) -> dict | None:
+    """The installed.json document, or None when setup has not run."""
+    path = installed_path(ctx)
+    if not path.is_file():
+        return None
+    doc = read_json(path)
+    if not isinstance(doc, dict):
+        raise FactoryError("corrupt_json", f"{path} is not a JSON object")
+    return doc
+
+
+def _intent_version(ctx: Context) -> int:
+    """Line count of intent/log.jsonl (SPINE AD-6); 0 when absent."""
+    log = ctx.state / "intent" / "log.jsonl"
+    if not log.is_file():
+        return 0
+    text = log.read_text(encoding="utf-8")
+    return sum(1 for line in text.splitlines() if line.strip())
+
+
+def _run_counts(ctx: Context) -> tuple[dict[str, int], int, int]:
+    """Non-terminal runs per phase, parked runs with a question, and unreadable records."""
+    counts: dict[str, int] = {}
+    questions = unreadable = 0
+    runs_dir = ctx.state / "runs"
+    if not runs_dir.is_dir():
+        return counts, questions, unreadable
+    for path in sorted(runs_dir.glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            unreadable += 1
+            continue
+        phase = record.get("phase") if isinstance(record, dict) else None
+        if not isinstance(phase, str):
+            unreadable += 1
+            continue
+        if phase in TERMINAL_PHASES:
+            continue
+        counts[phase] = counts.get(phase, 0) + 1
+        if phase == "parked" and record.get("question"):
+            questions += 1
+    return counts, questions, unreadable
+
+
+def _format_counts(counts: dict[str, int]) -> str:
+    if not counts:
+        return "no active runs"
+    known = [p for p in PHASE_ORDER if p in counts]
+    extra = sorted(p for p in counts if p not in PHASE_ORDER)
+    return ", ".join(f"{p} {counts[p]}" for p in known + extra)
+
+
+def unattended(ctx: Context) -> bool:
+    """True when FACTORY_UNATTENDED=1 or config run.unattended is true; never raises."""
+    if os.environ.get("FACTORY_UNATTENDED") == "1":
+        return True
+    try:
+        run = config.load(ctx).get("run")
+    except (FactoryError, OSError):
+        return False
+    return isinstance(run, dict) and run.get("unattended") is True
+
+
+def status_line(ctx: Context, unattended_mode: bool = False) -> str:
+    """One line for SessionStart. Raises on unreadable state; the caller degrades."""
+    installed = read_installed(ctx)
+    if installed is None:
+        return NOT_SET_UP
+    version = installed.get("core_version", "unknown")
+    counts, questions, unreadable = _run_counts(ctx)
+    intent_version = _intent_version(ctx)
+    line = (
+        f"Factory {version}: set up; intent v{intent_version}; "
+        f"runs: {_format_counts(counts)}; parked questions: {questions}."
+    )
+    if unreadable:
+        line += f" {unreadable} unreadable run records; run factory doctor."
+    if unattended_mode:
+        line += f" {UNATTENDED}"
+    if intent_version > 0:
+        line += f" {READ_INTENT}"
+    return line
+
+
+def status(ctx: Context) -> dict:
+    """{line, unattended}; never raises: unreadable installed state yields the not-set-up line."""
+    mode = unattended(ctx)
+    try:
+        line = status_line(ctx, mode)
+    except (FactoryError, OSError, ValueError, AttributeError, TypeError):
+        line = NOT_SET_UP
+    if mode and line == NOT_SET_UP:
+        line += f" {UNATTENDED}"
+    return {"line": line, "unattended": mode}
+
+
+def hook_output(line: str) -> dict:
+    """The SessionStart hook shape: the line goes in as additional context."""
+    return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}}
+
+
+def _status(args: argparse.Namespace, ctx: Context) -> dict:
+    result = status(ctx)
+    return hook_output(result["line"]) if args.hook else result
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `status [--hook]`."""
+    parser = sub.add_parser("status", help="one status line for SessionStart")
+    parser.add_argument("--hook", action="store_true", help="print the SessionStart hook JSON shape")
+    parser.set_defaults(func=_status)

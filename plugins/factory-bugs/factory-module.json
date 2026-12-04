@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "name": "factory-bugs",
+  "version": "0.1.0",
+  "adds": {"skills": ["skills/report"], "agents": [], "hooks": [], "checks": []}
+}

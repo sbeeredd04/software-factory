@@ -1,6 +1,5 @@
-# Dependabot keeps the CI actions current and covers Python dependency
-# manifests if the repository ever gains one. The shipped pack itself is
-# standard-library-only and has no dependencies.
+# Dependabot keeps the CI actions current. The plugins are standard-library-only Python and
+# have no package manifests.
 version: 2
 
 updates:
@@ -9,24 +8,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    commit-message:
-      prefix: chore
-      include: scope
-
-  - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    commit-message:
-      prefix: chore
-      include: scope
-
-  # The only npm manifest is the inert crawl test fixture (no dependencies).
-  - package-ecosystem: npm
-    directory: /tests/fixtures/repos/typescript-web
-    schedule:
-      interval: monthly
     commit-message:
       prefix: chore
       include: scope

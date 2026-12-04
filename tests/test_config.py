@@ -1,191 +1,121 @@
-"""Full configuration validation and non-executing semantic contracts."""
-import copy
-import os
+"""Effective config: defaults overlaid by .factory/overrides.toml (SPINE AD-5, R3)."""
+
+from __future__ import annotations
+
 import shutil
-import tempfile
-import unittest
 from pathlib import Path
-from unittest import mock
 
-import support
+import pytest
 
-config = support.helper('config')
+from conftest import PLUGIN
+from factory_cli import config
+from factory_cli.common import Context, FactoryError
 
 
-class ConfigTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name).resolve() / 'project'
-        shutil.copytree(support.REPO / 'examples/config', self.root)
-        self.path = self.root / 'config.yaml'
-        self.data = config.load(self.path)
+def write_overrides(project: Path, text: str) -> Path:
+    path = project / ".factory" / "overrides.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
 
-    def check(self, data=None):
-        return config.validate_data(self.data if data is None else data, self.root)
 
-    def test_full_example_and_eval_compatibility(self):
-        self.check()
-        self.assertEqual(config.load(support.REPO / 'skills/sf-eval/examples/eval.config.example.json'), self.data['eval'])
-        self.assertIsInstance(self.data['verification']['required_checks'], list)
+def test_no_overrides_file_gives_defaults(project, cli):
+    code, data, _ = cli(project, "config", "get", "run.max_attempts")
+    assert (code, data) == (0, {"value": 3, "unknown_keys": []})
 
-    def test_existing_eval_golden_and_json_state_grades_are_preserved(self):
-        for grade in (
-            {'type':'golden', 'golden':'evals/goldens/out.txt', 'command':'echo approved-fixture'},
-            {'type':'golden', 'golden':'evals/goldens/out.txt', 'path':'out/result.txt'},
-            {'type':'state', 'path':'out/result.json', 'json':{'answer':42, 'nested.value':{'list':[True, None]}}},
-        ):
-            with self.subTest(grade=grade['type']):
-                self.data['eval']['cases'][0]['grade'] = grade
-                self.check()
-                self.assertEqual(grade, self.data['eval']['cases'][0]['grade'])
-        self.data['eval']['cases'][0]['grade'] = {'type':'golden', 'golden':'x'*2049}
-        with self.assertRaises(config.ConfigError):
-            self.check()
-        self.data['eval']['cases'][0]['grade'] = {'type':'state', 'json':[]}
-        with self.assertRaises(config.ConfigError):
-            self.check()
 
-    def test_semantic_rejections(self):
-        cases = [
-            ('native', lambda d: d['routing'].update(fallback='absent')),
-            ('protected', lambda d: d['branches'].update(integration='main')),
-            ('documents', lambda d: d['documents'].update(architecture='missing.md')),
-            ('required bot', lambda d: d.update(review_bots={'review': {'enabled':False,'required':True,'config':'bot.json'}})),
-        ]
-        for reason, change in cases:
-            data = copy.deepcopy(self.data)
-            change(data)
-            with self.subTest(reason=reason), self.assertRaisesRegex(config.ConfigError, reason):
-                self.check(data)
+def test_override_scalar_wins(project, cli):
+    write_overrides(project, "[run]\nmax_attempts = 7\n")
+    code, data, _ = cli(project, "config", "get", "run.max_attempts")
+    assert (code, data["value"]) == (0, 7)
 
-    def test_parallel_owner_ceiling_is_optional_and_positive_when_present(self):
-        self.data['budgets'].pop('max_parallel_workers')
-        self.check()
-        for ceiling in (0, -1, None, True, 65):
-            with self.subTest(ceiling=ceiling), self.assertRaises(config.ConfigError):
-                self.check({**self.data, 'budgets': {**self.data['budgets'], 'max_parallel_workers': ceiling}})
-        self.data['budgets']['max_parallel_workers'] = 1
-        self.check()
 
-    def test_versions_and_syntax(self):
-        for value in (99, '1', True, 1.0, None):
-            with self.subTest(value=value), self.assertRaisesRegex(config.ConfigError,'version'):
-                self.check({**self.data,'version':value})
-        for text in ('a: &anchor 1', '{"a":1,"a":2}', '{"a":NaN}', '[' * 1000):
-            with self.subTest(text=text[:20]), self.assertRaises(config.ConfigError):
-                config.parse(text)
+def test_nested_merge_keeps_sibling_defaults(project, cli):
+    write_overrides(project, "[tier]\nhigh_lines = 900\n")
+    code, data, _ = cli(project, "config", "show")
+    assert code == 0
+    assert data["config"]["tier"]["high_lines"] == 900
+    assert data["config"]["tier"]["medium_lines"] == 150
+    assert data["config"]["run"]["max_attempts"] == 3
 
-    def test_secret_and_bypass_no_value_leak(self):
-        values = ['sk-' + 'A1b2' * 8, 'AKIA' + 'Z' * 16, 'aB7cD2eF9gH4iJ6kL0mN3pQ8rS5tU1vW', '--yolo=true', '--trust', '--sandbox=danger-full-access', 'bypassPermissions']
-        for value in values:
-            data = copy.deepcopy(self.data)
-            data['project']['name'] = value
-            with self.subTest(value=value[:3]), self.assertRaises(config.ConfigError) as caught:
-                self.check(data)
-            self.assertNotIn(value, str(caught.exception))
 
-    def test_force_only_with_pinned_workspace_and_placeholders(self):
-        self.data['agents']['external'] = {'kind':'external','description':'External configured agent','risk_tiers':[0], 'invoke':{'argv':['cursor-agent','--force','--workspace','{workspace}','{task_file}'],'cwd':'.','operation':'write'}}
-        self.check()
-        for token in ('{unknown}', '$' + '(touch marker)', 'prefix{workspace}'):
-            self.data['agents']['external']['invoke']['argv'][-1] = token
-            with self.assertRaises(config.ConfigError):
-                self.check()
+def test_override_list_replaces_not_appends(project, cli):
+    write_overrides(project, '[checks]\ntest = ["pytest -q"]\n')
+    _, data, _ = cli(project, "config", "get", "checks.test")
+    assert data["value"] == ["pytest -q"]
 
-    def test_force_equals_and_normalized_authority_aliases(self):
-        recipe = {'argv':['cursor-agent','--force=true'],'cwd':'.','operation':'write'}
-        self.data['agents']['external'] = {'kind':'external','description':'Configured agent','risk_tiers':[0],'invoke':recipe}
-        with self.assertRaisesRegex(config.ConfigError,'pinned'):
-            self.check()
-        recipe['argv'] += ['--workspace','{workspace}']
-        self.check()
-        recipe['argv'][0] = 'other-executable'
-        with self.assertRaisesRegex(config.ConfigError,'pinned'):
-            self.check()
-        del self.data['agents']['external']
-        for target in ('.', '.software-factory', './.software-factory/config.yaml','.software-factory//installation.json','./.software-factory/context/board/story.json'):
-            self.data['extensions']['overlays'] = [{'id':'overlay','source':'PRODUCT.md','target':target,'base_sha256':'a'*64}]
-            with self.subTest(target=target), self.assertRaisesRegex(config.ConfigError,'authority store'):
-                self.check()
-        self.data['board']['dir'] = './work/board'
-        self.data['extensions']['overlays'][0]['target'] = 'work/board'
-        with self.assertRaisesRegex(config.ConfigError,'authority store'):
-            self.check()
-        self.data['extensions']['overlays'][0]['target'] = 'work'
-        with self.assertRaisesRegex(config.ConfigError,'authority store'):
-            self.check()
 
-    def test_paths_cwd_and_no_writes(self):
-        before = support.tree_hashes(self.root)
-        for cwd in (support.REPO, self.root.parent):
-            result = support.run('config','validate','--config',self.path,cwd=cwd)
-            self.assertEqual(0,result.returncode,result.stderr)
-        self.assertEqual(before,support.tree_hashes(self.root))
-        for value in ('../outside.md','/outside.md'):
-            self.data['documents']['architecture'] = value
-            with self.assertRaisesRegex(config.ConfigError,'contained'):
-                self.check()
+def test_unknown_keys_reported_and_kept(project, cli):
+    write_overrides(project, "custom = 1\n[run]\nmystery = true\n[extra]\nx = 2\n")
+    code, data, _ = cli(project, "config", "show")
+    assert code == 0
+    assert data["unknown_keys"] == ["custom", "extra", "run.mystery"]
+    assert data["config"]["run"]["mystery"] is True
+    assert data["config"]["extra"] == {"x": 2}
 
-    def test_symlink_fifo_empty_and_path_only_mode(self):
-        doc = self.root / 'ARCHITECTURE.md'
-        doc.unlink()
-        doc.symlink_to(self.root / 'PRODUCT.md')
-        with self.assertRaises(config.ConfigError):
-            self.check()
-        doc.unlink()
-        os.mkfifo(doc)
-        with self.assertRaises(config.ConfigError):
-            self.check()
-        doc.unlink()
-        doc.write_text('')
-        with self.assertRaises(config.ConfigError):
-            self.check()
-        config.validate_data(self.data, self.root, check_paths=False)
 
-    def test_leaf_and_ancestor_replacement_fail_without_reading_external_bytes(self):
-        for ancestor in (False,True):
-            with self.subTest(ancestor=ancestor):
-                inside = self.root / ('ancestor' if ancestor else 'leaf')
-                inside.mkdir()
-                target = inside / 'doc.md'
-                target.write_text('captured source')
-                outside = self.root.parent / ('outside-ancestor' if ancestor else 'outside-leaf')
-                outside.mkdir()
-                (outside/'doc.md').write_text('external bytes must remain untouched')
-                real_read = config.os.read
-                swapped = False
-                def replace(fd, count, real_read=real_read, ancestor=ancestor, inside=inside, target=target, outside=outside):
-                    nonlocal swapped
-                    content = real_read(fd,count)
-                    if content and not swapped:
-                        swapped = True
-                        if ancestor:
-                            inside.rename(inside.with_name(inside.name+'-old'))
-                            inside.symlink_to(outside,target_is_directory=True)
-                        else:
-                            target.unlink()
-                            target.symlink_to(outside/'doc.md')
-                    return content
-                with mock.patch.object(config.os,'read',side_effect=replace), self.assertRaises(config.ConfigError):
-                    config.read_bytes(self.root, inside.name+'/doc.md')
-                self.assertEqual('external bytes must remain untouched',(outside/'doc.md').read_text())
+def test_unknown_keys_on_get(project, cli):
+    write_overrides(project, "[run]\nmystery = 1\n")
+    _, data, _ = cli(project, "config", "get", "run.mystery")
+    assert data == {"value": 1, "unknown_keys": ["run.mystery"]}
 
-    def test_extensions_and_monitoring(self):
-        self.data['extensions']['skills'] = [{'id':'local','source':'local-skills'}]
-        self.check()
-        self.data['extensions']['skills'][0]['source'] = '../escape'
-        with self.assertRaises(config.ConfigError):
-            self.check()
-        self.data['extensions']['skills'] = []
-        self.data['operations']['enabled'] = True
-        with self.assertRaisesRegex(config.ConfigError,'authority'):
-            self.check()
 
-    def test_all_labeled_fixtures(self):
-        for path in sorted((support.REPO/'tests/fixtures/config').glob('*.yaml')):
-            with self.subTest(fixture=path.name):
-                result = support.run('config','validate','--config',path)
-                self.assertEqual(path.name.startswith('valid-'), result.returncode == 0, result.stderr)
-                if result.returncode:
-                    self.assertIn('config:',result.stderr)
+def test_corrupt_toml_refused(project, cli):
+    write_overrides(project, "[run\nmax_attempts = \n")
+    code, data, _ = cli(project, "config", "show")
+    assert code == 1
+    assert data["error"]["code"] == "corrupt_config"
+
+
+def test_missing_key_refused(project, cli):
+    code, data, _ = cli(project, "config", "get", "run.nope")
+    assert (code, data["error"]["code"]) == (1, "not_found")
+
+
+def test_get_without_key_is_usage_error(project, cli):
+    code, data, _ = cli(project, "config", "get")
+    assert (code, data["error"]["code"]) == (2, "usage")
+
+
+@pytest.fixture
+def plugin_copy(tmp_path: Path) -> Path:
+    root = tmp_path / "plugin"
+    root.mkdir()
+    shutil.copy(PLUGIN / "defaults.toml", root / "defaults.toml")
+    return root
+
+
+def test_defaults_update_keeps_overrides_and_their_value(project, plugin_copy):
+    """R3: a plugin update changes defaults; overrides stay byte-identical and still win."""
+    overrides = write_overrides(project, "# mine\n[run]\nmax_attempts = 9\n")
+    before = overrides.read_bytes()
+    ctx = Context(project=project, plugin_root=plugin_copy)
+    assert config.load(ctx)["run"]["max_attempts"] == 9
+
+    defaults_file = plugin_copy / "defaults.toml"
+    updated = defaults_file.read_text(encoding="utf-8").replace(
+        "max_attempts = 3", "max_attempts = 5",
+    ) + "\n[newarea]\nflag = true\n"
+    defaults_file.write_text(updated, encoding="utf-8")
+
+    effective = config.load(ctx)
+    assert overrides.read_bytes() == before
+    assert effective["run"]["max_attempts"] == 9
+    assert effective["newarea"] == {"flag": True}
+    assert config.defaults(ctx)["run"]["max_attempts"] == 5
+
+
+def test_api_corrupt_overrides_raise(project):
+    write_overrides(project, "not = = toml\n")
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    with pytest.raises(FactoryError) as excinfo:
+        config.load(ctx)
+    assert excinfo.value.code == "corrupt_config"
+
+
+def test_deep_merge_does_not_mutate_inputs():
+    base = {"a": {"b": 1, "c": [1]}}
+    top = {"a": {"b": 2}}
+    merged = config.deep_merge(base, top)
+    assert merged == {"a": {"b": 2, "c": [1]}}
+    assert base == {"a": {"b": 1, "c": [1]}}

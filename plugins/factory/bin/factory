@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Factory kernel CLI entry point. See docs/factory-v2/SPINE.md, Kernel CLI.
+
+Keep this file parseable by old Pythons: when `python3` is older than the kernel needs,
+it re-runs itself under FACTORY_PYTHON or the newest python3.N on PATH, so a project
+pinned to an old python3 still gets a working factory. The project's own commands keep
+using the project's python3; only this CLI changes interpreter.
+"""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+NEED = (3, 11)
+REEXEC_FLAG = "FACTORY_REEXECUTED"
+
+
+def newer_python():
+    """Absolute path of a Python >= NEED, or None. FACTORY_PYTHON wins when set."""
+    names = [os.environ.get("FACTORY_PYTHON", "")]
+    names += ["python3.%d" % minor for minor in range(20, NEED[1] - 1, -1)]
+    for name in names:
+        path = shutil.which(name) if name else None
+        if path and os.path.realpath(path) != os.path.realpath(sys.executable):
+            return path
+    return None
+
+
+def running_version():
+    """The interpreter's version; tests pin it with FACTORY_FAKE_PYTHON, as common.py does."""
+    parts = os.environ.get("FACTORY_FAKE_PYTHON", "").split(".")
+    if len(parts) == 2 and all(part.isdigit() for part in parts):
+        return int(parts[0]), int(parts[1])
+    return sys.version_info[0], sys.version_info[1]
+
+
+if running_version() < NEED and not os.environ.get(REEXEC_FLAG):
+    target = newer_python()
+    if target:
+        os.environ[REEXEC_FLAG] = "1"
+        os.execv(target, [target, os.path.abspath(__file__)] + sys.argv[1:])
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from factory_cli.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

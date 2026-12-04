@@ -1,0 +1,11 @@
+{
+  "name": "software-factory",
+  "owner": {"name": "Software Factory maintainers"},
+  "description": "Software Factory v2: a small core plugin and stackable modules for Claude Code.",
+  "plugins": [
+    {"name": "factory", "source": "./plugins/factory", "version": "0.1.0", "description": "Factory core: intent, loop, verify, permissions."},
+    {"name": "factory-ship", "source": "./plugins/factory-ship", "version": "0.1.0", "description": "Ship readiness: gathers a change's evidence and says ship or hold."},
+    {"name": "factory-bugs", "source": "./plugins/factory-bugs", "version": "0.1.0", "description": "Bug intake: turns a bug report into a reproducible issue with a failing check."},
+    {"name": "factory-design", "source": "./plugins/factory-design", "version": "0.1.0", "description": "Software design: finds code slop and design smells, then refactors with judgment."}
+  ]
+}

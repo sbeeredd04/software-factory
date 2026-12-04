@@ -1,0 +1,7 @@
+{
+  "name": "factory-design",
+  "version": "0.1.0",
+  "description": "Software design palette: smell audit, refactoring moves, pattern judgment and code-slop cleanup.",
+  "license": "MIT",
+  "dependencies": ["factory"]
+}

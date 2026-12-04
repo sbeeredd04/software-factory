@@ -1,0 +1,368 @@
+"""Run records, claims and phases (SPINE AD-8, R5, R12).
+
+A run record lives at .factory/runs/<id>.json. Claims and the per-record write lock
+live in claims.py. Only `run advance` and `run verdict` change the phase, and only
+along TRANSITIONS; advance also checks the conditions the kernel can see (frozen
+examples before plan, a developer answer before a high-tier build).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from factory_cli import claims, config, intent, tickets
+from factory_cli.common import Context, FactoryError, now, read_json, write_json
+
+SCHEMA = 1
+RUNS_DIR = "runs"
+PHASES = (
+    "ground", "intake", "plan", "build", "verify",
+    "integrate", "report", "done", "parked", "closed",
+)
+TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "ground": ("intake", "plan"),
+    "intake": ("plan", "parked"),
+    "plan": ("build", "parked"),
+    "build": ("verify", "parked"),
+    "verify": ("integrate", "build", "parked"),
+    "integrate": ("report", "ground"),
+    "report": ("done",),
+    "parked": ("ground", "closed"),
+    "done": (),
+    "closed": (),
+}
+TIERS = ("low", "medium", "high")
+VERDICTS = ("pass", "fail", "flaky", "environment", "mismatch")
+_TICKET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def _check_ticket(ticket: str) -> str:
+    if not _TICKET_RE.match(ticket) or ".." in ticket:
+        raise FactoryError("invalid_ticket", f"'{ticket}' is not a valid ticket id")
+    return ticket
+
+
+def runs_dir(ctx: Context) -> Path:
+    return ctx.state / RUNS_DIR
+
+
+def record_path(ctx: Context, ticket: str) -> Path:
+    return runs_dir(ctx) / f"{_check_ticket(ticket)}.json"
+
+
+def lock_path(ctx: Context, ticket: str) -> Path:
+    return claims.lock_path(runs_dir(ctx), _check_ticket(ticket))
+
+
+def load(ctx: Context, ticket: str) -> dict | None:
+    """The run record, or None when no run exists (idle)."""
+    path = record_path(ctx, ticket)
+    if not path.is_file():
+        return None
+    return read_json(path)
+
+
+def _require(ctx: Context, ticket: str) -> dict:
+    record = load(ctx, ticket)
+    if record is None:
+        raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
+    return record
+
+
+@contextmanager
+def _open_record(ctx: Context, ticket: str) -> Iterator[dict]:
+    """Yield the record, read under its write lock; refuse before locking when absent."""
+    _require(ctx, ticket)
+    with claims.record_lock(runs_dir(ctx), ticket):
+        yield _require(ctx, ticket)
+
+
+def _check_session(ctx: Context, ticket: str, session: str) -> None:
+    claims.check_session(runs_dir(ctx), ticket, session)
+
+
+def _event(record: dict, event: str, detail: object = None) -> None:
+    record["history"].append(
+        {"at": now(), "phase": record["phase"], "event": event, "detail": detail},
+    )
+
+
+def _save(ctx: Context, record: dict) -> dict:
+    write_json(record_path(ctx, record["ticket"]), record)
+    return record
+
+
+# ---- claims -----------------------------------------------------------------
+
+def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
+    """Claim, renew your own claim, or take over an expired one."""
+    with _open_record(ctx, ticket) as record:
+        event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes)
+        record["claim"] = new
+        _event(record, event, {"session": session, "previous": previous})
+        _save(ctx, record)
+    return {"claimed": True, "taken_over": event == "taken_over", "claim": new, "ticket": ticket}
+
+
+def release(ctx: Context, ticket: str, session: str) -> dict:
+    with _open_record(ctx, ticket) as record:
+        claims.drop(runs_dir(ctx), ticket, session)
+        record["claim"] = None
+        _event(record, "released", {"session": session})
+        _save(ctx, record)
+    return {"claimed": False, "taken_over": False, "ticket": ticket}
+
+
+# ---- record changes ---------------------------------------------------------
+
+def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: int | None) -> dict:
+    if max_attempts is None:
+        max_attempts = int(config.load(ctx)["run"]["max_attempts"])
+    _check_budget(max_attempts)
+    with claims.record_lock(runs_dir(ctx), ticket):
+        if load(ctx, ticket) is not None:
+            raise FactoryError("exists", f"a run for '{ticket}' already exists; use `factory run show {ticket}`")
+        record = {
+            "schema": SCHEMA, "ticket": ticket, "phase": "ground", "branch": branch,
+            "base_sha": base_sha, "intent_version": intent.version(ctx), "tier": "low",
+            "attempts": 0, "budget": {"max_attempts": max_attempts}, "question": None,
+            "claim": None, "history": [],
+        }
+        _event(record, "created", {"branch": branch, "base_sha": base_sha})
+        return _save(ctx, record)
+
+
+def _check_budget(max_attempts: int) -> int:
+    if max_attempts < 0:
+        raise FactoryError("invalid_budget", "max attempts must be zero or more")
+    return max_attempts
+
+
+def _move(record: dict, target: str, event: str, detail: object, question: str | None) -> None:
+    """Set the phase; parked needs a question, any other phase clears it."""
+    if target == "parked":
+        if not question or not question.strip():
+            raise FactoryError("question_required", "moving to parked needs --question naming what the developer must decide")
+        record["question"] = question.strip()
+    else:
+        record["question"] = None
+    record["phase"] = target
+    _event(record, event, detail)
+
+
+def _detail(entry: dict) -> dict:
+    detail = entry.get("detail")
+    return detail if isinstance(detail, dict) else {}
+
+
+def approved(record: dict) -> bool:
+    """True when a parked run was answered (parked -> ground with an answer) after the
+    latest tier event that raised the tier to high."""
+    history = record.get("history") or []
+    raised = max((i for i, e in enumerate(history) if e.get("event") == "tier"
+                  and _detail(e).get("stored") == "high" and _detail(e).get("previous") != "high"),
+                 default=-1)
+    return any(e.get("event") == "advanced" and e.get("phase") == "ground"
+               and _detail(e).get("from") == "parked" and _detail(e).get("answer")
+               for e in history[raised + 1:])
+
+
+def _frozen(ctx: Context, ticket: str) -> bool:
+    try:
+        return bool(tickets.verify(ctx, ticket)["ok"])
+    except FactoryError:
+        return False
+
+
+def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
+    """The AD-8 'When' conditions the kernel can check itself (AD-7, AD-10)."""
+    ticket = record["ticket"]
+    if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
+        raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
+                           f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
+    if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):
+        raise FactoryError("approval_required", f"run '{ticket}' is tier high, so the developer approves the plan first: "
+                           f"run `factory run advance {ticket} parked --session <session> --question \"<what to approve>\"`, "
+                           "then resume with `--answer` once they reply")
+
+
+def _resume(record: dict, current: str, target: str, answer: str | None, max_attempts: int | None) -> dict:
+    """Apply --answer and --max-attempts, which only parked -> ground accepts; return detail extras."""
+    if answer is None and max_attempts is None:
+        return {}
+    if (current, target) != ("parked", "ground"):
+        raise FactoryError("resume_only", "--answer and --max-attempts apply only when moving a parked run to ground")
+    extra: dict = {}
+    if answer is not None:
+        if not answer.strip():
+            raise FactoryError("invalid_answer", "--answer must state what the developer decided")
+        extra["answer"] = answer.strip()
+    if max_attempts is not None:
+        extra["budget"] = {"max_attempts": _check_budget(max_attempts),
+                           "previous": record["budget"]["max_attempts"], "attempts_before": record["attempts"]}
+        record["budget"]["max_attempts"] = max_attempts
+        record["attempts"] = 0
+    return extra
+
+
+def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | None,
+            question: str | None, answer: str | None = None, max_attempts: int | None = None) -> dict:
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session)
+        current = record["phase"]
+        allowed = TRANSITIONS.get(current, ())
+        if target not in allowed:
+            names = ", ".join(allowed) or "none"
+            raise FactoryError("illegal_transition", f"cannot move run '{ticket}' from {current} to {target}; allowed: {names}")
+        if current == "verify":
+            raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
+        _check_gates(ctx, record, current, target)
+        extra = _resume(record, current, target, answer, max_attempts)
+        _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
+        return _save(ctx, record)
+
+
+def _read_evidence(path: str) -> list:
+    try:
+        evidence = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise FactoryError("invalid_evidence", f"cannot read evidence file {path}: {exc}") from exc
+    if not isinstance(evidence, list):
+        raise FactoryError("invalid_evidence", f"evidence file {path} must hold a JSON list")
+    return evidence
+
+
+def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:
+    """pass integrates, fail spends budget, flaky logs a rerun, others park."""
+    if outcome == "flaky":
+        _event(record, "rerun", detail)
+    elif outcome == "pass":
+        _move(record, "integrate", "verdict", detail, None)
+    elif outcome == "fail":
+        record["attempts"] += 1
+        limit = record["budget"]["max_attempts"]
+        if record["attempts"] <= limit:
+            _move(record, "build", "verdict", detail, None)
+        else:
+            question = (f"Verify failed {record['attempts']} times and the budget of {limit} "
+                        f"attempts is spent. Resume with a new attempt budget (run advance ground --answer ... --max-attempts N), rescope, or close the run?")
+            _move(record, "parked", "verdict", detail, question)
+    else:
+        question = (f"Verify returned '{outcome}'. Check the evidence in the run history, "
+                    f"then answer to resume or close the run.")
+        _move(record, "parked", "verdict", detail, question)
+
+
+def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str) -> dict:
+    """Record a verify result and apply the budget."""
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session)
+        if record["phase"] != "verify":
+            raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
+        detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify"}
+        _apply_verdict(record, outcome, detail)
+        return _save(ctx, record)
+
+
+def _check_tier(tier: str) -> str:
+    if tier not in TIERS:
+        raise FactoryError("invalid_tier", f"tier must be one of {', '.join(TIERS)}")
+    return tier
+
+
+def _store_tier(record: dict, tier: str, reasons: list) -> None:
+    stored = record.get("tier", "low")
+    new = max(stored, _check_tier(tier), key=TIERS.index)
+    record["tier"] = new
+    _event(record, "tier", {"computed": tier, "previous": stored, "stored": new, "reasons": list(reasons)})
+
+
+def save_tier(ctx: Context, ticket: str, tier: str, reasons: list) -> dict:
+    """Store max(stored, tier) and log a tier event. Never lowers."""
+    with _open_record(ctx, ticket) as record:
+        _store_tier(record, tier, reasons)
+        return _save(ctx, record)
+
+
+def raise_tier(ctx: Context, ticket: str, tier: str, session: str) -> dict:
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session)
+        if TIERS.index(_check_tier(tier)) < TIERS.index(record["tier"]):
+            raise FactoryError("tier_lower", f"run '{ticket}' is tier {record['tier']}; a tier can be raised, never lowered")
+        _store_tier(record, tier, ["raised by session"])
+        return _save(ctx, record)
+
+
+def list_runs(ctx: Context) -> list[dict]:
+    folder = runs_dir(ctx)
+    if not folder.is_dir():
+        return []
+    return [read_json(path) for path in sorted(folder.glob("*.json"))]
+
+
+# ---- CLI --------------------------------------------------------------------
+
+def _lease_minutes(ctx: Context, given: int | None) -> int:
+    minutes = given if given is not None else int(config.load(ctx)["run"]["lease_minutes"])
+    if minutes <= 0:
+        raise FactoryError("invalid_lease", "lease minutes must be positive")
+    return minutes
+
+
+_HANDLERS = {
+    "create": lambda a, c: create(c, _check_ticket(a.ticket), a.branch, a.base_sha, a.max_attempts),
+    "claim": lambda a, c: claim(c, _check_ticket(a.ticket), a.session, _lease_minutes(c, a.lease_minutes)),
+    "release": lambda a, c: release(c, _check_ticket(a.ticket), a.session),
+    "advance": lambda a, c: advance(c, _check_ticket(a.ticket), a.phase, a.session, a.detail, a.question,
+                                    a.answer, a.max_attempts),
+    "verdict": lambda a, c: verdict(c, _check_ticket(a.ticket), a.session, a.verdict, a.evidence_file),
+    "show": lambda a, c: _require(c, _check_ticket(a.ticket)),
+    "list": lambda a, c: {"runs": list_runs(c)},
+    "raise-tier": lambda a, c: raise_tier(c, _check_ticket(a.ticket), a.tier, a.session),
+}
+
+
+def _dispatch(args: argparse.Namespace, ctx: Context) -> dict:
+    return _HANDLERS[args.run_command](args, ctx)
+
+
+def _add(run_sub: argparse._SubParsersAction, name: str, help_text: str,
+         session: bool = True) -> argparse.ArgumentParser:
+    parser = run_sub.add_parser(name, help=help_text)
+    if name != "list":
+        parser.add_argument("ticket", help="ticket id")
+    if session:
+        parser.add_argument("--session", required=True, help="the claiming session id")
+    parser.set_defaults(func=_dispatch)
+    return parser
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `run create|claim|release|advance|verdict|show|list|raise-tier`."""
+    parser = sub.add_parser("run", help="run records, claims and phases")
+    run_sub = parser.add_subparsers(dest="run_command", required=True)
+    create_p = _add(run_sub, "create", "new run record in phase ground", session=False)
+    create_p.add_argument("--branch", required=True)
+    create_p.add_argument("--base-sha", required=True)
+    create_p.add_argument("--max-attempts", type=int)
+    claim_p = _add(run_sub, "claim", "claim a run for a session")
+    claim_p.add_argument("--lease-minutes", type=int)
+    _add(run_sub, "release", "release your claim")
+    adv = _add(run_sub, "advance", "checked phase transition")
+    adv.add_argument("phase", choices=PHASES)
+    adv.add_argument("--detail")
+    adv.add_argument("--question")
+    adv.add_argument("--answer", help="parked -> ground only: what the developer decided")
+    adv.add_argument("--max-attempts", type=int, help="parked -> ground only: a new verify budget; resets attempts")
+    ver = _add(run_sub, "verdict", "record a verify result and apply the budget")
+    ver.add_argument("--verdict", required=True, choices=VERDICTS)
+    ver.add_argument("--evidence-file", required=True)
+    _add(run_sub, "show", "print one run record", session=False)
+    _add(run_sub, "list", "print every run record", session=False)
+    tier_p = _add(run_sub, "raise-tier", "raise the stored tier; never lowers")
+    tier_p.add_argument("tier", choices=TIERS)

@@ -1,106 +1,135 @@
 # AGENTS.md
 
-Guidance for coding agents and humans working **on this repository** (the Software Factory pack
-itself). To *use* the factory in your own project, install the pack and talk to the
-`software-factory` skill instead.
+How to work in this repository. Read it before you change anything. The binding design is
+[docs/factory-v2/SPINE.md](docs/factory-v2/SPINE.md); when this file and the spine disagree,
+the spine wins.
 
 ## What this repository is
 
-Software Factory is an MIT-licensed skill pack - Markdown plus standard-library Python - that
-turns a coding agent (Claude Code, Cursor, or Codex) into an autonomous software factory: one
-orchestrator owns the loop from grounded intent to planned work, evidence-gated merge, deploy
-proof, and risk-adaptive human escalation guided by the owner's requested autonomy. "BMad plans, the factory ships." BMad Method v6 is
-installed separately through its own pinned installer; this repository never vendors it.
+Software Factory v2 is a Claude Code plugin marketplace. It holds:
+
+- **The core plugin, `factory`.** It owns the kernel CLI, the loop skills (including
+  `stack` for stacked pull requests and `improve` for promoting lessons), the verifier agent
+  and the hooks. The CLI is the only writer of project state.
+- **Module plugins, `factory-<module>`.** Each adds one capability, depends on `factory`, and
+  reaches project state only through the CLI. The first three are `factory-design`,
+  `factory-ship` and `factory-bugs`.
+- **Two benchmarks under `bench/`.** `run.py` compares Claude Code alone with Claude Code
+  plus the factory on five small tasks, one Docker container per trial. `swe-pro/` runs
+  SWE-bench Pro V2 tasks through Harbor. Recorded results and the limits on them are in
+  [docs/RESULTS.md](docs/RESULTS.md). Trials run only in the isolated runner.
+
+The kernel is plain Python 3.11+ with the standard library only. Skills, agents and evals are
+Markdown and JSON.
+
+The default branch still holds the v1 skill pack. Its public pre-release, v0.1.0, was
+verified from commit `bc206b3751da7c3ca0cc32436893be96bfe6c42b`: both release assets, the
+standalone bootstrap and the showcase. This tree is v2.
 
 ## Repository map
 
-| Path | What lives there |
-| --- | --- |
-| `skills/` | The eleven canonical skills. The only hand-edited skill source. |
-| `agents/` | The eleven role prompts (`sf-*.md`). Canonical, never host-forked. |
-| `hosts/` | Host policy files for Claude Code, Cursor, and Codex. |
-| `schemas/` | JSON Schema 2020-12 documents for config, runs, and evidence. |
-| `scripts/` | Validation and scanning tooling (`validate.py`, `scan_public.py`, `check_all.sh`, ...). |
-| `tests/` | Standard-library `unittest` suite; fixtures in `tests/fixtures/`. |
-| `templates/` | Consumer document templates (PRINCIPLES, ARCHITECTURE, CONVENTIONS, CHECKPOINT). |
-| `adapters/` | Tracker adapters (BMad v6, markdown, BMad v7 stub). |
-| `integrations/` | Review-bot configuration templates. Nothing is enabled by default. |
-| `docs/` | Documentation, ADRs, dogfood artifacts. |
-| `examples/` | Example projects and a synthetic run. |
-| `dist/` | Generated release output. Never hand-edit, never commit. |
-| `.github/` | Issue forms, pull request template, Dependabot, CI. |
+```text
+.claude-plugin/marketplace.json   the marketplace: lists each plugin by ./plugins/<name>
+plugins/
+  factory/                        core plugin
+    .claude-plugin/plugin.json    plugin manifest
+    factory-module.json           module manifest (what the plugin adds)
+    defaults.toml                 default config; projects override in .factory/overrides.toml
+    bin/factory                   kernel CLI entry point (python3)
+    factory_cli/                  CLI package: one module per area, cli.py dispatches
+                                  (next.py holds `factory next`)
+    skills/                       one directory per core skill (the names are SPINE AD-2)
+                                  (SKILL.md + references/)
+    agents/verifier.md            independent verify subagent (no write tools)
+    hooks/hooks.json              PreToolUse guard and SessionStart status line
+    references/principles.md      the factory's own principles, cited by skills
+    evals/                        plugin eval cases; run only in the isolated runner
+  factory-design/                 module: design, smell-audit, refactor, pattern-judgment,
+                                  unslop; references/ shared at plugin level
+  factory-ship/                   module: ship readiness (skill check, bin/factory-ship-report)
+  factory-bugs/                   module: bug report to reproducible issue (skill report)
+bench/
+  run.py                          five-task A/B harness: baseline vs factory, one container per trial
+  slop.py                         slop metrics (net lines, duplicates, unused imports)
+  tasks/<task>/                   repo, prompt, hidden grader tests, reference solution
+  test_bench.py                   grader checks without Docker or a model
+  Dockerfile, README.md           five-task image and how to run; results/ is git-ignored
+  swe-pro/                        SWE-bench Pro V2 harness; committed summaries live in results/
+scripts/
+  check.sh                        the verification gate
+  skill_lint.py                   skill linter (SKILL-STANDARD.md)
+tests/
+  conftest.py                     runs the real CLI against a temp git project
+  test_<area>.py                  one file per CLI area, plus the linter and modules
+  fixtures/plugins/<scenario>/    small marketplaces for module check (clean, cycle, ...)
+docs/factory-v2/                  SPINE (binding), ARCHITECTURE, PRINCIPLES, TRACKER,
+                                  SKILL-STANDARD, VERSIONS (the only version pins)
+docs/FOUNDATIONS.md               living summary of the research; at most 400 lines
+docs/RESULTS.md                   recorded bench comparisons and the limits on each
+docs/archive/research/factory-v2/ archived sources, synthesis and owner positions
+.github/
+  workflows/ci.yml                runs scripts/check.sh on Python 3.11
+  ISSUE_TEMPLATE/                 bug_report.yml and feature_request.yml (plugin, version, doctor)
+  pull_request_template.md        summary, verification, safety, target branch
+  dependabot.yml                  weekly updates for the CI actions
+```
 
-Projections into host formats (`.claude/`, `.agents/`, `.cursor/`, `.codex/` inside a consumer
-project) are generated by the installer. Never edit a generated file: fix the canonical source
-and regenerate.
+Each module plugin has the same shape as the core: `.claude-plugin/plugin.json`,
+`factory-module.json`, `skills/<name>/SKILL.md` with `references/`, and `evals/`.
+`factory-design` keeps one shared `references/` folder at plugin level, linked from each skill
+as `../../references/<file>.md`.
 
 ## Commands
 
-Shipped code is Python >= 3.11, standard library only. No install step, no virtual environment,
-no sudo. Development tools run on demand through `uvx`/`npx` and are never installed globally.
+Run everything from the repository root.
 
-```bash
-python3 -m unittest discover -s tests -v   # unit tests (SF_SKIP_NETWORK=1 skips network-marked tests)
-python3 -m compileall -q install.py scripts skills tests   # syntax check
-uvx --from ruff==0.17.0 ruff check .       # lint (pinned; matches scripts/check_all.sh and CI)
-bash scripts/check_all.sh                  # the full static gate - run before every handoff
-```
+| Command | What it does |
+| --- | --- |
+| `bash scripts/check.sh` | The gate: doc checks (links, done-row artifacts, skill and CLI names, line budgets, version pins), pytest, skill lint on every plugin, `factory module check`, JSON validity, and a scan for home-directory paths. It is non-zero on any failure. |
+| `python3 -m pytest -q -p no:cacheprovider` | The test suite alone. Do not use `-n` or xdist. |
+| `python3 -m pytest tests/test_<area>.py -q -p no:cacheprovider` | One area's tests. |
+| `python3 -m pytest bench/test_bench.py -q -p no:cacheprovider` | The benchmark's grader checks, without Docker or a model. Not part of the default suite (`pytest.ini` collects `tests/` only). |
+| `python3 scripts/skill_lint.py plugins/<name>` | Lint one plugin's skills. |
+| `plugins/factory/bin/factory module check` | Check every plugin manifest against the marketplace. |
+| `plugins/factory/bin/factory --project DIR <command>` | Run any kernel command against a project. The full table is in the spine, under Kernel CLI. |
+
+Every CLI command prints one JSON object. Exit 0 is ok, 1 is a refusal with
+`{"error": {"code", "message"}}`, 2 is a usage error. A command that reports findings can
+exit 0 and still fail: `module check` exits 0 with `"ok": false` when it finds problems, so
+read `ok` and `problems`, not only the exit code.
 
 ## Hard boundaries
 
-The whole list, stated once:
-
-1. Never run the `claude`, `cursor-agent`, or `codex` CLIs in this repository or its tests -
-   not even `--version`. Validate host formats statically; tests that must prove an agent CLI
-   was not invoked use PATH guard stubs.
-2. Public-clean: no private names, people, absolute user paths, credentials, or private project
-   content in any tracked file, generated output, or commit message. Generalize from private
-   experience; never paste it. `scripts/scan_public.py` enforces this.
-3. Never push directly to `main` and never force-push. Work happens on feature branches; pull
-   requests target the integration branch `dev`; a maintainer merges.
-4. Shipped code adds no permission bypasses, no sudo, no telemetry, no auto-updates, and no
-   third-party dependencies.
-5. Report verification honestly: run the commands, quote real output and exit codes. Never
-   claim a check passed that was not run.
-
-## Writing style - agent-first
-
-Prompts give direction, focus, context, and evidence expectations. They are not rigid scripts
-and not prohibition lists. Roles are tools: the eleven shipped roles are a starting team the
-orchestrator staffs from as needed, not a mandatory fleet. Skills are progressive-disclosure
-maps - a short `SKILL.md` (the orchestrator entry is at most 150 lines), with detail in
-`references/` files linked from it. Canonical frontmatter uses only the standard keys: `name`
-(matches the folder), `description` (trigger-first, at most 300 characters), `license`,
-`compatibility`, and `metadata` with string values. Host-only fields are added by projections,
-never in canonical files.
+- **Never run the `claude`, `codex` or `cursor-agent` CLIs here.** Not even `--version`. That
+  includes `claude plugin validate` and `claude plugin eval`.
+- **Evals and benchmarks run only in the isolated runner**, a separate checkout set aside for
+  headless runs. Write eval cases here; never run them here. `bench/run.py --dry-run` makes no
+  model calls; a real bench run calls Claude Code inside its containers, and only the owner
+  starts one.
+- **Pull requests target `dev`.** Never push to `main` and never force-push.
+- **Project state changes only through the `factory` CLI.** Nothing else writes `.factory/`.
+  The one exception is BMad intake, which writes ticket files under `.factory/tickets/`;
+  the CLI then freezes and locks them with `factory freeze`.
+- **The core never imports or names a module.** Modules depend on the core, not the reverse.
+- **Python is stdlib only**, version 3.11 or later. pytest is the only dev dependency.
+- **Tracked files stay public-clean.** No personal names, emails, home-directory paths or
+  credentials. `scripts/check.sh` fails on home-directory paths.
+- **Run `bash scripts/check.sh` before handing off a change** and report its real result.
 
 ## Conventions
 
-- Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, ...) with generic wording.
-- The full contribution flow - setup, the verification gate, branch rules, and the fold-in
-  path for new skills - is in [CONTRIBUTING.md](CONTRIBUTING.md).
+- JSON: 2-space indent, sorted keys, trailing newline. Every stored document has `"schema"`.
+- Time: ISO-8601 UTC with `Z`. Tests set it through `FACTORY_NOW`.
+- CLI errors: raise `FactoryError(code, message)`. Logs go to stderr, never stdout.
+- Tests: pytest under `tests/`, `tmp_path` only, no network.
+- Skills: each `SKILL.md` stays under 120 lines and routes to `references/<step>.md`. Every
+  skill passes [SKILL-STANDARD.md](docs/factory-v2/SKILL-STANDARD.md).
+- Commits: conventional commits, one logical change each.
 
-## Where to go next
+## Writing style
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) - setup, the verification gate, conventions, adding a skill
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) - conduct and enforcement
-- [SECURITY.md](SECURITY.md) - vulnerability reporting and scope
-- [NOTICE.md](NOTICE.md) - attribution, trademarks, non-affiliation
-- [CHANGELOG.md](CHANGELOG.md) - what changed
-<!-- software-factory:begin -->
-## Software Factory
-
-This project has the Software Factory pack installed for Codex.
-Start or resume factory work with the `software-factory` skill
-(`$software-factory`); its entry point is
-`.agents/skills/software-factory/SKILL.md`.
-Factory-owned files are listed in
-`.software-factory/installation.json`; runtime state lives under
-`.software-factory/` and is ignored except for the committed
-`context/` home. Codex hooks run only after a one-time trust
-review: run `/hooks` and trust the factory hooks.
-Custom agents inherit the parent session permissions; reviewer
-instructions do not enforce a separate read-only sandbox. When enforced
-read-only review is required, verify an actually read-only parent/session
-or supported restriction before proceeding with dependent work.
-<!-- software-factory:end -->
+- Plain words and short sentences. Say what a thing does, not how good it is.
+- Skills speak to the agent in the second person and do one job.
+- No marketing filler, no emojis, no stacked caveats.
+- Never write an instruction that tells the agent to ask the developer to run a command.
+- Mark anything not yet proven as unverified, and say where it will be checked.
