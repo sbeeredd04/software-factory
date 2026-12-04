@@ -62,8 +62,6 @@ and reuse it. Pass it to factory:intake and factory:loop with the ask.
 
 ## Rules
 
-- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
-  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Read factory state only through `factory` commands, or by listing ticket folders.
   Never write under `.factory/`.
 - Run every command yourself. If one is denied, report what was blocked and what you

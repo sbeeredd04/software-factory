@@ -50,11 +50,6 @@ unattended, and hand back to factory:start with the original ask.
 
 6. **Render.** Run `factory intent render` so `INTENT.md` matches the log.
 
-## Rules
-
-- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
-  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
-
 ## Report
 
 End with the entry ids you added, the ids they supersede, any conflict still pending with its

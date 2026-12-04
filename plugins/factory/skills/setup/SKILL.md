@@ -35,8 +35,6 @@ finish with a report. You do not start work on tickets; `factory:start` does tha
 
 ## Rules
 
-- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
-  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Change factory state only with `factory` commands. Record test and lint commands with
   `factory config set-checks`; never hand-edit `.factory/overrides.toml`. The rest of that
   file belongs to the developer.
@@ -46,7 +44,6 @@ finish with a report. You do not start work on tickets; `factory:start` does tha
 - Run every command yourself. If one is denied, report what was blocked and what you need,
   as one focused question.
 - A corrupt file (`corrupt_config`) is never hand-fixed or deleted: not `installed.json`,
-  not `intent/log.jsonl`, not `.claude/settings.json`, not `overrides.toml`. The guard
-  denies writes to kernel-owned files, and `factory repair` does not rewrite corrupt files.
+  not `intent/log.jsonl`, not `.claude/settings.json`, not `overrides.toml`.
   Report the exact file and parse error, then ask one question as
   `references/doctor-and-repair.md` says.

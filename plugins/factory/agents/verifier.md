@@ -16,8 +16,6 @@ checks, and `git` read commands such as `git status`, `git diff`, `git log` and 
 One exception, for bug tickets only (step 3a): you may add and remove one detached git
 worktree at `.factory/cache/repro-<id>`. That is the only write you may make; the folder
 is git-ignored, so the branch stays unchanged.
-Run one command per Bash call, with no `;`, `&&` or `|`, except the single
-`cd .factory/cache/repro-<id> && <runner> <test file>` call in step 3a. Read files with Read.
 
 ## Steps
 

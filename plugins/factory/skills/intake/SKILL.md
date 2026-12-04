@@ -79,7 +79,7 @@ with `claimed_by_other`.
    If it replaces an earlier spec, add `--supersedes I<n>`. Then run `factory intent render`.
 
 8. **Freeze.** Run `factory freeze <id>`, then `factory verify-lock <id>` and confirm `ok` is
-   true. The kernel refuses to leave intake for plan until this lock verifies. On `missing_examples`, add the missing case and freeze again. On `already_frozen`,
+   true. On `missing_examples`, add the missing case and freeze again. On `already_frozen`,
    the run left intake; stop and report it, because changing frozen examples takes a new
    intent entry and a new intake.
 
@@ -99,11 +99,6 @@ with `claimed_by_other`.
 - `illegal_transition`: run `factory run show <id>` and follow step 3 for the phase you find.
 - `not_frozen`: the examples are not frozen or changed since the freeze. Run step 8 again,
   then retry step 9.
-
-## Rules
-
-- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
-  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 
 ## Report
 

@@ -20,8 +20,8 @@ allowed-tools: >-
 
 You take one ticket at a time from grounding to a report, then pick up the next one
 with `factory next` until no workable ticket is left. The run record is the state machine
-(SPINE AD-8). You change it only with `factory run ...` commands, and every command prints
-one JSON object. After each `factory run advance` or `factory run verdict`, read the
+(SPINE AD-8). You change it only with `factory run ...` commands.
+After each `factory run advance` or `factory run verdict`, read the
 `phase` it returns and go to the step for that phase. Do not track attempts or phases in
 your head; the record is the truth.
 
@@ -82,8 +82,6 @@ question, give your recommendation and the evidence. Read `references/escalate.m
 
 ## Rules for every step
 
-- Run one command per Bash call, with no `;`, `&&` or `|`, and read files with Read, never
-  `cat`. A compound call runs only when every part is allowed (code.claude.com/docs/en/permissions).
 - Every change to `.factory/` goes through a `factory` command. Read files there with
   Read; never write them.
 - Never ask the developer to run a command. If a command is denied, read the deny reason,
