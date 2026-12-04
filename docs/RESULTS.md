@@ -53,7 +53,7 @@ Limits, all of them apply to the table above:
 
 `POSITIONS.md` already said a single-shot benchmark of this kind could show "no worse at
 bounded cost", and that intent would need a multi-turn suite. That note is
-[`research/factory-v2/POSITIONS.md`](research/factory-v2/POSITIONS.md) (OP4). The cost ratio
+[`archive/research/factory-v2/POSITIONS.md`](archive/research/factory-v2/POSITIONS.md) (OP4). The cost ratio
 here is 3.6x. There is no pass-rate difference on this run.
 
 The 9 tasks where the arms disagreed are the five baseline-only tasks (`ansible-de5858`,

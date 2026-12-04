@@ -47,7 +47,7 @@ Dependency rules:
 - **Prevents:** builders mixing v1 and v2 files.
 - **Rule:**
   - v2 is built on the branch `feat/factory-v2`, cut from `dev`. The v1 tree is removed there.
-  - `docs/factory-v2/` and `docs/research/factory-v2/` are canonical, and this spine is copied to `docs/factory-v2/SPINE.md`.
+  - `docs/factory-v2/` is canonical, and this spine is copied to `docs/factory-v2/SPINE.md`. The research summary is `docs/FOUNDATIONS.md`. The source notes are archived at `docs/archive/research/factory-v2/`.
   - Pull requests target `dev`.
 
 ### AD-2: Name and addressing [ASSUMPTION]
@@ -437,7 +437,8 @@ plugins/factory/
 plugins/factory-ship/, plugins/factory-bugs/, plugins/factory-design/
 tests/fixtures/plugins/{toy-a,toy-b}/
 scripts/skill_lint.py, scripts/check.sh
-docs/factory-v2/ (SPINE.md, SKILL-STANDARD.md), docs/research/factory-v2/
+docs/factory-v2/ (SPINE.md, SKILL-STANDARD.md), docs/FOUNDATIONS.md
+docs/archive/research/factory-v2/
 AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
 ```
 

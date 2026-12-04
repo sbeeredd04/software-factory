@@ -3,7 +3,8 @@
 What Software Factory v2 upholds, and which decisions matter when it changes. These are
 product and building principles, not code style. Every design and every module cites the
 principles it serves. "Source" lines cite the owner positions OP1-OP6 in
-[POSITIONS.md](../research/factory-v2/POSITIONS.md). Status: draft, awaiting owner approval.
+[POSITIONS.md](../archive/research/factory-v2/POSITIONS.md). The living summary is
+[../FOUNDATIONS.md](../FOUNDATIONS.md). Status: draft, awaiting owner approval.
 
 ## 1. Intent is the reference
 

@@ -12,7 +12,7 @@ A skill passes when two things hold:
 ## Platform facts this standard relies on
 
 These come from the official Claude Code docs, as summarised in
-`docs/research/factory-v2/sources/01-claude-code-platform.md` (items 16 and 24).
+`docs/archive/research/factory-v2/sources/01-claude-code-platform.md` (items 16 and 24).
 
 - Skills follow the Agent Skills open standard. Custom commands are now skills
   (code.claude.com/docs/en/skills).

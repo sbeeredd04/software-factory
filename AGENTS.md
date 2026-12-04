@@ -60,8 +60,9 @@ tests/
   fixtures/plugins/<scenario>/    small marketplaces for module check (clean, cycle, ...)
 docs/factory-v2/                  SPINE (binding), ARCHITECTURE, PRINCIPLES, TRACKER,
                                   SKILL-STANDARD, VERSIONS (the only version pins)
+docs/FOUNDATIONS.md               living summary of the research; at most 400 lines
 docs/RESULTS.md                   recorded bench comparisons and the limits on each
-docs/research/factory-v2/         research sources, synthesis and owner positions
+docs/archive/research/factory-v2/ archived sources, synthesis and owner positions
 .github/
   workflows/ci.yml                runs scripts/check.sh on Python 3.11
   ISSUE_TEMPLATE/                 bug_report.yml and feature_request.yml (plugin, version, doctor)

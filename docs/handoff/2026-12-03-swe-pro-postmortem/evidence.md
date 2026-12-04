@@ -29,7 +29,7 @@ Repo: <repo> (branch feat/factory-v2). Read-only for all panelists. Never run cl
 - Unattended mode skips principles approval, the place where developer intent enters.
 
 ## Thesis vs eval mismatch (hypothesis to test, not a conclusion)
-- Factory's stated thesis (docs/research/factory-v2/POSITIONS.md, docs/factory-v2/PRINCIPLES.md, SPINE.md): intent fidelity, drift control, long-horizon multi-session work, quality/slop, human in the loop.
+- Factory's stated thesis (docs/archive/research/factory-v2/POSITIONS.md, docs/factory-v2/PRINCIPLES.md, SPINE.md): intent fidelity, drift control, long-horizon multi-session work, quality/slop, human in the loop.
 - SWE-Pro measures single-shot, fully specified, hidden-test pass rate with no human. Baseline is at ~83%: little headroom.
 - Tracker B3 (SlopCodeBench), B4 (multi-turn intent suite), B5 (stack comparison incl. pstack) are all 'idea'.
 
@@ -41,5 +41,5 @@ Repo: <repo> (branch feat/factory-v2). Read-only for all panelists. Never run cl
 - Markdown: 13.5k lines tracked; research sources ~6.4k lines; SPINE 458, ARCHITECTURE 335, TRACKER 215, SKILL-STANDARD 169, AGENTS 126.
 - 225 commits since 2026-11-27 rebuild.
 
-## pstack (from docs/research/factory-v2/sources/04-practitioners.md #1 and 10-benchmarking.md #35)
+## pstack (from docs/archive/research/factory-v2/sources/04-practitioners.md #1 and 10-benchmarking.md #35)
 One /poteto-mode router, 22 playbooks, ~35 skills, 24 one-rule principles; "the best spec is code"; verification is the spine (interrogate: adversaries on other models must prove findings with a run); small commits; /correct turns corrections into checks; routes code work to Opus at xhigh. Not yet benchmarked here.

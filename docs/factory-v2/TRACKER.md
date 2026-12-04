@@ -1,8 +1,9 @@
 # Factory v2 tracker
 
-Every feature Factory v2 needs, so none gets lost while building. Research and owner positions
-live in [../research/factory-v2/](../research/factory-v2/); principles in
-[PRINCIPLES.md](PRINCIPLES.md); the picture and the module model in
+Every feature Factory v2 needs, so none gets lost while building. The research summary is
+[../FOUNDATIONS.md](../FOUNDATIONS.md). The source notes and owner positions are archived in
+[../archive/research/factory-v2/](../archive/research/factory-v2/). Principles are in
+[PRINCIPLES.md](PRINCIPLES.md). The picture and the module model are in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Status: `idea` · `designing` · `building` · `done` · `dropped`. A feature is `done` only when its
@@ -10,7 +11,7 @@ exit check passes and the result is logged below. A `done` row cites an artifact
 in this repository, in backticks. The doc check fails when that path is missing. The
 Principles column names the principles
 in [PRINCIPLES.md](PRINCIPLES.md) the feature serves. Owner positions are cited as OP1-OP6
-([POSITIONS.md](../research/factory-v2/POSITIONS.md)) so they never collide with feature IDs.
+([POSITIONS.md](../archive/research/factory-v2/POSITIONS.md)) so they never collide with feature IDs.
 
 When an initiative narrows an exit check, the row says so and names the initiative.
 
@@ -204,7 +205,7 @@ Each must be settled, with an official source, before the features named start.
 ## Log
 
 - 2026-11-27: Tracker created. BMad v7 preview (6.13.0-next) installed locally for Claude Code.
-- 2026-11-27: Benchmark research done (research/factory-v2/sources/10-benchmarking.md). No
+- 2026-11-27: Benchmark research done (docs/archive/research/factory-v2/sources/10-benchmarking.md). No
   public stack-vs-stack comparison exists; B5 would be the first.
 - 2026-11-27: Added S, E, D, M and the From v1 table.
 - 2026-11-27: Design review with BMad lenses (adversarial, edge cases, verification gaps,
