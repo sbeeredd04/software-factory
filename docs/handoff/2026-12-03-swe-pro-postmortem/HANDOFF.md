@@ -2,6 +2,8 @@
 
 Branch `feat/factory-v2`. Read this file first; everything else in this folder supports it.
 
+Update: the working paper in [docs/research/factory-v2/paper/](../../research/factory-v2/paper/README.md) combines this post-mortem with the theory and the evaluation plan. Its §15 (E1 Ambig-SWE, E2 todo++ build) and §20 (build order) supersede Phase 1 and Phase 2 below.
+
 ## Where things stand
 
 - Factory v2 (Claude Code plugin marketplace, kernel CLI, skills, hooks) is built and was benchmarked on SWE-bench Pro via Harbor.
