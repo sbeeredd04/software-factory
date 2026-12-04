@@ -56,6 +56,10 @@ bounded cost", and that intent would need a multi-turn suite. That note is
 [`archive/research/factory-v2/POSITIONS.md`](archive/research/factory-v2/POSITIONS.md) (OP4). The cost ratio
 here is 3.6x. There is no pass-rate difference on this run.
 
+The Phase 1 exit run (15 tasks, lean factory, cost at most 2x, zero factory timeouts)
+has not been started. The command is in
+[`docs/design/phase-1-lean-factory.md`](design/phase-1-lean-factory.md).
+
 The 9 tasks where the arms disagreed are the five baseline-only tasks (`ansible-de5858`,
 `flipt-3d5a34`, `flipt-cd18e5`, `webclients-5f0745`, `webclients-c5a208`) and the four
 factory-only tasks (`ansible-d33bed`, `element-web-66d0b3`, `vuls-e1fab8`,

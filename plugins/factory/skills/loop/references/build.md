@@ -27,7 +27,7 @@ already shows a `reproduce <id>` commit (a retry or a rebase); never write a sec
 1. Write one test, in the project's test style, that reproduces the bug. Run it and see it
    fail for the reason the ticket states.
 2. Commit it alone, test files only:
-   `git commit -m "test(<scope>): reproduce <id>"`. The verifier checks that this commit
+   `git commit -m "test(<scope>): reproduce <id>"`. `factory verify` checks that this commit
    fails without the fix and passes with it.
 3. Then make the fix in step 3, in later commits typed `fix(<scope>): ...`.
 
@@ -67,22 +67,10 @@ repeat the code. Run the project's checks again; they must stay green. Commit th
 on its own: `git commit -m "refactor(<scope>): remove slop"`. Skip this step when the
 skill is not installed.
 
-## 4. Re-check the tier
+## 4. Move on
 
-Read `tier` from `factory run show <id>` first, then run `factory tier <id>` after the last
-commit. It reads the real diff.
+When the change is ready and committed, one command:
+`factory verify <id> --session <session>`
 
-- `low` or `medium`: continue.
-- `high`, and the record was already `high` before this call: plan was approved at high
-  tier. Continue.
-- `high`, and the record was `low` or `medium` before: the tier rose during build, so the
-  developer decides before verify. Park with one question that names the `reasons[]` it
-  returned (`escalate.md` gives the shape):
-  `factory run advance <id> parked --session <session> --question "<one question>"`.
-  Then report and release your claim. The answer resumes the run through ground and plan,
-  and the kernel then allows build again.
-
-## 5. Move on
-
-When the change is ready and committed:
-`factory run advance <id> verify --session <session> --detail "<commits, short>"`
+Verify re-tiers from the diff. If the phase comes back `parked`, the tier rose to high
+or a check could not run. Report the question and stop. Do not call `factory tier` yourself.

@@ -97,9 +97,9 @@ in the skill's review notes instead of assuming.
   as one focused question (principle 7).
 - Every deny reason a skill, hook or command produces says what to do instead, for example
   "work on a branch" or "remove only paths inside the repo".
-- Tell the agent to run one command per Bash call and to read files with Read. A compound
-  command (`;`, `&&`, `|`) runs only when every part is allowed, and `cat` of a plugin
-  reference outside the project is not, so one such call is denied as a whole
+- Read files with Read. A Bash call may run a pipeline or a sequence of commands. The
+  kernel does not split a call, and it does not deny a pipeline. `cat` of a plugin
+  reference outside the project can still be denied as a whole
   (code.claude.com/docs/en/permissions).
 
 ### 7. Evals

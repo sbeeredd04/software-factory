@@ -2,8 +2,8 @@
 name: reviewer
 description: >-
   Independent code reviewer for one factory ticket. Reads the branch diff and the ticket,
-  looks for real defects, and returns only a JSON list of findings. Use when the factory
-  loop reaches verify, in parallel with factory:verifier. It never edits files.
+  looks for real defects, and returns only a JSON list of findings. Use when factory
+  verify reports reviewer advisory. Findings do not block. It never edits files.
 tools: Read, Grep, Glob, Bash
 ---
 

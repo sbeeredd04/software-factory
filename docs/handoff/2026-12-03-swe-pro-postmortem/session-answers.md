@@ -83,7 +83,7 @@ I've finished the investigation and the round table. Five panelists on three mod
 | **Subagents run in the background by default.** This is documented Claude Code behaviour, not a bug. | The verifier and reviewer returned "Async agent launched". The fix is `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`. |
 | **The risk tier is computed on an empty diff.** | `factory tier` at the plan step always returns `low`, so the ceremony can't adapt to task size. |
 | **The examples check themselves.** | ansible-de5858 reached `done` with the verifier passing, but failed 9 hidden tests. The same agent wrote the examples from its own reading of the task. |
-| **The "one command per Bash call" rule only costs calls.** | It exists to avoid permission prompts, which don't happen under `bypassPermissions`. It's repeated in 10 files and agents ignore it on task work anyway. |
+| **The one-command rule only costs calls.** | It exists to avoid permission prompts, which don't happen under `bypassPermissions`. It's repeated in 10 files and agents ignore it on task work anyway. |
 | **The loop almost never finishes.** | Last phase reached in 47 trials: `verify` 29, `done` only 2. |
 
 Moderator rulings on the main disagreements:
@@ -207,7 +207,7 @@ This doesn't narrow anything, because the model can still do whatever the task n
 The talk wasn't reachable; YouTube returned only its title, "All Code Is Slop (Except Mine)". What follows is based on the two posts you pasted and pstack's own source files.
 
 **1. "Unstructured agent-facing text is a liability": I agree, and our own data shows it.**
-- Every skill says "Run one command per Bash call". Nothing enforces it, and the agents ignored it for task work anyway.
+- Every skill carried a one-command-per-call instruction. Nothing enforced it, and the agents ignored it for task work anyway.
 - The plugins hold 202 markdown files and about 4,500 lines with no behavioural evidence; the plugin evals were never run.
 - The "lesson" step writes more prose.
 

@@ -298,6 +298,14 @@ def raise_tier(ctx: Context, ticket: str, tier: str, session: str) -> dict:
         return _save(ctx, record)
 
 
+def log_event(ctx: Context, ticket: str, session: str, event: str, detail: object) -> dict:
+    """Append one history event without changing the phase. The caller must hold the claim."""
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session)
+        _event(record, event, detail)
+        return _save(ctx, record)
+
+
 def list_runs(ctx: Context) -> list[dict]:
     folder = runs_dir(ctx)
     if not folder.is_dir():

@@ -117,6 +117,11 @@ def test_a_factory_doctor_call_counts_as_loop_ran():
     assert summarize.loop_ran([call], {"runs": []})
 
 
+def test_a_factory_begin_call_counts_as_loop_ran():
+    call = json.dumps({"type": "tool_use", "name": "Bash", "input": {"command": "factory begin t1 --session s --ask fix"}})
+    assert summarize.loop_ran([call], {"runs": []})
+
+
 def test_audit_ignores_a_go_import_path():
     call = json.dumps({"type": "tool_use", "name": "Edit", "input": {"new_string": '"github.com/x/y/model"'}})
     assert not summarize.AUDIT["github"].search(call)
@@ -246,3 +251,75 @@ def test_sign_test_compares_per_task_rates_and_drops_ties(tmp_path):
 def test_rows_record_the_harness_commit(tmp_path):
     _trial(tmp_path / "r" / "baseline__t1", "t1__a", 1.0, {"harness_commit": "abc"})
     assert summarize.collect(tmp_path / "r")[0]["harness_commit"] == "abc"
+
+
+def test_phase1_dry_run_resolves_the_fifteen_tasks_and_spends_nothing(capsys, tmp_path):
+    import run_phase1
+    config = tmp_path / "config"
+    config.write_text("CONFIG_NFT_FIB_INET=y\n")
+    code = run_phase1.main(["--dry-run", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "phase1 tasks: 15" in out
+    assert "arms: baseline factory" in out
+    assert "bash_default_timeout_ms: 1500000" in out
+    assert "network: locked" in out
+    assert "running cost: $0.00 (dry-run, no trial started)" in out
+    assert "cost_cap_usd: 30.00" in out
+    assert out.count("harbor run") == 30
+    assert "instance_ansible__ansible-de5858" in out
+    assert "instance_internetarchive__openlibrary-0dc5b2" in out
+
+
+def test_phase1_dry_run_logs_when_the_kernel_cannot_lock(capsys, tmp_path):
+    import run_phase1
+    config = tmp_path / "config"
+    config.write_text("# CONFIG_NFT_FIB_INET is not set\n")
+    code = run_phase1.main(["--dry-run", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "network: matched-command-log" in out
+    assert "phase1_exit: false" in out
+    assert "not the phase 1 exit" in out
+
+
+def test_phase1_short_ids_each_match_one_catalog_id():
+    import run_phase1
+    catalog = run_phase1.read_catalog(run_phase1.CATALOG)
+    resolved = run_phase1.resolve_ids(list(run_phase1.SHORT_IDS), catalog)
+    assert len(resolved) == 15 and len(set(resolved)) == 15
+
+
+def test_nft_fib_inet_requires_the_option():
+    import run_phase1
+    assert run_phase1.nft_fib_inet("CONFIG_NFT_FIB_INET=y\n") is True
+    assert run_phase1.nft_fib_inet("CONFIG_NFT_FIB_INET=m\n") is True
+    assert run_phase1.nft_fib_inet("# CONFIG_NFT_FIB_INET is not set\n") is False
+    assert run_phase1.nft_fib_inet(None) is False
+
+
+def test_native_amd64_follows_the_host_machine():
+    import run_phase1
+    assert run_phase1.docker_platform("x86_64") == ("linux/amd64", True)
+    assert run_phase1.docker_platform("aarch64") == ("linux/arm64", False)
+
+
+def test_trial_cost_reads_the_result_event(tmp_path):
+    import run_phase1
+    job = tmp_path / "baseline__t"
+    _trial(job, "t__a", 1.0)
+    assert run_phase1.trial_cost(job) == 0.5
+
+
+def test_harness_env_is_the_same_shape_for_both_arms():
+    import harness
+    env = harness.claude_env({"ANTHROPIC_API_KEY": "present"}, "/logs/sessions")
+    assert env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+    assert env["BASH_DEFAULT_TIMEOUT_MS"] == "1500000"
+    assert env["BASH_MAX_TIMEOUT_MS"] == "1500000"
+    assert env["FACTORY_STOP_LOG"].endswith("factory-stop-hook.jsonl")
+    settings = harness.merge_stop_hook({})
+    harness.merge_stop_hook(settings)
+    assert len(settings["hooks"]["Stop"]) == 1
+
+

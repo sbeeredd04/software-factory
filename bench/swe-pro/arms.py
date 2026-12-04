@@ -12,6 +12,7 @@ reach the graded patch, and commits the agent made itself are still included.
 from __future__ import annotations
 
 import json
+import os
 import shlex
 import subprocess
 import tempfile
@@ -22,6 +23,7 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
 from capture import CAPTURE, REPO, STATE
+from harness import BASH_DEFAULT_TIMEOUT_MS, STOP_HOOK_COMMAND, STOP_HOOK_PATH, STOP_LOG, claude_env
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = "/opt/factory-src"
@@ -111,12 +113,11 @@ class BaselineClaude(ClaudeCode):
         path.write_text(json.dumps(data, indent=1))
 
     def _claude_env(self) -> dict[str, str]:
-        return {
-            **self._resolve_auth_env(),
-            "CLAUDE_CONFIG_DIR": (self.environment_logs_dir / "sessions").as_posix(),
-            "IS_SANDBOX": "1",
-            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-        }
+        # Same settings on both arms. The factory is the only intended difference.
+        return claude_env(
+            self._resolve_auth_env(),
+            (self.environment_logs_dir / "sessions").as_posix(),
+        )
 
     async def install(self, environment: BaseEnvironment) -> None:
         """The native installer needs no Node; upstream's apt nodejs step fails on bullseye."""
@@ -161,10 +162,40 @@ class BaselineClaude(ClaudeCode):
                    harness_commit=harness_commit(),
                    dirty_files_at_start=int(dirty), repo=repo,
                    newer_python=(py.stdout or "").strip()[-80:],
-                   git_remotes=(remotes.stdout or "").strip()[:1000])
+                   git_remotes=(remotes.stdout or "").strip()[:1000],
+                   bash_default_timeout_ms=int(BASH_DEFAULT_TIMEOUT_MS),
+                   disable_background_tasks=True,
+                   docker_platform=os.environ.get("DOCKER_DEFAULT_PLATFORM", ""),
+                   native_amd64=os.environ.get("FACTORY_NATIVE_AMD64") == "1")
         if self.FACTORY:
             await self._factory_setup(environment)
+        else:
+            # The factory arm gets this hook from the plugin. Baseline needs the same one.
+            await self._install_stop_hook(environment)
         await self.exec_as_agent(environment, f"{REPO}; git rev-parse HEAD > {STATE}/setup_sha")
+
+    async def _install_stop_hook(self, environment: BaseEnvironment) -> None:
+        """Baseline only: one Stop hook, the same decision the factory plugin runs."""
+        script = (ROOT / "plugins" / "factory" / "factory_cli" / "stop_hook.py").read_text(encoding="utf-8")
+        remote = str(Path(STOP_HOOK_PATH).parent)
+        await self.exec_as_root(environment, f"mkdir -p {remote} && chmod 755 {remote}")
+        await self.exec_as_root(
+            environment,
+            f"cat > {STOP_HOOK_PATH} <<'PY'\n{script}\nPY\nchmod 755 {STOP_HOOK_PATH}",
+        )
+        merge = (
+            "import json, pathlib\n"
+            "p = pathlib.Path('.claude/settings.json')\n"
+            "p.parent.mkdir(parents=True, exist_ok=True)\n"
+            "doc = json.loads(p.read_text()) if p.exists() else {}\n"
+            "hooks = doc.setdefault('hooks', {})\n"
+            "stop = hooks.setdefault('Stop', [])\n"
+            f"entry = {{'hooks': [{{'type': 'command', 'command': {STOP_HOOK_COMMAND!r}}}]}}\n"
+            "if entry not in stop:\n"
+            "    stop.append(entry)\n"
+            "p.write_text(json.dumps(doc, indent=2) + '\\n')\n"
+        )
+        await self.exec_as_agent(environment, f"{REPO}; python3 - <<'PY'\n{merge}PY")
 
     async def _factory_setup(self, environment: BaseEnvironment) -> None:
         """Install the plugins from this checkout and run the kernel's setup. Not measured."""
@@ -216,6 +247,14 @@ class BaselineClaude(ClaudeCode):
         except Exception as exc:  # noqa: BLE001
             self.logger.warning(f"patch capture failed: {exc}")
             self._meta(patch_error=str(exc)[:500])
+        try:
+            logged = await environment.exec(
+                command=f"cat {STOP_LOG} 2>/dev/null || true", timeout_sec=30,
+            )
+            text = (logged.stdout or "").strip()
+            self._meta(stop_hook_fired=bool(text), stop_hook_log=text[:2000])
+        except Exception as exc:  # noqa: BLE001
+            self._meta(stop_hook_fired=False, stop_hook_error=str(exc)[:500])
         if not self.FACTORY:
             return
         kernel = f'{REPO}; python3 {SRC}/plugins/factory/bin/factory --project "$repo"'

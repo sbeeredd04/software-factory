@@ -98,3 +98,22 @@ row, so an outage does not burn through the task list.
 `run_swe_pro.py --dry-run` prints the Harbor commands without running anything. Job output
 lands in `jobs/` (git-ignored); `summarize.py` writes the committed summary and per-trial
 rows to `results/<run>/`.
+
+## Phase 1 exit run
+
+Fifteen tasks (the nine discordant HARD-51 tasks plus six controls), one trial per arm,
+baseline against the lean factory. Both arms use the same harness settings
+(`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`, a 25 minute bash timeout, and one Stop hook).
+The model is the SWE-Pro pin. The command reads the Claude Code pin from
+`docs/factory-v2/VERSIONS.md`. It does not start a trial in `--dry-run`. A real run prints
+the running cost after each trial and stops before the next one at $30.
+
+```bash
+python3 bench/swe-pro/run_phase1.py --dry-run
+python3 bench/swe-pro/run_phase1.py
+```
+
+`phase1_exit: true` in the plan means the host kernel can lock egress
+(`CONFIG_NFT_FIB_INET`) and the host is native amd64. Otherwise the plan says why this
+host is not the exit host. An unlocked host keeps both arms on the same open network and
+relies on the command audit. Details are in `docs/design/phase-1-lean-factory.md`.

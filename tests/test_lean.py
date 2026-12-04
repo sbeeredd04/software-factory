@@ -1,0 +1,317 @@
+"""factory begin, verify and seal, and the Stop hook."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from conftest import PLUGIN, git
+
+TICKET = "t1"
+SESSION = "session-a"
+ASK = "Fix the broken greeting so it returns hello."
+
+
+def setup_committed(cli, project: Path) -> None:
+    """Setup, then commit factory state so overrides are not an untracked protected diff."""
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "factory setup")
+
+
+def begin(cli, project: Path, *extra: str, ask: str = ASK):
+    return cli(project, "begin", TICKET, "--session", SESSION, "--ask", ask, *extra)
+
+
+def example(project: Path, body: str) -> Path:
+    path = project / ".factory" / "tickets" / TICKET / "examples" / "accept-greeting.sh"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    path.chmod(0o755)
+    reject = path.parent / "NO_REJECT.md"
+    if not reject.exists():
+        reject.write_text("The greeting has no input to refuse.\n", encoding="utf-8")
+    return path
+
+
+DISCRIMINATING = """# run: sh .factory/tickets/t1/examples/accept-greeting.sh
+grep -qx new value.txt
+"""
+
+ALWAYS_PASSES = """# run: sh .factory/tickets/t1/examples/accept-greeting.sh
+exit 0
+"""
+
+
+def test_begin_refuses_an_unhealthy_project(cli, project):
+    code, data, _ = begin(cli, project)
+    assert code == 1 and data["error"]["code"] == "unhealthy"
+
+
+def test_begin_fast_lane_reaches_build_in_one_call(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project)
+    assert code == 0, data
+    assert data["lane"] == "fast"
+    assert data["phase"] == "build"
+    assert data["session"] == SESSION and data["ticket"] == TICKET
+    assert data["lane_reason"] == "a specified fix"
+    assert data["approval_required"] is False
+    assert data["tier"] == "low"
+    assert data["created_ticket"] is True and data["created_run"] is True
+    assert git(project, "branch", "--show-current") == f"factory/{TICKET}"
+    record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
+    assert [event["event"] for event in record["history"]] == [
+        "created", "claimed", "advanced", "advanced",
+    ]
+    assert "tier" not in {event["event"] for event in record["history"]}
+
+
+def test_begin_again_renews_the_claim_and_stays_in_build(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    code, data, _ = begin(cli, project)
+    assert code == 0, data
+    assert data["phase"] == "build" and data["created_run"] is False
+
+
+def test_feature_ticket_takes_the_full_lane(cli, project):
+    setup_committed(cli, project)
+    folder = project / ".factory" / "tickets" / TICKET
+    folder.mkdir(parents=True)
+    (folder / "ticket.md").write_text("---\nkind: feature\n---\n\nAdd a report.\n", encoding="utf-8")
+    code, data, _ = begin(cli, project, ask="Add a report.")
+    assert code == 0, data
+    assert (data["lane"], data["phase"], data["lane_reason"]) == ("full", "plan", "ticket kind is feature")
+
+
+def test_new_subsystem_ask_takes_the_full_lane(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project, ask="Add a new subsystem for billing.")
+    assert code == 0, data
+    assert data["lane"] == "full" and data["phase"] == "plan"
+
+
+def test_high_lane_stops_before_build(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project, "--lane", "high")
+    assert code == 0, data
+    assert data["lane"] == "high" and data["phase"] == "plan"
+    assert data["tier"] == "high" and data["approval_required"] is True
+    code, refused, _ = cli(
+        project, "run", "advance", TICKET, "build", "--session", SESSION,
+    )
+    assert code == 1 and refused["error"]["code"] == "approval_required"
+
+
+def test_lane_line_in_the_ask_is_honoured(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project, ask="lane: high\nFix the greeting.")
+    assert code == 0, data
+    assert data["lane"] == "high" and data["lane_reason"] == "named in the ask"
+
+
+def test_verify_requires_base_fail_and_change_pass(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    code, data, _ = cli(project, "freeze", TICKET)
+    assert code == 0, data
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["verdict"] == "pass" and data["phase"] == "integrate"
+    assert data["reviewer"] == "skipped"
+    names = {item["check"]: item["result"] for item in data["evidence"]}
+    assert names[".factory/tickets/t1/examples/accept-greeting.sh"] == "pass"
+    assert names["test"] == "skipped" and names["lint"] == "skipped"
+    assert names["bug-repro"] == "skipped"
+
+
+def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    path = example(project, ALWAYS_PASSES)
+    before = path.read_bytes()
+    assert cli(project, "freeze", TICKET)[0] == 0
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["verdict"] == "fail" and data["phase"] == "build"
+    assert data["tier"] == "medium"  # a failed check raises one step
+    item = next(item for item in data["evidence"] if item["check"].endswith("accept-greeting.sh"))
+    assert item["result"] == "fail" and "does not discriminate" in item["detail"]
+    assert path.read_bytes() == before
+
+
+def test_lock_mismatch_stops_as_mismatch(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    path = example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["verdict"] == "mismatch" and data["phase"] == "parked"
+    assert any(item["check"] == "verify-lock" and item["result"] == "fail" for item in data["evidence"])
+
+
+def test_bug_without_a_discriminating_check_fails(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["verdict"] == "fail"
+    assert any(item["check"] == "bug-repro" and "no reproduction commit" in item["detail"] for item in data["evidence"])
+
+
+def test_reproduction_commit_fails_before_the_fix_and_passes_after(cli, project):
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    code, data, _ = cli(project, "config", "set-checks", "--test", "python3 tests/test_app.py")
+    assert code == 0, data
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    (project / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "app")
+    assert begin(cli, project)[0] == 0
+    tests = project / "tests"
+    tests.mkdir()
+    (tests / "test_app.py").write_text(
+        "import pathlib, sys\n"
+        "sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))\n"
+        "import app\n"
+        "raise SystemExit(0 if app.VALUE == 2 else 1)\n",
+        encoding="utf-8",
+    )
+    git(project, "add", "tests/test_app.py")
+    git(project, "commit", "-q", "-m", f"test(app): reproduce {TICKET}")
+    (project / "app.py").write_text("VALUE = 2\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["verdict"] == "pass" and data["phase"] == "integrate"
+    assert any(item["check"] == "bug-repro" and item["result"] == "pass" for item in data["evidence"])
+
+
+def test_protected_diff_parks_at_high_instead_of_passing(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    workflow = project / ".github" / "workflows" / "ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("name: ci\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert data["escalated"] is True and data["phase"] == "parked" and data["tier"] == "high"
+    assert data["verdict"] is None
+    record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
+    assert record["question"]
+
+
+def test_check_timeout_is_environment(cli, project):
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    code, data, _ = cli(
+        project, "config", "set-checks", "--test", "python3 -c 'import time; time.sleep(30)'",
+    )
+    assert code == 0, data
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "checks")
+    code, data, _ = begin(cli, project, "--lane", "full", ask="Add a new subsystem for reports.")
+    assert code == 0 and data["phase"] == "plan", data
+    code, data, _ = cli(project, "run", "advance", TICKET, "build", "--session", SESSION)
+    assert code == 0, data
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "1")
+    assert code == 0, data
+    assert data["verdict"] == "environment" and data["phase"] == "parked"
+    assert any("timeout" in item["detail"] for item in data["evidence"])
+
+
+def test_seal_without_a_remote_finishes_and_does_not_push(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0 and data["verdict"] == "pass", data
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 0, data
+    assert data["phase"] == "done" and data["remote"] is False
+    assert data["pushed"] is False and data["integrated"] is False and data["next"] is None
+    record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
+    assert record["phase"] == "done" and record["claim"] is None
+    assert any(event["event"] == "report" for event in record["history"])
+
+
+def test_seal_with_a_remote_does_not_push(cli, project, tmp_path: Path):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    assert cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")[0] == 0
+    bare = tmp_path / "origin.git"
+    git(project, "init", "--bare", "-q", str(bare))
+    git(project, "remote", "add", "origin", str(bare))
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 0, data
+    assert data["remote"] is True and data["pushed"] is False and data["phase"] == "integrate"
+    listed = subprocess.run(
+        ["git", "--git-dir", str(bare), "rev-parse", "--verify", f"refs/heads/factory/{TICKET}"],
+        capture_output=True, text=True,
+    )
+    assert listed.returncode != 0
+
+
+def test_seal_before_verify_is_refused(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 1 and data["error"]["code"] == "wrong_phase"
+
+
+def test_stop_blocks_while_background_tasks_are_running(cli, project):
+    code, data, raw = cli(
+        project, "stop", stdin=json.dumps({"background_tasks": [{"id": "bash-1"}]}),
+    )
+    assert code == 0, raw
+    assert data["decision"] == "block"
+    assert "wait" in data["reason"].lower()
+
+
+def test_stop_allows_an_empty_background_list(cli, project):
+    code, data, raw = cli(project, "stop", stdin=json.dumps({"background_tasks": []}))
+    assert code == 0 and data is None and raw.strip() == ""
+
+
+def test_stop_allows_a_missing_list(cli, project):
+    code, data, _ = cli(project, "stop", stdin="{}")
+    assert code == 0 and data is None
+
+
+def test_stop_records_that_it_fired(cli, project, tmp_path: Path, monkeypatch):
+    log = tmp_path / "stop.jsonl"
+    monkeypatch.setenv("FACTORY_STOP_LOG", str(log))
+    code, data, _ = cli(project, "stop", stdin=json.dumps({"background_tasks": [{"id": "1"}]}))
+    assert code == 0 and data["decision"] == "block"
+    row = json.loads(log.read_text(encoding="utf-8").strip())
+    assert row == {"fired": True, "blocked": True}
+
+
+def test_stop_hook_script_matches_the_cli(tmp_path: Path):
+    script = PLUGIN / "factory_cli" / "stop_hook.py"
+    log = tmp_path / "stop.jsonl"
+    env = {**os.environ, "FACTORY_STOP_LOG": str(log)}
+    proc = subprocess.run(
+        [sys.executable, str(script)],
+        input=json.dumps({"backgroundTasks": []}),
+        capture_output=True, text=True, env=env, check=False,
+    )
+    assert proc.returncode == 0 and proc.stdout.strip() == ""
+    assert json.loads(log.read_text(encoding="utf-8"))["blocked"] is False
