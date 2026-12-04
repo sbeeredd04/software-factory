@@ -308,7 +308,98 @@ def test_trial_cost_reads_the_result_event(tmp_path):
     import run_phase1
     job = tmp_path / "baseline__t"
     _trial(job, "t__a", 1.0)
-    assert run_phase1.trial_cost(job) == 0.5
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is False and spend["charged"] == 0.5
+
+
+def test_agent_timeout_with_no_cost_is_not_tallied_as_zero(tmp_path):
+    import run_phase1
+    job = tmp_path / "factory__t"
+    _trial(job, "t__a", 0.0, exception={"exception_type": "AgentTimeoutError", "policy": {"has_valid_reward": True}})
+    transcript = job / "t__a" / "agent" / "claude-code.txt"
+    transcript.write_text(json.dumps({"type": "result", "total_cost_usd": 0, "usage": {}}) + "\n")
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is True and spend["usd"] is None
+    assert spend["charged"] == run_phase1.PLAUSIBLE_TRIAL_USD
+
+
+def test_agent_timeout_keeps_a_reported_cost(tmp_path):
+    import run_phase1
+    job = tmp_path / "factory__t"
+    _trial(job, "t__a", 0.0, exception={"exception_type": "AgentTimeoutError"})
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is False and spend["charged"] == 0.5
+
+
+def test_cost_cap_stops_before_a_trial_that_could_pass_it():
+    import run_phase1
+    assert run_phase1.can_afford(28.0, 30.0) is True
+    assert run_phase1.can_afford(28.01, 30.0) is False
+
+
+def test_api_key_stays_unset_and_the_token_is_not_in_the_log():
+    import run_phase1
+    token = "oauth-token-value"
+    key = "api-key-value"
+    child = run_phase1.harbor_child_env({
+        "PATH": "/usr/bin",
+        "CLAUDE_CODE_OAUTH_TOKEN": token,
+        "ANTHROPIC_API_KEY": key,
+    })
+    assert "ANTHROPIC_API_KEY" not in child
+    assert child["CLAUDE_CODE_OAUTH_TOKEN"] == token
+    names = run_phase1.redacted_env_names(child)
+    assert token not in names and key not in names
+    assert "CLAUDE_CODE_OAUTH_TOKEN" in names
+
+
+def test_dry_run_does_not_resolve_dns_or_print_auth(capsys, monkeypatch, tmp_path):
+    import run_phase1
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "oauth-token-value")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "api-key-value")
+
+    def boom(*_args, **_kwargs):
+        raise AssertionError("dry-run resolved a host")
+
+    monkeypatch.setattr(run_phase1.socket, "getaddrinfo", boom)
+    config = tmp_path / "config"
+    config.write_text("CONFIG_NFT_FIB_INET=y\n")
+    code = run_phase1.main(["--dry-run", "--ids", "ansible-40ade1", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "network: locked" in out
+    assert "--allow-agent-host api.anthropic.com" in out
+    assert out.count("harbor run") == 2
+    assert "ansible-40ade1" in out
+    assert "oauth-token-value" not in out and "api-key-value" not in out
+
+
+def test_hosts_pin_replaces_only_the_api_line(tmp_path):
+    import harness
+    hosts = tmp_path / "hosts"
+    hosts.write_text("127.0.0.1 localhost\n9.9.9.9 api.anthropic.com\n")
+    entries = harness.hosts_entries(["1.2.3.4", "1.2.3.4"])
+    assert entries == ["1.2.3.4 api.anthropic.com"]
+    command = harness.pin_hosts_command(entries).replace("/etc/hosts", str(hosts))
+    subprocess.run(["sh", "-c", command], check=True)
+    text = hosts.read_text()
+    assert "127.0.0.1 localhost" in text
+    assert "9.9.9.9" not in text
+    assert text.strip().endswith("1.2.3.4 api.anthropic.com")
+
+
+def test_resolve_host_ips_prefers_ipv4(monkeypatch):
+    import run_phase1
+    import socket
+
+    def fake(*_args, **_kwargs):
+        return [
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("2606:4700::1", 443, 0, 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("1.2.3.4", 443)),
+        ]
+
+    monkeypatch.setattr(run_phase1.socket, "getaddrinfo", fake)
+    assert run_phase1.resolve_host_ips() == ["1.2.3.4"]
 
 
 def test_harness_env_is_the_same_shape_for_both_arms():

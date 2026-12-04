@@ -23,7 +23,10 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
 from capture import CAPTURE, REPO, STATE
-from harness import BASH_DEFAULT_TIMEOUT_MS, STOP_HOOK_COMMAND, STOP_HOOK_PATH, STOP_LOG, claude_env
+from harness import (
+    API_HOST, BASH_DEFAULT_TIMEOUT_MS, STOP_HOOK_COMMAND, STOP_HOOK_PATH, STOP_LOG,
+    claude_env, hosts_entries, pin_hosts_command,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = "/opt/factory-src"
@@ -142,8 +145,22 @@ class BaselineClaude(ClaudeCode):
             timeout_sec=900,
         )
 
+    async def _pin_api_hosts(self, environment: BaseEnvironment) -> None:
+        """Pin api.anthropic.com from FACTORY_API_HOSTS so the locked container skips DNS.
+
+        The addresses are resolved on the host at run start. An empty variable does nothing.
+        """
+        raw = os.environ.get("FACTORY_API_HOSTS", "")
+        ips = [part.strip() for part in raw.split(",") if part.strip()]
+        if not ips:
+            return
+        entries = hosts_entries(ips, API_HOST)
+        await self.exec_as_root(environment, pin_hosts_command(entries, API_HOST))
+        self._meta(api_host=API_HOST, api_host_count=len(entries))
+
     async def configure(self, environment: BaseEnvironment) -> None:
         await super().configure(environment)
+        await self._pin_api_hosts(environment)
         await self.exec_as_root(environment, f"mkdir -p {STATE} && chmod 777 {STATE}")
         start = await self.exec_as_agent(
             environment,
@@ -232,6 +249,7 @@ class BaselineClaude(ClaudeCode):
         )
 
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
+        await self._pin_api_hosts(environment)
         if self.FACTORY:
             instruction = f"/factory:start {instruction}"
         try:

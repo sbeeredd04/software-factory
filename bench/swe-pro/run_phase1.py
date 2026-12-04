@@ -14,21 +14,27 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import ipaddress
+import json
 import os
 import re
+import socket
 import subprocess
 import sys
 from pathlib import Path
 
 import run_swe_pro
 import summarize
-from harness import BASH_DEFAULT_TIMEOUT_MS
+from harness import API_HOST, BASH_DEFAULT_TIMEOUT_MS
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CATALOG = HERE / "results" / "hard51" / "ids.txt"
 DEFAULT_IDS = HERE / "results" / "phase1" / "ids.txt"
 COST_CAP = 30.0
+# HARD-51's dearest single trial was about $1.40. $2 is the amount one more trial
+# can plausibly add. The runner will not start a trial when spent + this exceeds the cap.
+PLAUSIBLE_TRIAL_USD = 2.0
 # The design's short ids, in the design's order. Resolved against the HARD-51 catalog.
 SHORT_IDS = (
     "ansible-de5858",
@@ -129,21 +135,108 @@ def harbor_command(task: str, arm: str, model: str, claude_version: str, jobs: P
         "--job-name", f"{arm}__{task}",
         "--ak", "disable_web_search=true",
         "--ae", "FACTORY_UNATTENDED=1",
+        "--allow-agent-host", API_HOST,
         "--max-retries", "2",
         "--ak", f"version={claude_version}",
     ]
 
 
-def trial_cost(job: Path) -> float:
-    """USD already spent in one Harbor job, from the result events."""
-    total = 0.0
+def parse_id_spec(spec: str) -> list[str]:
+    """An id file, or comma-separated short ids. A missing file is not the full set."""
+    path = Path(spec)
+    if path.is_file():
+        return read_catalog(path)
+    parts = [part.strip() for part in spec.replace(",", " ").split() if part.strip()]
+    if not parts:
+        raise SystemExit(f"no task ids in {spec}")
+    return parts
+
+
+def resolve_host_ips(hostname: str = API_HOST) -> list[str]:
+    """Current addresses for hostname. IPv4 only when any exist, so a v6 pin cannot black-hole.
+
+    Called on the host at run start. Dry-run does not call this.
+    """
+    try:
+        infos = socket.getaddrinfo(hostname, 443, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise SystemExit(f"could not resolve {hostname} on the host: {exc}") from exc
+    v4: list[str] = []
+    v6: list[str] = []
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except ValueError:
+            continue
+        bucket = v4 if ip.version == 4 else v6
+        text = str(ip)
+        if text not in bucket:
+            bucket.append(text)
+    chosen = v4 or v6
+    if not chosen:
+        raise SystemExit(f"could not resolve {hostname} on the host")
+    return chosen
+
+
+def harbor_child_env(env: dict[str, str]) -> dict[str, str]:
+    """Env for the Harbor process. The API key stays unset so Claude uses the OAuth token.
+
+    The returned dict still holds the token for the child process. Do not print the dict.
+    """
+    child = dict(env)
+    child.pop("ANTHROPIC_API_KEY", None)
+    return child
+
+
+def redacted_env_names(env: dict[str, str]) -> str:
+    """Variable names only. Values, including the OAuth token, are not included."""
+    return " ".join(sorted(env))
+
+
+def can_afford(spent: float, cap: float, plausible: float = PLAUSIBLE_TRIAL_USD) -> bool:
+    """False when one more plausible trial would pass the cap."""
+    return spent + plausible <= cap
+
+
+def _job_exceptions(job: Path) -> list[str]:
+    kinds = []
     if not job.is_dir():
-        return total
-    for path in job.glob("*/agent/claude-code.txt"):
-        events = summarize.stream_events(path)
-        totals = summarize.session_totals([event for event in events if event.get("type") == "result"])
-        total += float(totals.get("total_cost_usd") or 0)
-    return total
+        return kinds
+    for path in job.glob("*/result.json"):
+        try:
+            info = json.loads(path.read_text(encoding="utf-8")).get("exception_info") or {}
+        except (OSError, json.JSONDecodeError):
+            info = {}
+        kind = info.get("exception_type") if isinstance(info, dict) else None
+        if kind:
+            kinds.append(str(kind))
+    return kinds
+
+
+def read_job_spend(job: Path) -> dict:
+    """Cost of one job. An agent timeout with no positive cost is unknown, not $0."""
+    cost = 0.0
+    saw = False
+    if job.is_dir():
+        for path in job.glob("*/agent/claude-code.txt"):
+            events = summarize.stream_events(path)
+            results = [event for event in events if event.get("type") == "result"]
+            if not results:
+                continue
+            saw = True
+            totals = summarize.session_totals(results)
+            cost += float(totals.get("total_cost_usd") or 0)
+    timed_out = any("timeout" in kind.lower() for kind in _job_exceptions(job))
+    if timed_out and (not saw or cost == 0):
+        return {
+            "usd": None,
+            "unknown": True,
+            "reason": "agent timeout; cost unknown",
+            "charged": PLAUSIBLE_TRIAL_USD,
+        }
+    if not saw:
+        return {"usd": 0.0, "unknown": False, "reason": "", "charged": 0.0}
+    return {"usd": cost, "unknown": False, "reason": "", "charged": cost}
 
 
 def build_plan(
@@ -231,16 +324,21 @@ def _copy_task(task: str, dest: Path, locked: bool) -> Path:
 
 
 def execute(plan: dict, cap: float) -> int:
-    """Run the trials. Stops before a trial that would start at or over the cap."""
-    env = dict(os.environ)
+    """Run the trials. Does not start one that could plausibly pass the cap."""
+    env = harbor_child_env(dict(os.environ))
     bench = run_swe_pro.load_bench_run()
-    if not bench.auth_vars(env):
+    if not env.get("CLAUDE_CODE_OAUTH_TOKEN"):
         bench.load_dotenv_auth(ROOT / ".env", env)
-    if not bench.auth_vars(env):
-        raise SystemExit(f"set one of {bench.AUTH_ENV} in the shell or in {ROOT / '.env'}")
+        env.pop("ANTHROPIC_API_KEY", None)
+    if not env.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        raise SystemExit(
+            "set CLAUDE_CODE_OAUTH_TOKEN in the shell or in .env; ANTHROPIC_API_KEY is not used"
+        )
     harbor = HERE / ".venv" / "bin" / "harbor"
     if not harbor.is_file():
         raise SystemExit(f"missing {harbor}; see bench/swe-pro/README.md")
+    ips = resolve_host_ips(API_HOST)
+    env["FACTORY_API_HOSTS"] = ",".join(ips)
     env["DOCKER_DEFAULT_PLATFORM"] = plan["platform"]
     env["FACTORY_NATIVE_AMD64"] = "1" if plan["native_amd64"] else "0"
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(HERE), env.get("PYTHONPATH")]))
@@ -249,21 +347,43 @@ def execute(plan: dict, cap: float) -> int:
     tasks_root.mkdir(parents=True, exist_ok=True)
     spent = 0.0
     print(format_plan(plan, spent, dry_run=False), flush=True)
+    print(f"api host: {API_HOST} pinned from {len(ips)} host address(es); auth: CLAUDE_CODE_OAUTH_TOKEN", flush=True)
+    log_path = jobs / "cost-log.jsonl"
     for task in plan["tasks"]:
         _copy_task(task, tasks_root, plan["network"] == "locked")
         for arm in plan["arms"]:
-            if spent >= cap:
-                print(f"stopping: running cost ${spent:.2f} has reached the ${cap:.2f} cap", flush=True)
+            if not can_afford(spent, cap):
+                print(
+                    f"stopping: ${spent:.2f} spent; a trial can plausibly cost "
+                    f"${PLAUSIBLE_TRIAL_USD:.2f}, which would pass the ${cap:.2f} cap",
+                    flush=True,
+                )
                 return 3
             job = jobs / f"{arm}__{task}"
             cmd = next(c for c in plan["commands"] if f"{arm}__{task}" in c)
             print(" ".join(cmd), flush=True)
             subprocess.run(cmd, env=env, cwd=HERE, check=False)
             subprocess.run([sys.executable, str(HERE / "regrade.py"), str(job)], env=env, check=False)
-            spent += trial_cost(job)
-            print(f"running cost: ${spent:.2f} of ${cap:.2f} cap", flush=True)
-            if spent >= cap:
-                print(f"stopping: running cost ${spent:.2f} has reached the ${cap:.2f} cap", flush=True)
+            spend = read_job_spend(job)
+            row = {"task": task, "arm": arm, **spend}
+            with log_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row) + "\n")
+            spent += float(spend["charged"])
+            if spend["unknown"]:
+                print(
+                    f"cost unknown ({spend['reason']}); charged ${spend['charged']:.2f} toward the cap",
+                    flush=True,
+                )
+            line = f"running cost: ${spent:.2f} of ${cap:.2f} cap"
+            if spent > cap:
+                line += f"; overshoot ${spent - cap:.2f}"
+            print(line, flush=True)
+            if spent > cap:
+                print(
+                    f"stopping: overshoot ${spent - cap:.2f} over the ${cap:.2f} cap; "
+                    "not starting another trial",
+                    flush=True,
+                )
                 return 3
     return 0
 
@@ -271,12 +391,15 @@ def execute(plan: dict, cap: float) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase 1 SWE-Pro exit run (15 tasks, one trial per arm)")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and the commands; start nothing")
-    parser.add_argument("--ids", type=Path, default=DEFAULT_IDS, help="short or full task ids, one per line")
+    parser.add_argument(
+        "--ids", default=str(DEFAULT_IDS),
+        help="id file, or comma-separated short ids (for example ansible-40ade1)",
+    )
     parser.add_argument("--cost-cap", type=float, default=COST_CAP, help="stop before the next trial at this USD total")
     parser.add_argument("--allow-emulation", action="store_true", help="run amd64 under emulation; not the exit run")
     parser.add_argument("--kernel-config", type=Path, help="kernel config to read instead of the host (tests)")
     opts = parser.parse_args(argv)
-    shorts = read_catalog(opts.ids) if opts.ids.is_file() else list(SHORT_IDS)
+    shorts = parse_id_spec(opts.ids)
     catalog = read_catalog(CATALOG)
     if opts.kernel_config is not None:
         kernel = opts.kernel_config.read_text(encoding="utf-8")

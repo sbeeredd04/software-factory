@@ -116,4 +116,13 @@ python3 bench/swe-pro/run_phase1.py
 `phase1_exit: true` in the plan means the host kernel can lock egress
 (`CONFIG_NFT_FIB_INET`) and the host is native amd64. Otherwise the plan says why this
 host is not the exit host. An unlocked host keeps both arms on the same open network and
-relies on the command audit. Details are in `docs/design/phase-1-lean-factory.md`.
+relies on the command audit. A locked run passes `--allow-agent-host api.anthropic.com`
+and pins that name's addresses, resolved on the host at start, into the container hosts
+file. Nothing else is opened. `ANTHROPIC_API_KEY` is not passed to Harbor. Details are
+in `docs/design/phase-1-lean-factory.md`.
+
+One control task, one trial of each arm:
+
+```bash
+python3 bench/swe-pro/run_phase1.py --ids ansible-40ade1
+```

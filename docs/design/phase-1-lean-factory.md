@@ -149,18 +149,35 @@ python3 bench/swe-pro/run_phase1.py --dry-run
 python3 bench/swe-pro/run_phase1.py
 ```
 
-The dry run prints the plan and the Harbor commands and spends nothing. A real run prints
-`running cost: $X.XX of $30.00 cap` after each trial and stops before the next trial once
-the total reaches $30. The model is the SWE-Pro pin (`claude-sonnet-5-5`, passed to Harbor
-as `anthropic/claude-sonnet-5-5`). One trial per arm. The Claude Code version is the
-SWE-Pro pin in [VERSIONS.md](../factory-v2/VERSIONS.md).
+The dry run prints the plan and the Harbor commands and spends nothing. It does not
+resolve DNS. A real run prints `running cost: $X.XX of $30.00 cap` after each trial.
+It will not start a trial when the spent total plus $2 (above the dearest HARD-51 trial,
+about $1.40) would pass $30. If a trial still finishes over the cap, the line names the
+overshoot and the runner stops. An agent timeout with no positive cost is recorded as
+unknown and charged $2 toward the cap, not as $0. The model is the SWE-Pro pin
+(`claude-sonnet-5-5`, passed to Harbor as `anthropic/claude-sonnet-5-5`). One trial per
+arm. The Claude Code version is the SWE-Pro pin in [VERSIONS.md](../factory-v2/VERSIONS.md).
+Auth is `CLAUDE_CODE_OAUTH_TOKEN` only. `ANTHROPIC_API_KEY` is removed from the Harbor
+process environment. The token value is not printed.
 
 Network is locked when the host kernel config contains `CONFIG_NFT_FIB_INET=y` or `=m`.
-The task files then keep `network_mode = "no-network"`. How Harbor lets the model API
-through that lock is still unverified; the plan says so. When the kernel cannot lock
-egress, both arms use the same open network and the command audit in `summarize.py` is
-the matched-command log. That run is not the Phase 1 exit. The plan prints
-`phase1_exit: true` only when the network is locked and the host is native amd64.
+The task files then keep `network_mode = "no-network"`. The custom agent names are not
+ones Harbor can map to an API host, so each command passes
+`--allow-agent-host api.anthropic.com`. That is the only extra destination. Harbor's
+lock redirects TCP and drops other UDP, including the lookup Docker's embedded DNS
+forwards to the host resolver, which is why an allowlisted name still failed with
+`EAI_AGAIN`. At run start the host resolves `api.anthropic.com` and both arms pin those
+addresses in the container hosts file, so the agent connects without a lookup. The TLS
+name stays on the allowlist. When the kernel cannot lock egress, both arms use the same
+open network and the command audit in `summarize.py` is the matched-command log. That
+run is not the Phase 1 exit. The plan prints `phase1_exit: true` only when the network
+is locked and the host is native amd64.
+
+One task, one trial per arm:
+
+```bash
+python3 bench/swe-pro/run_phase1.py --ids ansible-40ade1
+```
 
 Tasks, from `bench/swe-pro/results/hard51/trials.jsonl`. Short ids.
 
