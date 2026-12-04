@@ -35,22 +35,25 @@ Then open Claude Code in the project and run:
 
 What each plugin adds:
 
-- `factory`: the kernel CLI, the skills `start`, `setup`, `intake`, `loop`, `principles`,
-  `stack` (stacked pull requests) and `improve` (turns repeated lessons into fixes you
-  approve), the verifier agent and the hooks.
-- `factory-design`: the skills `design`, `smell-audit`, `refactor`, `pattern-judgment` and
-  `unslop`. With it installed, the loop runs `unslop` on each change before verify.
+- `factory`: the kernel CLI, the skills under `plugins/factory/skills/` (SPINE AD-2 lists
+  the names; `stack` opens stacked pull requests and `improve` turns repeated lessons into
+  fixes you approve), the verifier agent and the hooks.
+- `factory-design`: the skills under `plugins/factory-design/skills/`. With it installed,
+  the loop runs `unslop` on each change before verify.
 - `factory-ship` (optional): says ship or hold for a change, with evidence.
 - `factory-bugs` (optional): turns a bug report into a reproducible issue with a failing check.
 
 Each module declares `factory` as a dependency. You can add a module later with the same
 `claude plugin install` line.
 
-Needs verification in the isolated runner: the `claude plugin` commands, that the installed
-plugin puts `factory` on the Bash tool's `PATH`, and that `claude plugin install` enforces the
-module dependency and refuses to remove `factory` while a module depends on it. The kernel
-side of setup is covered by tests here, and `factory module check` checks the manifests and
-the dependency graph without Claude Code; the end-to-end install is not covered.
+The SWE-Pro factory arm loaded this tree in a headless session and called `factory`, so the
+plugin's `bin/` was on PATH there, and the loaded plugin includes the SessionStart hook.
+That run installed from the committed tree, not from the public marketplace. Still needs
+the isolated runner: `claude plugin install` from the marketplace once v2 is the default
+branch, and dependency enforcement (installing a module requires `factory`, and removing
+`factory` while a module depends on it is refused). The kernel side of setup is covered by
+tests here, and `factory module check` checks the manifests and the dependency graph without
+Claude Code. See [docs/RESULTS.md](docs/RESULTS.md).
 
 ## What setup changes
 

@@ -448,11 +448,12 @@ AGENTS.md, CLAUDE.md (pointer), README.md, INSTALL.md
 - **Event triggers and GitHub Action wiring (E1 to E6):** they come after the core loop runs, and they enter through AD-14.
 - **Full gates (V1):** they build on AD-9 verdicts.
 - **Prompt capture (I2):** when built, it appends `source: prompt` entries through AD-6.
-- **The benchmark runner (B1):** the harness lives in `bench/`; every trial runs in a Docker container, never in this checkout.
+- **The benchmark runners (B1, B2):** the five-task harness lives in `bench/`, the SWE-Pro harness in `bench/swe-pro/`. Every trial runs in a container, never in this checkout. Recorded results are in `docs/RESULTS.md`.
 - **Version ranges on dependencies:** they wait until release tags exist.
 - **Sandbox settings:** these are optional. They are offered once validated with auto mode in the isolated runner.
+- **Measured by the SWE-Pro factory arm** (`docs/RESULTS.md`): a project-scope install of this tree loads in the headless session, `factory` is on PATH (the loop called the kernel in every valid factory trial), and the plugin that loaded includes the SessionStart hook (`factory status --hook`). The committed trial rows do not store the status-line text. The baseline rate in that run is possibly contaminated (17 of 94 trials flagged, 7 baseline and 10 factory); the comparison holds.
 - **Unverified until the isolated runner runs:**
-  - install-time dependency enforcement, including uninstalling a depended-on plugin;
-  - the `claude plugin eval` suites;
+  - install from the public marketplace, and install-time dependency enforcement, including uninstalling a depended-on plugin;
+  - the `claude plugin eval` suites (written, never run);
   - `claude plugin validate`;
   - whether bare-shell denies leave `bash scripts/...` allowed.

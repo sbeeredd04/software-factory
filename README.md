@@ -41,8 +41,8 @@ factory-bugs     module: turns a bug report into a reproducible issue with a fai
 - **Memory** is the intent log and the run records, both tracked in the repo. The log holds
   specs, principles, decisions and lessons. The status line at session start ends with
   "Read .factory/intent/INTENT.md before changing behaviour." once the record has entries.
-- **The core skills** are `start`, `setup`, `intake`, `loop`, `principles`, `stack` and
-  `improve`. `factory:stack` splits a large change into stacked pull requests and restacks by
+- **The core skills** are the directories under `plugins/factory/skills/`. SPINE AD-2 lists
+  the names. `factory:stack` splits a large change into stacked pull requests and restacks by
   merging, never by force-pushing. `factory:improve` looks for causes that repeat across
   lessons and runs, and proposes at most three fixes for you to approve.
 - **Modules** are ordinary Claude Code plugins. Each declares `factory` as a dependency and
@@ -78,29 +78,47 @@ Built in this repository:
   intent record (including `lesson` entries), freeze and lock check, run records with claims
   and checked phase changes, `next`, risk tier, guard hook, status line, context size,
   module check.
-- The core skills (start, setup, intake, loop, principles, stack, improve), the verifier agent
-  and the hooks. The skills are checked by the skill linter; their evals are written but not
-  yet run.
-- Three modules listed in the marketplace: `factory-design` (design, smell-audit, refactor,
-  pattern-judgment, unslop), `factory-ship` (check, plus a report script with tests) and
-  `factory-bugs` (report). Each has eval cases, not yet run.
+- The core skills (one directory each under `plugins/factory/skills/`; SPINE AD-2 lists the
+  names), the verifier agent and the hooks. The skills are checked by the skill linter. Their
+  evals are written and have never been run.
+- Three modules listed in the marketplace: `factory-design`, `factory-ship` (check, plus a
+  report script with tests) and `factory-bugs`. Skill names are the directories under each
+  plugin's `skills/`. Each has eval cases, not yet run.
 - The skill linter and the verification gate, `scripts/check.sh`.
-- A small A/B benchmark in `bench/`: Claude Code alone against Claude Code with the factory,
-  five tasks, one fresh Docker container per trial. Its dry run (no model calls) passes. No
-  real trial has run yet, so cost and results are unknown. See [bench/README.md](bench/README.md).
+- Two benchmarks under `bench/`. The five-task harness and the SWE-bench Pro harness have
+  both run. There is no pass-rate difference on the SWE-Pro run, at 3.6x the cost, and the
+  factory arm had 4 agent timeouts against 0 for baseline. The baseline rate is possibly
+  contaminated: 17 of 94 trials (7 baseline, 10 factory) were flagged by the network audit.
+  The comparison holds, and the absolute baseline rate should not be quoted as clean.
+  Pass 1 only, 47 of 51 tasks, 46 valid trials per arm, network open, not
+  leaderboard-comparable. The numbers and those limits are in
+  [docs/RESULTS.md](docs/RESULTS.md).
 
-Not yet verified. These wait for the isolated runner, because nothing here runs Claude Code:
+The plugin tree is about 200 Markdown files and about 4,500 lines. The eval cases have never
+been run, so that text has no behavioural result of its own. The SWE-Pro run is the
+behavioural evidence, and it measured the unattended loop, not the eval suite.
 
-- Plugin install through `claude plugin`, and dependency enforcement: that installing a
-  module requires `factory`, and that `factory` cannot be removed while a module depends on it.
+Observed in the SWE-Pro factory arm (the loop called the kernel in 46 of 46 valid trials,
+which requires the plugins to have loaded and `factory` to be on PATH):
+
+- A project-scope install from the committed tree loads in the headless session.
+- `factory` is on the Bash tool's PATH inside that session.
+- The loaded plugin includes the SessionStart hook (`factory status --hook` in
+  `plugins/factory/hooks/hooks.json`). The committed trial rows do not store the status line
+  Claude Code showed.
+
+Still not verified. These wait for the isolated runner, or were not what the bench measured:
+
+- Install from the public marketplace. v2 is not on the default branch yet, and the bench
+  installed from the committed tree, not from that marketplace.
+- Dependency enforcement: that installing a module requires `factory`, and that `factory`
+  cannot be removed while a module depends on it.
 - The plugin evals (`claude plugin eval`) and their grader format.
 - `claude plugin validate` on each plugin.
-- The SessionStart hook output in a live session. The hook calls `factory status --hook`;
-  what Claude Code shows from it is checked only in the isolated runner.
-- Whether the plugin's `bin/` puts `factory` on the Bash tool's PATH inside a session.
 - Whether the bare-shell deny rules still allow `bash scripts/...`.
-- Whether a full ticket runs from intake to report with no permission prompts, and whether
-  the loop carries on across several tickets with `factory next`.
+- Whether a full ticket runs from intake to report with no permission prompts. The SWE-Pro
+  run used `bypassPermissions`, so it did not measure prompts. Whether the loop carries on
+  across several tickets with `factory next` in a session a person is driving.
 
 Not built yet: event triggers and GitHub Action wiring, full gates, prompt capture, deploy
 and monitoring, and the larger benchmarks. The full list, and how each part of the design

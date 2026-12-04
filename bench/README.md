@@ -1,6 +1,12 @@
 # Benchmark: Claude Code versus Claude Code plus Software Factory
 
-A small A/B run. The same five tasks run under two arms:
+The five-task harness. The same five tasks run under two arms. A real trial of this set has
+run; the totals and their limits are in [../docs/RESULTS.md](../docs/RESULTS.md). The
+SWE-bench Pro harness is a different protocol, in [swe-pro/README.md](swe-pro/README.md).
+Its pass 1 result is also in that index: no pass-rate difference, at 3.6x the cost, factory
+4 agent timeouts against 0, pass 1 only, 47 of 51 tasks, 46 valid trials per arm, network
+open, not leaderboard-comparable. The baseline rate is possibly contaminated (17 of 94
+trials flagged, 7 baseline and 10 factory). Do not quote it as a clean absolute.
 
 - **baseline**: Claude Code on its own.
 - **factory**: Claude Code with the `factory` and `factory-design` plugins installed from this
@@ -14,6 +20,10 @@ the agent has finished.
 ```bash
 docker build -t localhost/factory-bench:dev --build-arg CLAUDE_CODE_VERSION=2.1.326 bench
 ```
+
+`2.1.326` is the toy-bench Claude Code pin in
+[../docs/factory-v2/VERSIONS.md](../docs/factory-v2/VERSIONS.md). The scored SWE-Pro runs
+did not use this image. They pinned Claude Code 2.1.332, the other pin in that file.
 
 The `localhost/` prefix is deliberate: with Docker Desktop's containerd image store, a short
 name such as `factory-bench:dev` was listed by `docker images` but not found by
@@ -72,8 +82,9 @@ trial's raw CLI JSON in `bench/results/<timestamp>/`. Git ignores the results fo
 
 Each trial is one `claude -p` run, capped by `--max-budget-usd` (default 3.0) and
 `--max-turns` (default 60). The factory arm runs its full start, intake and loop flow, so it
-uses more turns per task. The caps bound a full default run (10 trials) at 30 USD. No real
-trial has been run yet, so the typical cost is unknown. Start with one task to see it.
+uses more turns per task. The caps bound a full default run (10 trials) at 30 USD. One
+real trial of the five tasks has run. Its totals are in
+[../docs/RESULTS.md](../docs/RESULTS.md). The raw rows are git-ignored under `bench/results/`.
 
 ## What each task measures
 
@@ -98,9 +109,12 @@ function bodies and unused imports, before and after. These skip tests and the `
   same tools with `--allowedTools`: Read, Edit, Write, Glob, Grep, Skill, Agent, pytest and
   read/commit git commands. The factory arm also gets the allow rules that `factory setup`
   merges, since that permission profile is part of what is being measured.
-  `bypassPermissions` was not chosen because it ignores allow rules, and the docs do not say
-  whether PreToolUse hooks (the factory guard) still deny under it. Under `dontAsk`, hooks run
-  before the permission check.
+  `bypassPermissions` was not chosen for this harness because it ignores allow rules, and the
+  docs do not say whether PreToolUse hooks (the factory guard) still deny under it. Under
+  `dontAsk`, hooks run before the permission check. The SWE-Pro harness is different: it uses
+  `bypassPermissions`, which is Harbor's default, in both arms. A number from one harness is
+  not a number from the other. The SWE-Pro choice is in
+  [swe-pro/README.md](swe-pro/README.md).
 - **Same workspace trust.** In `claude -p`, project allow rules and repository marketplaces are
   ignored until the folder is trusted. The harness sets `hasTrustDialogAccepted` for `/work`
   in `~/.claude.json` for both arms, which is the documented manual trust step.
@@ -139,12 +153,14 @@ function bodies and unused imports, before and after. These skip tests and the `
   principle. Nobody can answer in `-p`. A factory trial that ends there is a real result
   about unattended use, so the harness does not work around it in the prompt.
 - **`asked` is a crude heuristic.** It only checks for a question mark in the final message.
-- **Unverified until the first real run:**
-  - whether a project-scope install from a local directory marketplace loads in `-p`;
-  - whether the plugin `bin/` directory is on PATH for `factory` calls;
+- **What a real run of this harness has not left in the repository.** The five-task trial's
+  stderr and `setup.plugins` field are in the git-ignored results folder, so this file cannot
+  show them. The SWE-Pro factory arm, which is the other harness, did show a project-scope
+  install loading and `factory` on PATH (see [../docs/RESULTS.md](../docs/RESULTS.md)). Still
+  unchecked for this five-task image:
   - whether the `Skill` and `Agent` tool names need allow rules under `dontAsk`.
 
-  Check the stderr file and the `setup.plugins` field of the first factory trial.
+  The next factory trial of this harness should keep its stderr and the `setup.plugins` field.
 
 ## Docs this relies on
 

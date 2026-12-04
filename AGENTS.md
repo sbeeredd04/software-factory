@@ -14,8 +14,10 @@ Software Factory v2 is a Claude Code plugin marketplace. It holds:
 - **Module plugins, `factory-<module>`.** Each adds one capability, depends on `factory`, and
   reaches project state only through the CLI. The first three are `factory-design`,
   `factory-ship` and `factory-bugs`.
-- **A small benchmark, `bench/`.** It compares Claude Code alone with Claude Code plus the
-  factory on five tasks, one Docker container per trial.
+- **Two benchmarks under `bench/`.** `run.py` compares Claude Code alone with Claude Code
+  plus the factory on five small tasks, one Docker container per trial. `swe-pro/` runs
+  SWE-bench Pro V2 tasks through Harbor. Recorded results and the limits on them are in
+  [docs/RESULTS.md](docs/RESULTS.md). Trials run only in the isolated runner.
 
 The kernel is plain Python 3.11+ with the standard library only. Skills, agents and evals are
 Markdown and JSON.
@@ -32,7 +34,7 @@ plugins/
     bin/factory                   kernel CLI entry point (python3)
     factory_cli/                  CLI package: one module per area, cli.py dispatches
                                   (next.py holds `factory next`)
-    skills/                       start, setup, intake, loop, principles, stack, improve
+    skills/                       one directory per core skill (the names are SPINE AD-2)
                                   (SKILL.md + references/)
     agents/verifier.md            independent verify subagent (no write tools)
     hooks/hooks.json              PreToolUse guard and SessionStart status line
@@ -43,11 +45,12 @@ plugins/
   factory-ship/                   module: ship readiness (skill check, bin/factory-ship-report)
   factory-bugs/                   module: bug report to reproducible issue (skill report)
 bench/
-  run.py                          A/B harness: baseline vs factory, one container per trial
+  run.py                          five-task A/B harness: baseline vs factory, one container per trial
   slop.py                         slop metrics (net lines, duplicates, unused imports)
   tasks/<task>/                   repo, prompt, hidden grader tests, reference solution
   test_bench.py                   grader checks without Docker or a model
-  Dockerfile, README.md           image and how to run; results/ is git-ignored
+  Dockerfile, README.md           five-task image and how to run; results/ is git-ignored
+  swe-pro/                        SWE-bench Pro V2 harness; committed summaries live in results/
 scripts/
   check.sh                        the verification gate
   skill_lint.py                   skill linter (SKILL-STANDARD.md)
@@ -56,7 +59,8 @@ tests/
   test_<area>.py                  one file per CLI area, plus the linter and modules
   fixtures/plugins/<scenario>/    small marketplaces for module check (clean, cycle, ...)
 docs/factory-v2/                  SPINE (binding), ARCHITECTURE, PRINCIPLES, TRACKER,
-                                  SKILL-STANDARD
+                                  SKILL-STANDARD, VERSIONS (the only version pins)
+docs/RESULTS.md                   recorded bench comparisons and the limits on each
 docs/research/factory-v2/         research sources, synthesis and owner positions
 .github/
   workflows/ci.yml                runs scripts/check.sh on Python 3.11

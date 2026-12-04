@@ -152,6 +152,10 @@ flowchart TB
     brand --> results
 ```
 
+B1 and B2 have recorded runs. The numbers, and the limits on them, are in
+[../RESULTS.md](../RESULTS.md). B3, B4 and B5 have not run. The baseline rate on HARD-51 is
+possibly contaminated (17 of 94 trials flagged, 7 baseline and 10 factory).
+
 ## The loop (C5)
 
 Principles: 2, 7. Derived from v1's orchestrator duties: ground first, own the loop, continue

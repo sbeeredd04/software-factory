@@ -12,7 +12,9 @@ leaderboard, for the reasons under Deviations.
   whatever pass 1 shows. The ids are committed under `results/<run>/ids.txt` before the run
   starts.
 - **Pinned versions.** Claude Code 2.1.332 and `claude-sonnet-5-5` in both arms, for every
-  scored run. Each trial records the models it called (`models` in `trials.jsonl`; in the
+  scored run. Both values are the SWE-Pro pins in `docs/factory-v2/VERSIONS.md`. The
+  five-task image pins a different Claude Code version; it is not this harness. Each trial
+  records the models it called (`models` in `trials.jsonl`; in the
   smoke runs both arms, factory subagents included, called only `claude-sonnet-5-5`) and the
   commit its plugins and harness came from (`harness_commit` in `bench-meta.json`).
 - **Arms.** Both arms run the same Claude Code version, model, permission mode

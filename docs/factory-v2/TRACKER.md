@@ -6,7 +6,9 @@ live in [../research/factory-v2/](../research/factory-v2/); principles in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Status: `idea` · `designing` · `building` · `done` · `dropped`. A feature is `done` only when its
-exit check passes and the result is logged below. The Principles column names the principles
+exit check passes and the result is logged below. A `done` row cites an artifact that exists
+in this repository, in backticks. The doc check fails when that path is missing. The
+Principles column names the principles
 in [PRINCIPLES.md](PRINCIPLES.md) the feature serves. Owner positions are cited as OP1-OP6
 ([POSITIONS.md](../research/factory-v2/POSITIONS.md)) so they never collide with feature IDs.
 
@@ -120,13 +122,13 @@ Events start the same loop as a developer prompt, through intake.
 The benchmarks prove the factory to its builders first, and the results become the marketing (M2).
 Cost is reported as tokens plus the API list-price equivalent, with the account and limits of each run.
 
-| ID | Feature | Principles | Status | Exit check |
-|---|---|---|---|---|
-| B1 | Benchmark harness: Claude Code on the owner's subscription, headless, one fresh Docker container per trial (the harness is in `bench/`; the containers are the isolation); every arm proven loaded (no `--bare`); never shares a usage window with live factory work. A small first version is built: 5 tasks, baseline vs factory, dry run passing, no real trial yet | 3, 6 | building | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes |
-| B2 | SWE-bench Pro V2 (locked protocol, Harbor): factory vs. vanilla | 3 | idea | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls |
-| B3 | SlopCodeBench: quality over evolving specs | 3, 8 | idea | Same arms and limits as B2; results published with intervals |
-| B4 | Multi-turn intent suite: simulated developer who changes requirements; intent fidelity defined as the share of final acceptance examples the result passes | 1, 3 | idea | Runs in B1; vanilla baseline recorded |
-| B5 | Stack comparison: factory vs. pstack, superpowers, BMad, spec-kit | 3 | idea | Same harness, model and limits for every arm, each proven loaded |
+| ID | Feature | Principles | Status | Exit check | Evidence |
+|---|---|---|---|---|---|
+| B1 | Benchmark harness: Claude Code headless, one fresh Docker container per trial (five-task harness in `bench/`, SWE-Pro harness in `bench/swe-pro/`); every arm proven loaded (no `--bare`); never shares a usage window with live factory work. The five-task harness has run once (both arms 5/5). Its raw rows are git-ignored under `bench/results/` | 3, 6 | building | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes | `docs/RESULTS.md` |
+| B2 | SWE-bench Pro V2 (Harbor): factory vs. vanilla. Pass 1 of HARD-51 has run (47 of 51 tasks, 46 valid per arm). Passes 2 and 3 have not. The run is not the locked official protocol: the agent network was open | 3 | building | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls | `bench/swe-pro/results/hard51/summary.md` |
+| B3 | SlopCodeBench: quality over evolving specs | 3, 8 | idea | Same arms and limits as B2; results published with intervals | none |
+| B4 | Multi-turn intent suite: simulated developer who changes requirements; intent fidelity defined as the share of final acceptance examples the result passes | 1, 3 | idea | Runs in B1; vanilla baseline recorded | none |
+| B5 | Stack comparison: factory vs. pstack, superpowers, BMad, spec-kit | 3 | idea | Same harness, model and limits for every arm, each proven loaded | none |
 
 ## Later
 
@@ -142,12 +144,12 @@ Each node of the owner's diagram, with what covers it now or where it is deferre
 - **MCP / Code Mode:** the kernel is a CLI the agent calls through Bash, code-mode style, so no MCP server is needed; MCP tools are used when the project already has them.
 - **Bash:** the permission profile (C10): narrow allow rules for routine commands, deny rules for real risk, and the guard hook.
 - **CLAUDE.md / principles.md:** principles live in the intent record (C7, I1); the session-start status line points to `.factory/intent/INTENT.md`.
-- **Skills:** the core skills (start, setup, intake, loop, principles, stack, improve) and the module skills, held to SKILL-STANDARD.md (S1).
+- **Skills:** the core skills (the directories under `plugins/factory/skills/`; SPINE AD-2 lists the names) and the module skills, held to SKILL-STANDARD.md (S1).
 - **Memory:** the intent log, including lessons, and the run records, both tracked in the repo (C8, C9); Claude Code's auto memory is the developer's own and is not replaced.
 - **Harness:** the kernel CLI, the hooks and the verifier agent.
 - **Code Slop:** `factory-design:unslop` and `factory-design:smell-audit` (Q1), with unslop run on the diff before verify.
 - **PRs:** the loop's integrate step and `factory:stack` (E8), plus the `factory-ship` module (V8).
-- **Self Evaluation:** the verifier subagent, the plugin evals (written, not run) and the `bench/` harness (B1).
+- **Self Evaluation:** the verifier subagent, the plugin evals (written, never run) and the `bench/` harnesses (B1, B2). The recorded runs are in [../RESULTS.md](../RESULTS.md).
 - **Self Improvement:** lessons recorded by the loop and promoted by `factory:improve` (L1).
 - **Recursive Self Improvement:** `factory:improve` files factory changes as issues, and the factory repository's own loop and evals gate them; deferred: automatic skill rewriting.
 - **Dynamic Adaptation:** risk tiers, attempt budgets and project overrides (V5, C3); deferred: adapting ceremony from lesson history.
@@ -186,7 +188,9 @@ it is carried over; none comes over as is.
 Each must be settled, with an official source, before the features named start.
 
 - B1: running Claude Code on a subscription inside Docker. Confirm the supported login for
-  headless runs and the usage terms. Blocking.
+  headless runs and the usage terms. The five-task run and the SWE-Pro runs have happened
+  since this note was written. The note stays open until the login and the terms are written
+  down. It does not erase the recorded results in `docs/RESULTS.md`.
 - X1: mods support panes, slash commands, prompt rewriting and stored settings in this build;
   confirm distribution and stability.
 - E1: how Claude Code runs from GitHub events (the Claude GitHub Action, headless runs,
@@ -213,3 +217,7 @@ Each must be settled, with an official source, before the features named start.
   `factory next` and `lesson` intent entries for long-horizon work and memory (SPINE AD-16),
   and `factory:improve` for L1. First benchmark harness in `bench/` (B1), dry run only. Added
   the coverage map of the owner's diagram.
+- 2026-12-04: B1 and B2 record the runs that exist. Neither exit check has passed (B1 has no
+  committed token row and the auth note is still open; B2 is pass 1 of 47 tasks, one trial,
+  network open, not published against the locked leaderboard), so neither row is `done`.
+  The numbers and the limits, including the network-audit flags, are in `docs/RESULTS.md`.
