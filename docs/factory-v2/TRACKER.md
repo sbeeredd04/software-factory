@@ -105,7 +105,7 @@ Events start the same loop as a developer prompt, through intake.
 | D1 | One copy-paste prompt: a short prompt a developer pastes into Claude Code to install and set up the factory | 9, 6 | idea | A fresh user goes from paste to first ticket with no other reading |
 | D2 | Agent-readable install docs: an install page an agent can follow from the repository alone | 9 | idea | An agent given only the repo URL installs it correctly |
 | D3 | Claude Code plugin and marketplace entry | 6 | idea | `/plugin install` works from a clean machine |
-| D4 | Verified bootstrap: pinned release, checksum checked before anything runs (v1's install.sh did this) | 2 | idea | A tampered archive is refused |
+| D4 | Verified bootstrap: pinned release, checksum checked before anything runs. v0.1.0's assets and standalone bootstrap were verified from commit `bc206b3751da7c3ca0cc32436893be96bfe6c42b`; this row is the v2 bootstrap | 2 | idea | A tampered archive is refused |
 | D5 | Clean update and uninstall through C2 | 4 | idea | Files the factory wrote are removed; files with user edits are kept and listed |
 | D6 | Other hosts (Codex, Cursor), only after Claude Code is proven on B1 | 6 | idea | The core's exit checks pass on the second host |
 
@@ -115,7 +115,7 @@ Events start the same loop as a developer prompt, through intake.
 |---|---|---|---|---|
 | M1 | Product design and naming: name, one-line promise, voice, visual identity | 9 | idea | Owner picks a name; it is free on GitHub and npm |
 | M2 | Results page: B-group results presented to show the factory's value, with method and cost in the open | 3 | idea | Every number on the page links to a reproducible run |
-| M3 | Showcase site and launch assets (v1 had a site and rendered cards) | 9 | idea | Five first-time readers can each state what the product does after one minute on the page |
+| M3 | Showcase site and launch assets. The v0.1.0 showcase was verified with that pre-release; this row is a v2 site | 9 | idea | Five first-time readers can each state what the product does after one minute on the page |
 | M4 | Software Factory blog, in the style of Anthropic engineering posts | 3, 8 | idea | First post: the benchmark method and results |
 
 ## B - Benchmarks (proof)
@@ -222,3 +222,7 @@ Each must be settled, with an official source, before the features named start.
   committed token row and the auth note is still open; B2 is pass 1 of 47 tasks, one trial,
   network open, not published against the locked leaderboard), so neither row is `done`.
   The numbers and the limits, including the network-audit flags, are in `docs/RESULTS.md`.
+- 2026-12-04: Kept the v1 publication facts. v0.1.0, from commit
+  `bc206b3751da7c3ca0cc32436893be96bfe6c42b`, is the verified public pre-release, including
+  both release assets, the standalone bootstrap, the showcase and release-source CI on
+  Ubuntu and macOS for Python 3.11 through 3.13. This tree is v2.

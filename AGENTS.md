@@ -22,6 +22,10 @@ Software Factory v2 is a Claude Code plugin marketplace. It holds:
 The kernel is plain Python 3.11+ with the standard library only. Skills, agents and evals are
 Markdown and JSON.
 
+The default branch still holds the v1 skill pack. Its public pre-release, v0.1.0, was
+verified from commit `bc206b3751da7c3ca0cc32436893be96bfe6c42b`: both release assets, the
+standalone bootstrap and the showcase. This tree is v2.
+
 ## Repository map
 
 ```text

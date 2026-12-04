@@ -12,6 +12,15 @@ developer, follow the steps in order and report each result.
 v2 is not on the default branch of `sbeeredd04/software-factory` yet. That branch holds v1,
 which has no `.claude-plugin/marketplace.json`, so these steps work only after v2 merges.
 
+The default branch's public pre-release is
+[v0.1.0](https://github.com/sbeeredd04/software-factory/releases/tag/v0.1.0), published
+from commit `bc206b3751da7c3ca0cc32436893be96bfe6c42b`. Both release assets, the standalone
+bootstrap and the [showcase](https://sbeeredd04.github.io/software-factory/) were verified
+for that commit.
+[Release-source CI](https://github.com/sbeeredd04/software-factory/actions/runs/38857687865)
+passed on Ubuntu and macOS for Python 3.11 through 3.13. Those checks belong to the v1
+pack.
+
 ## Install
 
 Run this block in a terminal at the root of your project. It adds the marketplace, the core
