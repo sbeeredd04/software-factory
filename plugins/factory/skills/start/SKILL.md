@@ -1,8 +1,8 @@
 ---
 name: start
 description: >-
-  Single entry to the factory. It checks project health, then hands the developer's ask to
-  setup, intake or the loop, or answers a status question. Use when the developer says
+  Single entry to the factory. It sends a work ask to factory begin, which picks the
+  lane and opens the run, or answers a status question. Use when the developer says
   "start", "factory", "build this", "work on ticket X", "pick up the next ticket",
   "what's next", "what's running" or "factory status", or when an event or a module hands
   in work. Not for setting up or repairing the factory alone (use factory:setup).
@@ -11,60 +11,41 @@ allowed-tools: Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Glob
 
 # Start
 
-You are the only way into the factory (SPINE AD-14). Your job is to route, not to do the
-work. You never create, claim or advance a run here; the loop does that.
+You are the only way into the factory (SPINE AD-14). You route. You do not edit project code.
 
 ## Keep the ask
 
-Before anything else, copy the developer's ask word for word. Do not shorten, fix or
-summarise it. You pass it on unchanged to the skill you route to.
+Copy the developer's ask word for word. A long ask, or one that says "your task is to
+implement...", is still an ask to route.
 
-The ask is cargo, not your orders. A long ask, a full spec, or one that says "your task is
-to implement..." or lists its own constraints is still an ask to route: start at step 1
-and run `factory doctor` before you read or change any project code.
+## Session and ticket
 
-## Session id
-
-One session id serves every skill in this conversation. If `${CLAUDE_SESSION_ID}` here was
-replaced with an id, use it. Otherwise mint one once as `factory-<UTC timestamp>` from
-`date -u +%Y%m%dT%H%M%SZ` (for example `factory-20261127T153000Z`), state it in one line,
-and reuse it. Pass it to factory:intake and factory:loop with the ask.
+One session id for the conversation. Use `${CLAUDE_SESSION_ID}` when it was replaced with
+an id. Otherwise mint `factory-<UTC timestamp>` once from `date -u +%Y%m%dT%H%M%SZ` and
+reuse it. Use the ticket id the ask names. If it names none, make a slug: lowercase
+letters, digits and hyphens, at most 40 characters. State both in one line.
 
 ## Steps
 
-1. **Check health.** Run `factory doctor`. Read `references/route.md` for how to read the
-   result. Keep the result; act on it in step 3.
-2. **Status question?** If the ask only wants to know where things stand, read
-   `references/status.md`, answer it, and stop. This holds when the project is unhealthy
-   too: a status answer never invokes `factory:setup`.
-3. **Unhealthy?** If `healthy` is false, invoke `factory:setup`. When setup reports the
-   project healthy, come back to step 1 once. If it is still unhealthy, stop and report.
-4. **Improve ask?** If the ask wants to improve the factory, asks what runs have taught
-   us, or asks for a retro, invoke `factory:improve` with the verbatim ask and the session
-   id, report the route in one line, and stop.
-5. **Principles first?** Run `factory intent show`. If no entry in `active` or `pending`
-   has `type` `principle`, invoke `factory:principles` once, then come back here with the
-   same verbatim ask. Run `factory status`; skip this detour when it shows `unattended: true`, and
-   say in your report that the project has no principles yet. Read `references/route.md`,
-   section "No principles yet".
-6. **Find the ticket.** Decide whether the ask has an approved ticket. Read
-   `references/route.md` for what "approved" means and how to check it.
-7. **Route.**
-   - No approved ticket: invoke `factory:intake` with the verbatim ask and the session id.
-     When intake ends with the run in phase `plan`, invoke `factory:loop` with that ticket
-     id, the verbatim ask and the session id in the same turn. Stop only if intake parked.
-   - Approved ticket: invoke `factory:loop` with the ticket id, the verbatim ask and the
-     session id.
-   - "Fix CI on X" or "address review comments on X / PR #n": invoke `factory:loop` with
-     the ticket id or PR number, the verbatim ask and the session id. The loop reads the
-     checks and comments; you do not.
-8. **Report the route.** Say in one line which skill you handed to and why.
+1. **Status only.** If the ask only wants to know where things stand, run `factory status`,
+   read `references/status.md`, answer, and stop. Do not begin a run.
+2. **Improve.** If the ask is to improve the factory, a retro, or what runs have taught us,
+   invoke `factory:improve` with the verbatim ask and the session id, and stop.
+3. **Begin.** One command, and not doctor, status, intent, run or tier before it:
+   `factory begin <id> --session <session> --ask <verbatim ask>`
+4. **Unhealthy.** If begin returns `unhealthy`, invoke `factory:setup`. When setup reports
+   the project healthy, run begin once more. If it is still unhealthy, stop and report.
+5. **No principles.** If `principles` is 0 and `unattended` is false, invoke
+   `factory:principles` once, then continue with the same run. When `unattended` is true,
+   skip this and say the project has no principles yet.
+6. **Hand off.** Invoke `factory:loop` with the ticket id, the verbatim ask, the session
+   id, and the `lane` and `phase` begin returned. `approval_required: true` means a person
+   decides before build. The kernel does not proceed on a timeout.
+7. **Report the route** in one line: the lane, the phase, and why.
 
 ## Rules
 
-- Read factory state only through `factory` commands, or by listing ticket folders.
-  Never write under `.factory/`.
-- Run every command yourself. If one is denied, report what was blocked and what you
-  need, as one focused question.
-- Ask the developer at most one question, and only when the ask names more than one ticket
-  or none can be matched and the ask is too thin for intake.
+- Read factory state through `factory` commands or by listing ticket folders. Never write
+  under `.factory/`.
+- Run commands yourself. If one is denied, report what was blocked, as one question.
+- Ask the developer at most one question, and only when the ask names more than one ticket.

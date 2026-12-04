@@ -4,6 +4,9 @@ Goal: know the intent version, the ticket, the repo and base state, and hold the
 Ground runs at the start, after a conflict or moved base, and after a parked question is
 answered.
 
+If `factory begin` already returned this ticket, it created the run, claimed it and moved
+to the lane's phase. Do not repeat status, intent, create or claim. Use the phase it returned.
+
 ## 1. Read state
 
 Run these and keep the outputs:

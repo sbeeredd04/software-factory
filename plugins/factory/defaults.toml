@@ -19,6 +19,9 @@ high_lines = 600
 # Commands the project uses to test and lint; setup allows exactly these.
 test = []
 lint = []
+# Seconds `factory verify` allows each configured test or lint command. The harness
+# bash timeout is longer than this, so the command returns a verdict in the foreground.
+timeout_seconds = 900
 
 [permissions]
 allow = [

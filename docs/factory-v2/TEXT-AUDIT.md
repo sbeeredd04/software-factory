@@ -25,7 +25,7 @@ run), and the module plugins. Line numbers are from before the deletion commit.
 
 | File | Lines | Class | Why delete |
 | --- | --- | --- | --- |
-| `skills/start/SKILL.md` | 65–66 | mechanically enforceable | "Run one command per Bash call, with no `;`, `&&` or `\|`, and read files with Read, never `cat`." Nothing checks it. Agents ignored it on task work. It only split factory calls. Under `bypassPermissions` the permission reason does not apply. The replacement is an allow rule or a hook, which is Phase 1, not this commit. |
+| `skills/start/SKILL.md` | 65–66 | mechanically enforceable | The one-command instruction. Nothing checked it. Agents ignored it on task work. It only split factory calls. Under `bypassPermissions` the permission reason does not apply. Removed from living skills in Phase 1. A Bash call may run a pipeline. The Stop hook is the hook that blocks while background work is still running. |
 | `skills/setup/SKILL.md` | 38–39 | mechanically enforceable | Same sentence. |
 | `skills/intake/SKILL.md` | 105–106 | mechanically enforceable | Same sentence. |
 | `skills/loop/SKILL.md` | 85–86 | mechanically enforceable | Same sentence. |

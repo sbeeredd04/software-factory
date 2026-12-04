@@ -126,7 +126,7 @@ Cost is reported as tokens plus the API list-price equivalent, with the account 
 | ID | Feature | Principles | Status | Exit check | Evidence |
 |---|---|---|---|---|---|
 | B1 | Benchmark harness: Claude Code headless, one fresh Docker container per trial (five-task harness in `bench/`, SWE-Pro harness in `bench/swe-pro/`); every arm proven loaded (no `--bare`); never shares a usage window with live factory work. The five-task harness has run once (both arms 5/5). Its raw rows are git-ignored under `bench/results/` | 3, 6 | building | Vanilla baseline recorded with resolve rate, tokens and cost; blocked until the auth and terms check passes | `docs/RESULTS.md` |
-| B2 | SWE-bench Pro V2 (Harbor): factory vs. vanilla. Pass 1 of HARD-51 has run (47 of 51 tasks, 46 valid per arm). Passes 2 and 3 have not. The run is not the locked official protocol: the agent network was open | 3 | building | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls | `bench/swe-pro/results/hard51/summary.md` |
+| B2 | SWE-bench Pro V2 (Harbor): factory vs. vanilla. Pass 1 of HARD-51 has run (47 of 51 tasks, 46 valid per arm). Passes 2 and 3 have not. The run is not the locked official protocol: the agent network was open. The lean factory and the Phase 1 runner are in the tree; the 15-task exit run has not been started | 3 | building | 50 tasks x 2 trials per arm; the factory's resolve rate with its confidence interval is published, whichever way it falls. The Phase 1 cost exit is at most 2x baseline and zero factory timeouts on the 15-task run | `bench/swe-pro/results/hard51/summary.md` |
 | B3 | SlopCodeBench: quality over evolving specs | 3, 8 | idea | Same arms and limits as B2; results published with intervals | none |
 | B4 | Multi-turn intent suite: simulated developer who changes requirements; intent fidelity defined as the share of final acceptance examples the result passes | 1, 3 | idea | Runs in B1; vanilla baseline recorded | none |
 | B5 | Stack comparison: factory vs. pstack, superpowers, BMad, spec-kit | 3 | idea | Same harness, model and limits for every arm, each proven loaded | none |
@@ -226,3 +226,6 @@ Each must be settled, with an official source, before the features named start.
   `bc206b3751da7c3ca0cc32436893be96bfe6c42b`, is the verified public pre-release, including
   both release assets, the standalone bootstrap, the showcase and release-source CI on
   Ubuntu and macOS for Python 3.11 through 3.13. This tree is v2.
+- 2026-12-04: Phase 1 kernel (`factory begin`, `factory verify`, `factory seal`), the Stop
+  hook, and `bench/swe-pro/run_phase1.py` are in the tree. The 15-task exit run has not
+  been started. The command and the dry run are in `docs/design/phase-1-lean-factory.md`.

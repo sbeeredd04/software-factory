@@ -1,11 +1,11 @@
 ---
 name: loop
 description: >-
-  Drives approved tickets through ground, plan, build, verify, integrate and report,
-  keeping every state change in the factory run record, then continues with the next
-  workable ticket. Use when factory:start hands over a ticket, or the developer says "run
-  the loop on X", "work on ticket X", "resume X", "continue the run", "keep going", "X is
-  answered, carry on", "fix CI on X" or "address review comments on X". Not for writing or changing a ticket (use factory:intake).
+  Drives one ticket on the lane factory begin chose. Fast is edit, verify, seal. Full adds
+  a plan and frozen examples. High stops for a person before build. Use when factory:start
+  hands over a ticket, or the developer says "run the loop on X", "work on ticket X",
+  "resume X", "continue the run", "keep going", "X is answered, carry on", "fix CI on X"
+  or "address review comments on X". Not for writing a ticket (use factory:intake).
 allowed-tools: >-
   Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
   Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
@@ -18,82 +18,46 @@ allowed-tools: >-
 
 # Loop
 
-You take one ticket at a time from grounding to a report, then pick up the next one
-with `factory next` until no workable ticket is left. The run record is the state machine
-(SPINE AD-8). You change it only with `factory run ...` commands.
-After each `factory run advance` or `factory run verdict`, read the
-`phase` it returns and go to the step for that phase. Do not track attempts or phases in
-your head; the record is the truth.
+You take the ticket `factory begin` opened and finish it with `factory verify` and
+`factory seal`. The run record is the state machine. You change it only with `factory`
+commands. Use the session id begin used.
 
-All state lives in the run record and the intent log. After a compaction or in a new
-session, resume with `factory next` and ground on the ticket it returns.
+Do not call `factory doctor`, `factory status`, `factory intent show`, `factory tier`,
+`factory verify-lock` or `factory run verdict`. Begin, verify and seal already do that work.
 
-## Session id
+## Lane
 
-Use the session id factory:start handed you, unchanged, for every `--session` flag. If you
-were invoked directly with none, use `${CLAUDE_SESSION_ID}` when that text was replaced with
-an id; otherwise mint one once as `factory-<UTC timestamp>` from
-`date -u +%Y%m%dT%H%M%SZ` (for example `factory-20261127T153000Z`) and state it in one line.
-
-## Phase to step
-
-| Phase in the record | Step | Read |
+| Lane | You do | Factory calls after begin |
 | --- | --- | --- |
-| no record, or `ground` | Ground | `references/ground.md` |
-| `intake` | Hand the ticket to factory:intake and stop | `references/ground.md` |
-| `plan` | Plan | `references/plan.md` |
-| `build` | Build | `references/build.md` |
-| `verify` | Verify | `references/verify.md` |
-| `integrate` | Integrate | `references/integrate.md` |
-| `report` | Report | `references/report.md` |
-| `parked` | Ground (answered or rejected) | `references/ground.md` |
-| `done`, `closed` | Report the outcome, then run `factory next` | `references/report.md` |
-| any, ask is "fix CI" or "address review comments" | PR feedback | `references/feedback.md` |
+| fast | edit, `factory verify`, `factory seal` | verify, seal |
+| full | plan, freeze examples, edit, verify, seal | freeze, advance to build, verify, seal |
+| high | plan, then stop for a person | none until a person answers |
 
-Read a reference only when you reach its step. Each one ends by naming the next command.
+Fast plus begin is 3 ceremony calls. Full stays within 8, plus one reviewer when verify
+says `reviewer` is `advisory`.
 
-## Steps in order
+## Steps
 
-1. **Ground.** Read `factory status`, `factory intent show` and `factory run show <id>`.
-   Create the run if there is none, then claim it. Read `references/ground.md`.
-2. **Plan.** Scale the plan to the tier from `factory tier <id>`. A high tier parks the
-   run with one question; the developer's answer resumes it, and only then does the kernel
-   allow plan to build. For a high tier or a new subsystem, fix the invariants first.
-   Read `references/plan.md`.
-3. **Build.** Work on the run's branch, never the default branch, in small commits. Run
-   `factory-design:unslop` on the diff when it is installed. Read `references/build.md`.
-4. **Verify.** Dispatch `factory:verifier` and `factory:reviewer` in parallel, fresh,
-   combine their results and record one verdict with `factory run verdict --evidence-file`.
-   Read `references/verify.md`.
-5. **Integrate.** Rebase on the integration branch and open or update the pull request
-   with `gh`, or a stack with `factory:stack` when the change is too large for one
-   review. A conflict or a moved base sends the run back to ground.
-   Read `references/integrate.md`.
-6. **Report.** Say what is done, what is next, what is blocked, and the evidence. Record
-   one lesson when the run was hard. Read `references/report.md`.
-7. **Next ticket.** Run `factory next --session <session>`. A ticket: ground on it.
-   `null`: stop and give the final report. Read `references/report.md`, section "Next ticket".
+1. **Fast, phase `build`.** Read `references/build.md`. For a bug, commit the reproduction
+   before the fix. Then `factory verify <id> --session <session>`. If the phase comes back
+   `integrate`, `factory seal <id> --session <session>`.
+2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
+   then `factory run advance <id> build --session <session>`. Then step 1.
+3. **High, or `approval_required`.** Read `references/plan.md`. Do not build. Park with one
+   question (`references/escalate.md`). The kernel refuses build until a person answers,
+   and it does not proceed on a timeout.
+4. **Read verify's JSON.** `pass` goes to seal. `fail` with phase `build`: fix what the
+   evidence names and verify again. Do not weaken an example. `mismatch`, `environment`
+   or phase `parked`: report the question and release the claim. A reviewer runs only when
+   `reviewer` is `advisory`: one `factory:reviewer`, not in the background. Findings do
+   not change the verdict and do not block seal.
+5. **Seal.** With no remote, seal ends at `done`. It does not push, integrate or call
+   `factory next`. Report that and stop. With a remote, the phase stays `integrate`;
+   read `references/integrate.md` once.
 
-## Escalate only for four reasons
+## Rules
 
-New scope, a conflict with a principle, a mismatch with the intent record, or a real risk.
-Everything else inside the approved ticket you decide yourself. When you escalate, ask one
-question, give your recommendation and the evidence. Read `references/escalate.md`.
-
-## Rules for every step
-
-- Every change to `.factory/` goes through a `factory` command. Read files there with
-  Read; never write them.
-- Never ask the developer to run a command. If a command is denied, read the deny reason,
-  change your approach, and if no approach is left, escalate with one question.
-- On `lease_expired`, run `factory run claim <id> --session <session>` again to renew,
-  then repeat the refused command. On `claimed_by_other`, stop and report; another session
-  holds the ticket.
-- On `approval_required`, park from plan with one question (`references/plan.md`). On
-  `not_frozen`, hand the ticket to factory:intake. On `verdict_required`, leave verify with
-  `factory run verdict`.
-- On any other refusal (`illegal_transition`, `question_required`, `resume_only`,
-  `invalid_answer`, `invalid_evidence`), read its message, fix the call, and retry once.
-  If it is refused again, escalate.
-- Release your claim with `factory run release <id> --session <session>` when the run
-  reaches `done`, `closed` or `parked`, or when you stop.
+- Every change to `.factory/` goes through a `factory` command. Read those files with Read.
+- On `lease_expired`, claim again and retry once. On `claimed_by_other`, stop and report.
+- On `approval_required`, park. Do not retry build in a loop.
+- Release the claim when you stop, unless seal already released it (`not_claimed` is fine).

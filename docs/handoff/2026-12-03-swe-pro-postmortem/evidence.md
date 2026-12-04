@@ -19,7 +19,7 @@ Repo: <repo> (branch feat/factory-v2). Read-only for all panelists. Never run cl
 - 43% of factory tool calls are ceremony (kernel CLI, Skill calls, reading plugin references, writing .factory/). Kernel CLI calls: run 326, intent 166, config 144, verify-lock 75, tier 51, doctor 47, status 43, freeze 41.
 - First code edit: median tool call #4 baseline vs #33 factory.
 - Skills/agents: factory:intake 45, factory:loop 42; factory:verifier 33, factory:reviewer 29.
-- Every skill and the verifier say "Run one command per Bash call, with no ;, && or |" (plugins/factory/skills/*/SKILL.md, agents/verifier.md:19). Baseline packs 5-8 commands per Bash call.
+- Every skill and the verifier carried a one-command-per-call instruction (plugins/factory/skills/*/SKILL.md, agents/verifier.md:19). Baseline packs 5-8 commands per Bash call.
 - Verifier and reviewer subagents were launched ASYNC ("Async agent launched successfully ... working in the background") in the transcripts, so the main agent continued/ended before the verdict arrived. Factory sessions had multiple 'result' events (session ended, then resumed by a notification) in 33/47 trials vs 9/47 baseline.
 - Last loop phase reached: verify 29, build 5, none 5 (loop never started), report 4, parked 2, done 2. The loop almost never reaches its own 'done' headless.
 - Resolve rate when verifier ran 23/28 vs not 13/19 (confounded).

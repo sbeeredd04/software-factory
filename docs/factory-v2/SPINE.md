@@ -215,18 +215,18 @@ Dependency rules:
 - **Binds:** R5, R9.
 - **Prevents:** the builder grading its own work.
 - **Rule:**
-  - Verify runs in a fresh subagent, `factory:verifier` (`agents/verifier.md`), without Write, Edit or NotebookEdit.
-  - The verifier runs `factory verify-lock`, the frozen examples and the project's tests.
-  - It returns `{"verdict": "pass|fail|flaky|environment|mismatch", "evidence": [...]}`.
-  - The loop records that result with `factory run verdict`.
-  - **Review:** a second read-only subagent, `factory:reviewer` (`agents/reviewer.md`), reviews the change and returns findings, each with a `kind` and a `blocking` flag. The kernel does not know about it; the loop combines the two results. When the verifier says `pass` and any finding has `"blocking": true`, the loop records verdict `fail` with the verifier's evidence plus one evidence item per blocking finding, its check named `review:<kind>`. Non-blocking findings go into the report only.
+  - The blocking gate is `factory verify`. It runs the lock, every frozen example on the base commit and on the change, and the project's test and lint commands, each with a timeout, then writes the verdict through `factory run verdict`. An example that passes on the base does not discriminate: the verdict is `fail`, and the example is not weakened.
+  - A bug ticket's reproduction commit is that same check: it fails before the fix and passes after.
+  - An empty test or lint list is recorded as skipped. Skipped is not a pass.
+  - The verifier subagent is a second read a person can ask for. It is not the gate.
+  - **Review:** `factory:reviewer` is advisory and runs only when the stored tier is medium or high. A finding does not block and does not change the verdict.
 
 ### AD-10: Risk tier outside the change's reach
 
 - **Binds:** R14.
 - **Prevents:** an agent lowering its own risk.
 - **Rule:**
-  - **Computing the tier:** `factory tier <id>` reads `git diff --numstat <base_sha>`.
+  - **When:** the tier is computed after the diff exists, inside `factory verify`, not at plan time on an empty diff. `factory tier <id>` still reads `git diff --numstat <base_sha>` when called.
     - **high:** any changed file matches `tier.protected_paths`, or more than `tier.high_lines` lines changed.
     - **medium:** more than `tier.medium_lines` lines changed.
     - **low:** everything else.
@@ -361,6 +361,10 @@ Dependency rules:
 | `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
+| `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
+| `verify ID --session S [--timeout N]` | block; lock, fail-on-base, project checks; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
+| `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
+| `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 
 <!-- /check:cli -->
 
@@ -395,6 +399,11 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `unsupported_override` | `config set-checks` cannot rewrite this `[checks]` safely |
 | `invalid_after` | `ticket.md` `after` is not a list of valid ticket ids, or names the ticket itself |
 | `invalid_kind` | `ticket.md` `kind` is not feature, bug, refactor or spike |
+| `unhealthy` | `begin` refused because doctor reported a fault |
+| `invalid_lane` | `--lane` is not fast, full or high |
+| `invalid_ask` | `begin --ask` is blank |
+| `wrong_phase` | `verify` was not called from build, or `seal` was not called from integrate |
+| `invalid_timeout` | `--timeout` is not a positive number of seconds |
 
 ## Consistency Conventions
 

@@ -17,7 +17,7 @@ Data: `analysis/per_trial.json`, `analysis/classified.json`; scripts in `analysi
 - Tool calls: baseline 391 total (median 6, dense multi-command Bash); factory 2962 (median 64).
 - 43% of factory calls are ceremony. Kernel CLI calls: run 326, intent 166, config 144, verify-lock 75, tier 51, doctor 47, status 43, freeze 41.
 - First code edit: median call 4 (baseline) vs 33 (factory). About 14 more ceremony calls after "done" (integrate, report, lesson, commit .factory/next) even with no remote.
-- "Run one command per Bash call, with no ;, && or |" appears in every skill (loop:85, start:65, stack:76, setup:38, improve:48, intake:105, principles:55) and `agents/verifier.md:19`. Nothing enforces it; agents ignored it for task work. It only split factory calls.
+- A one-command-per-call instruction appeared in every skill (loop:85, start:65, stack:76, setup:38, improve:48, intake:105, principles:55) and `agents/verifier.md:19`. Nothing enforces it; agents ignored it for task work. It only split factory calls.
 - `factory tier` runs at plan time on an empty diff (`skills/loop/references/plan.md:16`), so it said "low" in 35 of 47 trials. Adaptive ceremony cannot work as designed. `build.md:72` re-tiers later.
 - Verifier and reviewer subagents launched in the background ("Async agent launched"); the session ended and was resumed by notifications in 33/47 factory trials vs 9/47 baseline. Last phase reached: verify 29, build 5, none 5, report 4, parked 2, done 2.
 - The cause of the losses is the turn ending with work still running, not the async verifier itself. flipt-3d5a: a cold Go build under amd64 emulation ran 31 minutes in the background; the session ended with "nothing verified" and timed out.

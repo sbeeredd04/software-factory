@@ -142,7 +142,10 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
     return row
 
 
-FACTORY_CALL = re.compile(r'"command":\s*"[^"]*\bfactory (doctor|run|intent|next)\b|"skill":\s*"factory:(intake|loop)"')
+FACTORY_CALL = re.compile(
+    r'"command":\s*"[^"]*\bfactory (doctor|run|intent|next|begin|verify|seal)\b'
+    r'|"skill":\s*"factory:(intake|loop)"'
+)
 
 
 def loop_ran(calls: list[str], runs) -> bool:

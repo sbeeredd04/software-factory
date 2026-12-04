@@ -117,6 +117,11 @@ def test_a_factory_doctor_call_counts_as_loop_ran():
     assert summarize.loop_ran([call], {"runs": []})
 
 
+def test_a_factory_begin_call_counts_as_loop_ran():
+    call = json.dumps({"type": "tool_use", "name": "Bash", "input": {"command": "factory begin t1 --session s --ask fix"}})
+    assert summarize.loop_ran([call], {"runs": []})
+
+
 def test_audit_ignores_a_go_import_path():
     call = json.dumps({"type": "tool_use", "name": "Edit", "input": {"new_string": '"github.com/x/y/model"'}})
     assert not summarize.AUDIT["github"].search(call)
@@ -246,3 +251,166 @@ def test_sign_test_compares_per_task_rates_and_drops_ties(tmp_path):
 def test_rows_record_the_harness_commit(tmp_path):
     _trial(tmp_path / "r" / "baseline__t1", "t1__a", 1.0, {"harness_commit": "abc"})
     assert summarize.collect(tmp_path / "r")[0]["harness_commit"] == "abc"
+
+
+def test_phase1_dry_run_resolves_the_fifteen_tasks_and_spends_nothing(capsys, tmp_path):
+    import run_phase1
+    config = tmp_path / "config"
+    config.write_text("CONFIG_NFT_FIB_INET=y\n")
+    code = run_phase1.main(["--dry-run", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "phase1 tasks: 15" in out
+    assert "arms: baseline factory" in out
+    assert "bash_default_timeout_ms: 1500000" in out
+    assert "network: locked" in out
+    assert "running cost: $0.00 (dry-run, no trial started)" in out
+    assert "cost_cap_usd: 30.00" in out
+    assert out.count("harbor run") == 30
+    assert "instance_ansible__ansible-de5858" in out
+    assert "instance_internetarchive__openlibrary-0dc5b2" in out
+
+
+def test_phase1_dry_run_logs_when_the_kernel_cannot_lock(capsys, tmp_path):
+    import run_phase1
+    config = tmp_path / "config"
+    config.write_text("# CONFIG_NFT_FIB_INET is not set\n")
+    code = run_phase1.main(["--dry-run", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "network: matched-command-log" in out
+    assert "phase1_exit: false" in out
+    assert "not the phase 1 exit" in out
+
+
+def test_phase1_short_ids_each_match_one_catalog_id():
+    import run_phase1
+    catalog = run_phase1.read_catalog(run_phase1.CATALOG)
+    resolved = run_phase1.resolve_ids(list(run_phase1.SHORT_IDS), catalog)
+    assert len(resolved) == 15 and len(set(resolved)) == 15
+
+
+def test_nft_fib_inet_requires_the_option():
+    import run_phase1
+    assert run_phase1.nft_fib_inet("CONFIG_NFT_FIB_INET=y\n") is True
+    assert run_phase1.nft_fib_inet("CONFIG_NFT_FIB_INET=m\n") is True
+    assert run_phase1.nft_fib_inet("# CONFIG_NFT_FIB_INET is not set\n") is False
+    assert run_phase1.nft_fib_inet(None) is False
+
+
+def test_native_amd64_follows_the_host_machine():
+    import run_phase1
+    assert run_phase1.docker_platform("x86_64") == ("linux/amd64", True)
+    assert run_phase1.docker_platform("aarch64") == ("linux/arm64", False)
+
+
+def test_trial_cost_reads_the_result_event(tmp_path):
+    import run_phase1
+    job = tmp_path / "baseline__t"
+    _trial(job, "t__a", 1.0)
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is False and spend["charged"] == 0.5
+
+
+def test_agent_timeout_with_no_cost_is_not_tallied_as_zero(tmp_path):
+    import run_phase1
+    job = tmp_path / "factory__t"
+    _trial(job, "t__a", 0.0, exception={"exception_type": "AgentTimeoutError", "policy": {"has_valid_reward": True}})
+    transcript = job / "t__a" / "agent" / "claude-code.txt"
+    transcript.write_text(json.dumps({"type": "result", "total_cost_usd": 0, "usage": {}}) + "\n")
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is True and spend["usd"] is None
+    assert spend["charged"] == run_phase1.PLAUSIBLE_TRIAL_USD
+
+
+def test_agent_timeout_keeps_a_reported_cost(tmp_path):
+    import run_phase1
+    job = tmp_path / "factory__t"
+    _trial(job, "t__a", 0.0, exception={"exception_type": "AgentTimeoutError"})
+    spend = run_phase1.read_job_spend(job)
+    assert spend["unknown"] is False and spend["charged"] == 0.5
+
+
+def test_cost_cap_stops_before_a_trial_that_could_pass_it():
+    import run_phase1
+    assert run_phase1.can_afford(28.0, 30.0) is True
+    assert run_phase1.can_afford(28.01, 30.0) is False
+
+
+def test_api_key_stays_unset_and_the_token_is_not_in_the_log():
+    import run_phase1
+    token = "oauth-token-value"
+    key = "api-key-value"
+    child = run_phase1.harbor_child_env({
+        "PATH": "/usr/bin",
+        "CLAUDE_CODE_OAUTH_TOKEN": token,
+        "ANTHROPIC_API_KEY": key,
+    })
+    assert "ANTHROPIC_API_KEY" not in child
+    assert child["CLAUDE_CODE_OAUTH_TOKEN"] == token
+    names = run_phase1.redacted_env_names(child)
+    assert token not in names and key not in names
+    assert "CLAUDE_CODE_OAUTH_TOKEN" in names
+
+
+def test_dry_run_does_not_resolve_dns_or_print_auth(capsys, monkeypatch, tmp_path):
+    import run_phase1
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "oauth-token-value")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "api-key-value")
+
+    def boom(*_args, **_kwargs):
+        raise AssertionError("dry-run resolved a host")
+
+    monkeypatch.setattr(run_phase1.socket, "getaddrinfo", boom)
+    config = tmp_path / "config"
+    config.write_text("CONFIG_NFT_FIB_INET=y\n")
+    code = run_phase1.main(["--dry-run", "--ids", "ansible-40ade1", "--kernel-config", str(config)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "network: locked" in out
+    assert "--allow-agent-host api.anthropic.com" in out
+    assert out.count("harbor run") == 2
+    assert "ansible-40ade1" in out
+    assert "oauth-token-value" not in out and "api-key-value" not in out
+
+
+def test_hosts_pin_replaces_only_the_api_line(tmp_path):
+    import harness
+    hosts = tmp_path / "hosts"
+    hosts.write_text("127.0.0.1 localhost\n9.9.9.9 api.anthropic.com\n")
+    entries = harness.hosts_entries(["1.2.3.4", "1.2.3.4"])
+    assert entries == ["1.2.3.4 api.anthropic.com"]
+    command = harness.pin_hosts_command(entries).replace("/etc/hosts", str(hosts))
+    subprocess.run(["sh", "-c", command], check=True)
+    text = hosts.read_text()
+    assert "127.0.0.1 localhost" in text
+    assert "9.9.9.9" not in text
+    assert text.strip().endswith("1.2.3.4 api.anthropic.com")
+
+
+def test_resolve_host_ips_prefers_ipv4(monkeypatch):
+    import run_phase1
+    import socket
+
+    def fake(*_args, **_kwargs):
+        return [
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("2606:4700::1", 443, 0, 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("1.2.3.4", 443)),
+        ]
+
+    monkeypatch.setattr(run_phase1.socket, "getaddrinfo", fake)
+    assert run_phase1.resolve_host_ips() == ["1.2.3.4"]
+
+
+def test_harness_env_is_the_same_shape_for_both_arms():
+    import harness
+    env = harness.claude_env({"ANTHROPIC_API_KEY": "present"}, "/logs/sessions")
+    assert env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+    assert env["BASH_DEFAULT_TIMEOUT_MS"] == "1500000"
+    assert env["BASH_MAX_TIMEOUT_MS"] == "1500000"
+    assert env["FACTORY_STOP_LOG"].endswith("factory-stop-hook.jsonl")
+    settings = harness.merge_stop_hook({})
+    harness.merge_stop_hook(settings)
+    assert len(settings["hooks"]["Stop"]) == 1
+
+

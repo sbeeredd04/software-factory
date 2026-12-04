@@ -11,16 +11,12 @@ Goal: a plan sized to the risk, inside the approved ticket.
   them; do not copy them.
 - The code the ticket touches. Read only what you need.
 
-## 2. Set the tier
+## 2. Do not tier an empty diff
 
-1. Run `factory tier <id>`. Before any build the diff is empty, so it usually returns the
-   stored tier.
-2. List the files you expect to change. Read `factory config get tier.protected_paths`.
-   If any planned file matches a protected path, or you expect more lines than
-   `factory config get tier.high_lines`, run
-   `factory run raise-tier <id> high --session <session>`.
-   Above `tier.medium_lines`, raise to `medium` the same way.
-3. A tier is raised, never lowered. Do not argue it down.
+The lane came from `factory begin`. Do not run `factory tier` here: the diff does not
+exist yet, and an empty diff is not a risk signal. `factory verify` re-tiers after the
+edit. A tier is raised, never lowered. You may run `factory run raise-tier` when the
+plan itself is high risk. You may not lower a tier.
 
 ## 2a. Fix the invariants first for big changes
 

@@ -1,8 +1,11 @@
 # Phase 1 design: lean factory and harness fixes
 
-Docs only. Nothing in this file is built, and nothing here is a run. The exit below is the
-one the post-mortem registered. The binding behaviour until this is built is still
-[SPINE.md](../factory-v2/SPINE.md).
+The kernel commands, the lanes, the Stop hook and the bench runner described here are in
+the tree. No trial has been started from this repository. The exit below is still the one
+the post-mortem registered, and it is not met until that run is scored.
+
+[SPINE.md](../factory-v2/SPINE.md) records the commands. This file records why the numbers
+were chosen.
 
 Source of the rulings: [the post-mortem](../handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md).
 Recorded numbers: [RESULTS.md](../RESULTS.md).
@@ -57,6 +60,18 @@ trials had no remote. The extra calls after "done" were ceremony with nowhere to
 The lane is chosen from the ask, not from `factory tier` on an empty diff. That call said
 "low" in 35 of 47 SWE-Pro factory trials because the diff did not exist yet.
 
+`factory begin` infers the lane without reading the diff:
+
+- `kind: bug`, or a new ticket with no kind, is **fast**. A specified fix is the default.
+- `kind: feature`, `refactor` or `spike`, or an ask that adds a new subsystem, is **full**.
+- **High** only when the caller passes `--lane high` or the ask contains a `lane: high`
+  line. Keyword scans for "auth" or "permission" are not used: they would park ordinary
+  bugfixes. A person is also required when verify re-tiers the diff to high.
+
+An agent may pass a higher `--lane`. It may not lower a tier. The high lane sets the tier
+to high and stops on `plan`. `plan -> build` stays refused until a person answers. There
+is no timeout that approves it.
+
 - **Fast.** `begin`, build, `verify`, `seal`. At most 4 ceremony calls. For a small,
   fully specified fix.
 - **Full.** `begin`, plan, frozen examples, build, `verify`, `seal`. At most 8 ceremony
@@ -69,43 +84,100 @@ invariant, a check fails, the size crosses the configured line, or the developer
 agent may raise a tier. It may not lower one. That rule already exists. The change is when
 the tier is computed.
 
-### One command per Bash call
+### Compound commands
 
 The prose is already gone from the seven core skills and from `agents/verifier.md`. That
 deletion is its own commit, so it can be dropped without dropping this draft. Phase 1 does
 not put the sentence back.
 
-The replacement is still unbuilt: an allow rule or a hook. The prose was not that hook.
-Nothing checked it, agents ignored it on task work, and it only split factory calls.
+The replacement is not a deny hook. A deny hook would split calls again, which is the cost
+this phase removes. A Bash call may run a pipeline or a sequence of commands. The hook
+that matters is the Stop hook below: it blocks while background work is still running.
 
 ## Harness
 
-All of this is a change to `bench/swe-pro/arms.py` and the plugin hooks, made when Phase 1
-is built. This draft does not edit them.
-
-In `_claude_env`, for both arms:
+Both arms get the same settings from `bench/swe-pro/harness.py`, applied in
+`bench/swe-pro/arms.py`. The factory arm is the only intended difference.
 
 - `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`. Subagents start in the background by default.
   In `-p`, Claude waits only on its own judgment. This variable forces the wait. The
   SWE-Pro factory arm resumed from a notification in 33 of 47 trials, against 9 of 47 for
   baseline. The losses tracked the turn ending while work was still running. The verifier
   being asynchronous was not, by itself, the cause.
-- `BASH_DEFAULT_TIMEOUT_MS` raised above the default. A foreground Bash call that hits its
-  timeout moves to the background, and `-p` may then exit. The number is chosen on the
-  runner before the run, high enough that a cold build stays in the foreground, and written
-  into the trial's `bench-meta.json`. This draft does not pick the number.
+- `BASH_DEFAULT_TIMEOUT_MS=1500000` and `BASH_MAX_TIMEOUT_MS=1500000` (25 minutes). Claude
+  Code's default bash timeout is 2 minutes (120000 ms). The maximum the model can request
+  is 10 minutes (600000 ms). A foreground Bash call that hits its timeout moves to the
+  background, and `-p` may then exit. `factory verify` caps each frozen example at 60
+  seconds and each project test or lint command at 15 minutes (`checks.timeout_seconds`).
+  25 minutes lets that one blocking call finish in the foreground, including a cold native
+  build, and still ends a hung command. DEFAULT and MAX are the same number so a call
+  cannot raise the timeout past what the trial records. The value is written to the
+  trial's `bench-meta.json` as `bash_default_timeout_ms`.
 - A Stop hook that returns `decision: block` while `background_tasks` is non-empty. The
-  platform caps blocks (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`, default 8). Whether Stop fires
-  in `-p` is not documented. The run records whether the hook fired. A run where it never
-  fires has not met the exit below.
+  factory arm runs `factory stop` from `plugins/factory/hooks/hooks.json`. The baseline
+  arm runs the same decision from `factory_cli/stop_hook.py`, installed into its project
+  settings, so the two arms do not differ here and the factory arm does not run the hook
+  twice. The platform caps blocks (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`, default 8). Whether
+  Stop fires in `-p` is not documented. Each firing appends a line to `FACTORY_STOP_LOG`
+  (`/tmp/factory-stop-hook.jsonl` in the trial). Capture copies that into `bench-meta.json`
+  as `stop_hook_fired`. A run where it never fires has not met the exit below.
 - Native amd64 when the host is amd64. HARD-51 ran amd64 images under emulation. A cold Go
   build in that setting ran long enough, in the background, that the session ended with
-  nothing verified. Emulation stays a named variable until a native run exists.
+  nothing verified. The runner sets the Docker platform to the host's own architecture.
+  Emulation is off unless the operator passes `--allow-emulation`, and that flag is named
+  in the plan. An emulated run is not the exit run.
+
+## Ceremony the lean factory should spend
+
+HARD-51 factory trials used a median of 64 tool calls. About 19 of those were kernel
+calls (893 kernel calls across 47 trials), the first code edit was at median call 33,
+and about 14 more calls came after the edit was done.
+
+The fast lane is three factory calls: `begin`, `verify`, `seal`. Begin is the one call
+before the first edit. Full lane adds `freeze` and one `run advance` to build, and one
+advisory reviewer when the tier is medium or high, and stays inside eight factory calls.
+End-to-end tool calls should fall from that median of 64 to the edits and reads the task
+itself needs, plus those three ceremony calls.
 
 ## Run plan
 
 No run is started from this repository. The isolated runner is the only place a trial
 starts, and only with the owner's say-so.
+
+```bash
+python3 bench/swe-pro/run_phase1.py --dry-run
+python3 bench/swe-pro/run_phase1.py
+```
+
+The dry run prints the plan and the Harbor commands and spends nothing. It does not
+resolve DNS. A real run prints `running cost: $X.XX of $30.00 cap` after each trial.
+It will not start a trial when the spent total plus $2 (above the dearest HARD-51 trial,
+about $1.40) would pass $30. If a trial still finishes over the cap, the line names the
+overshoot and the runner stops. An agent timeout with no positive cost is recorded as
+unknown and charged $2 toward the cap, not as $0. The model is the SWE-Pro pin
+(`claude-sonnet-5-5`, passed to Harbor as `anthropic/claude-sonnet-5-5`). One trial per
+arm. The Claude Code version is the SWE-Pro pin in [VERSIONS.md](../factory-v2/VERSIONS.md).
+Auth is `CLAUDE_CODE_OAUTH_TOKEN` only. `ANTHROPIC_API_KEY` is removed from the Harbor
+process environment. The token value is not printed.
+
+Network is locked when the host kernel config contains `CONFIG_NFT_FIB_INET=y` or `=m`.
+The task files then keep `network_mode = "no-network"`. The custom agent names are not
+ones Harbor can map to an API host, so each command passes
+`--allow-agent-host api.anthropic.com`. That is the only extra destination. Harbor's
+lock redirects TCP and drops other UDP, including the lookup Docker's embedded DNS
+forwards to the host resolver, which is why an allowlisted name still failed with
+`EAI_AGAIN`. At run start the host resolves `api.anthropic.com` and both arms pin those
+addresses in the container hosts file, so the agent connects without a lookup. The TLS
+name stays on the allowlist. When the kernel cannot lock egress, both arms use the same
+open network and the command audit in `summarize.py` is the matched-command log. That
+run is not the Phase 1 exit. The plan prints `phase1_exit: true` only when the network
+is locked and the host is native amd64.
+
+One task, one trial per arm:
+
+```bash
+python3 bench/swe-pro/run_phase1.py --ids ansible-40ade1
+```
 
 Tasks, from `bench/swe-pro/results/hard51/trials.jsonl`. Short ids.
 
@@ -125,8 +197,8 @@ The 9 tasks where the arms disagreed:
 
 Six controls. Rule, so the set can be rebuilt from `trials.jsonl`: both arms resolved,
 neither trial flagged by the network audit, neither trial an agent timeout, one task per
-repository, repositories in task-id order, stop at six. This draft has not been approved
-as a registered sample. Swap any of them before a run.
+repository, repositories in task-id order, stop at six. The owner approved this set for
+the Phase 1 exit run.
 
 | Task |
 | --- |
