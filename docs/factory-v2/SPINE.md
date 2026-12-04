@@ -362,9 +362,10 @@ Dependency rules:
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
 | `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
-| `verify ID --session S [--timeout N]` | block; lock, fail-on-base, project checks; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
+| `verify ID --session S [--timeout N]` | block; lock, fail-on-base, every other shipped ticket's examples (T1), project checks; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
 | `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
+| `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
 
 <!-- /check:cli -->
 
