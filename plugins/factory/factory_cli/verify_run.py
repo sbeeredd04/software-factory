@@ -19,7 +19,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import config, runs, tickets, tier
+from factory_cli import config, regress, runs, tickets, tier
 from factory_cli.common import Context, FactoryError
 
 # Frozen examples are small scripts. A minute is enough; a hang is environment,
@@ -149,8 +149,15 @@ def _example_command(ctx: Context, path: Path) -> str | None:
     return None
 
 
+def example_command(ctx: Context, path: Path) -> str | None:
+    return _example_command(ctx, path)
+
+
 def _item(check: str, command: str, result: str, detail: str) -> dict:
     return {"check": check, "command": command, "result": result, "detail": detail}
+
+
+item = _item
 
 
 def _both(command: str, base: Path, head: Path, timeout: int) -> tuple[dict, dict]:
@@ -298,12 +305,22 @@ def _configured(ctx: Context, key: str, timeout: int) -> list[dict]:
     return evidence
 
 
+def _regression(ctx: Context, ticket: str, timeout: int) -> list[dict]:
+    """T1: every other shipped ticket's frozen examples, on the change. A lock mismatch fails."""
+    active, _pending = regress.partition(ctx, exclude=(ticket,))
+    bad = regress.mismatched(ctx, active)
+    if bad:
+        return [_item("regress-lock", "factory regress", "fail", "; ".join(bad))]
+    return regress.run_cases(ctx, active, timeout)
+
+
 def _needs_discrimination(evidence: list[dict]) -> bool:
     """A pass is earned only by a check that failed on the base and passed on the change."""
     if any(item["result"] in ("fail", "error") for item in evidence):
         return False
     return not any(
         item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
+        and not item["check"].startswith(regress.PREFIX)
         for item in evidence
     )
 
@@ -401,6 +418,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
         item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
         for item in examples
     )
+    evidence.extend(_regression(ctx, ticket, example_timeout))
     evidence.extend(_bug_repro(
         ctx, ticket, base_sha, test_commands, example_timeout, have_examples=ran_example,
     ))
