@@ -70,6 +70,19 @@ lint commands with `factory config set-checks`, so the loop can run them without
 These commands work only once v2 is on the default branch, and they are not yet verified in
 the isolated runner. INSTALL.md has the details and the optional modules.
 
+## Published release
+
+v0.1.0 is the verified public pre-release of the v1 skill pack. It was published from
+commit `bc206b3751da7c3ca0cc32436893be96bfe6c42b`. Both release assets and the standalone
+bootstrap were checked against that commit. Other tags were not part of that check. The
+[release](https://github.com/sbeeredd04/software-factory/releases/tag/v0.1.0) and the
+[showcase](https://sbeeredd04.github.io/software-factory/) are that publication.
+[Release-source CI](https://github.com/sbeeredd04/software-factory/actions/runs/38857687865)
+passed on Ubuntu and macOS for Python 3.11 through 3.13. That run leaves native Windows,
+WSL, live host loading and provider access unverified.
+
+This tree is v2. The verified release above is the v1 pack on the default branch.
+
 ## Status
 
 Built in this repository:
