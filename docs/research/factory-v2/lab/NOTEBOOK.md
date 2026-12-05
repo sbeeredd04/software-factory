@@ -369,3 +369,57 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
 - Found on the way: the Go change test runs the whole package (`go test -count=1 ./pkg`). A
   package already holding a red test fails a right change; the container's all-red scenario
   showed it. Next candidate: run only the changed file's `func Test` names.
+
+### Fifth kernel change: the red test judged against the whole base run (9d051f8, f9a04c2, 83a6e18)
+
+- Why 97478d6 went: an adversarial review found 25 ways a failing test run alone on the base
+  disagrees with the same test inside the base suite (order, conftest collection, `sys.path` set
+  up by other tests, `xfail`, `-x` and `-r` flags, git-ignored files, shell quoting). It could
+  hide a regression and blame a test that was red on the base. Its time saving is withdrawn.
+- Change: the base runs once, whole, as in 7a945e4. When it exits 1 too, both outputs are read one
+  failing test at a time. A test is a regression only when the base run reached its end without
+  failing it and its file is in the change's tree. Everything else keeps the whole-command
+  comparison. Owner note: `proposals/ad9-per-test-whole-base.md`; intent I20.
+- Frozen examples (ticket `per-test-whole-base`, seven): 7a945e4 passes the 3 accepts and fails
+  the 4 rejects; 2082eb1 (narrow runs) fails all 7; 83a6e18 passes all 7.
+- Go probe (golang:1.22-alpine): a test binary that reaches its end prints a bare `PASS` or
+  `FAIL` (then any coverage line) before `FAIL\t<package>`. One that calls `os.Exit` or
+  `log.Fatal` mid-run prints neither, and the first version read that base run as finished, so a
+  test that never ran there read "passes on the base". f9a04c2 reads such a block as stopped.
+  Known limit: a test that prints a bare `FAIL` and then exits forges the marker.
+- Mutation pass: ten mutants survived the suite and the examples. 83a6e18 pins eight guards with
+  tests and removes two redundant ones; the Go module-path check stays for readability.
+- Go end to end on 83a6e18, seven scenarios in a container. The one that matters: a red base
+  where the change breaks a passing test now reads `fail` ("passes on the base: TestGuard");
+  7a945e4 says `pass` there. An early-exit base and `-failfast` stay `inconclusive`.
+- Verify parked at tier high on the setup files; not self-approved.
+- Still to do before merging into the lab branch: a null change on two or three real repositories
+  with red suites, run several times, counting false blames.
+
+### Run lab2-brief (94abadf ids, bc419d9 results)
+
+Ten r1 tasks whose r1 verify reads were cut, factory arm only, one trial, harness 7a945e4 (the
+actionable brief, before the per-test change). Do not compare rewards with r1: the tasks were
+picked for their r1 verify behaviour, the harness differs, and there is one trial each.
+
+- Rewards: 6/10 resolved (60%, 95% CI 31.3-83.2%). The loop ran in 7/10; per protocol 5/7.
+- Harness env proven in 10/10, no command moved to the background, Claude Code 2.1.332 in 10/10.
+- Verify reads: 8 calls in 6 trials (navidrome ran the loop and never verified). 2 cut through
+  `head`, `tail` or `sed`, 0 re-run with no change, 0 `wrong_phase`. r1 had 57 of 70 cut.
+- What verify returned:
+  - ansible c1f2: `fail` (the change test passed on the base too; the configured test exited 3 on
+    both sides, a pytest internal error, so it stays whole-command), then `pass`; reward 1.
+  - qutebrowser c09e: `fail` (change test red; configured test exit 1 on both sides,
+    `inconclusive`), then `pass`; reward 0. Verify passed a change the hidden tests reject.
+  - tutanota: `fail` on discrimination, never re-run; reward 1.
+  - flipt: parked at tier high in 2 s; reward 1. vuls and openlibrary a48: `pass`; reward 1.
+- Verify wall time, from step gaps: 3255 of 6871 s of factory agent time (47%), 1841 s on first
+  calls and 1414 s on repeats. qutebrowser c09e alone took 1435 s and 1405 s, two whole
+  `python3 -m pytest -q` runs on the change and the base each time, red on both.
+- Of the two red configured tests, the per-test rule reads qutebrowser's (exit 1 on both sides)
+  test by test; ansible's exit 3 keeps the whole-command comparison.
+- Base cache sizing: qutebrowser's second verify reran the base suite at the same `base_sha` and
+  command. A cache keyed on that pair would skip it. The stream does not split each 1400 s
+  between the change and the base run, so the saving is bounded, not measured.
+- Network audit, 2 matches, both read: flipt's is a Go import path inside a `sed` edit. navidrome
+  ran `go get` and cloned an upstream dependency's repository, not the task's; reward 0.

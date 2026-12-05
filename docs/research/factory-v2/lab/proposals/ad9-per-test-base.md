@@ -1,8 +1,9 @@
 # Proposal: the configured test judged one failing test at a time (SPINE AD-9)
 
-Status: proposed 2026-12-05 for the owner; implemented on the lab branch in 97478d6. It extends
-[ad9-base-relative-checks.md](ad9-base-relative-checks.md). SPINE is not edited until the owner
-accepts.
+Status: superseded on 2026-12-05 by [ad9-per-test-whole-base.md](ad9-per-test-whole-base.md).
+The narrow base runs below disagreed with the base suite in 25 ways an adversarial review listed,
+and the time saving claimed here is withdrawn. Kept as the record of 97478d6. It extended
+[ad9-base-relative-checks.md](ad9-base-relative-checks.md).
 
 ## Problem
 
