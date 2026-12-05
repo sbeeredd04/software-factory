@@ -43,8 +43,10 @@ before the kind, so begin again stays on the lane it chose.
 - Skipped is still not a pass: with no example, reproduction or change test that
   discriminates, verify fails with `discriminate`.
 - The configured test and lint commands still run on the change only. Comparing them with
-  the base is a separate proposal. Until it lands, this change alone moves few verdicts: the
-  configured test failed in 25 of the 45 runs, and any failure still raises the tier.
+  the base is a separate proposal ([ad9-base-relative-checks.md](ad9-base-relative-checks.md)).
+  This change alone moves few verdicts: the configured test failed in 25 of the 45 runs. At the
+  time a failure also raised the tier; that was removed in 5061948
+  ([tier-from-the-diff.md](tier-from-the-diff.md)).
 
 ## Evidence on the lab branch
 

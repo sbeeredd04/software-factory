@@ -172,3 +172,62 @@ done before any 51-trial run.
   answers or the lab commits a setup state free of local paths.
 - Hand evidence: examples fail on the base and pass on the change (with the scaffold note
   above), T1 7 of 7, `test_lean` and `test_runs_gates` pass, `check.sh` passes.
+
+### Third kernel change: configured checks judged against the base
+
+- Ticket `base-relative-checks` (lane full), change 74e936c. A configured command that fails
+  on the change runs again on a clean checkout of `base_sha`: passing there is `fail` (a
+  regression), failing there too is `inconclusive`, listed in the verify JSON, never a pass
+  and never discrimination. A whole-suite change test red on both sides is inconclusive too.
+  Owner note: [proposals/ad9-base-relative-checks.md](proposals/ad9-base-relative-checks.md).
+- Counted before claiming: of the 25 dev-set runs with a failing configured test, 11 ran
+  `npm test` and cannot flip without a scoped command, 18 edited no test file at all, and at
+  most 3 (go, correct patch, a test file edited) could flip to pass. The change fixes the reason
+  on the record more than the pass count. The larger levers are an agent that writes a failing
+  test first and a test command scoped to the change.
+- Known limit, pinned by a test (3de06c0): the base checkout is a clean worktree with no ignored
+  files, so a suite that needs `node_modules` or a venv reads red on the base and a real
+  regression becomes inconclusive. The same gap can make a change test discriminate falsely.
+  The container smoke test will measure it before any kernel patch.
+- The lock caught me. My first whole-suite rule turned `python3 tests/test_app.py`, a command
+  that runs the changed file, into inconclusive. An earlier ticket's frozen example failed when
+  re-run by hand. `factory regress` did not catch it: a ticket joins the regression set only
+  when its run is `done`, and every lab run parks on the local setup files, so the lab's
+  ratchet is off (I14).
+- Hand evidence: the three examples fail on a050b64 and pass on 74e936c; the earlier tickets'
+  examples pass except the tier-from-the-diff reject (its known scaffold flaw, I11); T1 7 of 7;
+  `check.sh` passes. Verify parked at tier high on the setup files; not self-approved.
+
+### Adversarial critic (workflow 1): what survives
+
+The critic re-checked 42 proposals from the four analysts against SPINE, the run records and the
+endpoint. Its overall reading: none is likely to move the primary pass endpoint; what can move
+is cost (1.65x against the 1.5x limit) and honest status.
+
+- Fix before any held-out trial: the bench's Bash settings did not take effect. `harness.py`
+  sets a 1,500,000 ms Bash timeout and disables background tasks, yet "moved to the background"
+  after 120 s appears in 18 baseline, 30 factory and 23 pstack trials of 51. Every cost, turn
+  and verify-time comparison so far rests on that. GOAL.md Amendment 2 makes the fix a
+  precondition.
+- A cost fix the analysts missed: in five trials the agent re-ran `factory verify` 3 to 5
+  seconds after the first call only to read output it had cut with `| head`. Verify is not
+  idempotent: each call spends an attempt and reruns the suite. Fix: a compact verdict summary
+  on stdout and a skill rule to read the last verdict with `factory run show`.
+- Survives and helps a real developer: kind feature with change tests (f9aa0f2), base-relative
+  checks (74e936c; the critic prefers a per-test comparison to whole-command exit codes),
+  `_escalate` removed (5061948, judged on status), a verify deadline so a killed verify does
+  not leave the run in verify (A4b), the reproduction timeout (A5b), naming
+  `factory run release` in the loop skill (A6a), inlining the fast-lane steps (A7), and the
+  measurement fixes (pstack labelled as "Sonnet plus the poteto-mode preamble", forensics turns).
+- Refuted: dropping or waiving the verify gate on the fast lane (it removes AD-9 without an
+  amendment), a size-park bypass for unattended runs, bench-only factory knobs, releasing claims
+  from the Stop hook (it fires every turn, not once per session), telling the agent to set a Bash
+  timeout above the check timeout (the default Bash ceiling, 600 s, is below the 900 s check
+  timeout), a doctor fault for suites red on the base (begin would refuse those repos), and the
+  long-lived-repo principles as HARD-51 work (they need a longitudinal bench).
+- Ablations: one arm per fix is underpowered at this noise; bundle the conformance fixes into
+  one candidate arm.
+
+Next, in order: the bench Bash settings, the verify re-read fix, the small skill fixes (A6a,
+A7, A4b, A5b), a per-test base comparison, then the container smoke test (Python, Go, JS) that
+must reach pass, seal and done and that probes the base checkout.

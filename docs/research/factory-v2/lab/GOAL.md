@@ -61,6 +61,15 @@ became the mean per trial, not the median. On HARD-51 the mean cost ratio was 1.
 the binding criterion today. 1,800 trials is about 59 points of weekly quota, so the held-out
 run waits for the quota reset and may span two weeks; both halves run the same harness commit.
 
+## Amendment 2 (2026-12-05, before any held-out trial)
+
+- The adversarial critic found that the harness's Bash timeout and background settings did not
+  take effect in quality3-r1 ("moved to the background" after 120 s in 18, 30 and 23 trials of
+  51). No held-out trial runs until a container smoke run shows them in effect, for every arm
+  alike. Cost, turn and verify-time comparisons from quality3-r1 are provisional.
+- The pstack arm is reported as "Sonnet plus the poteto-mode preamble": its playbooks, subagents
+  and principle leaves never ran in quality3-r1.
+
 ## Validity rules (fixed now)
 
 - A trial killed with exit 137 well under its timeout, or failed by the harness before the
