@@ -139,6 +139,7 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         row.update({
             "plugin_loaded": any("pstack" in str(p) for p in plugins),
             "plugins_ok": meta.get("plugins_ok"),
+            "entry_invoked": entry_invoked(agent / "trajectory.json"),
             "entry_ran": any(PSTACK_CALL.search(c) for c in calls),
             "pstack_commit": meta.get("pstack_commit"),
         })
@@ -154,6 +155,16 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
     return row
 
 
+def entry_invoked(trajectory: Path) -> bool:
+    """The session expanded the pstack entry command, so its skill text reached the model."""
+    try:
+        text = trajectory.read_text()
+    except OSError:
+        return False
+    return f"<command-name>{PSTACK_ENTRY}</command-name>" in text
+
+
+PSTACK_ENTRY = "/pstack:poteto-mode"
 # pstack's entry skill tells the agent to read the Claude Code adapter and the principle leaves
 # from the plugin folder, so a Read of a pstack file shows the entry command took effect.
 PSTACK_CALL = re.compile(r'"(file_path|path|command)":\s*"[^"]*(/pstack/|docs/harness/claude-code\.md|poteto-mode)')
@@ -237,8 +248,10 @@ def summarize(rows: list[dict]) -> str:
                   f"in the rest). Per-protocol (loop ran only, secondary, biased): {k}/{len(used)} resolved."]
     pst = [r for r in rows if r["arm"] == "pstack" and valid(r)]
     if pst:
+        invoked = sum(bool(r.get("entry_invoked")) for r in pst)
         used = [r for r in pst if r.get("entry_ran")]
-        lines += ["", f"pstack's entry skill took effect (a pstack file was read) in {len(used)}/{len(pst)} "
+        lines += ["", f"pstack's entry command was expanded in {invoked}/{len(pst)} valid pstack trials; "
+                  f"its skill took effect (a pstack file was read) in {len(used)}/{len(pst)} "
                   "valid pstack trials."]
     present = {r["arm"] for r in rows}
     for a, b_arm in COMPARISONS:

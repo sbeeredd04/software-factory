@@ -131,17 +131,37 @@ def rotate(arms: list[str], index: int) -> list[str]:
     return arms[shift:] + arms[:shift]
 
 
+def weekly_utilization(job: Path) -> float:
+    """The highest seven-day quota use the job's sessions reported, from their rate-limit events."""
+    top = 0.0
+    for log in job.glob("*/agent/claude-code.txt"):
+        for line in log.read_text(errors="replace").splitlines():
+            if '"rate_limit_event"' not in line:
+                continue
+            try:
+                info = json.loads(line).get("rate_limit_info") or {}
+            except json.JSONDecodeError:
+                continue
+            windows = info.get("unifiedWindows") or {}
+            top = max(top, float((windows.get("seven_day") or {}).get("utilization") or 0))
+    return top
+
+
 class Pass:
     """Shared state of one pass: a stop flag the workers check, and the void streak."""
 
-    def __init__(self) -> None:
+    def __init__(self, max_weekly: float = 1.0) -> None:
+        self.max_weekly = max_weekly
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self.void_streak = 0
         self.reason = ""
 
-    def record(self, state: str, kinds: set[str]) -> None:
+    def record(self, state: str, kinds: set[str], weekly: float = 0.0) -> None:
         with self.lock:
+            if weekly >= self.max_weekly:
+                self.reason = f"seven-day quota at {weekly:.0%}, ceiling {self.max_weekly:.0%}"
+                self.stop.set()
             self.void_streak = 0 if state == "scored" else self.void_streak + 1
             if kinds & FATAL or self.void_streak >= MAX_CONSECUTIVE_VOID:
                 self.reason = ", ".join(sorted(kinds & FATAL)) or f"{self.void_streak} void jobs in a row"
@@ -171,7 +191,7 @@ def run_job(task: Path, arm: str, opts: argparse.Namespace, jobs: Path, env: dic
                        stdout=fh, stderr=subprocess.STDOUT)
     outcome, kinds = job_outcome(job, opts.trials)
     print(f"done {job.name}: {outcome}", flush=True)
-    state.record(outcome, kinds)
+    state.record(outcome, kinds, weekly_utilization(job))
 
 
 def run_task(index: int, task_id: str, arms: list[str], opts: argparse.Namespace, jobs: Path,
@@ -198,6 +218,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--jobs", type=int, default=1, help="tasks run at once (each pulls its own image)")
     ap.add_argument("--arm-parallel", action="store_true", help="run a task's arms at once")
     ap.add_argument("--timeout-multiplier", type=float, default=1.0, help="Harbor timeout multiplier, all arms")
+    ap.add_argument("--max-weekly", type=float, default=0.9,
+                    help="stop new jobs once a session reports this share of the seven-day quota used")
     ap.add_argument("--keep-images", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="print the plan; run nothing")
     opts = ap.parse_args(argv)
@@ -218,7 +240,7 @@ def main(argv: list[str]) -> int:
     jobs = HERE / "jobs" / opts.run
     (jobs / "tasks").mkdir(parents=True, exist_ok=True)
     (jobs / "logs").mkdir(exist_ok=True)
-    state = Pass()
+    state = Pass(opts.max_weekly)
     ids = read_ids(opts.ids)
     with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
         list(pool.map(lambda pair: run_task(pair[0], pair[1], arms, opts, jobs, env, state), enumerate(ids)))
