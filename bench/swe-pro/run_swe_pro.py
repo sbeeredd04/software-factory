@@ -18,6 +18,8 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -114,6 +116,9 @@ def harbor_cmd(task: Path, arm: str, opts: argparse.Namespace, jobs: Path) -> li
         # Harbor's default exclusions keep agent outcomes (timeouts, non-zero exits) out of
         # retries, so this reruns infrastructure failures only, replacing the failed trial.
         "--max-retries", "2",
+        # Concurrent emulated tasks share CPU; a multiplier keeps that from turning into timeouts,
+        # applied to every arm alike.
+        "--timeout-multiplier", str(opts.timeout_multiplier),
     ]
     if opts.claude_version:
         cmd += ["--ak", f"version={opts.claude_version}"]
@@ -126,6 +131,62 @@ def rotate(arms: list[str], index: int) -> list[str]:
     return arms[shift:] + arms[:shift]
 
 
+class Pass:
+    """Shared state of one pass: a stop flag the workers check, and the void streak."""
+
+    def __init__(self) -> None:
+        self.stop = threading.Event()
+        self.lock = threading.Lock()
+        self.void_streak = 0
+        self.reason = ""
+
+    def record(self, state: str, kinds: set[str]) -> None:
+        with self.lock:
+            self.void_streak = 0 if state == "scored" else self.void_streak + 1
+            if kinds & FATAL or self.void_streak >= MAX_CONSECUTIVE_VOID:
+                self.reason = ", ".join(sorted(kinds & FATAL)) or f"{self.void_streak} void jobs in a row"
+                self.stop.set()
+
+
+def run_job(task: Path, arm: str, opts: argparse.Namespace, jobs: Path, env: dict, state: Pass) -> None:
+    """One arm on one task, then its regrade. Output goes to logs/<job>.log, not the console."""
+    job = jobs / f"{arm}__{task.name}"
+    outcome, _ = job_outcome(job, opts.trials)
+    if outcome == "scored":
+        print(f"skip {job.name}: already scored", flush=True)
+        return
+    cmd = harbor_cmd(task, arm, opts, jobs)
+    if opts.dry_run:
+        print(" ".join(cmd), flush=True)
+        return
+    if state.stop.is_set():
+        return
+    if outcome == "void":
+        print(f"set aside void job: {set_aside(job, opts.run)}", flush=True)
+    log = jobs / "logs" / f"{job.name}.log"
+    print(f"start {job.name}", flush=True)
+    with log.open("w") as fh:
+        subprocess.run(cmd, env=env, cwd=HERE, check=False, stdout=fh, stderr=subprocess.STDOUT)
+        subprocess.run([sys.executable, str(HERE / "regrade.py"), str(job)], env=env, check=False,
+                       stdout=fh, stderr=subprocess.STDOUT)
+    outcome, kinds = job_outcome(job, opts.trials)
+    print(f"done {job.name}: {outcome}", flush=True)
+    state.record(outcome, kinds)
+
+
+def run_task(index: int, task_id: str, arms: list[str], opts: argparse.Namespace, jobs: Path,
+             env: dict, state: Pass) -> None:
+    """Every arm of one task at once on the one pulled image; the image goes after all finish."""
+    if state.stop.is_set():
+        return
+    task = open_network_copy(task_id, jobs / "tasks")
+    order = rotate(arms, index)
+    with ThreadPoolExecutor(max_workers=len(order) if opts.arm_parallel else 1) as pool:
+        list(pool.map(lambda arm: run_job(task, arm, opts, jobs, env, state), order))
+    if not opts.dry_run and not opts.keep_images:
+        subprocess.run(["docker", "rmi", image_of(task)], capture_output=True)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--ids", required=True, help="file of task ids, or comma-separated ids")
@@ -134,6 +195,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--model", default="anthropic/claude-sonnet-5-5")
     ap.add_argument("--claude-version", default=None, help="pin the Claude Code version")
+    ap.add_argument("--jobs", type=int, default=1, help="tasks run at once (each pulls its own image)")
+    ap.add_argument("--arm-parallel", action="store_true", help="run a task's arms at once")
+    ap.add_argument("--timeout-multiplier", type=float, default=1.0, help="Harbor timeout multiplier, all arms")
     ap.add_argument("--keep-images", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="print the plan; run nothing")
     opts = ap.parse_args(argv)
@@ -152,33 +216,15 @@ def main(argv: list[str]) -> int:
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(HERE), env.get("PYTHONPATH")]))
 
     jobs = HERE / "jobs" / opts.run
-    tasks_root = jobs / "tasks"
-    tasks_root.mkdir(parents=True, exist_ok=True)
-    void_streak = 0
-    for index, task_id in enumerate(read_ids(opts.ids)):
-        task = open_network_copy(task_id, tasks_root)
-        for arm in rotate(arms, index):
-            job = jobs / f"{arm}__{task_id}"
-            state, _ = job_outcome(job, opts.trials)
-            if state == "scored":
-                print(f"skip {job.name}: already scored", flush=True)
-                continue
-            cmd = harbor_cmd(task, arm, opts, jobs)
-            print(" ".join(cmd), flush=True)
-            if opts.dry_run:
-                continue
-            if state == "void":
-                print(f"set aside void job: {set_aside(job, opts.run)}", flush=True)
-            subprocess.run(cmd, env=env, cwd=HERE, check=False)
-            subprocess.run([sys.executable, str(HERE / "regrade.py"), str(job)], env=env, check=False)
-            state, kinds = job_outcome(job, opts.trials)
-            void_streak = 0 if state == "scored" else void_streak + 1
-            if kinds & FATAL or void_streak >= MAX_CONSECUTIVE_VOID:
-                print(f"stopping: {sorted(kinds & FATAL) or f'{void_streak} void jobs in a row'}; "
-                      "fix the cause and rerun the same command to resume", flush=True)
-                return 2
-        if not opts.dry_run and not opts.keep_images:
-            subprocess.run(["docker", "rmi", image_of(task)], capture_output=True)
+    (jobs / "tasks").mkdir(parents=True, exist_ok=True)
+    (jobs / "logs").mkdir(exist_ok=True)
+    state = Pass()
+    ids = read_ids(opts.ids)
+    with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
+        list(pool.map(lambda pair: run_task(pair[0], pair[1], arms, opts, jobs, env, state), enumerate(ids)))
+    if state.stop.is_set():
+        print(f"stopped: {state.reason}; fix the cause and rerun the same command to resume", flush=True)
+        return 2
     return 0
 
 

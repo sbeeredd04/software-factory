@@ -86,3 +86,10 @@ task. Arm order rotates by task index within a pass. All three passes run whatev
 shows. Results: `summarize.py quality3-r1 quality3-r2 quality3-r3 --out quality3` (includes the
 k-of-3 reliability table), then `blind.py quality3-r1 --out quality3` and
 `judge.py quality3 --reps 3`.
+
+Amendment, made before pass 1 started: passes run concurrently, not serially.
+`run_swe_pro.py --jobs N --arm-parallel --timeout-multiplier 2` runs N tasks at once and every arm
+of a task at once on the same pulled image, so all arms of a task share the same load. The
+timeout multiplier applies to every arm alike and keeps CPU contention under emulation from
+turning into timeouts. Timeouts are reported per arm. A fatal error or three void jobs in a
+row stop new jobs; jobs already running finish.
