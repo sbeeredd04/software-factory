@@ -155,3 +155,20 @@ f9aa0f2), the configured suite judged without a base, and `_escalate` turning th
 fails into parks. Size alone parked one run. The next kernel changes are `_escalate` and a
 base-relative test check, then a small container smoke test that must reach pass, seal and
 done before any 51-trial run.
+
+### Second kernel change: the tier comes from the diff only
+
+- Ticket `tier-from-the-diff` (lane full, session lab-opus-1205), fix 5061948: `_escalate` is
+  removed; the AD-8 budget still stops a failing run. Note for the owner:
+  [proposals/tier-from-the-diff.md](proposals/tier-from-the-diff.md).
+- The lock held against me. One frozen example failed on the change because its scratch project
+  ignored nothing, so bytecode from the check runs counted as a binary change. `factory freeze`
+  refused a re-freeze in build ("a new intent entry and a new intake"). The frozen copy stays
+  as written and the corrected copy was run by hand; replacing it needs a person (I11).
+- Verify parked again on the untracked `.claude/settings.json` and `.factory/overrides.toml`.
+  `tests/test_lean.py` `setup_committed` says why: setup state must be committed "so overrides
+  are not an untracked protected diff". The lab keeps those files uncommitted on purpose, so this
+  park is a lab artifact, not a kernel defect. Every lab ticket will park here until the owner
+  answers or the lab commits a setup state free of local paths.
+- Hand evidence: examples fail on the base and pass on the change (with the scaffold note
+  above), T1 7 of 7, `test_lean` and `test_runs_gates` pass, `check.sh` passes.

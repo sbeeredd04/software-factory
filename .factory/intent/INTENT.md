@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 10
+Version: 12
 
 ## Specs
 
@@ -16,9 +16,11 @@ Version: 10
 - **I5** (developer; 2026-12-05T14:36:31Z): Lab validity rule: trials killed with exit 137 well under the timeout or failed by the harness before the agent ran are void and re-run once; no task, arm or trial is dropped after results are seen.
 - **I7** (developer; 2026-12-05T14:45:34Z): Lab amendment 1 (before any held-out trial): held-out set is the first 200 ranked V2 ids no earlier run touched; primary success is the bootstrap 95 percent lower bound of the paired per-task difference above -5 points against baseline and pstack, with mean cost per trial at most 1.5x baseline.
 - **I10** (event; 2026-12-05T15:01:53Z): Correction to I8: the verify gate demands a discriminating check for every ticket (_needs_discrimination), and kind bug only chose which message fired and told the build skill to commit a reproduction first. Fixed in f9aa0f2: begin writes kind feature with the chosen lane in the ticket, and verify accepts a change test, any test file the diff adds or edits that fails on the base and passes on the change. This extends SPINE AD-9; an amendment proposal is in docs/research/factory-v2/lab/proposals/ad9-change-tests.md for the owner.
+- **I12** (event; 2026-12-05T15:17:38Z): Fixed in 5061948: the risk tier comes only from the AD-10 inputs, protected paths and size. _escalate, which raised the tier one step on every failed verdict, is removed; it caused 12 of 18 factory parks on the HARD-51 dev set, 11 of them on code that passed the re-grade. The AD-8 attempt budget still parks a run that keeps failing, with the budget question. The verify JSON field escalated is now true only for a tier park. Note for the owner: docs/research/factory-v2/lab/proposals/tier-from-the-diff.md.
 
 ## Lessons
 
 - **I6** (event; 2026-12-05T14:40:11Z): Lab forensics (quality3-r1): factory's verify gate fails on conditions the change did not cause (bug-repro demanded on features, whole-suite test failures from the sandbox), and 16 of 17 parked factory trials had a correct patch by the pristine re-grade. A gate must judge the change, not the environment.
 - **I8** (event; 2026-12-05T14:45:34Z): Kernel defect found by lab forensics: factory begin writes kind bug for every fast-lane ask without a ticket (begin.py _write_ticket), so feature asks are judged by bug-repro and fail verify for want of a reproduction commit. Lane and kind must be decided separately.
 - **I9** (event; 2026-12-05T15:01:53Z): Dogfood run fast-lane-evidence parked at its first verify: tier high from two untracked local setup files (.claude/settings.json, .factory/overrides.toml) that factory setup created and the lab must not commit, the same cause that parked T1. The tier counts untracked files the change did not make. Not self-approved; the gate's evidence was gathered by hand: four frozen examples fail on the base 246afea and pass on f9aa0f2, the seven T1 regression examples pass, test_lean passes, check.sh passes.
+- **I11** (event; 2026-12-05T15:17:38Z): Run tier-from-the-diff: the frozen reject example fails on the change for a scaffold reason. Its scratch project has no .gitignore, so bytecode written by the check runs is an untracked binary file, which the tier counts as a medium change (binary_lines = medium_lines + 1). With __pycache__/ ignored, all three examples fail on the base c7d6da7 and pass on 5061948. The kernel refused a re-freeze in build (already_frozen: a new intent entry and a new intake), so the frozen copy is unchanged; replacing it needs a person to answer a park. Verify parked again at tier high on the untracked protected setup files; not self-approved.
