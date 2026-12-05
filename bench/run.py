@@ -295,7 +295,10 @@ def grade(name: str, task: Path, base: str) -> dict:
         (Path(tmp) / "slop.py").write_text((BENCH / "slop.py").read_text())
         copy_in(name, Path(tmp), "/bench")
     pytest = "python3 -m pytest -q -p no:cacheprovider"
-    hidden = dexec(name, f"PYTHONPATH=/work {pytest} /grader", timeout=300)
+    # Only python3 on PATH: an implementation that shells out to git or node (the oracles some
+    # hidden tests were generated from) fails instead of passing.
+    must(dexec(name, 'mkdir -p /tmp/gradebin && ln -sf "$(command -v python3)" /tmp/gradebin/python3'), "grade bin")
+    hidden = dexec(name, f"cd /work && PATH=/tmp/gradebin PYTHONPATH=/work {pytest} /grader", timeout=300)
     visible = dexec(name, f"{pytest} tests", timeout=300)
     slop = dexec(name, "python3 /bench/slop.py /orig /work")
     dexec(name, "git add -N .")  # count new untracked files in the diff too
@@ -340,11 +343,16 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
             row["valid"] = True
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
         row.update(run_agent(name, arm, task, opts, raw_dir, trial_id))
-        # A crashed, timed-out or fully denied run must not score: an untouched tree passes
-        # ambiguous-discount. Only a clean result object counts.
-        row["valid"] = row["valid"] and row["exit_code"] == 0 and row["subtype"] is not None and row["is_error"] is not True
+        # A run that hit the turn, budget or wall cap shipped whatever it had: it is graded and
+        # counts, so a heavier arm's caps show up as failures instead of vanishing. A crash with
+        # no result object is a harness fault and does not count.
+        row["capped"] = row["exit_code"] == 124 or str(row["subtype"] or "").startswith("error_max")
+        clean = row["exit_code"] == 0 and row["subtype"] is not None and row["is_error"] is not True
+        row["valid"] = row["valid"] and (clean or row["capped"])
         row["valid"] = row["valid"] and not row["escalated"]
         row.update(grade(name, task, base))
+        diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+        (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
     except (BenchError, subprocess.TimeoutExpired, OSError) as exc:
         row["error"] = str(exc)
     finally:
@@ -379,7 +387,7 @@ def dry_run_task(task: Path, opts: argparse.Namespace, stamp: str) -> dict:
             copy_in(name, task / "repo", f"/check/{variant}")
             if variant != "untouched":
                 copy_in(name, task / variant, f"/check/{variant}")
-            proc = dexec(name, f"cd /check/{variant} && PYTHONPATH=. {pytest} /grader")
+            proc = dexec(name, f"cd /check/{variant} && PATH=/tmp/gradebin PYTHONPATH=. {pytest} /grader")
             got = "pass" if proc.returncode == 0 else "fail"
             row[f"{variant}_hidden"] = got
             row[f"{variant}_ok"] = got == expect
@@ -409,7 +417,7 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
     for r in rows:
         s = r.get("slop") or {}
         lines.append(
-            f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')} | {r.get('hidden_pass')} | "
+            f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')}{' capped' if r.get('capped') else ''} | {r.get('hidden_pass')} | "
             f"{r.get('hidden_passed')}/{r.get('hidden_total')} | {r.get('visible_pass')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('output_tokens')} | "
             f"{r.get('wall_seconds')} | {r.get('permission_denials')} | {r.get('asked_question')} | "
             f"{s.get('net_code_lines')} | {s.get('duplicate_bodies_after')} | {s.get('unused_imports_after')} |"
@@ -438,9 +446,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--tasks", nargs="*", help="task ids (default: all)")
     ap.add_argument("--arms", nargs="*", choices=ARMS, default=list(ARMS))
     ap.add_argument("--trials", type=int, default=1)
-    ap.add_argument("--max-turns", type=int, default=60)
-    ap.add_argument("--max-budget-usd", type=float, default=3.0)
-    ap.add_argument("--timeout", type=int, default=1200, help="wall seconds per agent run")
+    ap.add_argument("--max-turns", type=int, default=200)
+    ap.add_argument("--max-budget-usd", type=float, default=10.0)
+    ap.add_argument("--timeout", type=int, default=2400, help="wall seconds per agent run")
     ap.add_argument("--model", default=DEFAULT_MODEL, help="session and forced subagent model for every arm")
     ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
     ap.add_argument("--open-bash", action="store_true",

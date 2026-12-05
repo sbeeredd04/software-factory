@@ -1,0 +1,7 @@
+{
+  "id": "hard-semver-range",
+  "kind": "greenfield-hard",
+  "measures": "Matches node-semver range semantics exactly (caret, tilde, x-ranges, hyphen ranges, prerelease tuple rule, invalid input); checked against cases frozen from node-semver.",
+  "untouched": "fail",
+  "oracle": "node-semver 7.6.3 (npm bundled, node v22.12.0)"
+}

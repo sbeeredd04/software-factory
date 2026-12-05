@@ -38,7 +38,7 @@ def _variant(tmp_path: Path, task: Path, variant: str) -> Path:
 
 
 def test_task_count():
-    assert len(TASKS) == 9
+    assert len(TASKS) == 16
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda p: p.name)
