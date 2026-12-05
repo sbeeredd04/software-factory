@@ -423,3 +423,51 @@ picked for their r1 verify behaviour, the harness differs, and there is one tria
   between the change and the base run, so the saving is bounded, not measured.
 - Network audit, 2 matches, both read: flipt's is a Go import path inside a `sed` edit. navidrome
   ran `go get` and cloned an upstream dependency's repository, not the task's; reward 0.
+
+### Hunt on 83a6e18; fixes a9eda4c and f41253d
+
+- Hunt: four finders reported 21 breaks on 83a6e18 that a refuter could not knock down; three
+  are the same crash. The main class was a false "passes on the base": every test the reader did
+  not see fail on the base counted as a pass, including skipped, deselected, xfailed, uncollected
+  and unreached tests. Two were Go regressions of an unchanged sibling test that passed verify. A
+  file name that is not UTF-8 crashed verify.
+- a9eda4c (ticket `base-pass-evidence`): "passes on the base" needs the base run to list that test
+  as passed; the crash is fixed. f41253d (ticket `go-sibling-regression`): a Go package that fails
+  without naming a test is its own unit, and the change test narrows only under a configured
+  command the reader recognises.
+- Acceptance on f41253d: 40 items (25 review findings, 15 hunt scenarios) replayed on 7a945e4,
+  83a6e18 and f41253d against an oracle on fresh exports. 36 right; 2 false blames that are known
+  limits (a git-ignored leftover, a flaky test), the same on 83a6e18; 2 conservative misses on a
+  red base (an xfail, a test never collected), the same as 7a945e4. No crash.
+- Sibling-red probe: under `go test ./... 2>&1`, which the reader does not recognise, a sibling red
+  on both sides fails a right change on f41253d and 7a945e4, not on 83a6e18 and a9eda4c.
+- Null change: flipt, no false blame in three calls on 83a6e18 and two on f41253d. qutebrowser's
+  suite stops without a summary in its image, so there is no pytest count. Its third call outlived
+  the 60-minute lease and lost its verdict (`proposals/verify-time.md`, change 3).
+
+### Second hunt on f41253d; fixes 29ac393 and 105d83f
+
+- Hunt: four finders, two skeptics per claim. 17 claims survived both skeptics and 2 were
+  disputed. Nine concern the narrowed Go change test: seven sibling regressions that passed, two
+  false blames of an order-dependent test run alone. Eight concern the base side: the
+  pass-listing flag in `PYTEST_ADDOPTS` or `GOFLAGS` reached every process a test started,
+  replaced `go env` settings and was refused by `pytest -p no:terminal`; glued Go output read as a
+  clean pass; `-v` sets `testing.Verbose()`.
+- 29ac393 (ticket `go-narrowed-change-test-guard`): the narrowed package also runs whole on the
+  change; when that is red while the narrowed run passed, the package runs on a clean base, and
+  green there fails the change test. Three frozen examples fail on f41253d and pass.
+- 105d83f (ticket `base-flags-as-arguments`): the flag goes on the command line after the runner;
+  a flagged base run that exits other than 0 or 1 runs again as configured; a Go package is a
+  clean pass on the base only when every test it started printed a result. Four frozen examples
+  fail on 29ac393 and pass.
+- Acceptance on 105d83f: 116 scenarios (78 Go in golang:1.22-alpine, 38 pytest) on 7a945e4,
+  a9eda4c, f41253d and 105d83f. Against f41253d run the same way, 65 give the same result and 51
+  differ: 42 verdicts, all toward the oracle and none away from it, and 9 in the evidence only.
+  Breakdown in `proposals/ad9-per-test-whole-base.md`.
+- Still open: `testing.Verbose()` on the base; a test with its own `--- PASS` in a base package
+  that died later is blamed (disputed; the test did regress); a helper-only `_test.go` or a gating
+  `TestMain` still runs the package whole by exit code; a hanging sibling holds the change as
+  `environment` without naming it; a `testdata/` fixture named `*_test.go` fails its change test.
+- Both runs parked at tier high (protected local setup files, about 600 changed lines); not
+  self-approved. Their change-test evidence failed on both sides because this repository
+  configures no `checks.test`, so the factory cannot run its own change test here.
