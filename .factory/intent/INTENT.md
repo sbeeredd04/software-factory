@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 17
+Version: 18
 
 ## Specs
 
@@ -23,6 +23,7 @@ Version: 17
 
 - **I15** (event; 2026-12-05T15:59:21Z): Implemented in d925c11: factory verify prints a brief key first (it sorts first under the canonical JSON rule): verdict, phase, tier, attempts used, up to four failing checks, the inconclusive ones, the next step, and that verify runs again only after a change. A tier park has its own brief. Cause: in quality3-r1 agents read verify through head, ran it again to read the rest, and the rerun spent an attempt or hit wrong_phase. The frozen examples fail on 59d062e and pass on d925c11; 16 of 17 earlier lab examples pass and the 17th fails on the base too (I11); check.sh passes. Verify parked at tier high on the untracked setup files (I9); not self-approved. Owner note: docs/research/factory-v2/lab/proposals/verify-brief.md.
 - **I16** (event; 2026-12-05T16:07:57Z): Implemented in b25087d: the verify brief quotes the park question, and a check's detail keeps its first 80 and last 155 characters, so pytest's FAILED line and a traceback's last line reach the evidence and the brief. Measured on r1 with summarize.verify_reads (415e99b): 70 verify calls in 51 factory trials, 57 cut through head, tail or sed, 17 with no edit or commit since the previous verify, 5 wrong_phase refusals. The brief's effect on agents is unmeasured until the smoke run. Verify parked at tier high on the untracked setup files (I9); not self-approved.
+- **I18** (event; 2026-12-05T17:24:14Z): Implemented in 97478d6: a configured test that fails on the change is judged one failing test at a time. Verify reads the failing tests from pytest and go test output, runs only those on the base, and confirms a suspect alone on the change; anything unreadable falls back to the whole command. It closes a gap the base-relative rule opened: in a suite already red on the base, every test the change broke was inconclusive and the verdict pass. Probes on pytest 9.2 and Go 1.22: a go -run matching nothing exits 0, and one unknown pytest node id aborts the run with exit 4, so a pass needs a PASSED or --- PASS line. The Go change test runs the whole package, so a package with a red test fails a right change; next candidate. Verify parked at tier high on the setup files and 715 changed lines; not self-approved.
 
 ## Lessons
 
