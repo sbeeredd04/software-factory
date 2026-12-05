@@ -461,6 +461,24 @@ def test_configured_command_that_names_the_changed_test_is_not_a_whole_suite(cli
     assert (results(data, "change-test"), data["verdict"]) == (["fail"], "fail")
 
 
+def test_known_limit_base_checkout_without_ignored_files_hides_a_regression(cli, project):
+    """Pins a known limit: the base checkout has no git-ignored files (deps, builds, venvs).
+
+    A suite that needs them reads red on the base, so a real regression is inconclusive and a
+    discriminating change test still passes the verdict. See proposals/ad9-base-relative-checks.md.
+    """
+    other = "import app\nimport deps.helper\n\n\ndef test_other():\n    assert app.OTHER == deps.helper.EXPECTED\n"
+    checked_project(cli, project, RUNNER, {"tests/test_other.py": other})
+    (project / ".gitignore").write_text("__pycache__/\ndeps/\n", encoding="utf-8")
+    (project / "deps").mkdir()
+    (project / "deps" / "helper.py").write_text("EXPECTED = 1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "ignore deps")
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 2\n")
+    assert (results(data, "change-test"), results(data, "test")) == (["pass"], ["inconclusive"])
+    assert data["verdict"] == "pass"
+
+
 def test_whole_suite_runs_once_on_the_change(cli, project, tmp_path: Path):
     log = tmp_path / "runs.log"
     suite = (
