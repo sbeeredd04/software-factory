@@ -49,8 +49,9 @@ def _timeout(ctx: Context, override: int | None) -> int:
 
 
 def _clip(text: str) -> str:
-    text = _HOME.sub("/…", text or "")
-    return " ".join(text.split())[:240]
+    """At most 240 characters: the start, then the end, where runners name what failed."""
+    text = " ".join(_HOME.sub("/…", text or "").split())
+    return text if len(text) <= 240 else f"{text[:80]} ... {text[-155:]}"
 
 
 def _git(project: Path, *args: str) -> str:
@@ -454,7 +455,7 @@ def _park_for_tier(ctx: Context, ticket: str, session: str, reasons: list[str], 
     )
     record = runs.advance(ctx, ticket, "parked", session, "re-tier after the diff", question)
     return {
-        "brief": park_brief(ticket, session, reasons),
+        "brief": park_brief(ticket, session, question),
         "ticket": ticket, "session": session, "verdict": None, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "escalated": True,
         "reasons": reasons, "inconclusive": [], "evidence": [],

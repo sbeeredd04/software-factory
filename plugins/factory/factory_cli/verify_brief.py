@@ -8,10 +8,11 @@ failing checks and the next step fit in the first lines whatever an agent cuts.
 
 from __future__ import annotations
 
-SHOWN = 4
-DETAIL = 120
+SHOWN = 3
+DETAIL = 160
+HEAD = 56
+QUESTION = 300
 LABEL = 60
-REASONS = 200
 AGAIN = (
     "This output is the verdict; verify again only after a change, since each run re-runs every"
     " check and a fail spends an attempt."
@@ -21,6 +22,14 @@ AGAIN = (
 def _clip(text: str | None, limit: int) -> str:
     text = " ".join((text or "").split())
     return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def _detail(text: str | None) -> str:
+    """The judge's words at the start and the end of the output, where runners name the failure."""
+    text = " ".join((text or "").split())
+    if len(text) <= DETAIL:
+        return text
+    return f"{text[:HEAD]} ... {text[-(DETAIL - HEAD - 5):]}"
 
 
 def _command(command: str) -> str:
@@ -51,8 +60,8 @@ def _next(phase: str, ticket: str, session: str) -> str:
         return "Next: fix what failed and commit, then verify again."
     if phase == "parked":
         return (
-            f"Parked: a person must answer the question in factory run show {ticket}; release"
-            f" the claim with factory run release {ticket} --session {session}."
+            f"Parked: a person must answer the question (also in factory run show {ticket});"
+            f" release the claim with factory run release {ticket} --session {session}."
         )
     return ""
 
@@ -61,12 +70,16 @@ def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidenc
     """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
     phase = record["phase"]
     limit = record.get("budget", {}).get("max_attempts")
+    used = record.get("attempts", 0)
+    left = ""
+    if phase == "build" and isinstance(limit, int):
+        left = " (the next fail parks)" if used >= limit else f" ({limit - used} more fails before a park)"
     parts = [
         f"verdict {outcome}, phase {phase}, tier {record.get('tier', 'low')},"
-        f" attempts used {record.get('attempts', 0)} of {limit}."
+        f" attempts used {used} of {limit}{left}."
     ]
     failing = [
-        f"{_label(item)} {item['result']}: {_clip(item['detail'], DETAIL)}"
+        f"{_label(item)} {item['result']}: {_detail(item['detail'])}"
         for item in evidence if item["result"] in ("fail", "error")
     ]
     if failing:
@@ -74,15 +87,17 @@ def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidenc
     inconclusive = [_label(item) for item in evidence if item["result"] == "inconclusive"]
     if inconclusive:
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
+    if phase == "parked" and record.get("question"):
+        parts.append(f"Question: {_clip(record['question'], QUESTION)}")
     parts.extend(text for text in (_next(phase, ticket, session), AGAIN) if text)
     return " ".join(parts)
 
 
-def park_brief(ticket: str, session: str, reasons: list[str]) -> str:
-    """A run the diff raised to tier high parks before any check runs."""
+def park_brief(ticket: str, session: str, question: str) -> str:
+    """A run whose diff is tier high parks before any check runs."""
     return (
-        f"parked before the checks, tier high: {_clip('; '.join(reasons), REASONS)}. No check ran"
-        f" and no attempt was spent. A person must approve; the question is in factory run show"
-        f" {ticket}. Release the claim with factory run release {ticket} --session {session} and"
-        " do not verify again until the run is approved."
+        f"parked before the checks, tier high. Question: {_clip(question, QUESTION)} No check ran"
+        f" and no attempt was spent. A person must answer (the question is also in factory run"
+        f" show {ticket}). Release the claim with factory run release {ticket} --session {session}"
+        " and do not verify again until the run is approved."
     )

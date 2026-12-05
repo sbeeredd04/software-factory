@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from factory_cli.verify_brief import park_brief, verdict_brief
+from factory_cli.verify_run import _clip
 
 RECORD = {"phase": "build", "tier": "low", "attempts": 1, "budget": {"max_attempts": 3}}
 
@@ -11,10 +12,26 @@ def item(check: str, result: str, detail: str = "boom", command: str = "") -> di
     return {"check": check, "command": command, "result": result, "detail": detail}
 
 
-def test_failing_checks_past_four_are_counted_not_listed():
+def test_failing_checks_past_three_are_counted_not_listed():
     evidence = [item("test", "fail", command=f"pytest tests/test_{n}.py") for n in range(6)]
     brief = verdict_brief("t1", "s", "fail", RECORD, evidence)
-    assert (brief.count(" fail: boom"), "2 more in evidence" in brief) == (4, True)
+    assert (brief.count(" fail: boom"), "3 more in evidence" in brief) == (3, True)
+
+
+def test_a_long_detail_keeps_the_judge_words_and_the_assertion():
+    detail = "passes on the base, fails on the change (exit 1): " + "." * 300 + " FAILED tests/test_a.py::test_a - assert 1 == 2"
+    brief = verdict_brief("t1", "s", "fail", RECORD, [item("test", "fail", detail, "pytest")])
+    assert "passes on the base, fails on the change" in brief and "assert 1 == 2" in brief
+
+
+def test_a_check_detail_keeps_the_end_of_the_output():
+    output = "F" + "." * 400 + "FAILED tests/test_a.py::test_a - assert 1 == 2"
+    assert _clip(output).endswith("FAILED tests/test_a.py::test_a - assert 1 == 2")
+
+
+def test_the_last_attempt_says_the_next_fail_parks():
+    brief = verdict_brief("t1", "s", "fail", {**RECORD, "attempts": 3}, [item("x", "fail")])
+    assert "attempts used 3 of 3 (the next fail parks)." in brief
 
 
 def test_a_long_interpreter_path_keeps_the_arguments():
@@ -33,11 +50,12 @@ def test_a_pass_names_seal_and_no_failing_list():
     assert ("Next: factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
 
 
-def test_a_budget_park_points_at_the_question_and_release():
-    brief = verdict_brief("t1", "s", "fail", {**RECORD, "phase": "parked", "attempts": 4}, [item("x", "fail")])
-    assert "factory run show t1" in brief and "factory run release t1 --session s" in brief
+def test_a_budget_park_quotes_the_question_and_names_release():
+    record = {**RECORD, "phase": "parked", "attempts": 4, "question": "Verify failed 4 times."}
+    brief = verdict_brief("t1", "s", "fail", record, [item("x", "fail")])
+    assert "Question: Verify failed 4 times." in brief and "factory run release t1 --session s" in brief
 
 
-def test_a_tier_park_says_no_attempt_was_spent():
-    brief = park_brief("t1", "s", ["protected path .github/workflows/ci.yml"])
-    assert brief.startswith("parked before the checks, tier high: protected path") and "no attempt" in brief
+def test_a_tier_park_quotes_the_question_and_says_no_attempt_was_spent():
+    brief = park_brief("t1", "s", "The diff raised this run to tier high (protected path ci.yml).")
+    assert brief.startswith("parked before the checks, tier high. Question: The diff") and "no attempt" in brief
