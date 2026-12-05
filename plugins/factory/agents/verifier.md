@@ -57,7 +57,8 @@ is git-ignored, so the branch stays unchanged.
    change is a `fail`.
 4. **Checks.** Run `factory config get checks.test` and `factory config get checks.lint`.
    Run each listed command from the project root. An empty list is not a failure; record
-   one `skipped` item saying no command is configured.
+   one `skipped` item saying no command is configured. `factory verify` reruns a failing
+   command on `base_sha`: red there too is `inconclusive`, not a pass and not a fail.
 5. **Classify a failure.** Run each failing check or example once more.
    - Fails again: `fail`.
    - Passes the second time: `flaky`.
@@ -84,6 +85,6 @@ Reply with exactly one JSON object and nothing else: no prose, no code fence.
 
 Each evidence item has `check` (a short name such as `verify-lock`, `accept-basic.md`,
 `test`, `lint`, `diff-scope`), `command` (what you ran, or empty), `result`
-(`pass`, `fail`, `flaky`, `error` or `skipped`) and `detail` (one line: the failing
+(`pass`, `fail`, `flaky`, `error`, `inconclusive` or `skipped`) and `detail` (one line: the failing
 assertion, the exit code, or why it was skipped). Include one item per check you ran.
 Keep details short and never include secrets or home paths.

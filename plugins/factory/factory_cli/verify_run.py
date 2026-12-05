@@ -1,5 +1,8 @@
 """`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
 
+A project check that fails on the change runs again on the base. Red there too is
+`inconclusive`: listed in the result, never a pass, never discrimination.
+
 The same command runs against the base tree and the change. An example that passes on
 the base does not discriminate: the verdict is fail, and the example file is left
 alone. The reviewer is not invoked. The result says when a reviewer would be advisory.
@@ -267,10 +270,19 @@ def _change_tests(project: Path, base_sha: str) -> list[str]:
     )
 
 
-def _judge_change(command: str, base: dict, head: dict) -> dict:
-    """A change test must pass on the change. It discriminates only when it fails on the base."""
+def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
+    """A change test must pass on the change. It discriminates only when it fails on the base.
+
+    A whole suite that fails on both sides says nothing about the changed files: inconclusive.
+    """
     if base["result"] == "error" or head["result"] == "error":
         return _item("change-test", command, "error", f"base {base['detail']}; change {head['detail']}")
+    if head["code"] != 0 and base["code"] != 0 and whole_suite:
+        return _item(
+            "change-test", command, "inconclusive",
+            f"the whole suite fails on the base too and the runner cannot be aimed at the changed"
+            f" test files (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
+        )
     if head["code"] != 0:
         return _item(
             "change-test", command, "fail",
@@ -281,8 +293,14 @@ def _judge_change(command: str, base: dict, head: dict) -> dict:
     return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
 
 
-def _change_test_evidence(ctx: Context, base_sha: str, commands: list[str], timeout: int) -> list[dict]:
-    """Run the tests the change adds or edits on the base, with those files overlaid, and on the change."""
+def _change_test_evidence(
+    ctx: Context, base_sha: str, commands: list[str], timeout: int, head_runs: dict[str, dict],
+) -> list[dict]:
+    """Run the tests the change adds or edits on the base, with those files overlaid, and on the change.
+
+    A planned command equal to a configured one that names none of the changed files is the whole
+    suite; its change-side run is kept in head_runs so the configured check does not run it again.
+    """
     files = _change_tests(ctx.project, base_sha)
     planned = _repro_commands(commands, files) if commands else [
         f"python3 {path}" for path in files if path.endswith(".py")
@@ -297,7 +315,10 @@ def _change_test_evidence(ctx: Context, base_sha: str, commands: list[str], time
             shutil.copy2(ctx.project / path, dest)
         for command in planned:
             before, after = _both(command, tree, ctx.project, timeout)
-            evidence.append(_judge_change(command, before, after))
+            whole_suite = command in commands and not any(path in command for path in files)
+            if whole_suite:
+                head_runs[command] = after
+            evidence.append(_judge_change(command, before, after, whole_suite))
     return evidence
 
 
@@ -335,7 +356,10 @@ def _bug_repro(
     return evidence
 
 
-def _configured(ctx: Context, key: str, timeout: int) -> list[dict]:
+def _configured(
+    ctx: Context, key: str, timeout: int, base_sha: str, head_runs: dict[str, dict],
+) -> list[dict]:
+    """Run each configured command on the change. One that fails runs again on base_sha."""
     checks = config.load(ctx).get("checks", {})
     commands = checks.get(key, []) if isinstance(checks, dict) else []
     if not isinstance(commands, list):
@@ -343,17 +367,47 @@ def _configured(ctx: Context, key: str, timeout: int) -> list[dict]:
     commands = [cmd for cmd in commands if isinstance(cmd, str) and cmd.strip()]
     if not commands:
         return [_item(key, "", "skipped", "no command is configured")]
-    evidence = []
+    evidence: list[dict] = []
+    failed: list[tuple[int, str, dict]] = []
     for command in commands:
-        outcome = run_shell(command, ctx.project, timeout)
+        outcome = head_runs.get(command) or run_shell(command, ctx.project, timeout)
+        detail = outcome["detail"] or f"exit {outcome['code']}"
         if outcome["result"] == "error":
-            result = "error"
+            evidence.append(_item(key, command, "error", detail))
         elif outcome["code"] == 0:
-            result = "pass"
+            evidence.append(_item(key, command, "pass", detail))
         else:
-            result = "fail"
-        evidence.append(_item(key, command, result, outcome["detail"] or f"exit {outcome['code']}"))
+            failed.append((len(evidence), command, outcome))
+            evidence.append(_item(key, command, "fail", detail))
+    if failed:
+        with _worktree(ctx.project, base_sha) as tree:
+            for index, command, outcome in failed:
+                base = run_shell(command, tree, timeout)
+                evidence[index] = _judge_configured(key, command, base, outcome)
     return evidence
+
+
+def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:
+    """A configured check that fails on the change: a regression if it passes on the base.
+
+    Red on both sides is inconclusive: neither a pass nor a fail, and never discrimination. A base
+    run that does not finish leaves the failure standing.
+    """
+    detail = head["detail"] or f"exit {head['code']}"
+    if base["result"] == "error":
+        return _item(
+            key, command, "fail",
+            f"fails on the change; the base run did not finish ({base['detail']}): {detail}",
+        )
+    if base["code"] == 0:
+        return _item(
+            key, command, "fail",
+            f"passes on the base, fails on the change (exit {head['code']}): {detail}",
+        )
+    return _item(
+        key, command, "inconclusive",
+        f"fails on the base too (base exit {base['code']}, change exit {head['code']}): {detail}",
+    )
 
 
 def _regression(ctx: Context, ticket: str, timeout: int) -> list[dict]:
@@ -401,7 +455,7 @@ def _park_for_tier(ctx: Context, ticket: str, session: str, reasons: list[str], 
     return {
         "ticket": ticket, "session": session, "verdict": None, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "escalated": True,
-        "reasons": reasons, "evidence": [],
+        "reasons": reasons, "inconclusive": [], "evidence": [],
     }
 
 
@@ -462,15 +516,16 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
     evidence.extend(_bug_repro(
         ctx, ticket, base_sha, test_commands, example_timeout, have_examples=ran_example,
     ))
-    evidence.extend(_change_test_evidence(ctx, base_sha, test_commands, project_timeout))
+    head_runs: dict[str, dict] = {}
+    evidence.extend(_change_test_evidence(ctx, base_sha, test_commands, project_timeout, head_runs))
     if _needs_discrimination(evidence):
         evidence.append(_item(
             "discriminate", "", "fail",
             "no frozen example, reproduction commit or change test failed on the base and passed"
             " on the change",
         ))
-    evidence.extend(_configured(ctx, "test", project_timeout))
-    evidence.extend(_configured(ctx, "lint", project_timeout))
+    evidence.extend(_configured(ctx, "test", project_timeout, base_sha, head_runs))
+    evidence.extend(_configured(ctx, "lint", project_timeout, base_sha, {}))
     return _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
 
 
@@ -486,10 +541,13 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         if path is not None:
             Path(path).unlink(missing_ok=True)
     stored = record.get("tier", "low")
+    inconclusive = [
+        f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
+    ]
     return {
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "escalated": False,
-        "reasons": reasons, "evidence": evidence,
+        "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,
     }
 
 

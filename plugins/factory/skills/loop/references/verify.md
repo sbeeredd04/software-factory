@@ -9,6 +9,7 @@ Read the JSON it returned.
 | --- | --- |
 | `verdict` `pass`, phase `integrate` | `factory seal`. Read `report.md` only if seal says a remote is still open. |
 | `verdict` `fail`, phase `build` | Fix the evidence. Do not edit a frozen example. Verify again. |
+| `inconclusive` not empty | Those checks failed on the base too, so they neither pass nor fail the change. Name each one in the report. |
 | `verdict` `mismatch` or `environment`, or phase `parked` | Report the question from `factory run show`. Release the claim. |
 | `reviewer` `advisory` | One fresh `factory:reviewer`, not in the background. Put findings in the report. They do not change the verdict. |
 | `reviewer` `skipped` | Do not dispatch a reviewer. |
