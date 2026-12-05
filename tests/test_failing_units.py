@@ -1,7 +1,8 @@
 """Failing units: what pytest and go test print, read back, and judged against the base run.
 
 PY_SUITE, PY_COLLECT and the GO_ outputs were captured from pytest 9.2 and Go 1.22
-(golang:1.22-alpine); PY_FORGED and PY_STOPPED from pytest 9.1.1.
+(golang:1.22-alpine), with timings normalised; PY_FORGED, PY_STOPPED and PY_NARROWED from
+pytest 9.1.1.
 """
 
 from __future__ import annotations
@@ -171,4 +172,26 @@ def test_go_verbose_pass_and_skip_lines_on_the_base(tmp_path: Path):
     units = ["example.com/m/a::TestOK", "example.com/m/a::TestSkip", "example.com/m/a::TestBad"]
     assert fu.unexplained("go", "go test -v ./...", units, GO_V_TWO, trees) == {
         "passes": ["example.com/m/a::TestOK", "example.com/m/a::TestSkip"],
+    }
+
+GO_EXIT_LATE = "--- FAIL: TestRed (0.00s)\n    a_test.go:8: red\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
+GO_EXIT_V = "=== RUN   TestEarly\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
+GO_COVER = (
+    "--- FAIL: TestRed (0.00s)\n    a_test.go:9: red\nFAIL\ncoverage: 0.0% of statements\n"
+    "FAIL\texample.com/m/a\t0.004s\nFAIL\n"
+)
+
+
+def test_go_a_base_binary_that_exited_before_its_summary_blames_no_later_test(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestRed", "TestExit", "TestLater")}
+    trees = _go_trees(tmp_path, files, files)
+    for base in (GO_EXIT_LATE, GO_EXIT_V):
+        assert fu.unexplained("go", "go test ./...", ["example.com/m/a::TestLater"], base, trees) is None
+
+
+def test_go_a_coverage_line_after_the_summary_still_reads_as_a_finished_run(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestRed", "TestLater")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test -cover ./...", ["example.com/m/a::TestLater"], GO_COVER, trees) == {
+        "passes": ["example.com/m/a::TestLater"],
     }

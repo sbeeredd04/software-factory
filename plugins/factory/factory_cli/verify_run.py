@@ -1,7 +1,9 @@
 """`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
 
-A project check that fails on the change runs again on the base. Red there too is
-`inconclusive`: listed in the result, never a pass, never discrimination.
+A project check that fails on the change runs again, whole, on the base. Red there too is
+`inconclusive`: listed in the result, never a pass, never discrimination. The exception is a
+pytest or `go test` run whose base run reached its end: a test that fails on the change and
+passed there, or is not there, is a regression (see failing_units).
 
 The same command runs against the base tree and the change. An example that passes on
 the base does not discriminate: the verdict is fail, and the example file is left

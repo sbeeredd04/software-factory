@@ -35,6 +35,8 @@ _PY_STOP = re.compile(r"^!{3,} ")
 _GO_TEST = re.compile(r"^--- (PASS|FAIL|SKIP): (\S+)")
 _GO_END = re.compile(r"^(ok  |FAIL|\?   )\t(\S+)(.*)$")
 _GO_STOP = re.compile(r"^(?:panic: |fatal error: )")
+_GO_SUMMARY = re.compile(r"^(?:PASS|FAIL)$")
+_GO_COVERAGE = re.compile(r"^coverage: ")
 _GO_MODULE = re.compile(r"^module\s+(\S+)", re.MULTILINE)
 
 
@@ -155,24 +157,31 @@ def _declares(path: Path, pattern: str) -> bool:
 
 
 def _go_blocks(output: str) -> dict[str, dict]:
-    """Per package: its end word, whether it failed to build or stopped, and its top-level tests."""
+    """Per package: its end word, whether it failed to build or stopped, and its top-level tests.
+
+    A test binary that runs to its end prints a bare PASS or FAIL (then any coverage line) just
+    before the go command's FAIL line; one that exits early (os.Exit, log.Fatal, a panic) does not.
+    """
     blocks: dict[str, dict] = {}
     tests: dict[str, str] = {}
-    stopped = False
+    stopped, last = False, ""
     for line in output.splitlines():
         test = _GO_TEST.match(line)
+        end = None if test else _GO_END.match(line)
         if test:
             tests[test.group(2)] = test.group(1)
-            continue
-        if _GO_STOP.match(line):
+        elif _GO_STOP.match(line):
             stopped = True
-            continue
-        end = _GO_END.match(line)
-        if end:
+        elif end:
             word, package, rest = end.groups()
+            word = word.strip()
             broken = "[build failed]" in rest or "[setup failed]" in rest
-            blocks[package] = {"word": word.strip(), "broken": broken, "tests": tests, "stopped": stopped}
-            tests, stopped = {}, False
+            finished = word != "FAIL" or broken or bool(_GO_SUMMARY.match(last))
+            blocks[package] = {"word": word, "broken": broken, "tests": tests, "stopped": stopped or not finished}
+            tests, stopped, last = {}, False, ""
+            continue
+        if not _GO_COVERAGE.match(line):
+            last = line
     return blocks
 
 
