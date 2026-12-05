@@ -25,6 +25,11 @@ STOP_HOOK_COMMAND = f"python3 {STOP_HOOK_PATH}"
 # The only host the locked agent network may reach. Harbor allowlists it by TLS
 # name; the container also needs a hosts pin because the lock drops UDP DNS.
 API_HOST = "api.anthropic.com"
+# The pinned session model (docs/factory-v2/VERSIONS.md). Every subagent in every arm is forced
+# onto it: with FORCE on, Claude Code ignores agent-file models and per-call model choices
+# (code.claude.com/docs/en/sub-agents.md, "Run every subagent on one model"; needs 2.1.257+).
+# Built-in Explore keeps its own listed model in every arm alike.
+SUBAGENT_MODEL = "claude-sonnet-5-5"
 
 
 def claude_env(auth: dict[str, str], config_dir: str) -> dict[str, str]:
@@ -38,6 +43,8 @@ def claude_env(auth: dict[str, str], config_dir: str) -> dict[str, str]:
         "BASH_DEFAULT_TIMEOUT_MS": BASH_DEFAULT_TIMEOUT_MS,
         "BASH_MAX_TIMEOUT_MS": BASH_MAX_TIMEOUT_MS,
         "FACTORY_STOP_LOG": STOP_LOG,
+        "CLAUDE_CODE_SUBAGENT_MODEL": SUBAGENT_MODEL,
+        "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
     }
 
 

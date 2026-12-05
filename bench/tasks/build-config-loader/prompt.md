@@ -1,0 +1,1 @@
+Write `config.py` with `load(path)` that reads an INI file and returns an object with `get_str`, `get_int`, `get_float` and `get_bool(section, key, default)` methods (default optional, returned when the key is missing), where an environment variable named `<SECTION>_<KEY>` in upper case overrides the file value.

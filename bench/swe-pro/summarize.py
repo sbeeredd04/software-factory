@@ -13,6 +13,8 @@ import re
 import sys
 from pathlib import Path
 
+import quality
+
 HERE = Path(__file__).resolve().parent
 # Hosts or commands that could fetch the upstream fix. Package installs are flagged too, for
 # a human to read; they are not proof of leakage.
@@ -130,6 +132,17 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         "harness_commit": meta.get("harness_commit"),
         "audit": {name: sum(bool(rx.search(c)) for c in calls) for name, rx in AUDIT.items()},
     }
+    row["escalated"] = escalated(row.get("model"), row.get("models"))
+    row["quality"] = quality.for_trial(trial, task_path(trial))
+    row["clean_resolved"] = row["reward"] == 1.0 and row["quality"]["clean"]
+    if arm == "pstack":
+        row.update({
+            "plugin_loaded": any("pstack" in str(p) for p in plugins),
+            "plugins_ok": meta.get("plugins_ok"),
+            "entry_invoked": entry_invoked(agent / "trajectory.json"),
+            "entry_ran": any(PSTACK_CALL.search(c) for c in calls),
+            "pstack_commit": meta.get("pstack_commit"),
+        })
     if arm == "factory":
         row.update({
             "plugin_loaded": any("factory" in str(p) for p in plugins),
@@ -140,6 +153,37 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
             "factory_phase": json.dumps(status.get("run") or status.get("phase") or "")[:200],
         })
     return row
+
+
+def entry_invoked(trajectory: Path) -> bool:
+    """The session expanded the pstack entry command, so its skill text reached the model."""
+    try:
+        text = trajectory.read_text()
+    except OSError:
+        return False
+    return f"<command-name>{PSTACK_ENTRY}</command-name>" in text
+
+
+PSTACK_ENTRY = "/pstack:poteto-mode"
+# pstack's entry skill tells the agent to read the Claude Code adapter and the principle leaves
+# from the plugin folder, so a Read of a pstack file shows the entry command took effect.
+PSTACK_CALL = re.compile(r'"(file_path|path|command)":\s*"[^"]*(/pstack/|docs/harness/claude-code\.md|poteto-mode)')
+LARGER = ("opus", "fable")
+
+
+def escalated(session_model, models) -> bool:
+    """True when the trial called a larger model family than the pinned session model, which
+    would confound the comparison (pstack's defaults route work to Opus and Fable)."""
+    session = str(session_model or "")
+    return any(fam in str(m) and fam not in session for m in models or [] for fam in LARGER)
+
+
+def task_path(trial: Path) -> Path | None:
+    try:
+        raw = json.loads((trial / "config.json").read_text())["task"]["path"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        return None
+    return Path(raw)
 
 
 FACTORY_CALL = re.compile(
@@ -171,16 +215,16 @@ def exception_fields(trial: Path) -> dict:
 
 
 def valid(row: dict) -> bool:
-    if row["exception"] or row["reward"] is None:
+    if row["exception"] or row["reward"] is None or row.get("escalated"):
         return False
-    if row["arm"] == "factory":
+    if row["arm"] in ("factory", "pstack"):
         return bool(row.get("plugin_loaded") and row.get("plugins_ok"))
     return True
 
 
 def summarize(rows: list[dict]) -> str:
-    lines = ["| arm | trials | valid | resolved | rate | 95% CI | in-place agrees | cost USD | mean turns | mean s |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| arm | trials | valid | resolved | rate | 95% CI | clean resolved | in-place agrees | cost USD | mean turns | mean s |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for arm in sorted({r["arm"] for r in rows}):
         arm_rows = [r for r in rows if r["arm"] == arm]
         ok = [r for r in arm_rows if valid(r)]
@@ -191,8 +235,9 @@ def summarize(rows: list[dict]) -> str:
         turns = sum(r["turns"] or 0 for r in ok) / max(1, len(ok))
         secs = sum(r["duration_s"] or 0 for r in ok) / max(1, len(ok))
         rate = k / len(ok) if ok else 0.0
+        kc = sum(bool(r.get("clean_resolved")) for r in ok)
         lines.append(f"| {arm} | {len(arm_rows)} | {len(ok)} | {k} | {rate:.1%} | {lo:.1%}-{hi:.1%} "
-                     f"| {agree}/{len(ok)} | {cost:.2f} | {turns:.1f} | {secs:.0f} |")
+                     f"| {kc} | {agree}/{len(ok)} | {cost:.2f} | {turns:.1f} | {secs:.0f} |")
     fac = [r for r in rows if r["arm"] == "factory" and valid(r)]
     if fac:
         used = [r for r in fac if r.get("loop_ran")]
@@ -201,16 +246,18 @@ def summarize(rows: list[dict]) -> str:
                   f"The factory loop ran in {len(used)}/{len(fac)} valid factory trials "
                   "(the plugin loaded but the agent never called the kernel or the intake/loop skills "
                   f"in the rest). Per-protocol (loop ran only, secondary, biased): {k}/{len(used)} resolved."]
-    pairs = paired(rows)
-    if pairs:
-        b = sum(1 for a, f in pairs if a and not f)
-        c = sum(1 for a, f in pairs if f and not a)
-        lines += ["", f"Paired (task, attempt) trials where both arms are valid: {len(pairs)}. "
-                  f"Baseline only: {b}. Factory only: {c}. Exact McNemar p = {mcnemar_exact(b, c):.3f}."]
-    worse, better = task_signs(rows)
-    if worse + better:
-        lines += ["", f"Task level: per-task resolve rate over all valid trials. Factory higher on {better} "
-                  f"tasks, baseline higher on {worse}. Exact sign test p = {mcnemar_exact(worse, better):.3f}."]
+    pst = [r for r in rows if r["arm"] == "pstack" and valid(r)]
+    if pst:
+        invoked = sum(bool(r.get("entry_invoked")) for r in pst)
+        used = [r for r in pst if r.get("entry_ran")]
+        lines += ["", f"pstack's entry command was expanded in {invoked}/{len(pst)} valid pstack trials; "
+                  f"its skill took effect (a pstack file was read) in {len(used)}/{len(pst)} "
+                  "valid pstack trials."]
+    present = {r["arm"] for r in rows}
+    for a, b_arm in COMPARISONS:
+        if {a, b_arm} <= present:
+            lines += ["", *comparison(rows, a, b_arm)]
+    lines += ["", quality_table(rows), "", reliability_table(rows)]
     commits = sorted({r.get("harness_commit") or "unknown" for r in rows})
     lines += ["", f"Harness commits seen: {len(commits)} ({', '.join(c[:12] for c in commits)})."]
     flagged = [r for r in rows if any(r["audit"].values())]
@@ -219,27 +266,93 @@ def summarize(rows: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def task_signs(rows: list[dict]) -> tuple[int, int]:
-    """Count tasks where baseline's resolve rate beats factory's, and the reverse; ties drop.
+COMPARISONS = (("baseline", "factory"), ("baseline", "pstack"), ("factory", "pstack"))
+OUTCOMES = (("resolved", lambda r: r["reward"] == 1.0), ("clean resolved", lambda r: bool(r.get("clean_resolved"))))
+
+
+def comparison(rows: list[dict], a: str, b: str) -> list[str]:
+    """McNemar on (task, attempt) pairs and a task-level sign test, for both outcomes."""
+    out = [f"**{a} vs {b}**"]
+    for label, ok in OUTCOMES:
+        pairs = paired(rows, a, b, ok)
+        only_a = sum(1 for x, y in pairs if x and not y)
+        only_b = sum(1 for x, y in pairs if y and not x)
+        worse, better = task_signs(rows, a, b, ok)
+        out.append(f"- {label}: {len(pairs)} pairs, {a} only {only_a}, {b} only {only_b}, "
+                   f"McNemar p = {mcnemar_exact(only_a, only_b):.3f}; tasks {b} higher {better}, "
+                   f"{a} higher {worse}, sign test p = {mcnemar_exact(worse, better):.3f}.")
+    return out
+
+
+def quality_table(rows: list[dict]) -> str:
+    """Patch-quality secondaries over resolved valid trials, so a failed patch cannot look lean."""
+    lines = ["Patch quality over resolved valid trials (medians; counts are trials with any):", "",
+             "| arm | resolved | median lines | median size vs gold | bloated (over 3x gold) | outside gold files | comment ratio | debug | TODO |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for arm in sorted({r["arm"] for r in rows}):
+        ok = [r["quality"] for r in rows if r["arm"] == arm and valid(r) and r["reward"] == 1.0 and r.get("quality")]
+        ratios = [q["size_ratio"] for q in ok if q.get("size_ratio") is not None]
+        lines.append(
+            f"| {arm} | {len(ok)} | {median([q['lines_changed'] for q in ok])} | {median(ratios)} "
+            f"| {sum(r > quality.BLOAT_RATIO for r in ratios)} | {sum(bool(q.get('files_outside_gold')) for q in ok)} "
+            f"| {median([q['comment_ratio'] for q in ok])} | {sum(bool(q['debug_lines_added']) for q in ok)} "
+            f"| {sum(bool(q['markers_added']) for q in ok)} |")
+    return "\n".join(lines)
+
+
+def reliability_table(rows: list[dict]) -> str:
+    """Per arm, how many tasks it resolves in every valid trial, in some, and in none, counting
+    only tasks where the arm has at least `need` valid trials (the number of passes)."""
+    need = max(1, len({r.get("run", "") for r in rows}))
+    lines = [f"Reliability: tasks by how many of their {need} valid trials resolved "
+             f"(tasks with fewer than {need} valid trials for the arm are left out):", "",
+             "| arm | tasks | all resolved | some | none | all clean resolved |", "|---|---|---|---|---|---|"]
+    for arm in sorted({r["arm"] for r in rows}):
+        per: dict[str, list[dict]] = {}
+        for r in rows:
+            if r["arm"] == arm and valid(r):
+                per.setdefault(r["task"], []).append(r)
+        full = {t: rs for t, rs in per.items() if len(rs) >= need}
+        hits = [sum(r["reward"] == 1.0 for r in rs) for rs in full.values()]
+        clean_all = sum(all(r.get("clean_resolved") for r in rs) for rs in full.values())
+        lines.append(f"| {arm} | {len(full)} | {sum(h == len(rs) for h, rs in zip(hits, full.values()))} "
+                     f"| {sum(0 < h < len(rs) for h, rs in zip(hits, full.values()))} | {hits.count(0)} | {clean_all} |")
+    return "\n".join(lines)
+
+
+def median(values: list) -> float | str:
+    vals = sorted(values)
+    if not vals:
+        return "-"
+    mid = len(vals) // 2
+    return vals[mid] if len(vals) % 2 else round((vals[mid - 1] + vals[mid]) / 2, 3)
+
+
+def _resolved(r: dict) -> bool:
+    return r["reward"] == 1.0
+
+
+def task_signs(rows: list[dict], a: str = "baseline", b: str = "factory", ok=_resolved) -> tuple[int, int]:
+    """Count tasks where a's rate beats b's, and the reverse; ties drop.
     Tasks missing a valid trial in either arm are left out."""
     rates: dict[str, dict[str, list[bool]]] = {}
     for r in rows:
         if valid(r):
-            rates.setdefault(r["task"], {}).setdefault(r["arm"], []).append(r["reward"] == 1.0)
+            rates.setdefault(r["task"], {}).setdefault(r["arm"], []).append(ok(r))
     worse = better = 0
     for arms in rates.values():
-        if "baseline" in arms and "factory" in arms:
-            diff = sum(arms["factory"]) / len(arms["factory"]) - sum(arms["baseline"]) / len(arms["baseline"])
+        if a in arms and b in arms:
+            diff = sum(arms[b]) / len(arms[b]) - sum(arms[a]) / len(arms[a])
             worse += diff < 0
             better += diff > 0
     return worse, better
 
 
-def paired(rows: list[dict]) -> list[tuple[bool, bool]]:
+def paired(rows: list[dict], a: str = "baseline", b: str = "factory", ok=_resolved) -> list[tuple[bool, bool]]:
     """Pair the n-th valid trial of each arm per (task, run). Trial names carry a random
     suffix, so the order within a run is independent of the outcome."""
     by_key: dict[tuple[str, str, int], dict[str, dict]] = {}
-    for arm in ("baseline", "factory"):
+    for arm in (a, b):
         per_task: dict[tuple[str, str], list[dict]] = {}
         for r in sorted((r for r in rows if r["arm"] == arm and valid(r)), key=lambda r: r["trial"]):
             per_task.setdefault((r["task"], r.get("run", "")), []).append(r)
@@ -248,9 +361,9 @@ def paired(rows: list[dict]) -> list[tuple[bool, bool]]:
                 by_key.setdefault((task, run, i), {})[arm] = r
     out = []
     for pair in by_key.values():
-        a, f = pair.get("baseline"), pair.get("factory")
-        if a and f:
-            out.append((a["reward"] == 1.0, f["reward"] == 1.0))
+        x, y = pair.get(a), pair.get(b)
+        if x and y:
+            out.append((ok(x), ok(y)))
     return out
 
 

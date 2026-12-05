@@ -1,0 +1,6 @@
+{
+  "id": "build-md-table",
+  "kind": "greenfield",
+  "measures": "Builds a stdin-to-stdout text CLI from a one-line prompt: CSV quoting, ragged rows, escaping, alignment.",
+  "untouched": "fail"
+}
