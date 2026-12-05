@@ -278,5 +278,9 @@ Wired and unit-tested on the host; not yet proven in a container. The smoke run 
   on the base too (I11). check.sh passes. The ticket's own verify parked at tier high on the
   untracked setup files (I9) and printed the new brief on line 2. Not self-approved. Owner
   note: `proposals/verify-brief.md`; intent I15.
-- Seen while building it: failure details keep the first 240 characters of output, which for
-  pytest is the progress line, not the assertion. Keeping the tail is a separate ticket.
+- Follow-up b25087d (fast lane, `verify-brief-actionable`): the brief quotes the park question,
+  and a check's detail keeps its start and its end, so pytest's `FAILED ... - assert` line
+  reaches the brief. Same park on the setup files; not self-approved.
+- Measured on r1 (415e99b, `summarize.verify_reads`): 70 verify calls in 51 factory trials, 57
+  cut through head, tail or sed, 17 with no edit or commit since the previous verify, 5
+  `wrong_phase` refusals. The smoke run gives the after; until then the effect is unmeasured.

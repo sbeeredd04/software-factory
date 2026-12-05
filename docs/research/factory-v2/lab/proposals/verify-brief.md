@@ -1,7 +1,8 @@
-# Proposal: `factory verify` prints a one-line brief first (SPINE AD-4 output row)
+# Proposal: `factory verify` prints a one-line brief first (SPINE Kernel CLI table)
 
-Status: implemented on the lab branch in d925c11, 2026-12-05. It adds one key to the verify
-JSON. The SPINE command table (the `verify` row lists `verdict`, `phase`, `tier`, `reviewer`,
+Status: implemented on the lab branch in d925c11 and b25087d, 2026-12-05. Wired and
+unit-tested; its effect on agents is not measured yet (the container smoke run measures it). It adds one key to the verify
+JSON. The SPINE Kernel CLI table (the `verify` row lists `verdict`, `phase`, `tier`, `reviewer`,
 `evidence[]`) would gain `brief`. Listed for the owner because it changes a kernel output.
 
 ## Problem
@@ -13,16 +14,26 @@ then ran verify again with `| sed -n 30,60p` to see the rest. Each verify re-run
 the second call either hit `wrong_phase` or, after a fail, spent another attempt. In one trial
 a fixable fail parked that way. Reordering keys would break the SPINE format rule.
 
+Counted in the r1 streams (`summarize.verify_reads`, 415e99b): the 51 factory trials made 70
+verify calls. 57 of them were cut through `head`, `tail` or `sed`, 17 came with no edit or commit
+since the previous verify, and 5 were refused with `wrong_phase`. 34 trials cut at least once.
+The cut count is a lower bound (filters through `grep` or `python` are not counted). The re-read
+count is an upper bound (edits made through Bash are not seen).
+
 ## Change
 
 - A top-level `brief` string. It sorts first, so it is on line 2 of the raw output.
-- After the checks run: verdict, phase, tier, attempts used of the budget, up to four failing
-  checks with a detail of at most 120 characters each and a count of the rest, the
-  inconclusive checks, the next step (seal, fix and verify again, or the question in
+- After the checks run: verdict, phase, tier, attempts used of the budget and how many fails
+  are left before a park, up to three failing checks and a count of the rest, the inconclusive
+  checks, the park question when the run parked, the next step (seal, fix and verify again, or the question in
   `factory run show` and the release command), and the sentence that verify runs again only
   after a change because each run re-runs every check and a fail spends an attempt.
-- A tier park: the reasons, that no check ran and no attempt was spent, where the question is,
-  and the release command.
+- A tier park: the question, that no check ran and no attempt was spent, and the release
+  command.
+- Each failing check's detail keeps the judge's words and the end of the output (b25087d). The
+  kernel's `_clip` keeps the first 80 and the last 155 characters instead of the first 240, so
+  pytest's `FAILED ... - assert` line and a traceback's last line reach the evidence and the
+  brief.
 - `references/verify.md` and the loop skill say to read the output whole, never through
   `head` or `tail`, and name `factory run release <id> --session <session>`.
 
@@ -36,15 +47,14 @@ a fixable fail parked that way. Reordering keys would break the SPINE format rul
   `tier-from-the-diff/reject-repeated-failures-park-as-a-tier-raise.py`, fails the same way on
   the base 59d062e (the known scaffold flaw in I11).
 - `bash scripts/check.sh` passes.
-- `factory verify verify-brief` parked at tier high on the two untracked local setup files
-  (as in I9) and printed this brief on line 2. Not self-approved.
+- `factory verify verify-brief` and `factory verify verify-brief-actionable` both parked at tier
+  high on the two untracked local setup files (as in I9) and printed the brief on line 2. Not
+  self-approved. After b25087d, 19 of 20 lab examples pass; the 20th is the I11 scaffold flaw.
 
 ## Not in this change
 
 - A verify that skips the checks when the tree has not changed since the last verdict. That
   changes the gate, so it is an owner decision.
-- Failure details keep the first 240 characters of a command's output (`_clip`). For pytest
-  and tracebacks the useful line is near the end. Keeping the tail is a separate ticket.
 
 ## What the owner decides
 

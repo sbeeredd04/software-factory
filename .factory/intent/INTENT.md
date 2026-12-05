@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 15
+Version: 16
 
 ## Specs
 
@@ -22,6 +22,7 @@ Version: 15
 ## Notes
 
 - **I15** (event; 2026-12-05T15:59:21Z): Implemented in d925c11: factory verify prints a brief key first (it sorts first under the canonical JSON rule): verdict, phase, tier, attempts used, up to four failing checks, the inconclusive ones, the next step, and that verify runs again only after a change. A tier park has its own brief. Cause: in quality3-r1 agents read verify through head, ran it again to read the rest, and the rerun spent an attempt or hit wrong_phase. The frozen examples fail on 59d062e and pass on d925c11; 16 of 17 earlier lab examples pass and the 17th fails on the base too (I11); check.sh passes. Verify parked at tier high on the untracked setup files (I9); not self-approved. Owner note: docs/research/factory-v2/lab/proposals/verify-brief.md.
+- **I16** (event; 2026-12-05T16:07:57Z): Implemented in b25087d: the verify brief quotes the park question, and a check's detail keeps its first 80 and last 155 characters, so pytest's FAILED line and a traceback's last line reach the evidence and the brief. Measured on r1 with summarize.verify_reads (415e99b): 70 verify calls in 51 factory trials, 57 cut through head, tail or sed, 17 with no edit or commit since the previous verify, 5 wrong_phase refusals. The brief's effect on agents is unmeasured until the smoke run. Verify parked at tier high on the untracked setup files (I9); not self-approved.
 
 ## Lessons
 
