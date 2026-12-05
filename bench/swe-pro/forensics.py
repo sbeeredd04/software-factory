@@ -69,6 +69,19 @@ def result_text(block: dict | None) -> str:
     return str(content or "")
 
 
+HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n(.*?)\n\s*\2\b", re.S)
+
+
+def blank_heredocs(cmd: str) -> str:
+    """Replace heredoc bodies with spaces of the same length, so offsets survive and text
+    written into a file (an 'import pytest' line) is not read as a command."""
+    def blank(match: re.Match) -> str:
+        start, end = match.span(3)
+        body = match.string[start:end]
+        return match.group(0).replace(body, re.sub(r"[^\n]", " ", body), 1)
+    return HEREDOC_RE.sub(blank, cmd)
+
+
 def positions(call: dict) -> dict[str, int]:
     """Offset of the last match of each kind inside one call, so 'edit; test' orders correctly."""
     if call["name"] in EDIT_TOOLS:
@@ -77,8 +90,8 @@ def positions(call: dict) -> dict[str, int]:
         return {}
     cmd = str(call["input"].get("command", ""))
     found = {}
-    for kind, pattern in (("edit", EDIT_BASH_RE), ("test", TEST_RE)):
-        ends = [m.end() for m in pattern.finditer(cmd)]
+    for kind, pattern, text in (("edit", EDIT_BASH_RE, cmd), ("test", TEST_RE, blank_heredocs(cmd))):
+        ends = [m.end() for m in pattern.finditer(text)]
         if ends:
             found[kind] = ends[-1]
     return found
@@ -104,7 +117,7 @@ def classify(call: dict) -> set[str]:
     kinds = set()
     if FACTORY_RE.search(cmd):
         kinds.add("factory")
-    if TEST_RE.search(cmd):
+    if TEST_RE.search(blank_heredocs(cmd)):
         kinds.add("test")
     if BUILD_RE.search(cmd):
         kinds.add("build")
@@ -167,7 +180,8 @@ def trial_row(trial: Path) -> dict:
         "regrade": regrade.get("reward"),
         "inplace_patch_failed": "Failed to apply test patch" in verifier,
         "exception": exc.get("exception_type"),
-        "exit_137": "137" in str(exc.get("exception_message", "")),
+        "exit_137": "(exit 137)" in str(exc.get("exception_message", "")),
+        "cost_harbor_usd": (result.get("agent_result") or {}).get("cost_usd"),
         "cost_usd": final.get("total_cost_usd"), "turns": final.get("num_turns"),
         "seconds": round((final.get("duration_ms") or 0) / 1000, 1),
         "tool_calls": len(calls), "subagent_calls": sum(c["sub"] for c in calls),

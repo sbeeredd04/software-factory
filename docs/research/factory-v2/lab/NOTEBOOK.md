@@ -43,6 +43,38 @@ Command classes are heuristics on Bash text, checked on a sample of baseline com
 - Failure classes among re-grade failures (baseline / factory / pstack): killed 137 1/2/2,
   final edit untested 6/5/4, wrong after a test 8/4/7, parked 0/1/0.
 
-Reading: factory's verification is the right instinct (it tests more), but its gate is
-miscalibrated. It fails on conditions the change did not cause, so the agent either spends
-turns arguing with it or parks working code. H2 and H3 are supported on the dev set.
+### Corrections and checks (same day, after review)
+
+- `test_after_last_edit` was hand-checked on 15 sampled trials (5 per arm): 14 agree with my
+  reading; one (a baseline vuls trial) rests on a background test output I could not see. Test
+  words inside heredoc bodies no longer count as a test run; the counts did not change.
+- In-place mechanism, exact: the gold test patch failed to apply in 18 of 18 factory trials that
+  both committed and touched a file the test patch also changes, and in 0 of 18 that committed
+  without touching one and 0 of 5 that touched one without committing.
+- Why `bug-repro` fires: `factory begin` on an ask with no ticket writes `kind: bug` whenever
+  the lane is fast (`begin.py` `_write_ticket`), and the default lane for any ask is fast ("a
+  specified fix"). Every SWE-bench Pro feature became a bug ticket that then needs a
+  reproduction commit (`verify_run.py` `_bug_repro`). This is a kernel defect.
+- The whole-suite test command (`go test ./...`, `npm test`, `python3 -m pytest -q`) was
+  chosen by the bench adapter (`arms.py` `CHECKS`), not by factory. Of the 21 trials where a
+  failing verify test result is visible, 15 had a correct patch. The failure details are
+  environment or configuration: npm reports a missing test script, npm or jest not found, cgo
+  dependencies fail to compile, the whole Go suite times out at 900 s. Factory's gate has no base
+  comparison, so it cannot tell these from a regression; the bench made that gap visible.
+- Park causes (17 trials): tier escalation by diff size about 7, a failed verify (bug-repro and
+  environment test failures) about 5, an `environment` verdict after the 900 s suite timeout
+  about 4, one with no final text. Only one parked trial failed the re-grade.
+- Mean cost per trial: baseline 0.160, factory 0.264 (1.65x), pstack 0.219 (1.37x). Mean turns
+  7.9, 17.2 and 10.4. The stream totals match the summary within the 1/4/3 trials that have no
+  result event.
+- Turn overhead (mean tool calls per trial by class, factory minus baseline): factory CLI +2.7,
+  extra reads +2.2 (0.8 of them read factory docs), extra tests +1.4, git commits +1.1, Skill
+  loads +0.8, edits +0.7, monitors +0.5. About 5.4 calls per trial are factory bookkeeping
+  alone; the extra tests are the useful part. This is H1's direct evidence.
+- Two pilot ids were in the held-out 100; see Amendment 1 in [GOAL.md](GOAL.md).
+
+Reading: on the dev set factory tests more and has the highest re-grade count (39, within
+noise), so its mechanics do not lose trials. They cost turns (H1) and report a wrong status
+(parked, "verify did not pass") on correct code, because the gate judges the environment and
+the diff size rather than the change (H2 and H3 in that sense). The fixes differ by cause:
+lane and kind decoupled, a base-relative test check, and no size-based park when unattended.

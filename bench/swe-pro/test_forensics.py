@@ -66,3 +66,8 @@ def test_factory_subcommand_keeps_groups_and_drops_ids():
     found = [forensics.factory_subcommand(m) for m in
              forensics.FACTORY_RE.finditer("factory run show t; factory verify my-ticket")]
     assert found == ["run show", "verify"]
+
+
+def test_test_words_inside_a_heredoc_are_not_a_test_run():
+    call = {"name": "Bash", "input": {"command": "cat > t_test.py <<'EOF'\nimport pytest\nEOF\nls"}}
+    assert forensics.classify(call) == {"edit"}

@@ -11,17 +11,19 @@ must cost close to baseline; a vague ask must get the clarification or grounding
 On HARD-51 (SWE-bench Pro, one trial per arm, run quality3-r1) the three arms were within
 noise of each other, and the same arm repeated on a second run flipped on 21 to 26 percent of
 tasks. On the five-step sagas baseline passed 6/6 at the lowest cost; factory cost 2.4x
-baseline. Factory lost trials to its own mechanics (a park at the approval gate in unattended
-mode, a verify that hung, a done claimed without a test run), not only to model mistakes.
+baseline. Forensics on HARD-51 (see [NOTEBOOK.md](NOTEBOOK.md)) show factory's mechanics cost
+turns and report the wrong status (16 of 17 parked trials had a correct patch); they cost
+almost no trials on the pristine re-grade. The case for change is cost and honest status, and
+the ceiling the bare model already reaches.
 
 ## Sets
 
 - Development set: HARD-51, the 51 ids of scaleapi SWE-bench_Pro-os `v2/hard51_ids.txt`, and
   the trajectories already captured on it. All forensics and tuning use only this set.
-- Held-out set: `bench/swe-pro/results/heldout/ids.txt`, the first 100 of the 591 other V2
-  tasks ranked by `sha256('stackbench-heldout-v1:' + id)` (`bench/swe-pro/heldout.py`).
-  Frozen and committed before any factory change. Blocks of the next 100 in `ranked.txt` are
-  added only by a decision written before the run, never after seeing results.
+- Held-out set: `bench/swe-pro/results/heldout/ids.txt`, the first 200 of the 581 V2 tasks no
+  earlier run touched, ranked by `sha256('stackbench-heldout-v1:' + id)`
+  (`bench/swe-pro/heldout.py`). Frozen and committed before any factory change. More ids from
+  `ranked.txt` are added only by a decision written before the run, never after seeing results.
 
 ## Primary endpoint
 
@@ -29,11 +31,12 @@ Per-task pass fraction on the held-out set, three trials per arm per task, grade
 pristine-image re-grade. Arms: baseline, factory (the changed one), pstack, all on one harness
 commit, one Claude Code version, `claude-sonnet-5-5` for every agent and subagent.
 
-- Comparisons: factory vs baseline and factory vs pstack, paired by task, two-sided sign test
-  on per-task pass fractions (ties dropped), alpha 0.025 each.
-- Success: factory's pooled pass rate is no more than 3 points below either arm (stated as a
-  one-sided 97.5 percent bound) and its cost per task is at most 1.5x baseline. A claim of
-  "better" needs the sign test to reject.
+- Paired difference: for each task, factory's pass fraction minus the other arm's. Its mean
+  over tasks gets a 95 percent two-sided interval from a task-level bootstrap (10,000 resamples,
+  seed 0). Comparisons: factory vs baseline and factory vs pstack.
+- Success: the interval's lower bound is above -5 points for both comparisons, and factory's
+  mean cost per trial (total cost / trials) is at most 1.5x baseline's. A claim of "better"
+  needs a two-sided sign test on per-task pass fractions (ties dropped) to reject at 0.025.
 
 ## Secondary endpoints
 
@@ -44,6 +47,19 @@ commit, one Claude Code version, `claude-sonnet-5-5` for every agent and subagen
 - Blinded pairwise quality judgement of the final diffs.
 - Vague-ask track (designed in this lab, authored blind to the factory design): pass rate and
   the questions or assumptions each arm records.
+
+## Amendment 1 (2026-12-05, before any held-out trial)
+
+Power was recomputed from the two HARD-51 runs (47 tasks with two trials each for baseline and
+factory): within-task variance 0.128 and 0.106, between-task variance of the true difference
+0.013. At 100 tasks and three trials the standard error of the mean difference is 3.0 points,
+which gives 17 percent power for a 3-point non-inferiority margin when the arms are equal. The
+held-out set grows to 200 tasks (SE 2.1 points) and the margin to 5 points: 65 percent power at
+true equality, 99 percent to detect a 10-point gain, 54 percent for 5 points. Two pilot ids
+were in the first 100; every id an earlier run touched is now excluded. The cost criterion
+became the mean per trial, not the median. On HARD-51 the mean cost ratio was 1.65, so cost is
+the binding criterion today. 1,800 trials is about 59 points of weekly quota, so the held-out
+run waits for the quota reset and may span two weeks; both halves run the same harness commit.
 
 ## Validity rules (fixed now)
 
