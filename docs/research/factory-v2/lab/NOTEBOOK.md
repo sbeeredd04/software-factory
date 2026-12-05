@@ -79,8 +79,8 @@ Command classes are heuristics on Bash text, checked on a sample of baseline com
   frozen examples, written first, failed on the base for the forensics reasons: kind bug,
   `bug-repro: no reproduction commit`, no other route to discrimination.
 - Correction to the forensics reading above: the gate demands a discriminating check for
-  every ticket, not only bugs. With `kind: feature` alone, the 24 `bug-repro` failures would
-  have become 24 `discriminate` failures, because the fast lane writes no examples and the
+  every ticket, not only bugs. With `kind: feature` alone, the `bug-repro` failures (39 of 40
+  verdicts, see the recount below) would have become `discriminate` failures, because the fast lane writes no examples and the
   reproduction commit counted only for bugs. Kind chose the message and the skill's
   "reproduce first" instruction.
 - Change (f9aa0f2): begin writes `kind: feature` and records the lane in the ticket; verify
@@ -90,8 +90,10 @@ Command classes are heuristics on Bash text, checked on a sample of baseline com
 - `factory verify` parked the run before any check ran: tier high from two untracked local
   setup files (`.claude/settings.json`, `.factory/overrides.toml`), the cause that also parked
   T1. Not self-approved. By hand, the four examples fail on the base and pass on the change,
-  the seven T1 regression examples pass, and `check.sh` passes. The tier counting untracked
-  files the change did not make is a second kernel defect (H2).
+  the seven T1 regression examples pass, and `check.sh` passes. Whether the tier counting
+  untracked setup files is a kernel defect is unclassified: no bench park came from it, and it
+  has not been reproduced in a fresh project yet. AD-10 names `.factory/overrides.toml` as
+  always protected, so the fix is not to hide it from the tier.
 
 ### Analyst findings (workflow 1, read-only agents)
 
@@ -117,15 +119,39 @@ Command classes are heuristics on Bash text, checked on a sample of baseline com
 - The poteto principles split three ways, and each needs its own bench:
   - help both a real repo and this bench: kind and lane decoupled, base-relative checks, a
     loop-health check;
-  - help only the bench: no size park when unattended, a targeted test command in the
-    adapter;
+  - help only the bench: a targeted test command in the adapter, derived from repo facts or
+    the diff and never from the task's tests;
   - help only a long-lived repo: lint ratchet with proof, rule-to-enforcer table, safe-path
     wrappers, boundary checks, feature map, release self-test. These need a longitudinal
     bench (one repo, sequential tickets, seeded repeat mistakes) and are not judged on
     HARD-51.
 
+### Recount from the kernel run records (supersedes the stream counts above)
+
+Source: `factory_runs` in the 51 factory `agent/bench-meta.json` files of quality3-r1. The
+agent stream shows only the verify output the agent printed, so the earlier counts (24
+`bug-repro` fails, 21 test fails, "five by diff size", "size about 7") were undercounts and
+one misreading.
+
+- 45 runs, 6 trials without one. Final phases: build 24, parked 18, verify 3, done 0. Seal was
+  never called. 36 of 45 claims were still held when the trial ended.
+- 40 verdicts: 35 `fail`, 5 `environment`, 0 `pass`. `bug-repro` failed in 39 verdicts (33
+  runs) and passed in one run. The configured test failed in 25 runs; 17 of those passed the
+  re-grade.
+- 18 parks, 17 of which passed the re-grade:
+  - 12 reached tier high through `_escalate` (`verify_run.py`), which raises the tier one step
+    on every failed verdict. AD-10 lists only protected paths and size as tier inputs. A diff
+    over 150 lines parks after one failed verify, a small one after two, before the attempt
+    budget of 3 is spent, and the park question blames the diff.
+  - 1 reached high by size alone (1090 lines).
+  - 5 parked on an `environment` verdict (all teleport, `test: error`).
+- The factory ceremony audit (workflow 1) reached the same counts independently.
+
 Reading: on the dev set factory tests more and has the highest re-grade count (39, within
-noise), so its mechanics do not lose trials. They cost turns (H1) and report a wrong status
-(parked, "verify did not pass") on correct code, because the gate judges the environment and
-the diff size rather than the change (H2 and H3 in that sense). The fixes differ by cause:
-lane and kind decoupled, a base-relative test check, and no size-based park when unattended.
+noise), so its mechanics do not lose trials. But no run passed its own gate, so every factory
+trial ended with a wrong status on mostly correct code. The causes, in order of trials
+affected: no discriminating check the fast lane could produce (fixed on the lab branch in
+f9aa0f2), the configured suite judged without a base, and `_escalate` turning those false
+fails into parks. Size alone parked one run. The next kernel changes are `_escalate` and a
+base-relative test check, then a small container smoke test that must reach pass, seal and
+done before any 51-trial run.

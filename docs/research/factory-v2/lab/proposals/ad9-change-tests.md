@@ -11,11 +11,12 @@ reproduction commit. The fast lane writes no examples, and `factory begin` store
 fast-lane ask as `kind: bug`, so a specified feature could pass only through a commit named
 `test(<scope>): reproduce <id>` that touched test files alone and came before the fix.
 
-On the HARD-51 dev set (run quality3-r1), 45 of 51 factory trials called `factory begin`.
-`bug-repro` failed in the visible verify evidence of 24 of them and passed in none
-(`bench/swe-pro/results/quality3-r1-forensics/forensics.md`). The agents had written tests:
-factory trials edited a test file in 28 of 51 trials, as many as pstack and twice baseline.
-The gate did not accept the evidence it was given.
+On the HARD-51 dev set (run quality3-r1), 45 of 51 factory trials opened a run. Their run
+records (`factory_runs` in each trial's `agent/bench-meta.json`) hold 40 verdicts: 35
+`fail`, 5 `environment`, none `pass`. `bug-repro` failed in 39 of the 40 and in 33 of the
+45 runs; it passed in one run. The agents had written tests: factory trials edited a test file
+in 28 of 51 trials, as many as pstack and twice baseline. The gate did not accept the evidence
+it was given.
 
 ## Proposed rule
 
@@ -42,15 +43,17 @@ before the kind, so begin again stays on the lane it chose.
 - Skipped is still not a pass: with no example, reproduction or change test that
   discriminates, verify fails with `discriminate`.
 - The configured test and lint commands still run on the change only. Comparing them with
-  the base is a separate proposal.
+  the base is a separate proposal. Until it lands, this change alone moves few verdicts: the
+  configured test failed in 25 of the 45 runs, and any failure still raises the tier.
 
 ## Evidence on the lab branch
 
 - Four frozen examples under `.factory/tickets/fast-lane-evidence/examples/` fail on 246afea
   and pass on f9aa0f2.
 - The seven T1 regression examples pass on f9aa0f2.
-- `tests/test_lean.py` gains five tests, including one where the runner is targeted at the
-  new file and a data file under `tests/` is ignored. `bash scripts/check.sh` passed.
+- `tests/test_lean.py` gains four tests, including one where the runner is targeted at the
+  new file and a data file under `tests/` is ignored; the two bug-ticket tests now write a
+  `kind: bug` ticket first. `bash scripts/check.sh` passed.
 
 ## Risks
 
