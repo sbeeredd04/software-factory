@@ -227,8 +227,23 @@ def denied_calls(data: dict) -> list[str]:
     return out
 
 
-def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str) -> dict:
-    prompt = (task / "prompt.md").read_text().strip()
+def step_prompts(task: Path) -> list[Path]:
+    """The first prompt, then a saga's follow-up requests steps/step2.md, step3.md, ... in order."""
+    later = sorted(task.glob("steps/step*.md"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
+    return [task / "prompt.md", *later]
+
+
+def hidden_dirs(task: Path, upto: int | None) -> list[str]:
+    """A saga grades step k with hidden/step1..step k, so every earlier step is a regression test."""
+    if not (task / "hidden" / "step1").is_dir():
+        return ["/grader"]
+    count = upto or len(step_prompts(task))
+    return [f"/grader/step{k}" for k in range(1, count + 1)]
+
+
+def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
+              prompt_path: Path | None = None) -> dict:
+    prompt = (prompt_path or task / "prompt.md").read_text().strip()
     if arm == "factory":
         prompt = f"/factory:start {prompt}"
     elif arm == "pstack":
@@ -287,8 +302,9 @@ def pytest_counts(output: str) -> dict:
     return {kind: found.get(kind, 0) for kind in ("passed", "failed", "error")}
 
 
-def grade(name: str, task: Path, base: str) -> dict:
-    """Copy the hidden tests in only now, then run them against the working tree."""
+def grade(name: str, task: Path, base: str, upto: int | None = None) -> dict:
+    """Copy the hidden tests in only now, run them against the working tree, then remove them so
+    a later saga step never sees them."""
     copy_in(name, task / "hidden", "/grader")
     copy_in(name, task / "repo", "/orig")
     with tempfile.TemporaryDirectory() as tmp:
@@ -298,9 +314,12 @@ def grade(name: str, task: Path, base: str) -> dict:
     # Only python3 on PATH: an implementation that shells out to git or node (the oracles some
     # hidden tests were generated from) fails instead of passing.
     must(dexec(name, 'mkdir -p /tmp/gradebin && ln -sf "$(command -v python3)" /tmp/gradebin/python3'), "grade bin")
-    hidden = dexec(name, f"cd /work && PATH=/tmp/gradebin PYTHONPATH=/work {pytest} /grader", timeout=300)
+    dirs = " ".join(hidden_dirs(task, upto))
+    hidden = dexec(name, f"cd /work && PATH=/tmp/gradebin PYTHONPATH=/work {pytest} --import-mode=importlib {dirs}", timeout=600)
     visible = dexec(name, f"{pytest} tests", timeout=300)
     slop = dexec(name, "python3 /bench/slop.py /orig /work")
+    if upto is not None:
+        must(dexec(name, "rm -rf /grader /orig", user="root"), "remove hidden tests")
     dexec(name, "git add -N .")  # count new untracked files in the diff too
     numstat = dexec(name, f"git diff --numstat {base} -- . ':(exclude).factory' ':(exclude).claude'")
     added = removed = 0
@@ -342,6 +361,10 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         else:
             row["valid"] = True
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
+        prompts = step_prompts(task)
+        if len(prompts) > 1:
+            row.update(run_saga(name, arm, task, opts, raw_dir, trial_id, base, prompts))
+            return row
         row.update(run_agent(name, arm, task, opts, raw_dir, trial_id))
         # A run that hit the turn, budget or wall cap shipped whatever it had: it is graded and
         # counts, so a heavier arm's caps show up as failures instead of vanishing. A crash with
@@ -358,6 +381,36 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
     finally:
         sh(["docker", "rm", "-f", name])
     return row
+
+
+SUMMED = ("cost_usd", "num_turns", "wall_seconds", "output_tokens", "permission_denials")
+
+
+def run_saga(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
+             base: str, prompts: list[Path]) -> dict:
+    """Each request in a fresh session on the same repository, graded cumulatively after each."""
+    out: dict = {"steps": [], "valid": True, "capped": False, "models": [], "escalated": False}
+    for k, prompt in enumerate(prompts, 1):
+        ran = run_agent(name, arm, task, opts, raw_dir, f"{trial_id}-step{k}", prompt)
+        capped = ran["exit_code"] == 124 or str(ran["subtype"] or "").startswith("error_max")
+        clean = ran["exit_code"] == 0 and ran["subtype"] is not None and ran["is_error"] is not True
+        graded = grade(name, task, base, upto=k)
+        out["steps"].append({"step": k, "capped": capped, "clean": clean, "cost_usd": ran["cost_usd"],
+                             "num_turns": ran["num_turns"], "hidden_passed": graded["hidden_passed"],
+                             "hidden_total": graded["hidden_total"], "hidden_pass": graded["hidden_pass"]})
+        out["valid"] = out["valid"] and (clean or capped)
+        out["capped"] = out["capped"] or capped
+        out["escalated"] = out["escalated"] or ran["escalated"]
+        out["models"] = sorted(set(out["models"]) | set(ran["models"]))
+        for key in SUMMED:
+            out[key] = round((out.get(key) or 0) + (ran.get(key) or 0), 4)
+        out.update({key: ran[key] for key in ("exit_code", "subtype", "is_error", "result_tail", "asked_question")})
+        out.update({key: graded[key] for key in graded if key not in ("hidden_tail",)})
+    out["valid"] = out["valid"] and not out["escalated"]
+    out["steps_passed"] = sum(s["hidden_pass"] for s in out["steps"])
+    diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+    (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+    return out
 
 
 def dry_run_task(task: Path, opts: argparse.Namespace, stamp: str) -> dict:
@@ -385,9 +438,13 @@ def dry_run_task(task: Path, opts: argparse.Namespace, stamp: str) -> dict:
             if variant != "untouched" and not (task / variant).is_dir():
                 continue
             copy_in(name, task / "repo", f"/check/{variant}")
+            source = task / variant
+            if variant == "solution" and (source / "step1").is_dir():
+                source = source / f"step{len(step_prompts(task))}"  # a saga's final snapshot
             if variant != "untouched":
-                copy_in(name, task / variant, f"/check/{variant}")
-            proc = dexec(name, f"cd /check/{variant} && PATH=/tmp/gradebin PYTHONPATH=. {pytest} /grader")
+                copy_in(name, source, f"/check/{variant}")
+            dirs = " ".join(hidden_dirs(task, None))
+            proc = dexec(name, f"cd /check/{variant} && PATH=/tmp/gradebin PYTHONPATH=. {pytest} --import-mode=importlib {dirs}")
             got = "pass" if proc.returncode == 0 else "fail"
             row[f"{variant}_hidden"] = got
             row[f"{variant}_ok"] = got == expect
@@ -417,7 +474,8 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
     for r in rows:
         s = r.get("slop") or {}
         lines.append(
-            f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')}{' capped' if r.get('capped') else ''} | {r.get('hidden_pass')} | "
+            f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')}{' capped' if r.get('capped') else ''} | {r.get('hidden_pass')}"
+            f"{f' ({r["steps_passed"]}/{len(r["steps"])} steps)' if r.get('steps') else ''} | "
             f"{r.get('hidden_passed')}/{r.get('hidden_total')} | {r.get('visible_pass')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('output_tokens')} | "
             f"{r.get('wall_seconds')} | {r.get('permission_denials')} | {r.get('asked_question')} | "
             f"{s.get('net_code_lines')} | {s.get('duplicate_bodies_after')} | {s.get('unused_imports_after')} |"
