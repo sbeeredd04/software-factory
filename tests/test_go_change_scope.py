@@ -41,3 +41,9 @@ def test_without_a_tree_to_read_each_package_runs_whole(tmp_path: Path):
 
 def test_a_missing_file_runs_its_package_whole(tmp_path: Path):
     assert _repro_commands(GO, ["a/gone_test.go"], tmp_path) == ["go test -count=1 ./a"]
+
+
+def test_a_go_test_command_the_reader_cannot_read_runs_each_package_whole(tmp_path: Path):
+    files = _write(tmp_path, {"a/x_test.go": "package a\n\nfunc TestB(t *testing.T) {}\n"})
+    for command in ("go test ./... 2>&1", "go test $(go list ./...)"):
+        assert _repro_commands([command], files, tmp_path) == ["go test -count=1 ./a"]

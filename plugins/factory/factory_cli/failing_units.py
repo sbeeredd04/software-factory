@@ -7,14 +7,17 @@ in package list mode (`--- FAIL: TestX` inside a failing package, or a package w
 failed). Any other runner, or output these readers cannot place, gives None, and the caller keeps
 the whole-command comparison.
 
-A unit is a pytest node id (or a test file that failed to collect), a Go `package::TestName`, or
-a bare Go package whose build failed. A unit that fails on the change is a regression only on
+A unit is a pytest node id (or a test file that failed to collect), a Go `package::TestName`, a
+bare Go package whose build failed, or `package::` for a Go package that failed without naming a
+test (its binary exited early). A unit that fails on the change is a regression only on
 positive evidence, and its file must be part of the change's tree. "passes on the base" needs the
 base run to name that very unit as passed: the base side runs with base_env, which makes pytest
 list each pass (`PASSED <id>`, as many as its tally counts) and go test print `--- PASS: TestX`.
 A unit the base skipped, deselected, xfailed or never reached is not a pass there. "builds on the
-base" needs a base package that ran to its end. "is not on the base" reads the base tree: the
-file, or the test's declaration, is missing. Nothing read here reaches a shell.
+base" needs a base package that ran to its end. A package that names no failing test passed on the
+base only when its base run ended `ok` and listed passes and nothing skipped or failed. "is not on
+the base" reads the base tree: the file, or the test's declaration, is missing. Nothing read here
+reaches a shell.
 """
 
 from __future__ import annotations
@@ -81,7 +84,7 @@ def base_env(kind: str, environ: Mapping[str, str]) -> dict[str, str]:
 
 
 def failing(kind: str, output: str) -> list[str] | None:
-    """The units a failing run names, in order; None when the output does not name them all."""
+    """The units a failing run names, in order; None when the output cannot be placed."""
     if kind == "pytest":
         read = _py_read(output)
         units = read[0] if read else None
@@ -215,7 +218,7 @@ def _go_blocks(output: str) -> dict[str, dict]:
     return blocks
 
 
-def _go_failing(output: str) -> list[str] | None:
+def _go_failing(output: str) -> list[str]:
     units: list[str] = []
     for package, block in _go_blocks(output).items():
         if block["word"] != "FAIL":
@@ -224,8 +227,9 @@ def _go_failing(output: str) -> list[str] | None:
             units.append(package)
             continue
         names = [name for name, result in block["tests"].items() if result == "FAIL"]
-        if not names:
-            return None  # a package that failed without naming a test: a panic outside one, TestMain
+        if not names:  # the binary exited early: log.Fatal, os.Exit, TestMain, a panic outside a test
+            units.append(f"{package}::")
+            continue
         units.extend(f"{package}::{name}" for name in names)
     return units
 
@@ -253,14 +257,26 @@ def _go_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[st
         return {}
     found: dict[str, list[str]] = {}
     for unit in units:
-        package, _, name = unit.partition("::")
+        package, sep, name = unit.partition("::")
         rel = _go_rel(package, module)
         if rel is None:
+            continue
+        if sep and not name:  # failed on the change without naming a test
+            if _go_clean_pass(rel, blocks.get(package), trees):
+                found.setdefault(PASSES, []).append(package)
             continue
         reason = _go_reason(name, rel, blocks.get(package), trees)
         if reason:
             found.setdefault(reason, []).append(unit)
     return found
+
+
+def _go_clean_pass(rel: str, block: dict | None, trees: Trees) -> bool:
+    """The base ran the package to `ok`, listing passes and nothing skipped or failed."""
+    mine = any(path.endswith(".go") and PurePosixPath(path).parent.as_posix() == rel for path in trees.files)
+    if not mine or block is None or block["broken"] or block["stopped"] or block["word"] != "ok":
+        return False
+    return set(block["tests"].values()) == {"PASS"}
 
 
 def _go_reason(name: str, rel: str, block: dict | None, trees: Trees) -> str | None:

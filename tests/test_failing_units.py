@@ -167,8 +167,8 @@ def test_go_panic_keeps_the_tests_that_printed_fail():
     assert fu.failing("go", GO_PANIC) == ["example.com/m/a::TestBad", "example.com/m/a::TestPanic"]
 
 
-def test_go_package_failing_without_a_test_name_is_unreadable():
-    assert fu.failing("go", "panic: in init\nFAIL\texample.com/m/a\t0.005s\nFAIL\n") is None
+def test_go_a_package_failing_without_a_test_name_is_a_unit_of_its_own():
+    assert fu.failing("go", "panic: in init\nFAIL\texample.com/m/a\t0.005s\nFAIL\n") == ["example.com/m/a::"]
 
 
 GO_MOD = "module example.com/m\n\ngo 1.22\n"
@@ -282,3 +282,35 @@ def test_go_a_build_failure_outside_the_change_or_the_module_is_never_blamed(tmp
     trees = _go_trees(tmp_path, {"a/a_test.go": _tests("TestBad")}, {"a/a_test.go": _tests("TestBad")})
     units = ["example.com/m/gen", "other.org/x", "other.org/x::TestX"]
     assert fu.unexplained("go", "go test ./...", units, GO_SUITE, trees) is None
+
+
+GO_DB_EXIT = "2024/01/01 00:00:00 DATABASE_URL is not set\nFAIL\texample.com/m/db\t0.003s\n"
+GO_CHANGE_SHOP = GO_DB_EXIT + "--- FAIL: TestPrice (0.00s)\n    p_test.go:7: bad\nFAIL\nFAIL\texample.com/m/shop\t0.001s\nFAIL\n"
+GO_V_SHOP = GO_DB_EXIT + "=== RUN   TestPrice\n--- PASS: TestPrice (0.00s)\nPASS\nok  \texample.com/m/shop\t0.001s\nFAIL\n"
+
+
+def test_go_a_test_the_base_lists_passing_is_blamed_beside_a_package_that_names_no_test(tmp_path: Path):
+    files = {"db/db.go": "package db\n", "db/main_test.go": _tests("TestOpen"), "shop/p_test.go": _tests("TestPrice")}
+    trees = _go_trees(tmp_path, files, files)
+    units = fu.failing("go", GO_CHANGE_SHOP)
+    assert units == ["example.com/m/db::", "example.com/m/shop::TestPrice"]
+    assert fu.unexplained("go", "go test ./...", units, GO_V_SHOP, trees) == {"passes": ["example.com/m/shop::TestPrice"]}
+
+
+GO_V_CLEAN = "=== RUN   TestA\n--- PASS: TestA (0.00s)\nPASS\nok  \texample.com/m/a\t0.001s\n"
+GO_V_WITH_SKIP = "=== RUN   TestA\n--- PASS: TestA (0.00s)\n=== RUN   TestS\n--- SKIP: TestS (0.00s)\nPASS\nok  \texample.com/m/a\t0.001s\n"
+GO_V_FINISHED_RED = "=== RUN   TestA\n--- PASS: TestA (0.00s)\n=== RUN   TestB\n--- FAIL: TestB (0.00s)\nFAIL\nFAIL\texample.com/m/a\t0.001s\nFAIL\n"
+
+
+def test_go_a_package_that_names_no_test_is_blamed_only_when_the_base_listed_only_passes(tmp_path: Path):
+    files = {"a/a.go": "package a\n", "a/a_test.go": _tests("TestA", "TestB", "TestS")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], GO_V_CLEAN, trees) == {"passes": ["example.com/m/a"]}
+    for base in ("ok  \texample.com/m/a\t0.001s\n", GO_V_WITH_SKIP, GO_V_FINISHED_RED, GO_V_MAIN_EXIT.replace("/db", "/a")):
+        assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], base, trees) is None
+
+
+def test_go_a_package_that_names_no_test_outside_the_change_is_never_blamed(tmp_path: Path):
+    ignored = ("a/a.go", "a/a_test.go")
+    trees = _go_trees(tmp_path, {"go.sum": ""}, {"a/a.go": "package a\n", "a/a_test.go": _tests("TestA")}, ignored=ignored)
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/a::", "other.org/x::"], GO_V_CLEAN, trees) is None

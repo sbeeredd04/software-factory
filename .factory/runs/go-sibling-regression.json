@@ -1,0 +1,227 @@
+{
+  "attempts": 1,
+  "base_sha": "a9eda4c7ffe93e8555f64f9fb746a9a0e4e9aba1",
+  "branch": "feat/factory-lab-pertest",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-05T20:44:07Z",
+      "detail": {
+        "base_sha": "a9eda4c7ffe93e8555f64f9fb746a9a0e4e9aba1",
+        "branch": "feat/factory-lab-pertest"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T20:44:07Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T20:44:07Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T20:44:23Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: _go_failing returns package:: for a failing package that names no test instead of None; _go_unexplained blames it as passes only when the base block ended ok, listed passes and no skip or fail, else leaves it unblamed while other units are still judged; _repro_commands narrows the go change test only when failing_units.runner reads the command, otherwise runs the package whole"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:49:10Z",
+      "detail": {
+        "from": "build",
+        "note": "unit tests 49 pass, check.sh passes; examples fail on a9eda4c and pass on the change; 10 Go finder scenarios on golang:1.22: findings 6 and 20 now fail with the right blame, 8 unchanged"
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T20:49:18Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "281 lines changed in 9 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T20:49:25Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/go-sibling-regression/examples/NO_REJECT.md",
+            "command": "",
+            "detail": "no runnable command",
+            "result": "skipped"
+          },
+          {
+            "check": ".factory/tickets/go-sibling-regression/examples/accept-a-go-test-command-the-reader-cannot-read-keeps-the-whole-package-change-test.py",
+            "command": "python3 .factory/tickets/go-sibling-regression/examples/accept-a-go-test-command-the-reader-cannot-read-keeps-the-whole-package-change-test.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/go-sibling-regression/examples/accept-a-package-the-change-makes-exit-early-is-blamed-when-the-base-listed-only-passes.py",
+            "command": "python3 .factory/tickets/go-sibling-regression/examples/accept-a-package-the-change-makes-exit-early-is-blamed-when-the-base-listed-only-passes.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/go-sibling-regression/examples/accept-a-sibling-test-the-change-breaks-is-blamed-beside-a-package-that-names-no-test.py",
+            "command": "python3 .factory/tickets/go-sibling-regression/examples/accept-a-sibling-test-the-change-breaks-is-blamed-beside-a-package-that-names-no-test.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_failing_units.py",
+            "detail": "fails on the change (base exit 1, change exit 1): Traceback (most recent call last): File \"/…/github/sf-lab-pertest/tests/test_failing_units.py\", line 14, in <module> from factory_cli import failing_units as fu ModuleNotFoundError: No module named 'factory_cli'",
+            "result": "fail"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_go_change_scope.py",
+            "detail": "fails on the change (base exit 1, change exit 1): Traceback (most recent call last): File \"/…/github/sf-lab-pertest/tests/test_go_change_scope.py\", line 7, in <module> from factory_cli.verify_run import _repro_commands ModuleNotFoundError: No module named 'factory_cli'",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "fail"
+      },
+      "event": "verdict",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:49:55Z",
+      "detail": {
+        "computed": "high",
+        "previous": "high",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "281 lines changed in 9 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:49:55Z",
+      "detail": {
+        "session": "lab-opus-1205"
+      },
+      "event": "released",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:50:09Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:50:09Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff: tier high (protected local files, 281 lines). Verify ran once: the three examples discriminate and T1 passes; the change-test failed on both sides only because no checks.test is configured here, so python3 tests/x.py cannot import factory_cli"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T20:50:09Z",
+      "detail": {
+        "session": "lab-opus-1205"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 21,
+  "phase": "parked",
+  "question": "Approve the tier-high change go-sibling-regression (judge a nameless Go package failure as its own unit; narrow the Go change test only for commands failing_units reads)? Also: configure checks.test for this repository so verify's change-test runs under pytest.",
+  "schema": 1,
+  "ticket": "go-sibling-regression",
+  "tier": "high"
+}

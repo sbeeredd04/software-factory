@@ -251,7 +251,9 @@ def _repro_commands(commands: list[str], files: list[str], root: Path | None = N
         if "pytest" in cmd and tests:
             return [f"{cmd} {path}" for path in tests]
         if cmd.startswith("go test") and tests:
-            return _go_change_commands(tests, root)
+            # Narrow only a command failing_units reads: then the configured check judges the
+            # package's other tests one at a time. Otherwise each package runs whole and guards them.
+            return _go_change_commands(tests, root if failing_units.runner(cmd) == "go" else None)
         return [cmd]
     return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
 
