@@ -232,7 +232,9 @@ Next, in order: the bench Bash settings, the verify re-read fix, the small skill
 A7, A4b, A5b), a per-test base comparison, then the container smoke test (Python, Go, JS) that
 must reach pass, seal and done and that probes the base checkout.
 
-### Bench fix: the harness's Bash settings now reach the claude process
+### Bench fix: the harness's Bash settings are wired to the claude process
+
+Wired and unit-tested on the host; not yet proven in a container. The smoke run proves it.
 
 - Cause: Harbor's `ClaudeCode.run()` (harbor 0.27.0, `agents/installed/claude_code.py`) builds
   the env of the main `claude -p` call itself, from auth and a few fixed keys. The harness passed
@@ -247,7 +249,9 @@ must reach pass, seal and done and that probes the base checkout.
 - Self-check: `summarize.py` now prints, per arm, how many trials have a Stop hook log (the hook
   writes only when `FACTORY_STOP_LOG` reached the process) and how many had a command moved to
   the background. On quality3-r1 it prints 0/51 proven in every arm and 18, 30 and 23 trials
-  with a move, so the uneven harness effect is on the record.
+  with a move, so the uneven harness effect is on the record. A trial killed before Stop fires
+  reads unproven even when the env arrived, so the direct signal is zero moves to the
+  background plus the `sleep 150` probe below.
 - Consequences: r1's stop-hook metric is void (0 of 153 logged). No dev-set candidate is compared
   with r1's baseline or pstack: every arm re-runs on the fixed commit, or the comparison is
   labelled confounded. Timeout-driven findings (environment verdicts, hung verify, A4b) were all
@@ -259,3 +263,20 @@ must reach pass, seal and done and that probes the base checkout.
 - New risk to measure in the smoke run: with a 25-minute foreground default and no backgrounding,
   one hung command costs 25 minutes. Record the longest Bash call and the agent-timeout rate, and
   add a probe: a foreground `sleep 150` with no timeout argument must finish in the foreground.
+
+### Verify brief (d925c11)
+
+- Cause: canonical JSON sorts keys, so verify printed `escalated` and the evidence list first and
+  `verdict` near the end. Agents read it through `head`, ran verify again to see the rest, and
+  the rerun spent an attempt or hit `wrong_phase`. One fixable r1 fail parked that way.
+- Fix: a `brief` key, which sorts first: verdict, phase, tier, attempts used, up to four failing
+  checks, the inconclusive ones, the next step, and "verify again only after a change". A tier
+  park has its own brief. The loop skill says to read the output whole and names
+  `factory run release`.
+- Dogfood ticket `verify-brief` (full lane): three frozen examples assert on raw stdout and
+  fail on 59d062e, pass on d925c11. Earlier lab examples by hand: 16 of 17 pass; the 17th fails
+  on the base too (I11). check.sh passes. The ticket's own verify parked at tier high on the
+  untracked setup files (I9) and printed the new brief on line 2. Not self-approved. Owner
+  note: `proposals/verify-brief.md`; intent I15.
+- Seen while building it: failure details keep the first 240 characters of output, which for
+  pytest is the progress line, not the assertion. Keeping the tail is a separate ticket.

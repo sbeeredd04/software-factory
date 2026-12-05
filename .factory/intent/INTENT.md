@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 14
+Version: 15
 
 ## Specs
 
@@ -18,6 +18,10 @@ Version: 14
 - **I10** (event; 2026-12-05T15:01:53Z): Correction to I8: the verify gate demands a discriminating check for every ticket (_needs_discrimination), and kind bug only chose which message fired and told the build skill to commit a reproduction first. Fixed in f9aa0f2: begin writes kind feature with the chosen lane in the ticket, and verify accepts a change test, any test file the diff adds or edits that fails on the base and passes on the change. This extends SPINE AD-9; an amendment proposal is in docs/research/factory-v2/lab/proposals/ad9-change-tests.md for the owner.
 - **I12** (event; 2026-12-05T15:17:38Z): Fixed in 5061948: the risk tier comes only from the AD-10 inputs, protected paths and size. _escalate, which raised the tier one step on every failed verdict, is removed; it caused 12 of 18 factory parks on the HARD-51 dev set, 11 of them on code that passed the re-grade. The AD-8 attempt budget still parks a run that keeps failing, with the budget question. The verify JSON field escalated is now true only for a tier park. Note for the owner: docs/research/factory-v2/lab/proposals/tier-from-the-diff.md.
 - **I13** (event; 2026-12-05T15:33:29Z): Implemented in 74e936c: a configured test or lint command that fails on the change runs again on a clean checkout of base_sha. Passing there is fail, named as a regression; failing there too is inconclusive, listed in the verify JSON, never a pass and never discrimination; a base run that does not finish leaves the fail standing (deliberately not error: the change-side failure is real evidence). A change test whose command is the configured whole suite is inconclusive when red on both sides; one that names a changed test file stays a strict fail. Expected effect counted first: of the 25 dev-set runs with a failing configured test, 11 ran npm test (no flip without a scoped command), 18 edited no test file, and at most 3 could flip. Known limit pinned in 3de06c0: the base checkout has no ignored files. Owner note: docs/research/factory-v2/lab/proposals/ad9-base-relative-checks.md.
+
+## Notes
+
+- **I15** (event; 2026-12-05T15:59:21Z): Implemented in d925c11: factory verify prints a brief key first (it sorts first under the canonical JSON rule): verdict, phase, tier, attempts used, up to four failing checks, the inconclusive ones, the next step, and that verify runs again only after a change. A tier park has its own brief. Cause: in quality3-r1 agents read verify through head, ran it again to read the rest, and the rerun spent an attempt or hit wrong_phase. The frozen examples fail on 59d062e and pass on d925c11; 16 of 17 earlier lab examples pass and the 17th fails on the base too (I11); check.sh passes. Verify parked at tier high on the untracked setup files (I9); not self-approved. Owner note: docs/research/factory-v2/lab/proposals/verify-brief.md.
 
 ## Lessons
 
