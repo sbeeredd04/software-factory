@@ -6,13 +6,17 @@ Each trial runs in a fresh Docker container. Standard library only. See README.m
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,13 +27,28 @@ RESULTS = BENCH / "results"
 AUTH_ENV = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
 MARKETPLACE = "software-factory"
 MODULES = ("factory", "factory-design")
-ARMS = ("baseline", "factory")
+ARMS = ("baseline", "factory", "pstack")
 FACTORY_SRC = "/opt/factory-src"
+# Every arm runs this model, and every subagent is forced onto it, so no arm escalates to a
+# larger model (pstack's own agent file names Opus). code.claude.com/docs/en/sub-agents
+DEFAULT_MODEL = "claude-sonnet-5-5"
+LARGER_MODELS = ("opus", "fable")
+
+
+def load_pstack():
+    """bench/swe-pro/pstack.py holds pstack's pin and staging; it does not need Harbor."""
+    spec = importlib.util.spec_from_file_location("bench_pstack", BENCH / "swe-pro" / "pstack.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PSTACK = load_pstack()
 # Both arms get exactly these tools pre-approved. The factory arm also gets the allow rules
 # its own setup merges into .claude/settings.json; that difference is part of what we measure.
 SHARED_TOOLS = (
     "Read", "Glob", "Grep", "Edit", "Write", "Skill", "Agent",
-    "Bash(python3 -m pytest *)", "Bash(python3 -m pytest)",
+    "Bash(python3 -m pytest *)", "Bash(python3 -m pytest)", "Bash(python3 *)",
     "Bash(git status *)", "Bash(git status)", "Bash(git diff *)", "Bash(git diff)",
     "Bash(git log *)", "Bash(git add *)", "Bash(git commit *)",
 )
@@ -115,12 +134,13 @@ def auth_vars(env) -> list[str]:
     return ["ANTHROPIC_API_KEY"] if env.get("ANTHROPIC_API_KEY") else []
 
 
-def start_container(image: str, name: str, with_auth: bool) -> list[str]:
+def start_container(image: str, name: str, with_auth: bool, model: str = DEFAULT_MODEL) -> list[str]:
     """Start a container. Auth goes in by variable name only, so values never enter argv or logs.
 
     FACTORY_UNATTENDED=1 is set for both arms: the factory parks on a question instead of
     waiting, and the baseline never reads it."""
-    args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1"], []
+    args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1",
+                  "--env", f"CLAUDE_CODE_SUBAGENT_MODEL={model}", "--env", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1"], []
     for var in auth_vars(os.environ) if with_auth else ():
         args += ["--env", var]
         used.append(var)
@@ -166,6 +186,26 @@ def factory_setup(name: str, dry_run: bool) -> dict:
     return info
 
 
+def pstack_setup(name: str) -> dict:
+    """Install pstack at its pinned commit, project scope, with every role on the session model."""
+    staged = PSTACK.stage_pstack()
+    try:
+        must(dexec(name, f"mkdir -p {PSTACK.PSTACK_SRC}", user="root"), "mkdir pstack src")
+        for part in (".claude-plugin", "pstack"):
+            must(sh(["docker", "cp", str(staged / part), f"{name}:{PSTACK.PSTACK_SRC}/{part}"]), f"copy {part}")
+    finally:
+        subprocess.run(["rm", "-rf", str(staged)], check=False)
+    must(dexec(name, f"chmod -R a+rX {PSTACK.PSTACK_SRC}", user="root"), "chmod pstack src")
+    rule = shlex.quote(PSTACK.PSTACK_RULE)
+    must(dexec(name, f'mkdir -p "$HOME/.claude/rules" && printf %s {rule} > "$HOME/.claude/rules/pstack-models.md"'), "pstack rule")
+    must(claude_cli(name, f"plugin marketplace add {PSTACK.PSTACK_SRC}", False), "pstack marketplace add")
+    must(claude_cli(name, f"plugin install pstack@{PSTACK.PSTACK_MARKETPLACE} --scope project", False), "install pstack")
+    listed = claude_cli(name, "plugin list --json", False)
+    must(dexec(name, "git add -A && git commit -qm 'pstack setup' || true"), "commit setup")
+    return {"pstack_commit": PSTACK.PSTACK_COMMIT, "plugins": listed.stdout.strip()[-4000:],
+            "plugins_ok": f"pstack@{PSTACK.PSTACK_MARKETPLACE}" in listed.stdout}
+
+
 def parse_result(stdout: str) -> dict:
     for chunk in (stdout.strip(), *reversed(stdout.strip().splitlines())):
         try:
@@ -191,6 +231,8 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
     prompt = (task / "prompt.md").read_text().strip()
     if arm == "factory":
         prompt = f"/factory:start {prompt}"
+    elif arm == "pstack":
+        prompt = f"{PSTACK.PSTACK_ENTRY} {prompt}"
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "prompt.md").write_text(prompt + "\n")
         copy_in(name, Path(tmp), "/bench")
@@ -198,9 +240,7 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "--output-format", "json", "--max-turns", str(opts.max_turns),
         "--permission-mode", "dontAsk", "--max-budget-usd", str(opts.max_budget_usd),
     ]
-    if opts.model:
-        flags += ["--model", opts.model]
-    flags += ["--allowedTools", *SHARED_TOOLS]
+    flags += ["--model", opts.model, "--allowedTools", *SHARED_TOOLS, *(["Bash"] if opts.open_bash else [])]
     script = (
         f"timeout --signal=INT --kill-after=30 {opts.timeout} "
         f'claude -p "$(cat /bench/prompt.md)" {" ".join(shlex.quote(f) for f in flags)}'
@@ -218,7 +258,10 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
     data = parse_result(stdout)
     usage = data.get("usage") or {}
     text = str(data.get("result") or "")
+    models = sorted((data.get("modelUsage") or {}).keys())
     return {
+        "models": models,
+        "escalated": any(big in m for m in models for big in LARGER_MODELS if big not in opts.model),
         "exit_code": code,
         "wall_seconds": round(time.time() - started, 1),
         "subtype": data.get("subtype"),
@@ -234,6 +277,14 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "asked_question": "?" in text,
         "result_tail": text[-500:],
     }
+
+
+def pytest_counts(output: str) -> dict:
+    """Passed, failed and errored counts from pytest's last summary line."""
+    lines = [l for l in output.strip().splitlines() if re.search(r"\d+ (passed|failed|errors?)\b", l)]
+    last = lines[-1] if lines else ""
+    found = {kind: int(n) for n, kind in re.findall(r"(\d+) (passed|failed|error)", last)}
+    return {kind: found.get(kind, 0) for kind in ("passed", "failed", "error")}
 
 
 def grade(name: str, task: Path, base: str) -> dict:
@@ -254,8 +305,11 @@ def grade(name: str, task: Path, base: str) -> dict:
         a, r, _ = (line.split("\t") + ["", "", ""])[:3]
         added += int(a) if a.isdigit() else 0
         removed += int(r) if r.isdigit() else 0
+    counts = pytest_counts(hidden.stdout)
     return {
         "hidden_pass": hidden.returncode == 0,
+        "hidden_passed": counts["passed"],
+        "hidden_total": counts["passed"] + counts["failed"] + counts["error"],
         "hidden_tail": hidden.stdout.strip()[-400:],
         "visible_pass": visible.returncode == 0,
         "slop": parse_result(slop.stdout),
@@ -279,6 +333,9 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         if arm == "factory":
             row["setup"] = factory_setup(name, dry_run=False)
             row["valid"] = row["setup"].get("plugins_ok", False)
+        elif arm == "pstack":
+            row["setup"] = pstack_setup(name)
+            row["valid"] = row["setup"].get("plugins_ok", False)
         else:
             row["valid"] = True
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
@@ -286,6 +343,7 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         # A crashed, timed-out or fully denied run must not score: an untouched tree passes
         # ambiguous-discount. Only a clean result object counts.
         row["valid"] = row["valid"] and row["exit_code"] == 0 and row["subtype"] is not None and row["is_error"] is not True
+        row["valid"] = row["valid"] and not row["escalated"]
         row.update(grade(name, task, base))
     except (BenchError, subprocess.TimeoutExpired, OSError) as exc:
         row["error"] = str(exc)
@@ -346,13 +404,13 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
                 + (f" error: {r['error']}" if r.get("error") else "")
             )
         return "\n".join(lines) + "\n"
-    head = "| task | arm | trial | valid | hidden pass | visible pass | cost USD | turns | out tokens | seconds | denials* | asked | net lines | dup bodies | unused imports |"
+    head = "| task | arm | trial | valid | hidden pass | hidden tests | visible pass | cost USD | turns | out tokens | seconds | denials* | asked | net lines | dup bodies | unused imports |"
     lines = [head, "|" + "---|" * (head.count("|") - 1)]
     for r in rows:
         s = r.get("slop") or {}
         lines.append(
             f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')} | {r.get('hidden_pass')} | "
-            f"{r.get('visible_pass')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('output_tokens')} | "
+            f"{r.get('hidden_passed')}/{r.get('hidden_total')} | {r.get('visible_pass')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('output_tokens')} | "
             f"{r.get('wall_seconds')} | {r.get('permission_denials')} | {r.get('asked_question')} | "
             f"{s.get('net_code_lines')} | {s.get('duplicate_bodies_after')} | {s.get('unused_imports_after')} |"
             + (f" error: {r['error']}" if r.get("error") else "")
@@ -362,7 +420,10 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
         mine = [r for r in rows if r["arm"] == arm and r.get("valid") and "error" not in r]
         cost = sum(r.get("cost_usd") or 0 for r in mine)
         passed = sum(1 for r in mine if r.get("hidden_pass"))
-        lines.append(f"- {arm}: {passed}/{len(mine)} hidden passes, total cost {cost:.2f} USD")
+        tests = sum(r.get("hidden_passed") or 0 for r in mine)
+        total = sum(r.get("hidden_total") or 0 for r in mine)
+        lines.append(f"- {arm}: {passed}/{len(mine)} hidden passes, {tests}/{total} hidden tests, "
+                     f"total cost {cost:.2f} USD")
     lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")
     denied = [(r, d) for r in rows for d in r.get("denied") or []]
     if denied:
@@ -380,7 +441,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--max-turns", type=int, default=60)
     ap.add_argument("--max-budget-usd", type=float, default=3.0)
     ap.add_argument("--timeout", type=int, default=1200, help="wall seconds per agent run")
-    ap.add_argument("--model", default=None, help="same model for both arms (default: CLI default)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="session and forced subagent model for every arm")
+    ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
+    ap.add_argument("--open-bash", action="store_true",
+                    help="allow every Bash command for every arm (the container is disposable)")
     ap.add_argument("--dry-run", action="store_true", help="set up and check graders; never runs claude")
     return ap.parse_args(argv)
 
@@ -412,12 +476,20 @@ def main(argv: list[str]) -> int:
         plan = [(t, None, 0) for t in tasks] if opts.dry_run else [
             (t, arm, n) for t in tasks for arm in opts.arms for n in range(1, opts.trials + 1)
         ]
-        for task, arm, trial in plan:
+        lock = threading.Lock()
+
+        def one(item: tuple) -> None:
+            task, arm, trial = item
             print(f"running {task.name} {arm or 'dry-run'} {trial or ''}".rstrip(), file=sys.stderr)
             row = dry_run_task(task, opts, stamp) if opts.dry_run else run_trial(task, arm, trial, opts, stamp, raw_dir)
-            rows.append(row)
-            fh.write(json.dumps(row) + "\n")
-            fh.flush()
+            with lock:
+                rows.append(row)
+                fh.write(json.dumps(row) + "\n")
+                fh.flush()
+
+        with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
+            list(pool.map(one, plan))
+    rows.sort(key=lambda r: (r["task"], r.get("arm") or "", r.get("trial") or 0))
     summary = summarize(rows, opts.dry_run)
     out.with_suffix(".md").write_text(summary)
     print(summary)

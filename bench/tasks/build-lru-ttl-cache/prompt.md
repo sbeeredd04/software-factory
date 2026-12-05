@@ -1,0 +1,1 @@
+Write `lru_cache.py` with a class `LRUCache(capacity, ttl=None, clock=time.monotonic)` that has `get(key, default=None)`, `put(key, value)`, `delete(key)` and supports `len(cache)`, evicts the least recently used entry when over capacity, and treats an entry as missing once more than `ttl` seconds (read from `clock()`) have passed since it was last put.
