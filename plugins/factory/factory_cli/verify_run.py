@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -238,22 +239,51 @@ def _commit_files(project: Path, sha: str) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
-def _repro_commands(commands: list[str], files: list[str]) -> list[str]:
+def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
     tests = [path for path in files if _testish(path)]
     if commands:
         cmd = commands[0]
         if "pytest" in cmd and tests:
             return [f"{cmd} {path}" for path in tests]
         if cmd.startswith("go test") and tests:
-            packages: list[str] = []
-            for path in tests:
-                parent = Path(path).parent.as_posix()
-                package = "./" if parent == "." else f"./{parent}"
-                if package not in packages:
-                    packages.append(package)
-            return [f"go test -count=1 {package}" for package in packages]
+            return _go_change_commands(tests, root)
         return [cmd]
     return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+
+
+# Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.
+_GO_TEST_FUNC = re.compile(r"^func\s+((?:Test|Example|Fuzz)\w*)\s*\(", re.MULTILINE)
+
+
+def _go_test_names(path: Path) -> list[str]:
+    """The test functions a _test.go file declares; empty when it declares none or cannot be read."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return [name for name in _GO_TEST_FUNC.findall(text) if name != "TestMain"]
+
+
+def _go_change_commands(tests: list[str], root: Path | None) -> list[str]:
+    """One `go test` per package, run only for the test functions the changed files declare.
+
+    A package runs whole when one of its changed files declares no test function, or when the
+    files cannot be read (no root): a red test elsewhere in the package then decides the result.
+    """
+    packages: dict[str, list[str] | None] = {}
+    for path in tests:
+        parent = Path(path).parent.as_posix()
+        package = "./" if parent == "." else f"./{parent}"
+        names = _go_test_names(root / path) if root is not None and path.endswith(".go") else []
+        known = packages.get(package, [])
+        packages[package] = None if not names or known is None else sorted({*known, *names})
+    commands = []
+    for package, names in packages.items():
+        if names:
+            commands.append(shlex.join(["go", "test", "-count=1", "-run", f"^({'|'.join(names)})$", package]))
+        else:
+            commands.append(f"go test -count=1 {package}")
+    return commands
 
 
 # Files a test runner collects by name. A data file under tests/ is not a test to run.
@@ -305,7 +335,7 @@ def _change_test_evidence(
     suite; its change-side run is kept in head_runs so the configured check does not run it again.
     """
     files = _change_tests(ctx.project, base_sha)
-    planned = _repro_commands(commands, files) if commands else [
+    planned = _repro_commands(commands, files, ctx.project) if commands else [
         f"python3 {path}" for path in files if path.endswith(".py")
     ]
     if not files or not planned:
@@ -353,7 +383,7 @@ def _bug_repro(
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
     with _worktree(ctx.project, sha) as tree:
-        for command in planned:
+        for command in _repro_commands(commands, files, tree):
             before, after = _both(command, tree, ctx.project, timeout)
             evidence.append(_judge_pair("bug-repro", command, before, after, "before the fix"))
     return evidence
