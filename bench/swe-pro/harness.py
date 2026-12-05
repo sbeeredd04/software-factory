@@ -32,19 +32,40 @@ API_HOST = "api.anthropic.com"
 SUBAGENT_MODEL = "claude-sonnet-5-5"
 
 
-def claude_env(auth: dict[str, str], config_dir: str) -> dict[str, str]:
-    """Environment for one Claude Code trial. Identical for baseline and factory."""
+def bench_env() -> dict[str, str]:
+    """Static, non-secret settings the trial's `claude` process must see. Identical for every arm.
+
+    Harbor's ClaudeCode.run() builds the env of the main `claude -p` call itself, from auth and a
+    few fixed keys; env passed to this harness's own setup calls never reaches it. Only the
+    agent's `extra_env` does: Trial applies it as a scoped exec env that wins over per-call env
+    (harbor environments/base.py, "persistent env < per-exec env < scoped env"). So the arms
+    merge these values into `extra_env`. Run quality3-r1 predates this and ran on Claude Code's
+    defaults (a 120 s Bash timeout, then a move to the background).
+
+    Docs (code.claude.com/docs/en/env-vars): BASH_DEFAULT_TIMEOUT_MS is the default timeout of a
+    foreground Bash command; BASH_MAX_TIMEOUT_MS caps what the model may request;
+    CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 stops the move of timed-out shell commands to the
+    background. CLAUDE_CODE_SUBAGENT_MODEL with ..._FORCE=1 pins every subagent
+    (code.claude.com/docs/en/sub-agents, "Run every subagent on one model").
+    """
     return {
-        **auth,
-        "CLAUDE_CONFIG_DIR": config_dir,
-        "IS_SANDBOX": "1",
-        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
         "BASH_DEFAULT_TIMEOUT_MS": BASH_DEFAULT_TIMEOUT_MS,
         "BASH_MAX_TIMEOUT_MS": BASH_MAX_TIMEOUT_MS,
         "FACTORY_STOP_LOG": STOP_LOG,
         "CLAUDE_CODE_SUBAGENT_MODEL": SUBAGENT_MODEL,
         "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1",
+    }
+
+
+def claude_env(auth: dict[str, str], config_dir: str) -> dict[str, str]:
+    """Environment for the harness's own setup calls. Identical for every arm."""
+    return {
+        **auth,
+        "CLAUDE_CONFIG_DIR": config_dir,
+        "IS_SANDBOX": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        **bench_env(),
     }
 
 

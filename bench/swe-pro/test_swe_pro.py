@@ -414,3 +414,36 @@ def test_harness_env_is_the_same_shape_for_both_arms():
     assert len(settings["hooks"]["Stop"]) == 1
 
 
+def _bench_arms(tmp_path, monkeypatch, extra_env):
+    pytest.importorskip("harbor")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "placeholder-not-a-key")
+    import arms
+    return [
+        cls(logs_dir=tmp_path / cls.arm(), model_name="anthropic/claude-sonnet-5-5", extra_env=dict(extra_env))
+        for cls in (arms.BaselineClaude, arms.FactoryClaude, arms.PstackClaude)
+    ]
+
+
+def test_every_arm_carries_the_bench_env_in_extra_env(tmp_path, monkeypatch):
+    # Harbor's ClaudeCode.run() drops env given to the harness's own exec calls; Trial scopes
+    # only the agent's extra_env over the main `claude` call. quality3-r1 lost these values.
+    import harness
+    agents = _bench_arms(tmp_path, monkeypatch, {"FACTORY_UNATTENDED": "1"})
+    expected = {**harness.bench_env(), "FACTORY_UNATTENDED": "1"}
+    assert [{k: a.extra_env.get(k) for k in expected} for a in agents] == [expected] * 3
+
+
+def test_a_value_given_with_ae_overrides_the_bench_env(tmp_path, monkeypatch):
+    agents = _bench_arms(tmp_path, monkeypatch, {"BASH_DEFAULT_TIMEOUT_MS": "200000"})
+    assert {a.extra_env["BASH_DEFAULT_TIMEOUT_MS"] for a in agents} == {"200000"}
+
+
+def test_env_line_flags_trials_that_ran_without_the_bench_settings(tmp_path):
+    import summarize
+    stream = tmp_path / "claude-code.txt"
+    stream.write_text('{"x": "Command did not complete within its 120s timeout and was moved to the background"}\n')
+    rows = [
+        {"arm": "baseline", "env_proven": True, "moved_to_background": 0},
+        {"arm": "baseline", "env_proven": False, "moved_to_background": summarize.moved_to_background(stream)},
+    ]
+    assert "baseline 1/2 proven, 1 with a command moved to the background" in summarize.env_line(rows)

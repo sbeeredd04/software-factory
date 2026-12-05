@@ -30,7 +30,7 @@ from pstack import (
 )
 from harness import (
     API_HOST, BASH_DEFAULT_TIMEOUT_MS, STOP_HOOK_COMMAND, STOP_HOOK_PATH, STOP_LOG,
-    claude_env, hosts_entries, pin_hosts_command,
+    bench_env, claude_env, hosts_entries, pin_hosts_command,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -113,6 +113,11 @@ class BaselineClaude(ClaudeCode):
     FACTORY = False
     PSTACK = False
 
+    def __init__(self, *args, extra_env: dict[str, str] | None = None, **kwargs) -> None:
+        # The only env that reaches the main `claude` process is extra_env (see harness.bench_env).
+        # Values given with `--ae` win, so a smoke run can still override one on purpose.
+        super().__init__(*args, extra_env={**bench_env(), **(extra_env or {})}, **kwargs)
+
     @classmethod
     def arm(cls) -> str:
         return "factory" if cls.FACTORY else "pstack" if cls.PSTACK else "baseline"
@@ -193,7 +198,9 @@ class BaselineClaude(ClaudeCode):
                    newer_python=(py.stdout or "").strip()[-80:],
                    git_remotes=(remotes.stdout or "").strip()[:1000],
                    bash_default_timeout_ms=int(BASH_DEFAULT_TIMEOUT_MS),
-                   disable_background_tasks=True,
+                   # Wired, not proven: the Stop hook log (stop_hook_fired) shows the claude
+                   # process saw FACTORY_STOP_LOG, which travels in the same extra_env.
+                   bench_env_wired=all(self.extra_env.get(k) == v for k, v in bench_env().items()),
                    docker_platform=os.environ.get("DOCKER_DEFAULT_PLATFORM", ""),
                    native_amd64=os.environ.get("FACTORY_NATIVE_AMD64") == "1")
         if self.FACTORY:

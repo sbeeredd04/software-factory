@@ -130,6 +130,10 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
         "models": result.get("models"),
         "git_remotes": meta.get("git_remotes"),
         "harness_commit": meta.get("harness_commit"),
+        # The Stop hook logs only when FACTORY_STOP_LOG reached the claude process, and that key
+        # travels in the same extra_env as the Bash settings (harness.bench_env).
+        "env_proven": bool(meta.get("stop_hook_fired")),
+        "moved_to_background": moved_to_background(agent / "claude-code.txt"),
         "audit": {name: sum(bool(rx.search(c)) for c in calls) for name, rx in AUDIT.items()},
     }
     row["escalated"] = escalated(row.get("model"), row.get("models"))
@@ -153,6 +157,16 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
             "factory_phase": json.dumps(status.get("run") or status.get("phase") or "")[:200],
         })
     return row
+
+
+def moved_to_background(stream: Path) -> int:
+    """Commands Claude Code moved to the background. Zero when CLAUDE_CODE_DISABLE_BACKGROUND_TASKS took effect."""
+    if not stream.exists():
+        return 0
+    return stream.read_text(encoding="utf-8", errors="replace").count(BACKGROUND_NOTICE)
+
+
+BACKGROUND_NOTICE = "was moved to the background"
 
 
 def entry_invoked(trajectory: Path) -> bool:
@@ -260,10 +274,23 @@ def summarize(rows: list[dict]) -> str:
     lines += ["", quality_table(rows), "", reliability_table(rows)]
     commits = sorted({r.get("harness_commit") or "unknown" for r in rows})
     lines += ["", f"Harness commits seen: {len(commits)} ({', '.join(c[:12] for c in commits)})."]
+    lines += ["", env_line(rows)]
     flagged = [r for r in rows if any(r["audit"].values())]
     lines += ["", f"Network audit: {len(flagged)} trials made calls matching the audit patterns "
               "(see trials.jsonl `audit`; a match needs a human read, it is not proof of leakage)."]
     return "\n".join(lines) + "\n"
+
+
+def env_line(rows: list[dict]) -> str:
+    """Self-check that every trial ran with the harness's Bash settings, per arm."""
+    parts = []
+    for arm in sorted({r["arm"] for r in rows}):
+        arm_rows = [r for r in rows if r["arm"] == arm]
+        proven = sum(bool(r.get("env_proven")) for r in arm_rows)
+        moved = sum(bool(r.get("moved_to_background")) for r in arm_rows)
+        parts.append(f"{arm} {proven}/{len(arm_rows)} proven, {moved} with a command moved to the background")
+    return ("Harness env (Stop hook log present; a command moved to the background means the Bash "
+            "settings did not apply): " + "; ".join(parts) + ".")
 
 
 COMPARISONS = (("baseline", "factory"), ("baseline", "pstack"), ("factory", "pstack"))
