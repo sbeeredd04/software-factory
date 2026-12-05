@@ -24,21 +24,41 @@ TASKS = sorted(p.parent for p in (BENCH / "tasks").glob("*/task.json"))
 
 def _pytest(cwd: Path, target: Path) -> int:
     env = {**os.environ, "PYTHONPATH": str(cwd), "PYTHONDONTWRITEBYTECODE": "1"}
-    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(target)]
+    targets = target if isinstance(target, list) else [target]
+    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--import-mode=importlib", *map(str, targets)]
     return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, check=False).returncode
 
 
 def _variant(tmp_path: Path, task: Path, variant: str) -> Path:
     work = tmp_path / variant
     shutil.copytree(task / "repo", work)
+    source = task / variant
+    if variant == "solution" and (source / "step1").is_dir():
+        source = source / f"step{len(run.step_prompts(task))}"  # a saga's final snapshot
     if variant != "untouched":
-        shutil.copytree(task / variant, work, dirs_exist_ok=True)
+        shutil.copytree(source, work, dirs_exist_ok=True)
     shutil.copytree(task / "hidden", tmp_path / "grader")
     return work
 
 
-def test_five_tasks():
-    assert len(TASKS) == 5
+SAGAS = [t for t in TASKS if (t / "hidden" / "step1").is_dir()]
+
+
+def test_task_count():
+    assert (len(TASKS), len(SAGAS)) == (18, 2)
+
+
+@pytest.mark.parametrize("task", SAGAS, ids=lambda p: p.name)
+def test_saga_steps_are_cumulative(task, tmp_path):
+    """Each step's snapshot passes every hidden step so far and fails the next one."""
+    steps = len(run.step_prompts(task))
+    for k in range(1, steps + 1):
+        work = tmp_path / f"s{k}"
+        shutil.copytree(task / "repo", work)
+        shutil.copytree(task / "solution" / f"step{k}", work, dirs_exist_ok=True)
+        assert _pytest(work, [task / "hidden" / f"step{j}" for j in range(1, k + 1)]) == 0, k
+        if k < steps:
+            assert _pytest(work, task / "hidden" / f"step{k + 1}") != 0, k
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda p: p.name)

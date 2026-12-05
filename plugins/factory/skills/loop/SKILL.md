@@ -38,17 +38,24 @@ says `reviewer` is `advisory`.
 
 ## Steps
 
-1. **Fast, phase `build`.** Read `references/build.md`. For a bug, commit the reproduction
-   before the fix. Then `factory verify <id> --session <session>`. If the phase comes back
-   `integrate`, `factory seal <id> --session <session>`.
+1. **Fast, phase `build`.** Stay on the branch begin named. Make the change, and add or edit
+   a test in the project's style that fails without it and passes with it; run it. Verify runs
+   each test file the diff adds or edits on the base and on the change; with no such test it
+   fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
+   (never `.factory/`) and `git commit -m "<type>(<scope>): <what>"`. Then
+   `factory verify <id> --session <session>`; phase `integrate` goes to
+   `factory seal <id> --session <session>`. Read `references/build.md` only for a
+   `kind: bug` ticket (commit the reproduction first) or a `kind: spike`.
 2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
    then `factory run advance <id> build --session <session>`. Then step 1.
 3. **High, or `approval_required`.** Read `references/plan.md`. Do not build. Park with one
    question (`references/escalate.md`). The kernel refuses build until a person answers,
    and it does not proceed on a timeout.
-4. **Read verify's JSON.** `pass` goes to seal. `fail` with phase `build`: fix what the
-   evidence names and verify again. Do not weaken an example. `mismatch`, `environment`
-   or phase `parked`: report the question and release the claim. A reviewer runs only when
+4. **Read verify's JSON** whole, never through `head` or `tail`; the first key, `brief`, has
+   the verdict and the next step. `pass` goes to seal. `fail` with phase `build`: fix what the
+   evidence names, commit, and verify again; verify only after a change. Do not weaken an
+   example. `mismatch`, `environment` or phase `parked`: report the question from
+   `factory run show <id>` and release the claim. A reviewer runs only when
    `reviewer` is `advisory`: one `factory:reviewer`, not in the background. Findings do
    not change the verdict and do not block seal.
 5. **Seal.** With no remote, seal ends at `done`. It does not push, integrate or call
@@ -60,4 +67,5 @@ says `reviewer` is `advisory`.
 - Every change to `.factory/` goes through a `factory` command. Read those files with Read.
 - On `lease_expired`, claim again and retry once. On `claimed_by_other`, stop and report.
 - On `approval_required`, park. Do not retry build in a loop.
-- Release the claim when you stop, unless seal already released it (`not_claimed` is fine).
+- Release the claim when you stop (`factory run release <id> --session <session>`), unless seal
+  already released it (`not_claimed` is fine).

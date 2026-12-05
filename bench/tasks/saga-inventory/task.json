@@ -1,0 +1,7 @@
+{
+  "id": "saga-inventory",
+  "kind": "saga",
+  "steps": 5,
+  "measures": "Five-step inventory saga: reservations, multiple locations with a storage format change, selective undo against later changes, then concurrent processes and all-or-nothing batches; every step must keep earlier commands, outputs and data files working.",
+  "untouched": "fail"
+}

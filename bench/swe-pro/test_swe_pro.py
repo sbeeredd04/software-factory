@@ -414,3 +414,77 @@ def test_harness_env_is_the_same_shape_for_both_arms():
     assert len(settings["hooks"]["Stop"]) == 1
 
 
+def _bench_arms(tmp_path, monkeypatch, extra_env):
+    pytest.importorskip("harbor")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "placeholder-not-a-key")
+    import arms
+    return [
+        cls(logs_dir=tmp_path / cls.arm(), model_name="anthropic/claude-sonnet-5-5", extra_env=dict(extra_env))
+        for cls in (arms.BaselineClaude, arms.FactoryClaude, arms.PstackClaude)
+    ]
+
+
+def test_every_arm_carries_the_bench_env_in_extra_env(tmp_path, monkeypatch):
+    # Harbor's ClaudeCode.run() drops env given to the harness's own exec calls; Trial scopes
+    # only the agent's extra_env over the main `claude` call. quality3-r1 lost these values.
+    import harness
+    agents = _bench_arms(tmp_path, monkeypatch, {"FACTORY_UNATTENDED": "1"})
+    expected = {**harness.bench_env(), "FACTORY_UNATTENDED": "1"}
+    assert [{k: a.extra_env.get(k) for k in expected} for a in agents] == [expected] * 3
+
+
+def test_a_value_given_with_ae_overrides_the_bench_env(tmp_path, monkeypatch):
+    agents = _bench_arms(tmp_path, monkeypatch, {"BASH_DEFAULT_TIMEOUT_MS": "200000"})
+    assert {a.extra_env["BASH_DEFAULT_TIMEOUT_MS"] for a in agents} == {"200000"}
+
+
+def test_env_line_flags_trials_that_ran_without_the_bench_settings(tmp_path):
+    import summarize
+    stream = tmp_path / "claude-code.txt"
+    stream.write_text('{"x": "Command did not complete within its 120s timeout and was moved to the background"}\n')
+    rows = [
+        {"arm": "baseline", "env_proven": True, "moved_to_background": 0},
+        {"arm": "baseline", "env_proven": False, "moved_to_background": summarize.moved_to_background(stream)},
+    ]
+    assert "baseline 1/2 proven, 1 with a command moved to the background" in summarize.env_line(rows)
+
+
+def _bash(tool_id: str, command: str) -> dict:
+    return {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": tool_id, "name": "Bash", "input": {"command": command}}]}}
+
+
+def _result(tool_id: str, text: str) -> dict:
+    return {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": tool_id, "content": [{"type": "text", "text": text}]}]}}
+
+
+def test_verify_reads_counts_cuts_rereads_and_wrong_phase():
+    events = [
+        _bash("a", "git commit -m x; factory verify t --session s 2>&1 | head -30"),
+        _result("a", '{"escalated": false'),
+        _bash("b", "factory verify t --session s 2>&1 | sed -n 30,60p"),
+        _result("b", '{"error": {"code": "wrong_phase"}}'),
+        {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c", "name": "Edit", "input": {}}]}},
+        _bash("d", "factory verify t --session s"),
+    ]
+    assert summarize.verify_reads(events) == {
+        "verify_calls": 3, "verify_cut": 2, "verify_wrong_phase": 1, "verify_rerun_unchanged": 1,
+    }
+
+
+def _opts(**kw):
+    import argparse
+    base = dict(model="anthropic/claude-sonnet-5-5", trials=1, timeout_multiplier=1.0,
+                claude_version=run_swe_pro.PROTOCOL_CLAUDE_VERSION)
+    return argparse.Namespace(**{**base, **kw})
+
+
+def test_launcher_pins_the_protocol_claude_version_by_default(tmp_path):
+    cmd = run_swe_pro.harbor_cmd(tmp_path / "task-1", "factory", _opts(), tmp_path)
+    assert f"version={run_swe_pro.PROTOCOL_CLAUDE_VERSION}" in cmd
+
+
+def test_launcher_floats_only_when_asked(tmp_path):
+    cmd = run_swe_pro.harbor_cmd(tmp_path / "task-1", "factory", _opts(claude_version="latest"), tmp_path)
+    assert not any(part.startswith("version=") for part in cmd)

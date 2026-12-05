@@ -1,0 +1,7 @@
+{
+  "id": "hard-csv-sql",
+  "kind": "greenfield-hard",
+  "measures": "Builds a small SQL engine over CSV files with standard NULL three-valued logic, numeric-vs-text comparison and sorting, GROUP BY aggregates and exact CSV output.",
+  "untouched": "fail",
+  "oracle": "none"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "hard-cron",
+  "kind": "greenfield-hard",
+  "measures": "Implements Vixie cron schedule semantics (day-of-month/day-of-week OR rule, names, steps, macros, validation) as a next-run calculator.",
+  "untouched": "fail",
+  "oracle": "none"
+}

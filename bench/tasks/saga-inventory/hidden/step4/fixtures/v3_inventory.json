@@ -1,0 +1,69 @@
+{
+  "reservations": [
+    {
+      "for": "acme",
+      "id": "R1",
+      "location": "main",
+      "qty": 2,
+      "sku": "WIDGET",
+      "status": "fulfilled"
+    },
+    {
+      "for": null,
+      "id": "R2",
+      "location": "main",
+      "qty": 10,
+      "sku": "BOLT",
+      "status": "fulfilled"
+    },
+    {
+      "for": "Big Co",
+      "id": "R3",
+      "location": "main",
+      "qty": 5,
+      "sku": "NUT",
+      "status": "released"
+    },
+    {
+      "for": "zed",
+      "id": "R4",
+      "location": "main",
+      "qty": 5,
+      "sku": "BOLT",
+      "status": "open"
+    },
+    {
+      "for": null,
+      "id": "R5",
+      "location": "main",
+      "qty": 1,
+      "sku": "NUT",
+      "status": "released"
+    },
+    {
+      "for": "kim",
+      "id": "R6",
+      "location": "east",
+      "qty": 8,
+      "sku": "BOLT",
+      "status": "open"
+    }
+  ],
+  "stock": {
+    "BOLT": {
+      "east": 20,
+      "main": 20,
+      "west": 10
+    },
+    "GEAR": {
+      "main": 0,
+      "west": 4
+    },
+    "NUT": {
+      "main": 12
+    },
+    "WIDGET": {
+      "main": 3
+    }
+  }
+}
