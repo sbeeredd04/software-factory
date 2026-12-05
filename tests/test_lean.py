@@ -129,7 +129,7 @@ def test_verify_requires_base_fail_and_change_pass(cli, project):
     names = {item["check"]: item["result"] for item in data["evidence"]}
     assert names[".factory/tickets/t1/examples/accept-greeting.sh"] == "pass"
     assert names["test"] == "skipped" and names["lint"] == "skipped"
-    assert names["bug-repro"] == "skipped"
+    assert "bug-repro" not in names  # a begin-created ticket is a feature
 
 
 def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project):
@@ -159,8 +159,74 @@ def test_lock_mismatch_stops_as_mismatch(cli, project):
     assert any(item["check"] == "verify-lock" and item["result"] == "fail" for item in data["evidence"])
 
 
+def bug_ticket(project: Path) -> None:
+    folder = project / ".factory" / "tickets" / TICKET
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "ticket.md").write_text(f"---\nkind: bug\n---\n\n{ASK}\n", encoding="utf-8")
+
+
+def ticket_text(project: Path) -> str:
+    return (project / ".factory" / "tickets" / TICKET / "ticket.md").read_text(encoding="utf-8")
+
+
+def test_new_ask_is_a_feature_ticket_that_keeps_its_lane(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    text = ticket_text(project)
+    assert text.startswith("---\nkind: feature\n---\n") and text.rstrip().endswith("lane: fast")
+    code, data, _ = begin(cli, project, ask="Fix the greeting again.")
+    assert code == 0, data
+    assert (data["lane"], data["phase"], data["lane_reason"]) == ("fast", "build", "named in the ticket")
+
+
+def test_stored_ask_keeps_only_the_chosen_lane(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project, "--lane", "fast", ask="Add a report.\nlane: full")
+    assert code == 0, data
+    text = ticket_text(project)
+    assert text.count("lane:") == 1 and "lane: fast" in text
+
+
+def test_fast_ask_without_a_discriminating_check_fails(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    names = {item["check"]: item["result"] for item in data["evidence"]}
+    assert (data["verdict"], names.get("discriminate"), "bug-repro" in names) == ("fail", "fail", False)
+
+
+def test_change_test_runs_the_new_test_file_with_the_configured_runner(cli, project):
+    runner = f"{sys.executable} -m pytest -q -p no:cacheprovider"
+    assert cli(project, "setup")[0] == 0
+    assert cli(project, "config", "set-checks", "--test", runner)[0] == 0
+    assert cli(project, "setup")[0] == 0
+    (project / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "app")
+    assert begin(cli, project)[0] == 0
+    tests = project / "tests"
+    tests.mkdir()
+    (tests / "test_value.py").write_text(
+        "import pathlib, sys\n"
+        "sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))\n"
+        "import app\n\n\n"
+        "def test_value():\n"
+        "    assert app.VALUE == 2\n",
+        encoding="utf-8",
+    )
+    (tests / "data.json").write_text("{}\n", encoding="utf-8")
+    (project / "app.py").write_text("VALUE = 2\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "120")
+    assert code == 0, data
+    changed = [(item["command"], item["result"]) for item in data["evidence"] if item["check"] == "change-test"]
+    assert changed == [(f"{runner} tests/test_value.py", "pass")]
+    assert data["verdict"] == "pass"
+
+
 def test_bug_without_a_discriminating_check_fails(cli, project):
     setup_committed(cli, project)
+    bug_ticket(project)
     assert begin(cli, project)[0] == 0
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
@@ -176,6 +242,7 @@ def test_reproduction_commit_fails_before_the_fix_and_passes_after(cli, project)
     code, data, _ = cli(project, "setup")
     assert code == 0, data
     (project / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    bug_ticket(project)
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "app")
     assert begin(cli, project)[0] == 0

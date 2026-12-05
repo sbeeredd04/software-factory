@@ -250,6 +250,57 @@ def _repro_commands(commands: list[str], files: list[str]) -> list[str]:
     return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
 
 
+# Files a test runner collects by name. A data file under tests/ is not a test to run.
+_TEST_FILE = re.compile(
+    r"(?:(?:^|/)test_[^/]*\.py|_test\.(?:py|go)|\.(?:test|spec)\.[cm]?[jt]sx?|_spec\.(?:py|rb))\Z"
+)
+
+
+def _change_tests(project: Path, base_sha: str) -> list[str]:
+    """Test files the change adds or edits, working tree against the base, factory state left out."""
+    tracked = _git(project, "diff", "--name-only", "--no-renames", "--diff-filter=AM", base_sha, "--")
+    untracked = _git(project, "ls-files", "--others", "--exclude-standard")
+    paths = {line for line in f"{tracked}\n{untracked}".splitlines() if line}
+    return sorted(
+        path for path in paths
+        if _TEST_FILE.search(path) and not path.startswith(".factory/")
+    )
+
+
+def _judge_change(command: str, base: dict, head: dict) -> dict:
+    """A change test must pass on the change. It discriminates only when it fails on the base."""
+    if base["result"] == "error" or head["result"] == "error":
+        return _item("change-test", command, "error", f"base {base['detail']}; change {head['detail']}")
+    if head["code"] != 0:
+        return _item(
+            "change-test", command, "fail",
+            f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
+        )
+    if base["code"] == 0:
+        return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
+    return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
+
+
+def _change_test_evidence(ctx: Context, base_sha: str, commands: list[str], timeout: int) -> list[dict]:
+    """Run the tests the change adds or edits on the base, with those files overlaid, and on the change."""
+    files = _change_tests(ctx.project, base_sha)
+    planned = _repro_commands(commands, files) if commands else [
+        f"python3 {path}" for path in files if path.endswith(".py")
+    ]
+    if not files or not planned:
+        return []
+    evidence = []
+    with _worktree(ctx.project, base_sha) as tree:
+        for path in files:
+            dest = tree / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ctx.project / path, dest)
+        for command in planned:
+            before, after = _both(command, tree, ctx.project, timeout)
+            evidence.append(_judge_change(command, before, after))
+    return evidence
+
+
 def _bug_repro(
     ctx: Context, ticket: str, base_sha: str, commands: list[str], timeout: int,
     have_examples: bool,
@@ -422,10 +473,12 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
     evidence.extend(_bug_repro(
         ctx, ticket, base_sha, test_commands, example_timeout, have_examples=ran_example,
     ))
+    evidence.extend(_change_test_evidence(ctx, base_sha, test_commands, project_timeout))
     if _needs_discrimination(evidence):
         evidence.append(_item(
             "discriminate", "", "fail",
-            "no frozen example or reproduction commit failed on the base and passed on the change",
+            "no frozen example, reproduction commit or change test failed on the base and passed"
+            " on the change",
         ))
     evidence.extend(_configured(ctx, "test", project_timeout))
     evidence.extend(_configured(ctx, "lint", project_timeout))

@@ -38,8 +38,8 @@ says `reviewer` is `advisory`.
 
 ## Steps
 
-1. **Fast, phase `build`.** Read `references/build.md`. For a bug, commit the reproduction
-   before the fix. Then `factory verify <id> --session <session>`. If the phase comes back
+1. **Fast, phase `build`.** Read `references/build.md`. Add a test that fails without the
+   change; for a bug, commit it first as the reproduction. Then `factory verify <id> --session <session>`. If the phase comes back
    `integrate`, `factory seal <id> --session <session>`.
 2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
    then `factory run advance <id> build --session <session>`. Then step 1.

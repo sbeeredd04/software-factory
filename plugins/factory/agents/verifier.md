@@ -51,6 +51,10 @@ is git-ignored, so the branch stays unchanged.
    - Run the same test from the project root at HEAD. It must pass.
    - Record one `bug-repro` item: `pass` when it failed before the fix and passes after,
      `fail` otherwise, with both exit codes in `detail`.
+3b. **Change tests.** `factory verify` also runs each test file the diff adds or edits on
+   the base, with the file overlaid, and on the change (`change-test`). For any kind, one
+   that fails on the base and passes on the change discriminates; one that fails on the
+   change is a `fail`.
 4. **Checks.** Run `factory config get checks.test` and `factory config get checks.lint`.
    Run each listed command from the project root. An empty list is not a failure; record
    one `skipped` item saying no command is configured.
