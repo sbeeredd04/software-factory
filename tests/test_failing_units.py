@@ -2,7 +2,9 @@
 
 PY_SUITE, PY_COLLECT and the GO_ outputs were captured from pytest 9.2 and Go 1.22
 (golang:1.22-alpine), with timings normalised; PY_FORGED, PY_STOPPED and PY_NARROWED from
-pytest 9.1.1.
+pytest 9.1.1. GO_V_REPEAT, GO_V_FAILFAST and GO_V_MAIN_EXIT are written in the captured -v format.
+A base run lists its passes because verify runs it with base_env: _py_run(passed=...) and the
+GO_V_ outputs stand for that.
 """
 
 from __future__ import annotations
@@ -33,10 +35,11 @@ def _trees(tmp_path: Path, base: dict[str, str], change: dict[str, str], ignored
     return fu.Trees(tmp_path / "base", tmp_path / "change", frozenset(set(change) - set(ignored)))
 
 
-def _py_run(units: list[str], tail: str = "") -> str:
-    lines = [f"FAILED {unit} - assert False" for unit in units]
+def _py_run(units: list[str], tail: str = "", passed: tuple[str, ...] = ()) -> str:
+    lines = [f"FAILED {unit} - assert False" for unit in units] + [f"PASSED {unit}" for unit in passed]
+    tally = f"{len(units)} failed" + (f", {len(passed)} passed" if passed else "")
     return "\n".join(["F" * len(units), "=" * 27 + " short test summary info " + "=" * 28, *lines, tail,
-                      f"{len(units)} failed in 0.01s"])
+                      f"{tally} in 0.01s"])
 
 
 def test_runner_reads_pytest_and_go_test_run_directly():
@@ -73,10 +76,17 @@ def test_pytest_a_summary_without_its_tally_line_is_unreadable():
     assert fu.failing("pytest", cut) is None
 
 
-def test_pytest_a_summary_header_printed_by_a_test_is_not_the_summary():
+def test_pytest_a_second_summary_header_makes_the_output_unreadable():
     header = "=" * 27 + " short test summary info " + "=" * 28
     captured = f"----- Captured stdout call -----\n{header}\nFAILED tests/test_x.py::test_forged - no\n"
-    assert fu.failing("pytest", captured + _py_run(["tests/test_a.py::test_a"])) == ["tests/test_a.py::test_a"]
+    assert fu.failing("pytest", captured + _py_run(["tests/test_a.py::test_a"])) is None
+    nested = _py_run(["tests/test_a.py::test_a"]).replace("assert False", f"assert False\n{header}", 1)
+    assert fu.failing("pytest", nested) is None
+
+
+def test_base_env_appends_the_flag_that_lists_each_pass():
+    assert fu.base_env("pytest", {"PYTEST_ADDOPTS": "-p no:x", "HOME": "/h"}) == {"PYTEST_ADDOPTS": "-p no:x -rfEp", "HOME": "/h"}
+    assert fu.base_env("go", {})["GOFLAGS"] == "-v"
 
 
 def test_pytest_a_new_test_file_that_does_not_collect_is_not_on_the_base(tmp_path: Path):
@@ -94,14 +104,39 @@ def test_pytest_base_failures_explain_the_same_test_its_other_cases_and_a_file_t
     assert fu.unexplained("pytest", "pytest -q", units, base, trees) is None
 
 
-def test_pytest_a_test_the_base_run_does_not_fail_passes_there_or_is_not_there(tmp_path: Path):
-    units = ["tests/test_a.py::test_old", "tests/test_a.py::TestC::test_new[1]", "tests/test_b.py::test_b", RED_LEGACY]
-    base_file = "def test_old():\n    pass\n\n\nclass TestC:\n    pass\n"
+def test_pytest_a_test_passes_on_the_base_only_when_the_base_run_lists_it_passed(tmp_path: Path):
+    units = ["tests/test_a.py::test_old", "tests/test_a.py::test_skipped", "tests/test_a.py::TestC::test_new[1]",
+             "tests/test_b.py::test_b", RED_LEGACY]
+    base_file = "def test_old():\n    pass\n\n\ndef test_skipped():\n    pass\n\n\nclass TestC:\n    pass\n"
     trees = _trees(tmp_path, {"tests/test_a.py": base_file}, dict.fromkeys(["tests/test_a.py", "tests/test_b.py", "tests/test_legacy.py"], ""))
-    assert fu.unexplained("pytest", "pytest -q", units, _py_run([RED_LEGACY]), trees) == {
+    base = _py_run([RED_LEGACY], passed=("tests/test_a.py::test_old",))
+    assert fu.unexplained("pytest", "pytest -q", units, base, trees) == {
         "passes": ["tests/test_a.py::test_old"],
         "absent": ["tests/test_a.py::TestC::test_new[1]", "tests/test_b.py::test_b"],
     }
+
+
+def test_pytest_a_base_summary_listing_fewer_or_more_passes_than_its_tally_shows_no_pass(tmp_path: Path):
+    trees = _trees(tmp_path, {"tests/test_a.py": "def test_old():\n    pass\n"}, dict.fromkeys(["tests/test_a.py", "tests/test_b.py"], ""))
+    units = ["tests/test_a.py::test_old", "tests/test_b.py::test_b"]
+    for base in (_py_run([RED_LEGACY]).replace("1 failed", "1 failed, 1 passed"),
+                 _py_run([RED_LEGACY], passed=("tests/test_a.py::test_old", "tests/test_a.py::test_forged")).replace("2 passed", "1 passed")):
+        assert fu.unexplained("pytest", "pytest -q -rf", units, base, trees) == {"absent": ["tests/test_b.py::test_b"]}
+
+
+def test_pytest_a_file_that_fails_to_collect_on_the_change_passed_on_the_base_only_if_a_test_of_it_did(tmp_path: Path):
+    trees = _trees(tmp_path, dict.fromkeys(["tests/test_coll.py", "tests/test_other.py"], ""), {"tests/test_coll.py": ""})
+    ran = _py_run([RED_LEGACY], passed=("tests/test_coll.py::test_x",))
+    assert fu.unexplained("pytest", "pytest -q", ["tests/test_coll.py"], ran, trees) == {"passes": ["tests/test_coll.py"]}
+    other = _py_run([RED_LEGACY], passed=("tests/test_other.py::test_y",))
+    assert fu.unexplained("pytest", "pytest -q", ["tests/test_coll.py"], other, trees) is None
+
+
+def test_pytest_a_base_output_with_two_summary_headers_blames_nothing(tmp_path: Path):
+    header = "=" * 27 + " short test summary info " + "=" * 28
+    trees = _trees(tmp_path, {"tests/test_a.py": "def test_a():\n    pass\n"}, {"tests/test_a.py": ""})
+    base = _py_run([RED_LEGACY], passed=("tests/test_a.py::test_a",)).replace("assert False", f"assert False\n{header}", 1)
+    assert fu.unexplained("pytest", "pytest -q", ["tests/test_a.py::test_a"], base, trees) is None
 
 
 def test_pytest_a_git_ignored_or_outside_file_is_never_blamed(tmp_path: Path):
@@ -147,13 +182,14 @@ def _tests(*names: str) -> str:
     return "package x\n\n" + "".join(f"func {name}(t *testing.T) {{}}\n" for name in names)
 
 
-def test_go_a_test_the_base_run_names_is_explained_and_one_it_passed_is_not(tmp_path: Path):
-    files = {"a/a_test.go": _tests("TestBad", "TestOK"), "b/b_test.go": _tests("TestB")}
+def test_go_a_test_the_base_run_fails_is_explained_and_one_it_lists_passing_is_not(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestBad", "TestOK", "TestSkip"), "b/b_test.go": _tests("TestB")}
     trees = _go_trees(tmp_path, files, files)
     units = ["example.com/m/a::TestBad", "example.com/m/b::TestB", "example.com/m/a::TestOK"]
-    assert fu.unexplained("go", "go test ./...", units, GO_SUITE, trees) == {
+    assert fu.unexplained("go", "go test ./...", units, GO_V_TWO, trees) == {
         "passes": ["example.com/m/b::TestB", "example.com/m/a::TestOK"],
     }
+    assert fu.unexplained("go", "go test -v=false ./...", units, GO_SUITE, trees) is None  # no pass is listed
 
 
 def test_go_a_package_or_test_not_on_the_base_and_a_build_the_change_broke(tmp_path: Path):
@@ -172,10 +208,32 @@ def test_go_a_package_that_did_not_build_or_stopped_on_the_base_blames_nothing(t
     assert fu.unexplained("go", "go test ./...", ["example.com/m/b::TestB", "example.com/m/b"], GO_BUILD_FAILED, trees) is None
 
 
-def test_go_failfast_blames_no_test_its_failing_package_did_not_name(tmp_path: Path):
+GO_V_FAILFAST = "=== RUN   TestBad\n    a_test.go:5: boom\n--- FAIL: TestBad (0.00s)\nFAIL\nFAIL\texample.com/m/a\t0.001s\nFAIL\n"
+GO_V_REPEAT = (
+    "=== RUN   TestFlaky\n    a_test.go:9: first run\n--- FAIL: TestFlaky (0.00s)\n=== RUN   TestFlaky\n"
+    "--- PASS: TestFlaky (0.00s)\nFAIL\nFAIL\texample.com/m/a\t0.001s\nFAIL\n"
+)
+GO_V_MAIN_EXIT = "2024/01/01 00:00:00 DATABASE_URL is not set\nFAIL\texample.com/m/db\t0.003s\nFAIL\n"
+
+
+def test_go_a_test_the_base_run_never_reached_is_not_a_pass_there(tmp_path: Path):
     files = {"a/a_test.go": _tests("TestBad", "TestLater")}
     trees = _go_trees(tmp_path, files, files)
-    assert fu.unexplained("go", "go test -failfast ./...", ["example.com/m/a::TestLater"], GO_SUITE, trees) is None
+    for command in ("go test -failfast ./...", "go test -failfast=1 ./..."):
+        assert fu.unexplained("go", command, ["example.com/m/a::TestLater"], GO_V_FAILFAST, trees) is None
+
+
+def test_go_a_test_that_failed_in_any_base_repeat_is_not_a_pass_there(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestFlaky")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.failing("go", GO_V_REPEAT) == ["example.com/m/a::TestFlaky"]
+    assert fu.unexplained("go", "go test -count=2 ./...", ["example.com/m/a::TestFlaky"], GO_V_REPEAT, trees) is None
+
+
+def test_go_a_package_whose_base_binary_exited_before_any_test_does_not_build_there(tmp_path: Path):
+    files = {"db/db.go": "package db\n", "db/main_test.go": _tests("TestOpen")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/db"], GO_V_MAIN_EXIT, trees) is None
 
 
 def test_go_a_test_declared_only_in_an_ignored_file_is_never_blamed(tmp_path: Path):
@@ -184,20 +242,18 @@ def test_go_a_test_declared_only_in_an_ignored_file_is_never_blamed(tmp_path: Pa
     assert fu.unexplained("go", "go test ./...", ["example.com/m/b::TestScratch"], GO_SUITE, trees) is None
 
 
-def test_go_verbose_pass_and_skip_lines_on_the_base(tmp_path: Path):
+def test_go_a_test_the_base_skipped_is_not_a_pass_there(tmp_path: Path):
     files = {"a/a_test.go": _tests("TestOK", "TestSkip", "TestBad")}
     trees = _go_trees(tmp_path, files, files)
     units = ["example.com/m/a::TestOK", "example.com/m/a::TestSkip", "example.com/m/a::TestBad"]
-    assert fu.unexplained("go", "go test -v ./...", units, GO_V_TWO, trees) == {
-        "passes": ["example.com/m/a::TestOK", "example.com/m/a::TestSkip"],
-    }
+    assert fu.unexplained("go", "go test -v ./...", units, GO_V_TWO, trees) == {"passes": ["example.com/m/a::TestOK"]}
 
 
 GO_EXIT_LATE = "--- FAIL: TestRed (0.00s)\n    a_test.go:8: red\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
 GO_EXIT_V = "=== RUN   TestEarly\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
 GO_COVER = (
-    "--- FAIL: TestRed (0.00s)\n    a_test.go:9: red\nFAIL\ncoverage: 0.0% of statements\n"
-    "FAIL\texample.com/m/a\t0.004s\nFAIL\n"
+    "=== RUN   TestRed\n    a_test.go:9: red\n--- FAIL: TestRed (0.00s)\n=== RUN   TestLater\n"
+    "--- PASS: TestLater (0.00s)\nFAIL\ncoverage: 0.0% of statements\nFAIL\texample.com/m/a\t0.004s\nFAIL\n"
 )
 
 

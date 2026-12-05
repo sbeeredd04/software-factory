@@ -2,8 +2,8 @@
 
 A project check that fails on the change runs again, whole, on the base. Red there too is
 `inconclusive`: listed in the result, never a pass, never discrimination. The exception is a
-pytest or `go test` run whose base run reached its end: a test that fails on the change and
-passed there, or is not there, is a regression (see failing_units).
+pytest or `go test` run whose base run reached its end: a test that fails on the change and that
+the base run records as passed, or that is not on the base, is a regression (see failing_units).
 
 The same command runs against the base tree and the change. An example that passes on
 the base does not discriminate: the verdict is fail, and the example file is left
@@ -60,7 +60,8 @@ def _clip(text: str) -> str:
 def _git(project: Path, *args: str) -> str:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(project), *args], capture_output=True, text=True, check=True,
+            ["git", "-C", str(project), *args], capture_output=True, text=True, errors="surrogateescape",
+            check=True,
         )
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
@@ -81,7 +82,7 @@ def _kill(proc: subprocess.Popen[str]) -> None:
         pass
 
 
-def run_shell(command: str, cwd: Path, timeout: int) -> dict:
+def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     """Run one command. Timeout and a missing shell are errors, not failures of the change."""
     proc = subprocess.Popen(
         command,
@@ -91,7 +92,9 @@ def run_shell(command: str, cwd: Path, timeout: int) -> dict:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="replace",
         start_new_session=True,
+        env=env,
     )
     try:
         out, err = proc.communicate(timeout=timeout)
@@ -417,10 +420,16 @@ def _configured(
     if failed:
         with _worktree(ctx.project, base_sha) as tree:
             for index, command, outcome in failed:
-                base = run_shell(command, tree, timeout)
+                base = run_shell(command, tree, timeout, env=_base_env(key, command))
                 judged = _judge_units(key, command, base, outcome, tree, ctx.project)
                 evidence[index] = judged or _judge_configured(key, command, base, outcome)
     return evidence
+
+
+def _base_env(key: str, command: str) -> dict[str, str] | None:
+    """For a test runner failing_units reads, the base run also lists the tests that pass."""
+    kind = failing_units.runner(command) if key == "test" else None
+    return failing_units.base_env(kind, os.environ) if kind else None
 
 
 def _names(units: list[str]) -> str:

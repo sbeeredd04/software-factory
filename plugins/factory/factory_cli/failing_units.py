@@ -9,14 +9,19 @@ the whole-command comparison.
 
 A unit is a pytest node id (or a test file that failed to collect), a Go `package::TestName`, or
 a bare Go package whose build failed. A unit that fails on the change is a regression only on
-positive evidence: the base run went to the end without failing it, and the unit's file is part of
-the change's tree. Nothing read here reaches a shell.
+positive evidence, and its file must be part of the change's tree. "passes on the base" needs the
+base run to name that very unit as passed: the base side runs with base_env, which makes pytest
+list each pass (`PASSED <id>`, as many as its tally counts) and go test print `--- PASS: TestX`.
+A unit the base skipped, deselected, xfailed or never reached is not a pass there. "builds on the
+base" needs a base package that ran to its end. "is not on the base" reads the base tree: the
+file, or the test's declaration, is missing. Nothing read here reaches a shell.
 """
 
 from __future__ import annotations
 
 import re
 import shlex
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -30,6 +35,7 @@ PHRASES = {
 _SHELL = re.compile(r"[;&|<>`$()\n]")
 _PY_HEADER = re.compile(r"^=+ short test summary info =+$")
 _PY_LINE = re.compile(r"^(FAILED|ERROR) (\S.*)$")
+_PY_PASSED = re.compile(r"^PASSED (\S.*)$")
 _PY_TALLY = re.compile(r"^=*\s*(\d+ [a-z].*?) in \d+(?:\.\d+)?s\b")
 _PY_STOP = re.compile(r"^!{3,} ")
 _GO_TEST = re.compile(r"^--- (PASS|FAIL|SKIP): (\S+)")
@@ -38,6 +44,10 @@ _GO_STOP = re.compile(r"^(?:panic: |fatal error: )")
 _GO_SUMMARY = re.compile(r"^(?:PASS|FAIL)$")
 _GO_COVERAGE = re.compile(r"^coverage: ")
 _GO_MODULE = re.compile(r"^module\s+(\S+)", re.MULTILINE)
+_GO_RANK = {"PASS": 0, "SKIP": 1, "FAIL": 2}
+# Appended on the base side only. A command that sets its own -r or -v=false wins, and its base
+# output then names no pass: nothing is blamed as passing there.
+_PASS_FLAGS = {"pytest": ("PYTEST_ADDOPTS", "-rfEp"), "go": ("GOFLAGS", "-v")}
 
 
 @dataclass(frozen=True)
@@ -62,6 +72,14 @@ def runner(command: str) -> str | None:
     return "pytest" if any(Path(token).name in ("pytest", "py.test") for token in tokens) else None
 
 
+def base_env(kind: str, environ: Mapping[str, str]) -> dict[str, str]:
+    """The base run's environment: the runner's flag that lists each passing test, appended."""
+    name, flag = _PASS_FLAGS[kind]
+    env = dict(environ)
+    env[name] = f"{env.get(name, '')} {flag}".lstrip()
+    return env
+
+
 def failing(kind: str, output: str) -> list[str] | None:
     """The units a failing run names, in order; None when the output does not name them all."""
     if kind == "pytest":
@@ -77,7 +95,7 @@ def unexplained(kind: str, command: str, units: list[str], base_output: str, tre
     if kind == "pytest":
         found = _py_unexplained(units, base_output, trees)
     else:
-        found = _go_unexplained(command, units, base_output, trees)
+        found = _go_unexplained(units, base_output, trees)
     return found or None
 
 
@@ -85,22 +103,28 @@ def _py_nodeid(rest: str) -> str:
     return rest.split(" - ", 1)[0].strip()
 
 
-def _py_read(output: str) -> tuple[list[str], bool] | None:
-    """The short summary's failing units and whether the run stopped early; None when unreadable."""
+def _py_read(output: str) -> tuple[list[str], bool, frozenset[str] | None] | None:
+    """The summary's failing units, whether the run stopped early, and its passes; None when unreadable.
+
+    The passes are None when the summary does not list as many as the tally counts.
+    """
     lines = output.splitlines()
     starts = [index for index, line in enumerate(lines) if _PY_HEADER.match(line)]
-    if not starts:
-        return None
+    if len(starts) != 1:
+        return None  # no summary, or a second header printed by a test: the summary is not certain
     words: list[str] = []
     units: list[str] = []
+    passed: list[str] = []
     tally = None
-    for line in lines[starts[-1] + 1:]:
+    for line in lines[starts[0] + 1:]:
         match = _PY_LINE.match(line)
         if match:
             words.append(match.group(1))
             node = _py_nodeid(match.group(2))
             if node not in units:
                 units.append(node)
+        elif _PY_PASSED.match(line):
+            passed.append(line[len("PASSED "):].strip())
         elif _PY_TALLY.match(line):
             tally = line
     if tally is None:
@@ -108,7 +132,7 @@ def _py_read(output: str) -> tuple[list[str], bool] | None:
     if words.count("FAILED") != _count(tally, r"failed") or words.count("ERROR") != _count(tally, r"errors?"):
         return None  # the summary does not list every failure: -r narrowed it, or the lines are not pytest's
     stopped = any(_PY_STOP.match(line) for line in lines)
-    return units, stopped
+    return units, stopped, frozenset(passed) if len(passed) == _count(tally, r"passed") else None
 
 
 def _count(tally: str, word: str) -> int:
@@ -126,7 +150,7 @@ def _py_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[st
     base = _py_read(base_output)
     if base is None:
         return {}
-    base_units, stopped = base
+    base_units, stopped, passed = base
     explained = {_py_stem(unit) for unit in base_units}
     found: dict[str, list[str]] = {}
     for unit in units:
@@ -135,17 +159,23 @@ def _py_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[st
             continue  # outside the change's tree, or git-ignored: never blamed on the change
         if _py_stem(unit) in explained or path in explained or stopped:
             continue
-        found.setdefault(_py_reason(unit, path, trees.base), []).append(unit)
+        reason = _py_reason(unit, path, trees.base, passed)
+        if reason:
+            found.setdefault(reason, []).append(unit)
     return found
 
 
-def _py_reason(unit: str, path: str, base: Path) -> str:
+def _py_reason(unit: str, path: str, base: Path, passed: frozenset[str] | None) -> str | None:
     if not (base / path).is_file():
         return ABSENT
-    if "::" not in unit:
-        return PASSES  # the file collects on the base
+    if "::" not in unit:  # a file that fails to collect on the change: did any of its tests pass?
+        return PASSES if passed and any(node.split("::", 1)[0] == path for node in passed) else None
+    if passed and unit in passed:
+        return PASSES
     name = _py_stem(unit).rpartition("::")[2]
-    return PASSES if _declares(base / path, rf"^\s*(?:async\s+)?def\s+{re.escape(name)}\s*\(") else ABSENT
+    if _declares(base / path, rf"^\s*(?:async\s+)?def\s+{re.escape(name)}\s*\("):
+        return None  # on the base, but not recorded as passing there: skipped, deselected, xfailed
+    return ABSENT
 
 
 def _declares(path: Path, pattern: str) -> bool:
@@ -167,8 +197,9 @@ def _go_blocks(output: str) -> dict[str, dict]:
     for line in output.splitlines():
         test = _GO_TEST.match(line)
         end = None if test else _GO_END.match(line)
-        if test:
-            tests[test.group(2)] = test.group(1)
+        if test:  # a test run more than once (-count) keeps its worst result
+            name, result = test.group(2), test.group(1)
+            tests[name] = max(result, tests.get(name, result), key=_GO_RANK.__getitem__)
         elif _GO_STOP.match(line):
             stopped = True
         elif end:
@@ -215,25 +246,24 @@ def _go_rel(package: str, module: str) -> str | None:
     return None
 
 
-def _go_unexplained(command: str, units: list[str], base_output: str, trees: Trees) -> dict[str, list[str]]:
+def _go_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[str, list[str]]:
     blocks = _go_blocks(base_output)
     module = _go_module(trees.change)
     if not blocks or module is None:
         return {}
-    failfast = any(token in ("-failfast", "-failfast=true", "--failfast") for token in shlex.split(command))
     found: dict[str, list[str]] = {}
     for unit in units:
         package, _, name = unit.partition("::")
         rel = _go_rel(package, module)
         if rel is None:
             continue
-        reason = _go_reason(name, rel, blocks.get(package), failfast, trees)
+        reason = _go_reason(name, rel, blocks.get(package), trees)
         if reason:
             found.setdefault(reason, []).append(unit)
     return found
 
 
-def _go_reason(name: str, rel: str, block: dict | None, failfast: bool, trees: Trees) -> str | None:
+def _go_reason(name: str, rel: str, block: dict | None, trees: Trees) -> str | None:
     pattern = rf"^func\s+{re.escape(name)}\s*\(" if name else None
     mine = [path for path in trees.files if path.endswith(".go") and PurePosixPath(path).parent.as_posix() == rel]
     if pattern is None and not mine:
@@ -245,10 +275,13 @@ def _go_reason(name: str, rel: str, block: dict | None, failfast: bool, trees: T
         return ABSENT if not on_base else None
     if block["broken"]:
         return None
-    if pattern is None:
-        return BUILDS
-    seen = block["tests"].get(name)
-    if seen == "FAIL" or (seen is None and block["word"] == "FAIL" and (block["stopped"] or failfast)):
+    results = block["tests"].values()
+    if pattern is None:  # built on the base only if its test binary ran: to its end, or to a pass
+        ran = block["word"] == "ok" or "PASS" in results or (block["word"] == "FAIL" and not block["stopped"])
+        return BUILDS if ran else None
+    if block["tests"].get(name) == "PASS":
+        return PASSES
+    if block["stopped"]:
         return None
     tests = [path for path in on_base if path.name.endswith("_test.go")]
-    return PASSES if any(_declares(path, pattern) for path in tests) else ABSENT
+    return None if any(_declares(path, pattern) for path in tests) else ABSENT
