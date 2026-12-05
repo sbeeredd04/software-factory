@@ -75,7 +75,7 @@ Pick the first that applies:
 2. `environment`: the branch or tree was wrong, or any item is `error`.
 3. `fail`: any item failed twice.
 4. `flaky`: any item failed then passed, and nothing failed twice.
-5. `pass`: every example and every configured check passed.
+5. `pass`: every example passed and every configured check passed or was `inconclusive`.
 
 ## Output
 
