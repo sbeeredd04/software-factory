@@ -1,7 +1,8 @@
 # Proposal: `factory verify` prints a one-line brief first (SPINE Kernel CLI table)
 
 Status: implemented on the lab branch in d925c11 and b25087d, 2026-12-05. Wired and
-unit-tested; its effect on agents is not measured yet (the container smoke run measures it). It adds one key to the verify
+unit-tested. In container run lab1-smoke the brief was on line 2 and the one verify call (a pass)
+was read whole, once; the fail path is measured by run lab2-brief. It adds one key to the verify
 JSON. The SPINE Kernel CLI table (the `verify` row lists `verdict`, `phase`, `tier`, `reviewer`,
 `evidence[]`) would gain `brief`. Listed for the owner because it changes a kernel output.
 

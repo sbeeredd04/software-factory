@@ -283,4 +283,37 @@ Wired and unit-tested on the host; not yet proven in a container. The smoke run 
   reaches the brief. Same park on the setup files; not self-approved.
 - Measured on r1 (415e99b, `summarize.verify_reads`): 70 verify calls in 51 factory trials, 57
   cut through head, tail or sed, 17 with no edit or commit since the previous verify, 5
-  `wrong_phase` refusals. The smoke run gives the after; until then the effect is unmeasured.
+  `wrong_phase` refusals. lab1-smoke had one verify call, a pass, so it is no after number;
+  run lab2-brief (10 r1 tasks with cut verify fails) measures the fail path.
+
+### Container smoke run lab1-smoke (9c22b91 ids, 4d3b272 results)
+
+Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three arms, one trial.
+
+- Harness: the Stop hook log is present in 9/9 trials and no command moved to the background,
+  so the bench env reaches the `claude` process in a container. The flipt factory verify ran
+  751 s in the foreground and returned inline, a natural test of the Bash timeout; the planned
+  `sleep 150` probe is dropped.
+- Version: Claude Code was 2.1.337, not the protocol's 2.1.332. The launcher passed no version
+  unless `--claude-version` was given, and Harbor installed the latest. Fixed in the launcher:
+  the protocol version is the default and `latest` floats only on request. Nothing in this
+  run compares with r1.
+- Rewards: baseline 3/3, factory 2/3, pstack 2/3 (all three miss ansible d33bed except
+  baseline). Three tasks, one trial: no inference.
+- Engagement: the factory loop ran in 1/3 factory trials (r1: 45/51). Element-web 5dfde12
+  also skipped begin in r1; ansible d33bed engaged in r1 and skipped here. Both skipping agents
+  ran the start skill's `date` call, then edited code and said they skipped begin. Too few
+  trials to call it a regression. pstack's skill took effect in 0/3 (r1: 5/51), so it says
+  nothing about a shared cause.
+- The one engaged trial (flipt) went begin, loop, change plus test, commit, verify, seal,
+  done. Verify was read once, whole: 0 cut, 0 re-run, 0 `wrong_phase`. First container run
+  to reach `done` (r1: 0 seals in 51).
+- Cost of verify on a tight spec: factory flipt took 1031 s against baseline's 249 s. Verify
+  took 751 s of it. The change test (`go test -count=1 ./internal/cue`) discriminated in
+  seconds (base exit 1, change exit 0). The rest was `go test ./...` on the change, red, then
+  again on the base in a worktree, red too: `inconclusive`. About 12 minutes bought no
+  signal. This moves the scoped test command and the verify deadline ahead of the other
+  pending items. Skipping the whole suite in the fast lane changes the gate, so it goes to the
+  owner as a proposal, not into the kernel.
+- Network audit: the three matches are `package_index` hits on flipt in every arm, Go module
+  downloads from proxy.golang.org while adding a dependency.

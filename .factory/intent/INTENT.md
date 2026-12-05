@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 16
+Version: 17
 
 ## Specs
 
@@ -31,3 +31,4 @@ Version: 16
 - **I9** (event; 2026-12-05T15:01:53Z): Dogfood run fast-lane-evidence parked at its first verify: tier high from two untracked local setup files (.claude/settings.json, .factory/overrides.toml) that factory setup created and the lab must not commit, the same cause that parked T1. The tier counts untracked files the change did not make. Not self-approved; the gate's evidence was gathered by hand: four frozen examples fail on the base 246afea and pass on f9aa0f2, the seven T1 regression examples pass, test_lean passes, check.sh passes.
 - **I11** (event; 2026-12-05T15:17:38Z): Run tier-from-the-diff: the frozen reject example fails on the change for a scaffold reason. Its scratch project has no .gitignore, so bytecode written by the check runs is an untracked binary file, which the tier counts as a medium change (binary_lines = medium_lines + 1). With __pycache__/ ignored, all three examples fail on the base c7d6da7 and pass on 5061948. The kernel refused a re-freeze in build (already_frozen: a new intent entry and a new intake), so the frozen copy is unchanged; replacing it needs a person to answer a park. Verify parked again at tier high on the untracked protected setup files; not self-approved.
 - **I14** (event; 2026-12-05T15:33:29Z): Run base-relative-checks: the first whole-suite rule treated any configured command as the whole suite and turned python3 tests/test_app.py, which runs the changed file itself, into inconclusive. A frozen example of fast-lane-evidence caught it when run by hand; factory regress did not, because a ticket joins the regression set only when its run is done and every lab run parks on the untracked local setup files. Until lab tickets can reach done, re-run every earlier lab ticket's examples by hand before committing a kernel change. Verify parked this run at tier high on the same setup files; not self-approved.
+- **I17** (event; 2026-12-05T17:00:48Z): Container run lab1-smoke ran on Claude Code 2.1.337 instead of the protocol's 2.1.332 because the launcher pinned a version only when --claude-version was given; the launcher now defaults to the protocol version. In the same run the flipt factory trial took 1031 s against baseline's 249 s: verify took 751 s, of which the change test needed seconds and the rest was go test ./... on the change and on the base, red on both, inconclusive. On a tight spec the whole-suite check costs most of the time and adds no signal once a change test discriminates. A fast-lane scope for the configured test changes the gate, so it is an owner proposal. Two of three factory trials never called begin (r1: 6 of 51); one of them also skipped in r1.
