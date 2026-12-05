@@ -17,7 +17,7 @@ from factory_cli.common import (
 
 AREA_NAMES = (
     "project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier",
-    "guard", "context", "begin", "verify_run", "regress", "seal", "stop",
+    "guard", "context", "begin", "verify_run", "regress", "ledger", "seal", "stop",
 )
 _INTERNAL = (OSError, KeyError, TypeError, ValueError)
 

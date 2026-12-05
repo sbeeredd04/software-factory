@@ -1,0 +1,86 @@
+{
+  "attempts": 0,
+  "base_sha": "a2b457b7792dd6cc9de26d5896574f6019b6643d",
+  "branch": "feat/gate-regress",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-05T00:55:08Z",
+      "detail": {
+        "base_sha": "a2b457b7792dd6cc9de26d5896574f6019b6643d",
+        "branch": "feat/gate-regress"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T00:55:08Z",
+      "detail": {
+        "previous": null,
+        "session": "opus-t2"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T00:55:08Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T00:55:17Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: ledger.py, check.sh step, CI base ref"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T00:57:12Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "protected path .github/workflows/ci.yml matches .github/workflows/**",
+          "362 lines changed in 9 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T00:57:12Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T01:04:28Z",
+      "detail": {
+        "session": "opus-t2"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 1,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; protected path .github/workflows/ci.yml matches .github/workflows/**; 362 lines changed in 9 files, more than tier.medium_lines 150). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "t2-ledger-gate",
+  "tier": "high"
+}

@@ -1,0 +1,14 @@
+{
+  "files": {
+    "examples/accept-base-without-factory-passes.py": "855566a893ab03479e16e6227ef5bfe611f5e6efb3cf8f3950d4449190e0a4f0",
+    "examples/accept-clean-append-passes.py": "d71b0475f1eec5e96c7efe7c7b282e96ce1dcbf4b2be2f3cf932105bd15e8fb7",
+    "examples/accept-unshipped-ticket-changes-freely.py": "bd03bcec8ac19fdfe966638cd0ca2af57091c5d2a2407629c6a295fd42b48d62",
+    "examples/reject-deleted-shipped-ticket-is-named.py": "10da35677b11208f2734260b388a142891acd11ec032cb3664999206026d0aaf",
+    "examples/reject-edited-shipped-example.py": "5d4a1f81479c8ba5e48931ff69472590ef6ac29135837e6900108091c84706d6",
+    "examples/reject-intent-log-rewrite-or-truncation.py": "399e335bca6e000075596edf2ceb16b04631fe0c2cc8184bb6af0854a2ede983",
+    "examples/reject-shipped-run-moved-out-of-done.py": "26116b5f17f75303f489c3043c4a3cc674b3918be61eb6fcd68313b407d73bcb",
+    "examples/reject-shipped-run-record-deleted.py": "5ef42bac66be4bfcbb4bdf6f99a9e42680f7c88aa51bdf39a92aab0e6d64d6bd",
+    "examples/reject-unresolvable-base-is-usage-error.py": "e249925bcd38a7ec326c13d737525a7fee3bf57ba55d5ddf0ae83edf401a547b"
+  },
+  "schema": 1
+}
