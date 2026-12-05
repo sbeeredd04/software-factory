@@ -137,7 +137,8 @@ case.
 that already holds a red test fails the change test even when the change is right: in the
 container's all-red scenario the change test failed and so did the verdict. The same reading
 applies there: run only the changed file's `func Test…` names. pytest change tests name the
-file, so they are hit only by red tests in that same file. This is the next candidate.
+file, so they are hit only by red tests in that same file. Implemented and proposed separately
+in [ad9-go-change-test-scope.md](ad9-go-change-test-scope.md).
 
 ## Owner decisions
 
