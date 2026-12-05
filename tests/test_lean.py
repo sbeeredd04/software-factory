@@ -141,7 +141,7 @@ def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
     assert data["verdict"] == "fail" and data["phase"] == "build"
-    assert data["tier"] == "medium"  # a failed check raises one step
+    assert data["tier"] == "low"  # only paths and size set the tier (AD-10)
     item = next(item for item in data["evidence"] if item["check"].endswith("accept-greeting.sh"))
     assert item["result"] == "fail" and "does not discriminate" in item["detail"]
     assert path.read_bytes() == before
@@ -194,6 +194,18 @@ def test_fast_ask_without_a_discriminating_check_fails(cli, project):
     assert code == 0, data
     names = {item["check"]: item["result"] for item in data["evidence"]}
     assert (data["verdict"], names.get("discriminate"), "bug-repro" in names) == ("fail", "fail", False)
+
+
+def test_failed_verify_keeps_the_tier_and_spends_the_budget(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    results = [
+        cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")[1] for _ in range(4)
+    ]
+    assert [r["verdict"] for r in results] == ["fail"] * 4
+    record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
+    assert (results[-1]["phase"], record["tier"], results[-1]["escalated"]) == ("parked", "low", False)
+    assert "budget of 3 attempts is spent" in record["question"]
 
 
 def test_change_test_runs_the_new_test_file_with_the_configured_runner(cli, project):

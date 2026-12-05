@@ -12,7 +12,7 @@ Read the JSON it returned.
 | `verdict` `mismatch` or `environment`, or phase `parked` | Report the question from `factory run show`. Release the claim. |
 | `reviewer` `advisory` | One fresh `factory:reviewer`, not in the background. Put findings in the report. They do not change the verdict. |
 | `reviewer` `skipped` | Do not dispatch a reviewer. |
-| `escalated` true | The diff or a failed check raised the tier. If the phase is `parked`, stop for a person. |
+| `escalated` true | The diff raised the tier to high (a protected path or its size) and the run parked. Stop for a person. |
 
 A check that passed on the base does not discriminate. Do not weaken the example to make
 the next verify pass. The kernel leaves the example file alone and records the failure.

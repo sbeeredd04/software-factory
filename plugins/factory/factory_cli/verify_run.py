@@ -387,17 +387,6 @@ def _outcome(evidence: list[dict]) -> str:
     return "pass"
 
 
-def _escalate(ctx: Context, ticket: str, outcome: str, stored: str) -> str:
-    """A failed check raises the tier one step. It never lowers one."""
-    if outcome != "fail":
-        return stored
-    nxt = {"low": "medium", "medium": "high", "high": "high"}[stored]
-    if nxt == stored:
-        return stored
-    saved = runs.save_tier(ctx, ticket, nxt, ["a check failed"])
-    return saved["tier"]
-
-
 def _reviewer(stored: str) -> str:
     return "advisory" if stored in ("medium", "high") else "skipped"
 
@@ -496,11 +485,10 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
     finally:
         if path is not None:
             Path(path).unlink(missing_ok=True)
-    stored = _escalate(ctx, ticket, outcome, record.get("tier", "low"))
-    record = runs.load(ctx, ticket) or record
+    stored = record.get("tier", "low")
     return {
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
-        "tier": stored, "reviewer": _reviewer(stored), "escalated": stored == "high" and outcome == "fail",
+        "tier": stored, "reviewer": _reviewer(stored), "escalated": False,
         "reasons": reasons, "evidence": evidence,
     }
 
