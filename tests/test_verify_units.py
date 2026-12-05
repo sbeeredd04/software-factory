@@ -1,4 +1,4 @@
-"""The configured test judged per failing test: the fallbacks that keep today's verdicts."""
+"""The configured test judged per failing test against the whole base run."""
 
 from __future__ import annotations
 
@@ -45,14 +45,14 @@ def test_a_test_failing_only_in_the_whole_suite_falls_back_to_the_whole_base_run
     assert (test["result"], test["detail"].startswith("passes on the base, fails on the change (exit 1)")) == ("fail", True)
 
 
-def test_parametrised_ids_with_a_space_and_a_dollar_reach_pytest_intact(project: Path, cli):
+def test_parametrised_ids_red_on_the_base_with_a_space_and_a_dollar_stay_inconclusive(project: Path, cli):
     legacy = (
         "import pytest\n\n\n@pytest.mark.parametrize('v', ['a b', 'x$y'])\n"
         "def test_p(v):\n    assert v == 'never'\n"
     )
     files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": legacy}
     test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
-    assert (test["result"], "all 2 failing tests fail there when run alone" in test["detail"]) == ("inconclusive", True)
+    assert (test["result"], test["detail"].startswith("fails on the base too (base exit 1, change exit 1)")) == ("inconclusive", True)
 
 
 def test_renaming_a_test_red_on_the_base_reads_as_a_new_failing_test(project: Path, cli):

@@ -1,27 +1,41 @@
-"""Failing units: what pytest and go test print, read back, and the narrow command built from it.
+"""Failing units: what pytest and go test print, read back, and judged against the base run.
 
-The outputs below were captured from pytest 9.2 and Go 1.22 (golang:1.22-alpine).
+PY_SUITE, PY_COLLECT and the GO_ outputs were captured from pytest 9.2 and Go 1.22
+(golang:1.22-alpine); PY_FORGED and PY_STOPPED from pytest 9.1.1.
 """
 
 from __future__ import annotations
 
-import shlex
 from pathlib import Path
 
 from factory_cli import failing_units as fu
 
 PY_SUITE = ".F.FFE                                                                   [100%]\n==================================== ERRORS ====================================\n__________________________ ERROR at setup of test_err __________________________\n\n    @pytest.fixture\n    def broken():\n>       raise RuntimeError(\"fixture boom\")\nE       RuntimeError: fixture boom\n\ntests/test_a.py:15: RuntimeError\n=================================== FAILURES ===================================\n___________________________________ test_bad ___________________________________\n\n    def test_bad():\n>       assert 1 == 2\nE       assert 1 == 2\n\ntests/test_a.py:7: AssertionError\n_______________________________ test_param[x$y] ________________________________\n\nv = 'x$y'\n\n    @pytest.mark.parametrize(\"v\", [\"a b\", \"x$y\", \"[z]\"])\n    def test_param(v):\n>       assert v == \"a b\"\nE       AssertionError: assert 'x$y' == 'a b'\nE         \nE         - a b\nE         + x$y\n\ntests/test_a.py:11: AssertionError\n_______________________________ test_param[[z]] ________________________________\n\nv = '[z]'\n\n    @pytest.mark.parametrize(\"v\", [\"a b\", \"x$y\", \"[z]\"])\n    def test_param(v):\n>       assert v == \"a b\"\nE       AssertionError: assert '[z]' == 'a b'\nE         \nE         - a b\nE         + [z]\n\ntests/test_a.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_a.py::test_bad - assert 1 == 2\nFAILED tests/test_a.py::test_param[x$y] - AssertionError: assert 'x$y' == 'a b'\nFAILED tests/test_a.py::test_param[[z]] - AssertionError: assert '[z]' == 'a b'\nERROR tests/test_a.py::test_err - RuntimeError: fixture boom\n3 failed, 2 passed, 1 error in 0.02s"
 PY_COLLECT = "\n==================================== ERRORS ====================================\n_____________________ ERROR collecting tests/test_coll.py ______________________\nImportError while importing test module '/x/proj/tests/test_coll.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_coll.py:1: in <module>\n    import nonexistent_module_xyz\nE   ModuleNotFoundError: No module named 'nonexistent_module_xyz'\n=========================== short test summary info ============================\nERROR tests/test_coll.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.04s"
-PY_RA = ".FE.F                                                                    [100%]\n==================================== ERRORS ====================================\n__________________________ ERROR at setup of test_err __________________________\n\n    @pytest.fixture\n    def broken():\n>       raise RuntimeError(\"fixture boom\")\nE       RuntimeError: fixture boom\n\ntests/test_a.py:15: RuntimeError\n=================================== FAILURES ===================================\n___________________________________ test_bad ___________________________________\n\n    def test_bad():\n>       assert 1 == 2\nE       assert 1 == 2\n\ntests/test_a.py:7: AssertionError\n_______________________________ test_param[x$y] ________________________________\n\nv = 'x$y'\n\n    @pytest.mark.parametrize(\"v\", [\"a b\", \"x$y\", \"[z]\"])\n    def test_param(v):\n>       assert v == \"a b\"\nE       AssertionError: assert 'x$y' == 'a b'\nE         \nE         - a b\nE         + x$y\n\ntests/test_a.py:11: AssertionError\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_a.py::test_ok\nPASSED tests/test_a.py::test_param[a b]\nERROR tests/test_a.py::test_err - RuntimeError: fixture boom\nFAILED tests/test_a.py::test_bad - assert 1 == 2\nFAILED tests/test_a.py::test_param[x$y] - AssertionError: assert 'x$y' == 'a b'\n2 failed, 2 passed, 1 error in 0.01s"
-PY_MISSING = "ERROR: not found: /x/proj/tests/test_a.py::test_missing\n(no match in any of [<Module test_a.py>])\n\n\nno tests ran in 0.00s"
-PY_RA_COLLECT = "\n==================================== ERRORS ====================================\n_____________________ ERROR collecting tests/test_coll.py ______________________\nImportError while importing test module '/x/proj/tests/test_coll.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_coll.py:1: in <module>\n    import nonexistent_module_xyz\nE   ModuleNotFoundError: No module named 'nonexistent_module_xyz'\n=========================== short test summary info ============================\nERROR tests/test_coll.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.04s"
-
 GO_SUITE = "--- FAIL: TestBad (0.00s)\n    --- FAIL: TestBad/sub_case (0.00s)\n        a_test.go:4: boom\nFAIL\nFAIL\texample.com/m/a\t0.001s\nok  \texample.com/m/b\t0.004s\nFAIL\n"
 GO_BUILD_FAILED = "# example.com/m/b [example.com/m/b.test]\nb/b.go:2:14: syntax error: unexpected {, expected )\nFAIL\texample.com/m/b [build failed]\n--- FAIL: TestBad (0.00s)\n    --- FAIL: TestBad/sub_case (0.00s)\n        a_test.go:4: boom\nFAIL\nFAIL\texample.com/m/a\t0.001s\nFAIL\n"
 GO_PANIC = "--- FAIL: TestBad (0.00s)\n    --- FAIL: TestBad/sub_case (0.00s)\n        a_test.go:5: boom\n--- FAIL: TestPanic (0.00s)\npanic: assignment to entry in nil map [recovered]\n\tpanic: assignment to entry in nil map\n\ngoroutine 10 [running]:\ntesting.tRunner.func1.2({0x125600, 0x178f90})\n\t/usr/local/go/src/testing/testing.go:1631 +0x1c4\ntesting.tRunner.func1()\n\t/usr/local/go/src/testing/testing.go:1634 +0x33c\npanic({0x125600?, 0x178f90?})\n\t/usr/local/go/src/runtime/panic.go:770 +0x124\nexample.com/m/a.TestPanic(0x400012ab60?)\n\t/m/a/p_test.go:3 +0x34\ntesting.tRunner(0x400012ab60, 0x152330)\n\t/usr/local/go/src/testing/testing.go:1689 +0xec\ncreated by testing.(*T).Run in goroutine 1\n\t/usr/local/go/src/testing/testing.go:1742 +0x318\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
 GO_V_TWO = "=== RUN   TestOK\n--- PASS: TestOK (0.00s)\n=== RUN   TestSkip\n    a_test.go:4: later\n--- SKIP: TestSkip (0.00s)\n=== RUN   TestBad\n=== RUN   TestBad/sub_case\n    a_test.go:5: boom\n--- FAIL: TestBad (0.00s)\n    --- FAIL: TestBad/sub_case (0.00s)\nFAIL\nFAIL\texample.com/m/a\t0.001s\n=== RUN   TestB\n--- PASS: TestB (0.00s)\nPASS\nok  \texample.com/m/b\t0.001s\nFAIL\n"
-GO_V_BUILD_FAILED = "# example.com/m/b [example.com/m/b.test]\nb/b.go:2:14: syntax error: unexpected {, expected )\nFAIL\texample.com/m/b [build failed]\n=== RUN   TestOK\n--- PASS: TestOK (0.00s)\nPASS\nok  \texample.com/m/a\t0.001s\nFAIL\n"
-GO_V_NOTHING = "testing: warning: no tests to run\nPASS\nok  \texample.com/m/a\t0.001s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \texample.com/m/b\t0.001s [no tests to run]\n"
+PY_FORGED = ".x.FF                                                                    [100%]\n=================================== FAILURES ===================================\n_________________________________ test_p[x$y] __________________________________\n\nv = 'x$y'\n\n    @pytest.mark.parametrize('v', ['a b', 'x$y'])\n    def test_p(v):\n>       assert v == 'a b'\nE       AssertionError: assert 'x$y' == 'a b'\nE         \nE         - a b\nE         + x$y\n\ntests/test_ok.py:9: AssertionError\n___________________________________ test_red ___________________________________\n\n    def test_red():\n        print('FAILED tests/x.py::forged')\n>       assert False\nE       assert False\n\ntests/test_red.py:3: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFAILED tests/x.py::forged\n=========================== short test summary info ============================\nFAILED tests/test_ok.py::test_p[x$y] - AssertionError: assert 'x$y' == 'a b'\nFAILED tests/test_red.py::test_red - assert False\n2 failed, 2 passed, 1 xfailed in 0.01s\n"
+PY_STOPPED = ".x.F\n=================================== FAILURES ===================================\n_________________________________ test_p[x$y] __________________________________\n\nv = 'x$y'\n\n    @pytest.mark.parametrize('v', ['a b', 'x$y'])\n    def test_p(v):\n>       assert v == 'a b'\nE       AssertionError: assert 'x$y' == 'a b'\nE         \nE         - a b\nE         + x$y\n\ntests/test_ok.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_ok.py::test_p[x$y] - AssertionError: assert 'x$y' == 'a b'\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed, 1 xfailed in 0.01s\n"
+PY_NARROWED = ".x.FF                                                                    [100%]\n=================================== FAILURES ===================================\n_________________________________ test_p[x$y] __________________________________\n\nv = 'x$y'\n\n    @pytest.mark.parametrize('v', ['a b', 'x$y'])\n    def test_p(v):\n>       assert v == 'a b'\nE       AssertionError: assert 'x$y' == 'a b'\nE         \nE         - a b\nE         + x$y\n\ntests/test_ok.py:9: AssertionError\n___________________________________ test_red ___________________________________\n\n    def test_red():\n        print('FAILED tests/x.py::forged')\n>       assert False\nE       assert False\n\ntests/test_red.py:3: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFAILED tests/x.py::forged\n2 failed, 2 passed, 1 xfailed in 0.01s\n"
+
+RED_LEGACY = "tests/test_legacy.py::test_legacy"
+
+
+def _trees(tmp_path: Path, base: dict[str, str], change: dict[str, str], ignored: tuple[str, ...] = ()) -> fu.Trees:
+    for side, files in (("base", base), ("change", change)):
+        for rel, text in files.items():
+            (tmp_path / side / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / side / rel).write_text(text)
+    (tmp_path / "base").mkdir(exist_ok=True)
+    return fu.Trees(tmp_path / "base", tmp_path / "change", frozenset(set(change) - set(ignored)))
+
+
+def _py_run(units: list[str], tail: str = "") -> str:
+    lines = [f"FAILED {unit} - assert False" for unit in units]
+    return "\n".join(["F" * len(units), "=" * 27 + " short test summary info " + "=" * 28, *lines, tail,
+                      f"{len(units)} failed in 0.01s"])
 
 
 def test_runner_reads_pytest_and_go_test_run_directly():
@@ -40,37 +54,51 @@ def test_pytest_collection_error_names_the_file():
     assert fu.failing("pytest", PY_COLLECT) == ["tests/test_coll.py"]
 
 
-def test_pytest_states_read_pass_fail_and_setup_error():
-    units = ["tests/test_a.py::test_ok", "tests/test_a.py::test_bad", "tests/test_a.py::test_err",
-             "tests/test_a.py::test_param[a b]", "tests/test_a.py::test_param[x$y]", "tests/test_a.py::test_gone"]
-    assert fu.states("pytest", PY_RA, units) == dict(zip(units, ["clear", "red", "red", "clear", "red", "unknown"]))
+def test_pytest_failed_lines_in_captured_output_are_not_units():
+    assert fu.failing("pytest", PY_FORGED) == ["tests/test_ok.py::test_p[x$y]", "tests/test_red.py::test_red"]
 
 
-def test_pytest_unknown_node_id_is_absent_and_the_rest_unknown():
-    units = ["tests/test_a.py::test_missing", "tests/test_a.py::test_ok"]
-    assert fu.states("pytest", PY_MISSING, units) == {units[0]: "absent", units[1]: "unknown"}
+def test_pytest_output_without_a_summary_is_unreadable():
+    assert fu.failing("pytest", PY_NARROWED) is None
 
 
-def test_pytest_collection_error_makes_the_file_red_and_stops_the_rest():
-    units = ["tests/test_coll.py", "tests/test_coll.py::test_never", "tests/test_a.py::test_ok"]
-    assert fu.states("pytest", PY_RA_COLLECT, units) == dict(zip(units, ["red", "red", "unknown"]))
+def test_pytest_summary_missing_a_counted_failure_is_unreadable():
+    narrowed = PY_SUITE.replace("ERROR tests/test_a.py::test_err - RuntimeError: fixture boom\n", "")
+    assert fu.failing("pytest", narrowed) is None
 
 
-def test_pytest_plan_quotes_node_ids_and_splits_out_absent_files(tmp_path: Path):
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "test_a.py").write_text("")
-    units = ["tests/test_a.py::test_param[x$y]", "tests/test_a.py::test_param[a b]", "tests/test_new.py::test_x"]
-    plan = fu.targeted("pytest", "python3 -m pytest -q", units, tmp_path)
-    assert (shlex.split(plan.command)[4:], plan.units, plan.absent) == (["-rA", *units[:2]], units[:2], units[2:])
+def test_pytest_base_failures_explain_the_same_test_its_other_cases_and_a_file_that_did_not_collect(tmp_path: Path):
+    units = ["tests/test_a.py::test_bad", "tests/test_a.py::test_param[case9]", "tests/test_coll.py::test_x"]
+    base = _py_run(["tests/test_a.py::test_bad", "tests/test_a.py::test_param[case1]"]).replace(
+        "2 failed", "2 failed, 1 error").replace("assert False\n\n", "assert False\nERROR tests/test_coll.py\n")
+    trees = _trees(tmp_path, {}, dict.fromkeys(["tests/test_a.py", "tests/test_coll.py"], ""))
+    assert fu.unexplained("pytest", "pytest -q", units, base, trees) is None
 
 
-def test_pytest_plan_refuses_a_command_aimed_at_a_path(tmp_path: Path):
-    (tmp_path / "tests").mkdir()
-    assert fu.targeted("pytest", "pytest -q tests", ["tests/test_a.py::t"], tmp_path) is None
+def test_pytest_a_test_the_base_run_does_not_fail_passes_there_or_is_not_there(tmp_path: Path):
+    units = ["tests/test_a.py::test_old", "tests/test_a.py::TestC::test_new[1]", "tests/test_b.py::test_b", RED_LEGACY]
+    base_file = "def test_old():\n    pass\n\n\nclass TestC:\n    pass\n"
+    trees = _trees(tmp_path, {"tests/test_a.py": base_file}, dict.fromkeys(["tests/test_a.py", "tests/test_b.py", "tests/test_legacy.py"], ""))
+    assert fu.unexplained("pytest", "pytest -q", units, _py_run([RED_LEGACY]), trees) == {
+        "passes": ["tests/test_a.py::test_old"],
+        "absent": ["tests/test_a.py::TestC::test_new[1]", "tests/test_b.py::test_b"],
+    }
 
 
-def test_pytest_plan_refuses_a_node_id_outside_the_tree(tmp_path: Path):
-    assert fu.targeted("pytest", "pytest -q", ["../x/test_a.py::t"], tmp_path) is None
+def test_pytest_a_git_ignored_or_outside_file_is_never_blamed(tmp_path: Path):
+    units = ["tests/test_scratch.py::test_wip", "../other/test_x.py::test_x"]
+    trees = _trees(tmp_path, {}, {"tests/test_scratch.py": ""}, ignored=("tests/test_scratch.py",))
+    assert fu.unexplained("pytest", "pytest -q", units, _py_run([RED_LEGACY]), trees) is None
+
+
+def test_pytest_a_base_run_that_stopped_early_blames_nothing(tmp_path: Path):
+    trees = _trees(tmp_path, {}, {"tests/test_b.py": ""})
+    assert fu.unexplained("pytest", "pytest -q -x", ["tests/test_b.py::test_b"], PY_STOPPED, trees) is None
+
+
+def test_pytest_an_unreadable_base_run_blames_nothing(tmp_path: Path):
+    trees = _trees(tmp_path, {}, {"tests/test_b.py": ""})
+    assert fu.unexplained("pytest", "pytest -q", ["tests/test_b.py::test_b"], PY_NARROWED, trees) is None
 
 
 def test_go_failing_units_are_package_and_top_level_test():
@@ -85,51 +113,62 @@ def test_go_panic_keeps_the_tests_that_printed_fail():
     assert fu.failing("go", GO_PANIC) == ["example.com/m/a::TestBad", "example.com/m/a::TestPanic"]
 
 
-def test_go_package_failing_without_a_test_name_cannot_be_narrowed():
+def test_go_package_failing_without_a_test_name_is_unreadable():
     assert fu.failing("go", "panic: in init\nFAIL\texample.com/m/a\t0.005s\nFAIL\n") is None
 
 
-def test_go_states_need_a_pass_line_and_a_passing_package_for_absent():
-    units = ["example.com/m/a::TestOK", "example.com/m/a::TestBad", "example.com/m/a::TestSkip",
-             "example.com/m/b::TestB", "example.com/m/b::TestGone", "example.com/m/a::TestGone",
-             "example.com/m/c::TestX"]
-    assert fu.states("go", GO_V_TWO, units) == dict(zip(
-        units, ["clear", "red", "unknown", "clear", "absent", "unknown", "unknown"]))
+GO_MOD = "module example.com/m\n\ngo 1.22\n"
 
 
-def test_go_run_matching_nothing_is_absent_never_clear():
-    assert fu.states("go", GO_V_NOTHING, ["example.com/m/a::TestNope"]) == {"example.com/m/a::TestNope": "absent"}
+def _go_trees(tmp_path: Path, base: dict[str, str], change: dict[str, str], ignored: tuple[str, ...] = ()) -> fu.Trees:
+    return _trees(tmp_path, {"go.mod": GO_MOD, **base}, {"go.mod": GO_MOD, **change}, ignored)
 
 
-def test_go_states_after_a_build_failure():
-    units = ["example.com/m/b::TestB", "example.com/m/b", "example.com/m/a::TestOK", "example.com/m/a"]
-    assert fu.states("go", GO_V_BUILD_FAILED, units) == dict(zip(units, ["red", "red", "clear", "clear"]))
+def _tests(*names: str) -> str:
+    return "package x\n\n" + "".join(f"func {name}(t *testing.T) {{}}\n" for name in names)
 
 
-def _module(tmp_path: Path) -> Path:
-    (tmp_path / "go.mod").write_text("module example.com/m\n\ngo 1.22\n")
-    for name in ("a", "b"):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / f"{name}.go").write_text(f"package {name}\n")
-    return tmp_path
+def test_go_a_test_the_base_run_names_is_explained_and_one_it_passed_is_not(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestBad", "TestOK"), "b/b_test.go": _tests("TestB")}
+    trees = _go_trees(tmp_path, files, files)
+    units = ["example.com/m/a::TestBad", "example.com/m/b::TestB", "example.com/m/a::TestOK"]
+    assert fu.unexplained("go", "go test ./...", units, GO_SUITE, trees) == {
+        "passes": ["example.com/m/b::TestB", "example.com/m/a::TestOK"],
+    }
 
 
-def test_go_plan_runs_only_the_failing_packages_and_tests(tmp_path: Path):
-    units = ["example.com/m/a::TestBad", "example.com/m/b", "example.com/m/c::TestX"]
-    plan = fu.targeted("go", "go test ./...", units, _module(tmp_path))
-    assert (plan.command, plan.units, plan.absent) == (
-        "go test -count=1 -v -run '^(TestBad)$' ./a ./b", units[:2], units[2:])
+def test_go_a_package_or_test_not_on_the_base_and_a_build_the_change_broke(tmp_path: Path):
+    base = {"a/a_test.go": _tests("TestBad"), "b/b.go": "package b\n", "b/b_test.go": _tests("TestB")}
+    change = {**base, "a/new_test.go": _tests("TestNew"), "c/c_test.go": _tests("TestC")}
+    units = ["example.com/m/a::TestNew", "example.com/m/c::TestC", "example.com/m/b"]
+    assert fu.unexplained("go", "go test ./...", units, GO_SUITE, _go_trees(tmp_path, base, change)) == {
+        "absent": ["example.com/m/a::TestNew", "example.com/m/c::TestC"], "builds": ["example.com/m/b"],
+    }
 
 
-def test_go_plan_keeps_the_configured_flags(tmp_path: Path):
-    plan = fu.targeted("go", "go test -race -tags integration ./...", ["example.com/m/a::TestBad"], _module(tmp_path))
-    assert plan.command == "go test -race -tags integration -count=1 -v -run '^(TestBad)$' ./a"
+def test_go_a_package_that_did_not_build_or_stopped_on_the_base_blames_nothing(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestBad", "TestPanic", "TestLater"), "b/b_test.go": _tests("TestB")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/a::TestLater"], GO_PANIC, trees) is None
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/b::TestB", "example.com/m/b"], GO_BUILD_FAILED, trees) is None
 
 
-def test_go_plan_with_only_build_failures_runs_no_test(tmp_path: Path):
-    plan = fu.targeted("go", "go test ./...", ["example.com/m/b"], _module(tmp_path))
-    assert plan.command == "go test -count=1 -v -run '^$' ./b"
+def test_go_failfast_blames_no_test_its_failing_package_did_not_name(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestBad", "TestLater")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test -failfast ./...", ["example.com/m/a::TestLater"], GO_SUITE, trees) is None
 
 
-def test_go_plan_refuses_a_package_outside_the_module(tmp_path: Path):
-    assert fu.targeted("go", "go test ./...", ["other.org/x::TestA"], _module(tmp_path)) is None
+def test_go_a_test_declared_only_in_an_ignored_file_is_never_blamed(tmp_path: Path):
+    change = {"b/b_test.go": _tests("TestB"), "b/scratch_test.go": _tests("TestScratch")}
+    trees = _go_trees(tmp_path, {"b/b_test.go": _tests("TestB")}, change, ignored=("b/scratch_test.go",))
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/b::TestScratch"], GO_SUITE, trees) is None
+
+
+def test_go_verbose_pass_and_skip_lines_on_the_base(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestOK", "TestSkip", "TestBad")}
+    trees = _go_trees(tmp_path, files, files)
+    units = ["example.com/m/a::TestOK", "example.com/m/a::TestSkip", "example.com/m/a::TestBad"]
+    assert fu.unexplained("go", "go test -v ./...", units, GO_V_TWO, trees) == {
+        "passes": ["example.com/m/a::TestOK", "example.com/m/a::TestSkip"],
+    }

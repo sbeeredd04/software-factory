@@ -1,20 +1,16 @@
-"""The tests a failing run names, and a narrow command that runs only those tests again.
+"""The tests a failing run names, and which of them the base run does not explain.
 
-The configured test check reads which units fail on the change, runs only those on the base and
-judges each unit. Two runners are read: pytest (`FAILED` and `ERROR` summary lines) and `go test`
+A configured test that fails on the change runs once, whole, on a clean checkout of base_sha. When
+that run is red too, the two outputs are compared one failing test at a time. Two runners are
+read: pytest (the short test summary, checked against the counts in its last line) and `go test`
 in package list mode (`--- FAIL: TestX` inside a failing package, or a package whose build
 failed). Any other runner, or output these readers cannot place, gives None, and the caller keeps
 the whole-command comparison.
 
 A unit is a pytest node id (or a test file that failed to collect), a Go `package::TestName`, or
-a bare Go package whose build failed. Each unit's state after a narrow run is one of:
-
-- red: it fails there;
-- clear: it ran and passed there (a bare package: it builds);
-- absent: it does not exist there;
-- unknown: the output does not say.
-
-Unit names come from the project's own test output. They are quoted before they reach a shell.
+a bare Go package whose build failed. A unit that fails on the change is a regression only on
+positive evidence: the base run went to the end without failing it, and the unit's file is part of
+the change's tree. Nothing read here reaches a shell.
 """
 
 from __future__ import annotations
@@ -22,26 +18,33 @@ from __future__ import annotations
 import re
 import shlex
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-MAX_UNITS = 50
-RED, CLEAR, ABSENT, UNKNOWN = "red", "clear", "absent", "unknown"
+PASSES, ABSENT, BUILDS = "passes", "absent", "builds"
+PHRASES = {
+    PASSES: "passes on the base, fails on the change",
+    ABSENT: "fails on the change and is not on the base",
+    BUILDS: "builds on the base, fails to build on the change",
+}
 
 _SHELL = re.compile(r"[;&|<>`$()\n]")
-_PY_LINE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS) (\S.*)$")
-_PY_MISSING = re.compile(r"^ERROR: (?:not found|file or directory not found): (\S.*)$")
+_PY_HEADER = re.compile(r"^=+ short test summary info =+$")
+_PY_LINE = re.compile(r"^(FAILED|ERROR) (\S.*)$")
+_PY_TALLY = re.compile(r"^=*\s*(\d+ [a-z].*?) in \d+(?:\.\d+)?s\b")
+_PY_STOP = re.compile(r"^!{3,} ")
 _GO_TEST = re.compile(r"^--- (PASS|FAIL|SKIP): (\S+)")
 _GO_END = re.compile(r"^(ok  |FAIL|\?   )\t(\S+)(.*)$")
+_GO_STOP = re.compile(r"^(?:panic: |fatal error: )")
 _GO_MODULE = re.compile(r"^module\s+(\S+)", re.MULTILINE)
 
 
-@dataclass
-class Plan:
-    """A narrow command for the units present in a tree; None when none are."""
+@dataclass(frozen=True)
+class Trees:
+    """The base checkout, the change's working tree, and the change's files (none git-ignored)."""
 
-    command: str | None
-    units: list[str]
-    absent: list[str]
+    base: Path
+    change: Path
+    files: frozenset[str]
 
 
 def runner(command: str) -> str | None:
@@ -54,112 +57,122 @@ def runner(command: str) -> str | None:
         return None
     if tokens[:2] == ["go", "test"]:
         return "go"
-    return "pytest" if _pytest_at(tokens) is not None else None
+    return "pytest" if any(Path(token).name in ("pytest", "py.test") for token in tokens) else None
 
 
 def failing(kind: str, output: str) -> list[str] | None:
     """The units a failing run names, in order; None when the output does not name them all."""
-    units = _py_failing(output) if kind == "pytest" else _go_failing(output)
+    if kind == "pytest":
+        read = _py_read(output)
+        units = read[0] if read else None
+    else:
+        units = _go_failing(output)
     return units or None
 
 
-def targeted(kind: str, command: str, units: list[str], tree: Path) -> Plan | None:
-    """A command that runs only these units in tree; None when the command cannot be narrowed."""
-    tokens = shlex.split(command)
+def unexplained(kind: str, command: str, units: list[str], base_output: str, trees: Trees) -> dict[str, list[str]] | None:
+    """The failing units the base run does not explain, by reason; None when there are none."""
     if kind == "pytest":
-        return _py_plan(command, tokens, units, tree)
-    return _go_plan(tokens, units, tree)
-
-
-def states(kind: str, output: str, units: list[str]) -> dict[str, str]:
-    """Each unit's state, read from the output of a targeted command."""
-    reader = _py_states if kind == "pytest" else _go_states
-    return reader(output, units)
-
-
-def _pytest_at(tokens: list[str]) -> int | None:
-    for index, token in enumerate(tokens):
-        if Path(token).name in ("pytest", "py.test"):
-            return index
-    return None
+        found = _py_unexplained(units, base_output, trees)
+    else:
+        found = _go_unexplained(command, units, base_output, trees)
+    return found or None
 
 
 def _py_nodeid(rest: str) -> str:
     return rest.split(" - ", 1)[0].strip()
 
 
-def _py_failing(output: str) -> list[str]:
+def _py_read(output: str) -> tuple[list[str], bool] | None:
+    """The short summary's failing units and whether the run stopped early; None when unreadable."""
+    lines = output.splitlines()
+    starts = [index for index, line in enumerate(lines) if _PY_HEADER.match(line)]
+    if not starts:
+        return None
+    words: list[str] = []
     units: list[str] = []
-    for line in output.splitlines():
+    tally = None
+    for line in lines[starts[-1] + 1:]:
         match = _PY_LINE.match(line)
-        if match and match.group(1) in ("FAILED", "ERROR"):
+        if match:
+            words.append(match.group(1))
             node = _py_nodeid(match.group(2))
             if node not in units:
                 units.append(node)
-    return units
-
-
-def _py_plan(command: str, tokens: list[str], units: list[str], tree: Path) -> Plan | None:
-    start = _pytest_at(tokens)
-    if start is None:
+        elif _PY_TALLY.match(line):
+            tally = line
+    if tally is None or any(any(ord(char) < 32 for char in unit) for unit in units):
         return None
-    if any(not token.startswith("-") and (tree / token).exists() for token in tokens[start + 1:]):
-        return None  # aimed at a path: node ids would add to it, not narrow it
-    present: list[str] = []
-    absent: list[str] = []
+    if words.count("FAILED") != _count(tally, r"failed") or words.count("ERROR") != _count(tally, r"errors?"):
+        return None  # the summary does not list every failure: -r narrowed it, or the lines are not pytest's
+    stopped = any(_PY_STOP.match(line) for line in lines)
+    return units, stopped
+
+
+def _count(tally: str, word: str) -> int:
+    match = re.search(rf"\b(\d+) {word}\b", tally)
+    return int(match.group(1)) if match else 0
+
+
+def _py_stem(unit: str) -> str:
+    """A node id without its parametrisation: one test, whatever its cases are called."""
+    head, sep, last = unit.rpartition("::")
+    return f"{head}{sep}{last.split('[', 1)[0]}" if sep else unit
+
+
+def _py_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[str, list[str]]:
+    base = _py_read(base_output)
+    if base is None:
+        return {}
+    base_units, stopped = base
+    explained = {_py_stem(unit) for unit in base_units}
+    found: dict[str, list[str]] = {}
     for unit in units:
-        path = Path(unit.split("::", 1)[0])
-        if path.is_absolute() or ".." in path.parts:
-            return None
-        (present if (tree / path).exists() else absent).append(unit)
-    if not present:
-        return Plan(None, [], absent)
-    quoted = " ".join(shlex.quote(unit) for unit in present)
-    return Plan(f"{command} -rA {quoted}", present, absent)
-
-
-def _py_states(output: str, units: list[str]) -> dict[str, str]:
-    seen: dict[str, str] = {}
-    missing: list[str] = []
-    for line in output.splitlines():
-        gone = _PY_MISSING.match(line)
-        if gone:
-            missing.append(gone.group(1).strip())
+        path = unit.split("::", 1)[0]
+        pure = PurePosixPath(path)
+        if pure.is_absolute() or ".." in pure.parts or path not in trees.files:
+            continue  # outside the change's tree, or git-ignored: never blamed on the change
+        if _py_stem(unit) in explained or path in explained or stopped:
             continue
-        match = _PY_LINE.match(line)
-        if match:
-            seen[_py_nodeid(match.group(2))] = match.group(1)
-    result: dict[str, str] = {}
-    for unit in units:
-        word = seen.get(unit)
-        if any(name == unit or name.endswith("/" + unit) for name in missing):
-            result[unit] = ABSENT
-        elif word in ("FAILED", "ERROR", "XFAIL") or seen.get(unit.split("::", 1)[0]) == "ERROR":
-            result[unit] = RED
-        elif word in ("PASSED", "XPASS"):
-            result[unit] = CLEAR
-        elif "::" not in unit and any(name.startswith(unit + "::") for name in seen):
-            result[unit] = CLEAR  # the file collects and its tests ran
-        else:
-            result[unit] = UNKNOWN
-    return result
+        found.setdefault(_py_reason(unit, path, trees.base), []).append(unit)
+    return found
+
+
+def _py_reason(unit: str, path: str, base: Path) -> str:
+    if not (base / path).is_file():
+        return ABSENT
+    if "::" not in unit:
+        return PASSES  # the file collects on the base
+    name = _py_stem(unit).rpartition("::")[2]
+    return PASSES if _declares(base / path, rf"^\s*(?:async\s+)?def\s+{re.escape(name)}\s*\(") else ABSENT
+
+
+def _declares(path: Path, pattern: str) -> bool:
+    try:
+        return re.search(pattern, path.read_text(encoding="utf-8", errors="replace"), re.MULTILINE) is not None
+    except OSError:
+        return False
 
 
 def _go_blocks(output: str) -> dict[str, dict]:
-    """Per package: its end word, whether it failed to build, and its top-level test results."""
+    """Per package: its end word, whether it failed to build or stopped, and its top-level tests."""
     blocks: dict[str, dict] = {}
     tests: dict[str, str] = {}
+    stopped = False
     for line in output.splitlines():
         test = _GO_TEST.match(line)
         if test:
             tests[test.group(2)] = test.group(1)
             continue
+        if _GO_STOP.match(line):
+            stopped = True
+            continue
         end = _GO_END.match(line)
         if end:
             word, package, rest = end.groups()
             broken = "[build failed]" in rest or "[setup failed]" in rest
-            blocks[package] = {"word": word.strip(), "broken": broken, "tests": tests}
-            tests = {}
+            blocks[package] = {"word": word.strip(), "broken": broken, "tests": tests, "stopped": stopped}
+            tests, stopped = {}, False
     return blocks
 
 
@@ -178,67 +191,56 @@ def _go_failing(output: str) -> list[str] | None:
     return units
 
 
-def _go_pattern(token: str) -> bool:
-    return not token.startswith("-") and (
-        token == "." or token.startswith(("./", "../")) or "..." in token
-    )
-
-
-def _go_plan(tokens: list[str], units: list[str], tree: Path) -> Plan | None:
+def _go_module(root: Path) -> str | None:
     try:
-        module = _GO_MODULE.search((tree / "go.mod").read_text(encoding="utf-8"))
+        module = _GO_MODULE.search((root / "go.mod").read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None
-    if module is None:
-        return None
-    root = module.group(1)
-    present: list[str] = []
-    absent: list[str] = []
-    dirs: list[str] = []
-    for unit in units:
-        package = unit.split("::", 1)[0]
-        if package == root:
-            rel = "."
-        elif package.startswith(root + "/"):
-            rel = "./" + package[len(root) + 1:]
-        else:
-            return None
-        folder = tree / rel
-        if ".." in Path(rel).parts or not folder.is_dir() or not any(folder.glob("*.go")):
-            absent.append(unit)
-            continue
-        present.append(unit)
-        if rel not in dirs:
-            dirs.append(rel)
-    if not present:
-        return Plan(None, [], absent)
-    names = sorted({unit.split("::", 1)[1] for unit in present if "::" in unit})
-    pattern = "^(" + "|".join(re.escape(name) for name in names) + ")$" if names else "^$"
-    keep = [token for token in tokens[2:] if not _go_pattern(token)]
-    command = shlex.join(["go", "test", *keep, "-count=1", "-v", "-run", pattern, *dirs])
-    return Plan(command, present, absent)
+    return module.group(1) if module else None
 
 
-def _go_states(output: str, units: list[str]) -> dict[str, str]:
-    blocks = _go_blocks(output)
-    result: dict[str, str] = {}
+def _go_rel(package: str, module: str) -> str | None:
+    if package == module:
+        return "."
+    if package.startswith(module + "/") and ".." not in package.split("/"):
+        return package[len(module) + 1:]
+    return None
+
+
+def _go_unexplained(command: str, units: list[str], base_output: str, trees: Trees) -> dict[str, list[str]]:
+    blocks = _go_blocks(base_output)
+    module = _go_module(trees.change)
+    if not blocks or module is None:
+        return {}
+    failfast = any(token in ("-failfast", "-failfast=true", "--failfast") for token in shlex.split(command))
+    found: dict[str, list[str]] = {}
     for unit in units:
         package, _, name = unit.partition("::")
-        block = blocks.get(package)
-        if block is None:
-            result[unit] = UNKNOWN
-        elif block["broken"]:
-            result[unit] = RED
-        elif not name:
-            result[unit] = CLEAR  # the package builds
-        else:
-            seen = block["tests"].get(name)
-            if seen == "PASS":
-                result[unit] = CLEAR
-            elif seen == "FAIL":
-                result[unit] = RED
-            elif seen is None and block["word"] == "ok":
-                result[unit] = ABSENT  # the package ran and passed without it
-            else:
-                result[unit] = UNKNOWN  # skipped, or the package stopped before it
-    return result
+        rel = _go_rel(package, module)
+        if rel is None:
+            continue
+        reason = _go_reason(name, rel, blocks.get(package), failfast, trees)
+        if reason:
+            found.setdefault(reason, []).append(unit)
+    return found
+
+
+def _go_reason(name: str, rel: str, block: dict | None, failfast: bool, trees: Trees) -> str | None:
+    pattern = rf"^func\s+{re.escape(name)}\s*\(" if name else None
+    mine = [path for path in trees.files if path.endswith(".go") and PurePosixPath(path).parent.as_posix() == rel]
+    if pattern is None and not mine:
+        return None
+    if pattern is not None and not any(_declares(trees.change / path, pattern) for path in mine if path.endswith("_test.go")):
+        return None  # the test is not declared in a file of the change: git-ignored, or generated
+    on_base = sorted((trees.base / rel).glob("*.go")) if (trees.base / rel).is_dir() else []
+    if block is None:
+        return ABSENT if not on_base else None
+    if block["broken"]:
+        return None
+    if pattern is None:
+        return BUILDS
+    seen = block["tests"].get(name)
+    if seen == "FAIL" or (seen is None and block["word"] == "FAIL" and (block["stopped"] or failfast)):
+        return None
+    tests = [path for path in on_base if path.name.endswith("_test.go")]
+    return PASSES if any(_declares(path, pattern) for path in tests) else ABSENT
