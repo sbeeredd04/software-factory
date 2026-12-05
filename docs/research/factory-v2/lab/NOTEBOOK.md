@@ -231,3 +231,31 @@ is cost (1.65x against the 1.5x limit) and honest status.
 Next, in order: the bench Bash settings, the verify re-read fix, the small skill fixes (A6a,
 A7, A4b, A5b), a per-test base comparison, then the container smoke test (Python, Go, JS) that
 must reach pass, seal and done and that probes the base checkout.
+
+### Bench fix: the harness's Bash settings now reach the claude process
+
+- Cause: Harbor's `ClaudeCode.run()` (harbor 0.27.0, `agents/installed/claude_code.py`) builds
+  the env of the main `claude -p` call itself, from auth and a few fixed keys. The harness passed
+  `claude_env()` only to its own setup calls, so the Bash timeout, the background switch, the
+  subagent model pin and `FACTORY_STOP_LOG` never reached the agent. Only the agent's
+  `extra_env` does: Trial scopes it over every agent exec, and scoped env wins over per-call env
+  (`environments/base.py`). `FACTORY_UNATTENDED` worked because it went through `--ae`.
+- Fix: `harness.bench_env()` holds the static non-secret keys; each arm merges it into
+  `extra_env` in its constructor, so every launcher gets it and a `--ae` value still wins. Auth
+  and `CLAUDE_CONFIG_DIR` stay out of it. The new test fails on the old `arms.py` with only
+  `FACTORY_UNATTENDED` present, the r1 picture.
+- Self-check: `summarize.py` now prints, per arm, how many trials have a Stop hook log (the hook
+  writes only when `FACTORY_STOP_LOG` reached the process) and how many had a command moved to
+  the background. On quality3-r1 it prints 0/51 proven in every arm and 18, 30 and 23 trials
+  with a move, so the uneven harness effect is on the record.
+- Consequences: r1's stop-hook metric is void (0 of 153 logged). No dev-set candidate is compared
+  with r1's baseline or pstack: every arm re-runs on the fixed commit, or the comparison is
+  labelled confounded. Timeout-driven findings (environment verdicts, hung verify, A4b) were all
+  seen under the 120 s default and get re-measured first. All r1 stream messages name
+  `claude-sonnet-5-5`, but that does not prove subagent turns appear in the stream, so r1 makes
+  no subagent-model claim either way. The critic refuted A4a because the default ceiling (600 s)
+  is below the 900 s check timeout; in the bench the ceiling is now 1500 s, but a real developer
+  still has the default.
+- New risk to measure in the smoke run: with a 25-minute foreground default and no backgrounding,
+  one hung command costs 25 minutes. Record the longest Bash call and the agent-timeout rate, and
+  add a probe: a foreground `sleep 150` with no timeout argument must finish in the foreground.
