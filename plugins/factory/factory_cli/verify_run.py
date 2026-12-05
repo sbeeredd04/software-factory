@@ -23,6 +23,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from factory_cli import config, regress, runs, tickets, tier
+from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
 
 # Frozen examples are small scripts. A minute is enough; a hang is environment,
@@ -453,6 +454,7 @@ def _park_for_tier(ctx: Context, ticket: str, session: str, reasons: list[str], 
     )
     record = runs.advance(ctx, ticket, "parked", session, "re-tier after the diff", question)
     return {
+        "brief": park_brief(ticket, session, reasons),
         "ticket": ticket, "session": session, "verdict": None, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "escalated": True,
         "reasons": reasons, "inconclusive": [], "evidence": [],
@@ -545,6 +547,7 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
     return {
+        "brief": verdict_brief(ticket, session, outcome, record, evidence),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "escalated": False,
         "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,

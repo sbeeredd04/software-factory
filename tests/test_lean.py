@@ -490,3 +490,13 @@ def test_whole_suite_runs_once_on_the_change(cli, project, tmp_path: Path):
     assert (results(data, "change-test"), results(data, "test")) == (["inconclusive"], ["inconclusive"])
     assert (results(data, "discriminate"), data["verdict"]) == (["fail"], "fail")
     assert log.read_text().count("run") == 3  # base and change for change-test, base for test
+
+
+def test_verify_prints_the_brief_first(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    _code, _data, raw = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert raw.splitlines()[1].startswith('  "brief": "verdict pass, phase integrate'), raw
