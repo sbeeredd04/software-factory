@@ -1,0 +1,7 @@
+{
+  "name": "factory-ship",
+  "version": "0.1.0",
+  "description": "Ship readiness for factory runs: gathers evidence for a change and says ship or hold.",
+  "license": "MIT",
+  "dependencies": ["factory"]
+}

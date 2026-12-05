@@ -1,0 +1,7 @@
+{
+  "name": "factory-bugs",
+  "version": "0.1.0",
+  "description": "Software Factory module: turns a bug report into a reproducible GitHub issue with a failing check.",
+  "license": "MIT",
+  "dependencies": ["factory"]
+}

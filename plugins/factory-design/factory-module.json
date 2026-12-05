@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "factory-design",
+  "version": "0.1.0",
+  "adds": {
+    "skills": ["skills/design", "skills/smell-audit", "skills/refactor", "skills/pattern-judgment", "skills/unslop"],
+    "agents": [],
+    "hooks": [],
+    "checks": []
+  }
+}

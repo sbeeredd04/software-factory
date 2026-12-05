@@ -1,0 +1,270 @@
+"""Setup, doctor, repair and uninstall (SPINE AD-4, AD-5, AD-11; R2, R15).
+
+setup records exactly what it merges into .claude/settings.json in installed.json, so repair
+and uninstall are exact. It never writes user-level settings."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from factory_cli import config, intent, modules, project, settings
+from factory_cli.common import MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, write_json
+from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
+
+INSTALLED_SCHEMA = 1
+DEFAULT_REPO = "sbeeredd04/software-factory"
+DIRS = ("intent", "tickets", "runs", "cache")
+GITIGNORE = "runs/*.lock\ncache/\n"
+OVERRIDES_TEMPLATE = """\
+# Project overrides for the Software Factory (SPINE AD-5).
+# This file belongs to the project. Setup creates it once and never rewrites it.
+# Set any key from the plugin's defaults.toml; tables merge key by key, other values replace.
+# [checks]
+# test = ["python3 -m pytest -q"]
+# lint = []
+"""
+RECOMMENDATIONS = [
+    "Auto mode allow lists live in user settings (~/.claude/settings.json, key autoMode); project "
+    "files cannot set them, so add the factory commands there yourself if you use auto mode.",
+    "Project settings cannot set defaultMode; choose the permission mode in user settings or per session.",
+]
+
+
+def _python_version() -> tuple[int, int]:
+    return python_version()
+
+
+def _core_version(ctx: Context) -> str:
+    doc = read_json(ctx.plugin_root / ".claude-plugin" / "plugin.json")
+    return str(doc.get("version", "unknown")) if isinstance(doc, dict) else "unknown"
+
+
+def _rel(ctx: Context, path: Path) -> str:
+    return path.relative_to(ctx.project).as_posix()
+
+
+def _ensure_state(ctx: Context) -> list[str]:
+    """Create missing dirs and files under .factory/; never rewrite one that exists."""
+    created: list[str] = []
+    for name in DIRS:
+        path = ctx.state / name
+        if not path.is_dir():
+            path.mkdir(parents=True, exist_ok=True)
+            created.append(f"{_rel(ctx, path)}/")
+    files = {config.overrides_path(ctx): OVERRIDES_TEMPLATE, intent.log_path(ctx): "",
+             ctx.state / ".gitignore": GITIGNORE}
+    for path, text in files.items():
+        if not path.exists():
+            atomic_write(path, text)
+            created.append(_rel(ctx, path))
+    return created
+
+
+def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict) -> bool:
+    """Write installed.json with base + added as settings_added; skip when unchanged."""
+    doc = {"schema": INSTALLED_SCHEMA, "core_version": _core_version(ctx),
+           "settings_added": settings.union(base, added)}
+    if previous == doc:
+        return False
+    write_json(project.installed_path(ctx), doc)
+    return True
+
+
+def _marketplace_repo(installed: dict | None) -> str:
+    known = (installed or {}).get("settings_added", {}).get("extraKnownMarketplaces", {})
+    return known.get(MARKETPLACE_NAME, {}).get("source", {}).get("repo", DEFAULT_REPO)
+
+
+def _install(ctx: Context, repo: str) -> tuple[list[str], dict]:
+    """Validate config, installed.json and settings first, then write. Returns (created, added)."""
+    settings.check_not_user_level(ctx)
+    cfg = config.load(ctx)
+    want = settings.wanted_settings(config.defaults(ctx), cfg, repo)
+    previous = project.read_installed(ctx)
+    record = (previous or {}).get("settings_added", {})
+    base = settings.still_present(record, settings.read_settings(ctx)[0])
+    if base["enabledPlugins"] != record.get("enabledPlugins", {}):
+        # The plugin entry is gone, so uninstall ran: start afresh, keeping only a .claude/ we made.
+        base = {"created": [c for c in record.get("created", []) if c == f"{SETTINGS_DIR}/"
+                            and (ctx.project / SETTINGS_DIR).is_dir()]}
+    merged, raw, added = settings.plan_settings(ctx, want)
+    created = _ensure_state(ctx)
+    if SETTINGS_REL in added["created"] or any(added[key] for key in ENTRY_KEYS):
+        settings.write_settings(ctx, merged, raw)
+    if _write_installed(ctx, added, previous, base) and previous is None:
+        created.append(_rel(ctx, project.installed_path(ctx)))
+    created.extend(path for path in added["created"] if path == SETTINGS_REL)
+    return created, added
+
+
+def _cmd_setup(args: argparse.Namespace, ctx: Context) -> dict:
+    created, added = _install(ctx, args.marketplace_repo)
+    return {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}}
+
+
+def _fault(code: str, path: str, message: str, repair: bool) -> dict:
+    return {"code": code, "path": path, "message": message, "repair": repair}
+
+
+def _missing_files(ctx: Context) -> list[dict]:
+    required = [*(ctx.state / name for name in DIRS), config.overrides_path(ctx), project.installed_path(ctx),
+                intent.log_path(ctx), ctx.state / ".gitignore", settings_path(ctx)]
+    return [_fault("missing_file", _rel(ctx, path), f"{_rel(ctx, path)} is missing", True)
+            for path in required if not path.exists()]
+
+
+def _config_faults(ctx: Context) -> list[dict]:
+    rel = _rel(ctx, config.overrides_path(ctx))
+    try:
+        unknown = config.unknown_keys(ctx)
+    except FactoryError as exc:
+        return [_fault("corrupt_config", rel, exc.message, False)]
+    return [_fault("unknown_key", rel, f"overrides set {key}, which the defaults do not define", False)
+            for key in unknown]
+
+
+def _override_faults(ctx: Context) -> list[dict]:
+    """Overrides that weaken the guard or open all of Bash: reported, never repaired."""
+    try:
+        base, cfg = config.defaults(ctx), config.load(ctx)
+        allow = settings.project_allow(cfg, base.get("permissions", {}))
+    except FactoryError:
+        return []  # reported as corrupt_config
+    rel = _rel(ctx, config.overrides_path(ctx))
+    faults = [_fault("unsafe_override", rel, f"overrides allow every Bash command ({rule}); list exact commands", False)
+              for rule in settings.broad_rules(allow)]
+    guard = cfg.get("guard", {}) if isinstance(cfg.get("guard"), dict) else {}
+    for key in ("protect_default_branch", "rm_outside_repo"):
+        if guard.get(key) is False:
+            faults.append(_fault("unsafe_override", rel, f"overrides turn off guard.{key}; remove that line", False))
+    return faults
+
+
+def _installed_faults(ctx: Context) -> list[dict]:
+    faults: list[dict] = []
+    try:
+        settings.read_settings(ctx)
+    except FactoryError as exc:
+        faults.append(_fault("corrupt_config", SETTINGS_REL, exc.message, False))
+    rel = _rel(ctx, project.installed_path(ctx))
+    try:
+        installed = project.read_installed(ctx)
+    except FactoryError as exc:
+        return [*faults, _fault("corrupt_config", rel, exc.message, False)]
+    have, want = (installed or {}).get("core_version"), _core_version(ctx)
+    if installed is not None and have != want:
+        faults.append(_fault("version_mismatch", rel, f"installed {have}, plugin is {want}", True))
+    return faults
+
+
+def _settings_drift(ctx: Context) -> list[dict]:
+    """Profile entries setup would add again: a removed allow or deny rule, or plugin enablement."""
+    if project.installed_path(ctx).is_file() is False or not settings_path(ctx).is_file():
+        return []  # not set up, or reported as missing_file
+    try:
+        installed = project.read_installed(ctx)
+        want = settings.wanted_settings(config.defaults(ctx), config.load(ctx), _marketplace_repo(installed))
+        added = settings.plan_settings(ctx, want)[2]
+    except FactoryError:
+        return []  # reported as corrupt_config or unsafe_override
+    missing = [f"{key}: {name}" for key in ENTRY_KEYS for name in (added.get(key) or [])]
+    return [_fault("settings_drift", SETTINGS_REL, f"setup's profile is missing {entry}", True) for entry in missing]
+
+
+def _render_faults(ctx: Context) -> list[dict]:
+    path = intent.render_path(ctx)
+    if not path.is_file():
+        return []
+    try:
+        expected = intent.render(ctx)
+    except FactoryError as exc:
+        return [_fault("corrupt_config", _rel(ctx, intent.log_path(ctx)), exc.message, False)]
+    if path.read_text(encoding="utf-8") == expected:
+        return []
+    return [_fault("edited_render", _rel(ctx, path), "INTENT.md differs from its render of log.jsonl", True)]
+
+
+def _dependency_faults(root: Path) -> list[dict]:
+    try:
+        result = modules.check(root)
+    except FactoryError:
+        return []  # no marketplace beside the plugin (installed from cache): nothing to check
+    return [_fault("missing_dependency", problem["plugin"], problem["message"], False)
+            for problem in result["problems"] if problem["code"] == "missing_dependency"]
+
+
+def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
+    """Every fault at once, plus static user-level recommendations."""
+    faults = [*_missing_files(ctx), *_config_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
+              *_settings_drift(ctx), *_render_faults(ctx)]
+    faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
+    major, minor = _python_version()
+    if (major, minor) < MIN_PYTHON:
+        message = f"Python {major}.{minor} is older than {'.'.join(map(str, MIN_PYTHON))}"
+        faults.append(_fault("python_version", sys.executable, message, False))
+    return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
+
+
+def _readable_installed(ctx: Context) -> dict | None:
+    try:
+        return project.read_installed(ctx)
+    except FactoryError:
+        return None
+
+
+def run_repair(ctx: Context, modules_root: Path | None = None) -> dict:
+    """Fix what is repairable; corrupt or project-owned files are reported, never rewritten."""
+    settings.check_not_user_level(ctx)
+    before = diagnose(ctx, modules_root)["faults"]
+    codes = {fault["code"] for fault in before}
+    _ensure_state(ctx)
+    if "edited_render" in codes:
+        atomic_write(intent.render_path(ctx), intent.render(ctx))
+    unsafe = any(fault["code"] == "unsafe_override" and "allow every" in fault["message"] for fault in before)
+    if "corrupt_config" not in codes and not unsafe:
+        _install(ctx, _marketplace_repo(project.read_installed(ctx)))
+    elif (previous := _readable_installed(ctx)) is not None:  # skip only the settings merge
+        _write_installed(ctx, {}, previous, previous.get("settings_added", {}))
+    after = diagnose(ctx, modules_root)["faults"]
+    still = {(fault["code"], fault["path"]) for fault in after}
+    repaired = [fault for fault in before if (fault["code"], fault["path"]) not in still]
+    return {"repaired": repaired, "remaining": after}
+
+
+def run_uninstall(ctx: Context) -> dict:
+    """Remove exactly settings_added from settings.json; leave .factory/ untouched."""
+    settings.check_not_user_level(ctx)
+    installed = project.read_installed(ctx)
+    if installed is None:
+        raise FactoryError("not_installed", "no .factory/installed.json; nothing to uninstall")
+    added = installed.get("settings_added", {})
+    doc, raw = settings.read_settings(ctx)
+    removed = settings.strip_entries(doc or {}, added)
+    if doc is None:
+        return {"removed": {**removed, "created": []}}
+    removed["created"] = settings.drop_created(doc, added.get("created", []))
+    if not doc and SETTINGS_REL in added.get("created", []):
+        settings_path(ctx).unlink()
+        removed["created"].append(SETTINGS_REL)
+        claude_dir = ctx.project / SETTINGS_DIR
+        if f"{SETTINGS_DIR}/" in added.get("created", []) and not any(claude_dir.iterdir()):
+            claude_dir.rmdir()
+            removed["created"].append(f"{SETTINGS_DIR}/")
+    elif any(removed.values()):
+        settings.write_settings(ctx, doc, raw)
+    return {"removed": removed}
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add setup, doctor, repair and uninstall."""
+    setup = sub.add_parser("setup", help="create .factory/ and merge project settings")
+    setup.add_argument("--marketplace-repo", default=DEFAULT_REPO, help="marketplace GitHub owner/repo")
+    setup.set_defaults(func=_cmd_setup)
+    for name, run in (("doctor", diagnose), ("repair", run_repair)):
+        parser = sub.add_parser(name, help=f"{name} the project setup")
+        parser.add_argument("--modules-root", type=Path, help="marketplace root for the dependency check")
+        parser.set_defaults(func=lambda args, ctx, run=run: run(ctx, args.modules_root))
+    uninstall = sub.add_parser("uninstall", help="remove exactly what setup added to settings.json")
+    uninstall.set_defaults(func=lambda args, ctx: run_uninstall(ctx))

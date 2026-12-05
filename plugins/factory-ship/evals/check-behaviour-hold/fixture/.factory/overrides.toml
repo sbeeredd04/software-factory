@@ -1,0 +1,6 @@
+# Project overrides for the Software Factory (SPINE AD-5).
+# This file belongs to the project. Setup creates it once and never rewrites it.
+# Set any key from the plugin's defaults.toml; tables merge key by key, other values replace.
+# [checks]
+# test = ["python3 -m pytest -q"]
+# lint = []

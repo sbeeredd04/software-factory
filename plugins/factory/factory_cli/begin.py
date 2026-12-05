@@ -1,0 +1,228 @@
+"""`factory begin`: one call before the first edit.
+
+It checks the project, reads status and intent, creates the ticket and the run when
+they are missing, claims the run, and advances to the first phase of the lane. The
+lane comes from the ask and the ticket kind. It does not call `factory tier`: the diff
+does not exist yet, and an empty diff is not a risk signal.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+from factory_cli import config, intent, project, runs, setup, tickets
+from factory_cli.common import Context, FactoryError, atomic_write
+
+LANES = ("fast", "full", "high")
+_LANE_LINE = re.compile(r"(?im)^[ \t]*lane[ \t]*:[ \t]*(fast|full|high)[ \t]*$")
+_SUBSYSTEM = re.compile(r"\bnew (?:subsystem|service|module)\b", re.IGNORECASE)
+_SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
+# First phase the agent works in. High stops on plan; the build gate does the rest.
+_TARGET = {"fast": "build", "full": "plan", "high": "plan"}
+_FORWARD = {
+    "ground": ("plan", "build"),
+    "intake": ("plan", "build"),
+    "plan": ("build",),
+}
+
+
+def infer_lane(ask: str, kind: str | None, explicit: str | None) -> tuple[str, str]:
+    """Pick fast, full or high from the ask. Never from the diff."""
+    if explicit is not None:
+        if explicit not in LANES:
+            raise FactoryError("invalid_lane", "lane must be fast, full or high")
+        return explicit, "named with --lane"
+    match = _LANE_LINE.search(ask)
+    if match:
+        return match.group(1).lower(), "named in the ask"
+    if kind == "bug":
+        return "fast", "ticket kind is bug"
+    if kind in ("feature", "refactor", "spike"):
+        return "full", f"ticket kind is {kind}"
+    if _SUBSYSTEM.search(ask):
+        return "full", "the ask adds a new subsystem"
+    return "fast", "a specified fix"
+
+
+def _git(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            ["git", "-C", str(project), *args], capture_output=True, text=True, check=False,
+        )
+    except FileNotFoundError as exc:
+        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
+
+
+def _git_ok(project: Path, *args: str) -> str:
+    proc = _git(project, *args)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail}")
+    return proc.stdout.strip()
+
+
+def _kind(ctx: Context, ticket: str) -> str | None:
+    """The ticket's kind, or None when the ticket file does not exist yet.
+
+    `tickets.meta` defaults a missing file to feature. Begin must not treat a new
+    ask as a feature or every specified fix would take the full lane.
+    """
+    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
+    if not path.is_file():
+        return None
+    return tickets.meta(ctx, ticket)["kind"]
+
+
+def _write_ticket(ctx: Context, ticket: str, ask: str, lane: str) -> str:
+    kind = "bug" if lane == "fast" else "feature"
+    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(path, f"---\nkind: {kind}\n---\n\n{ask.strip()}\n")
+    return kind
+
+
+def _head(project: Path) -> str:
+    sha = _git_ok(project, "rev-parse", "HEAD")
+    if not _SHA.fullmatch(sha):
+        raise FactoryError("invalid_base", f"HEAD {sha!r} is not a hex commit")
+    return sha
+
+
+def _current_branch(project: Path) -> str | None:
+    name = _git_ok(project, "rev-parse", "--abbrev-ref", "HEAD")
+    return None if name == "HEAD" else name
+
+
+def _branch_exists(project: Path, name: str) -> bool:
+    return _git(project, "show-ref", "--verify", "--quiet", f"refs/heads/{name}").returncode == 0
+
+
+def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
+    """Use the current feature branch, or cut factory/<id> off the default branch."""
+    cfg = config.load(ctx)["run"]
+    current = _current_branch(ctx.project)
+    if requested:
+        branch = requested
+    elif current and current not in (cfg.get("default_branch"), cfg.get("integration_branch")):
+        branch = current
+    else:
+        branch = f"factory/{ticket}"
+    if branch in (cfg.get("default_branch"), cfg.get("integration_branch")):
+        raise FactoryError(
+            "invalid_branch",
+            f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
+        )
+    if not _branch_exists(ctx.project, branch):
+        _git_ok(ctx.project, "switch", "-c", branch, base_sha)
+    elif current != branch:
+        _git_ok(ctx.project, "switch", branch)
+    return branch
+
+
+def _steps(current: str, target: str) -> list[str]:
+    """Phases to advance through, or none when the run is already there or parked."""
+    if current == target or current in ("parked", "done", "closed", "verify", "integrate", "report"):
+        return []
+    forward = _FORWARD.get(current, ())
+    if target not in forward:
+        return []
+    return list(forward[: forward.index(target) + 1])
+
+
+def _principles(ctx: Context) -> int:
+    try:
+        active, _pending = intent.current(intent.read_entries(ctx))
+    except FactoryError:
+        return 0
+    return sum(1 for entry in active if entry.get("type") == "principle")
+
+
+def begin(
+    ctx: Context, ticket: str, session: str, ask: str, lane: str | None,
+    branch: str | None, base_sha: str | None,
+) -> dict:
+    """Open the run. One JSON object, or FactoryError when the project is not healthy."""
+    runs._check_ticket(ticket)
+    if not session.strip():
+        raise FactoryError("invalid_session", "--session must name the claiming session")
+    if not ask.strip():
+        raise FactoryError("invalid_ask", "--ask must carry the developer's ask")
+    report = setup.diagnose(ctx)
+    if not report["healthy"]:
+        codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
+        raise FactoryError(
+            "unhealthy",
+            f"project is not healthy ({codes}); run factory:setup, then factory begin again",
+        )
+    kind = _kind(ctx, ticket)
+    chosen, reason = infer_lane(ask, kind, lane)
+    created_ticket = kind is None
+    if created_ticket:
+        kind = _write_ticket(ctx, ticket, ask, chosen)
+    if base_sha is None:
+        base_sha = _head(ctx.project)
+    elif not _SHA.fullmatch(base_sha):
+        raise FactoryError("invalid_base", "--base-sha must be a hex commit")
+    existing = runs.load(ctx, ticket)
+    if existing is None:
+        use_branch = _ensure_branch(ctx, ticket, branch, base_sha)
+        record = runs.create(ctx, ticket, use_branch, base_sha, None)
+        created_run = True
+    else:
+        record = existing
+        use_branch = record["branch"]
+        base_sha = record["base_sha"]
+        created_run = False
+        if _current_branch(ctx.project) != use_branch and _branch_exists(ctx.project, use_branch):
+            _git_ok(ctx.project, "switch", use_branch)
+    if chosen == "high" and record.get("tier") != "high":
+        record = runs.save_tier(
+            ctx, ticket, "high", ["lane high: a person approves before build"],
+        )
+    minutes = int(config.load(ctx)["run"]["lease_minutes"])
+    runs.claim(ctx, ticket, session, minutes)
+    for phase in _steps(record["phase"], _TARGET[chosen]):
+        record = runs.advance(ctx, ticket, phase, session, f"lane {chosen}", None)
+    record = runs.load(ctx, ticket) or record
+    approval = (
+        record.get("tier") == "high"
+        and not runs.approved(record)
+        and record["phase"] in ("plan", "ground", "intake", "parked")
+    )
+    return {
+        "lane": chosen,
+        "phase": record["phase"],
+        "session": session,
+        "ticket": ticket,
+        "branch": use_branch,
+        "base_sha": base_sha,
+        "lane_reason": reason,
+        "tier": record.get("tier", "low"),
+        "approval_required": approval,
+        "unattended": project.unattended(ctx),
+        "principles": _principles(ctx),
+        "created_ticket": created_ticket,
+        "created_run": created_run,
+        "healthy": True,
+    }
+
+
+def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    return begin(
+        ctx, args.ticket, args.session, args.ask, args.lane, args.branch, args.base_sha,
+    )
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `begin ID --session S --ask TEXT`."""
+    parser = sub.add_parser("begin", help="open a run on the lane the ask needs and advance to its first phase")
+    parser.add_argument("ticket", help="ticket id")
+    parser.add_argument("--session", required=True, help="the claiming session id")
+    parser.add_argument("--ask", required=True, help="the developer's ask, used to choose the lane")
+    parser.add_argument("--lane", metavar="LANE", help="fast, full or high; omit to infer from the ask")
+    parser.add_argument("--branch", help="run branch; default factory/<id> when on the default branch")
+    parser.add_argument("--base-sha", help="base commit; default HEAD")
+    parser.set_defaults(func=_handle)

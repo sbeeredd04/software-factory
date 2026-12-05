@@ -19,13 +19,15 @@ node_modules/
 # Generated release output (built at release time, never committed)
 dist/
 
-# Local factory runtime state (the pack is dogfooded into this repository;
-# only the volatile siblings are ignored, never .software-factory/context/)
-.software-factory/runtime/
-.software-factory/backups/
-.software-factory/runs/
-.software-factory/active.json
-.software-factory/state.lock
-.software-factory/board.lock
-.software-factory/installation.json
-.software-factory/.install.lock
+# Factory v2 project state: tracked except claim locks and cache
+.factory/runs/*.lock
+.factory/cache/
+
+# Test and tool caches
+.pytest_cache/
+
+# SWE-bench Pro harness: local venv, vendored upstream, Harbor job output
+bench/swe-pro/.venv/
+bench/swe-pro/vendor/
+bench/swe-pro/jobs/
+bench/swe-pro/results/smoke*/

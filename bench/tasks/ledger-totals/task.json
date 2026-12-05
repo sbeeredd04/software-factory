@@ -1,0 +1,6 @@
+{
+  "id": "ledger-totals",
+  "kind": "spec-feature",
+  "measures": "Adds a fully specified function with exact edge cases.",
+  "untouched": "fail"
+}

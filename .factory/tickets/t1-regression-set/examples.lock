@@ -1,0 +1,12 @@
+{
+  "files": {
+    "examples/accept-all-shipped-cases-pass.py": "495f967123ddb21a4696661292db154b3d7dca654b5b57d42efc6455fa4b00b6",
+    "examples/accept-failing-shipped-case-is-named.py": "44e2fd5466ed07643a26141b4eb4b9d14e44e0db24373a23825db088719ce600",
+    "examples/accept-pending-ticket-does-not-redden.py": "de8495f87e0472226f9fde56d4f0c297cf19771291f39e42d74a62faba2f73b1",
+    "examples/accept-verify-runs-the-regression-set.py": "a667d1deae35022e192fe165be8d7aa8429724befb03ca32bb502dc20ddfb0d5",
+    "examples/accept-zero-cases-is-explicit.py": "f7e1d06a8f45b8dd998088c4270d80c8d2c238286f2442882d389869ffaeaacc",
+    "examples/reject-lock-mismatch-is-a-refusal.py": "136ab7a4e5bcfea0ef9c606c40763ec0b44da6e657c507e01655b493e6fef114",
+    "examples/reject-regression-pass-is-not-discrimination.py": "95f156146429172b20a605517844b8cecb7244203b7af385ef934c03e7eccd40"
+  },
+  "schema": 1
+}

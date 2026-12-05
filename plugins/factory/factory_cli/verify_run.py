@@ -1,0 +1,468 @@
+"""`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
+
+The same command runs against the base tree and the change. An example that passes on
+the base does not discriminate: the verdict is fail, and the example file is left
+alone. The reviewer is not invoked. The result says when a reviewer would be advisory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from factory_cli import config, regress, runs, tickets, tier
+from factory_cli.common import Context, FactoryError
+
+# Frozen examples are small scripts. A minute is enough; a hang is environment,
+# not a backgrounded command. Project checks use checks.timeout_seconds (default 15 min).
+EXAMPLE_TIMEOUT = 60
+_HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
+_REPRO = "reproduce "
+
+
+def _timeout(ctx: Context, override: int | None) -> int:
+    if override is not None:
+        if override <= 0:
+            raise FactoryError("invalid_timeout", "--timeout must be a positive number of seconds")
+        return override
+    raw = config.load(ctx).get("checks", {}).get("timeout_seconds", 900)
+    try:
+        value = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise FactoryError("corrupt_config", "checks.timeout_seconds must be an integer") from exc
+    if value <= 0:
+        raise FactoryError("corrupt_config", "checks.timeout_seconds must be positive")
+    return value
+
+
+def _clip(text: str) -> str:
+    text = _HOME.sub("/…", text or "")
+    return " ".join(text.split())[:240]
+
+
+def _git(project: Path, *args: str) -> str:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(project), *args], capture_output=True, text=True, check=True,
+        )
+    except FileNotFoundError as exc:
+        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip()
+        raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail}") from exc
+    return proc.stdout
+
+
+def _kill(proc: subprocess.Popen[str]) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except OSError:
+        proc.kill()
+    try:
+        proc.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def run_shell(command: str, cwd: Path, timeout: int) -> dict:
+    """Run one command. Timeout and a missing shell are errors, not failures of the change."""
+    proc = subprocess.Popen(
+        command,
+        cwd=cwd,
+        shell=True,
+        executable="/bin/sh",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill(proc)
+        return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
+    code = proc.returncode
+    if code == 0:
+        return {"result": "pass", "code": 0, "detail": _clip(err or out)}
+    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}"}
+
+
+@contextmanager
+def _worktree(project: Path, sha: str) -> Iterator[Path]:
+    """A detached checkout of sha, removed on the way out."""
+    tmp = Path(tempfile.mkdtemp(prefix="factory-verify-"))
+    added = False
+    try:
+        _git(project, "worktree", "add", "--detach", str(tmp), sha)
+        added = True
+        yield tmp
+    finally:
+        if added:
+            subprocess.run(
+                ["git", "-C", str(project), "worktree", "remove", "--force", str(tmp)],
+                capture_output=True, check=False,
+            )
+            subprocess.run(
+                ["git", "-C", str(project), "worktree", "prune"],
+                capture_output=True, check=False,
+            )
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _overlay_examples(ctx: Context, ticket: str, tree: Path) -> None:
+    """Copy the current frozen examples onto a tree that does not have them yet."""
+    source = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
+    if not source.is_dir():
+        return
+    dest = tree / ".factory" / "tickets" / ticket / tickets.EXAMPLES
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, dest, dirs_exist_ok=True)
+
+
+def _example_command(ctx: Context, path: Path) -> str | None:
+    """The command named on the first `# run:` line, or a direct run of a script."""
+    if path.name == tickets.NO_REJECT:
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
+    first = text.splitlines()[0].strip() if text.splitlines() else ""
+    if first.startswith("# run:"):
+        return first[len("# run:"):].strip() or None
+    if path.suffix == ".md":
+        return None
+    rel = path.relative_to(ctx.project).as_posix()
+    if path.suffix == ".sh" or os.access(path, os.X_OK):
+        return f"sh {rel}"
+    if path.suffix == ".py":
+        return f"python3 {rel}"
+    return None
+
+
+def example_command(ctx: Context, path: Path) -> str | None:
+    return _example_command(ctx, path)
+
+
+def _item(check: str, command: str, result: str, detail: str) -> dict:
+    return {"check": check, "command": command, "result": result, "detail": detail}
+
+
+item = _item
+
+
+def _both(command: str, base: Path, head: Path, timeout: int) -> tuple[dict, dict]:
+    return run_shell(command, base, timeout), run_shell(command, head, timeout)
+
+
+def _judge_pair(check: str, command: str, base: dict, head: dict, before: str) -> dict:
+    """Fail when the base side passes or the change side does not. Do not edit the example."""
+    if base["result"] == "error" or head["result"] == "error":
+        detail = f"{before} {base['detail']}; change {head['detail']}"
+        return _item(check, command, "error", detail)
+    if base["code"] == 0:
+        return _item(
+            check, command, "fail",
+            f"passes on the base; does not discriminate (base exit 0, change exit {head['code']})",
+        )
+    if head["code"] != 0:
+        return _item(
+            check, command, "fail",
+            f"fails on the change (base exit {base['code']}, change exit {head['code']})",
+        )
+    return _item(check, command, "pass", f"base exit {base['code']}; change exit 0")
+
+
+def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> list[dict]:
+    folder = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
+    if not folder.is_dir():
+        return []
+    files = [
+        path for path in sorted(folder.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    ]
+    evidence: list[dict] = []
+    runnable = [(path, _example_command(ctx, path)) for path in files]
+    if not any(command for _path, command in runnable):
+        return evidence
+    with _worktree(ctx.project, base_sha) as tree:
+        _overlay_examples(ctx, ticket, tree)
+        for path, command in runnable:
+            rel = path.relative_to(ctx.project).as_posix()
+            if command is None:
+                evidence.append(_item(rel, "", "skipped", "no runnable command"))
+                continue
+            base, head = _both(command, tree, ctx.project, timeout)
+            evidence.append(_judge_pair(rel, command, base, head, "base"))
+    return evidence
+
+
+def _testish(path: str) -> bool:
+    name = Path(path).name
+    if name.startswith(("test_", "accept-", "reject-")):
+        return True
+    if name.endswith(("_test.py", "_test.go", ".test.js", ".test.ts", "_spec.py", ".spec.js")):
+        return True
+    return any(part in {"test", "tests", "__tests__", "spec", "specs"} for part in Path(path).parts)
+
+
+def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
+    log = _git(project, "log", "--reverse", "--format=%H%x09%s", f"{base_sha}..HEAD")
+    marker = f"{_REPRO}{ticket}"
+    for line in log.splitlines():
+        if "\t" not in line:
+            continue
+        sha, subject = line.split("\t", 1)
+        if subject.startswith("test(") and marker in subject:
+            return sha
+    return None
+
+
+def _commit_files(project: Path, sha: str) -> list[str]:
+    out = _git(project, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
+    return [line for line in out.splitlines() if line]
+
+
+def _repro_commands(commands: list[str], files: list[str]) -> list[str]:
+    tests = [path for path in files if _testish(path)]
+    if commands:
+        cmd = commands[0]
+        if "pytest" in cmd and tests:
+            return [f"{cmd} {path}" for path in tests]
+        if cmd.startswith("go test") and tests:
+            packages: list[str] = []
+            for path in tests:
+                parent = Path(path).parent.as_posix()
+                package = "./" if parent == "." else f"./{parent}"
+                if package not in packages:
+                    packages.append(package)
+            return [f"go test -count=1 {package}" for package in packages]
+        return [cmd]
+    return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+
+
+def _bug_repro(
+    ctx: Context, ticket: str, base_sha: str, commands: list[str], timeout: int,
+    have_examples: bool,
+) -> list[dict]:
+    try:
+        kind = tickets.meta(ctx, ticket)["kind"]
+    except FactoryError:
+        return []
+    if kind != "bug":
+        return []
+    sha = _reproduction(ctx.project, base_sha, ticket)
+    if sha is None:
+        if have_examples:
+            return [_item("bug-repro", "", "skipped", "frozen examples are the discriminating check")]
+        return [_item("bug-repro", "", "fail", "no reproduction commit")]
+    files = _commit_files(ctx.project, sha)
+    leaked = [path for path in files if not _testish(path)]
+    evidence = []
+    if leaked:
+        evidence.append(_item(
+            "bug-repro", "", "fail",
+            "reproduction commit changes non-test files: " + ", ".join(leaked[:5]),
+        ))
+    planned = _repro_commands(commands, files)
+    if not planned:
+        evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
+        return evidence
+    with _worktree(ctx.project, sha) as tree:
+        for command in planned:
+            before, after = _both(command, tree, ctx.project, timeout)
+            evidence.append(_judge_pair("bug-repro", command, before, after, "before the fix"))
+    return evidence
+
+
+def _configured(ctx: Context, key: str, timeout: int) -> list[dict]:
+    checks = config.load(ctx).get("checks", {})
+    commands = checks.get(key, []) if isinstance(checks, dict) else []
+    if not isinstance(commands, list):
+        commands = []
+    commands = [cmd for cmd in commands if isinstance(cmd, str) and cmd.strip()]
+    if not commands:
+        return [_item(key, "", "skipped", "no command is configured")]
+    evidence = []
+    for command in commands:
+        outcome = run_shell(command, ctx.project, timeout)
+        if outcome["result"] == "error":
+            result = "error"
+        elif outcome["code"] == 0:
+            result = "pass"
+        else:
+            result = "fail"
+        evidence.append(_item(key, command, result, outcome["detail"] or f"exit {outcome['code']}"))
+    return evidence
+
+
+def _regression(ctx: Context, ticket: str, timeout: int) -> list[dict]:
+    """T1: every other shipped ticket's frozen examples, on the change. A lock mismatch fails."""
+    active, _pending = regress.partition(ctx, exclude=(ticket,))
+    bad = regress.mismatched(ctx, active)
+    if bad:
+        return [_item("regress-lock", "factory regress", "fail", "; ".join(bad))]
+    return regress.run_cases(ctx, active, timeout)
+
+
+def _needs_discrimination(evidence: list[dict]) -> bool:
+    """A pass is earned only by a check that failed on the base and passed on the change."""
+    if any(item["result"] in ("fail", "error") for item in evidence):
+        return False
+    return not any(
+        item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
+        and not item["check"].startswith(regress.PREFIX)
+        for item in evidence
+    )
+
+
+def _outcome(evidence: list[dict]) -> str:
+    if any(item["check"] == "verify-lock" and item["result"] == "fail" for item in evidence):
+        return "mismatch"
+    results = [item["result"] for item in evidence]
+    if "error" in results:
+        return "environment"
+    if "fail" in results:
+        return "fail"
+    return "pass"
+
+
+def _escalate(ctx: Context, ticket: str, outcome: str, stored: str) -> str:
+    """A failed check raises the tier one step. It never lowers one."""
+    if outcome != "fail":
+        return stored
+    nxt = {"low": "medium", "medium": "high", "high": "high"}[stored]
+    if nxt == stored:
+        return stored
+    saved = runs.save_tier(ctx, ticket, nxt, ["a check failed"])
+    return saved["tier"]
+
+
+def _reviewer(stored: str) -> str:
+    return "advisory" if stored in ("medium", "high") else "skipped"
+
+
+def _park_for_tier(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
+    question = (
+        "The diff raised this run to tier high ("
+        + "; ".join(reasons)[:400]
+        + "). Approve the plan before build continues, or say to rescope."
+    )
+    record = runs.advance(ctx, ticket, "parked", session, "re-tier after the diff", question)
+    return {
+        "ticket": ticket, "session": session, "verdict": None, "phase": record["phase"],
+        "tier": stored, "reviewer": _reviewer(stored), "escalated": True,
+        "reasons": reasons, "evidence": [],
+    }
+
+
+def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict:
+    """Run the gate to completion and write the verdict. Blocks; no subagent."""
+    ticket = runs._check_ticket(ticket)
+    project_timeout = _timeout(ctx, timeout)
+    example_timeout = min(EXAMPLE_TIMEOUT, project_timeout)
+    record = runs.load(ctx, ticket)
+    if record is None:
+        raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory begin` first")
+    runs._check_session(ctx, ticket, session)
+    if record["phase"] not in ("build", "verify"):
+        raise FactoryError(
+            "wrong_phase",
+            f"run '{ticket}' is in {record['phase']}; factory verify runs from build, after the edit",
+        )
+    tier_result = tier.compute(ctx, ticket)
+    record = runs.load(ctx, ticket) or record
+    if (
+        record["phase"] == "build"
+        and record.get("tier") == "high"
+        and not runs.approved(record)
+    ):
+        return _park_for_tier(ctx, ticket, session, list(tier_result["reasons"]), record["tier"])
+    if record["phase"] == "build":
+        record = runs.advance(ctx, ticket, "verify", session, "factory verify", None)
+
+    evidence: list[dict] = []
+    try:
+        lock = tickets.verify(ctx, ticket)
+    except FactoryError as exc:
+        if exc.code != "no_lock":
+            raise
+        evidence.append(_item("verify-lock", f"factory verify-lock {ticket}", "skipped", "no examples.lock"))
+        lock = {"ok": True}
+    if not lock["ok"]:
+        mismatches = ", ".join(
+            f"{item.get('path')} {item.get('reason')}" for item in lock.get("mismatches", [])
+        )
+        evidence.append(_item("verify-lock", f"factory verify-lock {ticket}", "fail", mismatches or "mismatch"))
+        return _finish(ctx, ticket, session, "mismatch", evidence, list(tier_result["reasons"]))
+
+    base_sha = record.get("base_sha")
+    if not isinstance(base_sha, str):
+        raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
+    examples = _frozen_examples(ctx, ticket, base_sha, example_timeout)
+    evidence.extend(examples)
+    test_commands = [
+        cmd for cmd in config.load(ctx).get("checks", {}).get("test", [])
+        if isinstance(cmd, str)
+    ]
+    ran_example = any(
+        item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
+        for item in examples
+    )
+    evidence.extend(_regression(ctx, ticket, example_timeout))
+    evidence.extend(_bug_repro(
+        ctx, ticket, base_sha, test_commands, example_timeout, have_examples=ran_example,
+    ))
+    if _needs_discrimination(evidence):
+        evidence.append(_item(
+            "discriminate", "", "fail",
+            "no frozen example or reproduction commit failed on the base and passed on the change",
+        ))
+    evidence.extend(_configured(ctx, "test", project_timeout))
+    evidence.extend(_configured(ctx, "lint", project_timeout))
+    return _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
+
+
+def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str]) -> dict:
+    path: str | None = None
+    try:
+        handle = tempfile.NamedTemporaryFile("w", suffix=".json", prefix="factory-evidence-", delete=False)
+        path = handle.name
+        with handle:
+            json.dump(evidence, handle)
+        record = runs.verdict(ctx, ticket, session, outcome, path)
+    finally:
+        if path is not None:
+            Path(path).unlink(missing_ok=True)
+    stored = _escalate(ctx, ticket, outcome, record.get("tier", "low"))
+    record = runs.load(ctx, ticket) or record
+    return {
+        "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
+        "tier": stored, "reviewer": _reviewer(stored), "escalated": stored == "high" and outcome == "fail",
+        "reasons": reasons, "evidence": evidence,
+    }
+
+
+def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    return verify(ctx, args.ticket, args.session, args.timeout)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `verify ID --session S`."""
+    parser = sub.add_parser(
+        "verify",
+        help="block, run the lock, examples and checks, and write the verdict",
+    )
+    parser.add_argument("ticket", help="ticket id")
+    parser.add_argument("--session", required=True, help="the claiming session id")
+    parser.add_argument("--timeout", type=int, help="seconds for each project check; default checks.timeout_seconds")
+    parser.set_defaults(func=_handle)

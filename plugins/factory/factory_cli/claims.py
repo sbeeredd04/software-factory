@@ -1,0 +1,120 @@
+"""Claim locks and the per-record write lock for run records (SPINE AD-8).
+
+A claim is runs/<id>.lock holding {session, lease_until}. It is created by linking a
+fully written temp file into place, so the create is exclusive and no reader ever
+sees an empty lock. Every read-modify-write of a run record holds an flock on
+runs/.<id>.write.lock, which serializes claims, takeovers and record changes, so two
+sessions can never both take over one expired claim. Ticket ids start with a letter
+or digit, so the dot-prefixed write lock never collides with a claim lock.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import timedelta
+from pathlib import Path
+
+from factory_cli.common import FactoryError, atomic_write, dumps, file_lock, now, parse_time
+
+EPOCH = "1970-01-01T00:00:00Z"
+
+
+def lock_path(folder: Path, ticket: str) -> Path:
+    return folder / f"{ticket}.lock"
+
+
+def write_lock_path(folder: Path, ticket: str) -> Path:
+    return folder / f".{ticket}.write.lock"
+
+
+@contextmanager
+def record_lock(folder: Path, ticket: str) -> Iterator[None]:
+    """Hold the record's write lock for the block."""
+    with file_lock(write_lock_path(folder, ticket)):
+        yield
+
+
+def read_lock(folder: Path, ticket: str) -> dict | None:
+    """The claim, or None when unclaimed; an unreadable claim counts as long expired."""
+    try:
+        lock = json.loads(lock_path(folder, ticket).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        lock = None
+    if not isinstance(lock, dict) or not isinstance(lock.get("lease_until"), str):
+        return {"session": None, "lease_until": EPOCH}
+    return lock
+
+
+def expired(lock: dict) -> bool:
+    try:
+        return parse_time(lock["lease_until"]) <= parse_time(now())
+    except ValueError:
+        return True
+
+
+def lease_until(minutes: int) -> str:
+    until = parse_time(now()) + timedelta(minutes=minutes)
+    return until.isoformat().replace("+00:00", "Z")
+
+
+def create_lock(folder: Path, ticket: str, claim_doc: dict) -> bool:
+    """Exclusive create of a fully written lock; False when a lock already exists."""
+    folder.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix=f".{ticket}.", suffix=".claim.tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(dumps(claim_doc))
+        os.link(tmp, lock_path(folder, ticket))
+    except FileExistsError:
+        return False
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+    return True
+
+
+def check_session(folder: Path, ticket: str, session: str) -> None:
+    """Refuse a write unless `session` holds a live claim on the ticket."""
+    lock = read_lock(folder, ticket)
+    if lock is None:
+        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session ...` first")
+    if lock.get("session") != session:
+        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket or wait for its lease to expire")
+    if expired(lock):
+        raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
+
+
+def take(folder: Path, ticket: str, session: str, minutes: int) -> tuple[str, str | None, dict]:
+    """Claim, renew your own claim, or take over an expired one; call under record_lock.
+
+    Returns (event, previous session, new claim).
+    """
+    new = {"session": session, "lease_until": lease_until(minutes)}
+    existing = read_lock(folder, ticket)
+    if existing is not None and existing.get("session") == session:
+        atomic_write(lock_path(folder, ticket), dumps(new))
+        return "renewed", None, new
+    event, previous = "claimed", None
+    if existing is not None:
+        if not expired(existing):
+            raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed until {existing['lease_until']}; pick another ticket or wait")
+        lock_path(folder, ticket).unlink(missing_ok=True)
+        event, previous = "taken_over", existing.get("session")
+    if not create_lock(folder, ticket, new):
+        raise FactoryError("claimed_by_other", f"run '{ticket}' was claimed by another session first")
+    return event, previous, new
+
+
+def drop(folder: Path, ticket: str, session: str) -> None:
+    """Remove the caller's own claim; call under record_lock."""
+    lock = read_lock(folder, ticket)
+    if lock is None:
+        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed")
+    if lock.get("session") != session:
+        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; release only your own claims")
+    lock_path(folder, ticket).unlink(missing_ok=True)

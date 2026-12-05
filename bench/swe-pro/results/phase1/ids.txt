@@ -1,0 +1,19 @@
+# Phase 1 exit set. Short ids from the Phase 1 design, in that order.
+# run_phase1.py resolves each one to the single matching id in ../hard51/ids.txt.
+# Nine discordant HARD-51 tasks, then six controls (both arms resolved, no network
+# flag, no agent timeout, one task per repository, repositories in task-id order).
+ansible-de5858
+flipt-3d5a34
+flipt-cd18e5
+webclients-5f0745
+webclients-c5a208
+ansible-d33bed
+element-web-66d0b3
+vuls-e1fab8
+webclients-e65cc5
+ansible-40ade1
+element-web-772df3
+flipt-524f27
+vuls-ca3f6b
+teleport-1316e6
+openlibrary-0dc5b2

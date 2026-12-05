@@ -1,0 +1,217 @@
+"""factory-ship module (tracker V8): the report script and the plugin's static shape."""
+
+from __future__ import annotations
+
+import copy
+import importlib.machinery
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from conftest import PLUGIN, REPO
+from factory_cli import modules
+
+SHIP = REPO / "plugins" / "factory-ship"
+REPORT = SHIP / "bin" / "factory-ship-report"
+
+
+def _load_report():
+    loader = importlib.machinery.SourceFileLoader("factory_ship_report", str(REPORT))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    module = importlib.util.module_from_spec(spec)
+    saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # keep bin/ clean
+    try:
+        loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = saved
+    return module
+
+
+report = _load_report()
+
+CLEAN = {
+    "integration_branch": "dev",
+    "run": {
+        "schema": 1, "ticket": "T-1", "branch": "feat/t-1", "phase": "report", "tier": "low",
+        "history": [
+            {"at": "2026-01-01T00:00:00Z", "phase": "verify", "event": "verdict",
+             "detail": {"verdict": "fail", "evidence": []}},
+            {"at": "2026-01-01T00:01:00Z", "phase": "integrate", "event": "verdict",
+             "detail": {"verdict": "pass", "evidence": []}},
+        ],
+    },
+    "verify_lock": {"ok": True, "mismatches": []},
+    "tier": {"tier": "low", "computed": "low", "reasons": []},
+    "pr": {"number": 7, "url": "https://example.com/pr/7", "state": "OPEN", "isDraft": False,
+           "baseRefName": "dev", "headRefName": "feat/t-1", "mergeable": "MERGEABLE",
+           "reviewDecision": ""},
+    "checks": [{"name": "tests", "state": "SUCCESS", "bucket": "pass"},
+               {"name": "docs", "state": "SKIPPED", "bucket": "skipping"}],
+    "review_threads": [{"isResolved": True, "path": "a.py"}],
+    "behind": 0,
+}
+
+
+_DELETE = object()
+
+
+def seeded(path: tuple, value: object) -> dict:
+    """A copy of CLEAN with one value replaced, or removed when value is _DELETE."""
+    bundle = copy.deepcopy(CLEAN)
+    target = bundle
+    for key in path[:-1]:
+        target = target[key]
+    if value is _DELETE:
+        del target[path[-1]]
+    else:
+        target[path[-1]] = value
+    return bundle
+
+# Each seeded failing condition and the item that must block it (V8 exit check).
+FAILING = [
+    (("run", "phase"), "verify", "verify_pass"),
+    (("run", "phase"), "ground", "verify_pass"),
+    (("run", "history"), [], "verify_pass"),
+    (("run",), _DELETE, "verify_pass"),
+    (("verify_lock",), {"ok": False, "mismatches": [{"path": "accept-1", "reason": "changed"}]}, "examples_lock"),
+    (("verify_lock",), {"error": {"code": "no_lock", "message": "no lock"}}, "examples_lock"),
+    (("verify_lock",), _DELETE, "examples_lock"),
+    (("pr",), None, "pr_open"),
+    (("pr", "state"), "CLOSED", "pr_open"),
+    (("pr", "isDraft"), True, "pr_open"),
+    (("pr", "baseRefName"), "main", "pr_open"),
+    (("pr", "headRefName"), "other", "pr_open"),
+    (("checks",), [{"name": "tests", "state": "FAILURE", "bucket": "fail"}], "ci_checks"),
+    (("checks",), [{"name": "tests", "state": "PENDING", "bucket": "pending"}], "ci_checks"),
+    (("checks",), [{"name": "tests", "state": "CANCELLED", "bucket": "cancel"}], "ci_checks"),
+    (("checks",), _DELETE, "ci_checks"),
+    (("checks",), [], "ci_checks"),
+    (("pr", "mergeable"), "CONFLICTING", "mergeable"),
+    (("pr", "mergeable"), "UNKNOWN", "mergeable"),
+    (("pr", "reviewDecision"), "CHANGES_REQUESTED", "review"),
+    (("pr", "reviewDecision"), "REVIEW_REQUIRED", "review"),
+    (("review_threads",), [{"isResolved": False, "path": "a.py"}], "review_threads"),
+    (("review_threads",), _DELETE, "review_threads"),
+    (("behind",), 3, "up_to_date"),
+    (("behind",), True, "up_to_date"),
+    (("behind",), _DELETE, "up_to_date"),
+    (("pr", "reviewDecision"), _DELETE, "review"),
+]
+
+
+def test_clean_bundle_ships():
+    result = report.evaluate(copy.deepcopy(CLEAN))
+    assert (result["verdict"], result["blocking"]) == ("ship", [])
+
+
+@pytest.mark.parametrize(("path", "value", "item"), FAILING)
+def test_each_failing_condition_holds(path, value, item):
+    result = report.evaluate(seeded(path, value))
+    assert result["verdict"] == "hold"
+    assert item in [b["id"] for b in result["blocking"]]
+
+
+@pytest.mark.parametrize(("path", "value", "item"), FAILING)
+def test_every_blocker_names_a_fix(path, value, item):
+    bundle = seeded(path, value)
+    blocking = report.evaluate(bundle)["blocking"]
+    assert all(b["fix"] for b in blocking)
+
+
+def test_high_tier_is_reported_but_does_not_block():
+    result = report.evaluate(seeded(("tier", "tier"), "high"))
+    tier = next(i for i in result["items"] if i["id"] == "tier")
+    assert (result["verdict"], tier["required"], tier["detail"]) == ("ship", False, "tier high")
+
+
+def test_approved_review_ships():
+    assert report.evaluate(seeded(("pr", "reviewDecision"), "APPROVED"))["verdict"] == "ship"
+
+
+def test_no_checks_reported_holds():
+    result = report.evaluate(seeded(("checks",), []))
+    assert (result["verdict"], [b["id"] for b in result["blocking"]]) == ("hold", ["ci_checks"])
+
+
+def test_empty_bundle_holds_on_every_required_item():
+    blocking = {b["id"] for b in report.evaluate({})["blocking"]}
+    expected = {"verify_pass", "examples_lock", "pr_open", "ci_checks",
+                "mergeable", "review", "review_threads", "up_to_date"}
+    assert blocking == expected
+
+
+def run_script(*args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(REPORT), *args], input=stdin,
+                          capture_output=True, text=True, check=False)
+
+
+def test_script_reads_stdin_and_prints_sorted_json():
+    proc = run_script(stdin=json.dumps(CLEAN))
+    assert (proc.returncode, json.loads(proc.stdout)["verdict"]) == (0, "ship")
+
+
+def test_script_output_is_deterministic(tmp_path: Path):
+    bundle = tmp_path / "bundle.json"
+    bundle.write_text(json.dumps(seeded(("behind",), 2)), encoding="utf-8")
+    first, second = run_script("--input", str(bundle)), run_script("--input", str(bundle))
+    assert first.stdout == second.stdout == report.dumps(json.loads(first.stdout))
+
+
+def test_script_runs_as_an_executable():
+    proc = subprocess.run([str(REPORT)], input=json.dumps(CLEAN), capture_output=True,
+                          text=True, check=False)
+    assert (proc.returncode, json.loads(proc.stdout)["verdict"]) == (0, "ship")
+
+
+def test_script_hold_exits_zero():
+    proc = run_script(stdin=json.dumps(seeded(("pr",), None)))
+    assert (proc.returncode, json.loads(proc.stdout)["verdict"]) == (0, "hold")
+
+
+@pytest.mark.parametrize("text", ["not json", "[1, 2]", ""])
+def test_script_rejects_malformed_bundle(text: str):
+    proc = run_script(stdin=text)
+    assert (proc.returncode, json.loads(proc.stdout)["error"]["code"]) == (1, "invalid_bundle")
+
+
+def test_script_rejects_missing_file(tmp_path: Path):
+    proc = run_script("--input", str(tmp_path / "absent.json"))
+    assert proc.returncode == 1
+
+
+def test_module_check_passes_with_core(tmp_path: Path):
+    root = tmp_path / "market"
+    shutil.copytree(PLUGIN, root / "plugins" / "factory",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(SHIP, root / "plugins" / "factory-ship")
+    (root / ".claude-plugin").mkdir()
+    market = {"name": "test", "owner": {"name": "test"}, "plugins": [
+        {"name": "factory", "source": "./plugins/factory"},
+        {"name": "factory-ship", "source": "./plugins/factory-ship"},
+    ]}
+    (root / ".claude-plugin" / "marketplace.json").write_text(json.dumps(market), encoding="utf-8")
+    assert modules.check(root)["problems"] == []
+
+
+def test_plugin_json_declares_core_dependency():
+    doc = json.loads((SHIP / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "0.1.0", ["factory"])
+
+
+def test_skill_lint_passes():
+    proc = subprocess.run([sys.executable, str(REPO / "scripts" / "skill_lint.py"), str(SHIP)],
+                          capture_output=True, text=True, check=False)
+    assert json.loads(proc.stdout)["problems"] == []
+
+
+@pytest.mark.parametrize("case", ["check-trigger-positive", "check-trigger-negative",
+                                  "check-behaviour-hold"])
+def test_eval_cases_have_prompt_and_graders(case: str):
+    folder = SHIP / "evals" / case
+    graders = sorted((folder / "graders").glob("*.md"))
+    assert (folder / "prompt.md").is_file() and graders

@@ -1,0 +1,13 @@
+{
+  "adds": {
+    "agents": [],
+    "checks": [],
+    "hooks": [],
+    "skills": [
+      "skills/hello"
+    ]
+  },
+  "name": "toy-a",
+  "schema": 1,
+  "version": "0.2.0"
+}

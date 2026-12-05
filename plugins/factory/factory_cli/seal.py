@@ -1,0 +1,93 @@
+"""`factory seal`: one call after verify passes.
+
+It records the report. When the project has no git remote it moves the run to done
+and releases the claim. It does not push, it does not open a pull request, and it
+does not call `factory next`. A remote leaves the run in integrate for that one step.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+
+from factory_cli import runs
+from factory_cli.common import Context, FactoryError
+
+
+def _has_remote(ctx: Context) -> bool:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(ctx.project), "remote"],
+            capture_output=True, text=True, check=True,
+        )
+    except FileNotFoundError as exc:
+        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip()
+        raise FactoryError("git_failed", f"git remote failed: {detail}") from exc
+    return bool(proc.stdout.strip())
+
+
+def _report(record: dict, remote: bool) -> dict:
+    summary = (
+        f"Verified {record['ticket']} at tier {record.get('tier', 'low')}."
+    )
+    if remote:
+        summary += " A remote exists, so integrate is still open."
+    else:
+        summary += " No remote, so no pull request and no next ticket."
+    return {
+        "ticket": record["ticket"],
+        "verdict": "pass",
+        "tier": record.get("tier", "low"),
+        "attempts": record.get("attempts", 0),
+        "remote": remote,
+        "summary": summary,
+    }
+
+
+def seal(ctx: Context, ticket: str, session: str) -> dict:
+    ticket = runs._check_ticket(ticket)
+    record = runs.load(ctx, ticket)
+    if record is None:
+        raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
+    if record["phase"] != "integrate":
+        raise FactoryError(
+            "wrong_phase",
+            f"run '{ticket}' is in {record['phase']}; factory seal runs after verify passes (phase integrate)",
+        )
+    remote = _has_remote(ctx)
+    report = _report(record, remote)
+    runs.log_event(ctx, ticket, session, "report", report)
+    phase = "integrate"
+    if not remote:
+        runs.advance(ctx, ticket, "report", session, report["summary"], None)
+        record = runs.advance(ctx, ticket, "done", session, "no remote", None)
+        runs.release(ctx, ticket, session)
+        phase = record["phase"]
+    return {
+        "ticket": ticket,
+        "session": session,
+        "sealed": True,
+        "phase": phase,
+        "remote": remote,
+        "integrated": False,
+        "pushed": False,
+        "next": None,
+        "report": report,
+    }
+
+
+def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    return seal(ctx, args.ticket, args.session)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `seal ID --session S`."""
+    parser = sub.add_parser(
+        "seal",
+        help="record the report; with no remote, finish without integrate, push or next",
+    )
+    parser.add_argument("ticket", help="ticket id")
+    parser.add_argument("--session", required=True, help="the claiming session id")
+    parser.set_defaults(func=_handle)

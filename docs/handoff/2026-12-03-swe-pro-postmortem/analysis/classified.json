@@ -1,0 +1,1826 @@
+[
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d62496fe416623e88b9013",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-ca3f6b1dbf2cd24d",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-65438e6e44b6ce5",
+  "r": "1",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-a48fd6ba94",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-de5858f48dc9e1ce911703",
+  "r": "1",
+  "ex": null,
+  "calls": 2,
+  "cer": 0,
+  "first_edit": 2,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-a48fd6ba94",
+  "r": "1",
+  "ex": null,
+  "calls": 72,
+  "cer": 34,
+  "first_edit": 41,
+  "phases": "report",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "report"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-08bb09914d0d37b0",
+  "r": "1",
+  "ex": null,
+  "calls": 46,
+  "cer": 25,
+  "first_edit": 34,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-772df3021201d9c",
+  "r": "1",
+  "ex": null,
+  "calls": 5,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-0dc5b20fa1",
+  "r": "1",
+  "ex": null,
+  "calls": 74,
+  "cer": 35,
+  "first_edit": 43,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-0dc5b20fa1",
+  "r": "1",
+  "ex": null,
+  "calls": 12,
+  "cer": 0,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60",
+  "r": "1",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-ef2be3d6ea4c0a13",
+  "r": "1",
+  "ex": null,
+  "calls": 82,
+  "cer": 33,
+  "first_edit": 30,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-b67138b316",
+  "r": "1",
+  "ex": null,
+  "calls": 9,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-eda668c30d9d3b5",
+  "r": "1",
+  "ex": null,
+  "calls": 12,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-1316e6728a3ee2f",
+  "r": "1",
+  "ex": null,
+  "calls": 51,
+  "cer": 33,
+  "first_edit": 29,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-b67138b316",
+  "r": "1",
+  "ex": null,
+  "calls": 87,
+  "cer": 36,
+  "first_edit": 43,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    [
+     [
+      "pass",
+      6
+     ],
+     [
+      "fail",
+      1
+     ]
+    ]
+   ],
+   [
+    "factory:reviewer",
+    [
+     [
+      "blocking",
+      2
+     ]
+    ]
+   ]
+  ],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-7744f72c6eb6317",
+  "r": "1",
+  "ex": null,
+  "calls": 62,
+  "cer": 31,
+  "first_edit": 32,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-715dbd4e6999499c",
+  "r": "1",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-66d0b318bc6fee0",
+  "r": "0",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa10",
+  "r": "0",
+  "ex": "AgentTimeoutError",
+  "calls": 42,
+  "cer": 25,
+  "first_edit": 37,
+  "phases": "build",
+  "allph": [
+   "intake",
+   "plan",
+   "build"
+  ],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-c5a2089ca2bfe9aa",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-65438e6e44b6ce5",
+  "r": "1",
+  "ex": null,
+  "calls": 40,
+  "cer": 17,
+  "first_edit": 29,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-f432a71a13e698b",
+  "r": "1",
+  "ex": null,
+  "calls": 51,
+  "cer": 31,
+  "first_edit": 17,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-40ade1f84b8bb10a63576b",
+  "r": "1",
+  "ex": null,
+  "calls": 65,
+  "cer": 36,
+  "first_edit": 35,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-5af1a227339e46c7",
+  "r": "0",
+  "ex": "AgentTimeoutError",
+  "calls": 14,
+  "cer": 5,
+  "first_edit": 9,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa10",
+  "r": "1",
+  "ex": null,
+  "calls": 28,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-5f0745dd6993bb14",
+  "r": "0",
+  "ex": null,
+  "calls": 62,
+  "cer": 26,
+  "first_edit": 42,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-5dfde12c1c1c0b6",
+  "r": "1",
+  "ex": "AgentTimeoutError",
+  "calls": 96,
+  "cer": 39,
+  "first_edit": 20,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-524f277313606f8cd29b299",
+  "r": "1",
+  "ex": null,
+  "calls": 13,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-524f277313606f8cd29b299",
+  "r": "1",
+  "ex": null,
+  "calls": 65,
+  "cer": 27,
+  "first_edit": 40,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_qutebrowser__qutebrowser-3e21c8214a998c",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d72025be751c894673ba85",
+  "r": "1",
+  "ex": null,
+  "calls": 77,
+  "cer": 19,
+  "first_edit": 14,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ],
+   [
+    "factory:verifier",
+    [
+     [
+      "fail",
+      2
+     ]
+    ]
+   ]
+  ],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-e65cc5f33719e02e",
+  "r": "1",
+  "ex": null,
+  "calls": 108,
+  "cer": 26,
+  "first_edit": 39,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ],
+   [
+    "factory:verifier",
+    []
+   ]
+  ],
+  "bg": 1,
+  "nres": 4
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-b748edea457a4576847a10",
+  "r": "1",
+  "ex": null,
+  "calls": 64,
+  "cer": 36,
+  "first_edit": 31,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-e1fab805afcfc92a",
+  "r": "0",
+  "ex": null,
+  "calls": 25,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-ecfd1736e5dd980",
+  "r": "1",
+  "ex": null,
+  "calls": 3,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-e2bd19dafa7166c96b082fb",
+  "r": "1",
+  "ex": null,
+  "calls": 55,
+  "cer": 28,
+  "first_edit": 38,
+  "phases": "build",
+  "allph": [
+   "intake",
+   "plan",
+   "build"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-e2bd19dafa7166c96b082fb",
+  "r": "1",
+  "ex": null,
+  "calls": 12,
+  "cer": 0,
+  "first_edit": 2,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-1316e6728a3ee2f",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-c1f2df47538b884a43320f",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-7744f72c6eb6317",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 2,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-69e0a266f48bae24a1",
+  "r": "0",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-69e0a266f48bae24a1",
+  "r": "0",
+  "ex": null,
+  "calls": 16,
+  "cer": 4,
+  "first_edit": 14,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-e9e6001263f51103e96e58",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65",
+  "r": "1",
+  "ex": null,
+  "calls": 43,
+  "cer": 25,
+  "first_edit": 35,
+  "phases": "parked",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "parked"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-d62496fe416623e88b9013",
+  "r": "1",
+  "ex": null,
+  "calls": 3,
+  "cer": 1,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-2b15263e49da562",
+  "r": "1",
+  "ex": null,
+  "calls": 47,
+  "cer": 18,
+  "first_edit": 17,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-de5858f48dc9e1ce911703",
+  "r": "0",
+  "ex": null,
+  "calls": 104,
+  "cer": 51,
+  "first_edit": 34,
+  "phases": "done",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "verify",
+   "report",
+   "done"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ],
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 5
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-c1728053367c753688f114e",
+  "r": "1",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-c1728053367c753688f114e",
+  "r": "1",
+  "ex": null,
+  "calls": 74,
+  "cer": 35,
+  "first_edit": 35,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 4
+ },
+ {
+  "arm": "factory",
+  "task": "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60",
+  "r": "1",
+  "ex": null,
+  "calls": 89,
+  "cer": 31,
+  "first_edit": 21,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-ecfd1736e5dd980",
+  "r": "1",
+  "ex": null,
+  "calls": 38,
+  "cer": 22,
+  "first_edit": 31,
+  "phases": "build",
+  "allph": [
+   "intake",
+   "plan",
+   "build"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037",
+  "r": "1",
+  "ex": null,
+  "calls": 19,
+  "cer": 0,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-53d376b148",
+  "r": "0",
+  "ex": null,
+  "calls": 90,
+  "cer": 44,
+  "first_edit": 36,
+  "phases": "report",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "verify",
+   "report"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ],
+   [
+    "factory:verifier",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 4
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-630221ab68",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_qutebrowser__qutebrowser-3e21c8214a998c",
+  "r": null,
+  "ex": "CancelledError",
+  "calls": 62,
+  "cer": 34,
+  "first_edit": 31,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 0
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-630221ab68",
+  "r": "1",
+  "ex": null,
+  "calls": 48,
+  "cer": 27,
+  "first_edit": 35,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-53d376b148",
+  "r": "0",
+  "ex": null,
+  "calls": 5,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037",
+  "r": "1",
+  "ex": "AgentTimeoutError",
+  "calls": 109,
+  "cer": 36,
+  "first_edit": 48,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 2,
+  "nres": 2
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-5f0745dd6993bb14",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_gravitational__teleport-eda668c30d9d3b5",
+  "r": "1",
+  "ex": null,
+  "calls": 70,
+  "cer": 32,
+  "first_edit": 33,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 1,
+  "nres": 5
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-e65cc5f33719e02e",
+  "r": "0",
+  "ex": null,
+  "calls": 5,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-874b17b8f614056df0",
+  "r": "1",
+  "ex": null,
+  "calls": 14,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-c5a2089ca2bfe9aa",
+  "r": "0",
+  "ex": null,
+  "calls": 11,
+  "cer": 4,
+  "first_edit": 9,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-874b17b8f614056df0",
+  "r": "1",
+  "ex": null,
+  "calls": 83,
+  "cer": 33,
+  "first_edit": 35,
+  "phases": "report",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "report"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-5af1a227339e46c7",
+  "r": null,
+  "ex": "VerifierTimeoutError",
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_future-architect__vuls-ef2be3d6ea4c0a13",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_element-hq__element-web-5dfde12c1c1c0b6",
+  "r": "1",
+  "ex": null,
+  "calls": 5,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-e1fab805afcfc92a",
+  "r": "1",
+  "ex": null,
+  "calls": 67,
+  "cer": 23,
+  "first_edit": 22,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-2b15263e49da562",
+  "r": "1",
+  "ex": null,
+  "calls": 15,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_gravitational__teleport-f432a71a13e698b",
+  "r": "1",
+  "ex": null,
+  "calls": 3,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-40ade1f84b8bb10a63576b",
+  "r": "1",
+  "ex": null,
+  "calls": 6,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_protonmail__webclients-715dbd4e6999499c",
+  "r": "1",
+  "ex": null,
+  "calls": 86,
+  "cer": 32,
+  "first_edit": 34,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_navidrome__navidrome-bf2bcb12799b21069f",
+  "r": "1",
+  "ex": null,
+  "calls": 5,
+  "cer": 0,
+  "first_edit": 2,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_navidrome__navidrome-bf2bcb12799b21069f",
+  "r": "1",
+  "ex": null,
+  "calls": 88,
+  "cer": 38,
+  "first_edit": 31,
+  "phases": "report",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "report"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-322d7a46cd",
+  "r": "1",
+  "ex": null,
+  "calls": 63,
+  "cer": 16,
+  "first_edit": 17,
+  "phases": "done",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify",
+   "report",
+   "done"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-66d0b318bc6fee0",
+  "r": "1",
+  "ex": null,
+  "calls": 52,
+  "cer": 23,
+  "first_edit": 37,
+  "phases": "build",
+  "allph": [
+   "intake",
+   "plan",
+   "build"
+  ],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 3
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d72025be751c894673ba85",
+  "r": "1",
+  "ex": null,
+  "calls": 9,
+  "cer": 0,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-322d7a46cd",
+  "r": "1",
+  "ex": null,
+  "calls": 12,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-b748edea457a4576847a10",
+  "r": "1",
+  "ex": null,
+  "calls": 3,
+  "cer": 0,
+  "first_edit": 2,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_protonmail__webclients-08bb09914d0d37b0",
+  "r": "1",
+  "ex": null,
+  "calls": 4,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-c188284ff0c094a4ee281af",
+  "r": "1",
+  "ex": null,
+  "calls": 22,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 1,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-6e889f4a73",
+  "r": "0",
+  "ex": null,
+  "calls": 56,
+  "cer": 33,
+  "first_edit": 32,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-cd18e54a0371fa222304742",
+  "r": "0",
+  "ex": null,
+  "calls": 106,
+  "cer": 31,
+  "first_edit": 21,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 1,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_internetarchive__openlibrary-7cbfb812ef",
+  "r": "0",
+  "ex": null,
+  "calls": 8,
+  "cer": 2,
+  "first_edit": 6,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-7cbfb812ef",
+  "r": "0",
+  "ex": null,
+  "calls": 3,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_flipt-io__flipt-cd18e54a0371fa222304742",
+  "r": "1",
+  "ex": null,
+  "calls": 26,
+  "cer": 0,
+  "first_edit": 4,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 2,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_flipt-io__flipt-c188284ff0c094a4ee281af",
+  "r": "1",
+  "ex": null,
+  "calls": 50,
+  "cer": 22,
+  "first_edit": 35,
+  "phases": "build",
+  "allph": [
+   "intake",
+   "plan",
+   "build"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-c1f2df47538b884a43320f",
+  "r": "1",
+  "ex": null,
+  "calls": 49,
+  "cer": 28,
+  "first_edit": 40,
+  "phases": "parked",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "parked"
+  ],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_internetarchive__openlibrary-6e889f4a73",
+  "r": "0",
+  "ex": null,
+  "calls": 3,
+  "cer": 0,
+  "first_edit": 3,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "baseline",
+  "task": "instance_ansible__ansible-d33bedc48fdd933b5abd65",
+  "r": "0",
+  "ex": null,
+  "calls": 7,
+  "cer": 0,
+  "first_edit": 5,
+  "phases": null,
+  "allph": [],
+  "verdicts": [],
+  "bg": 0,
+  "nres": 1
+ },
+ {
+  "arm": "factory",
+  "task": "instance_ansible__ansible-e9e6001263f51103e96e58",
+  "r": "1",
+  "ex": null,
+  "calls": 76,
+  "cer": 34,
+  "first_edit": 35,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 3
+ },
+ {
+  "arm": "factory",
+  "task": "instance_future-architect__vuls-ca3f6b1dbf2cd24d",
+  "r": "1",
+  "ex": null,
+  "calls": 72,
+  "cer": 33,
+  "first_edit": 31,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 2
+ },
+ {
+  "arm": "factory",
+  "task": "instance_element-hq__element-web-772df3021201d9c",
+  "r": "1",
+  "ex": "NonZeroAgentExitCodeError",
+  "calls": 89,
+  "cer": 33,
+  "first_edit": 41,
+  "phases": "verify",
+  "allph": [
+   "intake",
+   "plan",
+   "build",
+   "verify"
+  ],
+  "verdicts": [
+   [
+    "factory:verifier",
+    []
+   ],
+   [
+    "factory:reviewer",
+    []
+   ]
+  ],
+  "bg": 0,
+  "nres": 0
+ }
+]
