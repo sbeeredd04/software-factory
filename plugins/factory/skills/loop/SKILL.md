@@ -38,9 +38,14 @@ says `reviewer` is `advisory`.
 
 ## Steps
 
-1. **Fast, phase `build`.** Read `references/build.md`. Add a test that fails without the
-   change; for a bug, commit it first as the reproduction. Then `factory verify <id> --session <session>`. If the phase comes back
-   `integrate`, `factory seal <id> --session <session>`.
+1. **Fast, phase `build`.** Stay on the branch begin named. Make the change, and add or edit
+   a test in the project's style that fails without it and passes with it; run it. Verify runs
+   each test file the diff adds or edits on the base and on the change; with no such test it
+   fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
+   (never `.factory/`) and `git commit -m "<type>(<scope>): <what>"`. Then
+   `factory verify <id> --session <session>`; phase `integrate` goes to
+   `factory seal <id> --session <session>`. Read `references/build.md` only for a
+   `kind: bug` ticket (commit the reproduction first) or a `kind: spike`.
 2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
    then `factory run advance <id> build --session <session>`. Then step 1.
 3. **High, or `approval_required`.** Read `references/plan.md`. Do not build. Park with one
