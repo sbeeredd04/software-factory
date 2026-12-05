@@ -98,11 +98,15 @@ doc_check() {
 }
 
 # The regression set (T1) and the append-only ledger check (A3) against the base the
-# change targets. CI sets FACTORY_BASE_REF; locally it defaults to origin/dev.
+# change targets. CI sets FACTORY_BASE_REF; locally it defaults to origin/dev. The check
+# compares with the merge base, so a branch behind its base is not refused for tickets
+# the base shipped later; an unresolvable ref still reaches ledger-check and exits 2.
 factory_gate() {
-    local status=0
+    local status=0 ref base
+    ref="${FACTORY_BASE_REF:-origin/dev}"
+    base="$(git merge-base HEAD "$ref" 2>/dev/null)" || base="$ref"
     python3 plugins/factory/bin/factory regress || status=1
-    python3 plugins/factory/bin/factory ledger-check --base "${FACTORY_BASE_REF:-origin/dev}" || status=1
+    python3 plugins/factory/bin/factory ledger-check --base "$base" || status=1
     return "$status"
 }
 

@@ -5,10 +5,7 @@
   "budget": {
     "max_attempts": 3
   },
-  "claim": {
-    "lease_until": "2026-12-05T01:55:08Z",
-    "session": "opus-t2"
-  },
+  "claim": null,
   "history": [
     {
       "at": "2026-12-05T00:55:08Z",
@@ -69,6 +66,14 @@
         "note": "re-tier after the diff"
       },
       "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T01:04:28Z",
+      "detail": {
+        "session": "opus-t2"
+      },
+      "event": "released",
       "phase": "parked"
     }
   ],
