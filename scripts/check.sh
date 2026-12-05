@@ -97,10 +97,20 @@ doc_check() {
     python3 scripts/doc_check.py
 }
 
+# The regression set (T1) and the append-only ledger check (A3) against the base the
+# change targets. CI sets FACTORY_BASE_REF; locally it defaults to origin/dev.
+factory_gate() {
+    local status=0
+    python3 plugins/factory/bin/factory regress || status=1
+    python3 plugins/factory/bin/factory ledger-check --base "${FACTORY_BASE_REF:-origin/dev}" || status=1
+    return "$status"
+}
+
 step "doc checks (links, names, budgets, pins, done rows)" doc_check
 step "pytest" run_tests
 step "skill lint (every plugin)" lint_skills
 step "factory module check" module_check
+step "factory gate (regression set, append-only ledger)" factory_gate
 step "JSON validity (plugins/, .claude-plugin/)" json_valid
 step "no home-directory paths in tracked files" no_home_paths
 

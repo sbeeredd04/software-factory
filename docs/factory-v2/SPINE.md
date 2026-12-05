@@ -366,6 +366,7 @@ Dependency rules:
 | `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 | `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
+| `ledger-check --base REF` | A3 append-only check: every ticket shipped on base keeps its run record in `done` and its lock and examples byte-equal; the intent log begins with base's bytes; an unresolvable ref is a usage error | `ok`, `base`, `shipped[]`, `problems[]` |
 
 <!-- /check:cli -->
 
