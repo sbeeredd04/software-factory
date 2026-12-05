@@ -22,7 +22,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import config, regress, runs, tickets, tier
+from factory_cli import config, failing_units, regress, runs, tickets, tier
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
 
@@ -96,9 +96,10 @@ def run_shell(command: str, cwd: Path, timeout: int) -> dict:
         _kill(proc)
         return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
     code = proc.returncode
+    output = "\n".join(part for part in (out, err) if part)
     if code == 0:
-        return {"result": "pass", "code": 0, "detail": _clip(err or out)}
-    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}"}
+        return {"result": "pass", "code": 0, "detail": _clip(err or out), "output": output}
+    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}", "output": output}
 
 
 @contextmanager
@@ -384,9 +385,80 @@ def _configured(
     if failed:
         with _worktree(ctx.project, base_sha) as tree:
             for index, command, outcome in failed:
-                base = run_shell(command, tree, timeout)
-                evidence[index] = _judge_configured(key, command, base, outcome)
+                judged = _judge_units(key, command, outcome, tree, ctx.project, timeout)
+                if judged is None:
+                    base = run_shell(command, tree, timeout)
+                    judged = _judge_configured(key, command, base, outcome)
+                evidence[index] = judged
     return evidence
+
+
+def _unit_states(
+    kind: str, command: str, units: list[str], tree: Path, timeout: int,
+) -> dict[str, str] | None:
+    """Each unit's state in tree, from at most two narrow runs. None when no narrow run applies.
+
+    pytest refuses the whole run when one node id is missing; the second run drops those.
+    """
+    found: dict[str, str] = {}
+    todo = list(units)
+    for _attempt in range(2):
+        plan = failing_units.targeted(kind, command, todo, tree)
+        if plan is None:
+            return None
+        found.update(dict.fromkeys(plan.absent, failing_units.ABSENT))
+        if plan.command is None:
+            break
+        outcome = run_shell(plan.command, tree, timeout)
+        if outcome["result"] == "error":
+            return None
+        read = failing_units.states(kind, outcome.get("output", ""), plan.units)
+        found.update(read)
+        todo = [unit for unit in plan.units if read[unit] == failing_units.UNKNOWN]
+        if not todo or failing_units.ABSENT not in read.values():
+            break
+    return found
+
+
+def _names(units: list[str]) -> str:
+    shown = ", ".join(unit if len(unit) <= 100 else unit[:97] + "..." for unit in units[:3])
+    return shown + (f" and {len(units) - 3} more" if len(units) > 3 else "")
+
+
+def _judge_units(
+    key: str, command: str, head: dict, tree: Path, project: Path, timeout: int,
+) -> dict | None:
+    """Judge a red configured test one failing test at a time; None leaves it to the whole command.
+
+    A test that passes on the base, or is not there, is a regression only when it also fails when
+    run alone on the change. Every failing test red on the base too is inconclusive.
+    """
+    kind = failing_units.runner(command) if key == "test" else None
+    units = failing_units.failing(kind, head.get("output", "")) if kind else None
+    if not units or len(units) > failing_units.MAX_UNITS:
+        return None
+    base = _unit_states(kind, command, units, tree, timeout)
+    if base is None:
+        return None
+    suspects = [unit for unit in units if base.get(unit) in (failing_units.CLEAR, failing_units.ABSENT)]
+    detail = head["detail"] or f"exit {head['code']}"
+    if suspects:
+        alone = _unit_states(kind, command, suspects, project, timeout) or {}
+        broken = [unit for unit in suspects if alone.get(unit) == failing_units.RED]
+        if not broken:
+            return None  # passes alone on the change: the whole command on the base decides
+        passed = [unit for unit in broken if base[unit] == failing_units.CLEAR]
+        new = [unit for unit in broken if base[unit] == failing_units.ABSENT]
+        parts = [f"passes on the base, fails on the change: {_names(passed)}"] if passed else []
+        parts += [f"fails on the change and is not on the base: {_names(new)}"] if new else []
+        return _item(key, command, "fail", "; ".join(parts) + f" (run alone on each side): {detail}")
+    if all(base.get(unit) == failing_units.RED for unit in units):
+        return _item(
+            key, command, "inconclusive",
+            f"fails on the base too: all {len(units)} failing tests fail there when run alone"
+            f" (change exit {head['code']}): {detail}",
+        )
+    return None
 
 
 def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:

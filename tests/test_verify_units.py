@@ -1,0 +1,55 @@
+"""The configured test judged per failing test: the fallbacks that keep today's verdicts."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from conftest import git
+
+PYTEST = f"{sys.executable} -m pytest -q -p no:cacheprovider"
+
+
+def _verify(project: Path, cli, files: dict[str, str], changed: dict[str, str]) -> dict:
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text)
+    (project / ".gitignore").write_text("__pycache__/\n")
+    for args in (("setup",), ("config", "set-checks", "--test", PYTEST), ("setup",)):
+        code, data, _ = cli(project, *args)
+        assert code == 0, data
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "base")
+    code, data, _ = cli(project, "begin", "t6", "--session", "s", "--ask", "Make VALUE two.")
+    assert code == 0, data
+    for rel, text in changed.items():
+        (project / rel).write_text(text)
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "change")
+    code, data, _ = cli(project, "verify", "t6", "--session", "s", "--timeout", "120")
+    assert code == 0, data
+    return next(item for item in data["evidence"] if item["check"] == "test")
+
+
+VALUE_TEST = "import app\n\n\ndef test_value():\n    assert app.VALUE == 2\n"
+
+
+def test_a_test_failing_only_in_the_whole_suite_falls_back_to_the_whole_base_run(project: Path, cli):
+    files = {
+        "app.py": "VALUE = 1\nSTATE = []\n\n\ndef add(x):\n    return x\n",
+        "tests/test_a.py": "import app\n\n\ndef test_a():\n    assert app.add(1) == 1\n",
+        "tests/test_b.py": "import app\n\n\ndef test_b():\n    assert app.STATE == []\n",
+    }
+    polluting = "VALUE = 2\nSTATE = []\n\n\ndef add(x):\n    STATE.append(x)\n    return x\n"
+    test = _verify(project, cli, files, {"app.py": polluting, "tests/test_value.py": VALUE_TEST})
+    assert (test["result"], test["detail"].startswith("passes on the base, fails on the change (exit 1)")) == ("fail", True)
+
+
+def test_parametrised_ids_with_a_space_and_a_dollar_reach_pytest_intact(project: Path, cli):
+    legacy = (
+        "import pytest\n\n\n@pytest.mark.parametrize('v', ['a b', 'x$y'])\n"
+        "def test_p(v):\n    assert v == 'never'\n"
+    )
+    files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": legacy}
+    test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
+    assert (test["result"], "all 2 failing tests fail there when run alone" in test["detail"]) == ("inconclusive", True)
