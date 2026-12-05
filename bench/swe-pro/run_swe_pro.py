@@ -31,6 +31,9 @@ ARMS = {"baseline": "arms:BaselineClaude", "factory": "arms:FactoryClaude", "pst
 FATAL = {"AgentAuthenticationError", "AuthenticationError", "ApiUsageLimitError",
          "PermissionDeniedError", "ModelNotFoundError"}
 MAX_CONSECUTIVE_VOID = 3
+# The Claude Code version of the quality3 protocol. A run compares with r1 only on this version;
+# "latest" lets it float on purpose.
+PROTOCOL_CLAUDE_VERSION = "2.1.332"
 
 
 def load_bench_run():
@@ -120,7 +123,7 @@ def harbor_cmd(task: Path, arm: str, opts: argparse.Namespace, jobs: Path) -> li
         # applied to every arm alike.
         "--timeout-multiplier", str(opts.timeout_multiplier),
     ]
-    if opts.claude_version:
+    if opts.claude_version and opts.claude_version != "latest":
         cmd += ["--ak", f"version={opts.claude_version}"]
     return cmd
 
@@ -214,7 +217,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--arms", default="baseline,factory")
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--model", default="anthropic/claude-sonnet-5-5")
-    ap.add_argument("--claude-version", default=None, help="pin the Claude Code version")
+    ap.add_argument("--claude-version", default=PROTOCOL_CLAUDE_VERSION,
+                    help=f"Claude Code version (default {PROTOCOL_CLAUDE_VERSION}, the protocol's; 'latest' floats)")
     ap.add_argument("--jobs", type=int, default=1, help="tasks run at once (each pulls its own image)")
     ap.add_argument("--arm-parallel", action="store_true", help="run a task's arms at once")
     ap.add_argument("--timeout-multiplier", type=float, default=1.0, help="Harbor timeout multiplier, all arms")

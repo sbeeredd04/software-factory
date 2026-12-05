@@ -471,3 +471,20 @@ def test_verify_reads_counts_cuts_rereads_and_wrong_phase():
     assert summarize.verify_reads(events) == {
         "verify_calls": 3, "verify_cut": 2, "verify_wrong_phase": 1, "verify_rerun_unchanged": 1,
     }
+
+
+def _opts(**kw):
+    import argparse
+    base = dict(model="anthropic/claude-sonnet-5-5", trials=1, timeout_multiplier=1.0,
+                claude_version=run_swe_pro.PROTOCOL_CLAUDE_VERSION)
+    return argparse.Namespace(**{**base, **kw})
+
+
+def test_launcher_pins_the_protocol_claude_version_by_default(tmp_path):
+    cmd = run_swe_pro.harbor_cmd(tmp_path / "task-1", "factory", _opts(), tmp_path)
+    assert f"version={run_swe_pro.PROTOCOL_CLAUDE_VERSION}" in cmd
+
+
+def test_launcher_floats_only_when_asked(tmp_path):
+    cmd = run_swe_pro.harbor_cmd(tmp_path / "task-1", "factory", _opts(claude_version="latest"), tmp_path)
+    assert not any(part.startswith("version=") for part in cmd)
