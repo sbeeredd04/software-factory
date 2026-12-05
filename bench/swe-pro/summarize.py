@@ -155,6 +155,7 @@ def trial_row(trial: Path, arm: str, task: str) -> dict:
             "plugins_ok": meta.get("plugins_ok"),
             "checks_test": meta.get("checks_test"),
             "factory_phase": json.dumps(status.get("run") or status.get("phase") or "")[:200],
+            **verify_reads(events),
         })
     return row
 
@@ -167,6 +168,48 @@ def moved_to_background(stream: Path) -> int:
 
 
 BACKGROUND_NOTICE = "was moved to the background"
+
+
+VERIFY_CALL = re.compile(r"\bfactory\s+verify\s")
+CUT = re.compile(r"\|\s*(head|tail|sed)\b")
+CHANGE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+
+
+def _result_text(content: object) -> str:
+    if isinstance(content, list):
+        return " ".join(c.get("text", "") for c in content if isinstance(c, dict))
+    return content if isinstance(content, str) else ""
+
+
+def verify_reads(events: list[dict]) -> dict:
+    """How agents read `factory verify`: calls, calls cut through head/tail/sed, wrong_phase
+    refusals, and calls with no edit or commit since the previous verify (a re-read)."""
+    counts = {"verify_calls": 0, "verify_cut": 0, "verify_wrong_phase": 0, "verify_rerun_unchanged": 0}
+    verify_ids: set[str] = set()
+    seen_verify = changed = False
+    for ev in events:
+        message = ev.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_result" and block.get("tool_use_id") in verify_ids:
+                counts["verify_wrong_phase"] += "wrong_phase" in _result_text(block.get("content"))
+            if block.get("type") != "tool_use":
+                continue
+            command = str((block.get("input") or {}).get("command") or "")
+            if block.get("name") in CHANGE_TOOLS or (block.get("name") == "Bash" and "git commit" in command):
+                changed = True
+            if block.get("name") != "Bash" or not VERIFY_CALL.search(command):
+                continue
+            counts["verify_calls"] += 1
+            counts["verify_cut"] += bool(CUT.search(command))
+            counts["verify_rerun_unchanged"] += seen_verify and not changed
+            verify_ids.add(block.get("id"))
+            seen_verify, changed = True, False
+    return counts
 
 
 def entry_invoked(trajectory: Path) -> bool:
@@ -275,6 +318,8 @@ def summarize(rows: list[dict]) -> str:
     commits = sorted({r.get("harness_commit") or "unknown" for r in rows})
     lines += ["", f"Harness commits seen: {len(commits)} ({', '.join(c[:12] for c in commits)})."]
     lines += ["", env_line(rows)]
+    if fac:
+        lines += ["", verify_line(fac)]
     flagged = [r for r in rows if any(r["audit"].values())]
     lines += ["", f"Network audit: {len(flagged)} trials made calls matching the audit patterns "
               "(see trials.jsonl `audit`; a match needs a human read, it is not proof of leakage)."]
@@ -291,6 +336,17 @@ def env_line(rows: list[dict]) -> str:
         parts.append(f"{arm} {proven}/{len(arm_rows)} proven, {moved} with a command moved to the background")
     return ("Harness env (Stop hook log present; a command moved to the background means the Bash "
             "settings did not apply): " + "; ".join(parts) + ".")
+
+
+def verify_line(rows: list[dict]) -> str:
+    """How factory trials read verify. The brief (verify's first key) should drive the last three to zero."""
+    total = {key: sum(r.get(key) or 0 for r in rows) for key in
+             ("verify_calls", "verify_cut", "verify_wrong_phase", "verify_rerun_unchanged")}
+    trials = sum(bool(r.get("verify_cut") or r.get("verify_rerun_unchanged")) for r in rows)
+    return (f"Verify reads: {total['verify_calls']} calls in {len(rows)} valid factory trials; "
+            f"{total['verify_cut']} cut through head, tail or sed; {total['verify_rerun_unchanged']} "
+            f"with no edit or commit since the previous verify; {total['verify_wrong_phase']} refused "
+            f"with wrong_phase; {trials} trials with a cut or a re-read.")
 
 
 COMPARISONS = (("baseline", "factory"), ("baseline", "pstack"), ("factory", "pstack"))

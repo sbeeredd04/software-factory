@@ -447,3 +447,27 @@ def test_env_line_flags_trials_that_ran_without_the_bench_settings(tmp_path):
         {"arm": "baseline", "env_proven": False, "moved_to_background": summarize.moved_to_background(stream)},
     ]
     assert "baseline 1/2 proven, 1 with a command moved to the background" in summarize.env_line(rows)
+
+
+def _bash(tool_id: str, command: str) -> dict:
+    return {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": tool_id, "name": "Bash", "input": {"command": command}}]}}
+
+
+def _result(tool_id: str, text: str) -> dict:
+    return {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": tool_id, "content": [{"type": "text", "text": text}]}]}}
+
+
+def test_verify_reads_counts_cuts_rereads_and_wrong_phase():
+    events = [
+        _bash("a", "git commit -m x; factory verify t --session s 2>&1 | head -30"),
+        _result("a", '{"escalated": false'),
+        _bash("b", "factory verify t --session s 2>&1 | sed -n 30,60p"),
+        _result("b", '{"error": {"code": "wrong_phase"}}'),
+        {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c", "name": "Edit", "input": {}}]}},
+        _bash("d", "factory verify t --session s"),
+    ]
+    assert summarize.verify_reads(events) == {
+        "verify_calls": 3, "verify_cut": 2, "verify_wrong_phase": 1, "verify_rerun_unchanged": 1,
+    }
