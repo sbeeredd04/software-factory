@@ -16,8 +16,15 @@ tools, the factory's Stop hook and the environment preparation.
 - `pstack`: pstack 0.15.51 from cursor/plugins at
   `eae858f3b0c8f6feb1cc2b37095d13133261fc58` (`harness/pstack/claude-code`), installed at
   project scope, prompt prefixed `/pstack:poteto-mode ` (its README's entry for rigorous
-  work; the Claude Code docs say a leading user-invoked skill runs under `-p`). Every pstack
-  role is set to `inherit-parent`, so its subagents run the session model like the other arms.
+  work; the Claude Code docs say a leading user-invoked skill runs under `-p`). `/setup-pstack`
+  is not run; the harness writes its rule file instead, with every role on the Sonnet family at
+  pstack's default effort (`sonnet xhigh`, panels `sonnet high`). A model value, not
+  `inherit-parent`, keeps pstack's own `poteto-agent` worker.
+
+All arms set `CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-5-5` and
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`, so no subagent can run a different model whatever an
+agent file or a spawn asks for (built-in Explore keeps its own model in every arm). This differs
+from the HARD-51 run, so baseline and factory are re-run here rather than reused.
 
 Known handicaps, recorded, not corrected: pstack's `/deslop` step comes from
 `cursor-team-kit`, which Claude Code does not have; its Cursor-only steps (Bugbot,
@@ -38,7 +45,18 @@ Primary, deterministic, no model judge:
 Reliability is reported as k of 3 per task and arm: a task is "reliably resolved" by an arm
 when all three passes resolve it.
 
-Secondary, reported, never decisive: median lines changed and size against gold, trials
+The deterministic "clean" check is expected to separate arms little: on HARD-51 no resolved
+trial in either arm was bloated or added debug output. The blinded review is therefore the main
+quality signal, and it is fixed here as well:
+
+- **Blinded review** (`blind.py` then `judge.py`): for each task, the first valid trial of
+  each arm in `quality3-r1`, under letters assigned by hash; rubric in `blind.py` (five lines,
+  1 to 5 each); judge `claude-sonnet-5-5` with every tool removed, 3 judgments per packet,
+  mean total per arm. Per pair of arms, an exact sign test over tasks on the mean total, read
+  against 0.0167. Reported beside the primaries, labelled model-judged; it never overrides
+  them.
+
+Other secondaries, reported, never decisive: median lines changed and size against gold, trials
 touching non-test files the gold patch does not touch, comment ratio, debug and marker
 counts (resolved trials only); a blinded review (`blind.py` packets, rubric fixed in that
 file, letters assigned by hash, key kept from the reviewer), by a model or a person, scored
@@ -65,5 +83,6 @@ is reported as such.
 
 Three passes, `quality3-r1`, `quality3-r2`, `quality3-r3`, each one trial per arm per
 task. Arm order rotates by task index within a pass. All three passes run whatever pass 1
-shows. Results: `summarize.py quality3-r1 quality3-r2 quality3-r3 --out quality3`, then
-`blind.py` on the same runs.
+shows. Results: `summarize.py quality3-r1 quality3-r2 quality3-r3 --out quality3` (includes the
+k-of-3 reliability table), then `blind.py quality3-r1 --out quality3` and
+`judge.py quality3 --reps 3`.

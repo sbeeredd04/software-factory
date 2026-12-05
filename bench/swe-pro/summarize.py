@@ -244,7 +244,7 @@ def summarize(rows: list[dict]) -> str:
     for a, b_arm in COMPARISONS:
         if {a, b_arm} <= present:
             lines += ["", *comparison(rows, a, b_arm)]
-    lines += ["", quality_table(rows)]
+    lines += ["", quality_table(rows), "", reliability_table(rows)]
     commits = sorted({r.get("harness_commit") or "unknown" for r in rows})
     lines += ["", f"Harness commits seen: {len(commits)} ({', '.join(c[:12] for c in commits)})."]
     flagged = [r for r in rows if any(r["audit"].values())]
@@ -284,6 +284,26 @@ def quality_table(rows: list[dict]) -> str:
             f"| {sum(r > quality.BLOAT_RATIO for r in ratios)} | {sum(bool(q.get('files_outside_gold')) for q in ok)} "
             f"| {median([q['comment_ratio'] for q in ok])} | {sum(bool(q['debug_lines_added']) for q in ok)} "
             f"| {sum(bool(q['markers_added']) for q in ok)} |")
+    return "\n".join(lines)
+
+
+def reliability_table(rows: list[dict]) -> str:
+    """Per arm, how many tasks it resolves in every valid trial, in some, and in none, counting
+    only tasks where the arm has at least `need` valid trials (the number of passes)."""
+    need = max(1, len({r.get("run", "") for r in rows}))
+    lines = [f"Reliability: tasks by how many of their {need} valid trials resolved "
+             f"(tasks with fewer than {need} valid trials for the arm are left out):", "",
+             "| arm | tasks | all resolved | some | none | all clean resolved |", "|---|---|---|---|---|---|"]
+    for arm in sorted({r["arm"] for r in rows}):
+        per: dict[str, list[dict]] = {}
+        for r in rows:
+            if r["arm"] == arm and valid(r):
+                per.setdefault(r["task"], []).append(r)
+        full = {t: rs for t, rs in per.items() if len(rs) >= need}
+        hits = [sum(r["reward"] == 1.0 for r in rs) for rs in full.values()]
+        clean_all = sum(all(r.get("clean_resolved") for r in rs) for rs in full.values())
+        lines.append(f"| {arm} | {len(full)} | {sum(h == len(rs) for h, rs in zip(hits, full.values()))} "
+                     f"| {sum(0 < h < len(rs) for h, rs in zip(hits, full.values()))} | {hits.count(0)} | {clean_all} |")
     return "\n".join(lines)
 
 

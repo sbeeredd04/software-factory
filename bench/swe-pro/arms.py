@@ -42,16 +42,21 @@ PSTACK_TREE = "harness/pstack/claude-code"
 PSTACK_SRC = "/opt/pstack-src"
 PSTACK_MARKETPLACE = "cursor-plugins"
 PSTACK_ENTRY = "/pstack:poteto-mode"
-# Every pstack role runs on the session model, so all three arms use the pinned model. Without
-# this rule pstack's defaults send code work to Opus and panels to Fable and Gemini.
+# Every pstack role names the session model family at pstack's default effort, replacing the
+# Opus, Fable and Gemini defaults. A model value (not inherit-parent) keeps pstack's own
+# poteto-agent worker. harness.claude_env also forces every subagent onto the session model.
 PSTACK_ROLES = (
     "feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose",
     "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers",
 )
+PSTACK_EFFORT = {
+    "arena runners": "sonnet high", "arena cross-judge pool": "sonnet high",
+    "swarm workers": "sonnet high", "interrogate reviewers": "sonnet high",
+}
 PSTACK_RULE = (
-    "# pstack model configuration, written by the benchmark harness: every role inherits the\n"
-    "# session model so all arms run the same model.\n# defaults: 3\n# budget: large (xhigh)\n"
-    + "".join(f"{role}: inherit-parent\n" for role in PSTACK_ROLES)
+    "# pstack model configuration, written by the benchmark harness: every role runs the\n"
+    "# session model family so all arms run the same model.\n# defaults: 3\n# budget: large (xhigh)\n"
+    + "".join(f"{role}: {PSTACK_EFFORT.get(role, 'sonnet xhigh')}\n" for role in PSTACK_ROLES)
 )
 # Generic per-language test command, as a developer would configure it. Never derived from
 # the task's hidden tests.

@@ -1,6 +1,7 @@
 """Tests for the patch-quality measures and the three-arm summary helpers (no Harbor)."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -123,3 +124,28 @@ def test_blind_packet_names_no_arm():
     import blind
     text = blind.packet("task-1", "Fix it.", [("A", "+x"), ("B", "+y")])
     assert not any(arm in text for arm in ("baseline", "factory", "pstack"))
+
+
+def test_reliability_counts_tasks_resolved_in_every_pass():
+    rows = [{**_row("pstack", "t", 1.0), "run": "r1"}, {**_row("pstack", "t", 1.0), "run": "r2", "trial": "x"},
+            {**_row("pstack", "u", 1.0), "run": "r1", "trial": "y"}, {**_row("pstack", "u", 0.0), "run": "r2", "trial": "z"}]
+    assert "| pstack | 2 | 1 | 1 | 0 | 1 |" in summarize.reliability_table(rows)
+
+
+def test_judge_maps_letters_to_arm_totals():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import judge
+    out = json.dumps({"result": 'ok {"scores": {"A": [5,5,5,5,5], "B": [1,1,1,1,1]}, "rank": ["A","B"]}'})
+    verdict = judge.parse_verdict(out)
+    assert judge.to_arms(verdict, {"A": "pstack", "B": "baseline"}) == {"pstack": 25, "baseline": 5}
+
+
+def test_judge_rejects_text_without_scores():
+    import judge
+    assert judge.parse_verdict(json.dumps({"result": "no json here"})) is None
+
+
+def test_judge_sign_test_counts_task_wins():
+    import judge
+    lines = judge.compare({"t": {"baseline": 10, "factory": 20}, "u": {"baseline": 12, "factory": 12}})
+    assert lines[0].startswith("- baseline vs factory: 2 tasks, baseline higher 0, factory higher 1")
