@@ -18,3 +18,31 @@ log (`.factory/intent/log.jsonl`).
   `factory begin <id> --session <s> --ask ...`, returned `lane: fast`,
   `lane_reason: "a specified fix"` on a sampled HARD-51 trial. The ceremony cost must come
   from later steps; forensics will measure where.
+
+### Forensics of quality3-r1 (dev set, one trial per arm)
+
+Tool: `bench/swe-pro/forensics.py`; output: `bench/swe-pro/results/quality3-r1-forensics/`.
+Command classes are heuristics on Bash text, checked on a sample of baseline commands.
+
+- In-place grading is invalid for factory. The task verifier resets test files with
+  `git checkout HEAD -- <path>` and then applies the gold test patch; it assumes HEAD is the
+  base commit. Factory commits its work on `factory/<id>`, so HEAD moves and the patch fails to
+  apply ("Failed to apply test patch") in 18 factory trials, 13 of which pass the pristine
+  re-grade. That accounts for 13 of factory's 14 in-place versus re-grade disagreements. The
+  re-grade stays primary; this is not a factory defect in a real repository.
+- Factory's own verify gate almost never passed: of the trials whose verify evidence is
+  visible, `bug-repro` failed in 24 (it demands a reproduction for feature tickets too) and the
+  project test check failed in 21 and passed in 2 (it runs the whole configured suite, and
+  packages that need Docker or network fail in the sandbox regardless of the change).
+- 17 factory trials ended parked or reporting a park; the re-grade passed 16 of them. Five
+  were escalated to tier high by diff size (over 150 lines), which parks an unattended run.
+- 45 of 51 factory trials took the fast lane at `factory begin`; 6 never called the factory CLI.
+- Factory did verify more: a test ran after the last edit in 34 of 51 trials, against 24 for
+  baseline and 32 for pstack. Median cost per trial: baseline 0.13, factory 0.22, pstack 0.18
+  USD; median turns 7, 14 and 8.
+- Failure classes among re-grade failures (baseline / factory / pstack): killed 137 1/2/2,
+  final edit untested 6/5/4, wrong after a test 8/4/7, parked 0/1/0.
+
+Reading: factory's verification is the right instinct (it tests more), but its gate is
+miscalibrated. It fails on conditions the change did not cause, so the agent either spends
+turns arguing with it or parks working code. H2 and H3 are supported on the dev set.
