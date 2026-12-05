@@ -301,13 +301,15 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
 - Rewards: baseline 3/3, factory 2/3, pstack 2/3 (all three miss ansible d33bed except
   baseline). Three tasks, one trial: no inference.
 - Engagement: the factory loop ran in 1/3 factory trials (r1: 45/51). Element-web 5dfde12
-  also skipped begin in r1; ansible d33bed engaged in r1 and skipped here. Both skipping agents
+  also skipped begin in r1; ansible d33bed engaged in r1 and skipped here. In r1 that trial resolved even though all
+  3 of its verify reads were cut through `sed` or `tail`, 2 re-ran with no change in between
+  and 1 was refused with `wrong_phase` (`verify_reads` on its stream). Both skipping agents
   ran the start skill's `date` call, then edited code and said they skipped begin. Too few
   trials to call it a regression. pstack's skill took effect in 0/3 (r1: 5/51), so it says
   nothing about a shared cause.
 - The one engaged trial (flipt) went begin, loop, change plus test, commit, verify, seal,
-  done. Verify was read once, whole: 0 cut, 0 re-run, 0 `wrong_phase`. First container run
-  to reach `done` (r1: 0 seals in 51).
+  done. Verify was read once, whole: 0 cut, 0 re-run, 0 `wrong_phase`. No r1 factory trial
+  sealed (0 of 51); only r1 was checked, so "first to reach `done`" holds against r1 alone.
 - Cost of verify on a tight spec: factory flipt took 1031 s against baseline's 249 s. Verify
   took 751 s of it. The change test (`go test -count=1 ./internal/cue`) discriminated in
   seconds (base exit 1, change exit 0). The rest was `go test ./...` on the change, red, then
@@ -317,3 +319,49 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
   owner as a proposal, not into the kernel.
 - Network audit: the three matches are `package_index` hits on flipt in every arm, Go module
   downloads from proxy.golang.org while adding a dependency.
+
+### r1 numbers checked again (quality3-r1 streams and forensics)
+
+- Power: baseline against factory in r1 had 6 and 9 discordant pairs, a discordance of 0.294.
+  At that rate a 10-point difference needs about 200 tasks for 71% power, or 300 for 88%. A
+  5-point difference needs about 500 tasks for 52%. The planned 200-task held-out run cannot
+  detect 5 points; it is sized for 10 or more.
+- Trials that never called `factory begin`: 6 of 51. The factory arm resolved all 6 at regrade
+  (5 in place). Baseline resolved 4 of the same 6, pstack 6. Making begin mandatory would not
+  have rescued a fail in r1, so it is dropped as a lever.
+- Verify's share of factory wall time: measured from `trajectory.json` step timestamps, as the
+  gap from each step that runs `factory verify` to the next step, over the first-to-last step
+  span. This is an upper bound, because the gap includes the model's next turn. Pooled: 12470
+  of 37771 s, 33.0%. Per trial: median 14.0%, mean 21.9%. A few trials hold most of it:
+  qutebrowser c09e14 spent 2549 of 4510 s in verify, teleport f432a71 2473 of 3326 s.
+  An earlier 17.3% figure could not be reproduced and is withdrawn.
+
+### Fourth kernel change: the configured test judged one failing test at a time (97478d6)
+
+- Problem: under the base-relative rule (74e936c), a suite red on the base hid every test the
+  change broke, and the verdict was `pass`. Frozen example
+  `reject-a-red-base-suite-no-longer-hides-a-broken-test.py` shows it on 7a945e4.
+- Change: verify reads the failing tests from pytest's short summary or from `go test`'s
+  `--- FAIL` lines, runs only those on the base, and confirms each suspect alone on the change.
+  A pass needs positive evidence (`PASSED` under `-rA`, `--- PASS:` under `-v`), because
+  probes on pytest 9.2 and Go 1.22 showed two traps:
+  - a Go `-run` that matches nothing exits 0;
+  - one unknown pytest node id aborts the whole run with exit 4.
+
+  Output these readers cannot place keeps the whole-command comparison. That includes
+  `npm test`, 20 of r1's 52 configured commands.
+- Evidence:
+  - ticket `per-test-base`, three frozen examples that fail on 7a945e4 and pass on 97478d6;
+  - 22 unit tests on captured pytest and Go output;
+  - a Go end-to-end run in a golang:1.22-alpine container (masked regression `fail`, all-red
+    `inconclusive`, build break `fail`);
+  - 22 of 23 lab examples by hand (the 23rd is I11);
+  - check.sh passes.
+
+  Verify parked at tier high on the setup files and 715 changed lines; not self-approved.
+  Owner note: `proposals/ad9-per-test-base.md`; intent I18.
+- Known weaker case, not pinned: a test red alone on the base but green inside the whole base
+  suite now reads `inconclusive`.
+- Found on the way: the Go change test runs the whole package (`go test -count=1 ./pkg`). A
+  package already holding a red test fails a right change; the container's all-red scenario
+  showed it. Next candidate: run only the changed file's `func Test` names.
