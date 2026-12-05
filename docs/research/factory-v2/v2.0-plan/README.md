@@ -14,10 +14,11 @@ These are human-facing documents. No skill, rule or hook loads them (CONVERGED Â
    - the questions for the isolated runner;
    - the dissent;
    - its adversarial verification.
-3. Three drafts:
+3. Four drafts:
    - [FEATURE-MAP.draft.md](design/FEATURE-MAP.draft.md), the factory's own feature map, with 128 ids;
    - [PRINCIPLES-MAP.draft.md](design/PRINCIPLES-MAP.draft.md);
-   - [PAPER-CORRECTIONS.draft.md](design/PAPER-CORRECTIONS.draft.md).
+   - [PAPER-CORRECTIONS.draft.md](design/PAPER-CORRECTIONS.draft.md);
+   - [HARVEST.draft.md](design/HARVEST.draft.md): the collected lessons, intent proposals and the verification-environment design, mapped onto this plan, with the conflicts and owner questions they raise.
 4. [research/](research/): 13 cited notes covering pstack, Pocock, BMad, other stacks, Claude Code for 24/7 work, 10k PRs a month, implicit requirements and slop, memory as files, webhooks, the showcase, the feature inventory, the paper and the compendium.
 5. [CONTEXT.md](CONTEXT.md), the planning input. It holds the owner's request verbatim, with the private repository's name removed.
 
