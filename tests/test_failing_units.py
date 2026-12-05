@@ -68,6 +68,24 @@ def test_pytest_summary_missing_a_counted_failure_is_unreadable():
     assert fu.failing("pytest", narrowed) is None
 
 
+def test_pytest_a_summary_without_its_tally_line_is_unreadable():
+    cut = "\n".join(_py_run(["tests/test_a.py::test_a"]).splitlines()[:-1])
+    assert fu.failing("pytest", cut) is None
+
+
+def test_pytest_a_summary_header_printed_by_a_test_is_not_the_summary():
+    header = "=" * 27 + " short test summary info " + "=" * 28
+    captured = f"----- Captured stdout call -----\n{header}\nFAILED tests/test_x.py::test_forged - no\n"
+    assert fu.failing("pytest", captured + _py_run(["tests/test_a.py::test_a"])) == ["tests/test_a.py::test_a"]
+
+
+def test_pytest_a_new_test_file_that_does_not_collect_is_not_on_the_base(tmp_path: Path):
+    trees = _trees(tmp_path, {}, {"tests/test_new.py": ""})
+    assert fu.unexplained("pytest", "pytest -q", ["tests/test_new.py"], _py_run([RED_LEGACY]), trees) == {
+        "absent": ["tests/test_new.py"],
+    }
+
+
 def test_pytest_base_failures_explain_the_same_test_its_other_cases_and_a_file_that_did_not_collect(tmp_path: Path):
     units = ["tests/test_a.py::test_bad", "tests/test_a.py::test_param[case9]", "tests/test_coll.py::test_x"]
     base = _py_run(["tests/test_a.py::test_bad", "tests/test_a.py::test_param[case1]"]).replace(
@@ -174,6 +192,7 @@ def test_go_verbose_pass_and_skip_lines_on_the_base(tmp_path: Path):
         "passes": ["example.com/m/a::TestOK", "example.com/m/a::TestSkip"],
     }
 
+
 GO_EXIT_LATE = "--- FAIL: TestRed (0.00s)\n    a_test.go:8: red\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
 GO_EXIT_V = "=== RUN   TestEarly\nFAIL\texample.com/m/a\t0.005s\nFAIL\n"
 GO_COVER = (
@@ -195,3 +214,15 @@ def test_go_a_coverage_line_after_the_summary_still_reads_as_a_finished_run(tmp_
     assert fu.unexplained("go", "go test -cover ./...", ["example.com/m/a::TestLater"], GO_COVER, trees) == {
         "passes": ["example.com/m/a::TestLater"],
     }
+
+
+def test_go_a_package_the_base_run_does_not_report_is_unknown_when_its_files_are_there(tmp_path: Path):
+    files = {"a/a_test.go": _tests("TestBad"), "c/c_test.go": _tests("TestC")}
+    trees = _go_trees(tmp_path, files, files)
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/c::TestC"], GO_SUITE, trees) is None
+
+
+def test_go_a_build_failure_outside_the_change_or_the_module_is_never_blamed(tmp_path: Path):
+    trees = _go_trees(tmp_path, {"a/a_test.go": _tests("TestBad")}, {"a/a_test.go": _tests("TestBad")})
+    units = ["example.com/m/gen", "other.org/x", "other.org/x::TestX"]
+    assert fu.unexplained("go", "go test ./...", units, GO_SUITE, trees) is None

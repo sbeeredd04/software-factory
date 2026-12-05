@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from conftest import git
+from factory_cli import verify_run
 
 PYTEST = f"{sys.executable} -m pytest -q -p no:cacheprovider"
 
@@ -64,3 +65,21 @@ def test_renaming_a_test_red_on_the_base_reads_as_a_new_failing_test(project: Pa
     }
     test = _verify(project, cli, files, changed)
     assert (test["result"], "not on the base: tests/test_legacy.py::test_renamed" in test["detail"]) == ("fail", True)
+
+
+def _summary(units: list[str]) -> str:
+    lines = [f"FAILED {unit} - assert False" for unit in units]
+    return "\n".join(["=" * 27 + " short test summary info " + "=" * 28, *lines, f"{len(units)} failed in 0.01s"])
+
+
+def test_only_a_test_check_whose_base_run_exited_1_is_read_one_test_at_a_time(tmp_path: Path):
+    for side in ("base", "change"):
+        (tmp_path / side / "tests").mkdir(parents=True)
+        (tmp_path / side / "tests" / "test_b.py").write_text("def test_b():\n    pass\n")
+    git(tmp_path / "change", "init", "-q")
+    head = {"code": 1, "output": _summary(["tests/test_b.py::test_b"]), "detail": "exit 1"}
+    base = {"code": 1, "output": _summary(["tests/test_legacy.py::test_legacy"])}
+    judge = verify_run._judge_units
+    assert judge("test", "pytest -q", base, head, tmp_path / "base", tmp_path / "change")["result"] == "fail"
+    assert judge("test", "pytest -q", {**base, "code": 2}, head, tmp_path / "base", tmp_path / "change") is None
+    assert judge("lint", "pytest -q", base, head, tmp_path / "base", tmp_path / "change") is None

@@ -103,7 +103,7 @@ def _py_read(output: str) -> tuple[list[str], bool] | None:
                 units.append(node)
         elif _PY_TALLY.match(line):
             tally = line
-    if tally is None or any(any(ord(char) < 32 for char in unit) for unit in units):
+    if tally is None:
         return None
     if words.count("FAILED") != _count(tally, r"failed") or words.count("ERROR") != _count(tally, r"errors?"):
         return None  # the summary does not list every failure: -r narrowed it, or the lines are not pytest's
@@ -131,8 +131,7 @@ def _py_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[st
     found: dict[str, list[str]] = {}
     for unit in units:
         path = unit.split("::", 1)[0]
-        pure = PurePosixPath(path)
-        if pure.is_absolute() or ".." in pure.parts or path not in trees.files:
+        if path not in trees.files:
             continue  # outside the change's tree, or git-ignored: never blamed on the change
         if _py_stem(unit) in explained or path in explained or stopped:
             continue
