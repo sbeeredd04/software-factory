@@ -73,6 +73,57 @@ Command classes are heuristics on Bash text, checked on a sample of baseline com
   alone; the extra tests are the useful part. This is H1's direct evidence.
 - Two pilot ids were in the held-out 100; see Amendment 1 in [GOAL.md](GOAL.md).
 
+### First kernel change, through the factory loop
+
+- Opened with `factory begin fast-lane-evidence --lane full` (session lab-opus-1205). Four
+  frozen examples, written first, failed on the base for the forensics reasons: kind bug,
+  `bug-repro: no reproduction commit`, no other route to discrimination.
+- Correction to the forensics reading above: the gate demands a discriminating check for
+  every ticket, not only bugs. With `kind: feature` alone, the 24 `bug-repro` failures would
+  have become 24 `discriminate` failures, because the fast lane writes no examples and the
+  reproduction commit counted only for bugs. Kind chose the message and the skill's
+  "reproduce first" instruction.
+- Change (f9aa0f2): begin writes `kind: feature` and records the lane in the ticket; verify
+  runs every test file the diff adds or edits on the base, with the file overlaid, and on the
+  change (`change-test`). Proposal for SPINE AD-9:
+  [proposals/ad9-change-tests.md](proposals/ad9-change-tests.md).
+- `factory verify` parked the run before any check ran: tier high from two untracked local
+  setup files (`.claude/settings.json`, `.factory/overrides.toml`), the cause that also parked
+  T1. Not self-approved. By hand, the four examples fail on the base and pass on the change,
+  the seven T1 regression examples pass, and `check.sh` passes. The tier counting untracked
+  files the change did not make is a second kernel defect (H2).
+
+### Analyst findings (workflow 1, read-only agents)
+
+- pstack in quality3-r1 was its poteto-mode preamble only. The plugin loaded in 51 of 51
+  trials. Across those trials there were zero playbook reads, subagent calls and principle
+  leaves read. Its behaviour changes trace to the preamble text:
+  - it restated the goal and the smallest change in 36 of 51 first messages (0 in the other
+    two arms);
+  - it ran a test at some point in 37 of 51 trials, against 25 for baseline;
+  - it edited test files in 28 trials, against 14 for baseline (factory: 28).
+  The arm is better labelled "Sonnet plus the poteto-mode preamble". A three-line preamble arm
+  would test that reading cheaply.
+- In two of the 12 task pairs the analyst read closely, factory never called its CLI, and its
+  cost there matched pstack and baseline on the same tasks (6 of 51 factory trials skipped the
+  CLI overall). In the other pairs the extra turns were CLI ceremony and repeated verify calls.
+- Benchmark landscape: HARD-51 is the SWE-bench Pro V2 Hard split. The V2 paper attributes
+  0.29 percent of score variance to the scaffold and 65 percent to task-by-run residual, and
+  says "what the scaffold moves is the cost". So pass-rate gaps between stacks on these tasks
+  should be expected to be small. Cost per solved task and process failures are the axes most
+  likely to separate stacks. Caveat: another factorial study (arXiv 2605.23950) finds scaffold
+  effects several times the model effect, so the size of the effect depends on the benchmark
+  and a power analysis comes before the held-out run.
+- The poteto principles split three ways, and each needs its own bench:
+  - help both a real repo and this bench: kind and lane decoupled, base-relative checks, a
+    loop-health check;
+  - help only the bench: no size park when unattended, a targeted test command in the
+    adapter;
+  - help only a long-lived repo: lint ratchet with proof, rule-to-enforcer table, safe-path
+    wrappers, boundary checks, feature map, release self-test. These need a longitudinal
+    bench (one repo, sequential tickets, seeded repeat mistakes) and are not judged on
+    HARD-51.
+
 Reading: on the dev set factory tests more and has the highest re-grade count (39, within
 noise), so its mechanics do not lose trials. They cost turns (H1) and report a wrong status
 (parked, "verify did not pass") on correct code, because the gate judges the environment and
