@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 VENDOR = HERE / "vendor" / "SWE-bench_Pro-os" / "v2"
 HARBOR = HERE / ".venv" / "bin" / "harbor"
-ARMS = {"baseline": "arms:BaselineClaude", "factory": "arms:FactoryClaude"}
+ARMS = {"baseline": "arms:BaselineClaude", "factory": "arms:FactoryClaude", "pstack": "arms:PstackClaude"}
 # Exceptions that will void every later trial too: stop the pass instead of burning through it.
 FATAL = {"AgentAuthenticationError", "AuthenticationError", "ApiUsageLimitError",
          "PermissionDeniedError", "ModelNotFoundError"}
@@ -120,6 +120,12 @@ def harbor_cmd(task: Path, arm: str, opts: argparse.Namespace, jobs: Path) -> li
     return cmd
 
 
+def rotate(arms: list[str], index: int) -> list[str]:
+    """Arm order for the index-th task: rotated, so no arm always runs first or last."""
+    shift = index % len(arms) if arms else 0
+    return arms[shift:] + arms[:shift]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--ids", required=True, help="file of task ids, or comma-separated ids")
@@ -149,9 +155,9 @@ def main(argv: list[str]) -> int:
     tasks_root = jobs / "tasks"
     tasks_root.mkdir(parents=True, exist_ok=True)
     void_streak = 0
-    for task_id in read_ids(opts.ids):
+    for index, task_id in enumerate(read_ids(opts.ids)):
         task = open_network_copy(task_id, tasks_root)
-        for arm in arms:
+        for arm in rotate(arms, index):
             job = jobs / f"{arm}__{task_id}"
             state, _ = job_outcome(job, opts.trials)
             if state == "scored":

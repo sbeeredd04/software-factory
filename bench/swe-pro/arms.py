@@ -1,9 +1,11 @@
-"""Harbor agents for the SWE-bench Pro A/B: baseline Claude Code against Claude Code + factory.
+"""Harbor agents for the SWE-bench Pro comparison: baseline Claude Code, Claude Code + factory,
+and Claude Code + pstack.
 
-Both arms are the same class except for `FACTORY`. They share the Claude Code version, model,
-permission mode, disabled web tools and environment preparation, so the plugins and the
-`/factory:start` prefix are the only differences. Use with
-`PYTHONPATH=bench/swe-pro harbor run -a arms:BaselineClaude` (or `arms:FactoryClaude`).
+The arms are one class with two switches, `FACTORY` and `PSTACK`. They share the Claude Code
+version, model, permission mode, disabled web tools, Stop hook and environment preparation, so
+the plugins and the entry command (`/factory:start` or `/pstack:poteto-mode`) are the only
+differences. Use with `PYTHONPATH=bench/swe-pro harbor run -a arms:BaselineClaude` (or
+`arms:FactoryClaude`, `arms:PstackClaude`).
 
 Patch capture follows Scale's `locked_claude_code.py` but diffs against the commit recorded
 after setup, so the factory's own setup commit and its `.factory/` and `.claude/` state never
@@ -32,6 +34,25 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = "/opt/factory-src"
 MARKETPLACE = "software-factory"
 MODULES = ("factory", "factory-design")
+# pstack is installed from a local clone of cursor/plugins pinned to this commit (pstack 0.15.51,
+# the generated Claude Code tree under harness/pstack/claude-code). Clone it into vendor/ first.
+PSTACK_REPO = Path(__file__).resolve().parent / "vendor" / "cursor-plugins"
+PSTACK_COMMIT = "eae858f3b0c8f6feb1cc2b37095d13133261fc58"
+PSTACK_TREE = "harness/pstack/claude-code"
+PSTACK_SRC = "/opt/pstack-src"
+PSTACK_MARKETPLACE = "cursor-plugins"
+PSTACK_ENTRY = "/pstack:poteto-mode"
+# Every pstack role runs on the session model, so all three arms use the pinned model. Without
+# this rule pstack's defaults send code work to Opus and panels to Fable and Gemini.
+PSTACK_ROLES = (
+    "feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose",
+    "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers",
+)
+PSTACK_RULE = (
+    "# pstack model configuration, written by the benchmark harness: every role inherits the\n"
+    "# session model so all arms run the same model.\n# defaults: 3\n# budget: large (xhigh)\n"
+    + "".join(f"{role}: inherit-parent\n" for role in PSTACK_ROLES)
+)
 # Generic per-language test command, as a developer would configure it. Never derived from
 # the task's hidden tests.
 CHECKS = (
@@ -65,6 +86,24 @@ def stage_plugins() -> Path:
         check=True, capture_output=True,
     ).stdout
     subprocess.run(["tar", "-x", "-C", str(out)], input=archive, check=True)
+    return out
+
+
+def stage_pstack() -> Path:
+    """Export pstack's Claude Code tree at PSTACK_COMMIT under a one-plugin marketplace."""
+    if not (PSTACK_REPO / ".git").exists():
+        raise RuntimeError(f"clone cursor/plugins into {PSTACK_REPO} and fetch {PSTACK_COMMIT}")
+    out = Path(tempfile.mkdtemp(prefix="pstack-src-"))
+    archive = subprocess.run(
+        ["git", "-C", str(PSTACK_REPO), "archive", "--prefix=pstack/", PSTACK_COMMIT + ":" + PSTACK_TREE],
+        check=True, capture_output=True,
+    ).stdout
+    subprocess.run(["tar", "-x", "-C", str(out)], input=archive, check=True)
+    (out / ".claude-plugin").mkdir()
+    (out / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
+        "name": PSTACK_MARKETPLACE, "owner": {"name": "Cursor"},
+        "plugins": [{"name": "pstack", "source": "./pstack"}],
+    }, indent=2) + "\n")
     return out
 
 
@@ -104,6 +143,11 @@ def local_marketplace_script() -> str:
 
 class BaselineClaude(ClaudeCode):
     FACTORY = False
+    PSTACK = False
+
+    @classmethod
+    def arm(cls) -> str:
+        return "factory" if cls.FACTORY else "pstack" if cls.PSTACK else "baseline"
 
     @staticmethod
     def name() -> str:
@@ -175,7 +219,7 @@ class BaselineClaude(ClaudeCode):
         )
         py = await self.exec_as_root(environment, NEWER_PYTHON, timeout_sec=900)
         remotes = await self.exec_as_agent(environment, f"{REPO}; git remote -v")
-        self._meta(arm="factory" if self.FACTORY else "baseline", base_sha=base,
+        self._meta(arm=self.arm(), base_sha=base,
                    harness_commit=harness_commit(),
                    dirty_files_at_start=int(dirty), repo=repo,
                    newer_python=(py.stdout or "").strip()[-80:],
@@ -187,8 +231,10 @@ class BaselineClaude(ClaudeCode):
         if self.FACTORY:
             await self._factory_setup(environment)
         else:
-            # The factory arm gets this hook from the plugin. Baseline needs the same one.
+            # The factory arm gets this hook from the plugin. The other arms need the same one.
             await self._install_stop_hook(environment)
+        if self.PSTACK:
+            await self._pstack_setup(environment)
         await self.exec_as_agent(environment, f"{REPO}; git rev-parse HEAD > {STATE}/setup_sha")
 
     async def _install_stop_hook(self, environment: BaseEnvironment) -> None:
@@ -248,10 +294,40 @@ class BaselineClaude(ClaudeCode):
             plugins_ok=all(f"{m}@{MARKETPLACE}" in (listed.stdout or "") for m in MODULES),
         )
 
+    async def _pstack_setup(self, environment: BaseEnvironment) -> None:
+        """Install pstack from the pinned clone at project scope and pin its roles to the
+        session model. Not measured."""
+        staged = stage_pstack()
+        try:
+            await self.exec_as_root(environment, f"mkdir -p {PSTACK_SRC}")
+            for part in (".claude-plugin", "pstack"):
+                await environment.upload_dir(staged / part, f"{PSTACK_SRC}/{part}")
+        finally:
+            subprocess.run(["rm", "-rf", str(staged)], check=False)
+        await self.exec_as_root(environment, f"chmod -R a+rX {PSTACK_SRC}")
+        env = self._claude_env()
+        rule = shlex.quote(PSTACK_RULE)
+        # The adapter says Claude Code loads ~/.claude/rules/; write it under the config dir too.
+        for rules in ('"$CLAUDE_CONFIG_DIR/rules"', '"$HOME/.claude/rules"'):
+            await self.exec_as_agent(
+                environment, f"mkdir -p {rules} && printf %s {rule} > {rules}/pstack-models.md", env=env,
+            )
+        claude = 'export PATH="$HOME/.local/bin:$PATH"; ' + REPO + "; claude "
+        await self.exec_as_agent(environment, claude + f"plugin marketplace add {PSTACK_SRC}", env=env)
+        await self.exec_as_agent(
+            environment, claude + f"plugin install pstack@{PSTACK_MARKETPLACE} --scope project", env=env,
+        )
+        listed = await environment.exec(command=claude + "plugin list --json", env=env)
+        await self.exec_as_agent(environment, trust_script(env["CLAUDE_CONFIG_DIR"]))
+        await self.exec_as_agent(environment, f"{REPO}; git add -A && git commit -qm 'pstack setup' || true")
+        self._meta(pstack_commit=PSTACK_COMMIT, plugins_ok=f"pstack@{PSTACK_MARKETPLACE}" in (listed.stdout or ""))
+
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
         await self._pin_api_hosts(environment)
         if self.FACTORY:
             instruction = f"/factory:start {instruction}"
+        elif self.PSTACK:
+            instruction = f"{PSTACK_ENTRY} {instruction}"
         try:
             await super().run(instruction, environment, context)
         finally:
@@ -290,6 +366,14 @@ class FactoryClaude(BaselineClaude):
     @staticmethod
     def name() -> str:
         return "claude-code-factory-bench"
+
+
+class PstackClaude(BaselineClaude):
+    PSTACK = True
+
+    @staticmethod
+    def name() -> str:
+        return "claude-code-pstack-bench"
 
 
 def _json_or_text(text: str | None):
