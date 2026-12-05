@@ -1,0 +1,9 @@
+{
+  "files": {
+    "examples/accept-fast-ask-gets-kind-feature-and-keeps-its-lane.py": "2319e6eb0643b9c054ade9c2efcfa92a3dde6b643ea7b6e71a69e6dd50f35acd",
+    "examples/accept-new-failing-test-is-the-evidence.py": "8be2e83781b0f37db59f6f1c0162b1a3cdc0d4fb237793c610fe6e060bad9dd2",
+    "examples/reject-test-that-fails-on-the-change-is-a-fail.py": "28f6c303b1ddfadd00e385cb68dfb6556945167f163724fd5fed3dab9f6ea4a2",
+    "examples/reject-test-that-passes-on-the-base-is-not-evidence.py": "8a9b442e61b92bdcb4f505b4353d7da9227fd9369457b57fbd304159a405efb8"
+  },
+  "schema": 1
+}
