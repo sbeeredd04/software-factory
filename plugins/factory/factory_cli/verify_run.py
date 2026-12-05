@@ -21,8 +21,8 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from factory_cli import config, failing_units, regress, runs, tickets, tier
@@ -251,9 +251,7 @@ def _repro_commands(commands: list[str], files: list[str], root: Path | None = N
         if "pytest" in cmd and tests:
             return [f"{cmd} {path}" for path in tests]
         if cmd.startswith("go test") and tests:
-            # Narrow only a command failing_units reads: then the configured check judges the
-            # package's other tests one at a time. Otherwise each package runs whole and guards them.
-            return _go_change_commands(tests, root if failing_units.runner(cmd) == "go" else None)
+            return _go_change_commands(tests, root)
         return [cmd]
     return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
 
@@ -291,6 +289,76 @@ def _go_change_commands(tests: list[str], root: Path | None) -> list[str]:
         else:
             commands.append(f"go test -count=1 {package}")
     return commands
+
+
+def _go_whole(command: str) -> str | None:
+    """The whole-package command behind a narrowed Go change test; None for any other command."""
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    if len(tokens) == 6 and tokens[:4] == ["go", "test", "-count=1", "-run"]:
+        return f"go test -count=1 {tokens[5]}"
+    return None
+
+
+def _has_go(tree: Path, package: str) -> bool:
+    folder = tree / package
+    return folder.is_dir() and any(folder.glob("*.go"))
+
+
+def _lazy_tree(stack: ExitStack, project: Path, sha: str) -> Callable[[], Path]:
+    """A clean checkout of sha, made on first use and removed when the stack closes."""
+    held: list[Path] = []
+
+    def get() -> Path:
+        if not held:
+            held.append(stack.enter_context(_worktree(project, sha)))
+        return held[0]
+
+    return get
+
+
+def _narrowed(
+    check: str, command: str, whole: str, base: Path, head: Path, clean: Callable[[], Path],
+    timeout: int, judge: Callable[[str, dict, dict], dict],
+) -> dict:
+    """Judge a narrowed Go change test, once exit codes show the package's other tests allow it.
+
+    The package also runs whole on the change. Green there: the narrowed result stands, unless the
+    narrowed run fails alone (a test that needs an earlier one), when the package is judged whole on
+    both sides, as before narrowing. Red there while the narrowed run passed: the package runs whole
+    on a clean checkout of the base, without the changed tests, which are red on the overlaid base by
+    design. Green or missing on that clean base is a fail; red there too, the narrowed result stands.
+    """
+    before, after = _both(command, base, head, timeout)
+    if before["result"] == "error" or after["result"] == "error":
+        return judge(command, before, after)
+    head_whole = run_shell(whole, head, timeout)
+    if head_whole["result"] == "error":
+        return _item(check, whole, "error", f"change {head_whole['detail']}")
+    if after["code"] != 0:
+        if head_whole["code"] == 0:
+            return judge(whole, run_shell(whole, base, timeout), head_whole)
+        return judge(command, before, after)
+    if head_whole["code"] == 0:
+        return judge(command, before, after)
+    tree = clean()
+    detail, code = head_whole["detail"], head_whole["code"]
+    if not _has_go(tree, whole.rsplit(" ", 1)[1]):
+        return _item(check, whole, "fail", f"fails on the change, run whole, and is not on the base (exit {code}): {detail}")
+    base_whole = run_shell(whole, tree, timeout)
+    if base_whole["result"] == "error":
+        return _item(
+            check, whole, "fail",
+            f"fails on the change, run whole; the base run did not finish ({base_whole['detail']}): {detail}",
+        )
+    if base_whole["code"] == 0:
+        return _item(
+            check, whole, "fail",
+            f"passes on the base, fails on the change, run whole (base exit 0, change exit {code}): {detail}",
+        )
+    return judge(command, before, after)
 
 
 # Files a test runner collects by name. A data file under tests/ is not a test to run.
@@ -348,12 +416,19 @@ def _change_test_evidence(
     if not files or not planned:
         return []
     evidence = []
-    with _worktree(ctx.project, base_sha) as tree:
+    with _worktree(ctx.project, base_sha) as tree, ExitStack() as stack:
         for path in files:
             dest = tree / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ctx.project / path, dest)
+        clean = _lazy_tree(stack, ctx.project, base_sha)
         for command in planned:
+            whole = _go_whole(command)
+            if whole:
+                evidence.append(_narrowed(
+                    "change-test", command, whole, tree, ctx.project, clean, timeout, _judge_change,
+                ))
+                continue
             before, after = _both(command, tree, ctx.project, timeout)
             whole_suite = command in commands and not any(path in command for path in files)
             if whole_suite:
@@ -389,11 +464,20 @@ def _bug_repro(
     if not planned:
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
-    with _worktree(ctx.project, sha) as tree:
+    with _worktree(ctx.project, sha) as tree, ExitStack() as stack:
+        clean = _lazy_tree(stack, ctx.project, base_sha)
         for command in _repro_commands(commands, files, tree):
+            whole = _go_whole(command)
+            if whole:
+                evidence.append(_narrowed("bug-repro", command, whole, tree, ctx.project, clean, timeout, _repro_judge))
+                continue
             before, after = _both(command, tree, ctx.project, timeout)
-            evidence.append(_judge_pair("bug-repro", command, before, after, "before the fix"))
+            evidence.append(_repro_judge(command, before, after))
     return evidence
+
+
+def _repro_judge(command: str, before: dict, after: dict) -> dict:
+    return _judge_pair("bug-repro", command, before, after, "before the fix")
 
 
 def _configured(
