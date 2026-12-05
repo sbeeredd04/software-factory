@@ -53,3 +53,14 @@ def test_parametrised_ids_with_a_space_and_a_dollar_reach_pytest_intact(project:
     files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": legacy}
     test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
     assert (test["result"], "all 2 failing tests fail there when run alone" in test["detail"]) == ("inconclusive", True)
+
+
+def test_renaming_a_test_red_on_the_base_reads_as_a_new_failing_test(project: Path, cli):
+    files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": "def test_old():\n    assert False\n"}
+    changed = {
+        "app.py": "VALUE = 2\n",
+        "tests/test_value.py": VALUE_TEST,
+        "tests/test_legacy.py": "def test_renamed():\n    assert False\n",
+    }
+    test = _verify(project, cli, files, changed)
+    assert (test["result"], "not on the base: tests/test_legacy.py::test_renamed" in test["detail"]) == ("fail", True)

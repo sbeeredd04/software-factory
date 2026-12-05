@@ -81,6 +81,10 @@ The evidence `command` stays the configured command.
 - A test the change breaks in a suite that is already red was `inconclusive`; it is now
   `fail`.
 - A failing test the change adds to the suite is `fail`, even when the base suite is red.
+- A test that was already red and that the change renames or re-parametrises is `fail` ("not
+  on the base"): its new node id is absent on the base and still red alone on the change. The
+  whole-command rule called it `inconclusive`. `tests/test_verify_units.py` pins the rename.
+  An agent that touches a red test now has to fix it or leave its id alone.
 
 **False fails:** the run-alone confirmation guards against these. A test that fails only inside
 the whole suite on the change goes to the whole-command comparison
@@ -114,8 +118,8 @@ case.
 - Ticket `per-test-base`, three frozen examples. All three fail on 7a945e4 for the stated
   reasons and pass on 97478d6.
 - `tests/test_failing_units.py`: 20 tests on pytest and Go output captured from pytest 9.2 and
-  golang:1.22-alpine. `tests/test_verify_units.py`: 2 verify-level guards, the
-  whole-suite-only failure and a parametrised id holding a space and a `$`.
+  golang:1.22-alpine. `tests/test_verify_units.py`: 3 verify-level tests, the
+  whole-suite-only failure, a parametrised id holding a space and a `$`, and a renamed red test.
 - **Go end to end** in a golang:1.22-alpine container, with the branch mounted read-only:
   - the masked regression gives `fail`, naming `example.com/m/a::TestW`;
   - an all-red suite gives `inconclusive` with no whole base run;
@@ -139,6 +143,8 @@ file, so they are hit only by red tests in that same file. This is the next cand
 
 1. Accept the per-test judgment in AD-9, including the new `fail` for a test the change broke
    in a suite that was already red.
-2. Accept the known weaker case, or run the whole base suite when a failing test is red alone on
+2. Accept the `fail` for a renamed or re-parametrised red test, or treat a red base suite as
+   covering it.
+3. Accept the known weaker case, or run the whole base suite when a failing test is red alone on
    the base (that gives back the time saved).
-3. Whether the Go change-test scoping comes next.
+4. Whether the Go change-test scoping comes next.

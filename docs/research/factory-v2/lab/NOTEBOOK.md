@@ -329,12 +329,16 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
 - Trials that never called `factory begin`: 6 of 51. The factory arm resolved all 6 at regrade
   (5 in place). Baseline resolved 4 of the same 6, pstack 6. Making begin mandatory would not
   have rescued a fail in r1, so it is dropped as a lever.
-- Verify's share of factory wall time: measured from `trajectory.json` step timestamps, as the
-  gap from each step that runs `factory verify` to the next step, over the first-to-last step
-  span. This is an upper bound, because the gap includes the model's next turn. Pooled: 12470
-  of 37771 s, 33.0%. Per trial: median 14.0%, mean 21.9%. A few trials hold most of it:
-  qutebrowser c09e14 spent 2549 of 4510 s in verify, teleport f432a71 2473 of 3326 s.
-  An earlier 17.3% figure could not be reproduced and is withdrawn.
+- Verify's share of factory wall time cannot be read from r1. r1 ran harness 1bafad3, before the
+  Bash settings fix and before 74e936c, so none of its verify time is a base rerun. In 13 of 51
+  factory trials a verify call outran the Bash timeout and moved to the background. The agent
+  then waited on it with `pgrep -f "factory verify"` loops (18 such calls), each capped near
+  600 s, and the real verify time is hidden. Step gaps from `trajectory.json` (each step that
+  names `factory verify` to the next step) add to 12470 of 37771 s: 5420 s on first calls and
+  7050 s on later calls and waits. Nine of those gaps are 600-second waits, 5402 s in 5
+  trials. The step-gap method holds where the env applies: lab1-smoke's flipt factory trial
+  reads 752 s against the 751 s measured. lab2-brief is the first run measured with the env fix
+  in place.
 
 ### Fourth kernel change: the configured test judged one failing test at a time (97478d6)
 
