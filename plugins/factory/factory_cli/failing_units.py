@@ -11,11 +11,14 @@ A unit is a pytest node id (or a test file that failed to collect), a Go `packag
 bare Go package whose build failed, or `package::` for a Go package that failed without naming a
 test (its binary exited early). A unit that fails on the change is a regression only on
 positive evidence, and its file must be part of the change's tree. "passes on the base" needs the
-base run to name that very unit as passed: the base side runs with base_env, which makes pytest
-list each pass (`PASSED <id>`, as many as its tally counts) and go test print `--- PASS: TestX`.
-A unit the base skipped, deselected, xfailed or never reached is not a pass there. "builds on the
-base" needs a base package that ran to its end. A package that names no failing test passed on the
-base only when its base run ended `ok` and listed passes and nothing skipped or failed. "is not on
+base run to name that very unit as passed: the base side runs base_command, which puts the runner's
+own flag on its command line so pytest lists each pass (`PASSED <id>`, as many as its tally counts)
+and go test prints `--- PASS: TestX`. On the command line the flag reaches that runner only, never
+a process its tests start, and never replaces the user's go env settings. A unit the base skipped,
+deselected, xfailed or never reached is not a pass there. "builds on the base" needs a base package
+that ran to its end. A package that names no failing test passed on the base only when its base run
+ended `ok`, listed passes and nothing skipped or failed, and every test it started (`=== RUN`)
+printed its own result line. "is not on
 the base" reads the base tree: the file, or the test's declaration, is missing. Nothing read here
 reaches a shell.
 """
@@ -24,7 +27,6 @@ from __future__ import annotations
 
 import re
 import shlex
-from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -42,15 +44,21 @@ _PY_PASSED = re.compile(r"^PASSED (\S.*)$")
 _PY_TALLY = re.compile(r"^=*\s*(\d+ [a-z].*?) in \d+(?:\.\d+)?s\b")
 _PY_STOP = re.compile(r"^!{3,} ")
 _GO_TEST = re.compile(r"^--- (PASS|FAIL|SKIP): (\S+)")
+_GO_RUN = re.compile(r"^=== RUN\s+([^/\s]+)\s*$")
 _GO_END = re.compile(r"^(ok  |FAIL|\?   )\t(\S+)(.*)$")
 _GO_STOP = re.compile(r"^(?:panic: |fatal error: )")
 _GO_SUMMARY = re.compile(r"^(?:PASS|FAIL)$")
 _GO_COVERAGE = re.compile(r"^coverage: ")
 _GO_MODULE = re.compile(r"^module\s+(\S+)", re.MULTILINE)
 _GO_RANK = {"PASS": 0, "SKIP": 1, "FAIL": 2}
-# Appended on the base side only. A command that sets its own -r or -v=false wins, and its base
-# output then names no pass: nothing is blamed as passing there.
-_PASS_FLAGS = {"pytest": ("PYTEST_ADDOPTS", "-rfEp"), "go": ("GOFLAGS", "-v")}
+# Put on the base run's command line just after the runner: `go test`, or the last token named
+# pytest or py.test. A command that cannot be placed runs as configured, and its base output then
+# names no pass: nothing is blamed as passing there.
+_PASS_FLAGS = {"pytest": "-rfEp", "go": "-v"}
+_RUNNER_AT = {
+    "pytest": re.compile(r"(?:^|\s)(?:\S*/)?(?:pytest|py\.test)(?=\s|$)"),
+    "go": re.compile(r"^\s*go\s+test(?=\s|$)"),
+}
 
 
 @dataclass(frozen=True)
@@ -75,12 +83,13 @@ def runner(command: str) -> str | None:
     return "pytest" if any(Path(token).name in ("pytest", "py.test") for token in tokens) else None
 
 
-def base_env(kind: str, environ: Mapping[str, str]) -> dict[str, str]:
-    """The base run's environment: the runner's flag that lists each passing test, appended."""
-    name, flag = _PASS_FLAGS[kind]
-    env = dict(environ)
-    env[name] = f"{env.get(name, '')} {flag}".lstrip()
-    return env
+def base_command(kind: str, command: str) -> str:
+    """The base run's command: the runner's flag that lists each passing test, right after the runner."""
+    found = list(_RUNNER_AT[kind].finditer(command))
+    if not found:
+        return command
+    at = found[-1].end()
+    return f"{command[:at]} {_PASS_FLAGS[kind]}{command[at:]}"
 
 
 def failing(kind: str, output: str) -> list[str] | None:
@@ -189,20 +198,27 @@ def _declares(path: Path, pattern: str) -> bool:
 
 
 def _go_blocks(output: str) -> dict[str, dict]:
-    """Per package: its end word, whether it failed to build or stopped, and its top-level tests.
+    """Per package: its end word, whether it failed to build or stopped, its top-level tests and
+    the top-level tests -v saw start.
 
     A test binary that runs to its end prints a bare PASS or FAIL (then any coverage line) just
     before the go command's FAIL line; one that exits early (os.Exit, log.Fatal, a panic) does not.
+    A test that printed without a newline glues its result line to that output, so it started but
+    shows no result.
     """
     blocks: dict[str, dict] = {}
     tests: dict[str, str] = {}
+    ran: set[str] = set()
     stopped, last = False, ""
     for line in output.splitlines():
         test = _GO_TEST.match(line)
         end = None if test else _GO_END.match(line)
+        started = None if test or end else _GO_RUN.match(line)
         if test:  # a test run more than once (-count) keeps its worst result
             name, result = test.group(2), test.group(1)
             tests[name] = max(result, tests.get(name, result), key=_GO_RANK.__getitem__)
+        elif started:
+            ran.add(started.group(1))
         elif _GO_STOP.match(line):
             stopped = True
         elif end:
@@ -210,8 +226,9 @@ def _go_blocks(output: str) -> dict[str, dict]:
             word = word.strip()
             broken = "[build failed]" in rest or "[setup failed]" in rest
             finished = word != "FAIL" or broken or bool(_GO_SUMMARY.match(last))
-            blocks[package] = {"word": word, "broken": broken, "tests": tests, "stopped": stopped or not finished}
-            tests, stopped, last = {}, False, ""
+            blocks[package] = {"word": word, "broken": broken, "tests": tests, "ran": ran,
+                               "stopped": stopped or not finished}
+            tests, ran, stopped, last = {}, set(), False, ""
             continue
         if not _GO_COVERAGE.match(line):
             last = line
@@ -272,11 +289,15 @@ def _go_unexplained(units: list[str], base_output: str, trees: Trees) -> dict[st
 
 
 def _go_clean_pass(rel: str, block: dict | None, trees: Trees) -> bool:
-    """The base ran the package to `ok`, listing passes and nothing skipped or failed."""
+    """The base ran the package to `ok`, listing passes and nothing skipped or failed.
+
+    Every test that started must show its own result: one glued to its output may have failed or
+    skipped unseen.
+    """
     mine = any(path.endswith(".go") and PurePosixPath(path).parent.as_posix() == rel for path in trees.files)
     if not mine or block is None or block["broken"] or block["stopped"] or block["word"] != "ok":
         return False
-    return set(block["tests"].values()) == {"PASS"}
+    return set(block["tests"].values()) == {"PASS"} and block["ran"] <= set(block["tests"])
 
 
 def _go_reason(name: str, rel: str, block: dict | None, trees: Trees) -> str | None:

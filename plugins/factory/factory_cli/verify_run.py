@@ -506,16 +506,26 @@ def _configured(
     if failed:
         with _worktree(ctx.project, base_sha) as tree:
             for index, command, outcome in failed:
-                base = run_shell(command, tree, timeout, env=_base_env(key, command))
+                base = _base_run(key, command, tree, timeout)
                 judged = _judge_units(key, command, base, outcome, tree, ctx.project)
                 evidence[index] = judged or _judge_configured(key, command, base, outcome)
     return evidence
 
 
-def _base_env(key: str, command: str) -> dict[str, str] | None:
-    """For a test runner failing_units reads, the base run also lists the tests that pass."""
+def _base_run(key: str, command: str, tree: Path, timeout: int) -> dict:
+    """The base run of a failing check. For a test runner failing_units reads, it also lists passes.
+
+    The flag goes on the command line (failing_units.base_command), so no process a test starts
+    inherits it. A flagged run that exits with anything but 0 or 1 may be the runner refusing the
+    flag (pytest -p no:terminal has no -r): the command then runs again as configured, and that run
+    is the base.
+    """
     kind = failing_units.runner(command) if key == "test" else None
-    return failing_units.base_env(kind, os.environ) if kind else None
+    flagged = failing_units.base_command(kind, command) if kind else command
+    base = run_shell(flagged, tree, timeout)
+    if flagged != command and base["result"] != "error" and base["code"] not in (0, 1):
+        return run_shell(command, tree, timeout)
+    return base
 
 
 def _names(units: list[str]) -> str:

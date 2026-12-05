@@ -3,7 +3,7 @@
 PY_SUITE, PY_COLLECT and the GO_ outputs were captured from pytest 9.2 and Go 1.22
 (golang:1.22-alpine), with timings normalised; PY_FORGED, PY_STOPPED and PY_NARROWED from
 pytest 9.1.1. GO_V_REPEAT, GO_V_FAILFAST and GO_V_MAIN_EXIT are written in the captured -v format.
-A base run lists its passes because verify runs it with base_env: _py_run(passed=...) and the
+A base run lists its passes because verify runs it with base_command: _py_run(passed=...) and the
 GO_V_ outputs stand for that.
 """
 
@@ -84,9 +84,16 @@ def test_pytest_a_second_summary_header_makes_the_output_unreadable():
     assert fu.failing("pytest", nested) is None
 
 
-def test_base_env_appends_the_flag_that_lists_each_pass():
-    assert fu.base_env("pytest", {"PYTEST_ADDOPTS": "-p no:x", "HOME": "/h"}) == {"PYTEST_ADDOPTS": "-p no:x -rfEp", "HOME": "/h"}
-    assert fu.base_env("go", {})["GOFLAGS"] == "-v"
+def test_base_command_puts_the_pass_listing_flag_right_after_the_runner():
+    assert fu.base_command("pytest", "python3 -m pytest -q") == "python3 -m pytest -rfEp -q"
+    assert fu.base_command("pytest", ".venv/bin/py.test tests/*.py") == ".venv/bin/py.test -rfEp tests/*.py"
+    assert fu.base_command("pytest", "uv run --with pytest pytest -q") == "uv run --with pytest pytest -rfEp -q"
+    assert fu.base_command("go", "go test -count=1 ./...") == "go test -v -count=1 ./..."
+
+
+def test_base_command_leaves_a_runner_it_cannot_place_as_configured():
+    for kind, command in (("pytest", "'pytest' -q"), ("pytest", "pytest.ini"), ("go", "'go' test ./...")):
+        assert fu.base_command(kind, command) == command
 
 
 def test_pytest_a_new_test_file_that_does_not_collect_is_not_on_the_base(tmp_path: Path):
@@ -308,6 +315,30 @@ def test_go_a_package_that_names_no_test_is_blamed_only_when_the_base_listed_onl
     assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], GO_V_CLEAN, trees) == {"passes": ["example.com/m/a"]}
     for base in ("ok  \texample.com/m/a\t0.001s\n", GO_V_WITH_SKIP, GO_V_FINISHED_RED, GO_V_MAIN_EXIT.replace("/db", "/a")):
         assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], base, trees) is None
+
+
+GO_V_GLUED_FAIL = (
+    "=== RUN   TestA\n--- PASS: TestA (0.00s)\n=== RUN   TestStale\ncache: --- FAIL: TestStale (0.00s)\n"
+    "FAIL\nok  \texample.com/m/a\t0.001s\n"
+)
+GO_V_GLUED_SKIP = (
+    "=== RUN   TestA\n--- PASS: TestA (0.00s)\n=== RUN   TestTLS\ntls handshake: --- SKIP: TestTLS (0.00s)\n"
+    "PASS\nok  \texample.com/m/a\t0.001s\n"
+)
+
+
+def test_go_a_test_that_started_but_shows_no_result_line_on_the_base_is_not_a_clean_pass(tmp_path: Path):
+    files = {"a/a.go": "package a\n", "a/a_test.go": _tests("TestA", "TestStale", "TestTLS")}
+    trees = _go_trees(tmp_path, files, files)
+    for base in (GO_V_GLUED_FAIL, GO_V_GLUED_SKIP):
+        assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], base, trees) is None
+
+
+def test_go_a_subtest_start_line_does_not_count_as_a_top_level_test(tmp_path: Path):
+    files = {"a/a.go": "package a\n", "a/a_test.go": _tests("TestA")}
+    trees = _go_trees(tmp_path, files, files)
+    base = GO_V_CLEAN.replace("--- PASS: TestA", "=== RUN   TestA/case\n    --- PASS: TestA/case (0.00s)\n--- PASS: TestA")
+    assert fu.unexplained("go", "go test ./...", ["example.com/m/a::"], base, trees) == {"passes": ["example.com/m/a"]}
 
 
 def test_go_a_package_that_names_no_test_outside_the_change_is_never_blamed(tmp_path: Path):

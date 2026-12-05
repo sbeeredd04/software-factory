@@ -96,12 +96,39 @@ def test_a_test_the_base_records_passing_is_still_blamed_through_verify(project:
     assert (test["result"], "passes on the base, fails on the change: tests/test_half.py::test_half" in test["detail"]) == ("fail", True)
 
 
-def test_only_the_base_run_of_a_known_test_runner_gets_the_pass_listing_flag(monkeypatch):
-    monkeypatch.setenv("PYTEST_ADDOPTS", "-p no:x")
-    assert verify_run._base_env("test", "python3 -m pytest -q")["PYTEST_ADDOPTS"] == "-p no:x -rfEp"
-    assert verify_run._base_env("test", "go test ./...")["GOFLAGS"].endswith("-v")
-    assert verify_run._base_env("lint", "python3 -m pytest -q") is None
-    assert verify_run._base_env("test", "make test") is None
+def _base_runs(monkeypatch, codes: dict[str, int]) -> list[tuple[str, dict | None]]:
+    seen: list[tuple[str, dict | None]] = []
+
+    def fake(command, cwd, timeout, env=None):
+        seen.append((command, env))
+        code = codes.get(command, 1)
+        return {"result": "pass" if code == 0 else "fail", "code": code, "detail": "", "output": command}
+
+    monkeypatch.setattr(verify_run, "run_shell", fake)
+    return seen
+
+
+def test_only_the_base_run_of_a_known_test_runner_gets_the_pass_listing_flag(monkeypatch, tmp_path: Path):
+    seen = _base_runs(monkeypatch, {})
+    for key, command in (("test", "python3 -m pytest -q"), ("test", "go test ./..."), ("lint", "python3 -m pytest -q"),
+                         ("test", "make test")):
+        verify_run._base_run(key, command, tmp_path, 60)
+    assert seen == [("python3 -m pytest -rfEp -q", None), ("go test -v ./...", None), ("python3 -m pytest -q", None),
+                    ("make test", None)]
+
+
+def test_a_flagged_base_run_the_runner_refuses_runs_again_as_configured(monkeypatch, tmp_path: Path):
+    command = "python3 -m pytest -p no:terminal"
+    seen = _base_runs(monkeypatch, {"python3 -m pytest -rfEp -p no:terminal": 4, command: 0})
+    assert verify_run._base_run("test", command, tmp_path, 60)["code"] == 0
+    assert [run[0] for run in seen] == ["python3 -m pytest -rfEp -p no:terminal", command]
+
+
+def test_a_flagged_base_run_that_exits_0_or_1_is_the_base(monkeypatch, tmp_path: Path):
+    for code in (0, 1):
+        seen = _base_runs(monkeypatch, {"go test -v ./...": code})
+        assert verify_run._base_run("test", "go test ./...", tmp_path, 60)["code"] == code
+        assert len(seen) == 1
 
 
 def test_a_file_name_or_an_output_that_is_not_utf_8_does_not_crash(project: Path, tmp_path: Path):
