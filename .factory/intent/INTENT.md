@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 19
+Version: 20
 
 ## Specs
 
@@ -25,6 +25,7 @@ Version: 19
 - **I16** (event; 2026-12-05T16:07:57Z): Implemented in b25087d: the verify brief quotes the park question, and a check's detail keeps its first 80 and last 155 characters, so pytest's FAILED line and a traceback's last line reach the evidence and the brief. Measured on r1 with summarize.verify_reads (415e99b): 70 verify calls in 51 factory trials, 57 cut through head, tail or sed, 17 with no edit or commit since the previous verify, 5 wrong_phase refusals. The brief's effect on agents is unmeasured until the smoke run. Verify parked at tier high on the untracked setup files (I9); not self-approved.
 - **I18** (event; 2026-12-05T17:24:14Z): Implemented in 97478d6: a configured test that fails on the change is judged one failing test at a time. Verify reads the failing tests from pytest and go test output, runs only those on the base, and confirms a suspect alone on the change; anything unreadable falls back to the whole command. It closes a gap the base-relative rule opened: in a suite already red on the base, every test the change broke was inconclusive and the verdict pass. Probes on pytest 9.2 and Go 1.22: a go -run matching nothing exits 0, and one unknown pytest node id aborts the run with exit 4, so a pass needs a PASSED or --- PASS line. The Go change test runs the whole package, so a package with a red test fails a right change; next candidate. Verify parked at tier high on the setup files and 715 changed lines; not self-approved.
 - **I19** (event; 2026-12-05T17:42:40Z): Implemented in f74bddb: when the test check runs go test, the change test runs only the Test, Example and Fuzz functions the changed _test.go files declare, one -run command per package, the whole package when a file declares none. The whole-package run let a test already red in the package fail a right change and read a test passing on the base as discrimination. Real Go 1.22 in a container: a new test next to a red one now passes; one passing on the base is skipped; a test added to the red test's own file still fails. Verify parked at tier high on the setup files; not self-approved. Also corrected the notebook: r1 verify share cannot be measured because 13 of 51 factory trials had verify moved to the background.
+- **I20** (event; 2026-12-05T18:22:46Z): per-test-whole-base: the configured test's base run is whole again (as 7a945e4); a red base is compared one failing test at a time, and a test is a regression only when the base run reached its end without failing it and its file is in the change's tree. Replaces the narrow reruns of 97478d6 after a 25-finding adversarial review. Kernel 9d051f8; check.sh passes; the 7 frozen examples pass; verify parked at tier high (protected local setup paths, 750 lines), not self-approved. per-test-base is superseded and its accept example now fails by design.
 
 ## Lessons
 
