@@ -59,7 +59,7 @@ def protected_match(path: str, patterns: list[str]) -> str | None:
 def _git(project: Path, *args: str) -> str:
     try:
         proc = subprocess.run(
-            ["git", *args], cwd=project, capture_output=True, text=True, check=True,
+            ["git", *args], cwd=project, capture_output=True, text=True, errors="surrogateescape", check=True,
         )
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc

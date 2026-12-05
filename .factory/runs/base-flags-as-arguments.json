@@ -1,0 +1,190 @@
+{
+  "attempts": 1,
+  "base_sha": "29ac39364d7346f25c3c02a27c2d23095e7352e3",
+  "branch": "feat/factory-lab-pertest",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-05T23:32:45Z",
+    "session": "lab-opus-1205"
+  },
+  "history": [
+    {
+      "at": "2026-12-05T22:32:45Z",
+      "detail": {
+        "base_sha": "29ac39364d7346f25c3c02a27c2d23095e7352e3",
+        "branch": "feat/factory-lab-pertest"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T22:32:45Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T22:32:45Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T22:32:45Z",
+      "detail": {
+        "from": "plan",
+        "note": "failing_units.base_command replaces base_env; verify_run._base_run reruns a flagged base that exits other than 0 or 1; _go_blocks records started tests and _go_clean_pass requires their result lines."
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T22:32:46Z",
+      "detail": {
+        "from": "build",
+        "note": "unit tests pass (61 targeted); three examples fail on 29ac393 and pass on the change."
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T22:33:30Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "592 lines changed in 11 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T22:33:40Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/base-flags-as-arguments/examples/accept-a-test-red-on-the-base-behind-glued-output-is-not-blamed-on-a-change-that-unmasks-it.py",
+            "command": "python3 .factory/tickets/base-flags-as-arguments/examples/accept-a-test-red-on-the-base-behind-glued-output-is-not-blamed-on-a-change-that-unmasks-it.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/base-flags-as-arguments/examples/reject-a-go-regression-in-a-test-whose-child-reads-goflags-is-blamed.py",
+            "command": "python3 .factory/tickets/base-flags-as-arguments/examples/reject-a-go-regression-in-a-test-whose-child-reads-goflags-is-blamed.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/base-flags-as-arguments/examples/reject-a-regression-in-a-test-that-runs-pytest-itself-is-blamed.py",
+            "command": "python3 .factory/tickets/base-flags-as-arguments/examples/reject-a-regression-in-a-test-that-runs-pytest-itself-is-blamed.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/base-flags-as-arguments/examples/reject-a-regression-under-a-pytest-command-without-the-terminal-plugin-fails-the-test.py",
+            "command": "python3 .factory/tickets/base-flags-as-arguments/examples/reject-a-regression-under-a-pytest-command-without-the-terminal-plugin-fails-the-test.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_failing_units.py",
+            "detail": "fails on the change (base exit 1, change exit 1): Traceback (most recent call last): File \"/…/github/sf-lab-pertest/tests/test_failing_units.py\", line 14, in <module> from factory_cli import failing_units as fu ModuleNotFoundError: No module named 'factory_cli'",
+            "result": "fail"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_verify_units.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "fail"
+      },
+      "event": "verdict",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T22:33:52Z",
+      "detail": {
+        "from": "build",
+        "note": "verify: 4/4 examples discriminate (fail on 29ac393, pass on the change), T1 7/7 pass; change-test fails only because this repo configures no checks.test (python3 tests/test_failing_units.py cannot import factory_cli); tier high from the protected local .claude/settings.json and .factory/overrides.toml."
+      },
+      "event": "advanced",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 21,
+  "phase": "parked",
+  "question": "Approve base-flags-as-arguments? It moves the base pass-listing flag from PYTEST_ADDOPTS/GOFLAGS onto the base command line, reruns a refused flagged base as configured, and requires a result line for every started Go test before a clean pass. The red change-test is the missing checks.test config, not the change.",
+  "schema": 1,
+  "ticket": "base-flags-as-arguments",
+  "tier": "high"
+}

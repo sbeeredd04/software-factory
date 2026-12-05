@@ -301,13 +301,15 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
 - Rewards: baseline 3/3, factory 2/3, pstack 2/3 (all three miss ansible d33bed except
   baseline). Three tasks, one trial: no inference.
 - Engagement: the factory loop ran in 1/3 factory trials (r1: 45/51). Element-web 5dfde12
-  also skipped begin in r1; ansible d33bed engaged in r1 and skipped here. Both skipping agents
+  also skipped begin in r1; ansible d33bed engaged in r1 and skipped here. In r1 that trial resolved even though all
+  3 of its verify reads were cut through `sed` or `tail`, 2 re-ran with no change in between
+  and 1 was refused with `wrong_phase` (`verify_reads` on its stream). Both skipping agents
   ran the start skill's `date` call, then edited code and said they skipped begin. Too few
   trials to call it a regression. pstack's skill took effect in 0/3 (r1: 5/51), so it says
   nothing about a shared cause.
 - The one engaged trial (flipt) went begin, loop, change plus test, commit, verify, seal,
-  done. Verify was read once, whole: 0 cut, 0 re-run, 0 `wrong_phase`. First container run
-  to reach `done` (r1: 0 seals in 51).
+  done. Verify was read once, whole: 0 cut, 0 re-run, 0 `wrong_phase`. No r1 factory trial
+  sealed (0 of 51); only r1 was checked, so "first to reach `done`" holds against r1 alone.
 - Cost of verify on a tight spec: factory flipt took 1031 s against baseline's 249 s. Verify
   took 751 s of it. The change test (`go test -count=1 ./internal/cue`) discriminated in
   seconds (base exit 1, change exit 0). The rest was `go test ./...` on the change, red, then
@@ -317,3 +319,155 @@ Three r1 tasks (ansible d33bed, element-web 5dfde12, flipt c172805), all three a
   owner as a proposal, not into the kernel.
 - Network audit: the three matches are `package_index` hits on flipt in every arm, Go module
   downloads from proxy.golang.org while adding a dependency.
+
+### r1 numbers checked again (quality3-r1 streams and forensics)
+
+- Power: baseline against factory in r1 had 6 and 9 discordant pairs, a discordance of 0.294.
+  At that rate a 10-point difference needs about 200 tasks for 71% power, or 300 for 88%. A
+  5-point difference needs about 500 tasks for 52%. The planned 200-task held-out run cannot
+  detect 5 points; it is sized for 10 or more.
+- Trials that never called `factory begin`: 6 of 51. The factory arm resolved all 6 at regrade
+  (5 in place). Baseline resolved 4 of the same 6, pstack 6. Making begin mandatory would not
+  have rescued a fail in r1, so it is dropped as a lever.
+- Verify's share of factory wall time cannot be read from r1. r1 ran harness 1bafad3, before the
+  Bash settings fix and before 74e936c, so none of its verify time is a base rerun. In 13 of 51
+  factory trials a verify call outran the Bash timeout and moved to the background. The agent
+  then waited on it with `pgrep -f "factory verify"` loops (18 such calls), each capped near
+  600 s, and the real verify time is hidden. Step gaps from `trajectory.json` (each step that
+  names `factory verify` to the next step) add to 12470 of 37771 s: 5420 s on first calls and
+  7050 s on later calls and waits. Nine of those gaps are 600-second waits, 5402 s in 5
+  trials. The step-gap method holds where the env applies: lab1-smoke's flipt factory trial
+  reads 752 s against the 751 s measured. lab2-brief is the first run measured with the env fix
+  in place.
+
+### Fourth kernel change: the configured test judged one failing test at a time (97478d6)
+
+- Problem: under the base-relative rule (74e936c), a suite red on the base hid every test the
+  change broke, and the verdict was `pass`. Frozen example
+  `reject-a-red-base-suite-no-longer-hides-a-broken-test.py` shows it on 7a945e4.
+- Change: verify reads the failing tests from pytest's short summary or from `go test`'s
+  `--- FAIL` lines, runs only those on the base, and confirms each suspect alone on the change.
+  A pass needs positive evidence (`PASSED` under `-rA`, `--- PASS:` under `-v`), because
+  probes on pytest 9.2 and Go 1.22 showed two traps:
+  - a Go `-run` that matches nothing exits 0;
+  - one unknown pytest node id aborts the whole run with exit 4.
+
+  Output these readers cannot place keeps the whole-command comparison. That includes
+  `npm test`, 20 of r1's 52 configured commands.
+- Evidence:
+  - ticket `per-test-base`, three frozen examples that fail on 7a945e4 and pass on 97478d6;
+  - 22 unit tests on captured pytest and Go output;
+  - a Go end-to-end run in a golang:1.22-alpine container (masked regression `fail`, all-red
+    `inconclusive`, build break `fail`);
+  - 22 of 23 lab examples by hand (the 23rd is I11);
+  - check.sh passes.
+
+  Verify parked at tier high on the setup files and 715 changed lines; not self-approved.
+  Owner note: `proposals/ad9-per-test-base.md`; intent I18.
+- Known weaker case, not pinned: a test red alone on the base but green inside the whole base
+  suite now reads `inconclusive`.
+- Found on the way: the Go change test runs the whole package (`go test -count=1 ./pkg`). A
+  package already holding a red test fails a right change; the container's all-red scenario
+  showed it. Next candidate: run only the changed file's `func Test` names.
+
+### Fifth kernel change: the red test judged against the whole base run (9d051f8, f9a04c2, 83a6e18)
+
+- Why 97478d6 went: an adversarial review found 25 ways a failing test run alone on the base
+  disagrees with the same test inside the base suite (order, conftest collection, `sys.path` set
+  up by other tests, `xfail`, `-x` and `-r` flags, git-ignored files, shell quoting). It could
+  hide a regression and blame a test that was red on the base. Its time saving is withdrawn.
+- Change: the base runs once, whole, as in 7a945e4. When it exits 1 too, both outputs are read one
+  failing test at a time. A test is a regression only when the base run reached its end without
+  failing it and its file is in the change's tree. Everything else keeps the whole-command
+  comparison. Owner note: `proposals/ad9-per-test-whole-base.md`; intent I20.
+- Frozen examples (ticket `per-test-whole-base`, seven): 7a945e4 passes the 3 accepts and fails
+  the 4 rejects; 2082eb1 (narrow runs) fails all 7; 83a6e18 passes all 7.
+- Go probe (golang:1.22-alpine): a test binary that reaches its end prints a bare `PASS` or
+  `FAIL` (then any coverage line) before `FAIL\t<package>`. One that calls `os.Exit` or
+  `log.Fatal` mid-run prints neither, and the first version read that base run as finished, so a
+  test that never ran there read "passes on the base". f9a04c2 reads such a block as stopped.
+  Known limit: a test that prints a bare `FAIL` and then exits forges the marker.
+- Mutation pass: ten mutants survived the suite and the examples. 83a6e18 pins eight guards with
+  tests and removes two redundant ones; the Go module-path check stays for readability.
+- Go end to end on 83a6e18, seven scenarios in a container. The one that matters: a red base
+  where the change breaks a passing test now reads `fail` ("passes on the base: TestGuard");
+  7a945e4 says `pass` there. An early-exit base and `-failfast` stay `inconclusive`.
+- Verify parked at tier high on the setup files; not self-approved.
+- Still to do before merging into the lab branch: a null change on two or three real repositories
+  with red suites, run several times, counting false blames.
+
+### Run lab2-brief (94abadf ids, bc419d9 results)
+
+Ten r1 tasks whose r1 verify reads were cut, factory arm only, one trial, harness 7a945e4 (the
+actionable brief, before the per-test change). Do not compare rewards with r1: the tasks were
+picked for their r1 verify behaviour, the harness differs, and there is one trial each.
+
+- Rewards: 6/10 resolved (60%, 95% CI 31.3-83.2%). The loop ran in 7/10; per protocol 5/7.
+- Harness env proven in 10/10, no command moved to the background, Claude Code 2.1.332 in 10/10.
+- Verify reads: 8 calls in 6 trials (navidrome ran the loop and never verified). 2 cut through
+  `head`, `tail` or `sed`, 0 re-run with no change, 0 `wrong_phase`. r1 had 57 of 70 cut.
+- What verify returned:
+  - ansible c1f2: `fail` (the change test passed on the base too; the configured test exited 3 on
+    both sides, a pytest internal error, so it stays whole-command), then `pass`; reward 1.
+  - qutebrowser c09e: `fail` (change test red; configured test exit 1 on both sides,
+    `inconclusive`), then `pass`; reward 0. Verify passed a change the hidden tests reject.
+  - tutanota: `fail` on discrimination, never re-run; reward 1.
+  - flipt: parked at tier high in 2 s; reward 1. vuls and openlibrary a48: `pass`; reward 1.
+- Verify wall time, from step gaps: 3255 of 6871 s of factory agent time (47%), 1841 s on first
+  calls and 1414 s on repeats. qutebrowser c09e alone took 1435 s and 1405 s, two whole
+  `python3 -m pytest -q` runs on the change and the base each time, red on both.
+- Of the two red configured tests, the per-test rule reads qutebrowser's (exit 1 on both sides)
+  test by test; ansible's exit 3 keeps the whole-command comparison.
+- Base cache sizing: qutebrowser's second verify reran the base suite at the same `base_sha` and
+  command. A cache keyed on that pair would skip it. The stream does not split each 1400 s
+  between the change and the base run, so the saving is bounded, not measured.
+- Network audit, 2 matches, both read: flipt's is a Go import path inside a `sed` edit. navidrome
+  ran `go get` and cloned an upstream dependency's repository, not the task's; reward 0.
+
+### Hunt on 83a6e18; fixes a9eda4c and f41253d
+
+- Hunt: four finders reported 21 breaks on 83a6e18 that a refuter could not knock down; three
+  are the same crash. The main class was a false "passes on the base": every test the reader did
+  not see fail on the base counted as a pass, including skipped, deselected, xfailed, uncollected
+  and unreached tests. Two were Go regressions of an unchanged sibling test that passed verify. A
+  file name that is not UTF-8 crashed verify.
+- a9eda4c (ticket `base-pass-evidence`): "passes on the base" needs the base run to list that test
+  as passed; the crash is fixed. f41253d (ticket `go-sibling-regression`): a Go package that fails
+  without naming a test is its own unit, and the change test narrows only under a configured
+  command the reader recognises.
+- Acceptance on f41253d: 40 items (25 review findings, 15 hunt scenarios) replayed on 7a945e4,
+  83a6e18 and f41253d against an oracle on fresh exports. 36 right; 2 false blames that are known
+  limits (a git-ignored leftover, a flaky test), the same on 83a6e18; 2 conservative misses on a
+  red base (an xfail, a test never collected), the same as 7a945e4. No crash.
+- Sibling-red probe: under `go test ./... 2>&1`, which the reader does not recognise, a sibling red
+  on both sides fails a right change on f41253d and 7a945e4, not on 83a6e18 and a9eda4c.
+- Null change: flipt, no false blame in three calls on 83a6e18 and two on f41253d. qutebrowser's
+  suite stops without a summary in its image, so there is no pytest count. Its third call outlived
+  the 60-minute lease and lost its verdict (`proposals/verify-time.md`, change 3).
+
+### Second hunt on f41253d; fixes 29ac393 and 105d83f
+
+- Hunt: four finders, two skeptics per claim. 17 claims survived both skeptics and 2 were
+  disputed. Nine concern the narrowed Go change test: seven sibling regressions that passed, two
+  false blames of an order-dependent test run alone. Eight concern the base side: the
+  pass-listing flag in `PYTEST_ADDOPTS` or `GOFLAGS` reached every process a test started,
+  replaced `go env` settings and was refused by `pytest -p no:terminal`; glued Go output read as a
+  clean pass; `-v` sets `testing.Verbose()`.
+- 29ac393 (ticket `go-narrowed-change-test-guard`): the narrowed package also runs whole on the
+  change; when that is red while the narrowed run passed, the package runs on a clean base, and
+  green there fails the change test. Three frozen examples fail on f41253d and pass.
+- 105d83f (ticket `base-flags-as-arguments`): the flag goes on the command line after the runner;
+  a flagged base run that exits other than 0 or 1 runs again as configured; a Go package is a
+  clean pass on the base only when every test it started printed a result. Four frozen examples
+  fail on 29ac393 and pass.
+- Acceptance on 105d83f: 116 scenarios (78 Go in golang:1.22-alpine, 38 pytest) on 7a945e4,
+  a9eda4c, f41253d and 105d83f. Against f41253d run the same way, 65 give the same result and 51
+  differ: 42 verdicts, all toward the oracle and none away from it, and 9 in the evidence only.
+  Breakdown in `proposals/ad9-per-test-whole-base.md`.
+- Still open: `testing.Verbose()` on the base; a test with its own `--- PASS` in a base package
+  that died later is blamed (disputed; the test did regress); a helper-only `_test.go` or a gating
+  `TestMain` still runs the package whole by exit code; a hanging sibling holds the change as
+  `environment` without naming it; a `testdata/` fixture named `*_test.go` fails its change test.
+- Both runs parked at tier high (protected local setup files, about 600 changed lines); not
+  self-approved. Their change-test evidence failed on both sides because this repository
+  configures no `checks.test`, so the factory cannot run its own change test here.

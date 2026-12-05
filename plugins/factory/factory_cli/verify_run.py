@@ -1,7 +1,9 @@
 """`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
 
-A project check that fails on the change runs again on the base. Red there too is
-`inconclusive`: listed in the result, never a pass, never discrimination.
+A project check that fails on the change runs again, whole, on the base. Red there too is
+`inconclusive`: listed in the result, never a pass, never discrimination. The exception is a
+pytest or `go test` run whose base run reached its end: a test that fails on the change and that
+the base run records as passed, or that is not on the base, is a regression (see failing_units).
 
 The same command runs against the base tree and the change. An example that passes on
 the base does not discriminate: the verdict is fail, and the example file is left
@@ -14,15 +16,16 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from factory_cli import config, regress, runs, tickets, tier
+from factory_cli import config, failing_units, regress, runs, tickets, tier
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
 
@@ -57,7 +60,8 @@ def _clip(text: str) -> str:
 def _git(project: Path, *args: str) -> str:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(project), *args], capture_output=True, text=True, check=True,
+            ["git", "-C", str(project), *args], capture_output=True, text=True, errors="surrogateescape",
+            check=True,
         )
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
@@ -78,7 +82,7 @@ def _kill(proc: subprocess.Popen[str]) -> None:
         pass
 
 
-def run_shell(command: str, cwd: Path, timeout: int) -> dict:
+def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     """Run one command. Timeout and a missing shell are errors, not failures of the change."""
     proc = subprocess.Popen(
         command,
@@ -88,7 +92,9 @@ def run_shell(command: str, cwd: Path, timeout: int) -> dict:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        errors="replace",
         start_new_session=True,
+        env=env,
     )
     try:
         out, err = proc.communicate(timeout=timeout)
@@ -96,9 +102,10 @@ def run_shell(command: str, cwd: Path, timeout: int) -> dict:
         _kill(proc)
         return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
     code = proc.returncode
+    output = "\n".join(part for part in (out, err) if part)
     if code == 0:
-        return {"result": "pass", "code": 0, "detail": _clip(err or out)}
-    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}"}
+        return {"result": "pass", "code": 0, "detail": _clip(err or out), "output": output}
+    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}", "output": output}
 
 
 @contextmanager
@@ -237,22 +244,121 @@ def _commit_files(project: Path, sha: str) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
-def _repro_commands(commands: list[str], files: list[str]) -> list[str]:
+def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
     tests = [path for path in files if _testish(path)]
     if commands:
         cmd = commands[0]
         if "pytest" in cmd and tests:
             return [f"{cmd} {path}" for path in tests]
         if cmd.startswith("go test") and tests:
-            packages: list[str] = []
-            for path in tests:
-                parent = Path(path).parent.as_posix()
-                package = "./" if parent == "." else f"./{parent}"
-                if package not in packages:
-                    packages.append(package)
-            return [f"go test -count=1 {package}" for package in packages]
+            return _go_change_commands(tests, root)
         return [cmd]
     return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+
+
+# Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.
+_GO_TEST_FUNC = re.compile(r"^func\s+((?:Test|Example|Fuzz)\w*)\s*\(", re.MULTILINE)
+
+
+def _go_test_names(path: Path) -> list[str]:
+    """The test functions a _test.go file declares; empty when it declares none or cannot be read."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return [name for name in _GO_TEST_FUNC.findall(text) if name != "TestMain"]
+
+
+def _go_change_commands(tests: list[str], root: Path | None) -> list[str]:
+    """One `go test` per package, run only for the test functions the changed files declare.
+
+    A package runs whole when one of its changed files declares no test function, or when the
+    files cannot be read (no root): a red test elsewhere in the package then decides the result.
+    """
+    packages: dict[str, list[str] | None] = {}
+    for path in tests:
+        parent = Path(path).parent.as_posix()
+        package = "./" if parent == "." else f"./{parent}"
+        names = _go_test_names(root / path) if root is not None and path.endswith(".go") else []
+        known = packages.get(package, [])
+        packages[package] = None if not names or known is None else sorted({*known, *names})
+    commands = []
+    for package, names in packages.items():
+        if names:
+            commands.append(shlex.join(["go", "test", "-count=1", "-run", f"^({'|'.join(names)})$", package]))
+        else:
+            commands.append(f"go test -count=1 {package}")
+    return commands
+
+
+def _go_whole(command: str) -> str | None:
+    """The whole-package command behind a narrowed Go change test; None for any other command."""
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    if len(tokens) == 6 and tokens[:4] == ["go", "test", "-count=1", "-run"]:
+        return f"go test -count=1 {tokens[5]}"
+    return None
+
+
+def _has_go(tree: Path, package: str) -> bool:
+    folder = tree / package
+    return folder.is_dir() and any(folder.glob("*.go"))
+
+
+def _lazy_tree(stack: ExitStack, project: Path, sha: str) -> Callable[[], Path]:
+    """A clean checkout of sha, made on first use and removed when the stack closes."""
+    held: list[Path] = []
+
+    def get() -> Path:
+        if not held:
+            held.append(stack.enter_context(_worktree(project, sha)))
+        return held[0]
+
+    return get
+
+
+def _narrowed(
+    check: str, command: str, whole: str, base: Path, head: Path, clean: Callable[[], Path],
+    timeout: int, judge: Callable[[str, dict, dict], dict],
+) -> dict:
+    """Judge a narrowed Go change test, once exit codes show the package's other tests allow it.
+
+    The package also runs whole on the change. Green there: the narrowed result stands, unless the
+    narrowed run fails alone (a test that needs an earlier one), when the package is judged whole on
+    both sides, as before narrowing. Red there while the narrowed run passed: the package runs whole
+    on a clean checkout of the base, without the changed tests, which are red on the overlaid base by
+    design. Green or missing on that clean base is a fail; red there too, the narrowed result stands.
+    """
+    before, after = _both(command, base, head, timeout)
+    if before["result"] == "error" or after["result"] == "error":
+        return judge(command, before, after)
+    head_whole = run_shell(whole, head, timeout)
+    if head_whole["result"] == "error":
+        return _item(check, whole, "error", f"change {head_whole['detail']}")
+    if after["code"] != 0:
+        if head_whole["code"] == 0:
+            return judge(whole, run_shell(whole, base, timeout), head_whole)
+        return judge(command, before, after)
+    if head_whole["code"] == 0:
+        return judge(command, before, after)
+    tree = clean()
+    detail, code = head_whole["detail"], head_whole["code"]
+    if not _has_go(tree, whole.rsplit(" ", 1)[1]):
+        return _item(check, whole, "fail", f"fails on the change, run whole, and is not on the base (exit {code}): {detail}")
+    base_whole = run_shell(whole, tree, timeout)
+    if base_whole["result"] == "error":
+        return _item(
+            check, whole, "fail",
+            f"fails on the change, run whole; the base run did not finish ({base_whole['detail']}): {detail}",
+        )
+    if base_whole["code"] == 0:
+        return _item(
+            check, whole, "fail",
+            f"passes on the base, fails on the change, run whole (base exit 0, change exit {code}): {detail}",
+        )
+    return judge(command, before, after)
 
 
 # Files a test runner collects by name. A data file under tests/ is not a test to run.
@@ -304,18 +410,25 @@ def _change_test_evidence(
     suite; its change-side run is kept in head_runs so the configured check does not run it again.
     """
     files = _change_tests(ctx.project, base_sha)
-    planned = _repro_commands(commands, files) if commands else [
+    planned = _repro_commands(commands, files, ctx.project) if commands else [
         f"python3 {path}" for path in files if path.endswith(".py")
     ]
     if not files or not planned:
         return []
     evidence = []
-    with _worktree(ctx.project, base_sha) as tree:
+    with _worktree(ctx.project, base_sha) as tree, ExitStack() as stack:
         for path in files:
             dest = tree / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ctx.project / path, dest)
+        clean = _lazy_tree(stack, ctx.project, base_sha)
         for command in planned:
+            whole = _go_whole(command)
+            if whole:
+                evidence.append(_narrowed(
+                    "change-test", command, whole, tree, ctx.project, clean, timeout, _judge_change,
+                ))
+                continue
             before, after = _both(command, tree, ctx.project, timeout)
             whole_suite = command in commands and not any(path in command for path in files)
             if whole_suite:
@@ -351,11 +464,20 @@ def _bug_repro(
     if not planned:
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
-    with _worktree(ctx.project, sha) as tree:
-        for command in planned:
+    with _worktree(ctx.project, sha) as tree, ExitStack() as stack:
+        clean = _lazy_tree(stack, ctx.project, base_sha)
+        for command in _repro_commands(commands, files, tree):
+            whole = _go_whole(command)
+            if whole:
+                evidence.append(_narrowed("bug-repro", command, whole, tree, ctx.project, clean, timeout, _repro_judge))
+                continue
             before, after = _both(command, tree, ctx.project, timeout)
-            evidence.append(_judge_pair("bug-repro", command, before, after, "before the fix"))
+            evidence.append(_repro_judge(command, before, after))
     return evidence
+
+
+def _repro_judge(command: str, before: dict, after: dict) -> dict:
+    return _judge_pair("bug-repro", command, before, after, "before the fix")
 
 
 def _configured(
@@ -384,9 +506,58 @@ def _configured(
     if failed:
         with _worktree(ctx.project, base_sha) as tree:
             for index, command, outcome in failed:
-                base = run_shell(command, tree, timeout)
-                evidence[index] = _judge_configured(key, command, base, outcome)
+                base = _base_run(key, command, tree, timeout)
+                judged = _judge_units(key, command, base, outcome, tree, ctx.project)
+                evidence[index] = judged or _judge_configured(key, command, base, outcome)
     return evidence
+
+
+def _base_run(key: str, command: str, tree: Path, timeout: int) -> dict:
+    """The base run of a failing check. For a test runner failing_units reads, it also lists passes.
+
+    The flag goes on the command line (failing_units.base_command), so no process a test starts
+    inherits it. A flagged run that exits with anything but 0 or 1 may be the runner refusing the
+    flag (pytest -p no:terminal has no -r): the command then runs again as configured, and that run
+    is the base.
+    """
+    kind = failing_units.runner(command) if key == "test" else None
+    flagged = failing_units.base_command(kind, command) if kind else command
+    base = run_shell(flagged, tree, timeout)
+    if flagged != command and base["result"] != "error" and base["code"] not in (0, 1):
+        return run_shell(command, tree, timeout)
+    return base
+
+
+def _names(units: list[str]) -> str:
+    shown = ", ".join(unit if len(unit) <= 100 else unit[:97] + "..." for unit in units[:3])
+    return shown + (f" and {len(units) - 3} more" if len(units) > 3 else "")
+
+
+def _change_files(project: Path) -> frozenset[str]:
+    """The change's files: tracked or untracked, never git-ignored."""
+    listed = _git(project, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+    return frozenset(path for path in listed.split("\0") if path)
+
+
+def _judge_units(key: str, command: str, base: dict, head: dict, tree: Path, project: Path) -> dict | None:
+    """A red test check on a red base: fail for each failing test the base run does not explain.
+
+    Both sides are whole runs of the configured command. None leaves the whole-command
+    comparison, which is inconclusive when the base is red too.
+    """
+    if key != "test" or base["code"] != 1:
+        return None
+    kind = failing_units.runner(command)
+    units = failing_units.failing(kind, head.get("output", "")) if kind else None
+    if not units:
+        return None
+    trees = failing_units.Trees(tree, project, _change_files(project))
+    found = failing_units.unexplained(kind, command, units, base.get("output", ""), trees)
+    if not found:
+        return None
+    parts = [f"{phrase}: {_names(found[reason])}" for reason, phrase in failing_units.PHRASES.items() if reason in found]
+    detail = head["detail"] or f"exit {head['code']}"
+    return _item(key, command, "fail", "; ".join(parts) + f" (whole run on each side, change exit {head['code']}): {detail}")
 
 
 def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:
