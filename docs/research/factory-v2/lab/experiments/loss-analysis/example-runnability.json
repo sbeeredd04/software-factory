@@ -1,0 +1,803 @@
+{
+ "labHead": "9190bd5",
+ "counts": {
+  "direct": 19,
+  "run": 34,
+  "SKIP": 22,
+  "md-skip": 1
+ },
+ "perTrial": {
+  "teleport__8xJ59yw": {
+   "reward": "1",
+   "n": 3,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "ansible-de5858__WCNarye": {
+   "reward": "0",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "flipt-c172805__oTQZhbh": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "openli__DkoLBTK": {
+   "reward": "0",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "qutebrowse__6znDXUZ": {
+   "reward": "",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "openli__sGA4bKK": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "element-web__pzcRtY9": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "md"
+   ]
+  },
+  "flipt-2ca5dfb__9LFHr2x": {
+   "reward": "1",
+   "n": 4,
+   "skipped": 3,
+   "exts": [
+    "txt",
+    "sh"
+   ]
+  },
+  "webclients__BiQW5jP": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "navidrome-bf__wwxFgMx": {
+   "reward": "1",
+   "n": 3,
+   "skipped": 3,
+   "exts": [
+    "go"
+   ]
+  },
+  "element-web__5F97Mc5": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "ts"
+   ]
+  },
+  "navidrome-87__PwUbQy4": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "go"
+   ]
+  },
+  "webclients__3Pv6caq": {
+   "reward": "1",
+   "n": 4,
+   "skipped": 0,
+   "exts": [
+    "md"
+   ]
+  },
+  "ansible-b748ed__ctQh6am": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "flipt-e2bd19d__eZ93FqH": {
+   "reward": "1",
+   "n": 4,
+   "skipped": 4,
+   "exts": [
+    "go"
+   ]
+  },
+  "flipt-3d5a345__w5GzfZj": {
+   "reward": "0",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "openli__jgCUc2v": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "teleport__hhs9WAC": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "txt"
+   ]
+  },
+  "ansible-40ade1__rcDzsUN": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "webclients__Dq2jKc4": {
+   "reward": "0",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "tsx"
+   ]
+  },
+  "flipt-524f277__BNbWRH4": {
+   "reward": "1",
+   "n": 4,
+   "skipped": 0,
+   "exts": [
+    "yml",
+    "md"
+   ]
+  },
+  "openli__UHp3Tr3": {
+   "reward": "1",
+   "n": 3,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "webclients__nZgxBod": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "tsx"
+   ]
+  },
+  "openli__hWwQAar": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "vuls__LNUBvTK": {
+   "reward": "1",
+   "n": 3,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "element-web__QxhRM8Q": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 2,
+   "exts": [
+    "tsx"
+   ]
+  },
+  "openli__D97ayXH": {
+   "reward": "0",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "teleport__9bsfPjG": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "flipt-c188284__jgtCuk9": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  },
+  "ansible-c1f2df__KscSAqG": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "ansible-e9e600__SA9XvRJ": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "py"
+   ]
+  },
+  "vuls__6JNEkf3": {
+   "reward": "1",
+   "n": 2,
+   "skipped": 0,
+   "exts": [
+    "sh"
+   ]
+  }
+ },
+ "examples": [
+  {
+   "trial": "teleport__8xJ59yw",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "teleport__8xJ59yw",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "teleport__8xJ59yw",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "ansible-de5858__WCNarye",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/galaxy-api-cache/examples"
+  },
+  {
+   "trial": "ansible-de5858__WCNarye",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/galaxy-api-cache/examples"
+  },
+  {
+   "trial": "flipt-c172805__oTQZhbh",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/usr/bin/env bash"
+  },
+  {
+   "trial": "flipt-c172805__oTQZhbh",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/usr/bin/env bash"
+  },
+  {
+   "trial": "openli__DkoLBTK",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/author-match-alt-names/examp"
+  },
+  {
+   "trial": "openli__DkoLBTK",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/author-match-alt-names/examp"
+  },
+  {
+   "trial": "qutebrowse__6znDXUZ",
+   "reward": "",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/keyinfo-sequence/examples"
+  },
+  {
+   "trial": "qutebrowse__6znDXUZ",
+   "reward": "",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/keyinfo-sequence/examples"
+  },
+  {
+   "trial": "openli__sGA4bKK",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/best-book-awards-backend/exa"
+  },
+  {
+   "trial": "openli__sGA4bKK",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/best-book-awards-backend/exa"
+  },
+  {
+   "trial": "element-web__pzcRtY9",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- test/components/views/rooms/SearchResultTile-test.t"
+  },
+  {
+   "trial": "element-web__pzcRtY9",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- test/components/views/rooms/SearchResultTile-test.t"
+  },
+  {
+   "trial": "flipt-2ca5dfb__9LFHr2x",
+   "reward": "1",
+   "ext": "txt",
+   "lab": "SKIP",
+   "first": "package metrics"
+  },
+  {
+   "trial": "flipt-2ca5dfb__9LFHr2x",
+   "reward": "1",
+   "ext": "txt",
+   "lab": "SKIP",
+   "first": "package metrics"
+  },
+  {
+   "trial": "flipt-2ca5dfb__9LFHr2x",
+   "reward": "1",
+   "ext": "txt",
+   "lab": "SKIP",
+   "first": "package config"
+  },
+  {
+   "trial": "flipt-2ca5dfb__9LFHr2x",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "webclients__BiQW5jP",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "webclients__BiQW5jP",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "navidrome-bf__wwxFgMx",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./utils/gg/...   (copy this file into utils/gg/ first;"
+  },
+  {
+   "trial": "navidrome-bf__wwxFgMx",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./model/...   (copy this file into model/ first; packa"
+  },
+  {
+   "trial": "navidrome-bf__wwxFgMx",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./utils/gg/...   (copy this file into utils/gg/ first;"
+  },
+  {
+   "trial": "element-web__5F97Mc5",
+   "reward": "1",
+   "ext": "ts",
+   "lab": "SKIP",
+   "first": "// run: npm test -- --runTestsByPath .factory/tickets/voice-broadcast-"
+  },
+  {
+   "trial": "element-web__5F97Mc5",
+   "reward": "1",
+   "ext": "ts",
+   "lab": "SKIP",
+   "first": "// run: npm test -- --runTestsByPath .factory/tickets/voice-broadcast-"
+  },
+  {
+   "trial": "navidrome-87__PwUbQy4",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./persistence/ -run TestAcceptPasswordChange"
+  },
+  {
+   "trial": "navidrome-87__PwUbQy4",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./persistence/ -run TestRejectPasswordChange"
+  },
+  {
+   "trial": "webclients__3Pv6caq",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- elements (write a jest test asserting the scenario "
+  },
+  {
+   "trial": "webclients__3Pv6caq",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- elements (write a jest test asserting the scenario "
+  },
+  {
+   "trial": "webclients__3Pv6caq",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- elements (write a jest test with fake timers assert"
+  },
+  {
+   "trial": "webclients__3Pv6caq",
+   "reward": "1",
+   "ext": "md",
+   "lab": "run",
+   "first": "# run: npm test -- elements (write a jest test asserting the scenario "
+  },
+  {
+   "trial": "ansible-b748ed__ctQh6am",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/multipart-form-data/examp"
+  },
+  {
+   "trial": "ansible-b748ed__ctQh6am",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/multipart-form-data/examp"
+  },
+  {
+   "trial": "flipt-e2bd19d__eZ93FqH",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./internal/cache/..."
+  },
+  {
+   "trial": "flipt-e2bd19d__eZ93FqH",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./internal/server/middleware/grpc/..."
+  },
+  {
+   "trial": "flipt-e2bd19d__eZ93FqH",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./internal/storage/cache/..."
+  },
+  {
+   "trial": "flipt-e2bd19d__eZ93FqH",
+   "reward": "1",
+   "ext": "go",
+   "lab": "SKIP",
+   "first": "// run: go test ./internal/storage/cache/..."
+  },
+  {
+   "trial": "flipt-3d5a345__w5GzfZj",
+   "reward": "0",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "flipt-3d5a345__w5GzfZj",
+   "reward": "0",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "openli__jgCUc2v",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/marc-880-alt-script/examples"
+  },
+  {
+   "trial": "openli__jgCUc2v",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/marc-880-alt-script/examples"
+  },
+  {
+   "trial": "teleport__hhs9WAC",
+   "reward": "1",
+   "ext": "txt",
+   "lab": "SKIP",
+   "first": "package auditd"
+  },
+  {
+   "trial": "teleport__hhs9WAC",
+   "reward": "1",
+   "ext": "txt",
+   "lab": "SKIP",
+   "first": "package auditd"
+  },
+  {
+   "trial": "ansible-40ade1__rcDzsUN",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/mount-facts-module/exampl"
+  },
+  {
+   "trial": "ansible-40ade1__rcDzsUN",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/mount-facts-module/exampl"
+  },
+  {
+   "trial": "webclients__Dq2jKc4",
+   "reward": "0",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- packages/components/containers/payments/Bitcoin.ac"
+  },
+  {
+   "trial": "webclients__Dq2jKc4",
+   "reward": "0",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- packages/components/containers/payments/Bitcoin.re"
+  },
+  {
+   "trial": "flipt-524f277__BNbWRH4",
+   "reward": "1",
+   "ext": "yml",
+   "lab": "run",
+   "first": "# run: go test ./internal/ext/..."
+  },
+  {
+   "trial": "flipt-524f277__BNbWRH4",
+   "reward": "1",
+   "ext": "yml",
+   "lab": "run",
+   "first": "# run: go test ./internal/ext/..."
+  },
+  {
+   "trial": "flipt-524f277__BNbWRH4",
+   "reward": "1",
+   "ext": "md",
+   "lab": "md-skip",
+   "first": "<!-- run: go test ./internal/storage/sql/... ./internal/storage/fs/..."
+  },
+  {
+   "trial": "flipt-524f277__BNbWRH4",
+   "reward": "1",
+   "ext": "yml",
+   "lab": "run",
+   "first": "# run: go test ./internal/ext/..."
+  },
+  {
+   "trial": "openli__UHp3Tr3",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/solr-json-parsing/examples/a"
+  },
+  {
+   "trial": "openli__UHp3Tr3",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/solr-json-parsing/examples/a"
+  },
+  {
+   "trial": "openli__UHp3Tr3",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/solr-json-parsing/examples/r"
+  },
+  {
+   "trial": "webclients__nZgxBod",
+   "reward": "1",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- TotpInput"
+  },
+  {
+   "trial": "webclients__nZgxBod",
+   "reward": "1",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- TotpInput"
+  },
+  {
+   "trial": "openli__hWwQAar",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/alt-script-author-names/exam"
+  },
+  {
+   "trial": "openli__hWwQAar",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/alt-script-author-names/exam"
+  },
+  {
+   "trial": "vuls__LNUBvTK",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "vuls__LNUBvTK",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "vuls__LNUBvTK",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "element-web__QxhRM8Q",
+   "reward": "1",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- --rootDir=/app --testMatch '/app/.factory/tickets/"
+  },
+  {
+   "trial": "element-web__QxhRM8Q",
+   "reward": "1",
+   "ext": "tsx",
+   "lab": "SKIP",
+   "first": "// run: npm test -- --rootDir=/app --testMatch '/app/.factory/tickets/"
+  },
+  {
+   "trial": "openli__D97ayXH",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/import-lang-pages/examples/a"
+  },
+  {
+   "trial": "openli__D97ayXH",
+   "reward": "0",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest .factory/tickets/import-lang-pages/examples/r"
+  },
+  {
+   "trial": "teleport__9bsfPjG",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "teleport__9bsfPjG",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "flipt-c188284__jgtCuk9",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "flipt-c188284__jgtCuk9",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "ansible-c1f2df__KscSAqG",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/f5-message-routing-route/"
+  },
+  {
+   "trial": "ansible-c1f2df__KscSAqG",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/f5-message-routing-route/"
+  },
+  {
+   "trial": "ansible-e9e600__SA9XvRJ",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/winrm-kinit-popen/example"
+  },
+  {
+   "trial": "ansible-e9e600__SA9XvRJ",
+   "reward": "1",
+   "ext": "py",
+   "lab": "run",
+   "first": "# run: python3 -m pytest -q .factory/tickets/winrm-kinit-popen/example"
+  },
+  {
+   "trial": "vuls__6JNEkf3",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  },
+  {
+   "trial": "vuls__6JNEkf3",
+   "reward": "1",
+   "ext": "sh",
+   "lab": "direct",
+   "first": "#!/bin/sh"
+  }
+ ]
+}

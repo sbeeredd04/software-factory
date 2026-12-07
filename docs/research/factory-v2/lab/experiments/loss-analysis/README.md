@@ -1,6 +1,8 @@
 # Why the factory arm lost or won discordant SWE-bench Pro trials
 
-Status: measured (trajectories, patches and regrade output), with each loss checked by a refuter agent.
+Status: the class of each trial is measured from trajectories, patches and regrade output, and was checked by a refuter agent. The T0, T1 and CC columns and the "factory caused" wins are inferred: they are a reader's counterfactuals. Two mechanisms are unconfirmed: the jest runaway in element izJWow5 and the `Date.now()` cause in protonmail 7qExCXj.
+
+The two runs used different factory flows and are not pooled. quality3-r1 ran begin plus the loop skill; hard51-r1 ran intake with frozen examples. All 3 factory-caused wins are in hard51, and none of quality3's 9 wins are.
 Runs: quality3-r1 (8 losses, 9 wins) and hard51-r1 (5 losses, 4 wins). Both runs had the harness env bug that b97d7f9 fixed.
 Raw per-trial records: `trials.jsonl` (reader output plus refuter verdict, local paths redacted).
 Method: one reader agent per trial with a fixed class list; each loss got an independent refuter. 0 of 13 loss classes were refuted.
@@ -38,7 +40,22 @@ ansible-d33bed ZuyfpJw, vuls Ssbd6Bq and protonmail 3Pv6caq: in each one, a froz
 - T1 (nearby tests): yes 3, unclear 1, no 9.
 - Completion condition on a real check: yes 2, unclear 3, no 8.
 
-Most losses pass every check the repository already has. **The lever is the spec-to-example step, not faster checks.**
+About 6 of the 13 losses say nothing about a factory change. Four are Go builds that never finished (the env bug, an offline go.sum, or slow builds), plus element izJWow5 and mpeGVXA, which are kill or grader artifacts. Every T0 and T1 "yes" is one of those unfinished Go builds, so these data neither support nor refute fast early checks.
+
+The supported claim is narrower than "examples are the lever". hard51 already had the examples step and still ended 36 to 38. Examples help when they run as written and are independent of the code. They failed that test in four ways: they shared the code's misreading (ansible WCNarye); the agent edited copies of them (protonmail Dq2jKc4); a hook blocked them (flipt gz5M545); or they were skipped (protonmail 7qExCXj).
+
+## Follow-up measurements (2026-12-07)
+
+1. **Correction:** protonmail Dq2jKc4 never ran `factory verify`. The trajectory ends at `factory run advance ... verify`, so the class "verify_passed_but_wrong" really means the agent's own copies passed. ansible WCNarye ran under the older flow, where the agent wrote the evidence JSON itself (step 47).
+2. **Kernel defect at LAB head 9190bd5:** `_example_command` in `verify_run.py` recognizes only a first line that starts with `# run:`, and otherwise runs only `.py` and `.sh` files directly. A Go or TypeScript example whose first line is `// run:` gets "skipped: no runnable command", and verify then falls back to change tests. Many of these examples also say "copy this file to <path>", because jest and `go test` do not find tests under `.factory/`.
+   - Replayed on the frozen examples that the hard51 factory trials wrote: 22 of 76 examples (29%) would be skipped.
+   - In 8 of the 32 trials that wrote examples, every example would be skipped (Go 4, TS/TSX 4, plain-text 1). One of those 8 failed: protonmail Dq2jKc4.
+3. **Falsified idea:** "editing a pre-existing test file predicts failure". Over every patch in both runs:
+   - factory quality3: 7 of 21 trials that edited a test failed, against 5 of 30 that did not;
+   - factory hard51: 4 of 22 against 7 of 25;
+   - baseline quality3: 3 of 9 against 12 of 42.
+
+   The direction flips between runs, so this signal is not used.
 
 ## Per-trial table
 
