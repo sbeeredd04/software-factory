@@ -37,6 +37,13 @@ it cannot run is no check at all.
   command starts, for example `# run: python3 -m pytest examples/accept-iso-dates.py`.
   Setup allows only the configured commands, so `pytest` or `python -m pytest` is denied
   when the project configured `python3 -m pytest`.
+- Use the language's own comment marker: `# run:`, `// run:` or `-- run:`. The line holds
+  only the command. Put any note on a later line.
+- When the test runner only finds tests inside the package tree (Go, jest), add a second line
+  `// at: <path in the repository>`, for example `// at: internal/config/accept_defaults_test.go`.
+  Verify copies the frozen file there, runs the command, then removes the copy. Do not copy it
+  yourself. Pick a path where no file exists.
+- Give the file its real extension (`_test.go`, `.test.tsx`), never `.txt`.
 - Keep each case independent: its own input, its own expected result.
 - Use only files inside the ticket folder or the repository, and no network.
 

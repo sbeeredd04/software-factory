@@ -25,7 +25,7 @@ from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from factory_cli import config, failing_units, regress, runs, tickets, tier
+from factory_cli import config, example_files, failing_units, regress, runs, tickets, tier
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
 
@@ -141,16 +141,12 @@ def _overlay_examples(ctx: Context, ticket: str, tree: Path) -> None:
 
 
 def _example_command(ctx: Context, path: Path) -> str | None:
-    """The command named on the first `# run:` line, or a direct run of a script."""
-    if path.name == tickets.NO_REJECT:
+    """The command named on the first `run:` comment line, or a direct run of a script."""
+    lines = example_files.lines(path, tickets.NO_REJECT)
+    if lines is None:
         return None
-    try:
-        text = path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return None
-    first = text.splitlines()[0].strip() if text.splitlines() else ""
-    if first.startswith("# run:"):
-        return first[len("# run:"):].strip() or None
+    if example_files.has_run_line(lines):
+        return example_files.directive(lines[0], "run")
     if path.suffix == ".md":
         return None
     rel = path.relative_to(ctx.project).as_posix()
@@ -174,6 +170,18 @@ item = _item
 
 def _both(command: str, base: Path, head: Path, timeout: int) -> tuple[dict, dict]:
     return run_shell(command, base, timeout), run_shell(command, head, timeout)
+
+
+def run_example(path: Path, command: str, tree: Path, timeout: int) -> dict:
+    """One frozen example on one tree, placed at its `at:` path when it names one."""
+    place = example_files.place(path, tickets.NO_REJECT)
+    if place is None:
+        return run_shell(command, tree, timeout)
+    problem = example_files.bad_place(place, (tree,))
+    if problem is not None:
+        return {"result": "error", "detail": problem, "code": None}
+    with example_files.placed(tree, place, path.read_bytes()):
+        return run_shell(command, tree, timeout)
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str) -> dict:
@@ -213,7 +221,13 @@ def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> 
             if command is None:
                 evidence.append(_item(rel, "", "skipped", "no runnable command"))
                 continue
-            base, head = _both(command, tree, ctx.project, timeout)
+            place = example_files.place(path, tickets.NO_REJECT)
+            problem = place and example_files.bad_place(place, (tree, ctx.project))
+            if problem:
+                evidence.append(_item(rel, command, "error", problem))
+                continue
+            base = run_example(path, command, tree, timeout)
+            head = run_example(path, command, ctx.project, timeout)
             evidence.append(_judge_pair(rel, command, base, head, "base"))
     return evidence
 
