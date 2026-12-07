@@ -1,0 +1,85 @@
+{
+  "attempts": 0,
+  "base_sha": "062bd4d7d21bb94ca325beddf3f0342bf906da55",
+  "branch": "feat/factory-lab-losses",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-07T22:42:31Z",
+      "detail": {
+        "base_sha": "062bd4d7d21bb94ca325beddf3f0342bf906da55",
+        "branch": "feat/factory-lab-losses"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-07T22:42:31Z",
+      "detail": {
+        "previous": null,
+        "session": "h7-losses"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-07T22:42:31Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-07T22:42:49Z",
+      "detail": {
+        "from": "plan",
+        "note": "verify_run: comment markers for run/at, placed copy per tree; examples.md documents them"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-07T22:46:05Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "720 lines changed in 9 files, more than tier.high_lines 600"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-07T22:46:05Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-07T22:46:22Z",
+      "detail": {
+        "session": "h7-losses"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 23,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 720 lines changed in 9 files, more than tier.high_lines 600). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "example-languages",
+  "tier": "high"
+}
