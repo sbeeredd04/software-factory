@@ -22,7 +22,23 @@ Hypothesis and falsifiers: [H7](../experiments/example-languages/HYPOTHESIS.md).
   - Parsing alone therefore does not make past examples judge. The intake guidance has to change what agents write. Only P3 can show that.
 - **Verify on this change: parked at tier high.** The tier counted untracked local setup files (`.claude/settings.json`, `.factory/overrides.toml`) and the ticket's examples, 720 lines in 9 files. Per the rules, the overrides file was not hidden, and the park was not self-approved.
 
+## Reachability and a known gap (checked after the commit)
+
+- **The fix is not reached on the current bench path.** quality3-r1 and lab2-brief wrote 0 frozen examples, because the fast lane skips intake. H7 is correct but only matters once examples are written again.
+  - The larger finding: the fast lane drops the step behind all 3 factory-caused wins.
+  - P3 needs the precondition "the trial froze an example", or it fails for the wrong reason.
+- **Copy at the placement path.** I ran the case where the agent puts its own file at the `at:` path on the change only (scratch run, configured test `sh run.sh`).
+  - The verdict is `environment`, not pass, so the copy does not get a wrong change through.
+  - But `environment` parks the run for a person and spends no attempt. A copy left behind by a killed verify would park the same way.
+  - Follow-up ticket: compare the bytes. Equal bytes left over from a killed verify get cleaned; a different file that only the change has is a `fail` that names the file. It gets its own reject example, and the frozen ones stay as they are.
+- **Before P3:** run one jest example and one Go example on the base tree in the container.
+  - Base worktrees are fresh temp checkouts: no `node_modules` and a cold Go cache.
+  - The example timeout is about a minute, against 25 to 40 s per jest file and Go builds over 120 s in these trials.
+  - Any non-zero base exit counts as "fails on the base".
+
 ## Owner decisions
+
+0. Should the fast lane write and freeze at least one accept example when the ask names behaviour? This is the larger lever, and a gate change.
 
 1. Approve the parked run, or tell me to rescope it.
 2. Should an example that exists but cannot run become a verify `fail` instead of a silent skip? This is a gate change. Today, verify drops an unrunnable example from its evidence altogether.

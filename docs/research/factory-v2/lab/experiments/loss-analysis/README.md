@@ -49,8 +49,9 @@ The supported claim is narrower than "examples are the lever". hard51 already ha
 1. **Correction:** protonmail Dq2jKc4 never ran `factory verify`. The trajectory ends at `factory run advance ... verify`, so the class "verify_passed_but_wrong" really means the agent's own copies passed. ansible WCNarye ran under the older flow, where the agent wrote the evidence JSON itself (step 47).
 2. **Kernel defect at LAB head 9190bd5:** `_example_command` in `verify_run.py` recognizes only a first line that starts with `# run:`, and otherwise runs only `.py` and `.sh` files directly. A Go or TypeScript example whose first line is `// run:` gets "skipped: no runnable command", and verify then falls back to change tests. Many of these examples also say "copy this file to <path>", because jest and `go test` do not find tests under `.factory/`.
    - Replayed on the frozen examples that the hard51 factory trials wrote: 22 of 76 examples (29%) would be skipped.
-   - In 8 of the 32 trials that wrote examples, every example would be skipped (Go 4, TS/TSX 4, plain-text 1). One of those 8 failed: protonmail Dq2jKc4.
-3. **Falsified idea:** "editing a pre-existing test file predicts failure". Over every patch in both runs:
+   - In 8 of the 32 trials that wrote examples, every example would be skipped (Go 3, TS/TSX 4, plain-text 1). One of those 8 failed: protonmail Dq2jKc4.
+3. **Reachability:** the current factory flow wrote 0 frozen examples, in quality3-r1 (51 trials) and in lab2-brief (10 trials). By the notebook, 45 of quality3's 51 trials took the fast lane at `factory begin`, and that lane writes the ticket itself and skips intake. Only the older hard51 flow wrote examples (37 of 47 trials). So the step behind all 3 factory-caused wins does not run in the factory version now under test.
+4. **Falsified idea:** "editing a pre-existing test file predicts failure". Over every patch in both runs:
    - factory quality3: 7 of 21 trials that edited a test failed, against 5 of 30 that did not;
    - factory hard51: 4 of 22 against 7 of 25;
    - baseline quality3: 3 of 9 against 12 of 42.
