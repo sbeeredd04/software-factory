@@ -41,9 +41,9 @@ def _ticket_frozen(ctx: Context, ticket: str) -> bool:
     except FactoryError:
         return False
     record = runs.load(ctx, ticket)
-    if record is not None:
-        return record.get("phase") != "intake"
-    return lock.exists()  # drafted examples are not frozen until the lock exists
+    if record is not None and record.get("phase") == "intake":
+        return False  # intake re-drafts and freezes again
+    return lock.exists()  # drafts stay writable in any phase until factory freeze writes the lock
 
 
 def _frozen_tickets(ctx: Context, path: Path) -> list[str]:

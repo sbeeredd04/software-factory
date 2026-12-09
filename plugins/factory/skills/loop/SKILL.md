@@ -1,7 +1,7 @@
 ---
 name: loop
 description: >-
-  Drives one ticket on the lane factory begin chose. Fast is edit, verify, seal. Full adds
+  Drives one ticket on the lane factory begin chose. Fast is edit, verify, seal, with a frozen example first when the ask names behaviour. Full adds
   a plan and frozen examples. High stops for a person before build. Use when factory:start
   hands over a ticket, or the developer says "run the loop on X", "work on ticket X",
   "resume X", "continue the run", "keep going", "X is answered, carry on", "fix CI on X"
@@ -29,16 +29,20 @@ Do not call `factory doctor`, `factory status`, `factory intent show`, `factory 
 
 | Lane | You do | Factory calls after begin |
 | --- | --- | --- |
-| fast | edit, `factory verify`, `factory seal` | verify, seal |
+| fast | example and freeze when the ask names behaviour, edit, verify, seal | freeze, verify, seal |
 | full | plan, freeze examples, edit, verify, seal | freeze, advance to build, verify, seal |
 | high | plan, then stop for a person | none until a person answers |
 
-Fast plus begin is 3 ceremony calls. Full stays within 8, plus one reviewer when verify
+Fast plus begin is 3 ceremony calls, 4 with a frozen example. Full stays within 8, plus one reviewer when verify
 says `reviewer` is `advisory`.
 
 ## Steps
 
-1. **Fast, phase `build`.** Stay on the branch begin named. Make the change, and add or edit
+1. **Fast, phase `build`.** Stay on the branch begin named. When the ask names behaviour
+   (an input and what must happen), first write `.factory/tickets/<id>/examples/accept-<name>.<ext>`
+   with a run line (`references/examples.md`) plus a `reject-` example or `NO_REJECT.md`, run it
+   and see it fail, then `factory freeze <id>`. Skip this for a rename, docs or refactor, and
+   say so. Then make the change, and add or edit
    a test in the project's style that fails without it and passes with it; run it. Verify runs
    each test file the diff adds or edits on the base and on the change; with no such test it
    fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
