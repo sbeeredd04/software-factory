@@ -13,6 +13,8 @@ edit them (SPINE AD-7), so write them now, before any code exists.
 - When no reject case can exist, write `examples/NO_REJECT.md` with one paragraph saying why,
   for example "a pure rename has no input to refuse". The freeze accepts either.
 - The prefixes are checked on the file name, so `examples/cli/accept-empty-file.sh` counts.
+- Verify fails any `accept-` or `reject-` file it cannot run, so give fixtures another name
+  (`examples/input.json`, not `examples/accept-input.json`).
 
 ## By kind
 

@@ -202,6 +202,18 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str) -
     return _item(check, command, "pass", f"base exit {base['code']}; change exit 0")
 
 
+_UNRUNNABLE = (
+    "frozen example verify cannot run: its first line is not '# run:', '// run:' or '-- run:'"
+    " and it is not .py, .sh or executable. Examples cannot change after freeze, so park and"
+    " ask for a new intent entry and intake"
+)
+
+
+def _is_example(path: Path) -> bool:
+    """accept-*, reject-*, accept_* or reject_*; NO_REJECT.md and helper files are not examples."""
+    return path.name.startswith(("accept-", "reject-", "accept_", "reject_"))
+
+
 def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> list[dict]:
     folder = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
     if not folder.is_dir():
@@ -210,8 +222,11 @@ def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> 
         path for path in sorted(folder.rglob("*"))
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     ]
-    evidence: list[dict] = []
     runnable = [(path, _example_command(ctx, path)) for path in files]
+    evidence = [
+        _item(path.relative_to(ctx.project).as_posix(), "", "fail", _UNRUNNABLE)
+        for path, command in runnable if command is None and _is_example(path)
+    ]
     if not any(command for _path, command in runnable):
         return evidence
     with _worktree(ctx.project, base_sha) as tree:
@@ -219,7 +234,8 @@ def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> 
         for path, command in runnable:
             rel = path.relative_to(ctx.project).as_posix()
             if command is None:
-                evidence.append(_item(rel, "", "skipped", "no runnable command"))
+                if not _is_example(path):
+                    evidence.append(_item(rel, "", "skipped", "no runnable command"))
                 continue
             place = example_files.place(path, tickets.NO_REJECT)
             problem = place and example_files.bad_place(place, (tree, ctx.project))

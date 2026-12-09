@@ -1,0 +1,29 @@
+{
+ "kernel": "working tree after H8 change",
+ "P1": "3 frozen examples: before the change 2 of 3 failed as predicted (the unrunnable file was 'skipped'; the all-unrunnable folder returned no evidence and verify passed on the change test), after it all 3 pass",
+ "P2": {
+  "tickets": 14,
+  "files": 54,
+  "flagged": [],
+  "not_examples": [
+   ".factory/tickets/base-pass-evidence/examples/NO_REJECT.md",
+   ".factory/tickets/go-sibling-regression/examples/NO_REJECT.md"
+  ],
+  "falsified": false
+ },
+ "P3": {
+  "n": 76,
+  "flagged": [
+   "15__accept-get-exporter_test.go.txt",
+   "16__reject-unsupported-exporter_test.go.txt",
+   "17__accept-config-defaults_test.go.txt",
+   "42__accept_send_enabled_test.go.txt",
+   "43__reject_disabled_test.go.txt",
+   "50__accept-single-key-or.md"
+  ],
+  "non_examples": [
+   "18__run-examples.sh (runnable)"
+  ],
+  "note": "descriptive: computed from H7 p2-replay.json"
+ }
+}
