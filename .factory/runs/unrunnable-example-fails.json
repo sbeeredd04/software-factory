@@ -1,0 +1,56 @@
+{
+  "attempts": 0,
+  "base_sha": "8aa75323efeaef996fa1a5dd38b1e50b8f08581b",
+  "branch": "feat/factory-lab-losses",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-09T05:44:11Z",
+    "session": "h8-unrunnable"
+  },
+  "history": [
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "base_sha": "8aa75323efeaef996fa1a5dd38b1e50b8f08581b",
+        "branch": "feat/factory-lab-losses"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "previous": null,
+        "session": "h8-unrunnable"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-09T04:44:15Z",
+      "detail": {
+        "from": "plan",
+        "note": "implement in verify_run._frozen_examples"
+      },
+      "event": "advanced",
+      "phase": "build"
+    }
+  ],
+  "intent_version": 27,
+  "phase": "build",
+  "question": null,
+  "schema": 1,
+  "ticket": "unrunnable-example-fails",
+  "tier": "low"
+}

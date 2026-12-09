@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py": "f15b633422e65718cb626a8eb80d0aef17c94dc45507037f96f2c2aaad084c0e",
+    "examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py": "30f87f085f8dab3d870873a263058602d82a1ade97a4b90aa3cdd3e9a316b256",
+    "examples/reject-no-reject-note-and-helper-files-are-not-failed.py": "0d9dfd59d5f33e1eb4c736fd2349e17e557fa729786c0f4034f2a9d667237ebe"
+  },
+  "schema": 1
+}
