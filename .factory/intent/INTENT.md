@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 23
+Version: 27
 
 ## Specs
 
@@ -18,6 +18,10 @@ Version: 23
 - **I10** (event; 2026-12-05T15:01:53Z): Correction to I8: the verify gate demands a discriminating check for every ticket (_needs_discrimination), and kind bug only chose which message fired and told the build skill to commit a reproduction first. Fixed in f9aa0f2: begin writes kind feature with the chosen lane in the ticket, and verify accepts a change test, any test file the diff adds or edits that fails on the base and passes on the change. This extends SPINE AD-9; an amendment proposal is in docs/research/factory-v2/lab/proposals/ad9-change-tests.md for the owner.
 - **I12** (event; 2026-12-05T15:17:38Z): Fixed in 5061948: the risk tier comes only from the AD-10 inputs, protected paths and size. _escalate, which raised the tier one step on every failed verdict, is removed; it caused 12 of 18 factory parks on the HARD-51 dev set, 11 of them on code that passed the re-grade. The AD-8 attempt budget still parks a run that keeps failing, with the budget question. The verify JSON field escalated is now true only for a tier park. Note for the owner: docs/research/factory-v2/lab/proposals/tier-from-the-diff.md.
 - **I13** (event; 2026-12-05T15:33:29Z): Implemented in 74e936c: a configured test or lint command that fails on the change runs again on a clean checkout of base_sha. Passing there is fail, named as a regression; failing there too is inconclusive, listed in the verify JSON, never a pass and never discrimination; a base run that does not finish leaves the fail standing (deliberately not error: the change-side failure is real evidence). A change test whose command is the configured whole suite is inconclusive when red on both sides; one that names a changed test file stays a strict fail. Expected effect counted first: of the 25 dev-set runs with a failing configured test, 11 ran npm test (no flip without a scoped command), 18 edited no test file, and at most 3 could flip. Known limit pinned in 3de06c0: the base checkout has no ignored files. Owner note: docs/research/factory-v2/lab/proposals/ad9-base-relative-checks.md.
+- **I24** (developer; 2026-12-09T04:40:13Z): example-languages: owner approved on 2026-12-08 the parked H7 run (tier high came from untracked local setup files).
+- **I25** (developer; 2026-12-09T04:40:13Z): fast-lane-examples: owner approved on 2026-12-08 that the fast lane writes and freezes at least one accept example when the ask names behaviour (gate change).
+- **I26** (developer; 2026-12-09T04:40:13Z): unrunnable-example-fails: owner approved on 2026-12-08 that a frozen example that exists but cannot run is a verify fail, not a silent skip (gate change).
+- **I27** (developer; 2026-12-09T04:40:13Z): h7-p3: owner approved on 2026-12-08 three factory-arm container trials on the protonmail Dq2jKc4 task, precondition that each trial froze an example; tuning set only.
 
 ## Notes
 

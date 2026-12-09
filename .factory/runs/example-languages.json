@@ -5,7 +5,10 @@
   "budget": {
     "max_attempts": 3
   },
-  "claim": null,
+  "claim": {
+    "lease_until": "2026-12-09T05:39:42Z",
+    "session": "h7-losses"
+  },
   "history": [
     {
       "at": "2026-12-07T22:42:31Z",
@@ -74,11 +77,168 @@
       },
       "event": "released",
       "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T04:39:42Z",
+      "detail": {
+        "previous": null,
+        "session": "h7-losses"
+      },
+      "event": "claimed",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T04:39:43Z",
+      "detail": {
+        "answer": "Owner approved on 2026-12-08: approve the parked run; the high tier came from untracked local setup files and the ticket examples.",
+        "from": "parked",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T04:39:46Z",
+      "detail": {
+        "from": "ground",
+        "note": "approved by owner"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-09T04:39:47Z",
+      "detail": {
+        "from": "plan",
+        "note": "code committed in 88e44cd"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T04:39:47Z",
+      "detail": {
+        "computed": "high",
+        "previous": "high",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "770 lines changed in 11 files, more than tier.high_lines 600"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T04:39:47Z",
+      "detail": {
+        "from": "build",
+        "note": "factory verify"
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-09T04:39:55Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/example-languages/examples/accept-slash-run-placed-example-judges-and-leaves-no-copy.py",
+            "command": "python3 .factory/tickets/example-languages/examples/accept-slash-run-placed-example-judges-and-leaves-no-copy.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/example-languages/examples/reject-agent-copy-does-not-rescue-a-failing-frozen-example.py",
+            "command": "python3 .factory/tickets/example-languages/examples/reject-agent-copy-does-not-rescue-a-failing-frozen-example.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/example-languages/examples/reject-existing-file-at-the-placement-path-is-not-overwritten.py",
+            "command": "python3 .factory/tickets/example-languages/examples/reject-existing-file-at-the-placement-path-is-not-overwritten.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "pass"
+      },
+      "event": "verdict",
+      "phase": "integrate"
+    },
+    {
+      "at": "2026-12-09T04:40:04Z",
+      "detail": {
+        "attempts": 0,
+        "remote": true,
+        "summary": "Verified example-languages at tier high. A remote exists, so integrate is still open.",
+        "ticket": "example-languages",
+        "tier": "high",
+        "verdict": "pass"
+      },
+      "event": "report",
+      "phase": "integrate"
     }
   ],
   "intent_version": 23,
-  "phase": "parked",
-  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 720 lines changed in 9 files, more than tier.high_lines 600). Approve the plan before build continues, or say to rescope.",
+  "phase": "integrate",
+  "question": null,
   "schema": 1,
   "ticket": "example-languages",
   "tier": "high"
