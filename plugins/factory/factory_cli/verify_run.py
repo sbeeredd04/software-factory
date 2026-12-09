@@ -624,7 +624,7 @@ def _regression(ctx: Context, ticket: str, timeout: int) -> list[dict]:
 
 def _needs_discrimination(evidence: list[dict]) -> bool:
     """A pass is earned only by a check that failed on the base and passed on the change."""
-    if any(item["result"] in ("fail", "error") for item in evidence):
+    if any(item["result"] in ("fail", "error") and item["detail"] != _UNRUNNABLE for item in evidence):
         return False
     return not any(
         item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")

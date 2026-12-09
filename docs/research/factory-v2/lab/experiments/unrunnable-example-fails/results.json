@@ -25,5 +25,6 @@
    "18__run-examples.sh (runnable)"
   ],
   "note": "descriptive: computed from H7 p2-replay.json"
- }
+ },
+ "P2_regression": "Verify of this ticket found what the P2 scan missed: t1-regression-set's reject-regression-pass-is-not-discrimination builds a ticket whose only example is a prose .md note and expects a 'discriminate' fail. The new unrunnable fail suppressed that item, because _needs_discrimination returned early on any fail. Fixed: an unrunnable-example fail does not count as discrimination evidence. P2 as scanned held (0 of 54 files flagged); its scope was too narrow, since it did not cover the tickets the examples build."
 }
