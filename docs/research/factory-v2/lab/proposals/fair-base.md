@@ -15,7 +15,11 @@ discrimination: the change tests failed on the base and passed on the change.
 - Ignored but required files: node_modules, generated package.json, build output.
 - Workspace symlinks that are relative inside node_modules (linking deps leaks head code).
 - The change's test files must be present on the base side.
-- Caches shared between sides (pytest cache, jest cache, go build cache).
+- Caches shared between sides (pytest cache, jest cache, go build cache); stale .pyc after an
+  in-place revert, so run the base side with PYTHONDONTWRITEBYTECODE=1.
+- Git submodules: a worktree has none of their content (openlibrary's infogami).
+- A partition rule for which changed files stay on the base side: tests, fixtures and test
+  helpers the tests import (openlibrary JSON fixtures, protonmail packages/testing).
 
 ## Options
 
@@ -31,8 +35,20 @@ B. Keep the worktree, classify the base. Treat a base result that never started 
    Does not fix the ansible leak (it runs, wrongly). Strictly safer than today; can ship
    alone as a kernel fix.
 
-Recommend B now (removes false discrimination passes, no tree mutation) and A behind the
-owner's approval.
+B alone is not enough: on the four H13 tasks three become environment verdicts and ansible
+still "passes on the base too", so it discriminates 0 of 4. Output patterns cannot tell a
+broken base environment from a base that lacks what the change adds (both are ImportErrors).
+B also changes what counts as discrimination, which is owner territory under SPINE.
+Recommend A, with B's cannot-run class as the fallback when A cannot be applied, both
+behind the owner's approval, after experiment H15 below.
+
+## Gate before asking: H15
+
+Does a fair-base judge fail wrong patches? The four H13 patches all scored reward 1. Replay
+r1's reward-0 factory trials whose model.patch has change tests through the same fair-base
+script and compare the discrimination rate with reward-1 trials. If the fair base also
+"discriminates" most reward-0 patches, A makes verdicts honest but would not have saved those
+losses, and the lever is where the example comes from (H11).
 
 ## Prediction (to pre-register before any trial)
 
