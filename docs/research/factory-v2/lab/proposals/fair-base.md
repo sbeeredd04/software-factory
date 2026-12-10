@@ -44,11 +44,13 @@ behind the owner's approval, after experiment H15 below.
 
 ## H15 outcome (experiments/fair-base-wrong-patches)
 
-Inconclusive at 4 vs 4: own-test discrimination was 2 of 4 for both wrong and right patches.
-A fair base alone does not separate them. But two of the four losses would have been refused
-by a judge that ran (own test red on head; no discrimination), and r1 never ran verify on
-either. So A is worth having only together with reaching the judge (H10/H11), and examples
-that do not share the agent's reading of the task remain the open lever for the other two.
+Inconclusive at 4 vs 4: broad own-test discrimination was 2 of 4 for wrong patches and 3 of
+4 for right ones. A fair base alone does not separate them. Two of the four losses carried
+a usable signal (one broke an existing test; one had a change test that does not
+discriminate), and r1 never ran verify on either. So A pays only together with reaching the
+judge (H10/H11). The other two losses had examples or tests that agree with the wrong
+change, one of them frozen before the first edit, so agent-written examples are not an
+independent check; what would catch those is open.
 
 ## Gate before asking: H15 (done)
 
