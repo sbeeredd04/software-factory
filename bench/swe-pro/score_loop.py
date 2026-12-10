@@ -61,6 +61,9 @@ def stream_facts(events: list[dict]) -> dict:
             lane = lane_hit.group(1)
         if lane is None and name == "Skill" and "intake" in str(args.get("skill", "")):
             lane = "intake"
+        begun = re.search(r'"lane":\s*"(\w+)"', str((results.get(tid) or {}).get("content", ""))) if "factory begin" in cmd else None
+        if lane is None and begun:
+            lane = begun.group(1)
         if freeze is None and re.search(r"factory freeze\b", cmd) and not (results.get(tid) or {}).get("is_error"):
             freeze = i
         if edit is None and _is_code_edit(name, args):
