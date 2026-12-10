@@ -40,3 +40,11 @@ Run on 2026-12-10. The plugins were staged from 05a2c3a. Claude Code was 2.1.332
 4. **In unattended mode a park ends the run.** The tier-high park on line count ends the run before any check runs.
 
 The next hypotheses (H11 and H12) follow from items 1 to 3. See `../../proposals/judge-reachability.md`.
+
+## Scorer correction (after the run)
+
+score_loop.py missed edits made by inline scripts (`python3 - <<'E' ... write_text(...)`). With
+the fix, first_edit_step moves for three trials: openlibrary 40 to 26 (matches a manual read),
+NodeBB none to 21, ansible 21 to 17. lock_before_edit stays false in all 7, so no H10 outcome
+changes. Rescored rows: h10-rows-rescored.jsonl. The r1 replay (r1-loop.jsonl) used the old
+scorer; its lock_before_edit counts are an upper bound.

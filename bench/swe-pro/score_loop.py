@@ -19,6 +19,9 @@ import sys
 from pathlib import Path
 
 SHELL_EDIT = re.compile(r"\bsed -i|\bperl -pi|\bgit apply\b|\bpatch -p|\btee \S|>\s*[\w./-]+\.(ts|tsx|js|py|go|json)\b")
+# An inline script (heredoc or -c/-e) that writes a file, e.g. python - <<'E' ... write_text(...).
+SCRIPT_RUN = re.compile(r"\b(python3?|node)\b[^\n]*(<<|\s-[ce]\s)")
+SCRIPT_WRITE = re.compile(r"write_text\(|\.write\(|open\([^)]*['\"][wa]\+?['\"]|writeFileSync\(")
 
 
 def _events(path: Path) -> list[dict]:
@@ -37,7 +40,8 @@ def _is_code_edit(name: str, args: dict) -> bool:
         return "/.factory/" not in str(args.get("file_path", ""))
     if name == "Bash":
         cmd = str(args.get("command", ""))
-        return bool(SHELL_EDIT.search(cmd)) and ".factory/" not in cmd
+        edits = SHELL_EDIT.search(cmd) or (SCRIPT_RUN.search(cmd) and SCRIPT_WRITE.search(cmd))
+        return bool(edits) and ".factory/" not in cmd
     return False
 
 
