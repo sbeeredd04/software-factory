@@ -1,4 +1,4 @@
-# NO_REJECT.md and a helper file are not examples: a runnable example beside them still passes.
+"""NO_REJECT.md and a helper file are not examples: a runnable example beside them still passes. Moved from the unrunnable-example-fails ticket: it passes on the base by design."""
 import json
 import os
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-CLI = Path.cwd() / "plugins" / "factory" / "bin" / "factory"
+CLI = Path(__file__).resolve().parents[1] / "plugins" / "factory" / "bin" / "factory"
 RUNNABLE = "#!/bin/sh\n# run: sh {path}\npython3 -c 'import app, sys; sys.exit(0 if app.VALUE == 2 else 1)'\n"
 
 
@@ -69,14 +69,15 @@ def items_for(data, name):
     return [e for e in data["evidence"] if e["check"].endswith("examples/" + name)]
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    root = project(tmp, {
-        "accept-value.sh": RUNNABLE,
-        "NO_REJECT.md": "No input to refuse.\n",
-        "fixture-input.txt": "two\n",
-    })
-    data = verify(root, {"app.py": "VALUE = 2\n"})
-    assert not [e for e in data["evidence"] if e["result"] == "fail"], data["evidence"]
-    assert not items_for(data, "NO_REJECT.md") or items_for(data, "NO_REJECT.md")[0]["result"] != "fail"
-    assert data["verdict"] == "pass", data
-print("ok")
+
+def test_no_reject_note_and_helper_files_are_not_failed():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = project(tmp, {
+            "accept-value.sh": RUNNABLE,
+            "NO_REJECT.md": "No input to refuse.\n",
+            "fixture-input.txt": "two\n",
+        })
+        data = verify(root, {"app.py": "VALUE = 2\n"})
+        assert not [e for e in data["evidence"] if e["result"] == "fail"], data["evidence"]
+        assert not items_for(data, "NO_REJECT.md") or items_for(data, "NO_REJECT.md")[0]["result"] != "fail"
+        assert data["verdict"] == "pass", data

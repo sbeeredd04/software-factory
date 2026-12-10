@@ -2,7 +2,7 @@
 
 # Intent
 
-Version: 27
+Version: 29
 
 ## Specs
 
@@ -22,6 +22,8 @@ Version: 27
 - **I25** (developer; 2026-12-09T04:40:13Z): fast-lane-examples: owner approved on 2026-12-08 that the fast lane writes and freezes at least one accept example when the ask names behaviour (gate change).
 - **I26** (developer; 2026-12-09T04:40:13Z): unrunnable-example-fails: owner approved on 2026-12-08 that a frozen example that exists but cannot run is a verify fail, not a silent skip (gate change).
 - **I27** (developer; 2026-12-09T04:40:13Z): h7-p3: owner approved on 2026-12-08 three factory-arm container trials on the protonmail Dq2jKc4 task, precondition that each trial froze an example; tuning set only.
+- **I28** (developer; 2026-12-10T00:46:11Z): unrunnable-example-fails: owner approved on 2026-12-10 a re-intake: the frozen guard case reject-no-reject-note-and-helper-files-are-not-failed.py passes on the base by design, so it moves to tests/test_verify_unrunnable_examples.py and NO_REJECT.md replaces it.
+- **I29** (developer; 2026-12-10T00:46:13Z): fast-lane-examples: owner approved on 2026-12-10 a re-intake: the frozen guard case reject-a-frozen-ticket-past-intake-still-refuses-edits.py passes on the base by design, so it moves to tests/test_guard_draft_examples.py and NO_REJECT.md replaces it.
 
 ## Notes
 
