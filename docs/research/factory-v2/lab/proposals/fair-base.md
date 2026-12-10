@@ -42,7 +42,15 @@ B also changes what counts as discrimination, which is owner territory under SPI
 Recommend A, with B's cannot-run class as the fallback when A cannot be applied, both
 behind the owner's approval, after experiment H15 below.
 
-## Gate before asking: H15
+## H15 outcome (experiments/fair-base-wrong-patches)
+
+Inconclusive at 4 vs 4: own-test discrimination was 2 of 4 for both wrong and right patches.
+A fair base alone does not separate them. But two of the four losses would have been refused
+by a judge that ran (own test red on head; no discrimination), and r1 never ran verify on
+either. So A is worth having only together with reaching the judge (H10/H11), and examples
+that do not share the agent's reading of the task remain the open lever for the other two.
+
+## Gate before asking: H15 (done)
 
 Does a fair-base judge fail wrong patches? The four H13 patches all scored reward 1. Replay
 r1's reward-0 factory trials whose model.patch has change tests through the same fair-base

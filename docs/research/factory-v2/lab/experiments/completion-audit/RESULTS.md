@@ -7,14 +7,15 @@ Run on 2026-12-10. The plugins were staged from 05a2c3a. Claude Code was 2.1.332
 | Prediction | Threshold | Result | Verdict |
 |---|---|---|---|
 | H10: a verdict judges a frozen example in fewer than half of the trials | falsified at 4 or more of 7 | 0 of 7 | **holds** |
-| H7 P3: the example item runs in at least 2 of the 3 protonmail trials | falsified at 1 or fewer | 0 of 3, because no example was written | **falsified** |
+| H7 P3: the example item runs in at least 2 of the 3 protonmail trials | falsified at 1 or fewer | 0 of 3, because no example was written | **falsified as written; the runner itself is untested** |
 | H9 P2: a fast-lane trial freezes an example before its first code edit | falsified at 1 or fewer of 3 | 0 of 6 fast-lane trials | **falsified** |
 
 ## What happened
 
 - **Lane and examples:** 6 trials took the fast lane (`lane_reason: a specified fix`). One trial (protonmail RaBVPtn) never called the factory. None wrote an example, although every ask named behaviour. The skill text added for H9 did not change the behaviour.
 - **Verify:** it never passed. In 5 trials it failed `discriminate`:
-  - The agent's own change tests either passed on the base too (ansible) or could not be run on their own. For jest under `npm test`, the runner cannot be aimed at one file, so the whole suite ran, was red on the base, and was marked inconclusive.
+  - The agent's own change tests either passed on the base too (ansible) or could not be run on their own. In protonmail the root `package.json` has no test script, so `npm test` failed on both sides and was marked inconclusive. NodeBB's tests are mocha (`test/user.js`), which `_TEST_FILE` does not match; its `npm test` exited 254 on the base worktree, which has no `package.json` or `node_modules`.
+  - Follow-up H13 (experiments/base-env) shows the base worktree itself is not a fair base: in all four replayed tasks the verdict class changed on a fair base.
   - The project test command was wrong (openlibrary is Python, but setup chose `npm test`, as it did in all 8 openlibrary r1 trials) or was red on the base (445 ansible failures on both sides).
 - **Endings:** 4 runs ended in `build` after a failed verify, either released or out of attempts. 2 runs parked: one on a 639-line diff that reached tier high, one after the agent edited `.factory/overrides.toml`.
 - **Time:** in ansible, each verify ran the whole suite twice and took about 13 minutes. Three verifies took about 40 of the trial's 46 minutes and produced no signal.
