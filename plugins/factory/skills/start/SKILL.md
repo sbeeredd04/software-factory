@@ -36,8 +36,10 @@ letters, digits and hyphens, at most 40 characters. State both in one line.
 4. **Unhealthy.** If begin returns `unhealthy`, invoke `factory:setup`. When setup reports
    the project healthy, run begin once more. If it is still unhealthy, stop and report.
 5. **No principles.** If `principles` is 0 and `unattended` is false, invoke
-   `factory:principles` once, then continue with the same run. When `unattended` is true,
-   skip this and say the project has no principles yet.
+   `factory:principles` once, then continue with the same run. Skip it when the ask is fully
+   specified (it states the rule and the expected results): go on to step 6 and say in the
+   route line that the project has no principles yet and "set up principles" records some.
+   When `unattended` is true, skip this and say the project has no principles yet.
 6. **Hand off.** Invoke `factory:loop` with the ticket id, the verbatim ask, the session
    id, and the `lane` and `phase` begin returned. `approval_required: true` means a person
    decides before build. The kernel does not proceed on a timeout.

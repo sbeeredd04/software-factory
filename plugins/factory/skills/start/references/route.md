@@ -26,6 +26,8 @@ and the loop have nothing project-specific to check work against, so route to
 
 - Do this once per conversation, and only for asks that start work, never for a status
   question.
+- Skip it when the ask is fully specified: it states the rule and the expected results.
+  Say in the route line that the project has no principles yet, as an offer, not a question.
 - Tell the developer in one line why you are setting up principles before the work.
 - If the developer declines, or records none, go on to step 6 with the verbatim ask. Do
   not ask again in this conversation.
