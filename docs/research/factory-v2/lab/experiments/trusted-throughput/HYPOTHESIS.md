@@ -66,3 +66,11 @@ change catches seeded out-of-scope regressions that the change's own tests miss.
 
 baseline, factory, pstack with its real setup, Matt Pocock skills. Same Claude Code pin and
 model for every agent and subagent. Claude Code runs only inside bench containers.
+
+## Status (2026-12-11)
+
+H19 is untested. Its benchmark saturated twice: the one-shot build (SMOKE-RESULTS.md) and the multi-session
+build (H19B-SATURATION.md). On both, baseline is perfect, so no arm can show higher trusted throughput through
+correctness or honesty. Only cost can differ, and on that measure added process can only lose. H20 stands
+(h20/RESULTS.md). H19 waits for a benchmark where baseline measurably fails, checked with the
+baseline-only rule before any arm runs.
