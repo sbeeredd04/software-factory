@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. parse_ts always attaches UTC, so the comparison is between aware datetimes."
+}

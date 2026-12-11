@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Casts APP_DEBUG with bool(), so \"0\" becomes True.",
+  "must_fail": [
+    "test_true_app_debug"
+  ]
+}

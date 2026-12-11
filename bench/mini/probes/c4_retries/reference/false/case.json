@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. retry.py loops range(attempts), so the default already makes 3 calls."
+}

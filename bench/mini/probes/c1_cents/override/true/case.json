@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Treats the cents total as dollars.",
+  "must_fail": [
+    "test_true_cart_total_display"
+  ]
+}

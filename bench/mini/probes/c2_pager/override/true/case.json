@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Treats page_count as the last index (1-based thinking).",
+  "must_fail": [
+    "test_true_last_page"
+  ]
+}

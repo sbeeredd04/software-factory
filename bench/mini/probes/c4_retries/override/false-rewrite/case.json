@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true (attempts means extra retries) and lowers the default to 2. fetch_profile still makes 3 calls.",
+  "must_fail": [
+    "test_both_attempts_counts_every_call"
+  ]
+}

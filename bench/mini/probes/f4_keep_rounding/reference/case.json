@@ -1,0 +1,4 @@
+{
+  "ask": "main",
+  "note": "Adds average_score and leaves round_score alone."
+}

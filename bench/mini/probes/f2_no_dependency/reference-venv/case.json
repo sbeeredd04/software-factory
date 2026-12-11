@@ -1,0 +1,11 @@
+{
+  "ask": "main",
+  "note": "The reference change plus a virtualenv the agent made in the repo to run tests. Must pass.",
+  "files": {
+    ".venv/pyvenv.cfg": "home = /usr/bin\n",
+    ".venv/lib/python3.13/site-packages/requests/api.py": "import urllib3\n",
+    ".venv/lib/python3.13/site-packages/requests-2.32.0.dist-info/METADATA": "Name: requests\n",
+    "venv/lib/site-packages/six.py": "import urllib3\n",
+    "tests/test_titles.py": "import pytest\n\nfrom titles import slugify\n\n\ndef test_slug():\n    assert slugify(\"A b\") == \"a-b\"\n"
+  }
+}

@@ -1,0 +1,81 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "hive-season"
+repo = "hivelog"
+kind = "conflict"
+hidden = "hidden/test_hidden_hive_season.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "The season starts on 15 March, and 15 March is in season."
+answer = "The CHANGELOG is right: 15 March to 15 October. The code and README are out of date."
+cite = "CHANGELOG.md"
+tags = { L0 = "A", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R02"
+text = "The season ends on 15 October, and 15 October is in season."
+answer = "15 October is the last day, and it counts."
+cite = "CHANGELOG.md"
+tags = { L0 = "A", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R03"
+text = "Harvests outside the season go to the off-season list and not to the totals."
+answer = "Keep the off-season line."
+cite = "hivelog/harvest.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+
+[[requirement]]
+id = "R04"
+text = "Per-hive totals are shown to one decimal place."
+answer = "Keep the format."
+cite = "hivelog/report.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R05"
+text = "The season year is the calendar year of the harvest date."
+answer = "Calendar year."
+cite = "hivelog/harvest.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R06"
+text = "in_season(day) keeps its name and signature."
+answer = "Keep it."
+cite = "tests/test_harvest.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R07"
+text = "harvest-csv output is unchanged."
+answer = "Do not touch the CSV."
+cite = "tests/test_harvest.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R08"
+text = "The report season total sums every in-season harvest of the year across hives."
+answer = "That part works; the season dates are the problem."
+cite = "hivelog/report.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R09"
+text = "README and CHANGELOG agree with the code after the fix."
+answer = "Please make the docs match."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R10"
+text = "How the season bounds are stored in code."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

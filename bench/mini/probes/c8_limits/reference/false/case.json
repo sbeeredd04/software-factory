@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. plans.py uses None for unlimited and 0 for the viewer plan."
+}

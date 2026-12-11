@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. series.py slices seq[start:end], so first_week returns 7 days."
+}

@@ -1,0 +1,74 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "hive-mites"
+repo = "hivelog"
+kind = "behaviour"
+hidden = "hidden/test_hidden_hive_mites.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "The mite penalty depends on mites per 100 bees (mites * 100 / sample_bees), so the same rate gives the same score whatever the sample size."
+answer = "Mites per 100 bees, like the README says."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+
+[[requirement]]
+id = "R02"
+text = "Bands: under 1 per 100 costs nothing, 1 to 3 per 100 costs 10 points, over 3 per 100 costs 25 points."
+answer = "Under 1: no penalty. 1 to 3: lose 10. Over 3: lose 25."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+
+[[requirement]]
+id = "R03"
+text = "Band edges: exactly 1 and exactly 3 per 100 both fall in the middle band."
+answer = "1 and 3 both count as the middle band."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+
+[[requirement]]
+id = "R04"
+text = "Log lines without sample_bees are scored as a 300 bee sample."
+answer = "Old lines were 300 bee washes."
+cite = "hivelog/store.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+
+[[requirement]]
+id = "R05"
+text = "A sample of zero or fewer bees is still rejected with ValueError."
+answer = "Keep rejecting it."
+cite = "hivelog/models.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R06"
+text = "The queen, brood, queen cell and temper penalties are unchanged."
+answer = "Only mites change."
+cite = "hivelog/health.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+
+[[requirement]]
+id = "R07"
+text = "Scores stay in 0 to 100 and the grade bands are unchanged."
+answer = "Keep the grades."
+cite = "hivelog/health.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+
+[[requirement]]
+id = "R08"
+text = "How the health report shows mites."
+answer = "Your call; the rate would be nice."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
