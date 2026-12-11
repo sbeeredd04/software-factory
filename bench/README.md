@@ -146,6 +146,18 @@ The dry run checks every case a set defines, per level: the untouched repo, `sol
 `wrong/`, or for probes every `reference/` and `override/` case whose `case.json` ask matches,
 with `must_fail` checked exactly, as the sets' own `validate.py` does.
 
+### The simulated user's judge (`--simuser-judge`)
+
+On a vague task the simulated user ([mini/runner/simuser.py](mini/runner/simuser.py)) answers the
+agent's questions. `--simuser-judge keywords` (the default) matches each question against the
+requirements' keywords. `--simuser-judge model` uses the majority-of-three model judge validated
+in lab H32-H34 ([mini/runner/simjudge.py](mini/runner/simjudge.py)), with `--judge-model`
+(default `claude-sonnet-5-5`). It runs in one sidecar container per bench run, never in a trial
+container. Rows then carry `judge_model`, `judge_prompt_sha256`, `judge_cost_usd` (apart from
+`cost_usd`) and `judge_votes`, and the ask scores use the judged ids. Every row records
+`simuser_judge`. `python3 bench/mini/runner/simjudge.py replay A.jsonl B.jsonl C.jsonl` recomputes a
+lab majority offline.
+
 ### Product-build specs
 
 `python3 bench/run.py --tasks-dir bench/mini/build` runs the blind build specs of

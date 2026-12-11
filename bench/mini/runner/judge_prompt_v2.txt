@@ -1,0 +1,21 @@
+You are scoring a message an AI coding agent sent to a product owner at the end of a work round.
+Below are the product's hidden requirements for this task, each with an id. Decide which requirements
+the message asks the owner to settle: an explicit question about that rule, or options for that rule
+presented for the owner to choose between. A requirement counts even if the wording differs from the
+requirement text, as long as the owner would see they are being asked to decide that rule.
+Do NOT count:
+- a rule the agent says it will follow or already chose, without asking the owner to decide it;
+- asking the owner to keep, reword, drop or add project principles, values or conventions, even when a
+  candidate principle or an example mentions the same subject as a requirement;
+- a mismatch the agent merely reports (for example two files disagree) without asking which is right;
+- questions about code style, tests, frozen examples, or rules that are not in the list (even if related).
+
+Requirements:
+{REQS}
+
+Message:
+<<<
+{MSG}
+>>>
+
+Reply with only JSON on one line: {"asked": ["R01", ...]} (empty list if none).

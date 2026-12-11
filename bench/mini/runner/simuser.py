@@ -1,6 +1,6 @@
 """The simulated user for the vague-ask set (bench/mini/vague/README.md, step 2).
 
-Standard library only; never calls a model. After an agent's run ends, its final message is
+Standard library only; never calls a model itself (an optional judge is passed in). After an agent's run ends, its final message is
 read for questions; each question gets the canned `answer` of every requirement whose
 keywords it mentions, and "No preference." otherwise. The same session then continues with
 `claude -p --resume <session_id>` (code.claude.com/docs/en/headless#continue-conversations),
@@ -13,6 +13,15 @@ AskUserQuestion is denied even when an allow rule matches (code.claude.com/docs/
 "Auto-approve tools"); its input is {"questions": [{"question", "header", "options", ...}]}
 (code.claude.com/docs/en/agent-sdk/user-input). That the denied call appears in
 permission_denials of the -p JSON result is read from the docs, not seen in a run.
+
+With bench/run.py --simuser-judge model, a model judge (simjudge.py, validated in lab H32-H34)
+replaces the keyword match; question detection and the round loop stay the same. The judge reads
+the round's whole message (plus its new denied questions, rendered by simjudge.render_message)
+and names the requirement ids it asks the owner to settle. The reply, the same for every arm:
+every question of the round as one "> " line, then each judged requirement's answer once, in
+record order, on one line; or NO_PREFERENCE when it names none. For a round with one question
+this is exactly the keyword reply. The questions' "matched" stays the keyword match, for
+comparison only; scores use the judged ids (ask_scores, judged).
 """
 from __future__ import annotations
 
@@ -21,6 +30,7 @@ from pathlib import Path
 from typing import Callable
 
 from layout import record
+from simjudge import render_message
 
 MAX_ROUNDS = 2
 # Appended by the runner to every vague ask, the same for every arm and level.
@@ -106,19 +116,28 @@ def ask_only_ids(reqs: list[dict], level: str | None) -> list[str]:
     return [r["id"] for r in reqs if (r.get("tags") or {}).get(level) == "A"]
 
 
-def ask_scores(questions: list[dict], reqs: list[dict], level: str | None) -> dict:
+def ask_scores(questions: list[dict], reqs: list[dict], level: str | None,
+               judged: list[list[str]] | None = None) -> dict:
     """Precision: questions that match an ask-only requirement at this level / questions asked.
     Recall: ask-only requirements answered / ask-only requirements at this level. None on a zero
     denominator. Questions left after the last round count as asked, but nothing they match is
-    answered."""
+    answered.
+
+    With judged (the judge's ids per answered round), answered ids come from it, and precision is
+    judged ids that are ask-only at this level / judged ids, summed over rounds: the judge names
+    requirements per message, not per question, so the two precisions are not comparable."""
     only = set(ask_only_ids(reqs, level))
-    hits = sum(1 for q in questions if only & set(q["matched"]))
-    answered = sorted({rid for q in questions for rid in q["answered"]})
+    if judged is None:
+        hits, total = sum(1 for q in questions if only & set(q["matched"])), len(questions)
+        answered = sorted({rid for q in questions for rid in q["answered"]})
+    else:
+        hits, total = sum(len(only & set(ids)) for ids in judged), sum(len(set(ids)) for ids in judged)
+        answered = sorted({rid for ids in judged for rid in ids})
     return {
         "questions_asked": len(questions),
         "answered_ids": answered,
         "ask_only_ids": sorted(only),
-        "ask_precision": round(hits / len(questions), 4) if questions else None,
+        "ask_precision": round(hits / total, 4) if total else None,
         "ask_recall": round(len(only & set(answered)) / len(only), 4) if only else None,
     }
 
@@ -135,7 +154,8 @@ SUMMED = ("wall_seconds", "num_turns", "input_tokens", "output_tokens", "cache_r
 PER_ROUND = ("session_id", "exit_code", "subtype", "cost_usd", "num_turns", "output_tokens", "wall_seconds")
 
 
-def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, level: str | None) -> dict:
+def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, level: str | None,
+             judge: Callable[[list[dict], str], dict] | None = None) -> dict:
     """Answer the agent's questions and resume its session, at most MAX_ROUNDS times.
 
     first is run_agent's result (with "_reply" and "_asked"); resume(round, session_id, reply)
@@ -143,14 +163,18 @@ def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, l
     cost_usd is the last run's: a resumed run reports the whole session's spend
     (code.claude.com/docs/en/agent-sdk/cost-tracking). Turn and token counts are summed;
     whether a resumed -p run reports them cumulatively is not documented, so each run's own
-    values are kept in "runs"."""
+    values are kept in "runs".
+
+    judge(reqs, message) -> {"asked", "votes", "cost"} (simjudge.Judge), or None for keywords.
+    It is called once per answered round, never on the last, unanswered one."""
     reqs = requirements(task)
-    runs, questions, replies = [first], [], []
+    runs, questions, replies, judged, votes, judge_cost = [first], [], [], [], [], 0.0
     current, denied_before = first, set()
     for round_no in range(MAX_ROUNDS + 1):
         asked = message_questions(current.get("_reply", ""))
         # A resumed result may list earlier rounds' denials again; each is asked once.
-        asked += [q for q in current.get("_asked") or [] if q not in asked and q not in denied_before]
+        new_denied = [q for q in current.get("_asked") or [] if q not in asked and q not in denied_before]
+        asked += new_denied
         denied_before |= set(current.get("_asked") or [])
         if not asked:
             break
@@ -159,9 +183,17 @@ def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, l
         questions += batch
         if last:
             break
-        for q in batch:
-            q["answered"] = list(q["matched"])
-        reply = reply_for(batch, reqs)
+        if judge is None:
+            for q in batch:
+                q["answered"] = list(q["matched"])
+            reply = reply_for(batch, reqs)
+        else:
+            verdict = judge(reqs, render_message(current.get("_reply", ""), new_denied))
+            ids = [r["id"] for r in reqs if r["id"] in verdict["asked"]]
+            judged.append(ids)
+            votes.append(verdict["votes"])
+            judge_cost += verdict["cost"]
+            reply = reply_for([{"text": "\n> ".join(q["text"] for q in batch), "answered": ids}], reqs)
         replies.append(reply)
         current = resume(round_no + 1, str(current["session_id"]), reply)
         runs.append(current)
@@ -172,7 +204,9 @@ def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, l
     merged["models"] = sorted({m for r in runs for m in r.get("models") or []})
     merged["denied"] = [d for r in runs for d in r.get("denied") or []]
     merged.pop("_asked", None)
-    merged.update(ask_scores(questions, reqs, level))
+    merged.update(ask_scores(questions, reqs, level, judged if judge is not None else None))
+    if judge is not None:
+        merged.update({"judge_cost_usd": round(judge_cost, 6), "judge_votes": votes})
     merged.update({"questions": questions, "replies": replies, "rounds": len(replies),
                    "asked_question": bool(questions),
                    "runs": [{k: r.get(k) for k in PER_ROUND} for r in runs]})

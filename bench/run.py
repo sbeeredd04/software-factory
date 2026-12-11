@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,6 +33,7 @@ if str(BENCH / "mini" / "runner") not in sys.path:
     sys.path.insert(0, str(BENCH / "mini" / "runner"))
 
 import minitasks as MINI  # noqa: E402
+import simjudge as SIMJUDGE  # noqa: E402
 import simuser as SIMUSER  # noqa: E402
 from armsetup import (  # noqa: E402,F401  (claude_cli is re-exported for the tests)
     POCOCK, PSTACK, TRUST_SCRIPT, arm_preflight, arm_prompt, arm_setup, check_marketplace, claude_cli,
@@ -196,8 +198,9 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
     trial_id = f"{arm}-{task.name}{f'-{level}' if level else ''}-{trial}-{stamp}"
     name = f"bench-{trial_id}"
     row: dict = {"task": task.name, "level": level, "arm": arm, "trial": trial, "image": opts.image,
-                 "model": opts.model}
+                 "model": opts.model, **SIMJUDGE.row_fields(opts)}
     try:
+        judge = SIMJUDGE.for_trial(opts)
         row["auth_env"] = start_container(opts.image, name, with_auth=True, model=opts.model,
                                           unattended=not getattr(opts, "attended", False))
         if not row["auth_env"]:
@@ -224,7 +227,7 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         ran = run_agent(name, arm, task, opts, raw_dir, trial_id, MINI.prompt_path(task, level))
         if SIMUSER.is_vague(task):  # the simulated user answers questions; see simuser.py
             ran = SIMUSER.converse(ran, lambda k, sid, said: run_agent(
-                name, arm, task, opts, raw_dir, f"{trial_id}-r{k}", resume=sid, said=said), task, level)
+                name, arm, task, opts, raw_dir, f"{trial_id}-r{k}", resume=sid, said=said), task, level, judge)
         row.update({k: v for k, v in ran.items() if k != "_asked"})
         reply = row.pop("_reply", "")
         # A run that hit the turn, budget or wall cap shipped whatever it had: it is graded and
@@ -357,6 +360,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                     help="folder of task folders, e.g. bench/mini/vague or bench/mini/probes (default: bench/tasks)")
     ap.add_argument("--level", nargs="*",
                     help="ask levels to run, e.g. L0 L2 or ask_true ask_false (default: every level a task has)")
+    ap.add_argument("--simuser-judge", choices=SIMJUDGE.MODES, default="keywords",
+                    help="how the simulated user reads questions: keywords, or a model judge in a sidecar (simjudge.py)")
+    ap.add_argument("--judge-model", default=SIMJUDGE.DEFAULT_MODEL, help="model for --simuser-judge model")
     ap.add_argument("--local", action="store_true",
                     help="with --dry-run: check graders on this machine, without Docker")
     return ap.parse_args(argv)
@@ -397,7 +403,12 @@ def main(argv: list[str]) -> int:
         raw_dir.mkdir()
     out = RESULTS / f"{stamp}{'-dryrun' if opts.dry_run else ''}.jsonl"
     rows = []
-    with out.open("w") as fh:
+    with ExitStack() as stack, out.open("w") as fh:
+        try:
+            opts.judge = SIMJUDGE.start(stack, opts, stamp)  # one sidecar per run, removed on exit
+        except BenchError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         plan = [(t, lv, None, 0) for t in tasks for lv in levels[t]] if opts.dry_run else [
             (t, lv, arm, n) for t in tasks for lv in levels[t] for arm in opts.arms for n in range(1, opts.trials + 1)
         ]
