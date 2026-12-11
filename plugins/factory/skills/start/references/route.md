@@ -21,17 +21,14 @@ Ignore `recommendations` here. Setup explains them.
 ## No principles yet
 
 Project principles are `type: principle` entries in the intent record. With none, intake
-and the loop have nothing project-specific to check work against, so route to
-`factory:principles` first.
+and the loop check work against the ask and the factory's own principles only.
 
-- Do this once per conversation, and only for asks that start work, never for a status
-  question.
-- Tell the developer in one line why you are setting up principles before the work.
-- If the developer declines, or records none, go on to step 6 with the verbatim ask. Do
-  not ask again in this conversation.
-- When the ask comes from an event or a module with no developer present, or
-  `factory status` shows `unattended: true` (no questions; a gap parks the run), skip
-  this detour and report that the project has no principles yet.
+- Do not set up principles before the work. Say once, in the route line, that the project
+  has no principles yet and that "set up principles" records some, as an offer.
+- Do ask about open product decisions before the work (step 5): a behaviour the ask leaves
+  to choice, or a conflict between the ask, the docs and the code that only the developer
+  can settle. Put every such question in one message.
+- When `unattended` is true, ask nothing; a gap parks the run as usual.
 
 ## Find the ticket the ask names
 
