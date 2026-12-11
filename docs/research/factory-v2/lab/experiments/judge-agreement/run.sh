@@ -5,6 +5,7 @@ CORPUS=$1; RAW=$2; HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$RAW"
 prev=""
 while IFS=$'\t' read -r arm task trial; do
+  trial="${trial/#\~/$HOME}"  # corpus stores paths relative to ~ to keep home paths out of git
   img="ghcr.io/scaleapi/swe-bench_pro-v2:$task"
   if [ "$prev" != "" ] && [ "$prev" != "$img" ]; then docker rmi -f "$prev" >/dev/null 2>&1; fi
   prev=$img
