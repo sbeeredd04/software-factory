@@ -495,3 +495,10 @@ Open owner decisions:
 - Run 1 had Bash denied in every arm. The factory alone claimed nothing it could not check. The trusted-done metric scored that as zero, so H19b reports built-but-unclaimed separately.
 - Strategic read: small, well-specified one-shot work saturates every harness. Any difference has to show up over time: later sessions changing earlier rules, data migrations, regressions, and claims staying honest across sessions. That matches the owner thesis (shipping whole software reliably).
 - Running: H19b spec workflow (wreetfkat, 3 blind multi-session specs) and runner agent (a2e18b9b7d8ef21e2).
+
+## 2026-12-11: H19b saturates; pivot to headroom-first
+
+- The three blind multi-session specs (b2a6e49) gave baseline 9 of 9 perfect trials: 1,305 of 1,305 hidden tests, 0 regressions, 0 false claims, about 0.55 USD and 3 minutes each (a3dde63). The leak check found nothing (code path, and no hidden test names in any diff).
+- Decision: no more synthetic greenfield benchmarks on speculation. Every new benchmark gets a one-task prototype and the baseline-only headroom rule before it scales.
+- Where measured headroom exists today: real-repo HARD-51 tasks that baseline fails; claim honesty when tests cannot run (n = 1). Not yet measured: the vague and probe sets (running now, a00b6ed) and parallel lanes.
+- Implication for the north star: on small, clear products, Claude Code alone is already reliable, and any process the factory adds is pure cost there. The factory's case has to rest on (a) work where baseline fails (large real repos, vague asks, long horizons), (b) throughput from lanes, and (c) being near zero-overhead when the work is easy. Point (c) is checkable now: the factory cost 1.55 times baseline on the libloan smoke (n = 1).
