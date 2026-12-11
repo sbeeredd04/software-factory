@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shlex
 import subprocess
 from pathlib import Path
@@ -17,6 +18,9 @@ from summary import parse_result
 
 BENCH = Path(__file__).resolve().parents[2]
 ROOT = BENCH.parent
+# The checkout whose plugin the factory arm installs. Set BENCH_FACTORY_ROOT to another
+# worktree to compare plugin versions with the same harness (H26).
+FACTORY_ROOT = Path(os.environ.get("BENCH_FACTORY_ROOT") or ROOT).resolve()
 MARKETPLACE = "software-factory"
 MODULES = ("factory", "factory-design")
 FACTORY_SRC = "/opt/factory-src"
@@ -48,7 +52,7 @@ PY""" % (MARKETPLACE, FACTORY_SRC)
 
 
 def check_marketplace() -> None:
-    listed = {p["name"] for p in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]}
+    listed = {p["name"] for p in json.loads((FACTORY_ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]}
     missing = [m for m in MODULES if m not in listed]
     if missing:
         raise BenchError(f"marketplace.json does not list {missing}; the factory arm needs them")
@@ -65,7 +69,7 @@ def factory_setup(name: str, dry_run: bool) -> dict:
     """Install the plugins from this checkout and run the kernel's setup. Not measured."""
     must(dexec(name, f"mkdir -p {FACTORY_SRC}", user="root"), "mkdir factory src")
     for part in (".claude-plugin", "plugins"):
-        must(sh(["docker", "cp", str(ROOT / part), f"{name}:{FACTORY_SRC}/{part}"]), f"copy {part}")
+        must(sh(["docker", "cp", str(FACTORY_ROOT / part), f"{name}:{FACTORY_SRC}/{part}"]), f"copy {part}")
     must(dexec(name, f"chmod -R a+rX {FACTORY_SRC}", user="root"), "chmod factory src")
     kernel = f"python3 {FACTORY_SRC}/plugins/factory/bin/factory --project /work"
     must(dexec(name, f"{kernel} setup"), "factory setup")

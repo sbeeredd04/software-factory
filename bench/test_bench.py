@@ -395,3 +395,21 @@ def test_grade_puts_build_numbers_in_the_row(monkeypatch, tmp_path):
     got = run.grade("c", spec, "base")
     assert (got["build"]["trusted_done"], got["hidden_passed"], got["hidden_total"], got["task_pass"]) == (1, 1, 3, False)
     assert any("/buildspec/grade.py /work /buildspec/tiny --timeout 300" in s for s in scripts)
+
+
+def test_factory_phases_reads_run_records_only():
+    dump = ("== .factory/runs/group-fares.json\n" + json.dumps({"ticket": "group-fares", "phase": "parked"})
+            + "\n== .factory/tickets/group-fares/ticket.json\n" + json.dumps({"ticket": "x", "phase": "done"})
+            + "\n== .factory/runs/broken.json\nnot json\n")
+    assert run.factory_phases(dump) == {"group-fares": "parked"}
+
+
+def test_factory_root_override(monkeypatch, tmp_path):
+    import importlib
+    import armsetup
+    monkeypatch.setenv("BENCH_FACTORY_ROOT", str(tmp_path))
+    try:
+        assert importlib.reload(armsetup).FACTORY_ROOT == tmp_path.resolve()
+    finally:
+        monkeypatch.delenv("BENCH_FACTORY_ROOT")
+        importlib.reload(armsetup)

@@ -235,11 +235,37 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         row["valid"] = row["valid"] and "grader_error" not in row
         diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
         (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+        if arm == "factory":  # the kernel's own record of phases and verify verdicts (H26)
+            state = dexec(name, FACTORY_STATE_SCRIPT)
+            (raw_dir / f"{trial_id}.factory-state.txt").write_text(state.stdout)
+            row["factory_phases"] = factory_phases(state.stdout)
     except (BenchError, subprocess.TimeoutExpired, subprocess.CalledProcessError, RuntimeError, OSError) as exc:
         row["error"] = str(exc)
     finally:
         sh(["docker", "rm", "-f", name])
     return row
+
+
+FACTORY_STATE_SCRIPT = (
+    "cd /work 2>/dev/null && find .factory -name '*.json' -size -200k -not -path '*/node_modules/*' "
+    "| sort | while read -r f; do echo \"== $f\"; cat \"$f\"; echo; done; true"
+)
+
+
+def factory_phases(dump: str) -> dict[str, str]:
+    """Ticket id to the phase its run record ended in, read from FACTORY_STATE_SCRIPT output."""
+    phases: dict[str, str] = {}
+    for chunk in dump.split("== ")[1:]:
+        path, _, body = chunk.partition("\n")
+        if "/runs/" not in path:
+            continue
+        try:
+            record = json.loads(body)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict) and isinstance(record.get("ticket"), str):
+            phases[record["ticket"]] = str(record.get("phase"))
+    return phases
 
 
 SUMMED = ("cost_usd", "num_turns", "wall_seconds", "output_tokens", "permission_denials")
