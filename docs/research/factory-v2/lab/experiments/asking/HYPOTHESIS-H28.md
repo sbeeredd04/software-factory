@@ -15,6 +15,9 @@ before the task; at the end of the run, offer it in one line of the report.
 
 ## Run
 
+The change lives on a local experiment branch (`exp/h28-defer-principles`, not in PR #16): the
+plugin's principles trigger evals expect capture before routing, so adopting it is an owner decision.
+
 Factory with this change, `--attended`, vague set L0, L1, L2, 3 trials each, 54 trials. Compared
 with H26c (same build without the change) and the same-day baselines.
 
