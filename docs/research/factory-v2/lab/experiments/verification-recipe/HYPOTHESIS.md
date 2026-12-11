@@ -21,7 +21,12 @@ This tests detection only. Whether a generated recipe yields decisive verdicts n
 ## Sets
 
 - **Derivation set:** protonmail, NodeBB, openlibrary, ansible, vuls, flipt. The idea came from these, so they show only that the step works where we already know the answer.
-- **Fresh set:** at least 4 HARD-51 repos not in the derivation set. Choose them by `docker_image` only and list them here in a commit before running.
+- **Fresh set:** at least 4 HARD-51 repos not in the derivation set, chosen by `docker_image` only and fixed here before running. The first HARD-51 task of each repo:
+  - `instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan`
+  - `instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037`
+  - `instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84`
+  - `instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367`
+  - `instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b`
 
 ## Prediction
 
