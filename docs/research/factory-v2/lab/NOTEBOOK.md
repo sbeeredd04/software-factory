@@ -648,3 +648,12 @@ Factory and baseline ask the same requirements (28 vs 30 of 69) and pass the sam
 lend-holds R07 (1 vs 5 of 6). Two requirements are unwinnable in every arm. Redirect: vague-ask work
 now targets cost per pass (2.8x), and vague3 gets a pilot rule for unaskable requirements.
 [ANALYSIS-H35](experiments/asking/ANALYSIS-H35.md)
+
+## 2026-12-11 H36: principles stop (done)
+
+- Results: `experiments/factory-cost/RESULTS-H36.md`. P1-P4 held (defer cuts L2 cost 14%, no
+  L2 stops), P5 falsified (vague passes 8/36 vs control 16/36, p = 0.079), P6 failed as
+  expected (2.0 x baseline). Defer change not adopted.
+- Finding: the principles stop is an accidental clarifying round; without a forced pause the
+  factory asks on only 17/36 vague trials (baseline 23/36).
+- Next: H37, skip the stop only on fully specified asks; then cut routing and build turns.
