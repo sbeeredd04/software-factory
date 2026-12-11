@@ -5,11 +5,12 @@ $7.64. Raw: `raw/h26b.{jsonl,md}`. Pre-registration: HYPOTHESIS-H26b.md (a1f6111
 
 | Arm | A share | Ask precision | Trials that asked | Task passes | Cost per pass | Kernel stalls |
 |---|---|---|---|---|---|---|
-| factory (fixed) | 63/102 = 61.8% | 13/13 | 8/36 | 12/36 | $0.413 | 3/36 |
-| baseline | 74/102 = 72.5% | 26/26 | 10/36 | 20/36 | $0.134 | n/a |
+| factory (fixed) | 63/102 = 61.8% | 7/13 | 8/36 | 12/36 | $0.413 | 3/36 |
+| baseline | 74/102 = 72.5% | 18/26 | 10/36 | 20/36 | $0.134 | n/a |
 
 1. **A share at least 66%: falsified** (61.8%, the same as H21's stalling build).
-2. **Ask precision at least 75%: held** (13/13; H21 factory 27 questions, 13 matched).
+2. **Ask precision at least 75%: falsified** (7/13 = 54%; H21 factory 13/27). An earlier draft said
+   13/13: the analysis counted an empty match list as a match. Corrected in the H26c commit.
 3. **Stalls at most 3 of 36: held** (3).
 
 ## Where the gap is

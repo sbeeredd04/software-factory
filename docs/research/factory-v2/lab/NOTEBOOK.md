@@ -530,3 +530,9 @@ Open owner decisions:
 - H26b (asking/RESULTS-H26b.md): fixed factory A share 61.8% vs same-day baseline 72.5%, passes 12/36 vs 20/36, cost per pass $0.413 vs $0.134. Ask precision 13/13 now; stalls 3/36.
 - Cause found: the bench runs every arm with FACTORY_UNATTENDED=1, and the factory's skills read that as "never ask". The asking tests measured the factory in a mode that forbids asking. H26c re-runs attended (bench --attended).
 - Also seen: an agent froze a wrong example and could not fix it; and the simulated user misses questions that are not in the final message (1 trial per run).
+
+## 2026-12-11: H26c attended mode helps; principles capture is the next detour
+
+- H26c (asking/RESULTS-H26c.md): attended factory A share 65.7% (unattended 61.8%, baseline 72.5%), passes 16/36 (12, 20). Both main predictions narrowly falsified. Non-principles questions 21/26 matched (baseline 18/26).
+- Correction: H26b ask precision was 7/13 (not 13/13); prediction 2 of H26b is falsified, not held.
+- Principles capture asked in 45 of 54 attended trials before the task. H28 tests deferring it to after the task (skill text).
