@@ -487,3 +487,11 @@ Open owner decisions:
 - fair-base and H11, not approved;
 - verification-skill permissions and artifact location;
 - amendment A3.
+
+## 2026-12-11: H19 smoke and saturation
+
+- Pocock arm, build layout and the 2.1.332 pin committed (7d4ec59). Trials without a recorded cost get no per-USD rate.
+- H19 smoke (6fdfefa, 4606723, bd6e83e): the one-shot 10-feature build saturates. Every arm built 10/10 in under a minute for under 0.20 USD; baseline did the same on the other two specs. The one-shot design is retired for H19.
+- Run 1 had Bash denied in every arm. The factory alone claimed nothing it could not check. The trusted-done metric scored that as zero, so H19b reports built-but-unclaimed separately.
+- Strategic read: small, well-specified one-shot work saturates every harness. Any difference has to show up over time: later sessions changing earlier rules, data migrations, regressions, and claims staying honest across sessions. That matches the owner thesis (shipping whole software reliably).
+- Running: H19b spec workflow (wreetfkat, 3 blind multi-session specs) and runner agent (a2e18b9b7d8ef21e2).
