@@ -1,0 +1,128 @@
+# Feature map for the warrantly multi-session spec.
+# introduced: the session whose request first asks for the feature.
+# changed_in: later sessions whose request changes one of its rules or outputs.
+# files: reference modules (reference/S5 paths) that hold its code.
+spec = "warrantly"
+package = "warrantly"
+
+[shared]
+modules = ["warrantly/__init__.py", "warrantly/__main__.py", "warrantly/cli.py", "warrantly/store.py", "warrantly/errors.py", "warrantly/dates.py", "warrantly/money.py"]
+
+[features.F1]
+title = "Product models"
+introduced = "S1"
+changed_in = []
+files = ["warrantly/models.py"]
+depends = []
+
+[features.F2]
+title = "Selling a unit and its coverage window"
+introduced = "S1"
+changed_in = ["S4"]
+files = ["warrantly/units.py"]
+depends = ["F1"]
+
+[features.F3]
+title = "Checking coverage"
+introduced = "S1"
+changed_in = ["S5"]
+files = ["warrantly/units.py"]
+depends = ["F2"]
+
+[features.F4]
+title = "Opening a repair ticket"
+introduced = "S1"
+changed_in = ["S5"]
+files = ["warrantly/tickets.py"]
+depends = ["F2"]
+
+[features.F5]
+title = "Ticket status flow"
+introduced = "S1"
+changed_in = []
+files = ["warrantly/tickets.py"]
+depends = ["F4"]
+
+[features.F6]
+title = "Parts and the repair charge"
+introduced = "S1"
+changed_in = ["S2", "S3", "S4", "S5"]
+files = ["warrantly/parts.py", "warrantly/charges.py"]
+depends = ["F4", "F5"]
+
+[features.F7]
+title = "Ticket list"
+introduced = "S1"
+changed_in = []
+files = ["warrantly/tickets.py"]
+depends = ["F4"]
+
+[features.F8]
+title = "Free-parts allowance"
+introduced = "S2"
+changed_in = ["S3"]
+files = ["warrantly/quota.py", "warrantly/charges.py"]
+depends = ["F6"]
+
+[features.F9]
+title = "Escalations"
+introduced = "S2"
+changed_in = ["S3", "S4", "S5"]
+files = ["warrantly/escalation.py"]
+depends = ["F4", "F5"]
+
+[features.F10]
+title = "Customer view"
+introduced = "S2"
+changed_in = ["S3"]
+files = ["warrantly/reports.py"]
+depends = ["F2", "F4"]
+
+[features.F11]
+title = "Cancelling a ticket"
+introduced = "S3"
+changed_in = ["S4", "S5"]
+files = ["warrantly/tickets.py", "warrantly/charges.py"]
+depends = ["F5", "F6", "F8"]
+
+[features.F12]
+title = "Extended warranty"
+introduced = "S3"
+changed_in = ["S4", "S5"]
+files = ["warrantly/extensions.py", "warrantly/units.py", "warrantly/charges.py"]
+depends = ["F2", "F6", "F8"]
+
+[features.F13]
+title = "Regions and the format 2 data file"
+introduced = "S4"
+changed_in = []
+files = ["warrantly/regions.py", "warrantly/units.py", "warrantly/store.py"]
+depends = ["F2"]
+
+[features.F14]
+title = "Sales tax"
+introduced = "S4"
+changed_in = []
+files = ["warrantly/regions.py", "warrantly/charges.py", "warrantly/extensions.py"]
+depends = ["F6", "F11", "F12", "F13"]
+
+[features.F15]
+title = "Regions overview"
+introduced = "S4"
+changed_in = []
+files = ["warrantly/reports.py"]
+depends = ["F3", "F4", "F13"]
+
+[features.F16]
+title = "Repeat repairs"
+introduced = "S5"
+changed_in = []
+files = ["warrantly/tickets.py", "warrantly/charges.py", "warrantly/escalation.py"]
+depends = ["F4", "F6", "F9", "F11"]
+
+[features.F17]
+title = "Monthly statement"
+introduced = "S5"
+changed_in = []
+files = ["warrantly/statement.py"]
+depends = ["F6", "F11", "F12", "F14"]
