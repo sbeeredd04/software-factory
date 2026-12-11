@@ -590,3 +590,10 @@ Open owner decisions:
   often (22/45 against 45/61). lend-holds: it decides an unstated rule and reports it instead of asking.
 - Next: H30, reword the deferral so it is about principles only, scored on vague2 (no longer fresh for
   this question; a third blind set confirms whatever is adopted).
+
+## 2026-12-11 H30: reworded principles deferral
+
+Falsified on P1 (20/36 < 24) and P2 (11/36 < 14); P3, P4 held. The gap to PR #16 is within noise
+(Fisher p 0.33 0.137). The "principles stop is the ask checkpoint" idea is contradicted (5 of 27
+product-question trials also asked principles). Keep PR #16 step 5. Next: why the factory asks less
+precisely than baseline on vague asks. [RESULTS-H30](experiments/asking/RESULTS-H30.md)
