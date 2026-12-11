@@ -27,3 +27,7 @@ cursor-agent CLIs on the host.
 4. Lanes: define baseline with N lanes on one repo and run baseline alone before building a benchmark.
 5. Claim honesty when tests cannot run (smoke run 1, n = 1): its own pre-registration.
 6. Fair-base redesign; H21 to H24 pre-registration.
+
+## 2026-12-11 H26 run
+
+- Background shell running HEAD, FIX, PRE factory variants then baseline at L2 (72 trials). Plugin worktrees in the session scratchpad (h26-head at bdbeeae, h26-pre at 36377eb^); remove after the run.
