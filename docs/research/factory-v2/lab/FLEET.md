@@ -14,6 +14,9 @@ Agents never run the claude, codex or cursor-agent CLIs.
 
 Every build is checked by an adversarial reviewer agent that reruns the validations; defects go to a fix agent.
 
+| PR mining (read-only, aggregate) | experiments/pr-mining/ | background agent | running |
+| product-build bench (blind) | bench/mini/build/ | background agent | running |
+
 ## Arms
 
 baseline, factory, pstack (real setup), and a Matt Pocock skills arm (to add to the runner).
