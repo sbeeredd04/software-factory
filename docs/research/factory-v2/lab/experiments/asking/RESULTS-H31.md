@@ -7,7 +7,7 @@ ids in `mkey.jsonl` map to the raw runs.
 ## Method
 
 116 answered messages (H28 factory, H29 factory, deferred and baseline, H30 deferred-v2). Two
-independent agents labelled each message, blind to arm and to the matcher, with the requirement ids
+independent model agents (not humans) labelled each message, blind to arm and to the matcher, with the requirement ids
 it asks the owner to settle. **Disclosed post-hoc step:** the second labeller was added after I saw
 the first labeller's scores, to measure label reliability. Agreement: 106 of 116 messages identical,
 Jaccard 0.893 over (message, requirement) pairs; 18 of 19 disagreements are the second labeller
@@ -31,6 +31,14 @@ deferred 0.63 / 0.57, deferred-v2 0.60 / 0.55.
 | 2 | Factory vs baseline recall within 0.10 | **held on strict gold** (0.02); borderline on lenient (0.11) |
 | 3 | Candidate held-out recall >= 0.90 and precision >= 0.95 | **falsified** (best 0.84 / 0.79) |
 
+## Stated limit: soft confirms
+
+The labellers disagree mostly on soft confirms ("I'll assume X unless you say otherwise"). Disagreeing
+pairs per message: factory 10 of 52 messages, deferral arms 7 of 37, baseline 2 of 27. The factory
+family words open rules as soft confirms far more often, so a strict rule (soft confirms are not asks)
+scores those arms lower than a lenient one would. Whether a soft confirm should get an answer is a
+product decision for the owner; until then every result reports strict and lenient.
+
 ## What it means
 
 - About a quarter to a third of the requirement questions agents ask get "No preference." for
@@ -38,8 +46,8 @@ deferred 0.63 / 0.57, deferred-v2 0.60 / 0.55.
 - The miss is not arm-neutral across all arms: both deferral arms lost about twice as many asks to
   the matcher as PR #16 or baseline (their questions put options under a heading). Part of the H29
   and H30 deferral losses is the instrument. The factory vs baseline comparison is less affected.
-- About one in five matcher answers is a giveaway: a keyword in an unrelated question line (a CLI
-  command question returned the refund rule). Keyword matching cannot reach the precision bar by
+- About one in five matcher answers is a giveaway: a keyword in an unrelated question line (a question
+  about adding a CLI command returned the answers for R06 and R07, slot freeing and the bake list). Keyword matching cannot reach the precision bar by
   tuning; the fix is a different instrument.
 - Per the pre-registration, the candidate matcher is not adopted. Next (H32): a model-judged
   simulated user, validated offline against these same 116 labelled messages before any use.
