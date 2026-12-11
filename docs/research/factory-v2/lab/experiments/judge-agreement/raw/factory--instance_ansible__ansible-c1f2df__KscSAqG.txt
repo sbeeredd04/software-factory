@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/modules/network/f5/test_bigip_message_routing_route.py
+@@SRCFILES lib/ansible/modules/network/f5/bigip_message_routing_route.py
+@@AGENT head exit=0
+========================= 6 passed, 1 warning in 0.13s =========================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+collected 0 items / 1 error
+ImportError while importing test module '/app/test/units/modules/network/f5/test_bigip_message_routing_route.py'.
+E   ModuleNotFoundError: No module named 'library'
+E   ModuleNotFoundError: No module named 'ansible.modules.network.f5.bigip_message_routing_route'
+========================= 1 warning, 1 error in 0.06s ==========================
+@@REGRESS base skipped
+@@DONE
