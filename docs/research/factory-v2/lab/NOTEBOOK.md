@@ -578,3 +578,15 @@ Open owner decisions:
   commits, all false. Recall untested. ky and axios not run (about 6 hours of test time).
 - Next design to test: re-prove on use-time signals (verify's "cannot start" or "no tests", H8)
   instead of on file hashes. Better source of real breaks: the H16 SWE-bench Pro images.
+
+## 2026-12-11: H29 on fresh tasks: deferral falsified, stall and tight-spec fixes hold
+
+- Fresh blind set vague2, 162 trials, $21.18. L0+L1 passes: factory 16/36, deferred 9/36, baseline 21/36.
+  L2: 18, 17, 18 of 18; cost per pass 2.3x and 2.1x baseline. Stalls 3/54 and 5/54.
+- Deferring principles halved the trials with any product question (27 to 14 of 36). Likely cause:
+  the step-5 text "do not stop the task for it" read as "do not stop to ask". Recommendation to adopt
+  the deferral withdrawn.
+- The factory still trails baseline on vague asks (16 against 21) and its questions hit real gaps less
+  often (22/45 against 45/61). lend-holds: it decides an unstated rule and reports it instead of asking.
+- Next: H30, reword the deferral so it is about principles only, scored on vague2 (no longer fresh for
+  this question; a third blind set confirms whatever is adopted).
