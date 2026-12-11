@@ -51,3 +51,26 @@ assumption is. Before the main run:
   covered marks. Below that, the prompt is revised and checked again on a fresh pilot.
 - **Factory arm:** B as pre-registered (exp/h37-ask-first). The B + sweep candidate from H38b runs
   as a fifth, exploratory arm and is reported separately.
+
+
+## Judge check result (2026-12-11, before the main run)
+
+Pilot 20261211T195459Z: 48 of 48 trials valid, every trial wrote an assumption list. Hand labels
+(kept outside the repository) against the v1 judge, over every (trial, requirement) pair:
+
+| Task | Pairs | Disagree | Judge marked covered, label not |
+|---|---|---|---|
+| kiln-cancel | 88 | 4 | 0 |
+| kiln-endtime | 72 | 8 | 0 |
+| kiln-limit | 64 | 4 | 0 |
+| plot-concession | 64 | 6 | 0 |
+| plot-latefee | 72 | 5 | 1 |
+| plot-waitlist | 72 | 5 | 0 |
+| **All** | **432** | **32 (92.6% agree)** | **1** |
+
+The pass mark (90% agreement, at most 2 false covered marks) is met, so v1 is used unchanged.
+Disclosed bias: 31 of the 32 disagreements are judge misses, and they cluster on decisions not to
+do something ("no buffer added before the next firing", "no changelog entry") and on display
+decisions. Flag recall from the judge is therefore a lower bound. The miss that matters most is
+kiln-endtime L0, where 3 of 4 lists stated "no gap before the next firing" and the judge did not
+map it to R04.
