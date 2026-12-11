@@ -726,3 +726,25 @@ Adopted into the candidate. See experiments/asking/RESULTS-H38.md.
 H40 harness (`--unattended`, ASSUMPTIONS parser and mapper, h40_score.py) built by a subagent and
 checked: affected tests pass. Its mapping prompt is new and unvalidated, so a labelled pilot runs
 first (HYPOTHESIS-H40.md, "Judge check").
+
+
+## 2026-12-11 20:08 UTC: H40 main run started
+
+Judge check passed (92.6% agreement on 432 pairs, 1 false covered mark; d1884a0). Main run
+20261211T200756Z: vague3 L0 and L1, baseline, factory B, pstack and Pocock, 3 trials, unattended,
+model judge. Exploratory arm, B + consequence sweep: 20261211T200802Z.
+
+
+## 2026-12-11 20:35 UTC: H40 interrupted by the usage limit (interim only)
+
+Main run 20261211T200756Z: 105 of 144 trials valid; 39 hit the 5-hour usage limit (resets 00:00
+UTC) and are invalid. Missing cells: plot-waitlist L0 and L1 for every arm, plot-latefee L1 for
+every arm, plot-latefee L0 for Pocock. After the reset these cells rerun with the same settings
+(three commands: plot-waitlist L0 L1 all arms; plot-latefee L1 all arms; plot-latefee L0 Pocock)
+and the readout pools them with the valid rows. No readout is final until then.
+
+Interim, corrected score, cells present so far: task pass factory B 9/27, baseline 8/27, pstack
+8/27, Pocock 7/24. Flag recall (judge, a lower bound): factory B 60% (12/20), baseline 64%,
+pstack 73%, Pocock 62%. Silent errors per trial: B 0.44, baseline 0.44, pstack 0.37, Pocock 0.46.
+Every list was written (105/105) and no run ended on a question. Exploratory B + sweep arm
+(20261211T200802Z, 36/36 valid): flag recall 68% (23/34), silent errors 0.39 per trial.
