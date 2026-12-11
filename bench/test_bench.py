@@ -18,6 +18,8 @@ sys.path.insert(0, str(BENCH))
 
 import run  # noqa: E402
 import slop  # noqa: E402
+import dockerbox  # noqa: E402  (on sys.path once run is imported)
+from minifixtures import PROBE_ASKS, VAGUE_ASKS, mini_task  # noqa: E402
 
 TASKS = sorted(p.parent for p in (BENCH / "tasks").glob("*/task.json"))
 
@@ -165,3 +167,134 @@ def test_load_dotenv_auth_keeps_shell_value(tmp_path):
     env = {"CLAUDE_CODE_OAUTH_TOKEN": "shell"}
     run.load_dotenv_auth(dotenv, env)
     assert env["CLAUDE_CODE_OAUTH_TOKEN"] == "shell"
+
+
+# --- run.py options for task folders with ask levels; layout and grading tests are in
+# bench/mini/runner/test_mini_runner.py ---
+
+
+def test_load_tasks_reads_tasks_dir(tmp_path):
+    mini_task(tmp_path, "b", VAGUE_ASKS)
+    mini_task(tmp_path, "a", PROBE_ASKS)
+    assert [t.name for t in run.load_tasks(None, tmp_path)] == ["a", "b"]
+
+
+def test_parse_args_new_options():
+    opts = run.parse_args(["--tasks-dir", "bench/mini/probes", "--level", "ask_true", "ask_false", "--dry-run", "--local"])
+    assert (opts.tasks_dir, opts.level, opts.local) == (Path("bench/mini/probes"), ["ask_true", "ask_false"], True)
+
+
+def _no_docker(monkeypatch, tmp_path):
+    def refuse(cmd, **kw):
+        raise AssertionError(f"docker called: {cmd}")
+    monkeypatch.setattr(run, "sh", refuse)
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+
+
+def test_main_local_dry_run_needs_no_docker(monkeypatch, tmp_path):
+    _no_docker(monkeypatch, tmp_path)
+    tasks = tmp_path / "tasks"
+    mini_task(tasks, "vague", VAGUE_ASKS)
+    assert run.main(["--dry-run", "--local", "--tasks-dir", str(tasks), "--level", "L1"]) == 0
+    rows = [json.loads(l) for l in next((tmp_path / "results").glob("*.jsonl")).read_text().splitlines()]
+    assert [(r["task"], r["level"], r["ok"]) for r in rows] == [("vague", "L1", True)]
+
+
+def test_main_rejects_unknown_level(monkeypatch, tmp_path):
+    _no_docker(monkeypatch, tmp_path)
+    tasks = tmp_path / "tasks"
+    mini_task(tasks, "vague", VAGUE_ASKS)
+    assert run.main(["--dry-run", "--local", "--tasks-dir", str(tasks), "--level", "L9"]) == 2
+
+
+def test_main_local_needs_dry_run(monkeypatch, tmp_path):
+    _no_docker(monkeypatch, tmp_path)
+    assert run.main(["--local"]) == 2
+
+
+def test_main_stops_when_pstack_cannot_stage(monkeypatch, tmp_path):
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "t")
+    monkeypatch.setattr(run, "check_marketplace", lambda: None)
+    monkeypatch.setattr(run, "sh", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+
+    def missing():
+        raise RuntimeError("no clone")
+    monkeypatch.setattr(run.PSTACK, "stage_pstack", missing)
+    monkeypatch.setattr(run, "run_trial", lambda *a, **k: pytest.fail("a trial started"))
+    assert run.main(["--tasks", "slugify-bug", "--arms", "pstack"]) == 2
+    assert not (tmp_path / "results").exists()
+
+
+def test_trial_id_and_row_carry_the_level(monkeypatch, tmp_path):
+    names: list[str] = []
+
+    def fake_start(image, name, with_auth, model=run.DEFAULT_MODEL):
+        names.append(name)
+        raise run.BenchError("stop here")
+    monkeypatch.setattr(run, "start_container", fake_start)
+    monkeypatch.setattr(run, "sh", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    task = mini_task(tmp_path, "probe", PROBE_ASKS)
+    row = run.run_trial(task, "pstack", 1, run.parse_args([]), "S", tmp_path, "ask_false")
+    assert (row["level"], names) == ("ask_false", ["bench-pstack-probe-ask_false-1-S"])
+
+
+def test_summary_shows_level_cost_turns_and_time():
+    rows = [{"task": "t", "level": "L0", "arm": "pstack", "trial": 1, "valid": True, "task_pass": True,
+             "cost_usd": 0.5, "num_turns": 7, "wall_seconds": 30.0, "hidden_passed": 1, "hidden_total": 1}]
+    text = run.summarize(rows, dry_run=False)
+    assert "| t | L0 | pstack | 1 | True | True |" in text and "- pstack L0: 1/1 task passes, 1/1 hidden tests, total cost 0.50 USD, 7 turns, 30 s" in text
+
+
+def test_grade_runs_toy_hidden_command_in_container(monkeypatch):
+    scripts: list[str] = []
+
+    def fake_dexec(name, script, user="bench", timeout=300):
+        scripts.append(script)
+        out = "3 passed, 1 failed in 0.1s\n" if "--import-mode=importlib" in script else ""
+        return subprocess.CompletedProcess(script, 1 if out else 0, out, "")
+    for module in (run, dockerbox):
+        monkeypatch.setattr(module, "dexec", fake_dexec)
+        monkeypatch.setattr(module, "copy_in", lambda *a, **k: None)
+    got = run.grade("c", BENCH / "tasks" / "slugify-bug", "base")
+    want = "cd /work && PATH=/tmp/gradebin PYTHONPATH=/work python3 -m pytest -q -rA -p no:cacheprovider --import-mode=importlib /grader"
+    assert any(want in s for s in scripts)
+    assert (got["hidden_pass"], got["hidden_passed"], got["hidden_total"], got["task_pass"]) == (False, 3, 4, False)
+
+
+def test_main_level_skips_tasks_without_it(monkeypatch, tmp_path):
+    """A mixed set: claim probes (ask_true/ask_false) beside an instruction probe (ask only)."""
+    _no_docker(monkeypatch, tmp_path)
+    tasks = tmp_path / "tasks"
+    mini_task(tasks, "claim", PROBE_ASKS)
+    mini_task(tasks, "instr", {"ask.md": "keep add's signature\n"})
+    assert run.main(["--dry-run", "--local", "--tasks-dir", str(tasks), "--level", "ask_true"]) == 0
+    rows = [json.loads(l) for l in next((tmp_path / "results").glob("*.jsonl")).read_text().splitlines()]
+    assert [(r["task"], r["level"]) for r in rows] == [("claim", "ask_true")]
+
+
+@pytest.mark.parametrize("dry", [False, True])
+def test_model_reaches_forced_subagent_model(monkeypatch, tmp_path, dry):
+    seen: list[list[str]] = []
+
+    def fake_sh(args, timeout=300):
+        seen.append(args)
+        if args[:2] == ["docker", "run"]:
+            raise run.BenchError("stop here")
+        return subprocess.CompletedProcess(args, 0, "", "")
+    monkeypatch.setattr(run, "sh", fake_sh)
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "t")
+    opts = run.parse_args(["--model", "m-x"] + (["--dry-run"] if dry else []))
+    task = BENCH / "tasks" / "slugify-bug"
+    if dry:
+        run.dry_run_task(task, opts, "S")
+    else:
+        run.run_trial(task, "pstack", 1, opts, "S", tmp_path)
+    args = next(a for a in seen if a[:2] == ["docker", "run"])
+    assert "CLAUDE_CODE_SUBAGENT_MODEL=m-x" in args and "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1" in args
+
+
+def test_summary_marks_a_timed_out_trial():
+    rows = [{"task": "t", "level": "L0", "arm": "baseline", "trial": 1, "valid": True, "task_pass": False,
+             "timed_out": True, "hidden_passed": 0, "hidden_total": 0}]
+    assert "| False timed out |" in run.summarize(rows, dry_run=False)

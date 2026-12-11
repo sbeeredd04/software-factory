@@ -1,0 +1,116 @@
+"""Arm setup for bench/run.py: the factory and pstack installs, and their checks.
+
+Standard library only. The harness calls the claude binary only through claude_cli, and never
+in a dry run.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shlex
+import subprocess
+from pathlib import Path
+
+from dockerbox import BenchError, dexec, must, sh
+from summary import parse_result
+
+BENCH = Path(__file__).resolve().parents[2]
+ROOT = BENCH.parent
+MARKETPLACE = "software-factory"
+MODULES = ("factory", "factory-design")
+FACTORY_SRC = "/opt/factory-src"
+
+
+def load_pstack():
+    """bench/swe-pro/pstack.py holds pstack's pin and staging; it does not need Harbor."""
+    spec = importlib.util.spec_from_file_location("bench_pstack", BENCH / "swe-pro" / "pstack.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PSTACK = load_pstack()
+TRUST_SCRIPT = """python3 - <<'PY'
+import json, pathlib
+p = pathlib.Path.home() / ".claude.json"
+d = json.loads(p.read_text()) if p.exists() else {}
+d.setdefault("projects", {}).setdefault("/work", {})["hasTrustDialogAccepted"] = True
+p.write_text(json.dumps(d))
+PY"""
+LOCAL_MARKETPLACE_SCRIPT = """python3 - <<'PY'
+import json, pathlib
+p = pathlib.Path("/work/.claude/settings.json")
+d = json.loads(p.read_text())
+d.setdefault("extraKnownMarketplaces", {})["%s"] = {"source": {"source": "directory", "path": "%s"}}
+p.write_text(json.dumps(d, indent=2) + "\\n")
+PY""" % (MARKETPLACE, FACTORY_SRC)
+
+
+def check_marketplace() -> None:
+    listed = {p["name"] for p in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]}
+    missing = [m for m in MODULES if m not in listed]
+    if missing:
+        raise BenchError(f"marketplace.json does not list {missing}; the factory arm needs them")
+
+
+def claude_cli(name: str, args: str, dry_run: bool, timeout: float = 300) -> subprocess.CompletedProcess:
+    """The only place the harness itself calls the claude binary. Never reached in a dry run."""
+    if dry_run:
+        raise BenchError("claude must not run in a dry run")
+    return dexec(name, f"claude {args}", timeout=timeout)
+
+
+def factory_setup(name: str, dry_run: bool) -> dict:
+    """Install the plugins from this checkout and run the kernel's setup. Not measured."""
+    must(dexec(name, f"mkdir -p {FACTORY_SRC}", user="root"), "mkdir factory src")
+    for part in (".claude-plugin", "plugins"):
+        must(sh(["docker", "cp", str(ROOT / part), f"{name}:{FACTORY_SRC}/{part}"]), f"copy {part}")
+    must(dexec(name, f"chmod -R a+rX {FACTORY_SRC}", user="root"), "chmod factory src")
+    kernel = f"python3 {FACTORY_SRC}/plugins/factory/bin/factory --project /work"
+    must(dexec(name, f"{kernel} setup"), "factory setup")
+    must(dexec(name, f"{kernel} config set-checks --test 'python3 -m pytest -q'"), "factory set-checks")
+    must(dexec(name, f"{kernel} setup"), "factory setup after set-checks")  # allows the test command
+    # setup declares the marketplace with a GitHub source; point it at the local copy so the
+    # session does not re-fetch the published plugins over the code under test.
+    must(dexec(name, LOCAL_MARKETPLACE_SCRIPT), "local marketplace source")
+    doctor = parse_result(dexec(name, f"{kernel} doctor").stdout)
+    info: dict = {"doctor_healthy": doctor.get("healthy"), "doctor_faults": doctor.get("faults"), "plugins": "skipped (dry run)"}
+    if not dry_run:
+        must(claude_cli(name, f"plugin marketplace add {FACTORY_SRC}", dry_run), "marketplace add")
+        for module in MODULES:
+            must(claude_cli(name, f"plugin install {module}@{MARKETPLACE} --scope project", dry_run), f"install {module}")
+        listed = claude_cli(name, "plugin list --json", dry_run)
+        info["plugins"] = listed.stdout.strip()[-4000:]
+        info["plugins_ok"] = all(f"{m}@{MARKETPLACE}" in listed.stdout for m in MODULES)
+    must(dexec(name, "git add -A && git commit -qm 'factory setup'"), "commit setup")
+    return info
+
+
+def pstack_setup(name: str) -> dict:
+    """Install pstack at its pinned commit, project scope, with every role on the session model."""
+    staged = PSTACK.stage_pstack()
+    try:
+        must(dexec(name, f"mkdir -p {PSTACK.PSTACK_SRC}", user="root"), "mkdir pstack src")
+        for part in (".claude-plugin", "pstack"):
+            must(sh(["docker", "cp", str(staged / part), f"{name}:{PSTACK.PSTACK_SRC}/{part}"]), f"copy {part}")
+    finally:
+        subprocess.run(["rm", "-rf", str(staged)], check=False)
+    must(dexec(name, f"chmod -R a+rX {PSTACK.PSTACK_SRC}", user="root"), "chmod pstack src")
+    rule = shlex.quote(PSTACK.PSTACK_RULE)
+    must(dexec(name, f'mkdir -p "$HOME/.claude/rules" && printf %s {rule} > "$HOME/.claude/rules/pstack-models.md"'), "pstack rule")
+    must(claude_cli(name, f"plugin marketplace add {PSTACK.PSTACK_SRC}", False), "pstack marketplace add")
+    must(claude_cli(name, f"plugin install pstack@{PSTACK.PSTACK_MARKETPLACE} --scope project", False), "install pstack")
+    listed = claude_cli(name, "plugin list --json", False)
+    must(dexec(name, "git add -A && git commit -qm 'pstack setup' || true"), "commit setup")
+    return {"pstack_commit": PSTACK.PSTACK_COMMIT, "plugins": listed.stdout.strip()[-4000:],
+            "plugins_ok": f"pstack@{PSTACK.PSTACK_MARKETPLACE}" in listed.stdout}
+
+
+def pstack_preflight() -> str | None:
+    """None when pstack stages from its pinned clone; otherwise why not. Never calls claude."""
+    try:
+        staged = PSTACK.stage_pstack()
+    except (RuntimeError, subprocess.CalledProcessError, OSError) as exc:
+        return f"pstack cannot be staged at {PSTACK.PSTACK_COMMIT}: {exc}"
+    subprocess.run(["rm", "-rf", str(staged)], check=False)
+    return None

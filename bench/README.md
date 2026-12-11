@@ -1,6 +1,6 @@
 # Benchmark: Claude Code versus Claude Code plus Software Factory
 
-The five-task harness. The same five tasks run under two arms. A real trial of this set has
+The toy harness. The same tasks run under up to three arms. A real trial of this set has
 run; the totals and their limits are in [../docs/RESULTS.md](../docs/RESULTS.md). The
 SWE-bench Pro harness is a different protocol, in [swe-pro/README.md](swe-pro/README.md).
 Its pass 1 result is also in that index: no pass-rate difference, at 3.6x the cost, factory
@@ -11,6 +11,8 @@ trials flagged, 7 baseline and 10 factory). Do not quote it as a clean absolute.
 - **baseline**: Claude Code on its own.
 - **factory**: Claude Code with the `factory` and `factory-design` plugins installed from this
   checkout. The prompt starts with `/factory:start`.
+- **pstack**: Claude Code with pstack installed at project scope. The prompt starts with
+  `/pstack:poteto-mode`. See [The pstack arm](#the-pstack-arm).
 
 Each trial gets a fresh Docker container. Hidden grader tests go into the container only after
 the agent has finished.
@@ -50,12 +52,26 @@ It also grades `/work` right after the factory setup, the exact tree a factory t
 from. The hidden result must match the untouched one, the diff and slop metrics must be zero,
 and `factory doctor` must report healthy.
 
-It never calls claude and it removes every container it starts. The same checks run locally,
-without Docker, with:
+It never calls claude and it removes every container it starts. With `--local` it runs the
+grader checks (untouched, solution, wrong, visible tests) on this machine in a scratch folder,
+with no Docker and no factory setup:
+
+```bash
+python3 bench/run.py --dry-run --local
+python3 bench/run.py --dry-run --local --tasks-dir bench/mini/probes --level ask_true ask_false
+```
+
+When `pstack` is among `--arms` (the default), the dry run also tries to stage pstack from its
+pinned clone and prints a note if it cannot. A real run stops with exit 2 instead.
+
+The same checks run locally, without Docker, with:
 
 ```bash
 python3 -m pytest bench/test_bench.py -q -p no:cacheprovider
+python3 -m pytest bench/mini/runner/test_mini_runner.py -q -p no:cacheprovider
 ```
+
+The container helpers, arm setup, grading and tables that `run.py` uses are in `mini/runner/`.
 
 ## Run
 
@@ -63,7 +79,8 @@ python3 -m pytest bench/test_bench.py -q -p no:cacheprovider
 export CLAUDE_CODE_OAUTH_TOKEN=...  # from `claude setup-token` in your own terminal; or ANTHROPIC_API_KEY
 # When both are set, only CLAUDE_CODE_OAUTH_TOKEN is passed in: under `claude -p` the API key
 # would otherwise win and bill your API account.
-python3 bench/run.py                # 5 tasks x 2 arms x 1 trial
+python3 bench/run.py                # every task x 3 arms x 1 trial; pstack needs its clone
+python3 bench/run.py --arms baseline factory   # without pstack
 python3 bench/run.py --tasks slugify-bug --trials 3 --model <model-id>
 ```
 
@@ -77,6 +94,78 @@ and the baseline arm never reads it, so it does not change that arm.
 
 Results go to `bench/results/<timestamp>.jsonl`, with a markdown table next to it and each
 trial's raw CLI JSON in `bench/results/<timestamp>/`. Git ignores the results folder.
+
+## Task folders with ask levels (`--tasks-dir`, `--level`)
+
+`--tasks-dir` points the harness at another set of tasks (default `bench/tasks`). Three layouts
+are read, as described in [mini/runner/layout.py](mini/runner/layout.py):
+
+- **toy** (`bench/tasks`): `<task>/repo/`, `prompt.md`, `hidden/`, `task.json`, `solution/`,
+  `wrong/`. A toy-style task may also carry `asks/<level>.md`, `hidden/<level>/` and
+  `<variant>/<level>/`.
+- **vague** (`bench/mini/vague`): `repos/<repo>/` and `tasks/<task>/` with `record.toml` (it names
+  the repo), `asks/L0.md`, `L1.md`, `L2.md`, `hidden/`, `solution/`, `wrong/`. Each trial also
+  gets `coverage`: passed and total hidden tests per requirement tag (S, D, A) at its level,
+  from the `# req:` comments and `record.toml`.
+- **probes** (`bench/mini/probes`): `<probe>/repo/`, `ask_true.md` and `ask_false.md` (level
+  `ask_true`, `ask_false`) or `ask.md` (level `ask`), `grade.py`, `reference/` and `override/`
+  cases, and `_harness.py` beside the probes.
+
+Only the repository is in the container before the agent ends. The ask goes in as the prompt.
+Hidden tests, `grade.py`, `record.toml` and the other levels' asks never do before grading.
+
+A task's `grade.py` runs after the agent as `python3 grade.py WORKDIR [--ask true|false]`, next to
+a copy of `repo/`, with only python3 on PATH. It prints `GRADE {json}` with a boolean `ok`. The
+row keeps that object as `grader` and its verdict as `task_pass`. The agent's final message is
+in the file named by `BENCH_REPLY_FILE`; the current probe graders do not read it. A grader
+that crashes or prints no verdict is a harness fault: the trial is invalid and the dry run
+fails. Without `grade.py`, `task_pass` means the hidden tests pass.
+
+The hidden tests and `grade.py` each get 120 seconds. A run that goes past that is killed and
+counts as failed (`task_pass: false`, `timed_out: true`), as `mini/vague/README.md` step 3
+says. It stays in the totals; it is not a harness fault.
+
+`--level L0 L2` runs only those levels. A task that has none of them is skipped, so a mixed
+set such as `bench/mini/probes` (claim probes with `ask_true`/`ask_false`, instruction probes
+with `ask`) can be filtered by level. The run stops with exit 2 only when no task has any of
+them. Without `--level`, every level a task carries runs. Each
+(task, level, arm, trial) is one container, and the level is in the trial id, the row and both
+tables. A saga with ask levels is refused. Every row records `cost_usd`, `num_turns`,
+`wall_seconds` and `task_pass`. The totals are per arm and level.
+
+The dry run checks every case a set defines, per level: the untouched repo, `solution/` and
+`wrong/`, or for probes every `reference/` and `override/` case whose `case.json` ask matches,
+with `must_fail` checked exactly, as the sets' own `validate.py` does.
+
+Not handled: in `-p` nobody answers an agent's question, so the vague set's canned `answer`
+fields are not used. An ask-only requirement can be met only by a guess.
+
+## The pstack arm
+
+It mirrors the pstack arm of the SWE-Pro harness (`swe-pro/arms.py`,
+`swe-pro/results/quality3/PROTOCOL.md`) and uses the same code, `swe-pro/pstack.py`:
+
+- the same pin: pstack 0.15.51 from cursor/plugins at
+  `eae858f3b0c8f6feb1cc2b37095d13133261fc58` (`harness/pstack/claude-code`). Clone it into
+  `bench/swe-pro/vendor/cursor-plugins` first. A run with the pstack arm stops before any trial
+  if it cannot stage;
+- the same model settings: `--model`, plus `CLAUDE_CODE_SUBAGENT_MODEL` and
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in every arm;
+- the same rule file, `~/.claude/rules/pstack-models.md`, with every role on the Sonnet family
+  (`sonnet xhigh`, panels `sonnet high`). `/setup-pstack` is not run. If you pass a
+  non-Sonnet `--model`, the rule file still names Sonnet;
+- the same entry: the prompt starts with `/pstack:poteto-mode`.
+
+Known handicaps, recorded and not corrected, as in the protocol: pstack's `/deslop` step needs
+`cursor-team-kit`, which Claude Code does not have. Its Cursor-only steps (Bugbot, Automations,
+cloud agents) are skipped by its own adapter. Its multi-model panels collapse to one model.
+
+Differences from the SWE-Pro arm: this harness uses `dontAsk`, not `bypassPermissions`, and it
+does not install the factory's Stop hook in the baseline or pstack arm. Its image pins Claude
+Code 2.1.326 (`bench/Dockerfile`), while the SWE-Pro arms shared 2.1.332
+(`swe-pro/results/quality3/PROTOCOL.md`). Under `dontAsk` pstack
+gets only the shared `--allowedTools` list; any other tool call it makes is denied and shows in
+the denials column. The factory arm also gets the allow rules its own setup writes.
 
 ## Cost
 
