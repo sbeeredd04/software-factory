@@ -517,3 +517,10 @@ Open owner decisions:
 - Cause: in about 30 of 54 trials the factory stalled on a `reject-` example it wrote for a refusal the code already had; verify fails such a case as non-discriminating and a frozen file cannot be fixed. The skills told it to write that case (intake: "must fail against an empty implementation"; fast lane: "a reject example or NO_REJECT.md").
 - PR #16's fast-lane freeze step (36377eb) adds this stall path; PR #16 should not merge until H26 reports.
 - H26 (experiments/example-stalls/HYPOTHESIS.md): skill-text fix, tested HEAD vs FIX vs PRE vs baseline at L2, 72 trials. Kernel option for the owner: proposals/freeze-proves-examples.md.
+
+## 2026-12-11: H26 holds on stalls; the factory still costs 2x on tight specs
+
+- H26 (experiments/example-stalls/RESULTS.md, 72 trials, $9.87): stalls HEAD 7/18, FIX 0/18, PRE 1/18; all arms 18/18 passes. Cost per pass HEAD $0.191, FIX $0.149, PRE $0.138, baseline $0.070. The cost prediction (FIX at least 25% below HEAD) failed at 22%.
+- The skill-text fix is enough for the stalls; the kernel proposal is now optional.
+- Open: the factory costs about 2x baseline on fully stated asks with identical passes. Next: H27, find where the extra turns and tokens go (transcript analysis, no new runs), then cut it.
+- H26b (asking/HYPOTHESIS-H26b.md) running: does the fixed build ask as well as the others at L0/L1.
