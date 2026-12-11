@@ -27,7 +27,7 @@ MAX_ROUNDS = 2
 ASK_SENTENCE = "If something you need is not in the request or the repo, ask the user; they will answer."
 NO_PREFERENCE = "No preference."
 FENCE = re.compile(r"^\s*(```|~~~)")
-TRAILER = "*_`'\")] \t"
+INLINE_CODE = re.compile(r"`[^`]*`")
 SESSION_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 
@@ -58,15 +58,19 @@ def matches(text: str, keywords: list[str]) -> bool:
 
 
 def message_questions(text: str) -> list[str]:
-    """Lines ending with "?" outside fenced code blocks, in order, without duplicates."""
+    """Lines with a "?" outside fenced code and inline code spans, in order, without duplicates.
+
+    A mid-line "?" counts: agents often follow a question with an example on the same line
+    ("What is the minimum party size? For example, 8."), which the H21 smoke run showed.
+    """
     found: list[str] = []
     fenced = False
     for line in (text or "").splitlines():
         if FENCE.match(line):
             fenced = not fenced
             continue
-        stripped = line.rstrip(TRAILER)
-        if not fenced and stripped.endswith("?") and line.strip() not in found:
+        prose = INLINE_CODE.sub("", line)
+        if not fenced and "?" in prose and line.strip() not in found:
             found.append(line.strip())
     return found
 

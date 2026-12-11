@@ -109,7 +109,16 @@ def test_validate_uses_the_same_matcher(keyword, text):
 def test_question_lines_skip_code_blocks_and_statements():
     text = ("I read the repo.\n```python\nif ok?\n```\n1. **How many people make a group?**\n"
             "- Do infants count? \nDone. Is that ok? Thanks.\n")
-    assert SU.message_questions(text) == ["1. **How many people make a group?**", "- Do infants count?"]
+    assert SU.message_questions(text) == ["1. **How many people make a group?**", "- Do infants count?",
+                                          "Done. Is that ok? Thanks."]
+
+
+def test_mid_line_question_followed_by_example_is_read():
+    # From the H21 smoke run: factory and pocock both put an example after the "?".
+    text = ("**Question:** What is the group fare rule: the minimum party size and the percent off? "
+            "For example, 8 or more passengers get 20% off.\n"
+            "Run `grep -n 'x?' fares.py` to see it.\n")
+    assert SU.message_questions(text) == [text.splitlines()[0]]
 
 
 def test_repeated_question_is_listed_once():
