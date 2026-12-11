@@ -619,3 +619,9 @@ model-judged simulated user validated offline on the 116 labelled messages. [RES
 Haiku judge, prompt tuned on H29 then frozen. Held-out recall 0.90 (held), precision 0.78 (falsified),
 run-to-run Jaccard 0.84 (falsified), arm-neutral and about $0.001 per message. Much better recall than
 keywords, but not stable or precise enough. Next: H33 majority-of-three judge. [RESULTS-H32](experiments/asking/RESULTS-H32.md)
+
+## 2026-12-11 H33: majority-of-three Haiku judge
+
+Held-out recall 0.95/1.00, precision 0.88/0.87 (bar 0.90, falsified), A vs B Jaccard 0.93 (bar 0.95,
+falsified). Exploratory: it agrees with a blind labeller (0.90-0.92) as well as the two labellers agree
+(0.89). Next: H34 with a Sonnet judge. [RESULTS-H33](experiments/asking/RESULTS-H33.md)
