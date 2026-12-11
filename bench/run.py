@@ -235,6 +235,8 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         row["valid"] = row["valid"] and "grader_error" not in row
         diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
         (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+        # The session transcripts, for per-tool cost analysis (H27); the result JSON has totals only.
+        (raw_dir / f"{trial_id}.transcript.jsonl").write_text(dexec(name, TRANSCRIPT_SCRIPT).stdout)
         if arm == "factory":  # the kernel's own record of phases and verify verdicts (H26)
             state = dexec(name, FACTORY_STATE_SCRIPT)
             (raw_dir / f"{trial_id}.factory-state.txt").write_text(state.stdout)
@@ -246,8 +248,9 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
     return row
 
 
-FACTORY_STATE_SCRIPT = (
-    "cd /work 2>/dev/null && find .factory -name '*.json' -size -200k -not -path '*/node_modules/*' "
+TRANSCRIPT_SCRIPT = "find \"$HOME/.claude/projects\" -name '*.jsonl' -print0 2>/dev/null | sort -z | xargs -0 -r cat; true"
+
+FACTORY_STATE_SCRIPT = (    "cd /work 2>/dev/null && find .factory -name '*.json' -size -200k -not -path '*/node_modules/*' "
     "| sort | while read -r f; do echo \"== $f\"; cat \"$f\"; echo; done; true"
 )
 
