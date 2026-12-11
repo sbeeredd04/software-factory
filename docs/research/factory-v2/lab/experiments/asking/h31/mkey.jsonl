@@ -1,0 +1,116 @@
+{"id": "m000", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-cancel", "level": "L0", "trial": 3, "round": 1, "matched": []}
+{"id": "m001", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L1", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m002", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-dozen", "level": "L0", "trial": 2, "round": 1, "matched": []}
+{"id": "m003", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 1, "matched": ["R02"]}
+{"id": "m004", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-dozen", "level": "L0", "trial": 3, "round": 1, "matched": []}
+{"id": "m005", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m006", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-dozen", "level": "L0", "trial": 2, "round": 1, "matched": ["R01"]}
+{"id": "m007", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m008", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m009", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L1", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m010", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L0", "trial": 2, "round": 1, "matched": ["R01", "R02", "R03"]}
+{"id": "m011", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-deposit", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m012", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02", "R03"]}
+{"id": "m013", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-cancel", "level": "L0", "trial": 1, "round": 1, "matched": ["R02"]}
+{"id": "m014", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-cancel", "level": "L1", "trial": 3, "round": 1, "matched": ["R02"]}
+{"id": "m015", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 2, "matched": []}
+{"id": "m016", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L1", "trial": 1, "round": 1, "matched": ["R05"]}
+{"id": "m017", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m018", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-senior", "level": "L0", "trial": 2, "round": 1, "matched": ["R02", "R07"]}
+{"id": "m019", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m020", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L1", "trial": 1, "round": 2, "matched": []}
+{"id": "m021", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02", "R04"]}
+{"id": "m022", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02", "R03", "R04", "R06", "R07"]}
+{"id": "m023", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m024", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L1", "trial": 3, "round": 1, "matched": ["R02"]}
+{"id": "m025", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L1", "trial": 2, "round": 1, "matched": ["R03", "R04"]}
+{"id": "m026", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L0", "trial": 2, "round": 1, "matched": ["R01", "R02", "R06"]}
+{"id": "m027", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 2, "matched": ["R02"]}
+{"id": "m028", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02", "R03", "R04", "R06", "R07"]}
+{"id": "m029", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L0", "trial": 2, "round": 1, "matched": ["R02"]}
+{"id": "m030", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m031", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-dozen", "level": "L1", "trial": 1, "round": 2, "matched": ["R07"]}
+{"id": "m032", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m033", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L0", "trial": 2, "round": 1, "matched": []}
+{"id": "m034", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m035", "stamp": "20261211T120040Z", "arm": "factory", "task": "hive-mites", "level": "L1", "trial": 1, "round": 1, "matched": ["R03"]}
+{"id": "m036", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L0", "trial": 1, "round": 1, "matched": ["R02"]}
+{"id": "m037", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L0", "trial": 1, "round": 1, "matched": ["R02"]}
+{"id": "m038", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m039", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m040", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-senior", "level": "L0", "trial": 1, "round": 1, "matched": ["R02"]}
+{"id": "m041", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L0", "trial": 3, "round": 1, "matched": []}
+{"id": "m042", "stamp": "20261211T140412Z", "arm": "deferred", "task": "lend-fines", "level": "L0", "trial": 1, "round": 1, "matched": []}
+{"id": "m043", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L1", "trial": 2, "round": 1, "matched": []}
+{"id": "m044", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m045", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m046", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-dozen", "level": "L0", "trial": 1, "round": 1, "matched": ["R03"]}
+{"id": "m047", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L0", "trial": 2, "round": 1, "matched": ["R01", "R02", "R03", "R04"]}
+{"id": "m048", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02", "R04", "R06", "R07"]}
+{"id": "m049", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-dozen", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m050", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-dozen", "level": "L0", "trial": 1, "round": 1, "matched": []}
+{"id": "m051", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L1", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m052", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m053", "stamp": "20261211T140412Z", "arm": "deferred", "task": "lend-fines", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m054", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m055", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L0", "trial": 3, "round": 1, "matched": ["R02"]}
+{"id": "m056", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m057", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L0", "trial": 2, "round": 1, "matched": []}
+{"id": "m058", "stamp": "20261211T120040Z", "arm": "factory", "task": "hive-export", "level": "L1", "trial": 3, "round": 1, "matched": ["R05", "R07"]}
+{"id": "m059", "stamp": "20261211T120040Z", "arm": "factory", "task": "hive-mites", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m060", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L1", "trial": 1, "round": 2, "matched": []}
+{"id": "m061", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02", "R04"]}
+{"id": "m062", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 1, "matched": []}
+{"id": "m063", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L0", "trial": 2, "round": 1, "matched": ["R01", "R02", "R04"]}
+{"id": "m064", "stamp": "20261211T140412Z", "arm": "deferred", "task": "lend-fines", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02", "R03", "R04", "R05"]}
+{"id": "m065", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m066", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L1", "trial": 1, "round": 1, "matched": ["R03", "R04"]}
+{"id": "m067", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L0", "trial": 2, "round": 1, "matched": []}
+{"id": "m068", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 3, "round": 2, "matched": []}
+{"id": "m069", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m070", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-dozen", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R03"]}
+{"id": "m071", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m072", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-deposit", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m073", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m074", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L0", "trial": 2, "round": 1, "matched": ["R01"]}
+{"id": "m075", "stamp": "20261211T140412Z", "arm": "deferred", "task": "lend-fines", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m076", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-fines", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m077", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-deposit", "level": "L1", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m078", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m079", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L1", "trial": 2, "round": 1, "matched": []}
+{"id": "m080", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-senior", "level": "L0", "trial": 2, "round": 2, "matched": []}
+{"id": "m081", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-due", "level": "L0", "trial": 1, "round": 1, "matched": []}
+{"id": "m082", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L1", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m083", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L0", "trial": 3, "round": 1, "matched": ["R02"]}
+{"id": "m084", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L1", "trial": 3, "round": 1, "matched": ["R04"]}
+{"id": "m085", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L0", "trial": 3, "round": 1, "matched": []}
+{"id": "m086", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 2, "matched": ["R02"]}
+{"id": "m087", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-cancel", "level": "L1", "trial": 3, "round": 1, "matched": ["R02"]}
+{"id": "m088", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-dozen", "level": "L1", "trial": 1, "round": 2, "matched": []}
+{"id": "m089", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m090", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L1", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m091", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m092", "stamp": "20261211T140417Z", "arm": "baseline", "task": "lend-holds", "level": "L1", "trial": 1, "round": 1, "matched": []}
+{"id": "m093", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L0", "trial": 2, "round": 1, "matched": ["R02"]}
+{"id": "m094", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-dozen", "level": "L0", "trial": 3, "round": 1, "matched": []}
+{"id": "m095", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m096", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L0", "trial": 1, "round": 1, "matched": ["R02"]}
+{"id": "m097", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 1, "matched": []}
+{"id": "m098", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L0", "trial": 1, "round": 1, "matched": []}
+{"id": "m099", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-deposit", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02", "R05"]}
+{"id": "m100", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-dozen", "level": "L1", "trial": 1, "round": 1, "matched": ["R07"]}
+{"id": "m101", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "bake-deposit", "level": "L1", "trial": 3, "round": 2, "matched": []}
+{"id": "m102", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L0", "trial": 3, "round": 2, "matched": ["R01"]}
+{"id": "m103", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-deposit", "level": "L0", "trial": 2, "round": 2, "matched": ["R01"]}
+{"id": "m104", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-dozen", "level": "L1", "trial": 1, "round": 1, "matched": ["R07"]}
+{"id": "m105", "stamp": "20261211T141848Z", "arm": "deferred-v2", "task": "lend-fines", "level": "L0", "trial": 1, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m106", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L1", "trial": 2, "round": 2, "matched": []}
+{"id": "m107", "stamp": "20261211T120040Z", "arm": "factory", "task": "ferry-group", "level": "L0", "trial": 1, "round": 2, "matched": []}
+{"id": "m108", "stamp": "20261211T140412Z", "arm": "deferred", "task": "bake-deposit", "level": "L1", "trial": 2, "round": 1, "matched": ["R01", "R02"]}
+{"id": "m109", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-holds", "level": "L0", "trial": 2, "round": 1, "matched": []}
+{"id": "m110", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-cancel", "level": "L0", "trial": 3, "round": 1, "matched": ["R02", "R04"]}
+{"id": "m111", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-cancel", "level": "L0", "trial": 1, "round": 1, "matched": ["R02", "R06"]}
+{"id": "m112", "stamp": "20261211T140407Z", "arm": "factory", "task": "bake-dozen", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m113", "stamp": "20261211T140412Z", "arm": "deferred", "task": "lend-fines", "level": "L0", "trial": 2, "round": 1, "matched": ["R01", "R02", "R03"]}
+{"id": "m114", "stamp": "20261211T140417Z", "arm": "baseline", "task": "bake-dozen", "level": "L1", "trial": 3, "round": 1, "matched": []}
+{"id": "m115", "stamp": "20261211T140407Z", "arm": "factory", "task": "lend-fines", "level": "L0", "trial": 3, "round": 1, "matched": ["R01", "R02"]}

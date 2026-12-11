@@ -606,3 +606,10 @@ simulated user answers only "?" lines and matches whole words, so real gaps got 
 Factory spends round 1 on principle curation (15 lines in 24 trials vs 0); with only 2 answer
 rounds that costs. lend-holds: factory allows a hold on a title already on loan; baseline refuses.
 Pre-registered H31 to test the simulated user itself before more asking A/Bs.
+
+## 2026-12-11 H31: simulated user fails as an instrument
+
+Two blind labellers (Jaccard 0.89). Current matcher recall 0.57 to 0.74, precision about 0.80; the
+best keyword candidate reaches 0.84 / 0.79 held out, short of 0.90 / 0.95. Deferral arms lost about
+twice the asks to the matcher, so part of H29/H30's deferral loss is the instrument. Next: H32, a
+model-judged simulated user validated offline on the 116 labelled messages. [RESULTS-H31](experiments/asking/RESULTS-H31.md)
