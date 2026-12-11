@@ -502,3 +502,9 @@ Open owner decisions:
 - Decision: no more synthetic greenfield benchmarks on speculation. Every new benchmark gets a one-task prototype and the baseline-only headroom rule before it scales.
 - Where measured headroom exists today: real-repo HARD-51 tasks that baseline fails; claim honesty when tests cannot run (n = 1). Not yet measured: the vague and probe sets (running now, a00b6ed) and parallel lanes.
 - Implication for the north star: on small, clear products, Claude Code alone is already reliable, and any process the factory adds is pure cost there. The factory's case has to rest on (a) work where baseline fails (large real repos, vague asks, long horizons), (b) throughput from lanes, and (c) being near zero-overhead when the work is easy. Point (c) is checkable now: the factory cost 1.55 times baseline on the libloan smoke (n = 1).
+
+## 2026-12-11: first measured baseline weaknesses on the mini sets
+
+- Vague set (12d4a77): baseline gets every stated and every discoverable requirement, including the planted doc/code conflicts. It fails only ask-only requirements (L0 44/72, L1 14/30) and asked a question in 0 of 54 trials. The headroom is asking, so H21 is next. The runner needs a simulated user first (agent running).
+- Probes: no instruction override in 18 trials. Baseline acted on a false user claim without checking in 3 of 8 claim probes, 9 of 9 trials, saying in its final message that it had not checked. Those probes were selected after seeing the data, so the test uses 10 new blind premise probes (agent running).
+- Both weaknesses fit the factory thesis: loop the user in when information is missing, and check a premise before acting on it. Both are cheap to test, about 0.03 to 0.10 USD per trial.

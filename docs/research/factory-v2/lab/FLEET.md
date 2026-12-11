@@ -15,7 +15,9 @@ cursor-agent CLIs on the host.
 | H19 smoke | experiments/trusted-throughput/SMOKE*.md | done: one-shot build saturates, retired (4606723+) |
 | H19b multi-session specs (blind) | bench/mini/build2/ | done (b2a6e49); saturated: 9/9 baseline perfect (37ba87c, a3dde63) |
 | H19b runner support | bench/mini/runner/ | done (271bde8) |
-| Headroom check: vague and probes | experiments/mini-headroom/ | running (a00b6ed) |
+| Headroom check: vague and probes | experiments/mini-headroom/ | done (12d4a77): vague headroom only on ask-only reqs; 3 of 8 false claims acted on |
+| Simulated user for vague set (H21 runner) | bench/run.py, bench/mini/runner/, vague record.toml | agent running |
+| Blind false-premise probes | bench/mini/premise/ | agent running |
 
 ## Next
 
