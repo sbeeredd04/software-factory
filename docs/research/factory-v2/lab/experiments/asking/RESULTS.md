@@ -22,8 +22,10 @@ S coverage was 306/306 for every arm. D coverage was 213/213 for every arm excep
 ## Why the factory lost: it stalls on its own example rules
 
 The factory asked the most, but most of its questions were about its own process, not the product.
-In 25 of 54 factory trials (L0 8, L1 7, L2 10 of 18 each) it parked or ended on a question about its
-frozen examples: it wrote a `reject-*` example for a refusal the code already had, froze it, then
+In 30 of 54 factory trials (L0 8, L1 12, L2 10 of 18 each) it parked or ended on a question about its
+frozen examples. Labels come from a regex over each trial's final message, checked by hand against
+false matches (one removed); the diff excludes `.factory/`, so the lane could not be read from it. The
+factory ran with `FACTORY_UNATTENDED=1`, so these trials report a park rather than wait for a person. In them it wrote a `reject-*` example for a refusal the code already had, froze it, then
 verify rejected it because it does not fail on the base code, and the freeze rule left the agent unable
 to fix it without the user. Examples:
 
@@ -38,7 +40,10 @@ Effects:
   round was spent on example mechanics.
 - **Lost D requirements:** the 9 missing D requirements are in stalled trials (ferry-group L0 t3, and
   ferry-night L1 in all 3 trials, which stopped with the code unsealed on a branch).
-- **Cost:** stalled trials averaged $0.216 against $0.147 for the rest.
+- **Stalled vs not:** stalled trials passed 16/30 tasks and 31/57 A requirements (54%), at $0.207 a
+  trial; the other 24 passed 17/24 and 32/45 A (71%, about baseline), at $0.145.
+- **Tight specs:** at L2 every arm passed 18/18, but the factory cost $0.209 a pass against baseline's
+  $0.072 (2.9x), above the 1.2x GOAL.md allows.
 
 This is a self-inflicted failure, the category GOAL.md counts against the factory.
 

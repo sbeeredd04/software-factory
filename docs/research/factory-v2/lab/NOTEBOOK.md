@@ -510,3 +510,10 @@ Open owner decisions:
 - Both weaknesses fit the factory thesis: loop the user in when information is missing, and check a premise before acting on it. Both are cheap to test, about 0.03 to 0.10 USD per trial.
 - Premise check on the 10 blind probes (experiments/premise-check/RESULTS.md): not usable. Control 30/30; headroom on 2 of 10 probes (rule needed 4). Baseline acted on the false claim in 5 of 30 trials, all in probes where the refuting file is not the named one (5/15 vs 0/15), a lead only. Premise-checking is mostly solved by baseline on small repos, so the factory case cannot rest on it. The remaining lead is H21 (asking), where baseline asked 0 of 54 times.
 - H21 (asking) running since 2026-12-11 10:38 (216 trials, pre-registered 358963b). Smoke run 2: one prompt sentence telling the agent the user will answer made baseline ask on ferry-group (it asked 0/54 without it), so H21 may find no gap; that counter-theory is written into the pre-registration.
+
+## 2026-12-11: H21 falsified; H26 pre-registered
+
+- H21 (experiments/asking/RESULTS.md): the factory recovered the fewest ask-only requirements (61.8% vs 70.6 to 75.5%) and cost the most per pass ($0.293 vs $0.108 baseline). At L2 every arm passed 18/18 but the factory cost 2.9x baseline per pass.
+- Cause: in about 30 of 54 trials the factory stalled on a `reject-` example it wrote for a refusal the code already had; verify fails such a case as non-discriminating and a frozen file cannot be fixed. The skills told it to write that case (intake: "must fail against an empty implementation"; fast lane: "a reject example or NO_REJECT.md").
+- PR #16's fast-lane freeze step (36377eb) adds this stall path; PR #16 should not merge until H26 reports.
+- H26 (experiments/example-stalls/HYPOTHESIS.md): skill-text fix, tested HEAD vs FIX vs PRE vs baseline at L2, 72 trials. Kernel option for the owner: proposals/freeze-proves-examples.md.
