@@ -22,8 +22,8 @@ trials that also failed natively (flipt c172805), so not all are emulation.
 ## Findings
 
 1. **The base side of verify mostly measures compilation, not behaviour.** In the fair-base run
-   (agent source reverted, agent tests kept), 28 of 33 trials fail to build and only 5 fail at
-   run time. A base "fail" verdict therefore says "the new API does not exist yet", for right and
+   (agent source reverted, agent tests kept), 27 of 33 trials fail to build, 5 fail at run time
+   and 1 (a wrong patch) passes. A base "fail" verdict therefore says "the new API does not exist yet", for right and
    wrong patches alike. This weakens the fair-base proposal as written: a fair base must separate
    build failure from behavioural failure, or the discrimination check stays meaningless.
 2. **The agent's own tests are a weak judge of right patches.** A third of right patches fail or
