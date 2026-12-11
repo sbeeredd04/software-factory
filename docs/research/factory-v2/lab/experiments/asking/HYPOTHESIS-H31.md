@@ -41,3 +41,13 @@ misses a large share of those.
 - 1 falsified: the instrument is fine; the factory's vague-ask gap is behaviour, and H32 targets
   round-1 principle curation and build defaults (lend-holds).
 - 2 falsified: past arm comparisons on vague asks are biased and must be re-scored or re-run.
+
+## Deviation, recorded before labelling (2026-12-11)
+
+The unit of labelling changes from question blocks to whole answered messages (116 messages: H28
+factory, H29 all three arms, H30). The extraction showed that block boundaries cut options off from
+their question (8 blocks split by a blank line, 80 option lines with their own "?"), so block labels
+would score the splitter, not the matcher. Per message: gold = the requirement ids the message asks
+the user to decide; recall = gold ids the matcher answered / gold ids; precision = matcher ids in
+gold / matcher ids. H28 has no baseline arm, so prediction 2 rests on H29 only. The labeller sees
+each task's `record.toml`, which also lists the matcher's keywords; it is told to judge by meaning.
