@@ -657,3 +657,13 @@ now targets cost per pass (2.8x), and vague3 gets a pilot rule for unaskable req
 - Finding: the principles stop is an accidental clarifying round; without a forced pause the
   factory asks on only 17/36 vague trials (baseline 23/36).
 - Next: H37, skip the stop only on fully specified asks; then cut routing and build turns.
+
+## 2026-12-11 H37 interrupted by the usage limit
+
+- At about 15:55 UTC the account hit its 5-hour usage limit (resets 19:00 UTC). Trials after
+  that returned at once with an error and are marked invalid by the harness; none count.
+- Valid so far: control half 52/54, A 59/108, B 61/108. A and B were stopped and their
+  leftover containers removed. The vague3 baseline pilot (36 trials) was all invalid.
+- Plan: after 19:00 UTC, rerun only the cells short of their planned trials (same branches,
+  same flags), then score H37 on the pooled valid rows as pre-registered. Rerun the vague3
+  pilot after that.
