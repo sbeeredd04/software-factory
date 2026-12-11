@@ -471,3 +471,19 @@ picked for their r1 verify behaviour, the harness differs, and there is one tria
 - Both runs parked at tier high (protected local setup files, about 600 changed lines); not
   self-approved. Their change-test evidence failed on both sides because this repository
   configures no `checks.test`, so the factory cannot run its own change test here.
+
+
+## Research queue (2026-12-10)
+
+Owner steer: make iteration faster than SWE-bench Pro and show the factory beats pstack with proper evidence. Plan: [FAST-LOOP.md](FAST-LOOP.md).
+
+1. Tier 0: judge-agreement replay harness over quality3-r1 factory trials and the H15 set. Baseline: when verify said fail, the change was correct in 15 of 21 cases.
+2. Read the primary sources behind the owner's reading list (harness cost studies, harness-unhobbling advice, outcome-based review evals). Citations go into FAST-LOOP.md.
+3. Tier 1 tight-overhead run on the toy hard tasks, 3 arms.
+4. Tier 1 vague set: authored blind by a subagent.
+5. Parked: H16 (prove-once detection on SWE-bench Pro images).
+
+Open owner decisions:
+- fair-base and H11, not approved;
+- verification-skill permissions and artifact location;
+- amendment A3.
