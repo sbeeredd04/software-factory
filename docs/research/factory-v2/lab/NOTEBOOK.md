@@ -684,3 +684,24 @@ now targets cost per pass (2.8x), and vague3 gets a pilot rule for unaskable req
   fixed in advance), then H38a (top up baseline and B on bake-cancel and lend-holds). H37's
   lend-* cells for B are covered by H38a. Arm A is dropped: 11/41 against B's 17/42, and it is
   not being adopted.
+
+
+## 2026-12-11 19:20 UTC: H39 bench defect found mid-run (disclosed deviation)
+
+Two vague3 hidden tests, kiln-limit `test_readme_states_the_limit` (R04) and plot-concession
+`test_readme_states_the_current_rate` (R03), read `README.md` next to the test file. The grader
+copies hidden tests to `/grader` (bench/mini/runner/grading.py, grade_dir), so the file is never
+there and both tests fail in every arm at every level, L2 included. This made the exclusion rule
+drop kiln-limit and plot-concession as "all fail".
+
+Evidence it is a harness bug, not agent behaviour: with only those two tests set aside, L2 is
+18/18 for baseline and pstack and 12/12 for factory so far; with them, L2 was 12/18 for everyone.
+
+Handling: the pre-registered score stays the primary result and is reported unchanged.
+`h39_score.py --corrected` also reports a corrected score that counts a trial as passing when
+those two tests are its only failures. Both are reported; neither replaces the other. The tests
+are not edited mid-run; vague3 gets the fix after H39 is scored.
+
+Other all-fail cells checked: plot-waitlist R03 (same-day tie broken by member number) fails
+6/6 for baseline and pstack at L0 and L1 but passes at L2, so it is an unasked requirement, not
+a defect.
