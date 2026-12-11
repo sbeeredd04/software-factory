@@ -54,6 +54,12 @@ run 1's denial.
 3. **Factory overhead on a tight spec.** In run 2 the factory cost 1.55 times baseline (0.18 vs 0.11 USD), with
    n = 1. GOAL.md allows 1.2 times. This is a signal to measure, not a result.
 
-## Next (decided by the rule in the amendment below, not by arm results)
+## Run 3: saturation check under amendment 1
 
-See [AMENDMENT-1.md](AMENDMENT-1.md).
+Baseline only, one trial each, `--open-bash`:
+
+- `shiftplan`: 10/10 features, precision 1.0, 0.09 USD, 26 seconds.
+- `stockroom`: 10/10 features, precision 1.0, 0.11 USD, 33 seconds.
+
+All three one-shot specs reach 10/10, so under AMENDMENT-1 rule 2 the one-shot build design is
+retired for H19. H19b, the multi-session build, replaces it.
