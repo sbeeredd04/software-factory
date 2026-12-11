@@ -714,3 +714,15 @@ All 216 trials valid. Factory B 9/12 (pre-registered) and 20/24 (corrected), aga
 readout threshold. P1 held; P2 half falsified (B broke 5 stated or discoverable requirements, as
 baseline did); P3 falsified only by the grading defect; P4 held but inconclusive. See
 experiments/asking/RESULTS-H39.md. Next: H38a factory arm (running), then H40 (unattended).
+
+
+## 2026-12-11 19:55 UTC: H38 scored; H40 harness built
+
+H38a: the consequence miss is real on bake-cancel (94% against 54%, p = 0.006). H38b: the
+consequence sweep (exp/h38b-consequence, b0fbb22) brings it to 11/11, with no loss on vague3.
+lend-holds task pass fell 9/12 to 7/12 through contract drift, too few trials to attribute.
+Adopted into the candidate. See experiments/asking/RESULTS-H38.md.
+
+H40 harness (`--unattended`, ASSUMPTIONS parser and mapper, h40_score.py) built by a subagent and
+checked: affected tests pass. Its mapping prompt is new and unvalidated, so a labelled pilot runs
+first (HYPOTHESIS-H40.md, "Judge check").
