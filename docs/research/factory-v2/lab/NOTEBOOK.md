@@ -562,3 +562,12 @@ Open owner decisions:
   final message." Test it on fresh tasks with the others.
 - Queue: (1) fresh blind vague tasks to confirm the adopted fixes, since H26 to H28 were tuned on the
   same six; (2) cost cuts from H27, one at a time on fresh tasks.
+
+## 2026-12-11: H29 aborted on the usage limit; rerun after the reset
+
+- bench/mini/vague2 committed with H29 (fd34bc9). All three arms started 12:37 UTC; the account hit its
+  5-hour limit within two minutes (result "You've hit your 5-hour limit", terminal_reason api_error).
+  All three partial runs are discarded unread, so every arm reruns under the same conditions after
+  the 14:00 UTC reset. No H29 prediction changes.
+- While waiting: H24 (hash-bound recipes detect their own staleness) is being pre-registered; it
+  needs no model.
