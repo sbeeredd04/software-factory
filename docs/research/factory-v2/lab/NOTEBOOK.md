@@ -536,3 +536,9 @@ Open owner decisions:
 - H26c (asking/RESULTS-H26c.md): attended factory A share 65.7% (unattended 61.8%, baseline 72.5%), passes 16/36 (12, 20). Both main predictions narrowly falsified. Non-principles questions 21/26 matched (baseline 18/26).
 - Correction: H26b ask precision was 7/13 (not 13/13); prediction 2 of H26b is falsified, not held.
 - Principles capture asked in 45 of 54 attended trials before the task. H28 tests deferring it to after the task (skill text).
+
+## 2026-12-11: H28 deferring principles capture holds 3 of 4
+
+- asking/RESULTS-H28.md: 0/54 principles questions, passes 17/36 (baseline 20), A 66.7% (needed 68%), L2 cost per pass $0.159 (baseline $0.070).
+- Owner decision parked: adopt deferred capture (needs principles trigger evals updated). Recommendation: adopt.
+- Factory vs baseline on the vague set is now close on correctness and 2.2x on cost. Next: H27 cost breakdown from transcripts; baseline transcripts needed (run queued).
