@@ -35,3 +35,19 @@ nobody there. Owner position: the user decides scope and architecture only.
 
 **Falsified for the factory if** P2 or P3 fails against any arm. In that case the factory does not
 show a better "honest done" than a plain setup that is told the same sentence.
+
+
+## Judge check (added 2026-12-11, before any H40 run)
+
+The assumption-mapping prompt (`bench/mini/runner/assumptions_prompt_v1.txt`) is new: the
+validated question prompt tells the judge not to count a rule the agent chose, which is what an
+assumption is. Before the main run:
+
+- **Pilot:** vague3 L0 and L1, 4 arms, 1 trial each, `--unattended --simuser-judge model`. Pilot
+  trials are not part of the H40 result.
+- **Labels:** each (trial, requirement) pair is labelled by hand, from the run's assumption list
+  only, as covered or not. Labels are kept outside the repository; only counts are committed.
+- **Pass mark:** judge and labels agree on at least 90% of pairs, with no more than 2 false
+  covered marks. Below that, the prompt is revised and checked again on a fresh pilot.
+- **Factory arm:** B as pre-registered (exp/h37-ask-first). The B + sweep candidate from H38b runs
+  as a fifth, exploratory arm and is reported separately.

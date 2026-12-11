@@ -50,8 +50,9 @@ def is_vague(task: Path) -> bool:
     return bool(requirements(task))
 
 
-def with_ask_sentence(task: Path, body: str) -> str:
-    return f"{body}\n\n{ASK_SENTENCE}" if is_vague(task) else body
+def with_ask_sentence(task: Path, body: str, sentence: str = ASK_SENTENCE) -> str:
+    """A vague ask with its closing sentence (ASK_SENTENCE, or --unattended's own); others as is."""
+    return f"{body}\n\n{sentence}" if is_vague(task) else body
 
 
 def keyword_pattern(keyword: str) -> re.Pattern:

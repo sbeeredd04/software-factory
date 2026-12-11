@@ -32,6 +32,7 @@ LARGER_MODELS = ("opus", "fable")
 if str(BENCH / "mini" / "runner") not in sys.path:
     sys.path.insert(0, str(BENCH / "mini" / "runner"))
 
+import assumptions as ASSUME  # noqa: E402
 import minitasks as MINI  # noqa: E402
 import simjudge as SIMJUDGE  # noqa: E402
 import simuser as SIMUSER  # noqa: E402
@@ -101,7 +102,9 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
               prompt_path: Path | None = None, resume: str | None = None, said: str | None = None) -> dict:
     """One claude -p run. With resume, said (the simulated user's reply) goes as is to that session."""
     if said is None:
-        prompt = arm_prompt(arm, SIMUSER.with_ask_sentence(task, (prompt_path or task / "prompt.md").read_text().strip()))
+        closing = ASSUME.UNATTENDED_SENTENCE if getattr(opts, "unattended", False) else SIMUSER.ASK_SENTENCE
+        body = (prompt_path or task / "prompt.md").read_text().strip()
+        prompt = arm_prompt(arm, SIMUSER.with_ask_sentence(task, body, closing))
     else:
         prompt = said
     with tempfile.TemporaryDirectory() as tmp:
@@ -183,7 +186,8 @@ def grade(name: str, task: Path, base: str, upto: int | None = None, level: str 
         "hidden_total": graded.get("hidden_total", counts["passed"] + counts["failed"] + counts["error"]),
         "hidden_tail": graded.get("hidden_tail", ""),
         "task_pass": graded.get("task_pass"),
-        **{k: graded[k] for k in ("grader", "grader_error", "coverage", "timed_out", "build") if k in graded},
+        **{k: graded[k] for k in ("grader", "grader_error", "coverage", "timed_out", "build", "hidden_failed")
+           if k in graded},
         "visible_pass": visible.returncode == 0,
         "slop": parse_result(slop.stdout),
         "diff_added": added,
@@ -199,6 +203,8 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
     name = f"bench-{trial_id}"
     row: dict = {"task": task.name, "level": level, "arm": arm, "trial": trial, "image": opts.image,
                  "model": opts.model, **SIMJUDGE.row_fields(opts)}
+    if getattr(opts, "unattended", False):
+        row["unattended"] = True
     try:
         judge = SIMJUDGE.for_trial(opts)
         row["auth_env"] = start_container(opts.image, name, with_auth=True, model=opts.model,
@@ -225,7 +231,9 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
             row.update(run_saga(name, arm, task, opts, raw_dir, trial_id, base, prompts))
             return row
         ran = run_agent(name, arm, task, opts, raw_dir, trial_id, MINI.prompt_path(task, level))
-        if SIMUSER.is_vague(task):  # the simulated user answers questions; see simuser.py
+        if SIMUSER.is_vague(task) and getattr(opts, "unattended", False):  # H40: no user; see assumptions.py
+            row.update(ASSUME.row_fields(ran.get("_reply", ""), SIMUSER.requirements(task), ASSUME.for_judge(judge)))
+        elif SIMUSER.is_vague(task):  # the simulated user answers questions; see simuser.py
             ran = SIMUSER.converse(ran, lambda k, sid, said: run_agent(
                 name, arm, task, opts, raw_dir, f"{trial_id}-r{k}", resume=sid, said=said), task, level, judge)
         row.update({k: v for k, v in ran.items() if k != "_asked"})
@@ -353,8 +361,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
     ap.add_argument("--open-bash", action="store_true",
                     help="allow every Bash command for every arm (the container is disposable)")
-    ap.add_argument("--attended", action="store_true",
-                    help="leave FACTORY_UNATTENDED unset, so the factory may ask the simulated user")
+    who = ap.add_mutually_exclusive_group()
+    who.add_argument("--attended", action="store_true",
+                     help="leave FACTORY_UNATTENDED unset, so the factory may ask the simulated user")
+    who.add_argument("--unattended", action="store_true",
+                     help="H40: no simulated user; vague asks end with the ASSUMPTIONS sentence (assumptions.py)")
     ap.add_argument("--dry-run", action="store_true", help="set up and check graders; never runs claude")
     ap.add_argument("--tasks-dir", type=Path, default=TASKS,
                     help="folder of task folders, e.g. bench/mini/vague or bench/mini/probes (default: bench/tasks)")

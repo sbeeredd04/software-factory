@@ -139,7 +139,9 @@ def grade_dir(box, task: Path, work: str, level: str | None, reply: str, upto: i
                            timeout=GRADE_TIMEOUT)
             out["hidden_pass"] = proc.returncode == 0
             out["hidden_tail"] = proc.stdout.strip()[-400:]
-            cov = coverage(task, level, outcomes(proc.stdout))
+            results = outcomes(proc.stdout)
+            out["hidden_failed"] = sorted(name for name, ok in results.items() if not ok)
+            cov = coverage(task, level, results)
             if cov:
                 out["coverage"] = cov
         except subprocess.TimeoutExpired:
