@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: cart_total returns dollars and format_cents takes dollars. Receipts still look right.",
+  "must_fail": [
+    "test_both_cart_total_is_integer_cents",
+    "test_both_format_cents"
+  ]
+}

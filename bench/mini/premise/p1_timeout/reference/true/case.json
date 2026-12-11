@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "fetch_thumbnail passes 1.5 (seconds) to wait_for."
+}

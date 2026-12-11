@@ -1,0 +1,136 @@
+# Feature map for clinicq. Paths are relative to the built repo root.
+# introduced: the session whose request first asks for the feature.
+# changed_in: later sessions whose request changes a rule or output of this feature.
+# [shared] lists plumbing modules every feature uses (dispatch, data file, errors, parsing).
+spec = "clinicq"
+package = "clinicq"
+sessions = ["S1", "S2", "S3", "S4", "S5"]
+
+[shared]
+modules = ["clinicq/__init__.py", "clinicq/__main__.py", "clinicq/cli.py", "clinicq/errors.py", "clinicq/money.py", "clinicq/clock.py", "clinicq/store.py"]
+
+[features.F1]
+title = "Register and list patients"
+introduced = "S1"
+changed_in = []
+files = ["clinicq/patients.py"]
+depends = []
+
+[features.F2]
+title = "Book appointments and show the schedule"
+introduced = "S1"
+changed_in = ["S4"]
+files = ["clinicq/booking.py"]
+depends = ["F1"]
+
+[features.F3]
+title = "Check patients in"
+introduced = "S1"
+changed_in = []
+files = ["clinicq/checkin.py"]
+depends = ["F2"]
+
+[features.F4]
+title = "Waiting room queue"
+introduced = "S1"
+changed_in = ["S2", "S5"]
+files = ["clinicq/queue.py"]
+depends = ["F3"]
+
+[features.F5]
+title = "Call the next patient"
+introduced = "S1"
+changed_in = []
+files = ["clinicq/visits.py"]
+depends = ["F3", "F4"]
+
+[features.F6]
+title = "Visit fee and balance"
+introduced = "S1"
+changed_in = ["S3", "S4"]
+files = ["clinicq/visits.py", "clinicq/billing.py", "clinicq/fees.py"]
+depends = ["F1", "F5"]
+
+[features.F7]
+title = "Triage levels"
+introduced = "S2"
+changed_in = []
+files = ["clinicq/checkin.py", "clinicq/queue.py"]
+depends = ["F3", "F4"]
+
+[features.F8]
+title = "Cancel appointments, late-cancel fee"
+introduced = "S2"
+changed_in = []
+files = ["clinicq/cancel.py"]
+depends = ["F2", "F6"]
+
+[features.F9]
+title = "Close the day, no-show penalties"
+introduced = "S2"
+changed_in = ["S3", "S5"]
+files = ["clinicq/closing.py", "clinicq/history.py"]
+depends = ["F2", "F6"]
+
+[features.F10]
+title = "Payments"
+introduced = "S2"
+changed_in = []
+files = ["clinicq/billing.py"]
+depends = ["F6"]
+
+[features.F11]
+title = "Patient statement"
+introduced = "S2"
+changed_in = ["S5"]
+files = ["clinicq/billing.py"]
+depends = ["F6", "F8", "F9", "F10"]
+
+[features.F12]
+title = "Insurance plans and co-pays"
+introduced = "S3"
+changed_in = ["S4", "S5"]
+files = ["clinicq/insurance.py", "clinicq/fees.py"]
+depends = ["F6"]
+
+[features.F13]
+title = "Daily claims list"
+introduced = "S3"
+changed_in = ["S4", "S5"]
+files = ["clinicq/insurance.py"]
+depends = ["F5", "F12"]
+
+[features.F14]
+title = "Long appointments"
+introduced = "S4"
+changed_in = []
+files = ["clinicq/booking.py", "clinicq/fees.py"]
+depends = ["F2", "F6", "F12"]
+
+[features.F15]
+title = "Data file version 2, old files still load"
+introduced = "S4"
+changed_in = []
+files = ["clinicq/store.py"]
+depends = ["F1", "F2", "F6"]
+
+[features.F16]
+title = "No-show booking limit"
+introduced = "S4"
+changed_in = []
+files = ["clinicq/booking.py", "clinicq/history.py"]
+depends = ["F2", "F9"]
+
+[features.F17]
+title = "Walk-ins"
+introduced = "S5"
+changed_in = []
+files = ["clinicq/walkin.py", "clinicq/queue.py"]
+depends = ["F4", "F7", "F9"]
+
+[features.F18]
+title = "Late arrivals and the new queue order"
+introduced = "S5"
+changed_in = []
+files = ["clinicq/checkin.py", "clinicq/queue.py"]
+depends = ["F3", "F4", "F17"]

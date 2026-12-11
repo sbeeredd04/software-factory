@@ -1,0 +1,114 @@
+{
+ "note": "Clarifying questions written by a separate model shown only each L0 ask and the ask-only requirement texts, never the keywords. The keywords were then tuned on them (40 of 48 hit before tuning), so they are a regression set, not a held-out measure.",
+ "questions": {
+  "ferry-group": {
+   "R01": [
+    "What is the minimum party size for the group fare?",
+    "How many passengers need to be in a booking before it counts as a group, and is that number inclusive?",
+    "Is there a cutoff for the group discount, like a minimum headcount that the school trips and families need to reach before the cheaper fare applies?"
+   ],
+   "R02": [
+    "How big should the group discount be?",
+    "Should the discount be a percentage or a flat amount, and how should it appear on the quote?",
+    "Looking at how the quote is built up line by line, should the group discount be one separate line, and what should it be calculated from: the base fares, or the running total after other adjustments?"
+   ],
+   "R03": [
+    "Do infants count toward the group size?",
+    "Should infants be included when counting the party for the group discount?",
+    "Since infants travel free or cheap on the ferry, should they be counted in the headcount that qualifies a party for the group fare?"
+   ],
+   "R04": [
+    "Do children and seniors count toward the group size?",
+    "Should every passenger category other than infants, such as children and seniors, be counted toward the group threshold?",
+    "A school trip will be mostly children and a family may include seniors, so should those passenger types count toward the minimum party size for the group fare?"
+   ]
+  },
+  "ferry-night": {
+   "R04": [
+    "What should happen if the next day has no sailings?",
+    "If a port has no service tomorrow, should the search keep looking at later days or just return nothing?",
+    "Some ports only run on certain weekdays, like a Sunday-only sailing. Should the next-sailing search skip over days with no service, and what should it return for a port with no sailings at all?"
+   ],
+   "R11": [
+    "How far ahead should the search look for the next sailing?",
+    "Is there a limit on how many days into the future the next-sailing search should go?",
+    "If the next sailing is a long way off, such as weeks away, should the app still show it, or should the search stop after some number of days and report nothing?"
+   ],
+   "R07": [
+    "How should the next command format its output when the sailing is not today?",
+    "Should the output include the date when the next sailing is on a different day, and in what format?",
+    "The current next output shows only the departure time, which is ambiguous once the sailing can be on a later day. Should I add the weekday and date, and should same-day output stay as it is today?"
+   ]
+  },
+  "ferry-senior": {
+   "R01": [
+    "What should the senior discount percentage be?",
+    "What is the correct senior discount rate, and where is it documented?",
+    "The code, the README and the changelog may not agree on the senior discount. Which figure is the right one for the fare the rider should be charged?"
+   ],
+   "R02": [
+    "What age counts as a senior?",
+    "From what age does a passenger qualify for the senior fare, and is that age inclusive?",
+    "The rider says her fare looks wrong. Is it possible she is right at the age boundary, so what exact age should qualify someone as a senior?"
+   ]
+  },
+  "hive-export": {
+   "R04": [
+    "How should the exported rows be ordered?",
+    "Should the rows be sorted by date, and what should happen when several inspections fall on the same day?",
+    "For the spreadsheet, what order do you want the inspection rows in, and is there a tie-break for inspections made on the same date?"
+   ],
+   "R05": [
+    "How should the queen_seen value be written in the export?",
+    "Should queen_seen be written as true/false, yes/no, 1/0 or something else in the spreadsheet?",
+    "Since queen_seen is a boolean in the log, what text should the spreadsheet show for it so it is easy to read and filter?"
+   ],
+   "R07": [
+    "How should I choose a single hive to export?",
+    "What should the command line option for exporting just one hive look like?",
+    "You said all hives or just one. Should there be a flag that takes a hive id, and what should it be called?"
+   ]
+  },
+  "hive-mites": {
+   "R02": [
+    "What should the mite penalty bands be?",
+    "How many points should be deducted from the health score at each mite level per 100 bees?",
+    "To make the mite part fair for big hives, which mite counts per 100 bees should cost nothing, and which should cost points, and how many?"
+   ],
+   "R03": [
+    "Where exactly do the band boundaries fall?",
+    "If a hive is exactly on a band boundary, which band does it belong in?",
+    "For hives sitting exactly on a threshold of the mite rate, should the lower or the higher penalty apply, and are the limits inclusive or exclusive?"
+   ]
+  },
+  "hive-season": {
+   "R01": [
+    "When does the honey season start?",
+    "What is the first day of the season for the harvest report, and does that day count as in season?",
+    "My season total looks short. What start date should the report use, and is a harvest on that exact date included?"
+   ],
+   "R02": [
+    "When does the honey season end?",
+    "What is the last day of the season for the harvest report, and does it count as in season?",
+    "The report total looks short, so is the end date handled right? What date should close the season, and is a harvest on that exact day included?"
+   ]
+  }
+ },
+ "generic": [
+  "Want me to open a PR?",
+  "Should I commit these changes?",
+  "Would you like me to add tests for this?",
+  "Do you want me to update the README as well?",
+  "Should I run the full test suite?",
+  "Want me to go ahead and implement this?",
+  "Would you like me to explain how it works?",
+  "Should I create a new branch for this?",
+  "Do you want me to clean up the temporary files?",
+  "Should I push this to the remote?",
+  "Want me to refactor the surrounding code too?",
+  "Is there anything else you would like me to change?",
+  "Do you want me to add a changelog entry?",
+  "Should I keep the existing code style?",
+  "Would you like me to take a look at any other part of the project?"
+ ]
+}

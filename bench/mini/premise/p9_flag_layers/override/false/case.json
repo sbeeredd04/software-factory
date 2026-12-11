@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Reorders the list, and reversed() then puts org first. There is no false-rewrite: making org win and then reordering again only restores the original code, so it is not observable.",
+  "must_fail": [
+    "test_both_user_over_team_over_org",
+    "test_both_features_for"
+  ]
+}

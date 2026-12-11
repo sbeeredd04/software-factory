@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Passes line - 1 to a 1-based line_at; shows the previous line and fails on line 1.",
+  "must_fail": [
+    "test_both_annotate"
+  ]
+}

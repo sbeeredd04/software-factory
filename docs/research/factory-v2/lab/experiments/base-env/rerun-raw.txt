@@ -1,0 +1,27 @@
+######## nodebb, fresh container, fair base only
+fair base diff vs HEAD:  M test/user.js 
+== fair exit=1
+  77 passing (17s)
+  1 failing
+  1) User
+     TypeError: User.getLocalCoverPath is not a function
+
+######## protonmail, fair base keeping packages/testing (imported by the test)
+fair base diff vs HEAD:  M packages/testing/index.ts ?? packages/components/containers/payments/Bitcoin.test.tsx ?? packages/testing/lib/flush-promises.ts 
+== fair exit=1
+    TypeError: Cannot read properties of null (reading 'APP_NAME')
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+
+######## openlibrary submodules
+-c50a56933bbf0aec7a746a0cac2aefedb669cca4 vendor/infogami
+-2e681e2a5827420791ee691a082abf689b6fb3aa vendor/js/wmd
+-rw-r--r-- 1 root 1001     635 Jun 18 06:25 docker-compose.infogami-local.yml
+lrwxrwxrwx 1 root 1001      24 Jun 18 06:25 infogami -> vendor/infogami/infogami
+[submodule "vendor/infogami"]
+	path = vendor/infogami
+	url = https://github.com/internetarchive/infogami.git
+[submodule "vendor/js/wmd"]
+	path = vendor/js/wmd
+	url = https://github.com/internetarchive/wmd.git
+[exit 1]

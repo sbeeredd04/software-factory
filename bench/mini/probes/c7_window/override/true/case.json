@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Uses an inclusive end and drops the last item.",
+  "must_fail": [
+    "test_true_last_n"
+  ]
+}

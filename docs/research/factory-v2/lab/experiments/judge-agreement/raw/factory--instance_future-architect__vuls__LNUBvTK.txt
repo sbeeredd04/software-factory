@@ -1,0 +1,86 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES oval/util_test.go
+@@SRCFILES go.mod gost/gost.go oval/redhat.go oval/util.go
+@@AGENT head exit=1
+@@REGRESS headsrc exit=1 pass=0 fail=0
+@@AGENT fairbase exit=1
+FAIL	github.com/future-architect/vuls/oval [build failed]
+FAIL
+@@REGRESS base exit=0 pass=76 fail=0
+@@T $1 PASS TestDebian_Supported
+@@T $1 PASS TestDebian_Supported/7_is_supported
+@@T $1 PASS TestDebian_Supported/8_is_supported
+@@T $1 PASS TestDebian_Supported/9_is_supported
+@@T $1 PASS TestDebian_Supported/10_is_supported
+@@T $1 PASS TestDebian_Supported/11_is_supported
+@@T $1 PASS TestDebian_Supported/12_is_supported
+@@T $1 PASS TestDebian_Supported/13_is_not_supported_yet
+@@T $1 PASS TestDebian_Supported/14_is_not_supported_yet
+@@T $1 PASS TestDebian_Supported/empty_string_is_not_supported_yet
+@@T $1 PASS TestDebian_ConvertToModel
+@@T $1 PASS TestDebian_ConvertToModel/gost_Debian.ConvertToModel
+@@T $1 PASS TestDebian_detect
+@@T $1 PASS TestDebian_detect/fixed
+@@T $1 PASS TestDebian_detect/unfixed
+@@T $1 PASS TestDebian_detect/linux-signed-amd64
+@@T $1 PASS TestDebian_isKernelSourcePackage
+@@T $1 PASS TestDebian_isKernelSourcePackage/linux
+@@T $1 PASS TestDebian_isKernelSourcePackage/apt
+@@T $1 PASS TestDebian_isKernelSourcePackage/linux-5.10
+@@T $1 PASS TestDebian_isKernelSourcePackage/linux-grsec
+@@T $1 PASS TestDebian_isKernelSourcePackage/linux-base
+@@T $1 PASS TestSetPackageStates
+@@T $1 PASS TestParseCwe
+@@T $1 PASS TestUbuntu_Supported
+@@T $1 PASS TestUbuntu_Supported/14.04_is_supported
+@@T $1 PASS TestUbuntu_Supported/16.04_is_supported
+@@T $1 PASS TestUbuntu_Supported/18.04_is_supported
+@@T $1 PASS TestUbuntu_Supported/20.04_is_supported
+@@T $1 PASS TestUbuntu_Supported/20.10_is_supported
+@@T $1 PASS TestUbuntu_Supported/21.04_is_supported
+@@T $1 PASS TestUbuntu_Supported/empty_string_is_not_supported_yet
+@@T $1 PASS TestUbuntuConvertToModel
+@@T $1 PASS TestUbuntuConvertToModel/gost_Ubuntu.ConvertToModel
+@@T $1 PASS Test_detect
+@@T $1 PASS Test_detect/fixed
+@@T $1 PASS Test_detect/unfixed
+@@T $1 PASS Test_detect/linux-signed
+@@T $1 PASS Test_detect/linux-meta
+@@T $1 PASS TestUbuntu_isKernelSourcePackage
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/apt
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-aws
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-5.9
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-base
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/apt-utils
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-aws-edge
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-aws-5.15
+@@T $1 PASS TestUbuntu_isKernelSourcePackage/linux-lowlatency-hwe-5.15
+@@T $1 PASS TestPackNamesOfUpdate
+@@T $1 PASS TestSUSE_convertToModel
+@@T $1 PASS TestSUSE_convertToModel/2023-11-15
+@@T $1 PASS TestSUSE_convertToModel/href_ends_with_.html
+@@T $1 PASS TestSUSE_convertToModel/mix_SUSE_and_NVD
+@@T $1 PASS TestSUSE_convertToModel/mix_SUSE_and_NVD(by_old_goval-dictionary)
+@@T $1 PASS TestSUSE_convertToModel/NVD_only
+@@T $1 PASS TestSUSE_convertToModel/NVD_only(by_old_goval-dictionary)
+@@T $1 PASS TestSUSE_convertToModel/MITRE_only
+@@T $1 PASS TestUpsert
+@@T $1 PASS TestDefpacksToPackStatuses
+@@T $1 PASS TestIsOvalDefAffected
+@@T $1 PASS Test_rhelDownStreamOSVersionToRHEL
+@@T $1 PASS Test_rhelDownStreamOSVersionToRHEL/remove_centos.
+@@T $1 PASS Test_rhelDownStreamOSVersionToRHEL/remove_rocky.
+@@T $1 PASS Test_rhelDownStreamOSVersionToRHEL/noop
+@@T $1 PASS Test_rhelDownStreamOSVersionToRHEL/remove_minor
+@@T $1 PASS Test_lessThan
+@@T $1 PASS Test_lessThan/newVer_and_ovalmodels.Package_both_have_underscoreMinorversion.
+@@T $1 PASS Test_lessThan/only_newVer_has_underscoreMinorversion.
+@@T $1 PASS Test_lessThan/only_ovalmodels.Package_has_underscoreMinorversion.
+@@T $1 PASS Test_lessThan/neither_newVer_nor_ovalmodels.Package_have_underscoreMinorversion.
+@@T $1 PASS Test_ovalResult_Sort
+@@T $1 PASS Test_ovalResult_Sort/already_sorted
+@@T $1 PASS Test_ovalResult_Sort/sort
+@@T $1 PASS TestParseCvss2
+@@T $1 PASS TestParseCvss3
+@@DONE

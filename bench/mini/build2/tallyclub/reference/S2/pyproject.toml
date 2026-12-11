@@ -1,0 +1,6 @@
+[project]
+name = "tallyclub"
+version = "0.1.0"
+description = "Membership and court-booking ledger for a racquet club"
+requires-python = ">=3.12"
+dependencies = []

@@ -1,0 +1,1 @@
+This change adds a failure mode; its guard (NO_REJECT.md and helper files are never failed for having no command) passes on the base by design, so it lives in tests/test_verify_unrunnable_examples.py and runs in check.sh.

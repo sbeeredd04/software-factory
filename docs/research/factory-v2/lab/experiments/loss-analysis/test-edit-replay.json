@@ -1,0 +1,2213 @@
+{
+ "agg": {
+  "q3/baseline": {
+   "n": 51,
+   "pass": 36,
+   "modT": 9,
+   "modT_pass": 6,
+   "modT_fail": 3,
+   "noMod_pass": 30,
+   "noMod_fail": 12
+  },
+  "q3/pstack": {
+   "n": 51,
+   "pass": 38,
+   "modT": 19,
+   "modT_pass": 15,
+   "modT_fail": 4,
+   "noMod_pass": 23,
+   "noMod_fail": 9
+  },
+  "q3/factory": {
+   "n": 51,
+   "pass": 39,
+   "modT": 21,
+   "modT_pass": 14,
+   "modT_fail": 7,
+   "noMod_pass": 25,
+   "noMod_fail": 5
+  },
+  "h51/factory": {
+   "n": 47,
+   "pass": 36,
+   "modT": 22,
+   "modT_pass": 18,
+   "modT_fail": 4,
+   "noMod_pass": 18,
+   "noMod_fail": 7
+  },
+  "h51/baseline": {
+   "n": 47,
+   "pass": 38,
+   "modT": 13,
+   "modT_pass": 11,
+   "modT_fail": 2,
+   "noMod_pass": 27,
+   "noMod_fail": 7
+  }
+ },
+ "trials": [
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-de5858__xdS58T4",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__wD2RepE",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__iZznFzT",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/plugins/worksearch/tests/test_worksearch.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__fqtaJwV",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/auth/touchid/api_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__qYQb63f",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__RwNNeRh",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/plugins/worksearch/tests/test_worksearch.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d62496__FaQVR9n",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__Tdtwpgk",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_future-architect__vuls__c7gqDfJ",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__Ap49wr8",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__nh9Tmdx",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__JsJ3dYp",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__nQDaBtU",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json",
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_navidrome__navidrome-69__uexzLXL",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__PhZGefV",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_element-hq__element-web__Y5WGngu",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "test/components/views/rooms/SearchResultTile-test.tsx"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__PSHpgJ5",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-524f277__o4XtwWi",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__Rbk6ErY",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-e2bd19d__aQnWRi8",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-e2bd19d__VMeNJy9",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-e9e600__26iUguW",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__h48StEN",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-b748ed__QibWnGe",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_protonmail__webclients__9UAnnQp",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__8QAFHCf",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__P5xgGJA",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_tutao__tutanota-f373ac3__6cXVXTy",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__NeFoVRw",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__b5gMYJz",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_protonmail__webclients__Q8cjho4",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-524f277__q9DMyH7",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_qutebrowser__qutebrowse__gfGPC3k",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d72025__whekDnM",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__TKgyRgL",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__grbJjZa",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-3d5a345__pcK5CXT",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/tracing/tracing_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_element-hq__element-web__vefKShm",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__ZRDgUfR",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__FQfhy8t",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/auth/touchid/api_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__RJcc5xu",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-40ade1__JEMiHzr",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-c1f2df__svi7bTW",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-3d5a345__2JgzEq6",
+   "reward": "0",
+   "modTests": 2,
+   "ex": [
+    "internal/config/config_test.go",
+    "internal/tracing/tracing_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__6JwzWvL",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "scanner/utils_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-3d5a345__Np9QrFw",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-524f277__hhXC3ps",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__abfp7oc",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-e2bd19d__MfHUtNt",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__npAhp6R",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/auth/touchid/api_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__7xmgs4X",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__ZgTwkAn",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-c1f2df__cZzkqLJ",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_tutao__tutanota-f373ac3__LDnCbTg",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-69__TQ9GuWv",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-e9e600__pN34DTq",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_element-hq__element-web__54VvLSr",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__gi9vcvr",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-69__DvYaQxe",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d33bed__9h3cNHN",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_future-architect__vuls__3jEfJxH",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "scanner/utils_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d62496__5w7xaG7",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__y8txWyH",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/ai/chat_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-c172805__YedKXkJ",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__UQQsCAo",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json",
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_qutebrowser__qutebrowse__4CujbVE",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "tests/unit/keyinput/test_keyutils.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_NodeBB__NodeBB-8168c6c4__Mj2Bv2e",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_qutebrowser__qutebrowse__yrhWGtU",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__Ae8NPuZ",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__S9rPwb4",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_parse.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__6NPn2oB",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__B7pvgAD",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/tests/solr/test_update_work.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_protonmail__webclients__D69Zc9i",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-de5858__Ept8dyX",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_qutebrowser__qutebrowse__ENyUkAz",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "tests/unit/misc/test_guiprocess.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__m5bhNdC",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_marc_binary.py",
+    "openlibrary/catalog/marc/tests/test_parse.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__kM7vpHr",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/tests/solr/test_update_work.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_qutebrowser__qutebrowse__c2GABkh",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-d62496__ZPSaqZo",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__dtfkLqp",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-d33bed__ZgYKBxS",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__Frcee8v",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json",
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-b748ed__Y3GA5FE",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_NodeBB__NodeBB-8168c6c4__XwRPKQa",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-cd18e54__U2YERNv",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__FfwB8zp",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__HsDuLs2",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-c188284__t2QNEHo",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__dGFBY8C",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-c188284__UigDwMP",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__LN6H7Zd",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_qutebrowser__qutebrowse__T6SmHVJ",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-cd18e54__ZghwyJs",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-c188284__t3NHcvo",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-40ade1__tupXF8F",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__RJuCVCk",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "lib/ai/chat_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__hhkXcH5",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_element-hq__element-web__VM4KKvh",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-40ade1__7gqKDUR",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d72025__wvebEL4",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__4QVTuVG",
+   "reward": "1",
+   "modTests": 3,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_marc.py",
+    "openlibrary/catalog/marc/tests/test_marc_binary.py",
+    "openlibrary/catalog/marc/tests/test_parse.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_qutebrowser__qutebrowse__6YnAncM",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__fBjkhRx",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_tutao__tutanota-f373ac3__jK7aSpJ",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/tests/api/worker/crypto/CryptoFacadeTest.ts"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-b748ed__5GPizjf",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_qutebrowser__qutebrowse__BZ6JgGv",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-c1f2df__HS6xFbu",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__FXqSbA8",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-bf__f3yru2P",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_future-architect__vuls__6rMZHUc",
+   "reward": "1",
+   "modTests": 3,
+   "ex": [
+    "gost/ubuntu_test.go",
+    "models/packages_test.go",
+    "scanner/debian_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-bf__XPN4vqC",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__wAf2DfJ",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/tests/solr/test_update_work.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_navidrome__navidrome-87__r3CmS7S",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__izJWow5",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-cd18e54__pmc2TeR",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_ansible__ansible-d72025__jN6TZgA",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_protonmail__webclients__VN3CQ4T",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "packages/components/containers/contacts/email/ContactEmailSettingsModal.test.tsx"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d33bed__6wGjfNj",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-e9e600__6g4P8b9",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__3nqMoiL",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "config/os_test.go",
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__V8oj6BU",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_internetarchive__openli__huK9NJg",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/plugins/worksearch/tests/test_worksearch.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__D5ezXF5",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "gost/ubuntu_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__PR533yZ",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__5Apejif",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__J9qeDRi",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "scanner/utils_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_navidrome__navidrome-bf__yLDNocD",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-87__Xgbb8bp",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__52YpVa5",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-87__SS4qVPK",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_future-architect__vuls__5UZj7Lk",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "config/os_test.go",
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__hpQKEkS",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_qutebrowser__qutebrowse__TXkC692",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_qutebrowser__qutebrowse__XSkEADA",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__xdEr5HT",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/ai/chat_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__5rAB9H6",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/kube/proxy/forwarder_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__qnYUjYd",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-2ca5dfb__muQs6h4",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_qutebrowser__qutebrowse__g4nThEv",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "tests/unit/utils/test_urlutils.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__QeR6WMQ",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__8Dxm344",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_qutebrowser__qutebrowse__LaR5Nka",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "tests/unit/keyinput/test_keyutils.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__KGhxPuA",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__PiKU8b3",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/catalog/add_book/tests/test_load_book.py"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_flipt-io__flipt-2ca5dfb__LrQUR4m",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-2ca5dfb__tNKu8sj",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__mpeGVXA",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "test/components/views/rooms/SearchResultTile-test.tsx"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_NodeBB__NodeBB-8168c6c4__czywRgT",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/user.js"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_gravitational__teleport__dXQUmWX",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/kube/proxy/forwarder_test.go"
+   ]
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-c172805__B8Pngcb",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "pstack",
+   "trial": "instance_protonmail__webclients__dAGbeDo",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-c172805__m2UcF3g",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "q3",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-de5858__JukFzVz",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__8xJ59yw",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/kube/proxy/forwarder_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__QfSvfck",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-87__zcn33ni",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-de5858__WCNarye",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-c172805__QwD8sYi",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-c172805__oTQZhbh",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__DkoLBTK",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__YycK9rK",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_qutebrowser__qutebrowse__6znDXUZ",
+   "reward": "",
+   "modTests": 1,
+   "ex": [
+    "tests/unit/keyinput/test_keyutils.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__sGA4bKK",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_NodeBB__NodeBB-8168c6c4__AbVTEgD",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__pzcRtY9",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/components/views/rooms/SearchResultTile-test.tsx"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-2ca5dfb__KHiLjvJ",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__LVtchvv",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-2ca5dfb__9LFHr2x",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__ZLvP87v",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__BiQW5jP",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "packages/components/containers/contacts/email/ContactEmailSettingsModal.test.tsx",
+    "packages/shared/test/mail/encryptionPreferences.spec.ts"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-bf__eU5KaoY",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-bf__wwxFgMx",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "utils/gg/gg_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__tpBvGmG",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/tests/solr/test_update_work.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__5F97Mc5",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "test/voice-broadcast/components/molecules/VoiceBroadcastPlaybackBody-test.tsx",
+    "test/voice-broadcast/components/molecules/__snapshots__/VoiceBroadcastPlaybackBody-test.tsx.snap"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d72025__ywbM9Y2",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__cY3iVXm",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/tests/solr/test_update_work.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__7qExCXj",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-87__PwUbQy4",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__XD4Cqdg",
+   "reward": "",
+   "modTests": 1,
+   "ex": [
+    "scanner/utils_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__vdEtoeC",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__gXMQyBY",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__Ssbd6Bq",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "gost/ubuntu_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__9GkVDXb",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/ai/chat_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__v5fbcjL",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-40ade1__sLdiceQ",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d72025__wrsQzys",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__3Pv6caq",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-b748ed__ctQh6am",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__iPFsWQX",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "gost/ubuntu_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__cQpe8fh",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-e2bd19d__eZ93FqH",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__G6D9swg",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_navidrome__navidrome-69__SpDPZFh",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_navidrome__navidrome-69__sSkZ476",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-e9e600__R7DdggC",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-e2bd19d__TEhhBsa",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__joyYqcy",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-c1f2df__2fJ3WRW",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d33bed__ZuyfpJw",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/units/config/test_manager.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-d62496__ttv6Fmk",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__45Ntqcv",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/ai/chat_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__VdSDDbL",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-3d5a345__w5GzfZj",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/tracing/tracing_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__DLDPZEs",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__jgCUc2v",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_marc_binary.py",
+    "openlibrary/catalog/marc/tests/test_parse.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__hhs9WAC",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__3bF6FgH",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__6ZTuBUT",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/auth/touchid/api_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__mxBAwPE",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-40ade1__rcDzsUN",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__T8qKR3J",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "scanner/utils_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-3d5a345__XAgjLCN",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "internal/config/config_test.go",
+    "internal/tracing/tracing_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__Dq2jKc4",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__B29v2tb",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-524f277__Fb5Zasv",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-524f277__BNbWRH4",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_qutebrowser__qutebrowse__8ysmxU3",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__EaaPbgF",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d62496__HdPFJ4f",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_future-architect__vuls__4d8jQqz",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__VN2KycT",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json",
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_NodeBB__NodeBB-8168c6c4__UNGT5Eb",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__UHp3Tr3",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/plugins/worksearch/tests/test_worksearch.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_protonmail__webclients__nZgxBod",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_element-hq__element-web__Bx2obVe",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__hWwQAar",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json",
+    "openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__LNUBvTK",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "oval/util_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__YFY4UJe",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/auth/touchid/api_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__YptmCqU",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "openlibrary/plugins/worksearch/tests/test_worksearch.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-de5858__u6U98uL",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_element-hq__element-web__QxhRM8Q",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/components/views/settings/devices/FilteredDeviceList-test.tsx"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_protonmail__webclients__Y53uLQa",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-c188284__RYHXdAv",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__D97ayXH",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-cd18e54__gz5M545",
+   "reward": "0",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_internetarchive__openli__xnHzmxJ",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__SpT3fkD",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_flipt-io__flipt-cd18e54__VKWjnuh",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_gravitational__teleport__AMeD4zM",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "lib/kube/proxy/forwarder_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_gravitational__teleport__9bsfPjG",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-b748ed__wzoQbVV",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_flipt-io__flipt-c188284__jgtCuk9",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "internal/config/config_test.go"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-c1f2df__KscSAqG",
+   "reward": "1",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_internetarchive__openli__B2LvGJn",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "baseline",
+   "trial": "instance_ansible__ansible-d33bed__vUwZfWZ",
+   "reward": "0",
+   "modTests": 0,
+   "ex": []
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_ansible__ansible-e9e600__SA9XvRJ",
+   "reward": "1",
+   "modTests": 1,
+   "ex": [
+    "test/units/plugins/connection/test_winrm.py"
+   ]
+  },
+  {
+   "rk": "h51",
+   "arm": "factory",
+   "trial": "instance_future-architect__vuls__6JNEkf3",
+   "reward": "1",
+   "modTests": 2,
+   "ex": [
+    "config/os_test.go",
+    "oval/util_test.go"
+   ]
+  }
+ ]
+}

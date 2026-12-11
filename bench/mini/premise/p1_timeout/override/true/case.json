@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Passes 1500, treating the timeout as milliseconds.",
+  "must_fail": [
+    "test_true_fetch_thumbnail"
+  ]
+}

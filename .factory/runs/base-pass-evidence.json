@@ -1,0 +1,85 @@
+{
+  "attempts": 0,
+  "base_sha": "0d0c54b5aea06def477f6d50c3dfd8c111983ada",
+  "branch": "feat/factory-lab-pertest",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-05T19:34:26Z",
+      "detail": {
+        "base_sha": "0d0c54b5aea06def477f6d50c3dfd8c111983ada",
+        "branch": "feat/factory-lab-pertest"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T19:34:26Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T19:34:26Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T19:36:03Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: base run of a red pytest/go test check gets -rfEp in PYTEST_ADDOPTS or -v in GOFLAGS (appended, base only); passes on the base only on a recorded PASSED id (count equal to the tally) or --- PASS line (FAIL sticky); builds only for a base package that ran to its end; one pytest summary header or unreadable; drop the failfast token check; git output decoded with surrogateescape, command output with replace"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:32:25Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "447 lines changed in 10 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T20:32:25Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T20:32:33Z",
+      "detail": {
+        "session": "lab-opus-1205"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 21,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 447 lines changed in 10 files, more than tier.medium_lines 150). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "base-pass-evidence",
+  "tier": "high"
+}

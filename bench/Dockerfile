@@ -5,7 +5,10 @@
 # -p default later; re-check that when you raise CLAUDE_CODE_VERSION.
 FROM node:22.12.0-bookworm-slim
 
-ARG CLAUDE_CODE_VERSION=2.1.326
+# 2.1.332 for every arm: the lab protocol runs one Claude Code version across all arms.
+# Re-checked on the raise (code.claude.com/docs/en/headless, 2026-12-11): --bare "will become
+# the default for -p in a future release"; the page names no version where it already is.
+ARG CLAUDE_CODE_VERSION=2.1.332
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-pytest git ca-certificates \

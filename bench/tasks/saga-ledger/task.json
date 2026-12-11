@@ -1,0 +1,7 @@
+{
+  "id": "saga-ledger",
+  "kind": "saga",
+  "steps": 5,
+  "measures": "Five-step personal ledger saga: each follow-up (categories, multi-currency, budgets with rollover, JSON Lines storage with migration and deduplicating bank CSV import at 200k rows) must keep every earlier command, output format and data file working.",
+  "untouched": "fail"
+}

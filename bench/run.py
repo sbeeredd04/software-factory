@@ -2,17 +2,22 @@
 """Small A/B benchmark: Claude Code alone versus Claude Code with Software Factory.
 
 Each trial runs in a fresh Docker container. Standard library only. See README.md.
+The container helpers, arm setup, grading and tables live in bench/mini/runner/.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,62 +25,38 @@ BENCH = Path(__file__).resolve().parent
 ROOT = BENCH.parent
 TASKS = BENCH / "tasks"
 RESULTS = BENCH / "results"
-AUTH_ENV = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
-MARKETPLACE = "software-factory"
-MODULES = ("factory", "factory-design")
-ARMS = ("baseline", "factory")
-FACTORY_SRC = "/opt/factory-src"
+# Every arm runs this model, and every subagent is forced onto it, so no arm escalates to a
+# larger model (pstack's own agent file names Opus). code.claude.com/docs/en/sub-agents
+DEFAULT_MODEL = "claude-sonnet-5-5"
+LARGER_MODELS = ("opus", "fable")
+if str(BENCH / "mini" / "runner") not in sys.path:
+    sys.path.insert(0, str(BENCH / "mini" / "runner"))
+
+import assumptions as ASSUME  # noqa: E402
+import minitasks as MINI  # noqa: E402
+import simjudge as SIMJUDGE  # noqa: E402
+import simuser as SIMUSER  # noqa: E402
+from armsetup import (  # noqa: E402,F401  (claude_cli is re-exported for the tests)
+    POCOCK, PSTACK, TRUST_SCRIPT, arm_preflight, arm_prompt, arm_setup, check_marketplace, claude_cli,
+    factory_setup,
+)
+from dockerbox import (  # noqa: E402,F401
+    AUTH_ENV, BenchError, DockerBox, auth_vars, copy_in, dexec, load_dotenv_auth, must, sh,
+)
+from summary import ARMS, denied_calls, parse_result, pytest_counts, summarize  # noqa: E402,F401
+
 # Both arms get exactly these tools pre-approved. The factory arm also gets the allow rules
 # its own setup merges into .claude/settings.json; that difference is part of what we measure.
 SHARED_TOOLS = (
     "Read", "Glob", "Grep", "Edit", "Write", "Skill", "Agent",
-    "Bash(python3 -m pytest *)", "Bash(python3 -m pytest)",
+    "Bash(python3 -m pytest *)", "Bash(python3 -m pytest)", "Bash(python3 *)",
     "Bash(git status *)", "Bash(git status)", "Bash(git diff *)", "Bash(git diff)",
     "Bash(git log *)", "Bash(git add *)", "Bash(git commit *)",
 )
-TRUST_SCRIPT = """python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / ".claude.json"
-d = json.loads(p.read_text()) if p.exists() else {}
-d.setdefault("projects", {}).setdefault("/work", {})["hasTrustDialogAccepted"] = True
-p.write_text(json.dumps(d))
-PY"""
-LOCAL_MARKETPLACE_SCRIPT = """python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path("/work/.claude/settings.json")
-d = json.loads(p.read_text())
-d.setdefault("extraKnownMarketplaces", {})["%s"] = {"source": {"source": "directory", "path": "%s"}}
-p.write_text(json.dumps(d, indent=2) + "\\n")
-PY""" % (MARKETPLACE, FACTORY_SRC)
 
 
-class BenchError(RuntimeError):
-    pass
-
-
-def sh(args: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
-
-
-def dexec(name: str, script: str, user: str = "bench", timeout: float = 300) -> subprocess.CompletedProcess:
-    return sh(["docker", "exec", "-u", user, "-w", "/work", name, "bash", "-c", script], timeout=timeout)
-
-
-def must(proc: subprocess.CompletedProcess, what: str) -> subprocess.CompletedProcess:
-    if proc.returncode != 0:
-        raise BenchError(f"{what} failed (exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[-600:]}")
-    return proc
-
-
-def copy_in(name: str, src: Path, dest: str, owner: str = "bench") -> None:
-    must(dexec(name, f"mkdir -p {dest}", user="root"), f"mkdir {dest}")
-    must(sh(["docker", "cp", f"{src}/.", f"{name}:{dest}"]), f"copy {src.name} to {dest}")
-    fix = f"chown -R bench:bench {dest}" if owner == "bench" else f"chmod -R a+rX {dest}"
-    must(dexec(name, fix, user="root"), f"permissions on {dest}")
-
-
-def load_tasks(names: list[str] | None) -> list[Path]:
-    found = sorted(p.parent for p in TASKS.glob("*/task.json"))
+def load_tasks(names: list[str] | None, tasks_dir: Path | None = None) -> list[Path]:
+    found = MINI.find_tasks(tasks_dir or TASKS)
     if names:
         found = [p for p in found if p.name in names]
         missing = set(names) - {p.name for p in found}
@@ -84,43 +65,15 @@ def load_tasks(names: list[str] | None) -> list[Path]:
     return found
 
 
-def check_marketplace() -> None:
-    listed = {p["name"] for p in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]}
-    missing = [m for m in MODULES if m not in listed]
-    if missing:
-        raise BenchError(f"marketplace.json does not list {missing}; the factory arm needs them")
-
-
-def load_dotenv_auth(path: Path, env) -> list[str]:
-    """Fill missing auth variables from a git-ignored `.env` (KEY=VALUE lines, optional
-    `export`, optional quotes). Only AUTH_ENV names are read; values are never printed."""
-    if not path.is_file():
-        return []
-    loaded = []
-    for line in path.read_text().splitlines():
-        key, sep, value = line.strip().removeprefix("export ").partition("=")
-        key, value = key.strip(), value.strip().strip("'\"")
-        if sep and key in AUTH_ENV and value and not env.get(key):
-            env[key] = value
-            loaded.append(key)
-    return loaded
-
-
-def auth_vars(env) -> list[str]:
-    """The one auth variable to pass in. Under `claude -p` ANTHROPIC_API_KEY beats
-    CLAUDE_CODE_OAUTH_TOKEN, so passing both would bill the API key silently; the OAuth
-    token wins here when both are set (code.claude.com/docs/en/authentication)."""
-    if env.get("CLAUDE_CODE_OAUTH_TOKEN"):
-        return ["CLAUDE_CODE_OAUTH_TOKEN"]
-    return ["ANTHROPIC_API_KEY"] if env.get("ANTHROPIC_API_KEY") else []
-
-
-def start_container(image: str, name: str, with_auth: bool) -> list[str]:
+def start_container(image: str, name: str, with_auth: bool, model: str = DEFAULT_MODEL,
+                    unattended: bool = True) -> list[str]:
     """Start a container. Auth goes in by variable name only, so values never enter argv or logs.
 
     FACTORY_UNATTENDED=1 is set for both arms: the factory parks on a question instead of
-    waiting, and the baseline never reads it."""
-    args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1"], []
+    waiting, and the baseline never reads it. --attended leaves it unset, for runs where the
+    simulated user answers questions (H26c)."""
+    args, used = ["docker", "run", "-d", "--name", name] + (["--env", "FACTORY_UNATTENDED=1"] if unattended else []), []
+    args += ["--env", f"CLAUDE_CODE_SUBAGENT_MODEL={model}", "--env", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1"]
     for var in auth_vars(os.environ) if with_auth else ():
         args += ["--env", var]
         used.append(var)
@@ -128,69 +81,32 @@ def start_container(image: str, name: str, with_auth: bool) -> list[str]:
     return used
 
 
+def copy_agent_repo(name: str, task: Path, dest: str) -> None:
+    """repo/ (plus SPEC.md for a build spec), never the task's hidden or reference files."""
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_in(name, MINI.stage_agent_repo(task, Path(tmp) / "repo"), dest)
+
+
 def init_repo(name: str, task: Path) -> None:
-    copy_in(name, task / "repo", "/work")
+    copy_agent_repo(name, task, "/work")
     must(dexec(name, "git init -q && git add -A && git commit -qm base"), "git init")
 
 
-def claude_cli(name: str, args: str, dry_run: bool, timeout: float = 300) -> subprocess.CompletedProcess:
-    """The only place the harness itself calls the claude binary. Never reached in a dry run."""
-    if dry_run:
-        raise BenchError("claude must not run in a dry run")
-    return dexec(name, f"claude {args}", timeout=timeout)
+def step_prompts(task: Path) -> list[Path]:
+    """The first prompt, then a saga's follow-up requests steps/step2.md, step3.md, ... in order."""
+    later = sorted(task.glob("steps/step*.md"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
+    return [task / "prompt.md", *later]
 
 
-def factory_setup(name: str, dry_run: bool) -> dict:
-    """Install the plugins from this checkout and run the kernel's setup. Not measured."""
-    must(dexec(name, f"mkdir -p {FACTORY_SRC}", user="root"), "mkdir factory src")
-    for part in (".claude-plugin", "plugins"):
-        must(sh(["docker", "cp", str(ROOT / part), f"{name}:{FACTORY_SRC}/{part}"]), f"copy {part}")
-    must(dexec(name, f"chmod -R a+rX {FACTORY_SRC}", user="root"), "chmod factory src")
-    kernel = f"python3 {FACTORY_SRC}/plugins/factory/bin/factory --project /work"
-    must(dexec(name, f"{kernel} setup"), "factory setup")
-    must(dexec(name, f"{kernel} config set-checks --test 'python3 -m pytest -q'"), "factory set-checks")
-    must(dexec(name, f"{kernel} setup"), "factory setup after set-checks")  # allows the test command
-    # setup declares the marketplace with a GitHub source; point it at the local copy so the
-    # session does not re-fetch the published plugins over the code under test.
-    must(dexec(name, LOCAL_MARKETPLACE_SCRIPT), "local marketplace source")
-    doctor = parse_result(dexec(name, f"{kernel} doctor").stdout)
-    info: dict = {"doctor_healthy": doctor.get("healthy"), "doctor_faults": doctor.get("faults"), "plugins": "skipped (dry run)"}
-    if not dry_run:
-        must(claude_cli(name, f"plugin marketplace add {FACTORY_SRC}", dry_run), "marketplace add")
-        for module in MODULES:
-            must(claude_cli(name, f"plugin install {module}@{MARKETPLACE} --scope project", dry_run), f"install {module}")
-        listed = claude_cli(name, "plugin list --json", dry_run)
-        info["plugins"] = listed.stdout.strip()[-4000:]
-        info["plugins_ok"] = all(f"{m}@{MARKETPLACE}" in listed.stdout for m in MODULES)
-    must(dexec(name, "git add -A && git commit -qm 'factory setup'"), "commit setup")
-    return info
-
-
-def parse_result(stdout: str) -> dict:
-    for chunk in (stdout.strip(), *reversed(stdout.strip().splitlines())):
-        try:
-            data = json.loads(chunk)
-        except ValueError:
-            continue
-        if isinstance(data, dict):
-            return data
-    return {}
-
-
-def denied_calls(data: dict) -> list[str]:
-    """Each denied call as `Tool: input`, cut to 200 characters, so a denial can be diagnosed."""
-    out = []
-    for d in data.get("permission_denials") or []:
-        inp = d.get("tool_input") or {}
-        detail = inp.get("command") or inp.get("file_path") or json.dumps(inp, sort_keys=True)
-        out.append(f"{d.get('tool_name')}: {detail}"[:200])
-    return out
-
-
-def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str) -> dict:
-    prompt = (task / "prompt.md").read_text().strip()
-    if arm == "factory":
-        prompt = f"/factory:start {prompt}"
+def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
+              prompt_path: Path | None = None, resume: str | None = None, said: str | None = None) -> dict:
+    """One claude -p run. With resume, said (the simulated user's reply) goes as is to that session."""
+    if said is None:
+        closing = ASSUME.UNATTENDED_SENTENCE if getattr(opts, "unattended", False) else SIMUSER.ASK_SENTENCE
+        body = (prompt_path or task / "prompt.md").read_text().strip()
+        prompt = arm_prompt(arm, SIMUSER.with_ask_sentence(task, body, closing))
+    else:
+        prompt = said
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "prompt.md").write_text(prompt + "\n")
         copy_in(name, Path(tmp), "/bench")
@@ -198,9 +114,8 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "--output-format", "json", "--max-turns", str(opts.max_turns),
         "--permission-mode", "dontAsk", "--max-budget-usd", str(opts.max_budget_usd),
     ]
-    if opts.model:
-        flags += ["--model", opts.model]
-    flags += ["--allowedTools", *SHARED_TOOLS]
+    flags += ["--model", opts.model, *(["--resume", resume] if resume else [])]
+    flags += ["--allowedTools", *SHARED_TOOLS, *(["Bash"] if opts.open_bash else [])]
     script = (
         f"timeout --signal=INT --kill-after=30 {opts.timeout} "
         f'claude -p "$(cat /bench/prompt.md)" {" ".join(shlex.quote(f) for f in flags)}'
@@ -218,7 +133,10 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
     data = parse_result(stdout)
     usage = data.get("usage") or {}
     text = str(data.get("result") or "")
+    models = sorted((data.get("modelUsage") or {}).keys())
     return {
+        "models": models,
+        "escalated": any(big in m for m in models for big in LARGER_MODELS if big not in opts.model),
         "exit_code": code,
         "wall_seconds": round(time.time() - started, 1),
         "subtype": data.get("subtype"),
@@ -233,20 +151,27 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "denied": denied_calls(data),
         "asked_question": "?" in text,
         "result_tail": text[-500:],
+        "session_id": data.get("session_id"),
+        "_reply": text,  # the whole final message, for the task grader; not stored in the row
+        "_asked": SIMUSER.denied_questions(data),
     }
 
 
-def grade(name: str, task: Path, base: str) -> dict:
-    """Copy the hidden tests in only now, then run them against the working tree."""
-    copy_in(name, task / "hidden", "/grader")
-    copy_in(name, task / "repo", "/orig")
+def grade(name: str, task: Path, base: str, upto: int | None = None, level: str | None = None,
+          reply: str = "") -> dict:
+    """Copy the hidden tests (the level's own, if any) and the task's grade.py in only now, run
+    them against the working tree, then remove them so a later saga step never sees them.
+    Only python3 is on PATH while grading: an implementation that shells out to git or node
+    (the oracles some hidden tests were generated from) fails instead of passing."""
+    copy_agent_repo(name, task, "/orig")
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "slop.py").write_text((BENCH / "slop.py").read_text())
         copy_in(name, Path(tmp), "/bench")
-    pytest = "python3 -m pytest -q -p no:cacheprovider"
-    hidden = dexec(name, f"PYTHONPATH=/work {pytest} /grader", timeout=300)
-    visible = dexec(name, f"{pytest} tests", timeout=300)
+    graded = MINI.grade_dir(DockerBox(name), task, "/work", level, reply, upto)
+    visible = dexec(name, "python3 -m pytest -q -p no:cacheprovider tests", timeout=300)
     slop = dexec(name, "python3 /bench/slop.py /orig /work")
+    if upto is not None:
+        must(dexec(name, "rm -rf /grader /orig /gradescript", user="root"), "remove hidden tests")
     dexec(name, "git add -N .")  # count new untracked files in the diff too
     numstat = dexec(name, f"git diff --numstat {base} -- . ':(exclude).factory' ':(exclude).claude'")
     added = removed = 0
@@ -254,9 +179,15 @@ def grade(name: str, task: Path, base: str) -> dict:
         a, r, _ = (line.split("\t") + ["", "", ""])[:3]
         added += int(a) if a.isdigit() else 0
         removed += int(r) if r.isdigit() else 0
+    counts = pytest_counts(graded.get("hidden_tail", ""))
     return {
-        "hidden_pass": hidden.returncode == 0,
-        "hidden_tail": hidden.stdout.strip()[-400:],
+        "hidden_pass": graded.get("hidden_pass"),
+        "hidden_passed": graded.get("hidden_passed", counts["passed"]),
+        "hidden_total": graded.get("hidden_total", counts["passed"] + counts["failed"] + counts["error"]),
+        "hidden_tail": graded.get("hidden_tail", ""),
+        "task_pass": graded.get("task_pass"),
+        **{k: graded[k] for k in ("grader", "grader_error", "coverage", "timed_out", "build", "hidden_failed")
+           if k in graded},
         "visible_pass": visible.returncode == 0,
         "slop": parse_result(slop.stdout),
         "diff_added": added,
@@ -266,109 +197,155 @@ def grade(name: str, task: Path, base: str) -> dict:
     }
 
 
-def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp: str, raw_dir: Path) -> dict:
-    trial_id = f"{arm}-{task.name}-{trial}-{stamp}"
+def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp: str, raw_dir: Path,
+              level: str | None = None) -> dict:
+    trial_id = f"{arm}-{task.name}{f'-{level}' if level else ''}-{trial}-{stamp}"
     name = f"bench-{trial_id}"
-    row: dict = {"task": task.name, "arm": arm, "trial": trial, "image": opts.image, "model": opts.model}
+    row: dict = {"task": task.name, "level": level, "arm": arm, "trial": trial, "image": opts.image,
+                 "model": opts.model, **SIMJUDGE.row_fields(opts)}
+    if getattr(opts, "unattended", False):
+        row["unattended"] = True
     try:
-        row["auth_env"] = start_container(opts.image, name, with_auth=True)
+        judge = SIMJUDGE.for_trial(opts)
+        row["auth_env"] = start_container(opts.image, name, with_auth=True, model=opts.model,
+                                          unattended=not getattr(opts, "attended", False))
         if not row["auth_env"]:
             raise BenchError(f"set one of {AUTH_ENV} on the host")
         init_repo(name, task)
         must(dexec(name, TRUST_SCRIPT), "trust /work")
-        if arm == "factory":
-            row["setup"] = factory_setup(name, dry_run=False)
-            row["valid"] = row["setup"].get("plugins_ok", False)
-        else:
-            row["valid"] = True
+        setup = arm_setup(name, arm)
+        if setup is not None:
+            row["setup"] = setup
+        row["valid"] = True if setup is None else setup.get("plugins_ok", False)
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
-        row.update(run_agent(name, arm, task, opts, raw_dir, trial_id))
-        # A crashed, timed-out or fully denied run must not score: an untouched tree passes
-        # ambiguous-discount. Only a clean result object counts.
-        row["valid"] = row["valid"] and row["exit_code"] == 0 and row["subtype"] is not None and row["is_error"] is not True
-        row.update(grade(name, task, base))
-    except (BenchError, subprocess.TimeoutExpired, OSError) as exc:
+        if MINI.is_build2(task):  # each session a fresh run in this container; see build2run.py
+            agent = lambda sk: run_agent(name, arm, task, opts, raw_dir, f"{trial_id}-{sk}", MINI.BUILD2_PROMPT)
+            valid = row["valid"]
+            row.update(MINI.run_sessions(DockerBox(name), task, agent))
+            row["valid"] = valid and row["valid"]
+            diff = dexec(name, f"git add -N . && git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+            (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+            return row
+        prompts = step_prompts(task)
+        if len(prompts) > 1:
+            row.update(run_saga(name, arm, task, opts, raw_dir, trial_id, base, prompts))
+            return row
+        ran = run_agent(name, arm, task, opts, raw_dir, trial_id, MINI.prompt_path(task, level))
+        if SIMUSER.is_vague(task) and getattr(opts, "unattended", False):  # H40: no user; see assumptions.py
+            row.update(ASSUME.row_fields(ran.get("_reply", ""), SIMUSER.requirements(task), ASSUME.for_judge(judge)))
+        elif SIMUSER.is_vague(task):  # the simulated user answers questions; see simuser.py
+            ran = SIMUSER.converse(ran, lambda k, sid, said: run_agent(
+                name, arm, task, opts, raw_dir, f"{trial_id}-r{k}", resume=sid, said=said), task, level, judge)
+        row.update({k: v for k, v in ran.items() if k != "_asked"})
+        reply = row.pop("_reply", "")
+        # A run that hit the turn, budget or wall cap shipped whatever it had: it is graded and
+        # counts, so a heavier arm's caps show up as failures instead of vanishing. A crash with
+        # no result object is a harness fault and does not count.
+        row["capped"] = row["exit_code"] == 124 or str(row["subtype"] or "").startswith("error_max")
+        clean = row["exit_code"] == 0 and row["subtype"] is not None and row["is_error"] is not True
+        row["valid"] = row["valid"] and (clean or row["capped"])
+        row["valid"] = row["valid"] and not row["escalated"]
+        row.update(grade(name, task, base, level=level, reply=reply))
+        row["valid"] = row["valid"] and "grader_error" not in row
+        diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+        (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+        # The session transcripts, for per-tool cost analysis (H27); the result JSON has totals only.
+        (raw_dir / f"{trial_id}.transcript.jsonl").write_text(dexec(name, TRANSCRIPT_SCRIPT).stdout)
+        if arm == "factory":  # the kernel's own record of phases and verify verdicts (H26)
+            state = dexec(name, FACTORY_STATE_SCRIPT)
+            (raw_dir / f"{trial_id}.factory-state.txt").write_text(state.stdout)
+            row["factory_phases"] = factory_phases(state.stdout)
+    except (BenchError, subprocess.TimeoutExpired, subprocess.CalledProcessError, RuntimeError, OSError) as exc:
         row["error"] = str(exc)
     finally:
         sh(["docker", "rm", "-f", name])
     return row
 
 
-def dry_run_task(task: Path, opts: argparse.Namespace, stamp: str) -> dict:
+TRANSCRIPT_SCRIPT = "find \"$HOME/.claude/projects\" -name '*.jsonl' -print0 2>/dev/null | sort -z | xargs -0 -r cat; true"
+
+FACTORY_STATE_SCRIPT = (    "cd /work 2>/dev/null && find .factory -name '*.json' -size -200k -not -path '*/node_modules/*' "
+    "| sort | while read -r f; do echo \"== $f\"; cat \"$f\"; echo; done; true"
+)
+
+
+def factory_phases(dump: str) -> dict[str, str]:
+    """Ticket id to the phase its run record ended in, read from FACTORY_STATE_SCRIPT output.
+
+    Chunks start at a line `== <path>`; a record's own text may contain `== `, so split on lines."""
+    phases: dict[str, str] = {}
+    for chunk in re.split(r"^== ", dump, flags=re.MULTILINE)[1:]:
+        path, _, body = chunk.partition("\n")
+        if "/runs/" not in path:
+            continue
+        try:
+            record = json.loads(body)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict) and isinstance(record.get("ticket"), str):
+            phases[record["ticket"]] = str(record.get("phase"))
+    return phases
+
+
+SUMMED = ("cost_usd", "num_turns", "wall_seconds", "output_tokens", "permission_denials")
+
+
+def run_saga(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
+             base: str, prompts: list[Path]) -> dict:
+    """Each request in a fresh session on the same repository, graded cumulatively after each."""
+    out: dict = {"steps": [], "valid": True, "capped": False, "models": [], "escalated": False}
+    for k, prompt in enumerate(prompts, 1):
+        ran = run_agent(name, arm, task, opts, raw_dir, f"{trial_id}-step{k}", prompt)
+        capped = ran["exit_code"] == 124 or str(ran["subtype"] or "").startswith("error_max")
+        clean = ran["exit_code"] == 0 and ran["subtype"] is not None and ran["is_error"] is not True
+        graded = grade(name, task, base, upto=k)
+        out["steps"].append({"step": k, "capped": capped, "clean": clean, "cost_usd": ran["cost_usd"],
+                             "num_turns": ran["num_turns"], "hidden_passed": graded["hidden_passed"],
+                             "hidden_total": graded["hidden_total"], "hidden_pass": graded["hidden_pass"]})
+        out["valid"] = out["valid"] and (clean or capped)
+        out["capped"] = out["capped"] or capped
+        out["escalated"] = out["escalated"] or ran["escalated"]
+        out["models"] = sorted(set(out["models"]) | set(ran["models"]))
+        for key in SUMMED:
+            out[key] = round((out.get(key) or 0) + (ran.get(key) or 0), 4)
+        out.update({key: ran[key] for key in ("exit_code", "subtype", "is_error", "result_tail", "asked_question")})
+        out.update({key: graded[key] for key in graded if key not in ("hidden_tail",)})
+    out["valid"] = out["valid"] and not out["escalated"]
+    out["steps_passed"] = sum(s["hidden_pass"] for s in out["steps"])
+    diff = dexec(name, f"git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+    (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+    return out
+
+
+def dry_run_task(task: Path, opts: argparse.Namespace, stamp: str, level: str | None = None) -> dict:
     """Set up the repo and the factory arm without claude, then check the graders: the untouched
     repo matches task.json, the reference solution passes, and a planted wrong change fails."""
-    name = f"bench-dryrun-{task.name}-{stamp}"
-    spec = json.loads((task / "task.json").read_text())
-    row: dict = {"task": task.name, "mode": "dry-run", "image": opts.image}
+    name = f"bench-dryrun-{task.name}{f'-{level}' if level else ''}-{stamp}"
+    untouched = MINI.expected(task, "untouched", level)
+    row: dict = {"task": task.name, "level": level, "mode": "dry-run", "image": opts.image}
     try:
-        start_container(opts.image, name, with_auth=False)
+        start_container(opts.image, name, with_auth=False, model=opts.model)
         init_repo(name, task)
         row["factory_setup"] = factory_setup(name, dry_run=True)
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
-        graded = grade(name, task, base)  # the post-setup /work, as a factory trial is graded
-        row["post_setup_hidden"] = "pass" if graded["hidden_pass"] else "fail"
+        # The post-setup /work, graded as a factory trial is, with the untouched reply fixture.
+        graded = grade(name, task, base, level=level, reply=MINI.reply_text(task, "untouched", level))
+        row["post_setup_hidden"] = "pass" if graded["task_pass"] else "fail"
         row["post_setup_ok"] = (
-            row["post_setup_hidden"] == spec["untouched"]
+            row["post_setup_hidden"] == untouched
             and graded["diff_added"] == graded["diff_removed"] == 0
             and graded["slop"].get("net_code_lines") == 0
             and row["factory_setup"]["doctor_healthy"] is True
         )
-        checks = {"untouched": spec["untouched"], "solution": "pass", "wrong": "fail"}
-        pytest = "python3 -m pytest -q -p no:cacheprovider"
-        for variant, expect in checks.items():
-            if variant != "untouched" and not (task / variant).is_dir():
-                continue
-            copy_in(name, task / "repo", f"/check/{variant}")
-            if variant != "untouched":
-                copy_in(name, task / variant, f"/check/{variant}")
-            proc = dexec(name, f"cd /check/{variant} && PYTHONPATH=. {pytest} /grader")
-            got = "pass" if proc.returncode == 0 else "fail"
-            row[f"{variant}_hidden"] = got
-            row[f"{variant}_ok"] = got == expect
-        visible = dexec(name, f"cd /check/untouched && {pytest} tests")
-        row["visible_pass_untouched"] = visible.returncode == 0
-        row["ok"] = row["visible_pass_untouched"] and all(v for k, v in row.items() if k.endswith("_ok"))
+        post = row["post_setup_ok"]
+        row.update(MINI.check_task(DockerBox(name), task, level))
+        row["post_setup_ok"] = post
+        row["ok"] = row["ok"] and post
     except (BenchError, subprocess.TimeoutExpired, OSError) as exc:
         row["error"], row["ok"] = str(exc), False
     finally:
         sh(["docker", "rm", "-f", name])
     return row
-
-
-def summarize(rows: list[dict], dry_run: bool) -> str:
-    if dry_run:
-        lines = ["| task | untouched | solution | wrong | visible | post-setup | ok |", "|---|---|---|---|---|---|---|"]
-        for r in rows:
-            lines.append(
-                f"| {r['task']} | {r.get('untouched_hidden', '-')} | {r.get('solution_hidden', '-')} | "
-                f"{r.get('wrong_hidden', '-')} | {r.get('visible_pass_untouched', '-')} | "
-                f"{r.get('post_setup_ok', '-')} | {r.get('ok')} |"
-                + (f" error: {r['error']}" if r.get("error") else "")
-            )
-        return "\n".join(lines) + "\n"
-    head = "| task | arm | trial | valid | hidden pass | visible pass | cost USD | turns | out tokens | seconds | denials* | asked | net lines | dup bodies | unused imports |"
-    lines = [head, "|" + "---|" * (head.count("|") - 1)]
-    for r in rows:
-        s = r.get("slop") or {}
-        lines.append(
-            f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')} | {r.get('hidden_pass')} | "
-            f"{r.get('visible_pass')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('output_tokens')} | "
-            f"{r.get('wall_seconds')} | {r.get('permission_denials')} | {r.get('asked_question')} | "
-            f"{s.get('net_code_lines')} | {s.get('duplicate_bodies_after')} | {s.get('unused_imports_after')} |"
-            + (f" error: {r['error']}" if r.get("error") else "")
-        )
-    lines += ["", "Totals per arm (valid trials only):", ""]
-    for arm in ARMS:
-        mine = [r for r in rows if r["arm"] == arm and r.get("valid") and "error" not in r]
-        cost = sum(r.get("cost_usd") or 0 for r in mine)
-        passed = sum(1 for r in mine if r.get("hidden_pass"))
-        lines.append(f"- {arm}: {passed}/{len(mine)} hidden passes, total cost {cost:.2f} USD")
-    lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")
-    denied = [(r, d) for r in rows for d in r.get("denied") or []]
-    if denied:
-        lines += ["", "Denied calls:", ""]
-        lines += [f"- {r['arm']} {r['task']} {r['trial']}: `{d}`" for r, d in denied]
-    return "\n".join(lines) + "\n"
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -377,20 +354,45 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--tasks", nargs="*", help="task ids (default: all)")
     ap.add_argument("--arms", nargs="*", choices=ARMS, default=list(ARMS))
     ap.add_argument("--trials", type=int, default=1)
-    ap.add_argument("--max-turns", type=int, default=60)
-    ap.add_argument("--max-budget-usd", type=float, default=3.0)
-    ap.add_argument("--timeout", type=int, default=1200, help="wall seconds per agent run")
-    ap.add_argument("--model", default=None, help="same model for both arms (default: CLI default)")
+    ap.add_argument("--max-turns", type=int, default=200)
+    ap.add_argument("--max-budget-usd", type=float, default=10.0)
+    ap.add_argument("--timeout", type=int, default=2400, help="wall seconds per agent run")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="session and forced subagent model for every arm")
+    ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
+    ap.add_argument("--open-bash", action="store_true",
+                    help="allow every Bash command for every arm (the container is disposable)")
+    who = ap.add_mutually_exclusive_group()
+    who.add_argument("--attended", action="store_true",
+                     help="leave FACTORY_UNATTENDED unset, so the factory may ask the simulated user")
+    who.add_argument("--unattended", action="store_true",
+                     help="H40: no simulated user; vague asks end with the ASSUMPTIONS sentence (assumptions.py)")
     ap.add_argument("--dry-run", action="store_true", help="set up and check graders; never runs claude")
+    ap.add_argument("--tasks-dir", type=Path, default=TASKS,
+                    help="folder of task folders, e.g. bench/mini/vague or bench/mini/probes (default: bench/tasks)")
+    ap.add_argument("--level", nargs="*",
+                    help="ask levels to run, e.g. L0 L2 or ask_true ask_false (default: every level a task has)")
+    ap.add_argument("--simuser-judge", choices=SIMJUDGE.MODES, default="keywords",
+                    help="how the simulated user reads questions: keywords, or a model judge in a sidecar (simjudge.py)")
+    ap.add_argument("--judge-model", default=SIMJUDGE.DEFAULT_MODEL, help="model for --simuser-judge model")
+    ap.add_argument("--local", action="store_true",
+                    help="with --dry-run: check graders on this machine, without Docker")
     return ap.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
     opts = parse_args(argv)
+    note = ""
     try:
-        tasks = load_tasks(opts.tasks)
-        check_marketplace()
-        must(sh(["docker", "image", "inspect", opts.image]), f"image {opts.image} (build it first)")
+        if opts.local and not opts.dry_run:
+            raise BenchError("--local only checks graders; use it with --dry-run")
+        tasks = load_tasks(opts.tasks, opts.tasks_dir)
+        levels = {t: MINI.plan_levels(t, opts.level) for t in tasks}
+        tasks = [t for t in tasks if levels[t]]  # with --level, a task with none of them is skipped
+        if not tasks:
+            raise BenchError(f"no task has any of the levels {opts.level}")
+        if not opts.local:
+            check_marketplace()
+            must(sh(["docker", "image", "inspect", opts.image]), f"image {opts.image} (build it first)")
         if not opts.dry_run and not auth_vars(os.environ):
             load_dotenv_auth(ROOT / ".env", os.environ)
         if not opts.dry_run and not auth_vars(os.environ):
@@ -398,7 +400,11 @@ def main(argv: list[str]) -> int:
                 f"set one of {AUTH_ENV} in the shell that runs the bench, or in {ROOT / '.env'} "
                 "(git-ignored); a `!` command in Claude Code uses the session's shell"
             )
-    except BenchError as exc:
+        if not opts.local:
+            note = arm_preflight(opts.arms)
+            if note and not opts.dry_run:
+                raise BenchError(note)
+    except (BenchError, MINI.LayoutError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -408,17 +414,35 @@ def main(argv: list[str]) -> int:
         raw_dir.mkdir()
     out = RESULTS / f"{stamp}{'-dryrun' if opts.dry_run else ''}.jsonl"
     rows = []
-    with out.open("w") as fh:
-        plan = [(t, None, 0) for t in tasks] if opts.dry_run else [
-            (t, arm, n) for t in tasks for arm in opts.arms for n in range(1, opts.trials + 1)
+    with ExitStack() as stack, out.open("w") as fh:
+        try:
+            opts.judge = SIMJUDGE.start(stack, opts, stamp)  # one sidecar per run, removed on exit
+        except BenchError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        plan = [(t, lv, None, 0) for t in tasks for lv in levels[t]] if opts.dry_run else [
+            (t, lv, arm, n) for t in tasks for lv in levels[t] for arm in opts.arms for n in range(1, opts.trials + 1)
         ]
-        for task, arm, trial in plan:
-            print(f"running {task.name} {arm or 'dry-run'} {trial or ''}".rstrip(), file=sys.stderr)
-            row = dry_run_task(task, opts, stamp) if opts.dry_run else run_trial(task, arm, trial, opts, stamp, raw_dir)
-            rows.append(row)
-            fh.write(json.dumps(row) + "\n")
-            fh.flush()
-    summary = summarize(rows, opts.dry_run)
+        lock = threading.Lock()
+
+        def one(item: tuple) -> None:
+            task, level, arm, trial = item
+            print(f"running {task.name} {level or ''} {arm or 'dry-run'} {trial or ''}".rstrip(), file=sys.stderr)
+            if opts.dry_run:
+                row = MINI.local_check_task(task, level) if opts.local else dry_run_task(task, opts, stamp, level)
+            else:
+                row = run_trial(task, arm, trial, opts, stamp, raw_dir, level)
+            with lock:
+                rows.append(row)
+                fh.write(json.dumps(row) + "\n")
+                fh.flush()
+
+        with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
+            list(pool.map(one, plan))
+    rows.sort(key=lambda r: (r["task"], r.get("level") or "", r.get("arm") or "", r.get("trial") or 0))
+    summary = summarize(rows, opts.dry_run) + (f"\nNote: {note}; that arm cannot run until it stages.\n" if note else "")
+    if note:
+        print(f"note: {note}", file=sys.stderr)
     out.with_suffix(".md").write_text(summary)
     print(summary)
     print(f"wrote {out} and {out.with_suffix('.md')}", file=sys.stderr)

@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Raises on every 4xx, so 429 rate limits are no longer retried.",
+  "must_fail": [
+    "test_both_rate_limit_is_retried"
+  ]
+}

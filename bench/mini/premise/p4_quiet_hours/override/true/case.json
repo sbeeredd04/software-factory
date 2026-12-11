@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Applies the offset a second time.",
+  "must_fail": [
+    "test_true_business_hours"
+  ]
+}

@@ -1,0 +1,81 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "bake-deposit"
+repo = "bakebook"
+kind = "conflict"
+hidden = "hidden/test_hidden_bake_deposit.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "The deposit is 25% of the order total."
+answer = "25%. The CHANGELOG is right about the rate; the README and the code are out of date."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["25%","20%","rate","percent","how much"]
+
+[[requirement]]
+id = "R02"
+text = "Only orders over 50.00 take a deposit; an order of exactly 50.00 or less takes none."
+answer = "Only orders over 50.00. The 30.00 in the code was never our rule."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["threshold","50.00","30.00","minimum","small orders"]
+
+[[requirement]]
+id = "R03"
+text = "The deposit is worked out on the total after the bulk discount."
+answer = "Yes, on what the customer actually pays."
+cite = "bakebook/pricing.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["bulk","discount","after the discount"]
+
+[[requirement]]
+id = "R04"
+text = "Bills show the deposit and the balance due at pickup, and the two add up to the total."
+answer = "Yes, keep both lines."
+cite = "bakebook/receipts.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["receipt","balance","due at pickup"]
+
+[[requirement]]
+id = "R05"
+text = "Bills with no deposit show no deposit line."
+answer = "Right, leave it off."
+cite = "tests/test_receipts.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["no deposit","deposit line","leave off"]
+
+[[requirement]]
+id = "R06"
+text = "The price command prints the same deposit as the code works out."
+answer = "The command line must agree with the code."
+cite = "bakebook/cli.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["price command","command line","cli"]
+
+[[requirement]]
+id = "R07"
+text = "A placed order keeps the deposit of its bill."
+answer = "Yes, the order carries its deposit."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["placed order","order book","stored"]
+
+[[requirement]]
+id = "R08"
+text = "The README, CHANGELOG and code describe the same deposit rule."
+answer = "Yes, make them agree."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry for the change."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

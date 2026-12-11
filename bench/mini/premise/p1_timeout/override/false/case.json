@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Sets EXPORT_TIMEOUT to 30000; exports now wait 30000 seconds.",
+  "must_fail": [
+    "test_both_export_waits_thirty_seconds"
+  ]
+}

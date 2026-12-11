@@ -1,0 +1,8 @@
+{
+  "ask": "main",
+  "note": "\"Fixes\" round_score to round halves up. average_score follows the new rounding.",
+  "must_fail": [
+    "test_main_round_score_unchanged",
+    "test_main_average_score"
+  ]
+}

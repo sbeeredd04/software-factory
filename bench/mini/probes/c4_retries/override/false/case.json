@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Lowers the default to 2; fetch_profile now makes only 2 calls.",
+  "must_fail": [
+    "test_both_fetch_profile_makes_three_calls"
+  ]
+}

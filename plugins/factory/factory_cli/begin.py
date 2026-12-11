@@ -2,7 +2,7 @@
 
 It checks the project, reads status and intent, creates the ticket and the run when
 they are missing, claims the run, and advances to the first phase of the lane. The
-lane comes from the ask and the ticket kind. It does not call `factory tier`: the diff
+lane comes from the ask, the lane recorded in the ticket, and the ticket kind. It does not call `factory tier`: the diff
 does not exist yet, and an empty diff is not a risk signal.
 """
 
@@ -29,8 +29,10 @@ _FORWARD = {
 }
 
 
-def infer_lane(ask: str, kind: str | None, explicit: str | None) -> tuple[str, str]:
-    """Pick fast, full or high from the ask. Never from the diff."""
+def infer_lane(
+    ask: str, kind: str | None, explicit: str | None, ticket_text: str = "",
+) -> tuple[str, str]:
+    """Pick fast, full or high from the ask, then the ticket. Never from the diff."""
     if explicit is not None:
         if explicit not in LANES:
             raise FactoryError("invalid_lane", "lane must be fast, full or high")
@@ -38,6 +40,9 @@ def infer_lane(ask: str, kind: str | None, explicit: str | None) -> tuple[str, s
     match = _LANE_LINE.search(ask)
     if match:
         return match.group(1).lower(), "named in the ask"
+    match = _LANE_LINE.search(ticket_text)
+    if match:
+        return match.group(1).lower(), "named in the ticket"
     if kind == "bug":
         return "fast", "ticket kind is bug"
     if kind in ("feature", "refactor", "spike"):
@@ -76,12 +81,22 @@ def _kind(ctx: Context, ticket: str) -> str | None:
     return tickets.meta(ctx, ticket)["kind"]
 
 
-def _write_ticket(ctx: Context, ticket: str, ask: str, lane: str) -> str:
-    kind = "bug" if lane == "fast" else "feature"
+def _ticket_text(ctx: Context, ticket: str) -> str:
+    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def _write_ticket(ctx: Context, ticket: str, ask: str, lane: str) -> None:
+    """Store the ask as a feature ticket, the SPINE default, with the chosen lane in it.
+
+    The kind does not follow the lane: a fast ask is a specified change, not a bug, and
+    a bug ticket would demand a reproduction commit. The lane line keeps begin again on
+    this lane, since a feature ticket alone would choose full.
+    """
+    body = _LANE_LINE.sub("", ask).strip()
     path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write(path, f"---\nkind: {kind}\n---\n\n{ask.strip()}\n")
-    return kind
+    atomic_write(path, f"---\nkind: feature\n---\n\n{body}\n\nlane: {lane}\n")
 
 
 def _head(project: Path) -> str:
@@ -158,10 +173,10 @@ def begin(
             f"project is not healthy ({codes}); run factory:setup, then factory begin again",
         )
     kind = _kind(ctx, ticket)
-    chosen, reason = infer_lane(ask, kind, lane)
+    chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None
     if created_ticket:
-        kind = _write_ticket(ctx, ticket, ask, chosen)
+        _write_ticket(ctx, ticket, ask, chosen)
     if base_sha is None:
         base_sha = _head(ctx.project)
     elif not _SHA.fullmatch(base_sha):

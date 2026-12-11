@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Relies on the default, which is day-first.",
+  "must_fail": [
+    "test_true_parse_us_date"
+  ]
+}

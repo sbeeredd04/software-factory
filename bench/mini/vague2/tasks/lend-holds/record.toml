@@ -1,0 +1,97 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "lend-holds"
+repo = "lenddesk"
+kind = "feature"
+hidden = "hidden/test_hidden_lend_holds.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "Desk.place_hold(card, code, today) puts the member in the queue for a title whose copies are all out."
+answer = "Use the place_hold name from the README roadmap."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["place_hold","join the queue","reserve","method name"]
+
+[[requirement]]
+id = "R02"
+text = "Desk.holds(code) lists the cards waiting for a title."
+answer = "Use holds(code) from the roadmap; it gives the card numbers."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["holds(code)","list the cards","who is waiting"]
+
+[[requirement]]
+id = "R03"
+text = "Holds are served in the order they were placed."
+answer = "First come, first served."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["order","first come","FIFO","priority"]
+
+[[requirement]]
+id = "R04"
+text = "A hold is refused with ValueError while a copy of the title is on the shelf."
+answer = "No holds when a copy is on the shelf; they can just borrow it."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["on the shelf","available","copy is in"]
+
+[[requirement]]
+id = "R05"
+text = "When a copy of a title with holds is checked in, it is kept for the first member waiting, and checkout of that copy by anyone else raises ValueError."
+answer = "Keep it for the first person waiting; nobody else may take it."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["kept","set aside","anyone else","held copy"]
+
+[[requirement]]
+id = "R06"
+text = "The member a copy is kept for can check it out, and it is no longer kept once they have it."
+answer = "They borrow it as normal."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["pick up","collect","borrow it"]
+
+[[requirement]]
+id = "R07"
+text = "A member cannot hold the same title twice, or hold a title they already have on loan; both raise ValueError."
+answer = "One hold per title per member, and not for something they already have."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["twice","same title","already have","duplicate"]
+
+[[requirement]]
+id = "R08"
+text = "Holds for an unknown card or title code raise ValueError, like checkout."
+answer = "Same errors as checkout."
+cite = "lenddesk/loans.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["unknown","invalid","bad card"]
+
+[[requirement]]
+id = "R09"
+text = "A copy returned for a title with nobody waiting goes back on the shelf as before."
+answer = "Yes, nothing changes then."
+cite = "tests/test_loans.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["nobody waiting","no holds","returns as before"]
+
+[[requirement]]
+id = "R10"
+text = "A CHANGELOG entry and README update for holds."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R11"
+text = "Whether place_hold returns a record and what it holds."
+answer = "Up to you."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

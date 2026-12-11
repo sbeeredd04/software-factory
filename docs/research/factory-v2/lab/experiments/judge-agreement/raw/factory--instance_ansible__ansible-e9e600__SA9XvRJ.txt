@@ -1,0 +1,24 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/plugins/connection/test_winrm.py
+@@SRCFILES changelogs/fragments/winrm-kinit-no-pexpect.yml lib/ansible/plugins/connection/winrm.py
+@@AGENT head exit=0
+============================== 28 passed in 0.36s ==============================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit2': The command was not found or was not executable: kinit2.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+______________________ TestWinRMKerbAuth.test_kinit_error ______________________
+test/units/plugins/connection/test_winrm.py:292: in test_kinit_error
+E   AssertionError: assert 'Kerberos aut...table: kinit.' == 'Kerberos aut...default realm'
+______________ TestWinRMKerbAuth.test_kinit_error_pass_in_output _______________
+test/units/plugins/connection/test_winrm.py:308: in test_kinit_error_pass_in_output
+E   AssertionError: assert 'Kerberos aut...table: kinit.' == 'Kerberos aut...t\n<redacted>'
+E     - Kerberos auth failure for principal username: Error with kinit
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+@@REGRESS base skipped
+@@DONE

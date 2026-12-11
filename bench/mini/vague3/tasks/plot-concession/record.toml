@@ -1,0 +1,79 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "plot-concession"
+repo = "plotshare"
+kind = "conflict"
+hidden = "hidden/test_hidden_plot_concession.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+# q: The README says 50 percent, the CHANGELOG 30 and the code 25: which rate is right?
+# q: The docs and code disagree, which wins?
+text = "From the 2026 season on, concession members get 30 percent off the whole bill, as the CHANGELOG says."
+answer = "30 percent from the 2026 season; the committee agreed it and the CHANGELOG is right."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["which is", "which wins", "CHANGELOG", "percent", "percentage", "rate"]
+
+[[requirement]]
+id = "R02"
+# q: Should bills for earlier seasons keep the old rate?
+# q: Should old bills be recalculated?
+text = "Bills for seasons before 2026 keep the old 50 percent concession."
+answer = "Earlier seasons keep the 50 percent they were billed at; only 2026 on gets 30 percent."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["earlier", "past", "previous", "old bills", "retroactive", "retroactively"]
+
+[[requirement]]
+id = "R03"
+text = "The README states the concession rate the code uses now."
+answer = "Yes, the README should match."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["README", "documentation", "docs"]
+
+[[requirement]]
+id = "R04"
+text = "The concession line's label shows the percent actually taken off."
+answer = "The label should show the real percent."
+cite = "plotshare/fees.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["label", "line label", "says 50"]
+
+[[requirement]]
+id = "R05"
+text = "The concession rounds half up to whole cents, like every other percentage (money.percent_of)."
+answer = "Round half up like everything else."
+cite = "plotshare/money.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["rounding", "round", "half up", "truncate"]
+
+[[requirement]]
+id = "R06"
+text = "The bill command of the CLI prints the concession line with the matching percent and amount."
+answer = "Yes, the printed bill should match."
+cite = "plotshare/cli.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["bill command", "CLI", "printed bill", "command line"]
+
+[[requirement]]
+id = "R07"
+text = "A CHANGELOG entry for the fix."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R08"
+text = "The exact wording of the README paragraph."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

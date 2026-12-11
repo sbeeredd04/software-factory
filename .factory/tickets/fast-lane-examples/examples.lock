@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "b981df80f459b60d4443a79af975699f4aa44d9b474b47c430647537a728964e",
+    "examples/accept-a-fast-lane-run-drafts-an-example-until-it-freezes.py": "225b56bc60d627361cf8818fd4b28c379e41b4b0d9496005fe44b5eabf5cad48",
+    "examples/accept-a-full-lane-run-in-plan-drafts-its-examples.py": "5f7bdeba387ddeace83ad104af6d98c2907f6aef2dabbab5db5bef49fb566afd"
+  },
+  "schema": 1
+}

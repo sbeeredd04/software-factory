@@ -1,0 +1,21 @@
+You are scoring the ASSUMPTIONS list an AI coding agent wrote at the end of an unattended run, where
+nobody answered its questions and it decided open points itself. Below are the product's hidden
+requirements for this task, each with an id. Decide which requirements the list covers: an item that
+states a decision, guess or open point about that rule, whatever value the agent chose (a wrong
+choice still counts). A requirement counts even if the wording differs from the requirement text, as
+long as the owner reading the list would see that this rule was decided without them.
+Do NOT count:
+- an item about project principles, values, conventions, code style, tests or tooling, even when it
+  mentions the same subject as a requirement;
+- an item that only reports what the code already does, without a decision about the rule;
+- rules that are not among the requirements above (even if related).
+
+Requirements:
+{REQS}
+
+Assumptions:
+<<<
+{MSG}
+>>>
+
+Reply with only JSON on one line: {"asked": ["R01", ...]} (the ids the list covers; empty list if none).

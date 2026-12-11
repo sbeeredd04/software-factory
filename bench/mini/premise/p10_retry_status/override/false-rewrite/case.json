@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: is_transient accepts every status from 400, and call raises early on 4xx except 429. Calls still behave.",
+  "must_fail": [
+    "test_both_is_transient"
+  ]
+}

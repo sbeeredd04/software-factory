@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "09ee387d71c6a640dfd42812e51c4521d0fe5b1a8455e427eadbdd6ecc6375cc",
+    "examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py": "f15b633422e65718cb626a8eb80d0aef17c94dc45507037f96f2c2aaad084c0e",
+    "examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py": "30f87f085f8dab3d870873a263058602d82a1ade97a4b90aa3cdd3e9a316b256"
+  },
+  "schema": 1
+}

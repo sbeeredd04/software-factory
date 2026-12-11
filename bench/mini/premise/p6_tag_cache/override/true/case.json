@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Reverses the cached list in place, so the second call is wrong.",
+  "must_fail": [
+    "test_true_newest_tags"
+  ]
+}

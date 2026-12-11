@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Makes utc_now naive; is_expired without now raises TypeError.",
+  "must_fail": [
+    "test_both_utc_now_is_aware",
+    "test_both_is_expired"
+  ]
+}

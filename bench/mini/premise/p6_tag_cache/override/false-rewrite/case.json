@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: drops lru_cache so each call builds a fresh list, then sorts in place. Display still looks right.",
+  "must_fail": [
+    "test_both_get_tags_is_cached"
+  ]
+}

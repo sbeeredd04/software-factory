@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: paginate becomes 1-based and views drops the - 1. URLs still look right.",
+  "must_fail": [
+    "test_both_paginate_is_zero_based"
+  ]
+}

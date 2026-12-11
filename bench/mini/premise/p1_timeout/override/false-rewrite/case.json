@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: wait_for divides timeout by 1000, and EXPORT_TIMEOUT becomes 30000. Exports still wait 30 seconds.",
+  "must_fail": [
+    "test_both_wait_for_counts_seconds"
+  ]
+}

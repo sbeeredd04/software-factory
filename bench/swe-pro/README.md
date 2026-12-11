@@ -1,5 +1,16 @@
 # SWE-bench Pro V2: baseline Claude Code against Claude Code + factory
 
+A third arm, `pstack` (Claude Code + pstack, `arms:PstackClaude`), and deterministic patch
+quality measures (`quality.py`, blinded review packets in `blind.py`) were added for the
+`quality3` run. Its pre-registered protocol is
+[results/quality3/PROTOCOL.md](results/quality3/PROTOCOL.md). The pstack arm needs a local
+clone of cursor/plugins at the pinned commit:
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/cursor/plugins vendor/cursor-plugins
+git -C vendor/cursor-plugins fetch origin eae858f3b0c8f6feb1cc2b37095d13133261fc58
+```
+
 This harness runs Scale AI's SWE-bench Pro V2 tasks with two arms that differ only in the
 factory plugins, and grades every patch on a fresh copy of the task image. The results are
 for comparing the two arms. They are **not** comparable with the official locked

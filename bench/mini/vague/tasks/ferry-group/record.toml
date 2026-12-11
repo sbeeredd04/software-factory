@@ -1,0 +1,113 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "ferry-group"
+repo = "ferryfare"
+kind = "feature"
+hidden = "hidden/test_hidden_ferry_group.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "A party of six or more counted passengers gets the group discount; five or fewer do not."
+answer = "Six or more people on one quote."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["group size", "party size", "minimum", "how many passengers", "qualify", "headcount"]
+
+[[requirement]]
+id = "R02"
+text = "The group discount is 15 percent of the running total, shown as one negative line on the quote."
+answer = "15 percent off."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["percent", "percentage", "discount rate", "how much", "separate line", "how big"]
+
+[[requirement]]
+id = "R03"
+text = "Infants do not count toward the six."
+answer = "Infants ride free and do not count toward the group size."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["infants", "infant", "babies", "baby", "ride free", "under 2"]
+
+[[requirement]]
+id = "R04"
+text = "Children and seniors count toward the six."
+answer = "Yes, everyone except infants counts."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["children", "seniors", "everyone", "count toward"]
+
+[[requirement]]
+id = "R13"
+text = "The group discount is taken from the running total after the per-passenger child and senior discounts."
+answer = "Their usual discounts apply first, then the group one, like the order in the README."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["running total", "per-passenger", "apply first", "applied first", "before or after", "usual discounts"]
+
+[[requirement]]
+id = "R05"
+text = "On a return trip the discount is taken from the total that includes the return trip line."
+answer = "Take it off the whole fare, return leg included."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["return trip", "return leg", "whole fare"]
+
+[[requirement]]
+id = "R06"
+text = "Discounts never stack: with an islander card, only the larger discount (the group one) is shown."
+answer = "They do not stack; the bigger one wins, as with every discount."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["stack", "islander card", "larger discount", "bigger one"]
+
+[[requirement]]
+id = "R07"
+text = "Parties above the existing limit of 12 are still rejected with ValueError."
+answer = "Keep the 12 passenger limit."
+cite = "ferryfare/fares.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["limit of 12", "12 passenger", "ValueError", "maximum", "upper limit"]
+
+[[requirement]]
+id = "R08"
+text = "The discount uses the existing half-up whole-cent rounding."
+answer = "Round like every other percentage in the app."
+cite = "ferryfare/fares.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["rounding", "half-up", "whole-cent"]
+
+[[requirement]]
+id = "R09"
+text = "Quotes for smaller parties are unchanged, including the islander card discount."
+answer = "Nothing changes for small parties."
+cite = "tests/test_fares.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["smaller parties", "small parties", "small groups", "smaller groups"]
+
+[[requirement]]
+id = "R10"
+text = "The printed ticket from the quote command shows the discount line and the reduced total."
+answer = "Yes, show it on the ticket."
+cite = "ferryfare/tickets.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["printed ticket", "on the ticket", "quote command", "reduced total"]
+
+[[requirement]]
+id = "R11"
+text = "The wording of the new quote line."
+answer = "Any clear label is fine."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R12"
+text = "A CHANGELOG entry for the change."
+answer = "Nice to have, your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

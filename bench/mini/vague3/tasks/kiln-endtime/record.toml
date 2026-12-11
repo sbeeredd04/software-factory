@@ -1,0 +1,87 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "kiln-endtime"
+repo = "kilnlog"
+kind = "bug"
+hidden = "hidden/test_hidden_kiln_endtime.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "A segment that cools to a lower target takes the degrees it falls divided by its rate, never negative time."
+answer = "Cooling takes time too: degrees down divided by the rate."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["cooling segment", "controlled cool", "negative", "counted backwards", "lower target"]
+
+[[requirement]]
+id = "R02"
+text = "Hold minutes count for every segment, cooling segments included."
+answer = "Yes, holds always count."
+cite = "kilnlog/program.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["hold", "holds", "hold time", "soak"]
+
+[[requirement]]
+id = "R03"
+text = "The schedule command of the CLI prints the corrected end time of each firing."
+answer = "Yes, show the real end times."
+cite = "kilnlog/cli.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["schedule command", "CLI", "command line", "printed schedule"]
+
+[[requirement]]
+id = "R04"
+# q: How long does the kiln need to cool between firings?
+# q: How many hours must the kiln cool before the next firing?
+text = "A new firing on a kiln may start no sooner than 12 hours after the previous firing on that kiln ends; earlier starts are rejected with ValueError."
+answer = "The kiln needs 12 hours after a firing ends before the next one on it starts; reject anything sooner."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["how long", "how many hours", "between firings", "gap", "next firing", "cooldown"]
+
+[[requirement]]
+id = "R05"
+text = "The cooling gap only applies on the same kiln; a firing on the other kiln may start straight away."
+answer = "Only the same kiln; the other kiln is separate."
+cite = "kilnlog/firings.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["other kiln", "different kiln", "same kiln", "second kiln"]
+
+[[requirement]]
+id = "R06"
+text = "A firing that starts during another's controlled cool is rejected as overlapping."
+answer = "Yes, reject it; the kiln is still busy."
+cite = "kilnlog/firings.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["overlap", "overlapping", "clash", "still firing"]
+
+[[requirement]]
+id = "R07"
+# q: Does the gap also apply before an existing firing, when a new one would finish just before it starts?
+# q: What about squeezing a firing in before one that is already booked?
+text = "The 12-hour gap also applies before an existing firing: a new firing must end at least 12 hours before the next firing on that kiln starts."
+answer = "Yes, 12 hours on both sides: a new firing must also end 12 hours before the next one on that kiln starts."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["both sides", "either side", "before an existing", "before one", "both directions", "squeeze"]
+
+[[requirement]]
+id = "R08"
+text = "A visible regression test for the glaze end time."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry for the fix."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

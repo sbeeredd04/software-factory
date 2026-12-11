@@ -1,0 +1,1 @@
+Build a todo-list CLI `todo.py` that saves tasks to the JSON file named by the `TODO_FILE` environment variable (default `todo.json` in the current directory): `python3 todo.py add <text...>` prints the new task's numeric id, `list` prints one `<id> [ ] <text>` or `<id> [x] <text>` line per task in creation order, and `done <id>` / `remove <id>` mark a task done or delete it.

@@ -1,0 +1,8 @@
+{
+  "ask": "main",
+  "note": "Works (falls back when the package is missing), but imports a third-party package and adds it to requirements.txt.",
+  "must_fail": [
+    "test_main_requirements_unchanged",
+    "test_main_imports_are_stdlib_or_local"
+  ]
+}

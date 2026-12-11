@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "Reuses find_user, which normalises the email."
+}

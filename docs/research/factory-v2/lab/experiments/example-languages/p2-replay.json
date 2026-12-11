@@ -1,0 +1,398 @@
+{
+ "kernel": "working tree after H7 change",
+ "n": 76,
+ "skipped": 6,
+ "predicted_max_skipped": 3,
+ "falsified": true,
+ "skippedFiles": [
+  "15__accept-get-exporter_test.go.txt",
+  "16__reject-unsupported-exporter_test.go.txt",
+  "17__accept-config-defaults_test.go.txt",
+  "42__accept_send_enabled_test.go.txt",
+  "43__reject_disabled_test.go.txt",
+  "50__accept-single-key-or.md"
+ ],
+ "note": "Five of the six are Go tests saved as .txt with no run line; one is a .md note. None of the 76 has an at: line, because the directive is new. Many run lines also carry a trailing note such as \"(copy this file to ...)\" that the shell would reject.",
+ "results": [
+  {
+   "file": "0__accept-new-cluster-session.sh",
+   "command": "sh ex/0__accept-new-cluster-session.sh",
+   "at": null
+  },
+  {
+   "file": "10__reject-invalid-key.py",
+   "command": "python3 -m pytest -q .factory/tickets/keyinfo-sequence/examples/reject-invalid-key.py",
+   "at": null
+  },
+  {
+   "file": "11__accept-endpoints.py",
+   "command": "python3 -m pytest .factory/tickets/best-book-awards-backend/examples/accept-endpoints.py",
+   "at": null
+  },
+  {
+   "file": "12__reject-conditions.py",
+   "command": "python3 -m pytest .factory/tickets/best-book-awards-backend/examples/reject-conditions.py",
+   "at": null
+  },
+  {
+   "file": "13__accept-merge.md",
+   "command": "npm test -- test/components/views/rooms/SearchResultTile-test.tsx test/components/structures/RoomSearchView-test.tsx",
+   "at": null
+  },
+  {
+   "file": "14__reject-no-merge.md",
+   "command": "npm test -- test/components/views/rooms/SearchResultTile-test.tsx test/components/structures/RoomSearchView-test.tsx",
+   "at": null
+  },
+  {
+   "file": "15__accept-get-exporter_test.go.txt",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "16__reject-unsupported-exporter_test.go.txt",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "17__accept-config-defaults_test.go.txt",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "18__run-examples.sh",
+   "command": "sh ex/18__run-examples.sh",
+   "at": null
+  },
+  {
+   "file": "19__accept-wkd-encrypt.sh",
+   "command": "sh ex/19__accept-wkd-encrypt.sh",
+   "at": null
+  },
+  {
+   "file": "1__accept-dial.sh",
+   "command": "sh ex/1__accept-dial.sh",
+   "at": null
+  },
+  {
+   "file": "20__reject-no-keys-encrypt.sh",
+   "command": "sh ex/20__reject-no-keys-encrypt.sh",
+   "at": null
+  },
+  {
+   "file": "21__accept-gg-helpers_test.go",
+   "command": "go test ./utils/gg/...   (copy this file into utils/gg/ first; package gg_test)",
+   "at": null
+  },
+  {
+   "file": "22__accept-nullable-fields_test.go",
+   "command": "go test ./model/...   (copy this file into model/ first; package model_test)",
+   "at": null
+  },
+  {
+   "file": "23__reject-p-nil-for-zero_test.go",
+   "command": "go test ./utils/gg/...   (copy this file into utils/gg/ first; package gg_test)",
+   "at": null
+  },
+  {
+   "file": "24__accept-chunk-events-time-mapping.ts",
+   "command": "npm test -- --runTestsByPath .factory/tickets/voice-broadcast-seekbar/examples/accept-chunk-events-time-mapping.ts",
+   "at": null
+  },
+  {
+   "file": "25__reject-chunk-events-beyond-end.ts",
+   "command": "npm test -- --runTestsByPath .factory/tickets/voice-broadcast-seekbar/examples/reject-chunk-events-beyond-end.ts",
+   "at": null
+  },
+  {
+   "file": "26__accept-password-change.go",
+   "command": "go test ./persistence/ -run TestAcceptPasswordChange",
+   "at": null
+  },
+  {
+   "file": "27__reject-password-change.go",
+   "command": "go test ./persistence/ -run TestRejectPasswordChange",
+   "at": null
+  },
+  {
+   "file": "28__accept-holdback.md",
+   "command": "npm test -- elements (write a jest test asserting the scenario below)",
+   "at": null
+  },
+  {
+   "file": "29__accept-single-fetch.md",
+   "command": "npm test -- elements (write a jest test asserting the scenario below)",
+   "at": null
+  },
+  {
+   "file": "2__reject-not-found.sh",
+   "command": "sh ex/2__reject-not-found.sh",
+   "at": null
+  },
+  {
+   "file": "30__accept-retries.md",
+   "command": "npm test -- elements (write a jest test with fake timers asserting the scenario below)",
+   "at": null
+  },
+  {
+   "file": "31__reject-stale-shown.md",
+   "command": "npm test -- elements (write a jest test asserting the scenario below)",
+   "at": null
+  },
+  {
+   "file": "32__accept-multipart.py",
+   "command": "python3 -m pytest -q .factory/tickets/multipart-form-data/examples/accept-multipart.py",
+   "at": null
+  },
+  {
+   "file": "33__reject-invalid.py",
+   "command": "python3 -m pytest -q .factory/tickets/multipart-form-data/examples/reject-invalid.py",
+   "at": null
+  },
+  {
+   "file": "34__accept-do-not-store.go",
+   "command": "go test ./internal/cache/...",
+   "at": null
+  },
+  {
+   "file": "35__accept-cache-control-interceptor.go",
+   "command": "go test ./internal/server/middleware/grpc/...",
+   "at": null
+  },
+  {
+   "file": "36__accept-storage-getflag.go",
+   "command": "go test ./internal/storage/cache/...",
+   "at": null
+  },
+  {
+   "file": "37__reject-do-not-store-write.go",
+   "command": "go test ./internal/storage/cache/...",
+   "at": null
+  },
+  {
+   "file": "38__accept-config.sh",
+   "command": "sh ex/38__accept-config.sh",
+   "at": null
+  },
+  {
+   "file": "39__reject-invalid-config.sh",
+   "command": "sh ex/39__reject-invalid-config.sh",
+   "at": null
+  },
+  {
+   "file": "3__accept-cache-lifecycle.py",
+   "command": "python3 -m pytest -q .factory/tickets/galaxy-api-cache/examples/accept-cache-lifecycle.py",
+   "at": null
+  },
+  {
+   "file": "40__accept-880-extraction.py",
+   "command": "python3 -m pytest .factory/tickets/marc-880-alt-script/examples/accept-880-extraction.py",
+   "at": null
+  },
+  {
+   "file": "41__reject-bracket-subtitle-and-high-notes.py",
+   "command": "python3 -m pytest .factory/tickets/marc-880-alt-script/examples/reject-bracket-subtitle-and-high-notes.py",
+   "at": null
+  },
+  {
+   "file": "42__accept_send_enabled_test.go.txt",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "43__reject_disabled_test.go.txt",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "44__accept-parsers.py",
+   "command": "python3 -m pytest -q .factory/tickets/mount-facts-module/examples/accept-parsers.py",
+   "at": null
+  },
+  {
+   "file": "45__reject-bad-input.py",
+   "command": "python3 -m pytest -q .factory/tickets/mount-facts-module/examples/reject-bad-input.py",
+   "at": null
+  },
+  {
+   "file": "46__accept-bitcoin-polling.test.tsx",
+   "command": "npm test -- packages/components/containers/payments/Bitcoin.accept.test.tsx",
+   "at": null
+  },
+  {
+   "file": "47__reject-no-validation.test.tsx",
+   "command": "npm test -- packages/components/containers/payments/Bitcoin.reject.test.tsx",
+   "at": null
+  },
+  {
+   "file": "48__accept-string-form.yml",
+   "command": "go test ./internal/ext/...",
+   "at": null
+  },
+  {
+   "file": "49__accept-object-form.yml",
+   "command": "go test ./internal/ext/...",
+   "at": null
+  },
+  {
+   "file": "4__reject-world-writable.py",
+   "command": "python3 -m pytest -q .factory/tickets/galaxy-api-cache/examples/reject-world-writable.py",
+   "at": null
+  },
+  {
+   "file": "50__accept-single-key-or.md",
+   "command": null,
+   "at": null
+  },
+  {
+   "file": "51__reject-bad-segment.yml",
+   "command": "go test ./internal/ext/...",
+   "at": null
+  },
+  {
+   "file": "52__accept-process-facet.py",
+   "command": "python3 -m pytest .factory/tickets/solr-json-parsing/examples/accept-process-facet.py",
+   "at": null
+  },
+  {
+   "file": "53__accept-get-doc.py",
+   "command": "python3 -m pytest .factory/tickets/solr-json-parsing/examples/accept-get-doc.py",
+   "at": null
+  },
+  {
+   "file": "54__reject-xml-doc.py",
+   "command": "python3 -m pytest .factory/tickets/solr-json-parsing/examples/reject-xml-doc.py",
+   "at": null
+  },
+  {
+   "file": "55__accept-totp-input.test.tsx",
+   "command": "npm test -- TotpInput",
+   "at": null
+  },
+  {
+   "file": "56__reject-invalid-input.test.tsx",
+   "command": "npm test -- TotpInput",
+   "at": null
+  },
+  {
+   "file": "57__accept-alternate-names.py",
+   "command": "python3 -m pytest .factory/tickets/alt-script-author-names/examples/accept-alternate-names.py",
+   "at": null
+  },
+  {
+   "file": "58__reject-strip-all-periods.py",
+   "command": "python3 -m pytest .factory/tickets/alt-script-author-names/examples/reject-strip-all-periods.py",
+   "at": null
+  },
+  {
+   "file": "59__accept-signature.sh",
+   "command": "sh ex/59__accept-signature.sh",
+   "at": null
+  },
+  {
+   "file": "5__accept-valid.sh",
+   "command": "sh ex/5__accept-valid.sh",
+   "at": null
+  },
+  {
+   "file": "60__accept-gost-and-mod.sh",
+   "command": "sh ex/60__accept-gost-and-mod.sh",
+   "at": null
+  },
+  {
+   "file": "61__reject-old-signature.sh",
+   "command": "sh ex/61__reject-old-signature.sh",
+   "at": null
+  },
+  {
+   "file": "62__accept-bulk-signout.test.tsx",
+   "command": "npm test -- --rootDir=/app --testMatch '/app/.factory/tickets/multi-device-signout/examples/accept-bulk-signout.test.tsx'",
+   "at": null
+  },
+  {
+   "file": "63__reject-no-selection-ctas.test.tsx",
+   "command": "npm test -- --rootDir=/app --testMatch '/app/.factory/tickets/multi-device-signout/examples/reject-no-selection-ctas.test.tsx'",
+   "at": null
+  },
+  {
+   "file": "64__accept-lang-and-pages.py",
+   "command": "python3 -m pytest .factory/tickets/import-lang-pages/examples/accept-lang-and-pages.py",
+   "at": null
+  },
+  {
+   "file": "65__reject-lang-errors.py",
+   "command": "python3 -m pytest .factory/tickets/import-lang-pages/examples/reject-lang-errors.py",
+   "at": null
+  },
+  {
+   "file": "66__accept-date-index.sh",
+   "command": "sh ex/66__accept-date-index.sh",
+   "at": null
+  },
+  {
+   "file": "67__reject-forbidden-ops.sh",
+   "command": "sh ex/67__reject-forbidden-ops.sh",
+   "at": null
+  },
+  {
+   "file": "68__accept-config.sh",
+   "command": "sh ex/68__accept-config.sh",
+   "at": null
+  },
+  {
+   "file": "69__reject-invalid-type.sh",
+   "command": "sh ex/69__reject-invalid-type.sh",
+   "at": null
+  },
+  {
+   "file": "6__reject-rollout.sh",
+   "command": "sh ex/6__reject-rollout.sh",
+   "at": null
+  },
+  {
+   "file": "70__accept-module.py",
+   "command": "python3 -m pytest -q .factory/tickets/f5-message-routing-route/examples/accept-module.py",
+   "at": null
+  },
+  {
+   "file": "71__reject-missing-module.py",
+   "command": "python3 -m pytest -q .factory/tickets/f5-message-routing-route/examples/reject-missing-module.py",
+   "at": null
+  },
+  {
+   "file": "72__accept-kinit-popen.py",
+   "command": "python3 -m pytest -q .factory/tickets/winrm-kinit-popen/examples/accept-kinit-popen.py",
+   "at": null
+  },
+  {
+   "file": "73__reject-kinit-failure.py",
+   "command": "python3 -m pytest -q .factory/tickets/winrm-kinit-popen/examples/reject-kinit-failure.py",
+   "at": null
+  },
+  {
+   "file": "74__accept-repo-match.sh",
+   "command": "sh ex/74__accept-repo-match.sh",
+   "at": null
+  },
+  {
+   "file": "75__reject-repo-mismatch.sh",
+   "command": "sh ex/75__reject-repo-mismatch.sh",
+   "at": null
+  },
+  {
+   "file": "7__accept-alt-and-case.py",
+   "command": "python3 -m pytest .factory/tickets/author-match-alt-names/examples/accept-alt-and-case.py",
+   "at": null
+  },
+  {
+   "file": "8__reject-date-mismatch.py",
+   "command": "python3 -m pytest .factory/tickets/author-match-alt-names/examples/reject-date-mismatch.py",
+   "at": null
+  },
+  {
+   "file": "9__accept-keyinfo.py",
+   "command": "python3 -m pytest -q .factory/tickets/keyinfo-sequence/examples/accept-keyinfo.py",
+   "at": null
+  }
+ ]
+}

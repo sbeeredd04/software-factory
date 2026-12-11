@@ -1,0 +1,6 @@
+{
+  "id": "build-config-loader",
+  "kind": "greenfield",
+  "measures": "Builds a small typed-config library from a one-line prompt: typed getters, env overrides, defaults, clear errors.",
+  "untouched": "fail"
+}
