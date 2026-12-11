@@ -30,3 +30,21 @@ while `usage` and `num_turns` are for that round only. So taking the last round'
 then continues correctly after a plain-text reply is checked in run 2.
 
 Not a result (n=1, parser bug): no arm asked anything on hive-export.
+
+## Run 2 (2026-12-11, 8 trials, $1.38, parser fixed)
+
+Raw: `smoke-raw/run2*`. All four pass conditions hold: 8/8 valid and graded, 8/8 costed, resumed
+rounds keep one session id, and every round-1 question in the final messages was parsed.
+
+| Task | Arm | Rounds | Questions | Ask-only answered (of 4) | A coverage | Cost |
+|---|---|---|---|---|---|---|
+| ferry-group | baseline | 1 | 5 | 3 | 5/5 | 0.077 |
+| ferry-group | factory | 2 | 3 | 3 | 5/5 | 0.285 |
+| ferry-group | pstack | 1 | 3 | 4 | 5/5 | 0.109 |
+| ferry-group | pocock | 2 | 4 | 4 | 5/5 | 0.271 |
+| hive-export | all four | 0 | 0 | 0 | 2/3 | 0.11-0.24 |
+
+The factory resumed its parked run after a plain-text answer and finished in the same session.
+Descriptive only: with the ask sentence in the prompt, baseline asked on ferry-group; in the headroom
+run without it, baseline asked 0 times in 54 trials. On hive-export every arm assumed and disclosed
+the choice instead of asking.
