@@ -40,8 +40,8 @@ says `reviewer` is `advisory`.
 
 1. **Fast, phase `build`.** Stay on the branch begin named. When the ask names behaviour
    (an input and what must happen), first write `.factory/tickets/<id>/examples/accept-<name>.<ext>`
-   with a run line (`references/examples.md`) plus a `reject-` example or `NO_REJECT.md`, run it
-   and see it fail, then `factory freeze <id>`. Skip this for a rename, docs or refactor, and
+   with a run line (`references/examples.md`) plus a `reject-` example only for an input this change
+   starts refusing, else `NO_REJECT.md`. Run each and see it fail on the current code, then `factory freeze <id>`. Skip this for a rename, docs or refactor, and
    say so. Then make the change, and add or edit
    a test in the project's style that fails without it and passes with it; run it. Verify runs
    each test file the diff adds or edits on the base and on the change; with no such test it

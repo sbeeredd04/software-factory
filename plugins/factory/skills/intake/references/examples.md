@@ -8,10 +8,10 @@ edit them (SPINE AD-7), so write them now, before any code exists.
 ## What to write
 
 - At least one `accept-<name>.<ext>`: a case the finished change must pass.
-- At least one `reject-<name>.<ext>`: a case the change must refuse or fail. It guards against
-  an implementation that accepts everything.
-- When no reject case can exist, write `examples/NO_REJECT.md` with one paragraph saying why,
-  for example "a pure rename has no input to refuse". The freeze accepts either.
+- A `reject-<name>.<ext>` for each input the change starts refusing. It guards against an
+  implementation that accepts everything.
+- When the change adds no new refusal, write `examples/NO_REJECT.md` with one paragraph saying
+  why, for example "a pure rename has no input to refuse". The freeze accepts either.
 - The prefixes are checked on the file name, so `examples/cli/accept-empty-file.sh` counts.
 - Verify fails any `accept-` or `reject-` file it cannot run, so give fixtures another name
   (`examples/input.json`, not `examples/accept-input.json`).
@@ -51,10 +51,11 @@ it cannot run is no check at all.
 
 ## Check the reject case
 
-- The reject case must fail against an empty or do-nothing implementation. If a stub that
-  returns nothing would pass it, it does not test anything; rewrite it.
-- The accept case must fail against the current code when the ask is new behaviour. Run it
-  once with the command from its `# run:` line; note the result in your report.
+- Verify runs every `accept-` and `reject-` case on the current code and on the change, and
+  fails any case that already passes on the current code (`does not discriminate`). So a reject
+  case is only for a refusal the change adds; a refusal the code already has is not one.
+- Run each case once with the command from its `# run:` line and see it fail on the current
+  code; note the result in your report. A frozen case cannot be fixed later.
 
 ## After writing
 

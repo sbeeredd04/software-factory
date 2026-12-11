@@ -8,8 +8,10 @@ written before the code, is the check the code cannot bend: once `factory freeze
 
 - `.factory/tickets/<id>/examples/accept-<name>.<ext>`: the behaviour the ask names, in the
   project's own test style. It must fail on the current code.
-- A `reject-<name>.<ext>` case the change must refuse, or `NO_REJECT.md` with one sentence on
-  why there is none. Freeze needs one of the two.
+- A `reject-<name>.<ext>` case only for an input this change starts refusing. Like the accept
+  case it must fail on the current code and pass after the change, or verify fails it as
+  `does not discriminate`. A refusal the code already has is not a reject case. When the change
+  adds no refusal, write `NO_REJECT.md` with one sentence on why. Freeze needs one of the two.
 - First line: the command that runs it, with the language's comment marker and nothing else
   on the line: `# run: python3 -m pytest .factory/tickets/<id>/examples/accept-x.py`,
   `// run: go test ./internal/config/`, `-- run: ...`. Use the configured test command
@@ -22,7 +24,7 @@ written before the code, is the check the code cannot bend: once `factory freeze
 
 ## Then
 
-1. Run the accept case with its run line and see it fail. If it passes, it tests nothing:
-   rewrite it before freezing.
+1. Run every `accept-` and `reject-` case with its run line and see each fail. If one passes,
+   it tests nothing and verify will fail it: rewrite it, or drop a reject case for `NO_REJECT.md`.
 2. `factory freeze <id>`. Do not touch the examples after this.
 3. Make the change. The example is evidence; a change test of your own is still welcome.
