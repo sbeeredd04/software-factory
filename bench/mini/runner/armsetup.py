@@ -24,6 +24,9 @@ FACTORY_ROOT = Path(os.environ.get("BENCH_FACTORY_ROOT") or ROOT).resolve()
 MARKETPLACE = "software-factory"
 MODULES = ("factory", "factory-design")
 FACTORY_SRC = "/opt/factory-src"
+# One approved project principle to record before the session (H36): measures the factory
+# once a project is past onboarding, since every trial is otherwise a brand-new project.
+SEED_PRINCIPLE = os.environ.get("BENCH_FACTORY_SEED_PRINCIPLE", "").strip()
 
 
 def load_pstack():
@@ -75,6 +78,10 @@ def factory_setup(name: str, dry_run: bool) -> dict:
     must(dexec(name, f"{kernel} setup"), "factory setup")
     must(dexec(name, f"{kernel} config set-checks --test 'python3 -m pytest -q'"), "factory set-checks")
     must(dexec(name, f"{kernel} setup"), "factory setup after set-checks")  # allows the test command
+    if SEED_PRINCIPLE:
+        must(dexec(name, f"{kernel} intent append --type principle --source developer "
+                         f"--text {shlex.quote(SEED_PRINCIPLE)}"), "seed principle")
+        must(dexec(name, f"{kernel} intent render"), "render intent")
     # setup declares the marketplace with a GitHub source; point it at the local copy so the
     # session does not re-fetch the published plugins over the code under test.
     must(dexec(name, LOCAL_MARKETPLACE_SCRIPT), "local marketplace source")

@@ -39,3 +39,12 @@ trials. Those trials pass or fail on the agent's default.
    passed is rewritten (give the ask a hint that the decision exists) or dropped before the run.
 4. The judge rerun of H29 drops in priority: the instrument moved few outcomes. It stays available
    behind the flag.
+
+## Correction (2026-12-11, found while preparing H36)
+
+PR #16's factory spent its first simulated-user round on a principles question in about 22
+of 36 vague trials, and MAX_ROUNDS is 2. Baseline had both rounds for product questions. So
+"asking is the same" compares the factory with one product round against baseline with two.
+The factory still asked about 28 of 69 ask-only requirements against baseline's 30, but the
+round budget was not equal. H36 removes the principles stop and tests the asking claim again
+(its P5).
