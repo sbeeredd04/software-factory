@@ -1,8 +1,8 @@
 # H29 results: the vague-ask fixes on six fresh tasks
 
 > **Instrument warning (added after H31):** the simulated user used here misses a quarter to a third of
-> real asks and hit the deferral arm about twice as hard. Treat the asking and pass numbers below as
-> provisional. See [RESULTS-H31.md](RESULTS-H31.md) and [RESULTS-H34.md](RESULTS-H34.md).
+> real asks. Measured effect on passes is small (at most 3 factory, 1 baseline and 4 deferred fails
+> would plausibly flip; most failures are requirements never asked), so the ordering below stands. See [RESULTS-H31.md](RESULTS-H31.md) and [RESULTS-H34.md](RESULTS-H34.md).
 
 Run 2026-12-11 14:04 UTC against [HYPOTHESIS-H29.md](HYPOTHESIS-H29.md) (fd34bc9), on bench/mini/vague2
 (authored blind). 162 trials, all valid, $21.18. A first start at 12:37 UTC hit the account's usage

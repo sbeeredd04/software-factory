@@ -44,8 +44,12 @@ product decision for the owner; until then every result reports strict and lenie
 - About a quarter to a third of the requirement questions agents ask get "No preference." for
   wording alone. Vague-ask pass rates so far mix behaviour with phrasing luck.
 - The miss is not arm-neutral across all arms: both deferral arms lost about twice as many asks to
-  the matcher as PR #16 or baseline (their questions put options under a heading). Part of the H29
-  and H30 deferral losses is the instrument. The factory vs baseline comparison is less affected.
+  the matcher as PR #16 or baseline (their questions put options under a heading). Measured afterwards
+  ([ANALYSIS-H34-join.md](ANALYSIS-H34-join.md)): the share is small. Of 87 failing vague trials, 15
+  had a failing requirement the agent asked about and the keyword user left unanswered (factory 3 of
+  20 fails, deferred 5 of 27, baseline 2 of 15, deferred-v2 5 of 25), plus 6 trials that stalled on a
+  request with no "?" that the user never answered. 130 of 154 failing requirement cases were never
+  asked at all. Even flipping every such case, baseline keeps the fewest fails.
 - About one in five matcher answers is a giveaway: a keyword in an unrelated question line (a question
   about adding a CLI command returned the answers for R06 and R07, slot freeing and the bake list). Keyword matching cannot reach the precision bar by
   tuning; the fix is a different instrument.

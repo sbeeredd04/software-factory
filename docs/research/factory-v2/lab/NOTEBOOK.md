@@ -632,3 +632,11 @@ Held-out recall 0.94/0.95, precision 0.97, A vs B Jaccard 0.96, arm spread <= 0.
 blind labeller 0.92/0.95 (labellers agree 0.89). About $0.0065 per message after the first cached run.
 Next: wire it into simuser.py behind a flag, author vague3 blind, re-run factory vs baseline vs pstack.
 [RESULTS-H34](experiments/asking/RESULTS-H34.md)
+
+## 2026-12-11 Instrument loss is small; not asking is the big loss
+
+Join of labelled asks with regraded hidden tests ([ANALYSIS-H34-join](experiments/asking/ANALYSIS-H34-join.md)):
+130 of 154 failing requirement cases on vague asks were never asked by the agent; only 15 of 87 failing
+trials involve an unanswered real ask (plus 6 stalls on a "?"-less request). Baseline keeps the fewest
+fails under every correction. The factory's vague-ask gap is behaviour: it asks about fewer of the
+requirements that matter. Next target after the judge rerun: what the factory doesn't ask, and why.
