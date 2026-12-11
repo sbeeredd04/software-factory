@@ -705,3 +705,12 @@ are not edited mid-run; vague3 gets the fix after H39 is scored.
 Other all-fail cells checked: plot-waitlist R03 (same-day tie broken by member number) fails
 6/6 for baseline and pstack at L0 and L1 but passes at L2, so it is an unasked requirement, not
 a defect.
+
+
+## 2026-12-11 19:30 UTC: H39 scored, four arms tie on held-out vague asks
+
+All 216 trials valid. Factory B 9/12 (pre-registered) and 20/24 (corrected), against baseline
+9/12 and 18/24, pstack 8/12 and 18/24, and Pocock 9/12 and 18/24. Every gap is under the 3-trial
+readout threshold. P1 held; P2 half falsified (B broke 5 stated or discoverable requirements, as
+baseline did); P3 falsified only by the grading defect; P4 held but inconclusive. See
+experiments/asking/RESULTS-H39.md. Next: H38a factory arm (running), then H40 (unattended).
