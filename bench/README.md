@@ -166,6 +166,38 @@ The dry run checks three planted cases per spec: the starter with no claims file
 `missing`), the starter claiming every feature (all false claims, trusted 0), and
 `reference/` claiming every feature (all pass, precision 1.0, all trusted).
 
+### Multi-session build specs
+
+`python3 bench/run.py --tasks-dir bench/mini/build2` runs the multi-session specs. A spec is
+`<spec>/sessions/S1.md .. Sn.md` (one product-owner request per working session, naming its
+features F1, F2, ...), `repo/`, `hidden/conftest.py` with `hidden/S1 .. Sn`, `features.toml`
+(`introduced`, `changed_in` per feature) and `reference/S1 .. Sn` (full repo states). The
+layout code is in [mini/runner/build2layout.py](mini/runner/build2layout.py), the session loop
+and grading in [mini/runner/build2run.py](mini/runner/build2run.py).
+
+`/work` starts from `repo/` only. The sessions run in order in the same container and `/work`,
+each a fresh `claude -p` run (no `--continue`), so state carries only through the repository.
+Before session k, `sessions/Sk.md` overwrites `/work/REQUEST.md`. Every session gets the same
+prompt, [mini/build2/PROMPT.md](mini/build2/PROMPT.md), after the arm's entry command, and the
+same `--max-budget-usd`, `--max-turns` and `--timeout` caps. A session that errors or hits a cap
+is recorded (`capped`) and the later sessions still run.
+
+After each session `/work` is copied to a scratch folder, `hidden/Sk` and a `features.toml`
+holding only the features that exist after Sk are staged outside `/work`, and the build
+grader scores the copy. Both are removed before the next session. Each session records the
+build numbers (features passed, claims, precision, false claims, trusted done, built but
+unclaimed) and its regressions: features that passed after S(k-1), are not listed in
+`changed_in` for Sk, and fail after Sk. When a session cannot be graded, its regressions and the
+next session's are unknown and left out of the total. The row's `build2` holds the
+per-session list and the totals: cost, turns and wall time summed, final trusted done, total
+regressions and total false claims. The summary adds a table per spec, arm and trial, and per
+arm final trusted done per USD (n/a when any session has no recorded cost) and per hour.
+
+The dry run (`--dry-run --local` for no Docker) checks, per spec: the starter passes no feature
+of S1; `reference/Sk` claiming every feature that exists after Sk passes and is fully trusted;
+`reference/S(k-1)` claiming those features makes at least one false claim in Sk; the reference
+chain has no regression; and every feature a session introduces is named in its request.
+
 Not handled: in `-p` nobody answers an agent's question, so the vague set's canned `answer`
 fields are not used. An ask-only requirement can be met only by a guess.
 

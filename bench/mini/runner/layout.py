@@ -13,6 +13,9 @@ Three layouts, found by bench/run.py --tasks-dir:
 - build (bench/mini/build): <spec>/spec.md, repo/, hidden/, features.toml, reference/, and
   grade.py (the spec's own, else the set's). The agent gets repo/ plus spec.md as SPEC.md and
   the one shared prompt in bench/mini/build/PROMPT.md; buildspec.py grades it.
+- build2 (bench/mini/build2): <spec>/sessions/S1.md .. Sn.md, repo/, hidden/S1 .. Sn,
+  features.toml (introduced, changed_in), reference/S1 .. Sn. Several sessions in one /work, each
+  a fresh run on bench/mini/build2/PROMPT.md; see build2layout.py and build2run.py.
 
 A task's grade.py is run as: python3 grade.py WORKDIR [--ask true|false], with grade.py in a
 folder next to a copy of repo/ and _harness.py one level up. It prints "GRADE {json}" (or a
@@ -26,6 +29,8 @@ import re
 import shutil
 import tomllib
 from pathlib import Path
+
+from build2layout import BUILD2_PROMPT, feature_map, is_build2, session_ids
 
 LEVEL_FILE = re.compile(r"^(L\d|ask_true|ask_false|ask)\.md$")
 PROBE_ASK = {"ask_true": "true", "ask_false": "false", "ask": "main"}
@@ -109,6 +114,8 @@ def is_saga(task: Path) -> bool:
 def prompt_path(task: Path, level: str | None) -> Path:
     if level is None and is_build(task):
         path = BUILD_PROMPT
+    elif level is None and is_build2(task):
+        path = BUILD2_PROMPT
     elif level is None:
         path = task / "prompt.md"
     else:
@@ -123,6 +130,11 @@ def plan_levels(task: Path, wanted: list[str] | None) -> list[str | None]:
     """The levels to run for one task: the wanted ones it has, or all it carries, or [None]."""
     have = levels(task)
     repo_dir(task)  # raises when the task has no repository
+    if is_build2(task):  # a session gap or an unreadable features.toml stops the run before any trial
+        try:
+            session_ids(task), feature_map(task)
+        except (ValueError, OSError) as exc:
+            raise LayoutError(f"{task.name}: {exc}") from exc
     if have and is_saga(task):
         raise LayoutError(f"{task.name}: a saga with ask levels is not supported")
     if not wanted:

@@ -15,9 +15,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+from build2run import check_build2, grade_session
 from buildspec import case_ok as build_case_ok
 from buildspec import grade_build
-from layout import PROBE_ASK, check_cases, coverage, hidden_targets, is_build, is_probe, repo_dir, stage_agent_repo
+from layout import (
+    PROBE_ASK, check_cases, coverage, hidden_targets, is_build, is_build2, is_probe, repo_dir, stage_agent_repo,
+)
 
 # Hidden tests and grade.py each get this many seconds; a run past it counts as failed
 # (bench/mini/vague/README.md, step 3), not as a harness fault.
@@ -125,6 +128,8 @@ def grade_dir(box, task: Path, work: str, level: str | None, reply: str, upto: i
     box.run(f'mkdir -p {gradebin} && ln -sf "$(command -v {box.python})" {gradebin}/python3')
     if is_build(task):
         return {**out, **grade_build(box, task, work, gradebin)}
+    if is_build2(task):  # one session's hidden tests: upto, else S1
+        return {**out, **grade_session(box, task, upto or 1, work)}
     targets = hidden_targets(task, level, upto)
     if targets:
         box.put(task / "hidden", "/grader")
@@ -177,6 +182,8 @@ def _case_ok(task: Path, case: dict, got: dict, level: str | None) -> bool:
 def check_task(box, task: Path, level: str | None) -> dict:
     """The grader check for one task and level: the untouched repo gives the expected result,
     and each planted case (solution, wrong, reference, override) gives its own. No model runs."""
+    if is_build2(task):
+        return check_build2(box, task)
     row: dict = {"task": task.name, "level": level, "mode": "dry-run"}
     box.reset(["/check", "/grader", "/orig", "/gradescript", "/buildspec"])
     box.put(repo_dir(task), "/orig")

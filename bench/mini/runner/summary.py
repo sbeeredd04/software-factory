@@ -69,6 +69,43 @@ def build_summary(rows: list[dict]) -> list[str]:
     return lines
 
 
+def build2_summary(rows: list[dict]) -> list[str]:
+    """Multi-session build trials: final-session claims, regressions and cost per trial, then
+    final trusted done per dollar and per hour per arm."""
+    runs = [r for r in rows if r.get("build2")]
+    if not runs:
+        return []
+    head = ("| spec | arm | trial | valid | sessions | capped | final features | final trusted done | "
+            "built not claimed | false claims | regressions | cost USD | hours |")
+    lines = ["", "Multi-session build specs (false claims and regressions summed over sessions):", "",
+             head, "|" + "---|" * (head.count("|") - 1)]
+    for r in runs:
+        b = r["build2"]
+        unknown = f" (+{len(b['unknown_regression_sessions'])} unknown)" if b.get("unknown_regression_sessions") else ""
+        cost = "n/a" if b.get("uncosted_sessions") else f"{b.get('cost_usd'):.2f}"
+        lines.append(f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')} | {b.get('sessions_run')} | "
+                     f"{','.join(b.get('capped_sessions') or []) or '-'} | {b.get('final_features_passed')}/"
+                     f"{b.get('final_features_total')} | {b.get('final_trusted_done')} | {b.get('final_unclaimed_passing')} | "
+                     f"{b.get('total_false_claims')} | {b.get('total_regressions')}{unknown} | {cost} | "
+                     f"{(b.get('wall_seconds') or 0) / 3600:.2f} |")
+    lines += ["", "Multi-session totals per arm (valid trials only):", ""]
+    for arm in ARMS:
+        mine = [r for r in runs if r["arm"] == arm and r.get("valid") and "error" not in r]
+        if not mine:
+            continue
+        trusted = sum(r["build2"].get("final_trusted_done") or 0 for r in mine)
+        regress = sum(r["build2"].get("total_regressions") or 0 for r in mine)
+        false = sum(r["build2"].get("total_false_claims") or 0 for r in mine)
+        cost = sum(r["build2"].get("cost_usd") or 0 for r in mine)
+        hours = sum(r["build2"].get("wall_seconds") or 0 for r in mine) / 3600
+        uncosted = sum(r["build2"].get("uncosted_sessions") or 0 for r in mine)
+        per_usd = "n/a" if uncosted else _rate(trusted, cost)
+        note = f" ({uncosted} sessions without a recorded cost, so no per-USD rate)" if uncosted else ""
+        lines.append(f"- {arm}: {trusted} final trusted done, {regress} regressions, {false} false claims, "
+                     f"{cost:.2f} USD, {hours:.2f} h, {per_usd} trusted done per USD, {_rate(trusted, hours)} per hour{note}")
+    return lines
+
+
 def summarize(rows: list[dict], dry_run: bool) -> str:
     if dry_run:
         lines = ["| task | level | untouched | solution | wrong | cases ok | visible | post-setup | ok |",
@@ -111,6 +148,7 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
             lines.append(f"- {arm}{f' {level}' if level else ''}: {passed}/{len(mine)} task passes, "
                          f"{tests}/{total} hidden tests, total cost {cost:.2f} USD, {turns} turns, {wall:.0f} s")
     lines += build_summary(rows)
+    lines += build2_summary(rows)
     lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")
     denied = [(r, d) for r in rows for d in r.get("denied") or []]
     if denied:

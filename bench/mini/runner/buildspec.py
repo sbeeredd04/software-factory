@@ -32,15 +32,19 @@ def metrics(result: dict) -> dict:
         "trusted_done": claims.get("trusted_count", 0),
         "trusted_ids": claims.get("trusted_done") or [],
         "regressions": len(regress.get("regressions") or []),
+        "passing_ids": summary.get("passing_features") or [],
     }
 
 
-def grade_build(box, task: Path, work: str, gradebin: str) -> dict:
-    """Grade the tree at work against the spec. A crash or unreadable output is a fault."""
-    home = f"/buildspec/{task.name}"
-    box.put(task / "hidden", f"{home}/hidden")
-    box.write(f"{home}/features.toml", (task / "features.toml").read_text())
-    box.write("/buildspec/grade.py", build_grader(task).read_text())
+def grade_build(box, task: Path, work: str, gradebin: str, spec: Path | None = None,
+                grader: Path | None = None) -> dict:
+    """Grade the tree at work against the spec (or a staged one-session spec dir). A crash or
+    unreadable output is a fault."""
+    spec = spec or task
+    home = f"/buildspec/{spec.name}"
+    box.put(spec / "hidden", f"{home}/hidden")
+    box.write(f"{home}/features.toml", (spec / "features.toml").read_text())
+    box.write("/buildspec/grade.py", (grader or build_grader(task)).read_text())
     script = (f"cd {box.path(work)} && PATH={gradebin} python3 -B {box.path('/buildspec/grade.py')} "
               f"{box.path(work)} {box.path(home)} --timeout {BUILD_TIMEOUT}")
     try:

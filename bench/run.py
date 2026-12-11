@@ -198,6 +198,14 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
             row["setup"] = setup
         row["valid"] = True if setup is None else setup.get("plugins_ok", False)
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
+        if MINI.is_build2(task):  # each session a fresh run in this container; see build2run.py
+            agent = lambda sk: run_agent(name, arm, task, opts, raw_dir, f"{trial_id}-{sk}", MINI.BUILD2_PROMPT)
+            valid = row["valid"]
+            row.update(MINI.run_sessions(DockerBox(name), task, agent))
+            row["valid"] = valid and row["valid"]
+            diff = dexec(name, f"git add -N . && git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
+            (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
+            return row
         prompts = step_prompts(task)
         if len(prompts) > 1:
             row.update(run_saga(name, arm, task, opts, raw_dir, trial_id, base, prompts))

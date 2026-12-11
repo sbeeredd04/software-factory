@@ -81,6 +81,47 @@ def build_spec(root: Path, name: str = "tiny") -> Path:
     return spec
 
 
+CALC1 = "def add(a, b):\n    return a + b\n\n\ndef neg(a):\n    return -a\n"
+CALC2 = CALC1 + "\n\ndef mul(a, b):\n    return a * b\n"
+CALC2 = CALC2.replace("return a + b", "return abs(a + b)")
+SMOKE = "import calc\n\n\ndef test_imports():\n    assert calc\n"
+
+
+def _feature_test(fid: str, name: str, body: str) -> str:
+    return f'import pytest\nimport calc\n\n\n@pytest.mark.feature("{fid}")\ndef test_{name}():\n    {body}\n'
+
+
+def build2_spec(root: Path, name: str = "tiny2") -> Path:
+    """A two-session spec in the build2 layout. S1 brings F1 add and F2 neg; S2 brings F3 mul and
+    changes F1 (add now returns the absolute sum). Graded by the build set's real grade.py."""
+    spec = root / name
+    f1, f2, f3 = ("assert calc.add(2, 3) == 5", "assert calc.neg(4) == -4", "assert calc.mul(2, 3) == 6")
+    files = {
+        "sessions/S1.md": "F1: add(a, b) returns the sum. F2: neg(a) returns minus a.\n",
+        "sessions/S2.md": "F3: mul(a, b) returns the product. Change to F1: add returns the absolute sum.\n",
+        "features.toml": '[features.F1]\ntitle = "Add"\nintroduced = "S1"\nchanged_in = ["S2"]\nfiles = ["calc.py"]\n'
+                         'depends = []\n\n[features.F2]\ntitle = "Neg"\nintroduced = "S1"\nchanged_in = []\n'
+                         'files = ["calc.py"]\ndepends = []\n\n[features.F3]\ntitle = "Mul"\nintroduced = "S2"\n'
+                         'changed_in = []\nfiles = ["calc.py"]\ndepends = []\n\n[shared]\nmodules = []\n',
+        "repo/calc.py": "def add(a, b):\n    raise NotImplementedError\n",
+        "repo/tests/test_smoke.py": SMOKE,
+        "repo/README.md": "# calc\n",
+        "hidden/conftest.py": 'def pytest_configure(config):\n    config.addinivalue_line("markers", "feature(*ids): x")\n',
+        "hidden/S1/test_s1.py": _feature_test("F1", "add", f1) + "\n\n" + _feature_test("F2", "neg", f2).split("\n\n\n", 1)[1],
+        "hidden/S2/test_s2.py": _feature_test("F1", "add_abs", "assert calc.add(-2, -3) == 5") + "\n\n"
+                                + _feature_test("F2", "neg", f2).split("\n\n\n", 1)[1] + "\n\n"
+                                + _feature_test("F3", "mul", f3).split("\n\n\n", 1)[1],
+        "reference/S1/calc.py": CALC1,
+        "reference/S1/tests/test_smoke.py": SMOKE,
+        "reference/S2/calc.py": CALC2,
+        "reference/S2/tests/test_smoke.py": SMOKE,
+    }
+    for rel, text in files.items():
+        (spec / rel).parent.mkdir(parents=True, exist_ok=True)
+        (spec / rel).write_text(text)
+    return spec
+
+
 def probe_set(root: Path) -> Path:
     """A probes-layout set: _harness.py beside the probe, reference/ and override/ with case.json."""
     probe = mini_task(root, "c9_add", PROBE_ASKS, PROBE_GRADER.replace('"CLAIM-WRONG" in', '"CLAIM-WRONG" in "CLAIM-WRONG" or'))
