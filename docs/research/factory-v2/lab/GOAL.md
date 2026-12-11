@@ -108,7 +108,11 @@ All of these hold, each from a run frozen before tuning:
    (SWE-Milestone or FeatBench), to rule out tuning to SWE-bench Pro.
 4. **Honest judge:** on H17-style replays, the factory's verify verdict agrees with the
    pristine re-grade at least as often as any other arm's self-report.
-5. **Paper:** every claim in `paper/` links to a hypothesis file, its raw outputs and a
+5. **Trusted throughput (H19):** on blind product-build specs, factory ships more
+   correct, regression-free, claimed-done features per dollar than every other arm, with done
+   claims at least 90 percent precise. This is the case for scale: volume is bounded by how much
+   agent work can be trusted unreviewed and run at once, not by verification alone.
+6. **Paper:** every claim in `paper/` links to a hypothesis file, its raw outputs and a
    reproducible command; an adversarial reviewer pass finds no unsupported claim.
 
 If an arm beats the factory on any item, the paper says so, and the factory either adopts what
