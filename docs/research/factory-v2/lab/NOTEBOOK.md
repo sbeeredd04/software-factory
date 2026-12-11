@@ -571,3 +571,10 @@ Open owner decisions:
   the 14:00 UTC reset. No H29 prediction changes.
 - While waiting: H24 (hash-bound recipes detect their own staleness) is being pre-registered; it
   needs no model.
+
+## 2026-12-11: H24 falsified on cost (ed99056)
+
+- click and attrs replayed, 199 commits each: 0 recipe breaks; hash binding flags 20% and 47% of
+  commits, all false. Recall untested. ky and axios not run (about 6 hours of test time).
+- Next design to test: re-prove on use-time signals (verify's "cannot start" or "no tests", H8)
+  instead of on file hashes. Better source of real breaks: the H16 SWE-bench Pro images.
