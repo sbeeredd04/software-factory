@@ -613,3 +613,9 @@ Two blind labellers (Jaccard 0.89). Current matcher recall 0.57 to 0.74, precisi
 best keyword candidate reaches 0.84 / 0.79 held out, short of 0.90 / 0.95. Deferral arms lost about
 twice the asks to the matcher, so part of H29/H30's deferral loss is the instrument. Next: H32, a
 model-judged simulated user validated offline on the 116 labelled messages. [RESULTS-H31](experiments/asking/RESULTS-H31.md)
+
+## 2026-12-11 H32: model-judged simulated user, partial
+
+Haiku judge, prompt tuned on H29 then frozen. Held-out recall 0.90 (held), precision 0.78 (falsified),
+run-to-run Jaccard 0.84 (falsified), arm-neutral and about $0.001 per message. Much better recall than
+keywords, but not stable or precise enough. Next: H33 majority-of-three judge. [RESULTS-H32](experiments/asking/RESULTS-H32.md)
