@@ -259,9 +259,11 @@ FACTORY_STATE_SCRIPT = (    "cd /work 2>/dev/null && find .factory -name '*.json
 
 
 def factory_phases(dump: str) -> dict[str, str]:
-    """Ticket id to the phase its run record ended in, read from FACTORY_STATE_SCRIPT output."""
+    """Ticket id to the phase its run record ended in, read from FACTORY_STATE_SCRIPT output.
+
+    Chunks start at a line `== <path>`; a record's own text may contain `== `, so split on lines."""
     phases: dict[str, str] = {}
-    for chunk in dump.split("== ")[1:]:
+    for chunk in re.split(r"^== ", dump, flags=re.MULTILINE)[1:]:
         path, _, body = chunk.partition("\n")
         if "/runs/" not in path:
             continue

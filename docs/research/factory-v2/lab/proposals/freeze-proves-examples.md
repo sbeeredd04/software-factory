@@ -25,4 +25,12 @@ the case and freezes again; nothing frozen ever needs editing.
 ## Alternative
 
 Allow `factory unfreeze` with a recorded reason before the first code edit. Cheaper, but it weakens
-the "nobody edits a frozen check" guarantee (SPINE AD-7), so it is not recommended.
+the "nobody edits a frozen check" guarantee (SPINE AD-7).
+
+## Evidence that bears on the alternative
+
+After the skill fix, the most common remaining stall is a frozen example with a wrong expected value
+(wrong arithmetic, a wrong boundary), seen in H26b, H26c and H28 (one or two trials each). Such an
+example fails on the base code too, so proving it at freeze does not catch it. Only a way to amend a
+frozen example would, so the owner should weigh a narrow amend path (new example version, the old one
+kept and the reason recorded in the intent log) against AD-7.

@@ -411,6 +411,12 @@ def test_factory_phases_reads_run_records_only():
     assert run.factory_phases(dump) == {"group-fares": "parked"}
 
 
+def test_factory_phases_survives_double_equals_in_a_record():
+    record = {"ticket": "t", "phase": "build", "question": "is a == b?"}
+    dump = "== .factory/installed.json\n{}\n== .factory/runs/t.json\n" + json.dumps(record) + "\n"
+    assert run.factory_phases(dump) == {"t": "build"}
+
+
 def test_factory_root_override(monkeypatch, tmp_path):
     import importlib
     import armsetup

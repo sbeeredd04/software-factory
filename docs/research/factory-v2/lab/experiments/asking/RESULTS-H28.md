@@ -25,10 +25,19 @@ vague set L0, L1, L2, $7.86. Raw: `raw/h28.{jsonl,md}`. Pre-registration: HYPOTH
   about 2.2x baseline per pass at every level.
 - Cell by cell the arms are within noise (n = 3 per cell); ferry-senior L0 fell from 2 to 1 pass and
   ferry-group L0 rose from 0 to 2.
-- Remaining self-inflicted failures in 6 of 54 trials: a wrong frozen example the agent could not fix (2),
-  questions asked in an earlier message that the simulated user never saw (1), a tier check that parked
-  a small change (1), and runs that left a stale ticket open or committed on `main` (2). Three trials
-  show no run record at all in the captured state; those count as stalls under the pre-registered label.
+- Kernel stalls: 4 of 54 (L0+L1 2/36, L2 2/18), read from the full final messages:
+  - a wrong frozen example the agent could not amend (hive-export L2 t3);
+  - the tier check raised a 52-line change to high because it counted 1,263 lines, mostly untracked
+    `__pycache__/` files in a repo with no `.gitignore` (hive-export L2 t1; see `tier.py` \_untracked_changes);
+  - questions asked in an earlier message that the simulated user never saw (ferry-senior L0 t3, harness fault);
+  - questions still open when the two answer rounds ran out (ferry-group L0 t1; the tests passed anyway).
+- An earlier draft of this file said 6 stalls and three trials with no run record. That came from a
+  parser bug in the bench (`factory_phases` split records on any `== `, so a record whose text contained
+  `== ` was dropped); fixed with a test in the same commit. Re-parsed counts for every run: H26 HEAD 7/18,
+  FIX 0/18, PRE 0/18 (not 1); H26b 3/36; H26c 3/54; H28 4/54.
+- Results at the edge of a bar (17 passes against 17, $0.159 against $0.160) are within noise at n = 3
+  per cell. All four fixes since H21 were diagnosed and scored on the same six tasks, so an adopted fix
+  needs confirming on fresh tasks.
 
 ## Decision for the owner
 

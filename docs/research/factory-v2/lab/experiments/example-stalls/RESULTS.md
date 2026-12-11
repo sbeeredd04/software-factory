@@ -7,12 +7,13 @@ Pre-registration: HYPOTHESIS.md (bdbeeae). Fix: 2771331.
 |---|---|---|---|---|---|---|---|---|---|
 | HEAD (7c0e969) | 7/18 | 18/18 | $0.191 | 2.7x | 13.6 | 5,785 | 45 | 8 | 5 |
 | FIX (2771331) | 0/18 | 18/18 | $0.149 | 2.1x | 10.0 | 4,291 | 31 | 0 | 0 |
-| PRE (36377eb^) | 1/18 | 18/18 | $0.138 | 2.0x | 9.6 | 4,111 | 31 | 0 | 0 |
+| PRE (36377eb^) | 0/18 | 18/18 | $0.138 | 2.0x | 9.6 | 4,111 | 31 | 0 | 0 |
 | baseline | n/a | 18/18 | $0.070 | 1.0x | 7.2 | 1,985 | 16 | 0 | 0 |
 
 Kernel stall: a run record under `.factory/runs/` not in `done` or `integrate` at the end of the trial,
 or no run record. HEAD's 7 stalls were all in `build` or `parked` with a final message asking how to
-change a frozen reject example. PRE's one stall is a trial that never opened a run (it skipped the factory).
+change a frozen reject example. An earlier draft gave PRE 1 stall; that was a bench parser bug (see
+`../asking/RESULTS-H28.md`), and the re-parsed count is 0.
 
 ## Predictions
 
@@ -29,7 +30,9 @@ registered.
 
 ## What this shows
 
-- The stalls were caused by the skill text and are gone with the text fix. No kernel change is needed
+- The reject-example stalls were caused by the skill text and are gone with the text fix. Later runs
+  of the same build still stall at a lower rate (H26b 3/36, H26c 3/54, H28 4/54) for other reasons,
+  most often a wrong frozen example the agent cannot amend. No kernel change is needed
   for them; `proposals/freeze-proves-examples.md` stays as a stronger guarantee, not a requirement.
 - With the fix, the fast-lane example step costs about 8% over PRE (0.149 vs 0.138 per pass), so it is
   no longer the factory's cost problem.
