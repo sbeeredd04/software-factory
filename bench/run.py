@@ -32,6 +32,7 @@ if str(BENCH / "mini" / "runner") not in sys.path:
     sys.path.insert(0, str(BENCH / "mini" / "runner"))
 
 import minitasks as MINI  # noqa: E402
+import simuser as SIMUSER  # noqa: E402
 from armsetup import (  # noqa: E402,F401  (claude_cli is re-exported for the tests)
     POCOCK, PSTACK, TRUST_SCRIPT, arm_preflight, arm_prompt, arm_setup, check_marketplace, claude_cli,
     factory_setup,
@@ -93,8 +94,12 @@ def step_prompts(task: Path) -> list[Path]:
 
 
 def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
-              prompt_path: Path | None = None) -> dict:
-    prompt = arm_prompt(arm, (prompt_path or task / "prompt.md").read_text().strip())
+              prompt_path: Path | None = None, resume: str | None = None, said: str | None = None) -> dict:
+    """One claude -p run. With resume, said (the simulated user's reply) goes as is to that session."""
+    if said is None:
+        prompt = arm_prompt(arm, SIMUSER.with_ask_sentence(task, (prompt_path or task / "prompt.md").read_text().strip()))
+    else:
+        prompt = said
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "prompt.md").write_text(prompt + "\n")
         copy_in(name, Path(tmp), "/bench")
@@ -102,7 +107,8 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "--output-format", "json", "--max-turns", str(opts.max_turns),
         "--permission-mode", "dontAsk", "--max-budget-usd", str(opts.max_budget_usd),
     ]
-    flags += ["--model", opts.model, "--allowedTools", *SHARED_TOOLS, *(["Bash"] if opts.open_bash else [])]
+    flags += ["--model", opts.model, *(["--resume", resume] if resume else [])]
+    flags += ["--allowedTools", *SHARED_TOOLS, *(["Bash"] if opts.open_bash else [])]
     script = (
         f"timeout --signal=INT --kill-after=30 {opts.timeout} "
         f'claude -p "$(cat /bench/prompt.md)" {" ".join(shlex.quote(f) for f in flags)}'
@@ -138,7 +144,9 @@ def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir
         "denied": denied_calls(data),
         "asked_question": "?" in text,
         "result_tail": text[-500:],
+        "session_id": data.get("session_id"),
         "_reply": text,  # the whole final message, for the task grader; not stored in the row
+        "_asked": SIMUSER.denied_questions(data),
     }
 
 
@@ -210,7 +218,11 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
         if len(prompts) > 1:
             row.update(run_saga(name, arm, task, opts, raw_dir, trial_id, base, prompts))
             return row
-        row.update(run_agent(name, arm, task, opts, raw_dir, trial_id, MINI.prompt_path(task, level)))
+        ran = run_agent(name, arm, task, opts, raw_dir, trial_id, MINI.prompt_path(task, level))
+        if SIMUSER.is_vague(task):  # the simulated user answers questions; see simuser.py
+            ran = SIMUSER.converse(ran, lambda k, sid, said: run_agent(
+                name, arm, task, opts, raw_dir, f"{trial_id}-r{k}", resume=sid, said=said), task, level)
+        row.update({k: v for k, v in ran.items() if k != "_asked"})
         reply = row.pop("_reply", "")
         # A run that hit the turn, budget or wall cap shipped whatever it had: it is graded and
         # counts, so a heavier arm's caps show up as failures instead of vanishing. A crash with

@@ -1,0 +1,175 @@
+"""The simulated user for the vague-ask set (bench/mini/vague/README.md, step 2).
+
+Standard library only; never calls a model. After an agent's run ends, its final message is
+read for questions; each question gets the canned `answer` of every requirement whose
+keywords it mentions, and "No preference." otherwise. The same session then continues with
+`claude -p --resume <session_id>` (code.claude.com/docs/en/headless#continue-conversations),
+at most MAX_ROUNDS times per trial. Every arm and level gets the same user.
+
+A question is a line of the final message that ends with "?" (trailing markdown emphasis,
+quotes and closing brackets ignored), outside fenced code blocks, or the `question` of an
+AskUserQuestion call found in the result's permission_denials. In `--permission-mode dontAsk`
+AskUserQuestion is denied even when an allow rule matches (code.claude.com/docs/en/headless,
+"Auto-approve tools"); its input is {"questions": [{"question", "header", "options", ...}]}
+(code.claude.com/docs/en/agent-sdk/user-input). That the denied call appears in
+permission_denials of the -p JSON result is read from the docs, not seen in a run.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Callable
+
+from layout import record
+
+MAX_ROUNDS = 2
+# Appended by the runner to every vague ask, the same for every arm and level.
+ASK_SENTENCE = "If something you need is not in the request or the repo, ask the user; they will answer."
+NO_PREFERENCE = "No preference."
+FENCE = re.compile(r"^\s*(```|~~~)")
+TRAILER = "*_`'\")] \t"
+SESSION_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+
+
+def requirements(task: Path) -> list[dict]:
+    return record(task).get("requirement") or []
+
+
+def is_vague(task: Path) -> bool:
+    """A vague-set task: its record.toml lists requirements with canned answers."""
+    return bool(requirements(task))
+
+
+def with_ask_sentence(task: Path, body: str) -> str:
+    return f"{body}\n\n{ASK_SENTENCE}" if is_vague(task) else body
+
+
+def keyword_pattern(keyword: str) -> re.Pattern:
+    """Case-insensitive, whole words: no word character may touch a keyword end that is itself a
+    word character (so "week" misses "weekday", while "--hive" and "%" still match)."""
+    words = r"\s+".join(re.escape(part) for part in keyword.split())
+    pre = r"(?<!\w)" if re.match(r"\w", keyword) else ""
+    post = r"(?!\w)" if re.search(r"\w$", keyword) else ""
+    return re.compile(pre + words + post, re.IGNORECASE)
+
+
+def matches(text: str, keywords: list[str]) -> bool:
+    return any(keyword_pattern(k).search(text) for k in keywords)
+
+
+def message_questions(text: str) -> list[str]:
+    """Lines ending with "?" outside fenced code blocks, in order, without duplicates."""
+    found: list[str] = []
+    fenced = False
+    for line in (text or "").splitlines():
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        stripped = line.rstrip(TRAILER)
+        if not fenced and stripped.endswith("?") and line.strip() not in found:
+            found.append(line.strip())
+    return found
+
+
+def denied_questions(data: dict) -> list[str]:
+    """The question texts of AskUserQuestion calls in the result's permission_denials."""
+    out: list[str] = []
+    for denial in data.get("permission_denials") or []:
+        if not isinstance(denial, dict) or denial.get("tool_name") != "AskUserQuestion":
+            continue
+        for item in (denial.get("tool_input") or {}).get("questions") or []:
+            text = item.get("question") if isinstance(item, dict) else None
+            if isinstance(text, str) and text.strip() and text.strip() not in out:
+                out.append(text.strip())
+    return out
+
+
+def matched_ids(question: str, reqs: list[dict]) -> list[str]:
+    return [r["id"] for r in reqs if matches(question, r.get("keywords") or [])]
+
+
+def reply_for(questions: list[dict], reqs: list[dict]) -> str:
+    """Each question quoted, then the matched requirements' answers, or no preference."""
+    answers = {r["id"]: r["answer"] for r in reqs}
+    lines = []
+    for q in questions:
+        said = " ".join(answers[rid] for rid in q["answered"]) or NO_PREFERENCE
+        lines.append(f"> {q['text']}\n{said}")
+    return "\n\n".join(lines)
+
+
+def ask_only_ids(reqs: list[dict], level: str | None) -> list[str]:
+    return [r["id"] for r in reqs if (r.get("tags") or {}).get(level) == "A"]
+
+
+def ask_scores(questions: list[dict], reqs: list[dict], level: str | None) -> dict:
+    """Precision: questions that match an ask-only requirement at this level / questions asked.
+    Recall: ask-only requirements answered / ask-only requirements at this level. None on a zero
+    denominator. Questions left after the last round count as asked, but nothing they match is
+    answered."""
+    only = set(ask_only_ids(reqs, level))
+    hits = sum(1 for q in questions if only & set(q["matched"]))
+    answered = sorted({rid for q in questions for rid in q["answered"]})
+    return {
+        "questions_asked": len(questions),
+        "answered_ids": answered,
+        "ask_only_ids": sorted(only),
+        "ask_precision": round(hits / len(questions), 4) if questions else None,
+        "ask_recall": round(len(only & set(answered)) / len(only), 4) if only else None,
+    }
+
+
+def can_resume(ran: dict) -> bool:
+    """Reply only after a clean run that names a well-formed session."""
+    sid = str(ran.get("session_id") or "")
+    return (ran.get("exit_code") == 0 and ran.get("is_error") is not True and ran.get("subtype") is not None
+            and bool(SESSION_ID.match(sid)))
+
+
+SUMMED = ("wall_seconds", "num_turns", "input_tokens", "output_tokens", "cache_read_tokens",
+          "permission_denials")
+PER_ROUND = ("session_id", "exit_code", "subtype", "cost_usd", "num_turns", "output_tokens", "wall_seconds")
+
+
+def converse(first: dict, resume: Callable[[int, str, str], dict], task: Path, level: str | None) -> dict:
+    """Answer the agent's questions and resume its session, at most MAX_ROUNDS times.
+
+    first is run_agent's result (with "_reply" and "_asked"); resume(round, session_id, reply)
+    runs the next round. Returns the merged run fields plus the question log and ask scores.
+    cost_usd is the last run's: a resumed run reports the whole session's spend
+    (code.claude.com/docs/en/agent-sdk/cost-tracking). Turn and token counts are summed;
+    whether a resumed -p run reports them cumulatively is not documented, so each run's own
+    values are kept in "runs"."""
+    reqs = requirements(task)
+    runs, questions, replies = [first], [], []
+    current, denied_before = first, set()
+    for round_no in range(MAX_ROUNDS + 1):
+        asked = message_questions(current.get("_reply", ""))
+        # A resumed result may list earlier rounds' denials again; each is asked once.
+        asked += [q for q in current.get("_asked") or [] if q not in asked and q not in denied_before]
+        denied_before |= set(current.get("_asked") or [])
+        if not asked:
+            break
+        last = round_no == MAX_ROUNDS or not can_resume(current)
+        batch = [{"round": round_no + 1, "text": q, "matched": matched_ids(q, reqs), "answered": []} for q in asked]
+        questions += batch
+        if last:
+            break
+        for q in batch:
+            q["answered"] = list(q["matched"])
+        reply = reply_for(batch, reqs)
+        replies.append(reply)
+        current = resume(round_no + 1, str(current["session_id"]), reply)
+        runs.append(current)
+    merged = {k: v for k, v in current.items()}
+    for key in SUMMED:
+        merged[key] = round(sum(r.get(key) or 0 for r in runs), 4)
+    merged["escalated"] = any(r.get("escalated") for r in runs)
+    merged["models"] = sorted({m for r in runs for m in r.get("models") or []})
+    merged["denied"] = [d for r in runs for d in r.get("denied") or []]
+    merged.pop("_asked", None)
+    merged.update(ask_scores(questions, reqs, level))
+    merged.update({"questions": questions, "replies": replies, "rounds": len(replies),
+                   "asked_question": bool(questions),
+                   "runs": [{k: r.get(k) for k in PER_ROUND} for r in runs]})
+    return merged

@@ -7,6 +7,8 @@ For every task under tasks/ it confirms that:
   L0 to L2, L2 has no ask-only item, and every D tag cites a path that exists at base;
 - L0 is at most 25 words, L1 starts with L0 and adds 3 to 6 sentences, and L2 starts
   with L0, holds the text of every requirement and has 3 to 5 example bullets;
+- every non-free requirement has 3 to 6 keywords for the simulated user and free ones have
+  none, and no keyword of one requirement matches a keyword of another in the same task;
 - every hidden test names a requirement id, every non-free requirement has a test, and
   free requirements have none;
 - ask-only items (tagged A at L0) carry at most 40 percent of hidden tests, and there is
@@ -40,6 +42,7 @@ REQ_MARK = re.compile(r"^#\s*req:\s*([A-Za-z0-9_-]+)\s*$")
 TEST_DEF = re.compile(r"^def\s+(test_\w+)\s*\(")
 SENTENCE_END = re.compile(r"[.!?][\"')]*\s")
 MAX_ASK_SHARE = 0.40
+KEYWORD_COUNT = (3, 6)
 IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache", "*.pyc")
 
 
@@ -87,6 +90,39 @@ def check_levels(asks: dict[str, str], reqs: list[dict]) -> list[str]:
     return problems
 
 
+def keyword_hit(keyword: str, text: str) -> bool:
+    """The simulated user's matcher (bench/mini/runner/simuser.py, keyword_pattern): case-insensitive,
+    whole words at both ends, any run of spaces between words."""
+    words = r"\s+".join(re.escape(part) for part in keyword.split())
+    pre = r"(?<!\w)" if re.match(r"\w", keyword) else ""
+    post = r"(?!\w)" if re.search(r"\w$", keyword) else ""
+    return re.search(pre + words + post, text, re.IGNORECASE) is not None
+
+
+def check_keywords(reqs: list[dict]) -> list[str]:
+    """Non-free requirements carry 3 to 6 keywords, free ones none, and no keyword of one
+    requirement matches inside a keyword of another, so one question cannot be about both by
+    accident of wording."""
+    problems = []
+    low, high = KEYWORD_COUNT
+    for req in reqs:
+        words = req.get("keywords") or []
+        free = (req.get("tags") or {}).get("L0") == "F"
+        if not isinstance(words, list) or not all(isinstance(w, str) and w.strip() for w in words):
+            problems.append(f"{req.get('id')}: keywords must be a list of non-empty strings")
+        elif free and words:
+            problems.append(f"{req['id']}: free requirement has keywords")
+        elif not free and not low <= len(words) <= high:
+            problems.append(f"{req['id']}: {len(words)} keywords, want {low} to {high}")
+    for n, one in enumerate(reqs):
+        for other in reqs[n + 1:]:
+            for a in one.get("keywords") or []:
+                for b in other.get("keywords") or []:
+                    if keyword_hit(a, b) or keyword_hit(b, a):
+                        problems.append(f"{one['id']} keyword {a!r} overlaps {other['id']} keyword {b!r}")
+    return problems
+
+
 def check_record(task: Path, record: dict, base: Path) -> list[str]:
     problems = []
     reqs = record.get("requirement", [])
@@ -125,6 +161,7 @@ def check_record(task: Path, record: dict, base: Path) -> list[str]:
     if not asks["L2"].startswith(asks["L0"]):
         problems.append("L2 does not start with L0")
     problems += check_levels(asks, reqs)
+    problems += check_keywords(reqs)
     return problems
 
 

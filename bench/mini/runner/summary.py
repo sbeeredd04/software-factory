@@ -106,6 +106,17 @@ def build2_summary(rows: list[dict]) -> list[str]:
     return lines
 
 
+def ask_totals(rows: list[dict]) -> str:
+    """Simulated-user totals for vague trials: questions, and ask-only requirements answered."""
+    asked = [r for r in rows if "questions_asked" in r]
+    if not asked:
+        return ""
+    only = sum(len(r.get("ask_only_ids") or []) for r in asked)
+    got = sum(len(set(r.get("ask_only_ids") or []) & set(r.get("answered_ids") or [])) for r in asked)
+    questions = sum(r["questions_asked"] for r in asked)
+    return f", {questions} questions, {got}/{only} ask-only requirements answered"
+
+
 def summarize(rows: list[dict], dry_run: bool) -> str:
     if dry_run:
         lines = ["| task | level | untouched | solution | wrong | cases ok | visible | post-setup | ok |",
@@ -146,7 +157,8 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
             tests = sum(r.get("hidden_passed") or 0 for r in mine)
             total = sum(r.get("hidden_total") or 0 for r in mine)
             lines.append(f"- {arm}{f' {level}' if level else ''}: {passed}/{len(mine)} task passes, "
-                         f"{tests}/{total} hidden tests, total cost {cost:.2f} USD, {turns} turns, {wall:.0f} s")
+                         f"{tests}/{total} hidden tests, total cost {cost:.2f} USD, {turns} turns, {wall:.0f} s"
+                         + ask_totals(mine))
     lines += build_summary(rows)
     lines += build2_summary(rows)
     lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")

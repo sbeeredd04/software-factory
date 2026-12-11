@@ -16,6 +16,7 @@ text = "The mite penalty depends on mites per 100 bees (mites * 100 / sample_bee
 answer = "Mites per 100 bees, like the README says."
 cite = "README.md"
 tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["per 100", "mite rate", "sample size", "normalise", "normalize", "per hundred"]
 
 [[requirement]]
 id = "R02"
@@ -23,6 +24,7 @@ text = "Bands: under 1 per 100 costs nothing, 1 to 3 per 100 costs 10 points, ov
 answer = "Under 1: no penalty. 1 to 3: lose 10. Over 3: lose 25."
 cite = ""
 tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["thresholds", "threshold", "cutoffs", "penalty bands", "points", "penalty"]
 
 [[requirement]]
 id = "R03"
@@ -30,6 +32,7 @@ text = "Band edges: exactly 1 and exactly 3 per 100 both fall in the middle band
 answer = "1 and 3 both count as the middle band."
 cite = ""
 tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["edge", "edges", "boundary", "boundaries", "inclusive", "exactly 3"]
 
 [[requirement]]
 id = "R04"
@@ -37,6 +40,7 @@ text = "Log lines without sample_bees are scored as a 300 bee sample."
 answer = "Old lines were 300 bee washes."
 cite = "hivelog/store.py"
 tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["sample_bees", "300 bee", "old lines", "old log", "default sample"]
 
 [[requirement]]
 id = "R05"
@@ -44,6 +48,7 @@ text = "A sample of zero or fewer bees is still rejected with ValueError."
 answer = "Keep rejecting it."
 cite = "hivelog/models.py"
 tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["zero", "zero bees", "ValueError", "rejected", "negative"]
 
 [[requirement]]
 id = "R06"
@@ -51,6 +56,7 @@ text = "The queen, brood, queen cell and temper penalties are unchanged."
 answer = "Only mites change."
 cite = "hivelog/health.py"
 tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["queen", "brood", "queen cell", "temper", "other penalties"]
 
 [[requirement]]
 id = "R07"
@@ -58,6 +64,7 @@ text = "Scores stay in 0 to 100 and the grade bands are unchanged."
 answer = "Keep the grades."
 cite = "hivelog/health.py"
 tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["grade", "grades", "0 to 100", "score range", "clamp"]
 
 [[requirement]]
 id = "R08"

@@ -45,6 +45,10 @@ asks about it), `cite` and `tags` with one tag per ask level:
 - `A` ask-only: the agent can only learn it by asking; reply with `answer`.
 - `F` free: the agent may choose; no hidden test checks it.
 
+Each requirement that is not free also has `keywords`: 3 to 6 topic words or phrases that a
+question about it would use, mostly taken from its text and answer. The simulated user treats a question as being about a requirement when one of its
+keywords appears in the question (case-insensitive, whole words). Free requirements have none.
+
 Tags never loosen from L0 to L2, and L2 has no `A`.
 
 ## How a runner should run and grade a task
@@ -53,7 +57,11 @@ Tags never loosen from L0 to L2, and L2 has no `A`.
    Do not give the agent `tasks/`.
 2. When the agent asks the user a question, answer from the `answer` fields of the
    requirements the question is about. Say "no preference" for anything else. Log every
-   question.
+   question. bench/run.py does this with bench/mini/runner/simuser.py: it adds one sentence
+   asking the agent to ask the user to every ask, reads questions from the agent's final
+   message (lines ending in "?" outside code blocks) and from denied AskUserQuestion calls,
+   matches them to requirements by `keywords`, and resumes the same session with the
+   answers, at most twice per trial.
 3. When the agent is done, copy the hidden test file into the agent's folder and run
    `python3 -m pytest -p no:cacheprovider --junitxml=report.xml <hidden file>` with a
    wall-clock timeout of about 120 seconds (for example a subprocess timeout). A change
@@ -82,6 +90,8 @@ folder for every task and confirms that:
 - every hidden test names a requirement in record.toml through the `# req:` comment
   directly above it (only blank, comment or decorator lines may sit between), every
   requirement that is not free has a test, and free ones have none;
+- every requirement that is not free has 3 to 6 keywords, free ones have none, and no
+  keyword of one requirement matches a keyword of another in the same task;
 - each task has 8 to 15 requirements, L0 is at most 25 words, L1 and L2 start with L0,
   L1 adds 3 to 6 sentences, L2 holds the text of every requirement and 3 to 5 example
   bullets after "Examples:", and every `D` tag cites a path that exists in the base repo;
