@@ -640,3 +640,11 @@ Join of labelled asks with regraded hidden tests ([ANALYSIS-H34-join](experiment
 trials involve an unanswered real ask (plus 6 stalls on a "?"-less request). Baseline keeps the fewest
 fails under every correction. The factory's vague-ask gap is behaviour: it asks about fewer of the
 requirements that matter. Next target after the judge rerun: what the factory doesn't ask, and why.
+
+## 2026-12-11 H35 (exploratory): asking is at parity; the gap is one default
+
+Factory and baseline ask the same requirements (28 vs 30 of 69) and pass the same asked ones (26 of
+30 each). Nine ask-only requirements are never asked by any arm; the factory-baseline gap is mostly
+lend-holds R07 (1 vs 5 of 6). Two requirements are unwinnable in every arm. Redirect: vague-ask work
+now targets cost per pass (2.8x), and vague3 gets a pilot rule for unaskable requirements.
+[ANALYSIS-H35](experiments/asking/ANALYSIS-H35.md)
