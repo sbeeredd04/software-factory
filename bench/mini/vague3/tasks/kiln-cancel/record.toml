@@ -1,0 +1,105 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "kiln-cancel"
+repo = "kilnlog"
+kind = "feature"
+hidden = "hidden/test_hidden_kiln_cancel.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+# q: How long before the firing can a member cancel and still get a full refund?
+# q: What should the refund rules be?
+text = "Cancelling 48 hours or more before the firing starts refunds the whole fee."
+answer = "Whole fee back if they cancel at least 48 hours before the firing starts; less than that, half back."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["refund rules", "full refund", "whole fee", "cutoff", "notice", "how long before"]
+
+[[requirement]]
+id = "R02"
+# q: Do late cancellations get a partial refund?
+# q: Does anyone get part of the fee back?
+text = "Cancelling less than 48 hours before the start refunds half the fee."
+answer = "Half the fee back if they cancel less than 48 hours before the start."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["partial", "late cancellation", "late cancellations", "money back", "part of the fee", "last minute"]
+
+[[requirement]]
+id = "R03"
+# q: Can a member still cancel once the firing has started?
+# q: Can a booking be cancelled after the firing starts?
+text = "Once the firing has started, cancelling is refused with ValueError."
+answer = "No, once the firing has started they cannot cancel; refuse it with an error."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["started", "starts", "running", "once the firing", "in progress", "after the start"]
+
+[[requirement]]
+id = "R04"
+text = "The refund is worked out from the fee the booking was charged, high-fire surcharge included."
+answer = "Refund from what they paid, surcharge included."
+cite = "kilnlog/fees.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["surcharge", "high-fire", "what they paid", "fee charged"]
+
+[[requirement]]
+id = "R05"
+text = "cancel_booking marks the booking cancelled, records the refund on refund_cents and returns it."
+answer = "Yes, mark it cancelled and keep the refund on the booking."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["refund_cents", "mark it cancelled", "marked cancelled", "record the refund"]
+
+[[requirement]]
+id = "R06"
+text = "A cancelled booking's half-shelves can be booked again."
+answer = "Yes, the space goes back to the pool."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["capacity", "free up", "freed", "shelf space", "book again"]
+
+[[requirement]]
+id = "R07"
+text = "Cancelling an unknown booking id, or a booking that is already cancelled, raises ValueError."
+answer = "Refuse those with a ValueError."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["unknown booking", "already cancelled", "cancel twice", "booking id"]
+
+[[requirement]]
+id = "R08"
+text = "Refunds round half up to whole cents (money.percent_of)."
+answer = "Round half up like the fees."
+cite = "kilnlog/money.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["rounding", "round", "half up", "odd cents"]
+
+[[requirement]]
+id = "R09"
+text = "The cancel command of the CLI prints the refund and saves the cancelled booking."
+answer = "Yes, print the refund and save it."
+cite = "kilnlog/cli.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["cancel command", "CLI", "command line"]
+
+[[requirement]]
+id = "R10"
+text = "A CHANGELOG entry for the change."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R11"
+text = "The wording of the cancel command's output."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
