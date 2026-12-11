@@ -542,3 +542,9 @@ Open owner decisions:
 - asking/RESULTS-H28.md: 0/54 principles questions, passes 17/36 (baseline 20), A 66.7% (needed 68%), L2 cost per pass $0.159 (baseline $0.070).
 - Owner decision parked: adopt deferred capture (needs principles trigger evals updated). Recommendation: adopt.
 - Factory vs baseline on the vague set is now close on correctness and 2.2x on cost. Next: H27 cost breakdown from transcripts; baseline transcripts needed (run queued).
+
+## 2026-12-11: H27 cost breakdown; check.sh green
+
+- experiments/factory-cost/RESULTS.md: on fully stated asks the factory's extra $0.086 per trial is 51% cache writes (skill text, factory command output), 30% output, 20% cache reads (11.7 vs 8.3 turns). Correctness equal (18/18).
+- Bench parser bug fixed (af82749); stall counts re-parsed. Full scripts/check.sh passed at af82749.
+- Queue: (1) simulated user reads all assistant text of a round, not only the final message; (2) fresh vague tasks to confirm the adopted fixes, since H26 to H28 were tuned on the same six; (3) cost cuts from H27, one at a time on fresh tasks.
