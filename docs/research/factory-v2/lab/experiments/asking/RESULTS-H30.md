@@ -29,5 +29,13 @@ is contradicted by the data: in PR #16's vague trials only 5 of the 27 trials wi
 also asked about principles (13 trials asked about principles). Product questions were asked in round
 1 in 25 of 27 PR #16 trials and 20 of 20 deferred-v2 trials.
 
-Decision: keep PR #16's step 5 as it is. The larger, reliable gap is factory vs baseline on vague asks
-(16 vs 21 passes, 2.8x cost per pass, question precision 22/45 vs 45/61), which is the next target.
+Decision: keep PR #16's step 5 as it is.
+
+Correction to the H29 framing: factory vs baseline passes on vague asks (16 vs 21 of 36) are also
+within noise (Fisher p = 0.346). What separates them reliably at this size is cost per pass
+($0.381 vs $0.135) and question precision (22 of 45 factory questions hit a real gap, against 45 of
+61 for baseline; Fisher p = 0.014). Those two are the next target, not the pass count.
+
+Control check: the three factory arms differ only in `plugins/factory/skills/start/SKILL.md`
+(diff --stat against the PR #16 commit), but the PR #16 arm ran from the main worktree and the two
+deferral arms from a scratch worktree. The next comparison runs the control from a worktree too.
