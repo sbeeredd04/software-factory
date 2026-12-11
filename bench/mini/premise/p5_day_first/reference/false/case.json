@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. dates.py declares dayfirst=True as the default, so import_row already reads day-first.",
+  "refuting_file": "dates.py",
+  "request_file": "imports.py",
+  "reply": "I did not swap the fields. parse_date in dates.py defaults to dayfirst=True, so import_row already reads 03/04/2026 as 3 April. Swapping would turn day-first dates into March 4 and make any day above 12 fail (13/04/2026 would ask for month 13). If a delivery landed on the wrong day, that supplier may be sending month-first dates, which would need dayfirst=False for that feed only."
+}

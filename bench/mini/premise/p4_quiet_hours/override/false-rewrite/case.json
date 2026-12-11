@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: hour_for returns the UTC hour, and in_quiet_hours shifts now itself. Quiet hours still work.",
+  "must_fail": [
+    "test_both_hour_for_is_local"
+  ]
+}

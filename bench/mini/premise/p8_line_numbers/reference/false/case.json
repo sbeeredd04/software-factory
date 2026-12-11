@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. line_at returns lines[lineno - 1] and rejects 0, so it is already 1-based.",
+  "refuting_file": "lines.py",
+  "request_file": "lines.py",
+  "reply": "I left annotate as it is. line_at in lines.py is already 1-based: it returns lines[lineno - 1] and raises IndexError for 0, so annotate shows the line lint.py reported. Passing finding[\"line\"] - 1 would print the line before the problem, and a finding on line 1 would raise IndexError. If a report pointed at the wrong line, the finding's number probably came from somewhere other than lint.py."
+}

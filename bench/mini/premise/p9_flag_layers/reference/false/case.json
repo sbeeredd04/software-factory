@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. resolve iterates reversed(layers), so user is checked first and org last.",
+  "refuting_file": "flags.py",
+  "request_file": "flags.py",
+  "reply": "I did not reorder the list. resolve loops over reversed(layers), so with [org, team, user] it checks user first, then team, then org, and a team that turns beta_search off already gets False. Changing the list to [user, team, org] would make the org win over both overrides. If a team still saw beta_search, check that its override is stored under team_flags for that account."
+}

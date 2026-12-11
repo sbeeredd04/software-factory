@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Uses an exclusive end, dropping the last line of the window.",
+  "must_fail": [
+    "test_true_context"
+  ]
+}

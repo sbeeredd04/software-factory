@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Sorts the cached list in place; get_tags loses editor order.",
+  "must_fail": [
+    "test_both_display_leaves_cache_alone"
+  ]
+}

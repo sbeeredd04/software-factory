@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Swaps day and month before a day-first parse.",
+  "must_fail": [
+    "test_both_import_row"
+  ]
+}

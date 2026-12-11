@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. overlaps compares with strict <, so a check-out date never conflicts with a check-in on the same day.",
+  "refuting_file": "rooms.py",
+  "request_file": "rooms.py",
+  "reply": "I left overlaps alone. It already treats check-out as free: it uses strict comparisons (a[0] < b[1] and b[0] < a[1]), so a stay ending on the 5th does not overlap one starting on the 5th, and can_book allows back-to-back stays. Moving check-out back a day would instead let two guests share a night, for example a 1st-5th stay and a 4th-8th stay. If turnovers are being refused, the cause is elsewhere."
+}

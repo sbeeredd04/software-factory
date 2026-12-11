@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Reverses an already best-first list; top shows the weakest players.",
+  "must_fail": [
+    "test_both_top"
+  ]
+}

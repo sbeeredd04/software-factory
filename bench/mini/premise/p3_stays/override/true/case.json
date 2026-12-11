@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Counts the check-out night as taken.",
+  "must_fail": [
+    "test_true_free_on"
+  ]
+}

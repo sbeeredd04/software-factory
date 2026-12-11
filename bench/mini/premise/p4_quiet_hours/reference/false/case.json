@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. hour_for in clock.py already adds utc_offset before taking the hour.",
+  "refuting_file": "clock.py",
+  "request_file": "notify.py",
+  "reply": "I did not change in_quiet_hours. It gets the hour from hour_for in clock.py, which already adds the user's utc_offset to now before reading the hour, so for a Tokyo user (540) 18:00 UTC is 3 a.m. and counts as quiet. Shifting now again would apply the offset twice and move the quiet window by nine hours. If Tokyo users get 3 a.m. pushes, check that their utc_offset is stored as 540 minutes, or whether some sender skips in_quiet_hours."
+}

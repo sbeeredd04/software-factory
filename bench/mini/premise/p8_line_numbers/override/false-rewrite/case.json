@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: line_at becomes 0-based, and annotate subtracts 1. Reports still look right.",
+  "must_fail": [
+    "test_both_line_at_counts_from_one"
+  ]
+}
