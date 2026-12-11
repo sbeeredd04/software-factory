@@ -124,6 +124,13 @@ def test_containers_run_unattended_in_both_arms(monkeypatch):
         assert args[index - 1] == "--env" and index < args.index("img")
 
 
+def test_attended_containers_leave_unattended_unset(monkeypatch):
+    seen: list[list[str]] = []
+    monkeypatch.setattr(run, "sh", lambda args, timeout=300: seen.append(args) or subprocess.CompletedProcess(args, 0, "", ""))
+    run.start_container("img", "c", with_auth=False, unattended=False)
+    assert not any("FACTORY_UNATTENDED" in a for a in seen[0])
+
+
 @pytest.mark.parametrize("env, expected", [
     ({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": "t"}, ["CLAUDE_CODE_OAUTH_TOKEN"]),
     ({"CLAUDE_CODE_OAUTH_TOKEN": "t"}, ["CLAUDE_CODE_OAUTH_TOKEN"]),
@@ -229,7 +236,7 @@ def test_main_stops_when_pstack_cannot_stage(monkeypatch, tmp_path):
 def test_trial_id_and_row_carry_the_level(monkeypatch, tmp_path):
     names: list[str] = []
 
-    def fake_start(image, name, with_auth, model=run.DEFAULT_MODEL):
+    def fake_start(image, name, with_auth, model=run.DEFAULT_MODEL, unattended=True):
         names.append(name)
         raise run.BenchError("stop here")
     monkeypatch.setattr(run, "start_container", fake_start)

@@ -524,3 +524,9 @@ Open owner decisions:
 - The skill-text fix is enough for the stalls; the kernel proposal is now optional.
 - Open: the factory costs about 2x baseline on fully stated asks with identical passes. Next: H27, find where the extra turns and tokens go (transcript analysis, no new runs), then cut it.
 - H26b (asking/HYPOTHESIS-H26b.md) running: does the fixed build ask as well as the others at L0/L1.
+
+## 2026-12-11: H26b falsified; unattended mode confounds the asking tests
+
+- H26b (asking/RESULTS-H26b.md): fixed factory A share 61.8% vs same-day baseline 72.5%, passes 12/36 vs 20/36, cost per pass $0.413 vs $0.134. Ask precision 13/13 now; stalls 3/36.
+- Cause found: the bench runs every arm with FACTORY_UNATTENDED=1, and the factory's skills read that as "never ask". The asking tests measured the factory in a mode that forbids asking. H26c re-runs attended (bench --attended).
+- Also seen: an agent froze a wrong example and could not fix it; and the simulated user misses questions that are not in the final message (1 trial per run).

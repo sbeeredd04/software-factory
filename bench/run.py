@@ -62,13 +62,15 @@ def load_tasks(names: list[str] | None, tasks_dir: Path | None = None) -> list[P
     return found
 
 
-def start_container(image: str, name: str, with_auth: bool, model: str = DEFAULT_MODEL) -> list[str]:
+def start_container(image: str, name: str, with_auth: bool, model: str = DEFAULT_MODEL,
+                    unattended: bool = True) -> list[str]:
     """Start a container. Auth goes in by variable name only, so values never enter argv or logs.
 
     FACTORY_UNATTENDED=1 is set for both arms: the factory parks on a question instead of
-    waiting, and the baseline never reads it."""
-    args, used = ["docker", "run", "-d", "--name", name, "--env", "FACTORY_UNATTENDED=1",
-                  "--env", f"CLAUDE_CODE_SUBAGENT_MODEL={model}", "--env", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1"], []
+    waiting, and the baseline never reads it. --attended leaves it unset, for runs where the
+    simulated user answers questions (H26c)."""
+    args, used = ["docker", "run", "-d", "--name", name] + (["--env", "FACTORY_UNATTENDED=1"] if unattended else []), []
+    args += ["--env", f"CLAUDE_CODE_SUBAGENT_MODEL={model}", "--env", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1"]
     for var in auth_vars(os.environ) if with_auth else ():
         args += ["--env", var]
         used.append(var)
@@ -196,7 +198,8 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
     row: dict = {"task": task.name, "level": level, "arm": arm, "trial": trial, "image": opts.image,
                  "model": opts.model}
     try:
-        row["auth_env"] = start_container(opts.image, name, with_auth=True, model=opts.model)
+        row["auth_env"] = start_container(opts.image, name, with_auth=True, model=opts.model,
+                                          unattended=not getattr(opts, "attended", False))
         if not row["auth_env"]:
             raise BenchError(f"set one of {AUTH_ENV} on the host")
         init_repo(name, task)
@@ -345,6 +348,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
     ap.add_argument("--open-bash", action="store_true",
                     help="allow every Bash command for every arm (the container is disposable)")
+    ap.add_argument("--attended", action="store_true",
+                    help="leave FACTORY_UNATTENDED unset, so the factory may ask the simulated user")
     ap.add_argument("--dry-run", action="store_true", help="set up and check graders; never runs claude")
     ap.add_argument("--tasks-dir", type=Path, default=TASKS,
                     help="folder of task folders, e.g. bench/mini/vague or bench/mini/probes (default: bench/tasks)")
