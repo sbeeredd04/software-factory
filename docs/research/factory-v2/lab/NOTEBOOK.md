@@ -597,3 +597,12 @@ Falsified on P1 (20/36 < 24) and P2 (11/36 < 14); P3, P4 held. The gap to PR #16
 (Fisher p 0.33 0.137). The "principles stop is the ask checkpoint" idea is contradicted (5 of 27
 product-question trials also asked principles). Keep PR #16 step 5. Next: why the factory asks less
 precisely than baseline on vague asks. [RESULTS-H30](experiments/asking/RESULTS-H30.md)
+
+## 2026-12-11 H31 prep: the instrument is a confound
+
+Zero-cost analysis of H29 questions ([ANALYSIS-H31-prep](experiments/asking/ANALYSIS-H31-prep.md)).
+The "question precision" gap was mostly principle prompts miscounted as product questions. The
+simulated user answers only "?" lines and matches whole words, so real gaps got "No preference."
+Factory spends round 1 on principle curation (15 lines in 24 trials vs 0); with only 2 answer
+rounds that costs. lend-holds: factory allows a hold on a title already on loan; baseline refuses.
+Pre-registered H31 to test the simulated user itself before more asking A/Bs.

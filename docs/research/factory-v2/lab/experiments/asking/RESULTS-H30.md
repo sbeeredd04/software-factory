@@ -32,9 +32,13 @@ also asked about principles (13 trials asked about principles). Product question
 Decision: keep PR #16's step 5 as it is.
 
 Correction to the H29 framing: factory vs baseline passes on vague asks (16 vs 21 of 36) are also
-within noise (Fisher p = 0.346). What separates them reliably at this size is cost per pass
-($0.381 vs $0.135) and question precision (22 of 45 factory questions hit a real gap, against 45 of
-61 for baseline; Fisher p = 0.014). Those two are the next target, not the pass count.
+within noise (Fisher p = 0.346). Cost per pass ($0.381 vs $0.135) is a real gap. The question
+precision gap (22/45 vs 45/61, p = 0.014) is mostly a counting artifact: the h29 script counted 12
+principle-curation prompts and 3 frozen-example questions as product questions, because they lack the
+word "principle". Without them, factory precision is about 21/30 against baseline 45/61. See
+[ANALYSIS-H31-prep.md](ANALYSIS-H31-prep.md). The simulated user is also a confound for every asking
+experiment: it sees only lines containing "?" and matches keywords as whole words ("refunded" misses
+"refund"), so a real gap phrased differently gets "No preference." H31 tests the instrument itself.
 
 Control check: the three factory arms differ only in `plugins/factory/skills/start/SKILL.md`
 (diff --stat against the PR #16 commit), but the PR #16 arm ran from the main worktree and the two
