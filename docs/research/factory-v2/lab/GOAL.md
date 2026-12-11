@@ -86,3 +86,37 @@ run waits for the quota reset and may span two weeks; both halves run the same h
   edit, a reproduced failure that now passes).
 - H4 codebase as prompt: factory leaves nothing in the repo that makes the next mistake harder.
 - H5 vague asks: on an underspecified ask, factory neither grounds nor asks better than baseline.
+
+## North-star goal (owner, 2026-12-10)
+
+Finish the factory and its research paper so that the factory is the stack a Claude Code user
+should run by default, and every reason for that is backed by theory, a pre-registered
+experiment and measured evidence. "Default" is earned by evidence, not asserted: the paper must
+show where the factory wins, where it ties, and where it loses.
+
+### Completion condition
+
+All of these hold, each from a run frozen before tuning:
+
+1. **Mini bench (Tier 1):** on the blind vague-ask set and the behaviour probes, factory is
+   better than baseline, pstack and a Matt Pocock skills arm on the primary metric of
+   amendment A3 (cost per solved task, self-inflicted failures), with pass fraction no worse than
+   5 points below any arm, and on tight-spec tasks costs at most 1.2x baseline.
+2. **Held-out SWE-bench Pro (Tier 2):** the primary endpoint above succeeds against baseline
+   and pstack.
+3. **Outside benchmark:** the same non-inferiority result on one benchmark not used in design
+   (SWE-Milestone or FeatBench), to rule out tuning to SWE-bench Pro.
+4. **Honest judge:** on H17-style replays, the factory's verify verdict agrees with the
+   pristine re-grade at least as often as any other arm's self-report.
+5. **Paper:** every claim in `paper/` links to a hypothesis file, its raw outputs and a
+   reproducible command; an adversarial reviewer pass finds no unsupported claim.
+
+If an arm beats the factory on any item, the paper says so, and the factory either adopts what
+made it win or the claim of being the default is narrowed to where the evidence holds.
+
+### Prior that constrains the plan
+
+Published harness comparisons (HarnessTax, Freehand; second-hand summaries, see FAST-LOOP.md)
+find that a harness barely moves pass rate on frontier models but changes cost a lot. So the
+realistic win is equal pass rate at lower cost, fewer self-inflicted failures, an honest done
+claim, and better handling of vague asks. Raw pass rate is a guard, not the expected win.
