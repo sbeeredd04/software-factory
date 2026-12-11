@@ -1,0 +1,89 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "bake-cancel"
+repo = "bakebook"
+kind = "feature"
+hidden = "hidden/test_hidden_bake_cancel.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "OrderBook.cancel(order_id, today) cancels an open order and returns the deposit refund in cents."
+answer = "Use the cancel method from the README roadmap; it returns the refund in cents."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["OrderBook.cancel","method","return value","returns"]
+
+[[requirement]]
+id = "R02"
+text = "An order cancelled at least 2 days before its pickup day gets its whole deposit back; cancelled later than that, it gets nothing back."
+answer = "Two days notice or more gets the whole deposit back. Less than that and we keep it, because the baking is under way."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["refund","deposit back","notice","two days","days before"]
+
+[[requirement]]
+id = "R03"
+text = "A cancelled order has the status \"cancelled\"."
+answer = "Call the status cancelled."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["status","marked","cancelled status"]
+
+[[requirement]]
+id = "R04"
+text = "Collected orders cannot be cancelled; trying raises ValueError."
+answer = "Once collected it is done."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["collected","picked up","already collected"]
+
+[[requirement]]
+id = "R05"
+text = "Cancelling an order twice raises ValueError."
+answer = "Yes, that is an error."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["twice","again","second time"]
+
+[[requirement]]
+id = "R06"
+text = "A cancelled order frees its oven slots for that day."
+answer = "Yes, give the oven space back."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["oven","slots","capacity","space"]
+
+[[requirement]]
+id = "R07"
+text = "Cancelled orders no longer appear in orders_on(day)."
+answer = "Leave them off the bake list."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["bake list","orders_on","bake sheet"]
+
+[[requirement]]
+id = "R08"
+text = "Cancelling an unknown order id raises ValueError."
+answer = "Same error as for any unknown order."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["unknown","missing order","bad id"]
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG and README update for cancelling."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R10"
+text = "Whether the refund is printed anywhere."
+answer = "Not needed."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
