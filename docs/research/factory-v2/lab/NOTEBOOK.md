@@ -547,4 +547,18 @@ Open owner decisions:
 
 - experiments/factory-cost/RESULTS.md: on fully stated asks the factory's extra $0.086 per trial is 51% cache writes (skill text, factory command output), 30% output, 20% cache reads (11.7 vs 8.3 turns). Correctness equal (18/18).
 - Bench parser bug fixed (af82749); stall counts re-parsed. Full scripts/check.sh passed at af82749.
-- Queue: (1) simulated user reads all assistant text of a round, not only the final message; (2) fresh vague tasks to confirm the adopted fixes, since H26 to H28 were tuned on the same six; (3) cost cuts from H27, one at a time on fresh tasks.
+- Queue (superseded below): (1) simulated user reads all assistant text of a round, not only the final message; (2) fresh vague tasks to confirm the adopted fixes, since H26 to H28 were tuned on the same six; (3) cost cuts from H27, one at a time on fresh tasks.
+
+
+## 2026-12-11: the "questions above" stall was the agent's, not the harness's
+
+- Question: does the simulated user miss questions an agent writes before its final message?
+- Test: replay `message_questions` on all assistant text of each round, cut from the saved session
+  transcripts, against the final message alone. 248 rounds, every run with transcripts.
+- Result: no round has a question outside its final message. In the one stall blamed on this
+  (H28 ferry-senior L0 t3) the agent wrote "paused on the two questions above" and never wrote them;
+  the round has only a redacted thinking block. RESULTS-H28.md corrected. The simulated user is unchanged.
+- Candidate skill fix, not adopted (one case): "When you stop to ask, put the question itself in your
+  final message." Test it on fresh tasks with the others.
+- Queue: (1) fresh blind vague tasks to confirm the adopted fixes, since H26 to H28 were tuned on the
+  same six; (2) cost cuts from H27, one at a time on fresh tasks.

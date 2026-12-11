@@ -29,7 +29,11 @@ vague set L0, L1, L2, $7.86. Raw: `raw/h28.{jsonl,md}`. Pre-registration: HYPOTH
   - a wrong frozen example the agent could not amend (hive-export L2 t3);
   - the tier check raised a 52-line change to high because it counted 1,263 lines, mostly untracked
     `__pycache__/` files in a repo with no `.gitignore` (hive-export L2 t1; see `tier.py` \_untracked_changes);
-  - questions asked in an earlier message that the simulated user never saw (ferry-senior L0 t3, harness fault);
+  - the final message says "paused on the two questions above", but the agent never wrote them: the
+    session transcript has no question text in any message of the round, only a redacted thinking block
+    (ferry-senior L0 t3). An earlier draft called this a harness fault; it is the agent's. Replaying the
+    simulated user on all assistant text of each round, over all 248 rounds with saved transcripts,
+    finds no question that the final message missed, so the simulated user stays as it is;
   - questions still open when the two answer rounds ran out (ferry-group L0 t1; the tests passed anyway).
 - An earlier draft of this file said 6 stalls and three trials with no run record. That came from a
   parser bug in the bench (`factory_phases` split records on any `== `, so a record whose text contained
