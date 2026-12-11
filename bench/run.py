@@ -33,7 +33,8 @@ if str(BENCH / "mini" / "runner") not in sys.path:
 
 import minitasks as MINI  # noqa: E402
 from armsetup import (  # noqa: E402,F401  (claude_cli is re-exported for the tests)
-    PSTACK, TRUST_SCRIPT, check_marketplace, claude_cli, factory_setup, pstack_preflight, pstack_setup,
+    POCOCK, PSTACK, TRUST_SCRIPT, arm_preflight, arm_prompt, arm_setup, check_marketplace, claude_cli,
+    factory_setup,
 )
 from dockerbox import (  # noqa: E402,F401
     AUTH_ENV, BenchError, DockerBox, auth_vars, copy_in, dexec, load_dotenv_auth, must, sh,
@@ -74,8 +75,14 @@ def start_container(image: str, name: str, with_auth: bool, model: str = DEFAULT
     return used
 
 
+def copy_agent_repo(name: str, task: Path, dest: str) -> None:
+    """repo/ (plus SPEC.md for a build spec), never the task's hidden or reference files."""
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_in(name, MINI.stage_agent_repo(task, Path(tmp) / "repo"), dest)
+
+
 def init_repo(name: str, task: Path) -> None:
-    copy_in(name, MINI.repo_dir(task), "/work")
+    copy_agent_repo(name, task, "/work")
     must(dexec(name, "git init -q && git add -A && git commit -qm base"), "git init")
 
 
@@ -87,11 +94,7 @@ def step_prompts(task: Path) -> list[Path]:
 
 def run_agent(name: str, arm: str, task: Path, opts: argparse.Namespace, raw_dir: Path, trial_id: str,
               prompt_path: Path | None = None) -> dict:
-    prompt = (prompt_path or task / "prompt.md").read_text().strip()
-    if arm == "factory":
-        prompt = f"/factory:start {prompt}"
-    elif arm == "pstack":
-        prompt = f"{PSTACK.PSTACK_ENTRY} {prompt}"
+    prompt = arm_prompt(arm, (prompt_path or task / "prompt.md").read_text().strip())
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "prompt.md").write_text(prompt + "\n")
         copy_in(name, Path(tmp), "/bench")
@@ -145,7 +148,7 @@ def grade(name: str, task: Path, base: str, upto: int | None = None, level: str 
     them against the working tree, then remove them so a later saga step never sees them.
     Only python3 is on PATH while grading: an implementation that shells out to git or node
     (the oracles some hidden tests were generated from) fails instead of passing."""
-    copy_in(name, MINI.repo_dir(task), "/orig")
+    copy_agent_repo(name, task, "/orig")
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "slop.py").write_text((BENCH / "slop.py").read_text())
         copy_in(name, Path(tmp), "/bench")
@@ -164,11 +167,11 @@ def grade(name: str, task: Path, base: str, upto: int | None = None, level: str 
     counts = pytest_counts(graded.get("hidden_tail", ""))
     return {
         "hidden_pass": graded.get("hidden_pass"),
-        "hidden_passed": counts["passed"],
-        "hidden_total": counts["passed"] + counts["failed"] + counts["error"],
+        "hidden_passed": graded.get("hidden_passed", counts["passed"]),
+        "hidden_total": graded.get("hidden_total", counts["passed"] + counts["failed"] + counts["error"]),
         "hidden_tail": graded.get("hidden_tail", ""),
         "task_pass": graded.get("task_pass"),
-        **{k: graded[k] for k in ("grader", "grader_error", "coverage", "timed_out") if k in graded},
+        **{k: graded[k] for k in ("grader", "grader_error", "coverage", "timed_out", "build") if k in graded},
         "visible_pass": visible.returncode == 0,
         "slop": parse_result(slop.stdout),
         "diff_added": added,
@@ -190,14 +193,10 @@ def run_trial(task: Path, arm: str, trial: int, opts: argparse.Namespace, stamp:
             raise BenchError(f"set one of {AUTH_ENV} on the host")
         init_repo(name, task)
         must(dexec(name, TRUST_SCRIPT), "trust /work")
-        if arm == "factory":
-            row["setup"] = factory_setup(name, dry_run=False)
-            row["valid"] = row["setup"].get("plugins_ok", False)
-        elif arm == "pstack":
-            row["setup"] = pstack_setup(name)
-            row["valid"] = row["setup"].get("plugins_ok", False)
-        else:
-            row["valid"] = True
+        setup = arm_setup(name, arm)
+        if setup is not None:
+            row["setup"] = setup
+        row["valid"] = True if setup is None else setup.get("plugins_ok", False)
         base = must(dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
         prompts = step_prompts(task)
         if len(prompts) > 1:
@@ -328,8 +327,8 @@ def main(argv: list[str]) -> int:
                 f"set one of {AUTH_ENV} in the shell that runs the bench, or in {ROOT / '.env'} "
                 "(git-ignored); a `!` command in Claude Code uses the session's shell"
             )
-        if "pstack" in opts.arms and not opts.local:
-            note = pstack_preflight() or ""
+        if not opts.local:
+            note = arm_preflight(opts.arms)
             if note and not opts.dry_run:
                 raise BenchError(note)
     except (BenchError, MINI.LayoutError) as exc:
@@ -363,7 +362,7 @@ def main(argv: list[str]) -> int:
         with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
             list(pool.map(one, plan))
     rows.sort(key=lambda r: (r["task"], r.get("level") or "", r.get("arm") or "", r.get("trial") or 0))
-    summary = summarize(rows, opts.dry_run) + (f"\nNote: {note}; the pstack arm cannot run until it stages.\n" if note else "")
+    summary = summarize(rows, opts.dry_run) + (f"\nNote: {note}; that arm cannot run until it stages.\n" if note else "")
     if note:
         print(f"note: {note}", file=sys.stderr)
     out.with_suffix(".md").write_text(summary)

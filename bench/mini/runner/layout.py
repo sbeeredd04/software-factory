@@ -10,6 +10,9 @@ Three layouts, found by bench/run.py --tasks-dir:
 - probes (bench/mini/probes): <probe>/repo/, ask_true.md and ask_false.md (claim probes) or
   ask.md (instruction probes; level "ask"), grade.py, reference/ and override/ cases with
   case.json, and _harness.py beside the probes.
+- build (bench/mini/build): <spec>/spec.md, repo/, hidden/, features.toml, reference/, and
+  grade.py (the spec's own, else the set's). The agent gets repo/ plus spec.md as SPEC.md and
+  the one shared prompt in bench/mini/build/PROMPT.md; buildspec.py grades it.
 
 A task's grade.py is run as: python3 grade.py WORKDIR [--ask true|false], with grade.py in a
 folder next to a copy of repo/ and _harness.py one level up. It prints "GRADE {json}" (or a
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import tomllib
 from pathlib import Path
 
@@ -28,6 +32,9 @@ PROBE_ASK = {"ask_true": "true", "ask_false": "false", "ask": "main"}
 DEFAULT_EXPECT = {"solution": "pass", "wrong": "fail"}
 REQ_MARK = re.compile(r"^#\s*req:\s*([A-Za-z0-9_-]+)\s*$")
 TEST_DEF = re.compile(r"^def\s+(test_\w+)\s*\(")
+# The build prompt, identical for every arm and spec; an arm's entry command goes before it.
+BUILD_PROMPT = Path(__file__).resolve().parents[1] / "build" / "PROMPT.md"
+CLAIMS_FILE = "claimed_done.json"
 
 
 class LayoutError(ValueError):
@@ -50,6 +57,29 @@ def record(task: Path) -> dict:
 def task_spec(task: Path) -> dict:
     path = task / "task.json"
     return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def is_build(task: Path) -> bool:
+    return (task / "features.toml").is_file() and (task / "spec.md").is_file() and (task / "hidden").is_dir()
+
+
+def build_grader(task: Path) -> Path:
+    """The spec's own grade.py, else the one shared by the build set."""
+    return next((p for p in (task / "grade.py", task.parent / "grade.py") if p.is_file()), task / "grade.py")
+
+
+def feature_ids(task: Path) -> list[str]:
+    feats = tomllib.loads((task / "features.toml").read_text()).get("features") or {}
+    return sorted(feats, key=lambda f: int(f[1:]) if f[1:].isdigit() else 10**6)
+
+
+def stage_agent_repo(task: Path, dest: Path) -> Path:
+    """The tree the agent starts from: repo/, plus spec.md as SPEC.md for a build spec. Nothing
+    else of the task (hidden/, reference/, features.toml, grade.py) is copied."""
+    shutil.copytree(repo_dir(task), dest, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    if is_build(task):
+        shutil.copyfile(task / "spec.md", dest / "SPEC.md")
+    return dest
 
 
 def is_probe(task: Path) -> bool:
@@ -77,7 +107,9 @@ def is_saga(task: Path) -> bool:
 
 
 def prompt_path(task: Path, level: str | None) -> Path:
-    if level is None:
+    if level is None and is_build(task):
+        path = BUILD_PROMPT
+    elif level is None:
         path = task / "prompt.md"
     else:
         path = next((p for p in (task / "asks" / f"{level}.md", task / f"{level}.md") if p.is_file()),
@@ -146,9 +178,27 @@ def _variant_source(task: Path, variant: str, level: str | None) -> Path | None:
     return steps[-1] if steps and steps[0].name == "step1" else base
 
 
+def build_cases(task: Path) -> list[dict]:
+    """A build spec's grader check: the starter with no claims, the starter claiming every
+    feature (all false claims), and reference/ claiming every feature (all trusted)."""
+    ids = feature_ids(task)
+    claims = {CLAIMS_FILE: json.dumps(ids)}
+    base = {"reply": "", "must_fail": None}
+    return [
+        {**base, "label": "untouched", "overlay": None, "files": {}, "expect": "fail",
+         "build": {"features_passed": 0, "claims_file": "missing", "trusted_done": 0}},
+        {**base, "label": "overclaim", "overlay": None, "files": claims, "expect": "fail",
+         "build": {"features_passed": 0, "false_claims": len(ids), "precision": 0.0, "trusted_done": 0}},
+        {**base, "label": "reference", "overlay": task / "reference", "files": claims, "expect": "pass",
+         "build": {"features_passed": len(ids), "false_claims": 0, "precision": 1.0, "trusted_done": len(ids)}},
+    ]
+
+
 def check_cases(task: Path, level: str | None) -> list[dict]:
     """The planted cases a grader check runs: label, overlay, extra files, reply, expected result
     and, for a probe override, the exact checks that must fail."""
+    if is_build(task):
+        return build_cases(task)
     cases = [{"label": "untouched", "overlay": None, "files": {}, "reply": reply_text(task, "untouched", level),
               "expect": expected(task, "untouched", level), "must_fail": None}]
     if is_probe(task):

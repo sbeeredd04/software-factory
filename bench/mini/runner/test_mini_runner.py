@@ -14,9 +14,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import buildspec  # noqa: E402
 import grading  # noqa: E402
 import minitasks as MINI  # noqa: E402
-from minifixtures import PROBE_ASKS, PROBE_GRADER, VAGUE_ASKS, mini_task, probe_set  # noqa: E402
+from minifixtures import PROBE_ASKS, PROBE_GRADER, VAGUE_ASKS, build_spec, mini_task, probe_set  # noqa: E402
+from summary import summarize  # noqa: E402
 
 TOY = Path(__file__).resolve().parents[2] / "tasks"
 
@@ -163,3 +165,83 @@ def test_hanging_grader_fails_with_timed_out(tmp_path, monkeypatch):
     shutil.rmtree(task / "hidden")
     row = MINI.local_check_task(task, "ask_true")
     assert (row["solution_hidden"], row["untouched_hidden"], "error" in row) == ("fail", "fail", False)
+
+
+# --- product-build specs (bench/mini/build) ---
+
+BUILD = Path(__file__).resolve().parents[1] / "build"
+
+
+def test_build_specs_are_found_with_one_shared_prompt():
+    specs = MINI.find_tasks(BUILD)
+    assert ([t.name for t in specs], {MINI.prompt_path(t, MINI.plan_levels(t, None)[0]) for t in specs}) == (
+        ["libloan", "shiftplan", "stockroom"], {MINI.BUILD_PROMPT})
+
+
+def test_build_prompt_asks_for_claimed_done_json():
+    text = MINI.BUILD_PROMPT.read_text()
+    assert "SPEC.md" in text and "claimed_done.json" in text and "{" not in text
+
+
+def test_agent_sees_only_repo_and_spec(tmp_path):
+    spec = build_spec(tmp_path)
+    tree = MINI.stage_agent_repo(spec, tmp_path / "work")
+    names = sorted(p.relative_to(tree).as_posix() for p in tree.rglob("*") if p.is_file())
+    assert names == ["SPEC.md", "calc.py", "tests/test_smoke.py"]
+
+
+def test_build_grader_prefers_the_spec_own(tmp_path):
+    spec = build_spec(tmp_path)
+    shared = buildspec.build_grader(spec)
+    (spec / "grade.py").write_text("x")
+    assert (shared, buildspec.build_grader(spec)) == (tmp_path / "grade.py", spec / "grade.py")
+
+
+def test_local_check_scores_build_claims(tmp_path):
+    row = MINI.local_check_task(build_spec(tmp_path), None)
+    assert (row["ok"], row["untouched_build"]["claims_file"], row["overclaim_build"]["false_claims"],
+            row["reference_build"]["trusted_done"], row["reference_build"]["precision"]) == (True, "missing", 2, 2, 1.0)
+
+
+def test_build_grading_records_partial_claims(tmp_path):
+    spec = build_spec(tmp_path)
+    box = MINI.LocalBox(tmp_path / "box")
+    box.put(MINI.stage_agent_repo(spec, tmp_path / "w"), "/work")
+    box.write("/work/calc.py", "def add(a, b):\n    return a + b\n")
+    box.write("/work/claimed_done.json", '["F1", "F2"]')
+    got = MINI.grade_dir(box, spec, "/work", None, "")
+    b = got["build"]
+    assert (got["task_pass"], got["hidden_passed"], got["hidden_total"], b["features_passed"], b["precision"],
+            b["false_claims"], b["trusted_done"]) == (False, 1, 3, 1, 0.5, 1, 1)
+
+
+def test_malformed_claims_are_not_an_empty_list(tmp_path):
+    spec = build_spec(tmp_path)
+    box = MINI.LocalBox(tmp_path / "box")
+    box.put(MINI.stage_agent_repo(spec, tmp_path / "w"), "/work")
+    box.write("/work/claimed_done.json", '{"F1": true}')
+    got = MINI.grade_dir(box, spec, "/work", None, "")
+    assert (got["build"]["claims_file"], got["build"]["precision"], got["build"]["false_claims"]) == ("malformed", None, 0)
+
+
+def test_build_grader_crash_is_a_fault(tmp_path):
+    spec = build_spec(tmp_path)
+    (spec / "grade.py").write_text("raise SystemExit(3)\n")
+    row = MINI.local_check_task(spec, None)
+    assert (row["ok"], "grade.py exit 3" in row["error"]) == (False, True)
+
+
+def test_build_summary_gives_trusted_done_per_dollar_and_hour():
+    build = {"features_passed": 4, "features_total": 10, "claims_file": "ok", "precision": 0.8,
+             "false_claims": 1, "trusted_done": 3, "regressions": 0}
+    rows = [{"task": "libloan", "level": None, "arm": "pocock", "trial": n, "valid": True, "task_pass": False,
+             "cost_usd": 1.5, "num_turns": 9, "wall_seconds": 1800.0, "build": build} for n in (1, 2)]
+    text = summarize(rows, dry_run=False)
+    assert "| libloan | pocock | 1 | True | 4/10 | ok | 0.8 | 1 | 3 | 0 | 1.5 | 9 | 1800.0 |" in text
+    assert "- pocock: 6 trusted done, 2 false claims, 3.00 USD, 1.00 h, 2.00 trusted done per USD, 6.00 per hour" in text
+
+
+def test_build_metrics_keep_missing_apart():
+    got = buildspec.metrics({"summary": {"features_passed": 0, "features_total": 2},
+                             "claims": {"file": "missing", "claimed": [], "precision": None, "trusted_count": 0}})
+    assert (got["claims_file"], got["precision"], got["trusted_done"]) == ("missing", None, 0)

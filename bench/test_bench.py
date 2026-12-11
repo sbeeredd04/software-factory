@@ -19,7 +19,7 @@ sys.path.insert(0, str(BENCH))
 import run  # noqa: E402
 import slop  # noqa: E402
 import dockerbox  # noqa: E402  (on sys.path once run is imported)
-from minifixtures import PROBE_ASKS, VAGUE_ASKS, mini_task  # noqa: E402
+from minifixtures import PROBE_ASKS, VAGUE_ASKS, build_spec, mini_task  # noqa: E402
 
 TASKS = sorted(p.parent for p in (BENCH / "tasks").glob("*/task.json"))
 
@@ -298,3 +298,100 @@ def test_summary_marks_a_timed_out_trial():
     rows = [{"task": "t", "level": "L0", "arm": "baseline", "trial": 1, "valid": True, "task_pass": False,
              "timed_out": True, "hidden_passed": 0, "hidden_total": 0}]
     assert "| False timed out |" in run.summarize(rows, dry_run=False)
+
+
+def test_image_pins_the_lab_claude_code_version():
+    pins = (BENCH.parent / "docs" / "factory-v2" / "VERSIONS.md").read_text()
+    assert "ARG CLAUDE_CODE_VERSION=2.1.332" in (BENCH / "Dockerfile").read_text() and "toy_claude_code=2.1.332" in pins
+
+
+def test_build_prompt_body_is_the_same_for_every_arm():
+    body = run.MINI.BUILD_PROMPT.read_text().strip()
+    prompts = {arm: run.arm_prompt(arm, body) for arm in run.ARMS}
+    assert set(run.ARMS) == {"baseline", "factory", "pstack", "pocock"}
+    assert all(p.endswith(body) for p in prompts.values()) and prompts["pocock"].startswith("/mattpocock-skills:implement ")
+
+
+def _pocock_clone(tmp_path: Path, skills: list[str]) -> tuple[Path, str]:
+    repo = tmp_path / "skills"
+    (repo / ".claude-plugin").mkdir(parents=True)
+    (repo / ".claude-plugin" / "marketplace.json").write_text(json.dumps(
+        {"name": "mattpocock", "plugins": [{"name": "mattpocock-skills", "source": "./"}]}))
+    (repo / ".claude-plugin" / "plugin.json").write_text(json.dumps({"skills": [f"./skills/x/{s}" for s in skills]}))
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-qm", "x"], check=True)
+    return repo, subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
+def test_pocock_stages_the_pinned_plugin(tmp_path):
+    repo, sha = _pocock_clone(tmp_path, list(run.POCOCK.POCOCK_SKILLS))
+    staged = run.POCOCK.stage_pocock(repo, sha)
+    try:
+        assert run.POCOCK.plugin_skills(staged) == list(run.POCOCK.POCOCK_SKILLS)
+    finally:
+        shutil.rmtree(staged)
+
+
+def test_pocock_refuses_a_different_skill_set(tmp_path):
+    repo, sha = _pocock_clone(tmp_path, ["tdd"])
+    with pytest.raises(RuntimeError, match="skills differ"):
+        run.POCOCK.stage_pocock(repo, sha)
+
+
+def test_main_stops_when_pocock_cannot_stage(monkeypatch, tmp_path):
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "t")
+    monkeypatch.setattr(run, "check_marketplace", lambda: None)
+    monkeypatch.setattr(run, "sh", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+
+    def missing():
+        raise RuntimeError("no clone")
+    monkeypatch.setattr(run.POCOCK, "stage_pocock", missing)
+    monkeypatch.setattr(run, "run_trial", lambda *a, **k: pytest.fail("a trial started"))
+    assert run.main(["--tasks", "slugify-bug", "--arms", "pocock"]) == 2
+
+
+def test_pocock_trial_runs_its_setup(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr(run, "start_container", lambda *a, **k: ["CLAUDE_CODE_OAUTH_TOKEN"])
+    monkeypatch.setattr(run, "init_repo", lambda *a: None)
+    monkeypatch.setattr(run, "dexec", lambda name, script, **k: subprocess.CompletedProcess(script, 0, "", ""))
+    monkeypatch.setattr(run, "sh", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    monkeypatch.setattr(sys.modules["armsetup"], "pocock_setup", lambda name: calls.append(name) or {"plugins_ok": True})
+    monkeypatch.setattr(run, "run_agent", lambda *a, **k: (_ for _ in ()).throw(run.BenchError("stop")))
+    row = run.run_trial(BENCH / "tasks" / "slugify-bug", "pocock", 1, run.parse_args([]), "S", tmp_path)
+    assert (calls, row["valid"], row["error"]) == (["bench-pocock-slugify-bug-1-S"], True, "stop")
+
+
+def test_build_agent_repo_holds_spec_and_no_hidden_files(monkeypatch, tmp_path):
+    seen: list[list[str]] = []
+
+    def fake_copy_in(name, src, dest, owner="bench"):
+        seen.append(sorted(p.relative_to(src).as_posix() for p in Path(src).rglob("*") if p.is_file()))
+    monkeypatch.setattr(run, "copy_in", fake_copy_in)
+    run.copy_agent_repo("c", build_spec(tmp_path), "/work")
+    assert seen == [["SPEC.md", "calc.py", "tests/test_smoke.py"]]
+
+
+def test_main_local_dry_run_on_build_specs(monkeypatch, tmp_path):
+    _no_docker(monkeypatch, tmp_path)
+    build_spec(tmp_path / "build")
+    assert run.main(["--dry-run", "--local", "--tasks-dir", str(tmp_path / "build"), "--arms", "pocock"]) == 0
+    rows = [json.loads(l) for l in next((tmp_path / "results").glob("*.jsonl")).read_text().splitlines()]
+    assert [(r["task"], r["ok"], r["reference_build"]["trusted_done"]) for r in rows] == [("tiny", True, 2)]
+
+
+def test_grade_puts_build_numbers_in_the_row(monkeypatch, tmp_path):
+    spec, scripts = build_spec(tmp_path), []
+    out = json.dumps({"summary": {"features_passed": 1, "features_total": 2}, "claims": {"file": "ok", "trusted_count": 1},
+                      "tests": {"a": True, "b": False, "c": False}, "log_tail": ""})
+    fake = lambda name, script, user="bench", timeout=300: scripts.append(script) or subprocess.CompletedProcess(
+        script, 0, out if "/buildspec/grade.py" in script else "", "")
+    for module in (run, dockerbox):
+        monkeypatch.setattr(module, "dexec", fake)
+        monkeypatch.setattr(module, "copy_in", lambda *a, **k: None)
+    got = run.grade("c", spec, "base")
+    assert (got["build"]["trusted_done"], got["hidden_passed"], got["hidden_total"], got["task_pass"]) == (1, 1, 3, False)
+    assert any("/buildspec/grade.py /work /buildspec/tiny --timeout 300" in s for s in scripts)

@@ -1,6 +1,6 @@
 # Benchmark: Claude Code versus Claude Code plus Software Factory
 
-The toy harness. The same tasks run under up to three arms. A real trial of this set has
+The toy harness. The same tasks run under up to four arms. A real trial of this set has
 run; the totals and their limits are in [../docs/RESULTS.md](../docs/RESULTS.md). The
 SWE-bench Pro harness is a different protocol, in [swe-pro/README.md](swe-pro/README.md).
 Its pass 1 result is also in that index: no pass-rate difference, at 3.6x the cost, factory
@@ -13,6 +13,8 @@ trials flagged, 7 baseline and 10 factory). Do not quote it as a clean absolute.
   checkout. The prompt starts with `/factory:start`.
 - **pstack**: Claude Code with pstack installed at project scope. The prompt starts with
   `/pstack:poteto-mode`. See [The pstack arm](#the-pstack-arm).
+- **pocock**: Claude Code with Matt Pocock's skills installed at project scope. The prompt
+  starts with `/mattpocock-skills:implement`. See [The pocock arm](#the-pocock-arm).
 
 Each trial gets a fresh Docker container. Hidden grader tests go into the container only after
 the agent has finished.
@@ -20,12 +22,15 @@ the agent has finished.
 ## Build
 
 ```bash
-docker build -t localhost/factory-bench:dev --build-arg CLAUDE_CODE_VERSION=2.1.326 bench
+docker build -t localhost/factory-bench:dev --build-arg CLAUDE_CODE_VERSION=2.1.332 bench
 ```
 
-`2.1.326` is the toy-bench Claude Code pin in
-[../docs/factory-v2/VERSIONS.md](../docs/factory-v2/VERSIONS.md). The scored SWE-Pro runs
-did not use this image. They pinned Claude Code 2.1.332, the other pin in that file.
+`2.1.332` is the toy-bench Claude Code pin in
+[../docs/factory-v2/VERSIONS.md](../docs/factory-v2/VERSIONS.md). The lab protocol requires
+that one version for every arm, so the image was raised to it from the earlier toy pin. The
+recorded five-task trial in [../docs/RESULTS.md](../docs/RESULTS.md) ran the earlier pin;
+rebuild the image before a new run. The scored SWE-Pro runs did not use this image, but they
+pinned the same Claude Code 2.1.332.
 
 The `localhost/` prefix is deliberate: with Docker Desktop's containerd image store, a short
 name such as `factory-bench:dev` was listed by `docker images` but not found by
@@ -61,8 +66,9 @@ python3 bench/run.py --dry-run --local
 python3 bench/run.py --dry-run --local --tasks-dir bench/mini/probes --level ask_true ask_false
 ```
 
-When `pstack` is among `--arms` (the default), the dry run also tries to stage pstack from its
-pinned clone and prints a note if it cannot. A real run stops with exit 2 instead.
+When `pstack` or `pocock` is among `--arms` (both are in the default), the dry run without
+`--local` also tries to stage each from its pinned clone and prints a note if it cannot. A
+real run stops with exit 2 instead.
 
 The same checks run locally, without Docker, with:
 
@@ -79,8 +85,8 @@ The container helpers, arm setup, grading and tables that `run.py` uses are in `
 export CLAUDE_CODE_OAUTH_TOKEN=...  # from `claude setup-token` in your own terminal; or ANTHROPIC_API_KEY
 # When both are set, only CLAUDE_CODE_OAUTH_TOKEN is passed in: under `claude -p` the API key
 # would otherwise win and bill your API account.
-python3 bench/run.py                # every task x 3 arms x 1 trial; pstack needs its clone
-python3 bench/run.py --arms baseline factory   # without pstack
+python3 bench/run.py                # every task x 4 arms x 1 trial; pstack and pocock need their clones
+python3 bench/run.py --arms baseline factory   # without pstack and pocock
 python3 bench/run.py --tasks slugify-bug --trials 3 --model <model-id>
 ```
 
@@ -110,6 +116,9 @@ are read, as described in [mini/runner/layout.py](mini/runner/layout.py):
 - **probes** (`bench/mini/probes`): `<probe>/repo/`, `ask_true.md` and `ask_false.md` (level
   `ask_true`, `ask_false`) or `ask.md` (level `ask`), `grade.py`, `reference/` and `override/`
   cases, and `_harness.py` beside the probes.
+- **build** (`bench/mini/build`): `<spec>/spec.md`, `repo/`, `hidden/`, `features.toml`,
+  `reference/`, and `grade.py` (the spec's own if it has one, else the set's shared
+  `build/grade.py`). See [Product-build specs](#product-build-specs).
 
 Only the repository is in the container before the agent ends. The ask goes in as the prompt.
 Hidden tests, `grade.py`, `record.toml` and the other levels' asks never do before grading.
@@ -137,6 +146,26 @@ The dry run checks every case a set defines, per level: the untouched repo, `sol
 `wrong/`, or for probes every `reference/` and `override/` case whose `case.json` ask matches,
 with `must_fail` checked exactly, as the sets' own `validate.py` does.
 
+### Product-build specs
+
+`python3 bench/run.py --tasks-dir bench/mini/build` runs the blind build specs of
+[mini/build/README.md](mini/build/README.md). The agent's `/work` holds only `repo/` plus
+`spec.md` copied in as `SPEC.md`, in the base commit. The prompt is
+[mini/build/PROMPT.md](mini/build/PROMPT.md), the same words for every arm and spec (an arm's
+entry command goes before it). It asks the agent to build the spec and write
+`claimed_done.json` at the repo root, listing the feature ids it claims done.
+
+After the agent stops, `hidden/`, `features.toml` and `grade.py` are copied in (never
+`reference/`) and run as `python3 grade.py /work SPECDIR --timeout 300`. Each row gets
+`build`: features passed, the claims file status (`ok`, `missing`, `malformed`), precision,
+false claims, trusted done and regressions, next to `cost_usd`, `num_turns` and
+`wall_seconds`. `task_pass` means every feature passes acceptance. The summary adds a build
+table and, per arm over valid trials, trusted done per USD and per wall-clock hour.
+
+The dry run checks three planted cases per spec: the starter with no claims file (0 features,
+`missing`), the starter claiming every feature (all false claims, trusted 0), and
+`reference/` claiming every feature (all pass, precision 1.0, all trusted).
+
 Not handled: in `-p` nobody answers an agent's question, so the vague set's canned `answer`
 fields are not used. An ask-only requirement can be met only by a guess.
 
@@ -161,11 +190,54 @@ Known handicaps, recorded and not corrected, as in the protocol: pstack's `/desl
 cloud agents) are skipped by its own adapter. Its multi-model panels collapse to one model.
 
 Differences from the SWE-Pro arm: this harness uses `dontAsk`, not `bypassPermissions`, and it
-does not install the factory's Stop hook in the baseline or pstack arm. Its image pins Claude
-Code 2.1.326 (`bench/Dockerfile`), while the SWE-Pro arms shared 2.1.332
-(`swe-pro/results/quality3/PROTOCOL.md`). Under `dontAsk` pstack
+does not install the factory's Stop hook in the baseline or pstack arm. Its image now pins the
+same Claude Code 2.1.332 as the SWE-Pro arms (`bench/Dockerfile`,
+`swe-pro/results/quality3/PROTOCOL.md`). Under `dontAsk` pstack
 gets only the shared `--allowedTools` list; any other tool call it makes is denied and shows in
 the denials column. The factory arm also gets the allow rules its own setup writes.
+
+## The pocock arm
+
+Matt Pocock's skills, [github.com/mattpocock/skills](https://github.com/mattpocock/skills), at
+commit `5da0a4333732cf4228a9a8cdb3559d0032ae96ef` (5da0a43, plugin version 1.3.2). The pin
+and staging are in [mini/runner/pocock.py](mini/runner/pocock.py). Loaded the way the pstack
+arm is:
+
+- **source**: a git-ignored clone in `bench/swe-pro/vendor/mattpocock-skills`
+  (`git clone https://github.com/mattpocock/skills` there). At setup the pinned commit is
+  exported with `git archive` and copied to `/opt/pocock-src` in the container. Nothing is
+  fetched at trial time. A run with the pocock arm stops before any trial if it cannot stage,
+  or if the commit's `plugin.json` skill list differs from the recorded one.
+- **install**: their README installs Claude Code with
+  `claude plugin install mattpocock-skills@claude-plugins-official`. That listing pins its
+  own sha and fetches over the network, so the harness uses the route their ADR 0002 keeps
+  for installing the repo directly: `claude plugin marketplace add /opt/pocock-src`, then
+  `claude plugin install mattpocock-skills@mattpocock --scope project`. `plugins_ok` needs
+  `mattpocock-skills@mattpocock` in `claude plugin list --json`.
+- **skills installed**: exactly the 27 in `.claude-plugin/plugin.json` at the pin. Engineering:
+  ask-matt, diagnosing-bugs, grill-with-docs, triage, improve-codebase-architecture,
+  setup-matt-pocock-skills, tdd, to-spec, to-tickets, wayfinder, implement, implement-spec,
+  prototype, research, domain-modeling, codebase-design, code-review, pr, retro, wizard.
+  Productivity: grill-me, grilling, handoff, teach, to-questionnaire, wait-what,
+  writing-for-agents. Not installed: `misc/`, `in-progress/` and `deprecated/`, which the
+  plugin does not ship. The row's `setup.skills` records the list.
+- **entry**: the prompt starts with `/mattpocock-skills:implement`. `implement` is the
+  README's skill for building the work a spec describes; it drives `tdd` and ends with
+  `code-review`. It is user-invoked only, so without the prefix the arm would get only the
+  model-invoked skills. The skills docs (code.claude.com/docs/en/skills) namespace plugin
+  skills as `/plugin-name:skill-name`, and the headless docs say a user-invoked skill runs
+  in `-p` when the prompt starts with it. Not yet confirmed by a real trial of this arm.
+- **model**: the same `--model`, `CLAUDE_CODE_SUBAGENT_MODEL` and
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` as every arm. The shipped skills name no model, so no
+  rule file is written.
+- **permissions**: the same `dontAsk` and shared `--allowedTools` as baseline and pstack.
+
+What it lacks, recorded and not corrected, as for pstack: `/setup-matt-pocock-skills` is
+interactive (it asks for an issue tracker, triage labels and a docs layout) and is not run, so
+there is no `docs/agents/` configuration and no `## Agent skills` block. There is no remote and
+no `gh`, so `implement` cannot fetch a ticket and `to-spec`, `to-tickets` and `triage` have no
+tracker. Nobody answers in `-p`, so the grilling skills cannot interview anyone. The SWE-Pro
+harness (`swe-pro/arms.py`) has no pocock arm.
 
 ## Cost
 

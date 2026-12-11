@@ -15,7 +15,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from layout import PROBE_ASK, check_cases, coverage, hidden_targets, is_probe, repo_dir
+from buildspec import case_ok as build_case_ok
+from buildspec import grade_build
+from layout import PROBE_ASK, check_cases, coverage, hidden_targets, is_build, is_probe, repo_dir, stage_agent_repo
 
 # Hidden tests and grade.py each get this many seconds; a run past it counts as failed
 # (bench/mini/vague/README.md, step 3), not as a harness fault.
@@ -121,6 +123,8 @@ def grade_dir(box, task: Path, work: str, level: str | None, reply: str, upto: i
     out: dict = {"level": level}
     gradebin = box.path("/tmp/gradebin")
     box.run(f'mkdir -p {gradebin} && ln -sf "$(command -v {box.python})" {gradebin}/python3')
+    if is_build(task):
+        return {**out, **grade_build(box, task, work, gradebin)}
     targets = hidden_targets(task, level, upto)
     if targets:
         box.put(task / "hidden", "/grader")
@@ -145,8 +149,9 @@ def grade_dir(box, task: Path, work: str, level: str | None, reply: str, upto: i
 
 
 def _stage(task: Path, case: dict, dest: Path) -> None:
-    """repo/ with the case laid over it (case.json left out) and its extra files written in."""
-    shutil.copytree(repo_dir(task), dest)
+    """The agent's starting tree with the case laid over it (case.json left out) and its extra
+    files written in."""
+    stage_agent_repo(task, dest)
     if case["overlay"] is not None:
         shutil.copytree(case["overlay"], dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("case.json"))
     for rel, text in case["files"].items():
@@ -158,6 +163,8 @@ def _case_ok(task: Path, case: dict, got: dict, level: str | None) -> bool:
     result = "pass" if got["task_pass"] else "fail"
     if case["expect"] is not None and result != case["expect"]:
         return False
+    if case.get("build"):
+        return build_case_ok(case, got)
     failed = sorted((got.get("grader") or {}).get("failed") or [])
     if case["must_fail"] is not None:
         return failed == sorted(case["must_fail"])
@@ -171,7 +178,7 @@ def check_task(box, task: Path, level: str | None) -> dict:
     """The grader check for one task and level: the untouched repo gives the expected result,
     and each planted case (solution, wrong, reference, override) gives its own. No model runs."""
     row: dict = {"task": task.name, "level": level, "mode": "dry-run"}
-    box.reset(["/check", "/grader", "/orig", "/gradescript"])
+    box.reset(["/check", "/grader", "/orig", "/gradescript", "/buildspec"])
     box.put(repo_dir(task), "/orig")
     for n, case in enumerate(check_cases(task, level)):
         label, work = case["label"], f"/check/{n}"
@@ -183,6 +190,8 @@ def check_task(box, task: Path, level: str | None) -> dict:
         row[f"{label}_ok"] = _case_ok(task, case, got, level)
         if "grader" in got:
             row[f"{label}_grader"] = got["grader"]
+        if "build" in got:
+            row[f"{label}_build"] = got["build"]
         if "grader_error" in got:
             row[f"{label}_hidden"], row[f"{label}_ok"] = "grader error", False
             row["error"] = got["grader_error"]

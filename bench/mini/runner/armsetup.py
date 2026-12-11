@@ -11,6 +11,7 @@ import shlex
 import subprocess
 from pathlib import Path
 
+import pocock as POCOCK
 from dockerbox import BenchError, dexec, must, sh
 from summary import parse_result
 
@@ -106,11 +107,60 @@ def pstack_setup(name: str) -> dict:
             "plugins_ok": f"pstack@{PSTACK.PSTACK_MARKETPLACE}" in listed.stdout}
 
 
-def pstack_preflight() -> str | None:
-    """None when pstack stages from its pinned clone; otherwise why not. Never calls claude."""
+def pocock_setup(name: str) -> dict:
+    """Install Matt Pocock's skills at their pinned commit, project scope, from the repo's own
+    marketplace. /setup-matt-pocock-skills is interactive and is not run."""
+    staged = POCOCK.stage_pocock()
     try:
-        staged = PSTACK.stage_pstack()
-    except (RuntimeError, subprocess.CalledProcessError, OSError) as exc:
-        return f"pstack cannot be staged at {PSTACK.PSTACK_COMMIT}: {exc}"
+        must(dexec(name, f"mkdir -p {POCOCK.POCOCK_SRC}", user="root"), "mkdir pocock src")
+        must(sh(["docker", "cp", f"{staged}/.", f"{name}:{POCOCK.POCOCK_SRC}"]), "copy pocock")
+    finally:
+        subprocess.run(["rm", "-rf", str(staged)], check=False)
+    must(dexec(name, f"chmod -R a+rX {POCOCK.POCOCK_SRC}", user="root"), "chmod pocock src")
+    plugin = f"{POCOCK.POCOCK_PLUGIN}@{POCOCK.POCOCK_MARKETPLACE}"
+    must(claude_cli(name, f"plugin marketplace add {POCOCK.POCOCK_SRC}", False), "pocock marketplace add")
+    must(claude_cli(name, f"plugin install {plugin} --scope project", False), "install pocock")
+    listed = claude_cli(name, "plugin list --json", False)
+    must(dexec(name, "git add -A && git commit -qm 'pocock setup' || true"), "commit setup")
+    return {"pocock_commit": POCOCK.POCOCK_COMMIT, "skills": list(POCOCK.POCOCK_SKILLS),
+            "plugins": listed.stdout.strip()[-4000:], "plugins_ok": plugin in listed.stdout}
+
+
+# The entry command each arm's prompt starts with; the task text after it is the same for all.
+ENTRIES = {"baseline": "", "factory": "/factory:start", "pstack": PSTACK.PSTACK_ENTRY, "pocock": POCOCK.POCOCK_ENTRY}
+
+
+def arm_prompt(arm: str, body: str) -> str:
+    return f"{ENTRIES[arm]} {body}" if ENTRIES[arm] else body
+
+
+def arm_setup(name: str, arm: str) -> dict | None:
+    """Install an arm's plugins in the container; None for the baseline. Not measured."""
+    if arm == "factory":
+        return factory_setup(name, dry_run=False)
+    if arm == "pstack":
+        return pstack_setup(name)
+    if arm == "pocock":
+        return pocock_setup(name)
+    return None
+
+
+def _preflight(label: str, commit: str, stage) -> str | None:
+    try:
+        staged = stage()
+    except (RuntimeError, subprocess.CalledProcessError, OSError, ValueError) as exc:
+        return f"{label} cannot be staged at {commit}: {exc}"
     subprocess.run(["rm", "-rf", str(staged)], check=False)
     return None
+
+
+def pstack_preflight() -> str | None:
+    """None when pstack stages from its pinned clone; otherwise why not. Never calls claude."""
+    return _preflight("pstack", PSTACK.PSTACK_COMMIT, lambda: PSTACK.stage_pstack())
+
+
+def arm_preflight(arms: list[str]) -> str:
+    """Why any chosen arm with a pinned clone cannot stage, joined; empty when all can."""
+    notes = [pstack_preflight() if "pstack" in arms else None,
+             _preflight("pocock", POCOCK.POCOCK_COMMIT, lambda: POCOCK.stage_pocock()) if "pocock" in arms else None]
+    return "; ".join(n for n in notes if n)

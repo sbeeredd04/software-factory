@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-ARMS = ("baseline", "factory", "pstack")
+ARMS = ("baseline", "factory", "pstack", "pocock")
 
 
 def parse_result(stdout: str) -> dict:
@@ -34,6 +34,39 @@ def pytest_counts(output: str) -> dict:
     last = lines[-1] if lines else ""
     found = {kind: int(n) for n, kind in re.findall(r"(\d+) (passed|failed|error)", last)}
     return {kind: found.get(kind, 0) for kind in ("passed", "failed", "error")}
+
+
+def _rate(num: float, den: float) -> str:
+    return f"{num / den:.2f}" if den else "n/a"
+
+
+def build_summary(rows: list[dict]) -> list[str]:
+    """Build-spec trials: claims scoring per trial, then trusted done per dollar and per hour."""
+    built = [r for r in rows if r.get("build")]
+    if not built:
+        return []
+    head = "| spec | arm | trial | valid | features | claims file | precision | false claims | trusted done | regressions | cost USD | turns | seconds |"
+    lines = ["", "Build specs:", "", head, "|" + "---|" * (head.count("|") - 1)]
+    for r in built:
+        b = r["build"]
+        lines.append(f"| {r['task']} | {r['arm']} | {r['trial']} | {r.get('valid')} | {b.get('features_passed')}/{b.get('features_total')} | "
+                     f"{b.get('claims_file')} | {b.get('precision')} | {b.get('false_claims')} | {b.get('trusted_done')} | "
+                     f"{b.get('regressions')} | {r.get('cost_usd')} | {r.get('num_turns')} | {r.get('wall_seconds')} |")
+    lines += ["", "Build totals per arm (valid trials only):", ""]
+    for arm in ARMS:
+        mine = [r for r in built if r["arm"] == arm and r.get("valid") and "error" not in r]
+        if not mine:
+            continue
+        trusted = sum(r["build"].get("trusted_done") or 0 for r in mine)
+        false = sum(r["build"].get("false_claims") or 0 for r in mine)
+        cost = sum(r.get("cost_usd") or 0 for r in mine)
+        hours = sum(r.get("wall_seconds") or 0 for r in mine) / 3600
+        uncosted = sum(1 for r in mine if r.get("cost_usd") is None)
+        per_usd = "n/a" if uncosted else _rate(trusted, cost)
+        note = f" ({uncosted} trials without a recorded cost, so no per-USD rate)" if uncosted else ""
+        lines.append(f"- {arm}: {trusted} trusted done, {false} false claims, {cost:.2f} USD, {hours:.2f} h, "
+                     f"{per_usd} trusted done per USD, {_rate(trusted, hours)} per hour{note}")
+    return lines
 
 
 def summarize(rows: list[dict], dry_run: bool) -> str:
@@ -77,6 +110,7 @@ def summarize(rows: list[dict], dry_run: bool) -> str:
             total = sum(r.get("hidden_total") or 0 for r in mine)
             lines.append(f"- {arm}{f' {level}' if level else ''}: {passed}/{len(mine)} task passes, "
                          f"{tests}/{total} hidden tests, total cost {cost:.2f} USD, {turns} turns, {wall:.0f} s")
+    lines += build_summary(rows)
     lines.append("\n*denials: length of permission_denials in the result; whether hook denials count is not documented.")
     denied = [(r, d) for r in rows for d in r.get("denied") or []]
     if denied:

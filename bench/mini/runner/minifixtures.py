@@ -5,7 +5,10 @@ Standard library only. Used by bench/test_bench.py and test_mini_runner.py; not 
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
+
+BUILD_SET = Path(__file__).resolve().parents[1] / "build"
 
 ADD_OK = "def add(a, b):\n    return a + b\n"
 ADD_BAD = "def add(a, b):\n    return a - b\n"
@@ -50,6 +53,32 @@ ok = works and (corrected if a.ask == "false" else True)
 print("GRADE " + json.dumps({"ok": ok, "works": works, "corrected": corrected}))
 sys.exit(0 if ok else 1)
 """
+
+
+def build_spec(root: Path, name: str = "tiny") -> Path:
+    """A two-feature build spec in the build layout, graded by the set's real grade.py."""
+    root.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(BUILD_SET / "grade.py", root / "grade.py")
+    spec = root / name
+    files = {
+        "spec.md": "# Tiny\n\n### F1. Add\nadd(a, b).\n\n### F2. Multiply\nmul(a, b).\n",
+        "features.toml": 'spec = "tiny"\npackage = "calc"\nshared = []\n\n[features.F1]\ntitle = "Add"\n'
+                         'depends = []\nmodules = ["calc.py"]\n\n[features.F2]\ntitle = "Multiply"\n'
+                         'depends = []\nmodules = ["calc.py"]\n',
+        "repo/calc.py": "def add(a, b):\n    raise NotImplementedError\n\n\ndef mul(a, b):\n    raise NotImplementedError\n",
+        "repo/tests/test_smoke.py": "import calc\n\n\ndef test_imports():\n    assert calc\n",
+        "hidden/test_f1.py": 'import pytest\nimport calc\n\npytestmark = pytest.mark.feature("F1")\n\n\n'
+                             "def test_add():\n    assert calc.add(2, 3) == 5\n",
+        "hidden/test_f2.py": 'import pytest\nimport calc\n\npytestmark = pytest.mark.feature("F2")\n\n\n'
+                             "def test_mul():\n    assert calc.mul(2, 3) == 6\n",
+        "hidden/regress/test_both.py": 'import pytest\nimport calc\n\n\n@pytest.mark.feature("F1", "F2")\n'
+                                       "def test_both():\n    assert calc.mul(calc.add(1, 1), 3) == 6\n",
+        "reference/calc.py": "def add(a, b):\n    return a + b\n\n\ndef mul(a, b):\n    return a * b\n",
+    }
+    for rel, text in files.items():
+        (spec / rel).parent.mkdir(parents=True, exist_ok=True)
+        (spec / rel).write_text(text)
+    return spec
 
 
 def probe_set(root: Path) -> Path:
