@@ -667,3 +667,20 @@ now targets cost per pass (2.8x), and vague3 gets a pilot rule for unaskable req
 - Plan: after 19:00 UTC, rerun only the cells short of their planned trials (same branches,
   same flags), then score H37 on the pooled valid rows as pre-registered. Rerun the vague3
   pilot after that.
+
+## 2026-12-11 Why the factory fails on vague asks (analysis, no runs)
+
+- [ANALYSIS-WHY-FACTORY-FAILS](experiments/asking/ANALYSIS-WHY-FACTORY-FAILS.md), 584 trials, 11 groups.
+- **Floor requirements decide the trial:** a trial with an unanswered floor requirement (one
+  nobody guesses) passed 3 times in 220. Four of the seven floor requirements are almost never
+  answered by any arm, so bake-dozen, lend-due and the two hive tasks carry no arm signal.
+- **The old factory spent its two question rounds on process:** principles and freeze
+  permission took 54 of 129 PR16 rounds, against 0 for baseline and pstack. B removes this and
+  is the best asker on the floor requirements that can be asked about (34/36).
+- **B still lost bake-cancel on a consequence requirement:** a cancelled order must leave the
+  existing bake list. With the floor answered, B passed 17/23 and baseline 21/22. That is H38,
+  a hypothesis, because baseline's n is small.
+- **Plan after 19:00 UTC:** H39 first (four arms on held-out vague3, model judge, exclusion rule
+  fixed in advance), then H38a (top up baseline and B on bake-cancel and lend-holds). H37's
+  lend-* cells for B are covered by H38a. Arm A is dropped: 11/41 against B's 17/42, and it is
+  not being adopted.
