@@ -6,7 +6,7 @@ description: >-
   "start", "factory", "build this", "work on ticket X", "pick up the next ticket",
   "what's next", "what's running" or "factory status", or when an event or a module hands
   in work. Not for setting up or repairing the factory alone (use factory:setup).
-allowed-tools: Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Glob
+allowed-tools: Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Grep, Glob
 ---
 
 # Start
@@ -35,10 +35,14 @@ letters, digits and hyphens, at most 40 characters. State both in one line.
    `factory begin <id> --session <session> --ask <verbatim ask>`
 4. **Unhealthy.** If begin returns `unhealthy`, invoke `factory:setup`. When setup reports
    the project healthy, run begin once more. If it is still unhealthy, stop and report.
-5. **Open decisions first.** Do not invoke `factory:principles` before the work. If the ask
+5. **Open decisions first.** Do not invoke `factory:principles` before the work. First sweep
+   for consequences: find the existing functions that read or write the records the ask
+   changes (Grep for the record and its fields). For each, settle whether the new rule or
+   state must also hold there. If the ask
    leaves product decisions open that neither the ask nor the repository settles, ask the
    developer about them now, in one message, each as a question, then continue with the same
-   run. If nothing is open, go on to step 6. Say in the route line that the project has no
+   run. Consequences the repository settles you decide, and name each in the route line as
+   "also:". If nothing is open, go on to step 6. Say in the route line that the project has no
    principles yet and that "set up principles" records some.
 6. **Hand off.** Invoke `factory:loop` with the ticket id, the verbatim ask, the session
    id, and the `lane` and `phase` begin returned. `approval_required: true` means a person
