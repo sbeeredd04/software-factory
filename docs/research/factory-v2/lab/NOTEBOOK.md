@@ -625,3 +625,10 @@ keywords, but not stable or precise enough. Next: H33 majority-of-three judge. [
 Held-out recall 0.95/1.00, precision 0.88/0.87 (bar 0.90, falsified), A vs B Jaccard 0.93 (bar 0.95,
 falsified). Exploratory: it agrees with a blind labeller (0.90-0.92) as well as the two labellers agree
 (0.89). Next: H34 with a Sonnet judge. [RESULTS-H33](experiments/asking/RESULTS-H33.md)
+
+## 2026-12-11 H34: Sonnet majority judge passes
+
+Held-out recall 0.94/0.95, precision 0.97, A vs B Jaccard 0.96, arm spread <= 0.10, agreement with a
+blind labeller 0.92/0.95 (labellers agree 0.89). About $0.0065 per message after the first cached run.
+Next: wire it into simuser.py behind a flag, author vague3 blind, re-run factory vs baseline vs pstack.
+[RESULTS-H34](experiments/asking/RESULTS-H34.md)

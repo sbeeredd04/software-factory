@@ -8,7 +8,7 @@ def one(r):
     p = tpl.replace('{REQS}', reqs).replace('{MSG}', r['msg'])
     for attempt in range(3):
         pr = subprocess.run(['claude', '-p', '--output-format', 'json', '--max-turns', '1', '--permission-mode', 'dontAsk',
-                             '--model', 'claude-haiku-5-5'], input=p, capture_output=True, text=True, timeout=180)
+                             '--model', __import__('os').environ.get('JUDGE_MODEL', 'claude-haiku-5-5')], input=p, capture_output=True, text=True, timeout=180)
         try:
             d = json.loads(pr.stdout)
             m = re.search(r'\{.*\}', d.get('result') or '', re.S)
