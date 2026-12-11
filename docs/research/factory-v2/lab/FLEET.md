@@ -1,28 +1,20 @@
 # Fleet tracker
 
-Parallel workstreams for the fast loop (FAST-LOOP.md). The orchestrator session commits; agents never commit.
-Agents never run the claude, codex or cursor-agent CLIs.
+The orchestrator session commits; agents never commit and never run the claude, codex or
+cursor-agent CLIs on the host.
 
-| Workstream | Output | Owner | State |
-|---|---|---|---|
-| H17 judge agreement replay | experiments/judge-agreement/raw/ | background shell | running |
-| vague-ask mini set (blind) | bench/mini/vague/ | workflow build-vague | build, then review, then fix |
-| behaviour probes (claim, fidelity) | bench/mini/probes/ | workflow build-probes | build, then review, then fix |
-| 3-arm mini runner incl. pstack | bench/run.py | workflow build-runner | build, then review, then fix |
-| H17 analysis script | experiments/judge-agreement/analyze.py | workflow build-analyze | build, then review, then fix |
-| ranked backlog from owner reading signal | BACKLOG.md | workflow build-backlog | build, then review, then fix |
+| Workstream | Output | State |
+|---|---|---|
+| H17 judge agreement replay | experiments/judge-agreement/ | done: P1 falsified (4a5acb2) |
+| PR mining (field evidence) | experiments/pr-mining/ | done (ef16b49) |
+| product-build bench (blind) | bench/mini/build/ | frozen (c285248) |
+| vague-ask set, behaviour probes, backlog | bench/mini/vague, probes; BACKLOG.md | frozen (7b280b2) |
+| H20 feature-map oracle | experiments/trusted-throughput/h20/ | done: holds, B' +27 points (9e4686f) |
+| mini runner, 3 arms | bench/run.py, bench/mini/runner/ | done (33b824f) |
+| Pocock arm, build layout, pin 2.1.332 | bench/ | agent running |
 
-Every build is checked by an adversarial reviewer agent that reruns the validations; defects go to a fix agent.
+## Next
 
-| PR mining (read-only, aggregate) | experiments/pr-mining/ | background agent | running |
-| product-build bench (blind) | bench/mini/build/ | background agent | running |
-
-## Arms
-
-baseline, factory, pstack (real setup), and a Matt Pocock skills arm (to add to the runner).
-
-## Next after this round
-
-1. Run H17 analysis on the raw outputs; write RESULTS.md.
-2. Pre-register H18 (mini bench, 3 arms, vague L0/L1/L2 plus probes) before any model run.
-3. Run H18 in containers with the weekly quota cap.
+1. Pre-register the H19 smoke (1 spec, 4 arms, 1 trial, cost cap) and run it in containers.
+2. Redesign the fair-base proposal: split build failure from behaviour failure (H17 finding 1).
+3. Pre-register H21 to H24 probes before their runs.
