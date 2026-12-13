@@ -18,6 +18,9 @@ number covers the marketplace and every plugin in it.
   records a regex or command check for a principle, proven only when it passes on HEAD and
   fails on the patch. `factory verify` blocks a proven violation with file:line and lists
   principles without a proven check as advisory.
+- Reproduced findings (pending director sign-off): `factory finding add` records a fresh
+  reviewer's finding with a command; it blocks only when the kernel's rerun fails on the change
+  and passes on the fair base. Verify reruns blocking findings until they pass.
 - `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
   and CI commands found with their source lines), harness state (key names and counts only,
   never values) and factory state. Runs no project command.

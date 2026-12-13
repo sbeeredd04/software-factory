@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, failing_units, fair_base, feature_select, lanes, planted, principle_checks, profile, regress, runs, tickets,
+    config, example_files, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile, regress, runs, tickets,
     tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -602,7 +602,7 @@ def _needs_discrimination(evidence: list[dict]) -> bool:
         return False
     return not any(
         item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
-        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX, principle_checks.PREFIX))
+        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX, principle_checks.PREFIX, findings.PREFIX))
         for item in evidence
     )
 
@@ -712,6 +712,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
     enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
     evidence.extend(enforced)
+    evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
     result = _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
     if recipe is not None:

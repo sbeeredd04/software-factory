@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, fair_base, feature_select, regress, runs, tickets, trailers, verify_run
+from factory_cli import config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -104,6 +104,7 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
+    findings.refuse_open(record)
     return {"into": into, "target": target, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
 
