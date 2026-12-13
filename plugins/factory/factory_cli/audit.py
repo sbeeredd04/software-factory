@@ -42,6 +42,7 @@ READ_FOR = {
     "instructions": ["removed_symbol", "wrong_fact", "contradiction"],
 }
 SHOWN = 20
+WAIT_DEFAULT, MAX_WAIT = 100, 540  # under the Bash tool's default and largest timeouts
 AUDIT_DIR = "audit"
 DRAFTS = "drafts"
 
@@ -309,6 +310,17 @@ def next_chunk(ctx: Context, kind: str, draft: Path | None, chunk: int | None = 
     return out
 
 
+def wait(ctx: Context, kind: str, timeout: float) -> dict:
+    """Block until every chunk of a hybrid kind is stored, or fail after timeout seconds."""
+    _kind(kind)
+    if MODES[kind] != "hybrid":
+        raise FactoryError("no_scope", f"audit kind {kind} has no chunks to wait for")
+    if not 0 < timeout <= MAX_WAIT:
+        raise FactoryError("invalid_timeout", f"--timeout must be 1 to {MAX_WAIT} seconds; got {timeout:g}")
+    return audit_chunks.wait(ctx, kind, lambda: (_chunks(ctx, kind, facts.git_files(ctx.project))[0], _head(ctx.project)),
+                             timeout)
+
+
 def show(ctx: Context, kind: str | None) -> dict:
     kinds = [_kind(kind)] if kind else list(KINDS)
     reports = {}
@@ -367,6 +379,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     next_cmd.add_argument("--draft", type=Path, metavar="F", help="default .factory/audit/drafts/KIND.json")
     next_cmd.add_argument("--chunk", type=int, metavar="N", help="chunk N, whether or not it is covered")
     next_cmd.set_defaults(func=lambda args, ctx: next_chunk(ctx, args.kind, args.draft, args.chunk))
+    wait_cmd = audit_sub.add_parser("wait", help="block until every chunk of a kind is stored")
+    wait_cmd.add_argument("kind", metavar="KIND", help="instructions, comments or docs")
+    wait_cmd.add_argument("--timeout", type=float, default=WAIT_DEFAULT, metavar="S",
+                          help=f"seconds to wait, at most {MAX_WAIT} (default {WAIT_DEFAULT})")
+    wait_cmd.set_defaults(func=lambda args, ctx: wait(ctx, args.kind, args.timeout))
     show_cmd = audit_sub.add_parser("show", help="saved reports, with stale ones marked")
     show_cmd.add_argument("kind", nargs="?", metavar="KIND", help="one kind; default every kind")
     show_cmd.set_defaults(func=lambda args, ctx: show(ctx, args.kind))

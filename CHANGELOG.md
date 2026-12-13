@@ -53,7 +53,8 @@ number covers the marketplace and every plugin in it.
   `Edit(/.factory/audit/drafts/**)` (an `Edit` path rule also covers `Write`), so chunk agents
   can write their drafts without the skill's pre-approval. When a kind has more than one chunk,
   the final save is refused until every chunk is stored with `--chunk N`, so one draft cannot
-  stand in for the fan-out.
+  stand in for the fan-out. `audit wait <kind> [--timeout S]` blocks until every chunk is
+  stored, so the lead waits for its chunk agents with one factory command.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

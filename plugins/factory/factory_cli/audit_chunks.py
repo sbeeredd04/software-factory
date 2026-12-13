@@ -13,6 +13,8 @@ The final `audit save KIND` merges every stored chunk whose commit and file list
 from __future__ import annotations
 
 import json
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import audit_report, audit_verify
@@ -21,6 +23,7 @@ from factory_cli.common import Context, FactoryError, now, read_json, shown, wri
 AUDIT_DIR, DRAFTS, CHUNKS = "audit", "drafts", "chunks"
 LISTS = ("findings", "dropped", "covered")
 SHOWN = 20
+POLL = 2.0
 
 
 def chunk_draft(ctx: Context, kind: str, n: int) -> Path:
@@ -117,3 +120,23 @@ def save_chunk(ctx: Context, kind: str, n: int, source: Path | None, chunks: lis
             "rejected": {"count": len(rejected), "items": rejected[:SHOWN]},
             "unjudged": {"count": len(unjudged), "ids": unjudged[:SHOWN]},
             "drops_refused": [{"id": f["id"], "why": f["drop_refused"]} for f in refused[:SHOWN]]}
+
+
+def wait(ctx: Context, kind: str, scope: Callable[[], tuple[list[list[str]], str | None]], timeout: float,
+         poll: float = POLL) -> dict:
+    """Block until every chunk of the kind is stored for the current commit, or until timeout.
+    One `factory audit wait` call replaces sleep loops and monitors while chunk agents run."""
+    start = time.monotonic()
+    while True:
+        chunks, commit = scope()
+        good, stale = load(ctx, kind, chunks, commit)
+        missing = [n for n in range(1, len(chunks) + 1) if n not in good]
+        waited = round(time.monotonic() - start, 1)
+        if not missing:
+            return {"kind": kind, "chunks": len(chunks), "stored": sorted(good), "missing": [], "done": True, "waited": waited}
+        if waited >= timeout:
+            old = f"; stale (save again): {', '.join(map(str, stale))}" if stale else ""
+            raise FactoryError("wait_timeout", f"after {waited:g} s, {len(missing)} of {len(chunks)} {kind} chunks are not "
+                                               f"stored: {', '.join(map(str, missing[:SHOWN]))}{old}. Run factory audit "
+                                               f"wait {kind} again while their agents work")
+        time.sleep(min(poll, max(timeout - waited, 0.05)))

@@ -60,6 +60,9 @@ Write the whole file again each time; never use Edit on it (the skill disallows 
      <kind> --chunk <n>`, fix what it lists under rejected, unjudged and uncovered, Write the
      whole draft again and save again. Use only factory commands (one per Bash call), Read,
      Glob, Grep and Write: never Edit, heredocs or pipelines. Reply with the save output."
+   - While they work, run `factory audit wait <kind>`: it returns when every chunk is stored
+     and fails after its timeout naming the missing ones; then run it again. Never wait with
+     `sleep`, Monitor or a shell loop.
    - Judge the candidates `next` lists under `outside_chunks` (files no chunk holds) in your
      own draft, `.factory/audit/drafts/<kind>.json`.
 6. **Save.** Run `factory audit save <kind>`. It merges the saved chunks with your draft

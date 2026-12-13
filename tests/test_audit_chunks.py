@@ -151,3 +151,40 @@ def test_a_single_chunk_repo_still_saves_from_one_draft(tmp_path):
     path.write_text(json.dumps({"kind": "comments", "findings": [], "covered": covered(root, ["lib/a.py", "lib/b.py"])}))
     code, data, _ = run_cli(root, "audit", "save", "comments")
     assert (code, data["complete"]) == (0, True)
+
+
+def test_wait_returns_when_every_chunk_is_stored(repo):
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})
+    code, data, _ = run_cli(repo, "audit", "wait", "comments", "--timeout", "5")
+    assert (code, data["done"], data["stored"], data["missing"]) == (0, True, [1, 2], [])
+
+
+def test_wait_times_out_naming_the_chunks_still_missing(repo):
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    code, data, _ = run_cli(repo, "audit", "wait", "comments", "--timeout", "1")
+    assert (code, data["error"]["code"]) == (1, "wait_timeout") and "not stored: 2" in data["error"]["message"]
+
+
+def test_wait_sees_a_chunk_stored_while_it_waits(repo):
+    from conftest import PLUGIN
+    from factory_cli import audit
+    from factory_cli.common import Context
+
+    ctx = Context(project=repo, plugin_root=PLUGIN)
+    calls = []
+
+    def scope():
+        calls.append(1)
+        if len(calls) == 2:
+            chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})
+        return audit._chunks(ctx, "comments", audit.facts.git_files(repo))[0], audit._head(repo)
+
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    out = audit.audit_chunks.wait(ctx, "comments", scope, timeout=10, poll=0.01)
+    assert (out["done"], len(calls)) == (True, 2)
+
+
+@pytest.mark.parametrize("args, code", [(["deadcode"], "no_scope"), (["comments", "--timeout", "0"], "invalid_timeout")])
+def test_wait_refuses_a_kind_without_chunks_and_a_bad_timeout(repo, args, code):
+    assert run_cli(repo, "audit", "wait", *args)[1]["error"]["code"] == code
