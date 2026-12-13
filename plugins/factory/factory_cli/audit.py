@@ -208,6 +208,19 @@ def _source(ctx: Context, kind: str, source: Path | None, chunked: bool) -> Path
     raise FactoryError("invalid_report", f"give --draft .factory/audit/drafts/{kind}.json, or save chunks with --chunk N first")
 
 
+def _fanned_out(kind: str, count: int, states: dict, stale: list[int], partial: str | None) -> None:
+    """With more than one chunk, the report is assembled from stored chunks only: a single draft
+    that claims to cover several chunks is refused. --partial needs at least one stored chunk."""
+    missing = [n for n in range(1, count + 1) if n not in states]
+    if count < 2 or not missing or (partial is not None and len(missing) < count):
+        return
+    old = f"; stale (save again): {', '.join(map(str, stale))}" if stale else ""
+    which = f"chunk {missing[0]} is" if len(missing) == 1 else f"chunks {', '.join(map(str, missing[:SHOWN]))} are"
+    raise FactoryError("invalid_report", f"{kind} has {count} chunks and {which} not stored{old}. Run factory audit next {kind}, give each open chunk "
+                                         f"to its own agent, which saves it with factory audit save {kind} --chunk N, "
+                                         f"then save again; one draft for several chunks is not accepted")
+
+
 def save(ctx: Context, kind: str, source: Path | None, partial: str | None = None) -> dict:
     _kind(kind)
     if partial is not None and not partial.strip():
@@ -215,7 +228,9 @@ def save(ctx: Context, kind: str, source: Path | None, partial: str | None = Non
     commit = _head(ctx.project)
     states, stale = ({}, [])
     if MODES[kind] == "hybrid":
-        states, stale = audit_chunks.load(ctx, kind, _chunks(ctx, kind, facts.git_files(ctx.project))[0], commit)
+        chunks = _chunks(ctx, kind, facts.git_files(ctx.project))[0]
+        states, stale = audit_chunks.load(ctx, kind, chunks, commit)
+        _fanned_out(kind, len(chunks), states, stale, partial)
     path = _source(ctx, kind, source, bool(states or stale))
     doc = audit_chunks.read_doc(path, kind) if path else {"kind": kind, "findings": [], "dropped": [], "covered": []}
     doc = audit_chunks.merged(doc, states)

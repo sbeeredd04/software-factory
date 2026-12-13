@@ -50,7 +50,8 @@ Write the whole file again each time; never use Edit on it (the skill disallows 
    the number of chunks and `chunks_open` the ones not yet read.
    - One chunk: do it yourself, as a chunk agent would (below).
    - More than one: spawn one subagent per open chunk with the Agent tool, several at a
-     time. You only assemble: do not read the chunks yourself. Give each this prompt, with
+     time. You only assemble: do not read the chunks yourself. The kernel refuses a final
+     save until every chunk is saved with `--chunk N`; one draft for all chunks is refused. Give each this prompt, with
      `<kind>` and `<n>` filled in: "You audit chunk <n> of the <kind> audit, read-only.
      Run `factory audit guide <kind>` for the rules, then `factory audit next <kind>
      --chunk <n>`: it gives `files`, `candidates` and `chunk_draft`. Read every file in full, first line to last.
@@ -68,8 +69,9 @@ Write the whole file again each time; never use Edit on it (the skill disallows 
    judged) is listed in `rejected` with why. The drafts and stored chunks are then kept:
    fix a rejected item that names `chunk` N in that chunk's draft and run `save --chunk N`
    (or ask its agent to), fix the rest in your draft, and save again; never guess a line.
-   The whole save is refused only for a draft that is not the right JSON shape, `covered` entries whose line count or last line does not match the file, and chunks
-   not read. `--partial "<reason>"` is only for a genuine stop (context or budget) after at
+   The whole save is refused only for a draft that is not the right JSON shape, `covered`
+   entries whose line count or last line does not match the file, chunks not read, and, with
+   more than one chunk, chunks not stored with `--chunk N`. `--partial "<reason>"` is only for a genuine stop (context or budget) after at
    least one whole chunk was read, never instead of reading; the report is then marked
    incomplete with "N of M files read".
 7. **Report.** Per kind: the count by confidence, then the high findings as

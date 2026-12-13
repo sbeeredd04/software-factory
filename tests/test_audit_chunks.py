@@ -91,7 +91,7 @@ def test_a_repeat_chunk_save_replaces_the_chunk(repo):
 def test_assembly_with_a_chunk_missing_is_refused_unless_partial(repo):
     chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
     code, data, _ = run_cli(repo, "audit", "save", "comments")
-    assert (code, data["error"]["code"]) == (1, "invalid_report") and "Chunks not fully read: 2" in data["error"]["message"]
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "chunk 2 is not stored" in data["error"]["message"]
     code, data, _ = run_cli(repo, "audit", "save", "comments", "--partial", "out of budget")
     assert (code, data["complete"], data["uncovered"]["files"]) == (0, False, ["web/c.js"])
 
@@ -102,7 +102,7 @@ def test_a_stored_chunk_goes_stale_when_its_files_change(repo):
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-qm", "more"], cwd=repo, check=True)
     code, data, _ = run_cli(repo, "audit", "save", "comments")
-    assert code == 1 and "stored chunks 1 are stale" in data["error"]["message"]
+    assert code == 1 and "stale (save again): 1" in data["error"]["message"]
 
 
 def test_one_bad_quote_is_rejected_and_the_other_findings_save(repo):
@@ -132,3 +132,22 @@ def test_a_short_quote_holds_when_it_is_the_whole_comment(tmp_path, quote, holds
     root = make_repo(tmp_path / "short", {"run.py": "import sys\nsys.exit(1)  # exit\n"})
     cite = {"path": "run.py", "line": 2, "quote": quote}
     assert (audit_cite.problem(root, "comments", cite, {}) is None) == holds
+
+
+def test_one_draft_for_several_chunks_is_refused_and_names_audit_next(repo):
+    path = repo / ".factory/audit/drafts/comments.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    every = covered(repo, [*LIB, "web/c.js"])
+    path.write_text(json.dumps({"kind": "comments", "findings": [], "dropped": DROPS, "covered": every}))
+    code, data, _ = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+    assert "chunks 1, 2 are not stored" in data["error"]["message"] and "factory audit next comments" in data["error"]["message"]
+
+
+def test_a_single_chunk_repo_still_saves_from_one_draft(tmp_path):
+    root = make_repo(tmp_path / "one", {"lib/a.py": "X = 1\n", "lib/b.py": "Y = 2\n"})
+    path = root / ".factory/audit/drafts/comments.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"kind": "comments", "findings": [], "covered": covered(root, ["lib/a.py", "lib/b.py"])}))
+    code, data, _ = run_cli(root, "audit", "save", "comments")
+    assert (code, data["complete"]) == (0, True)

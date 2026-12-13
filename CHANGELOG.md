@@ -51,7 +51,9 @@ number covers the marketplace and every plugin in it.
   them, keeping the drafts and chunks when items were rejected so a fixed save can follow.
   `--partial` needs at least one whole chunk read. The default permission profile allows
   `Edit(/.factory/audit/drafts/**)` (an `Edit` path rule also covers `Write`), so chunk agents
-  can write their drafts without the skill's pre-approval.
+  can write their drafts without the skill's pre-approval. When a kind has more than one chunk,
+  the final save is refused until every chunk is stored with `--chunk N`, so one draft cannot
+  stand in for the fan-out.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

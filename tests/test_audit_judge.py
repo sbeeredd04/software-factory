@@ -39,8 +39,25 @@ def write_draft(root: Path, kind: str, draft: dict) -> Path:
     return path
 
 
+def store_chunks(root: Path, kind: str, draft: dict) -> dict:
+    """With more than one chunk the kernel takes covered files only from stored chunks, so move
+    each chunk's covered entries into its chunk draft and save it; the rest stays in the draft."""
+    if kind not in ("instructions", "comments", "docs") or not isinstance(draft.get("covered"), list):
+        return draft
+    count = run_cli(root, "audit", "next", kind)[1]["chunks"]
+    if count < 2:
+        return draft
+    for n in range(1, count + 1):
+        files = run_cli(root, "audit", "next", kind, "--chunk", str(n))[1]["files"]
+        mine = [c for c in draft["covered"] if isinstance(c, dict) and c.get("path") in files]
+        if mine:
+            write_draft(root, f"{kind}.chunk-{n}", {"covered": mine}).write_text(json.dumps({"kind": kind, "covered": mine}))
+            assert run_cli(root, "audit", "save", kind, "--chunk", str(n))[0] == 0
+    return {k: v for k, v in draft.items() if k != "covered"}
+
+
 def save(root: Path, kind: str, draft: dict, *extra: str) -> tuple[int, dict]:
-    path = write_draft(root, kind, draft)
+    path = write_draft(root, kind, store_chunks(root, kind, draft))
     code, data, _ = run_cli(root, "audit", "save", kind, "--draft", str(path.relative_to(root)), *extra)  # project-relative
     return code, data
 
@@ -80,9 +97,9 @@ def test_candidates_kept_by_id_or_candidate_field_and_dropped_are_counted(repo):
 
 
 def test_a_hybrid_save_with_unread_files_is_refused_and_names_them(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])})
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py", "web/c.js"])})
     assert (code, data["error"]["code"]) == (1, "invalid_report")
-    assert "lib/b.py, web/c.js" in data["error"]["message"] and "--partial" in data["error"]["message"]
+    assert "lib/b.py." in data["error"]["message"] and "--partial" in data["error"]["message"]
 
 
 def test_a_partial_save_is_kept_and_shown_incomplete(repo):
@@ -98,7 +115,7 @@ def test_a_partial_save_needs_one_whole_chunk_read(repo):
 
 
 def test_a_relative_draft_path_is_read_from_the_project_root(repo):
-    write_draft(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)})
+    write_draft(repo, "comments", store_chunks(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)}))
     out = subprocess.run([sys.executable, str(CLI), "--project", str(repo), "audit", "save", "comments", "--draft",
                           ".factory/audit/drafts/comments.json"], cwd=repo / "lib", capture_output=True, text=True)
     assert out.returncode == 0, out.stdout
@@ -122,7 +139,7 @@ def test_diagnose_carries_the_incomplete_mark_and_the_files_read(repo):
 
 def test_a_partial_save_with_nothing_read_is_refused(repo):
     code, data = save(repo, "comments", {**JUDGED, "covered": []}, "--partial", "large repo")
-    assert (code, data["error"]["code"]) == (1, "invalid_report") and "never instead of reading" in data["error"]["message"]
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "chunks 1, 2 are not stored" in data["error"]["message"]
 
 
 def test_collect_names_the_draft_path_and_creates_its_folder(repo):
