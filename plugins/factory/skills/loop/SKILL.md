@@ -10,7 +10,7 @@ allowed-tools: >-
   Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
   Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
   Bash(git show *), Bash(git branch *), Bash(git switch *), Bash(git checkout -b *),
-  Bash(git add *), Bash(git commit *), Bash(git fetch *), Bash(git rev-parse *),
+  Bash(git add *), Bash(git commit *), Bash(git fetch *), Bash(git rev-parse *), Bash(git merge *),
   Bash(git push *), Bash(git rebase *), Bash(git restore --staged *), Bash(git ls-remote *),
   Bash(gh pr view *), Bash(gh pr list *), Bash(gh pr checks *), Bash(gh pr create *),
   Bash(gh pr edit *), Bash(gh pr comment *), Bash(gh pr diff *), Bash(gh run view *)
@@ -64,7 +64,8 @@ says `reviewer` is `advisory`.
    not change the verdict and do not block seal.
 5. **Seal.** With no remote, seal ends at `done`; it does not push or integrate. In a lane
    seal lands the run (`land` in its JSON): `done` means merged into the integration branch,
-   phase `build` means the merged tree failed a check (fix, commit, verify again), `parked`
+   phase `build` means the merged tree failed a check (`git merge <integration branch>` in the
+   lane first so the failure shows there, then fix, commit, verify again), `parked`
    means a conflict. With a remote, the phase stays `integrate`; read `references/integrate.md` once.
 6. **Continue.** After `done` or a park, run `factory next --session <session>` and work the
    ticket it names from step 1, with the same session (`references/report.md`, "Next ticket").
@@ -74,8 +75,8 @@ says `reviewer` is `advisory`.
 ## Rules
 
 - Every change to `.factory/` goes through a `factory` command. Read those files with Read.
-- On `lease_expired`, claim again and retry once. On `claimed_by_other`, another lane has the
-  ticket: run `factory next --session <session>` and take the ticket it names.
+- On `lease_expired`, claim again and retry once. On `claimed_by_other` or `exists` from begin
+  or claim, another lane has the ticket: run `factory next --session <session>` and take its ticket.
 - On `approval_required`, park. Do not retry build in a loop.
 - Release the claim when you stop (`factory run release <id> --session <session>`), unless seal
   already released it (`not_claimed` is fine).

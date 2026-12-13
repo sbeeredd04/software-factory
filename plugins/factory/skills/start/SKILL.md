@@ -8,7 +8,8 @@ description: >-
   event or a module hands in work. Not for setting up or repairing alone (use factory:setup).
 allowed-tools: >-
   Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Grep, Glob, Write, Edit, Agent, Bash(git status *),
-  Bash(git diff *), Bash(git log *), Bash(git show *), Bash(git switch *), Bash(git add *), Bash(git commit *)
+  Bash(git diff *), Bash(git log *), Bash(git show *), Bash(git switch *), Bash(git add *), Bash(git commit *),
+  Bash(git merge *)
 ---
 
 # Start
@@ -24,6 +25,7 @@ Change `.factory/` only through `factory` commands. If a command is denied, repo
 a slug (lowercase, digits, hyphens, at most 40); `references/route.md` covers the next, a parked
 and a finished ticket. Run `factory begin <id> --session <session> --ask <verbatim ask> --lane fast`.
 On `unhealthy`, invoke `factory:setup`, then begin once more; still unhealthy, stop and report.
+On `claimed_by_other` or `exists`, another lane took the ticket: go to step 6.
 Setup files not yet committed (`.claude/settings.json`, `.factory/`) count as protected changes
 and park verify, so commit them alone first (`chore(factory): set up`). A phase other than
 `build`: report the question from `factory run show <id>` and go to step 6.
@@ -53,7 +55,8 @@ the base and passes on the change (run by setup's test command, else `python3 <f
 one verify fails with `discriminate`. On begin's branch, read `git diff --cached` for secrets,
 `git add <paths>` (never `.factory/`), commit, run `factory verify <id> --session <session>`, read all its JSON.
 Pass: `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
-id to integrate. Fail in phase `build`: fix what the evidence names, commit, verify again; never
+id to integrate; in a lane seal lands it and its `land.next_step` says what follows. Fail in phase
+`build`: fix what the evidence names, commit, verify again; never
 weaken a test. Anything else: report the question from `factory run show <id>`, then
 `factory run release <id> --session <session>`. Only verify's verdict makes the work done.
 Report the verdict, branch, assumptions, "also:" lines, inconclusive checks and what is open.

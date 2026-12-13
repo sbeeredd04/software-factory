@@ -122,6 +122,7 @@ def test_a_break_only_the_merge_shows_sends_the_run_back_to_build(cli, project: 
     assert (data["landed"], data["phase"]) == (False, "build")
     assert results(data["evidence"])["regress t1/examples/accept-it.sh"] == "fail"
     assert record(project, "t2")["attempts"] == 1
+    assert "git merge dev" in data["next_step"]
     assert git(project, "rev-parse", "HEAD") == tip
     assert settled(project)
 

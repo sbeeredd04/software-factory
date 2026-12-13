@@ -217,11 +217,20 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}
     return {
-        "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
+        "next_step": _next_step(record.get("phase"), plan, ticket, session), "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
         "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"],
         "conflicts": result["conflicts"], "question": record.get("question"), "recovered": recovered,
         "trailers": plan["trailers"], "evidence": result["evidence"],
     }
+
+
+def _next_step(phase: str | None, plan: dict, ticket: str, session: str) -> str:
+    if phase == "done":
+        return "landed; run factory next"
+    if phase == "build":
+        return (f"the merged tree failed: in the lane run git merge {plan['into']} so the failure shows there, "
+                f"fix it, commit, then factory verify {ticket} --session {session}")
+    return f"report the question from factory run show {ticket}, then run factory next"
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
