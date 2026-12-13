@@ -160,12 +160,13 @@ def validate(kind: str, doc: object, project: Path | None = None) -> list[dict]:
         if item.get("confidence") not in CONFIDENCE:
             raise FactoryError("invalid_report", f"{where} confidence must be one of {', '.join(CONFIDENCE)}")
         _check_cite(item, where)
-        if item["rule"] in TWO_CITES:
-            cites = item.get("cites")
-            if not isinstance(cites, list) or len(cites) < 2:
-                raise FactoryError("invalid_report", f"{where} ({item['rule']}) needs two citations in cites")
-            for cite in cites:
-                _check_cite(cite, where)
+        cites = item.get("cites", [])
+        if not isinstance(cites, list):
+            raise FactoryError("invalid_report", f"{where} cites must be a list")
+        if item["rule"] in TWO_CITES and len(cites) < 2:
+            raise FactoryError("invalid_report", f"{where} ({item['rule']}) needs two citations in cites")
+        for cite in cites:
+            _check_cite(cite, where)
         findings.append({**item, "id": str(item.get("id") or f"{kind}-{index}")})
     problems = audit_cite.check(project, kind, findings) if project is not None else []
     if problems:

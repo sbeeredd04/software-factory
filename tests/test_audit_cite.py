@@ -48,7 +48,7 @@ def test_a_quote_that_is_on_another_line_is_refused_with_its_line(repo):
     {"path": "lib/shapes.py", "line": 2},
     {"path": "lib/shapes.py", "line": 9, "quote": "return"},
     {"path": "lib/missing.py", "line": 1, "quote": "def"},
-    {"path": "lib/shapes.py", "line": 2, "quote": "# "},
+    {"path": "lib/shapes.py", "line": 2, "quote": "# mul"},
 ])
 def test_a_citation_that_does_not_hold_is_refused(repo, cite):
     code, data = save(repo, "comments", [item(**cite)])
@@ -59,6 +59,19 @@ def test_a_bad_second_citation_is_refused(repo):
     cites = [{"path": "notes.md", "line": 1, "quote": "# Notes"}, {"path": "notes.md", "line": 2, "quote": "parser"}]
     finding = {**item(path="notes.md", line=1, quote="Notes"), "rule": "contradiction", "cites": cites}
     assert save(repo, "instructions", [finding])[0] == 1
+
+
+@pytest.mark.parametrize("cites", [[{"path": "lib/shapes.py"}], None, [{"path": "/etc/hosts", "line": 0}],
+                                   [{"path": "../x.py", "line": 0}]])
+def test_extra_citations_of_any_rule_are_checked(repo, cites):
+    finding = {**item(path="notes.md", line=1, quote="# Notes"), "rule": "wrong_fact", "cites": cites}
+    code, data = save(repo, "docs", [finding])
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+
+
+def test_lines_are_counted_like_the_read_tool(tmp_path):
+    root = make_repo(tmp_path / "ff", {"page.py": "A = 1\f# page two\nB = 2  # the second value\n"})
+    assert save(root, "comments", [item(path="page.py", line=2, quote="the second value")])[0] == 0
 
 
 def test_whole_file_citations_need_no_quote(repo):

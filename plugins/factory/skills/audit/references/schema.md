@@ -19,7 +19,7 @@ Write this JSON to `.factory/cache/audit-<kind>.draft.json`, then `factory audit
 
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
-  it (3 characters or more), copied exactly; whitespace runs count as one space. `save`
+  it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one space. `save`
   refuses a quote that is not on that line. Findings from `collect` carry it already.
   Harness findings cite line 0 and never quote.
 - `confidence` is `high`, `medium`, `low` or `doubt`.

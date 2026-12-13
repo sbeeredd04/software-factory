@@ -144,7 +144,7 @@ def test_save_refuses_a_path_outside_the_project(saved_repo, tmp_path):
 
 
 def test_a_saved_report_is_ignored_by_git_and_goes_stale_when_its_file_changes(saved_repo, tmp_path):
-    item = finding(rule="contradiction", cites=[{"path": "README.md", "line": 1, "quote": "Readme"},
+    item = finding(rule="contradiction", cites=[{"path": "README.md", "line": 1, "quote": "# Readme"},
                                                       {"path": "calc.py", "line": 1, "quote": "def add(a, b):"}])
     code, data, raw = save(saved_repo, tmp_path, "instructions", {"findings": [item]})
     assert code == 0, raw

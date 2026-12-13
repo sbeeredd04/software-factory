@@ -25,8 +25,7 @@ A report is a file the director reads; the repo stays as it was.
    - `read` (`instructions`, `comments`, `docs`, `deadcode`): the findings are hints.
 3. **Read** (`read` mode). Follow `references/read.md`: read every file in `scope`, chunk by
    chunk, in full; find the problems from the files; then use the hints as a cross-check.
-   Every finding cites a line and quotes it. Hints in `doubt` stay out unless the file
-   proves them.
+   Every finding cites a line and quotes it. `read.md` says when a finding is `doubt`.
 4. **Save.** Write the judged report as JSON to `.factory/cache/audit-<kind>.draft.json` in
    the shape `references/schema.md` gives, then run
    `factory audit save <kind> --file .factory/cache/audit-<kind>.draft.json`. The kernel
