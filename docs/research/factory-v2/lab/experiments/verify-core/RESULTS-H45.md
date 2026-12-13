@@ -40,7 +40,8 @@ is `proven`. "Seen" means `break.seen_failing`. "Tried" is the sum of `break.tri
 | semver | Rust | 2 | 1 | 1 | 6 | 9.8 |
 | log | Rust | 3 | 1 | 1 | 1 | 4.4 |
 
-Pooled: Python 0/3, JS 1/3, Go 3/3, Rust 2/2; all 6/12. Lint commands (ruff, eslint, clippy)
+Pooled: Python 0/3, JS 1/3, Go 3/3, Rust 2/2; all 6/11. The prediction that JS, Go and Rust
+commands are "mostly seen failing" holds for Go and Rust and misses for JS (1/3). Lint commands (ruff, eslint, clippy)
 are `proven` but never seen failing, by design (they need --break). Median prove time is 7.45 s;
 the slowest are requests (550 s: 6 mutants over a network-heavy suite) and express (310 s).
 
@@ -95,7 +96,7 @@ What ran before Docker failed:
 | | right | wrong (recorded) | wrong (synthetic, round 1) |
 |---|---|---|---|
 | available | 39 | 4 | 38 candidates |
-| ran | 20 | 4 | 21 graded: 16 reward 0, 4 reward 1 (dropped), 1 grade lost to the disk failure |
+| ran | 20 | 4 | 20 valid grades: 16 reward 0, 4 reward 1 (dropped); 2 more grades lost to the disk failure |
 | used | 20 | 4 | 15 (one reward-0 rules run lost to the disk failure) |
 
 The stop rule was never reached: round 1 was not complete (18 parents were never pulled), and
@@ -121,12 +122,21 @@ What the interim data shows. Treat it as a direction, not a verdict.
   4 head-pass wrong patches (VKWjnuh-w1, iPFsWQX). It also rejects 4 of the 11 head-pass right
   patches (tXXGzbq, wrsQzys, VKWjnuh, Ssbd6Bq): all 6 valid mutants survived in each. That
   trade is the negative Delta.
-- **Most synthetic wrong patches do not pass at head.** 13 of the 15 fail there: 7 fail their
-  own tests, and 6 inherit their parent's `env:build`. Both rules reject all 13. This is the
-  "moves both rules together" mechanism in the prediction.
-- **Many right patches never pass head.** 9 of the 20 fail, 7 of them with `env:build`: Go
-  patches whose new module requirements cannot be fetched on `--network none` (proxy lookups),
-  and one with a missing go.sum entry. Two vuls patches fail
+- **Most synthetic wrong patches do not pass at head.** 13 of the 15 fail there, and both rules
+  reject all 13.
+  - Six are newly broken by the mutation: tXXGzbq, SA9XvRJ, M2zNbJy, auxYbwF and GhutFUp fail
+    their tests, and ZuyfpJw's mutant does not build although its parent passes. This is the
+    "moves both rules together" mechanism in the prediction.
+  - Seven have a parent that never passes head either (five `env:build`, plus LNUBvTK and
+    vdEtoeC). They tell us nothing about either rule.
+- **Many right patches never pass head.** 9 of the 20 fail, 7 of them with `env:build`. All
+  seven head logs were read:
+  - five flipt patches need modules that cannot be fetched on `--network none` (proxy.golang.org
+    lookups);
+  - two vuls patches have missing go.sum entries.
+  These are the same trials H17 and H41 carried over as head-not-pass (H41 RESULTS: 12 trials
+  carried over as rejected), so this is the instrument as pre-registered, not a new difference.
+  Both rules need head = pass, so these count against D equally for both. Two vuls patches fail
   their own tests under this filter. Both rules need head = pass, so these count against D
   equally for both.
 
@@ -189,7 +199,8 @@ though its own change is unchanged.
    stopping at the first kill.
 5. **H45b incomplete.** Disk failure (above). Four outputs written during the failure were
    quarantined as invalid and not used: 45Ntqcv original run, 45Ntqcv-w1 grade, 9GkVDXb-w1
-   grade and 6JNEkf3-w1 rule run.
+   grade and 6JNEkf3-w1 rule run. The 16 used reward-0 grades were scanned for I/O errors and
+   test-patch apply failures; none had any.
 6. **H45c driver.** R2 first failed because the second commit had nothing to commit. The driver
    was fixed to commit intermediate content first, and R2 was rerun.
 
