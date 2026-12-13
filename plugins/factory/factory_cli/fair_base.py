@@ -307,11 +307,22 @@ def base_env(ctx: Context) -> dict[str, str]:
 @contextmanager
 def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[Path]:
     """The project with paths put back to their content at sha; restored on the way out, always."""
+    with journaled(ctx, ticket, sha, paths) as (folder, manifest):
+        _apply(ctx, sha, folder, manifest)
+        yield ctx.project
+
+
+@contextmanager
+def journaled(ctx: Context, owner: str, sha: str, paths: list[str]) -> Iterator[tuple[Path, dict]]:
+    """A window in which the caller may rewrite paths in the checkout: journaled first, restored always.
+
+    The restore runs on the way out, on SIGINT, SIGTERM and SIGHUP, and, after a SIGKILL, on the
+    next verify, repair or profile prove. `reverted` and the planted mutants of `profile prove` use it.
+    """
     with _signals():
-        folder, manifest = _snapshot(ctx, ticket, sha, paths)
+        folder, manifest = _snapshot(ctx, owner, sha, paths)
         try:
-            _apply(ctx, sha, folder, manifest)
-            yield ctx.project
+            yield folder, manifest
         finally:
             _held["restoring"], _held["signal"] = True, 0
             try:

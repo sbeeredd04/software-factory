@@ -1,8 +1,14 @@
 """`factory profile`: prove candidate check commands and keep the verification recipe current.
 
-`profile prove` runs each command in a scratch worktree of HEAD (`git worktree add --detach`), so the
-checkout, its index and its worktree list are left as they were, and writes
-`.factory/profile/recipe.toml` with each command's result and the sha256 of the files it reads.
+`profile prove` runs each command on HEAD and writes `.factory/profile/recipe.toml` with each
+command's result and the sha256 of the files it reads. When the checkout matches HEAD (no tracked
+edit, no untracked file outside .factory/), the commands run in the checkout itself: an editable
+install of a src layout imports from there, and ignored generated files (a _version.py) exist
+only there (H45). Planted mutants and break patches are then written inside a fair_base journal
+and restored on exit, on SIGINT, SIGTERM and SIGHUP, and after a SIGKILL by the next prove,
+verify or repair. Otherwise the commands run in a scratch worktree of HEAD
+(`git worktree add --detach`), so a dirty checkout, its index and its worktree list are left as
+they were. The recipe's `proven_in` says which.
 
 Prove rule: a test command is proven when it exits 0, or exits nonzero after running at least one
 test (the base is red). It is broken on exit 126 or 127, zero tests counted, or a collection or
@@ -20,13 +26,12 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
-from factory_cli import config, facts, failing_units, override_checks, planted
+from factory_cli import config, facts, failing_units, fair_base, override_checks, planted
+from factory_cli.prove_tree import DEP_DIRS, Scratch, tree_for  # noqa: F401 (principle_checks reads profile.Scratch)
 from factory_cli.common import Context, FactoryError, atomic_write, now, shown
 from factory_cli.verify_shell import clip, run_shell
 
@@ -34,7 +39,6 @@ RECIPE = "profile/recipe.toml"
 PROFILE_DIR = "profile"
 LOG_DIR = "profile/logs"
 DEFAULT_TIMEOUT = 300
-DEP_DIRS = ("node_modules", ".venv", "venv")
 _COLLECT = re.compile(
     r"ERROR collecting|errors? during collection|ImportError while importing|Missing script|"
     + facts.NPM_DEFAULT_TEST + r"|No tests found|no test files", re.I)
@@ -114,35 +118,6 @@ def _git(project: Path, *args: str) -> str:
         raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail.strip()}") from exc
 
 
-class Scratch:
-    """A detached worktree of HEAD outside the project, removed and pruned on exit."""
-
-    def __init__(self, project: Path) -> None:
-        self.project = project
-        self.holder = Path(tempfile.mkdtemp(prefix="factory-prove-"))
-        self.tree = self.holder / "tree"
-
-    def __enter__(self) -> Path:
-        try:
-            _git(self.project, "rev-parse", "--verify", "HEAD")
-            _git(self.project, "worktree", "add", "--detach", "--quiet", str(self.tree), "HEAD")
-        except FactoryError as exc:
-            shutil.rmtree(self.holder, ignore_errors=True)
-            raise FactoryError("no_commit", f"cannot open a scratch worktree of HEAD; commit first ({exc.message})") from exc
-        for name in DEP_DIRS:  # ignored dependency folders the scratch tree would lack
-            source = self.project / name
-            if source.is_dir() and not (self.tree / name).exists():
-                (self.tree / name).symlink_to(source, target_is_directory=True)
-        return self.tree
-
-    def __exit__(self, *exc: object) -> None:
-        removed = subprocess.run(["git", "-C", str(self.project), "worktree", "remove", "--force", str(self.tree)],
-                                 capture_output=True, check=False)
-        shutil.rmtree(self.holder, ignore_errors=True)
-        if removed.returncode != 0:  # only then is our entry left behind; prune drops it
-            subprocess.run(["git", "-C", str(self.project), "worktree", "prune"], capture_output=True, check=False)
-
-
 def _timeout(ctx: Context, override: int | None) -> int:
     if override is not None:
         if override <= 0:
@@ -157,7 +132,7 @@ def _timeout(ctx: Context, override: int | None) -> int:
 
 def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: bool = True,
           patch: str | None = None) -> dict:
-    """Run each planned {kind, command, source?} in one scratch worktree; write and return the recipe.
+    """Run each planned {kind, command, source?} on HEAD (see the module doc); write and return the recipe.
 
     plant: also try planted breaks (planted.py); without it, a command keeps its earlier break record.
     """
@@ -174,13 +149,17 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
             )
     limit = _timeout(ctx, timeout)
     files = facts.git_files(ctx.project)
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     logs = ctx.state / LOG_DIR
     _ignore_profile(ctx)
     commands = []
     earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
-    with Scratch(ctx.project) as tree:
+    if plant:  # only the explicit prove: the lazy one may run while verify holds its own window
+        fair_base.recover(ctx)  # a mutant that a killed prove left in the checkout
+    with tree_for(ctx) as (tree, where):
         head = _git(ctx.project, "rev-parse", "HEAD").strip()
+        env = fair_base.base_env(ctx) if where == "checkout" else {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+        window = planted.no_window if where == "scratch" else (
+            lambda paths: fair_base.journaled(ctx, "profile prove", head, paths))
         for index, item in enumerate(planned, 1):
             runner = facts.runner_of(item["command"], ctx.project)
             started = time.monotonic()
@@ -190,7 +169,8 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
             atomic_write(log, outcome.get("output") or outcome.get("detail") or "")
             judged = judge(item["kind"], runner, outcome)
             commands.append({
-                "break": _kept(_break(tree, files, item, runner, outcome, judged, limit, env, patch), earlier.get(item["command"]))
+                "break": _kept(_break(tree, files, item, runner, outcome, judged, limit, env, patch, window),
+                               earlier.get(item["command"]))
                 if plant else earlier.get(item["command"]),
                 "kind": item["kind"], "command": item["command"], "runner": runner,
                 "source": item.get("source") or "given", "seconds": seconds, "log": shown(ctx, log),
@@ -198,19 +178,20 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
                 "inputs": facts.hashes(ctx.project, _inputs(ctx, item, files), committed=True),
                 **judged,
             })
-    recipe = {"schema": 1, "status": overall(commands), "proven_at": head, "proven_on": now(), "commands": commands}
+    recipe = {"schema": 1, "status": overall(commands), "proven_at": head, "proven_in": where, "proven_on": now(),
+              "commands": commands}
     write_recipe(ctx, recipe)
     return recipe
 
 
 def _break(tree: Path, files: list[str], item: dict, runner: str, outcome: dict, judged: dict, limit: int,
-           env: dict[str, str], patch: str | None) -> dict:
+           env: dict[str, str], patch: str | None, window: planted.Window) -> dict:
     """Seen failing on a planted break, tried only once the untouched run is proven."""
     if judged["status"] != "proven":
         return {"seen_failing": False, "how": "none", "tried": 0, "result": "not run",
                 "detail": "the untouched run is not proven"}
     return planted.seen_failing(tree, files, item["kind"], runner, item["command"], outcome, limit, env,
-                                lambda run: count_tests(runner, run.get("output", ""), run.get("code")), patch)
+                                lambda run: count_tests(runner, run.get("output", ""), run.get("code")), patch, window)
 
 
 def _kept(found: dict, before: dict | None) -> dict:
@@ -269,7 +250,7 @@ def _toml(value: object) -> str:
 def render(recipe: dict) -> str:
     lines = ["# Verification recipe, written by `factory profile prove`. Kernel-owned: do not edit.",
              "# Re-proved when an input's sha256 changes (factory begin, factory verify)."]
-    for key in ("schema", "status", "proven_at", "proven_on", "note"):
+    for key in ("schema", "status", "proven_at", "proven_in", "proven_on", "note"):
         if recipe.get(key) is not None:
             lines.append(f"{key} = {_toml(recipe[key])}")
     for command in recipe.get("commands", []):
@@ -374,7 +355,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add `profile prove` and `profile show`."""
     parser = sub.add_parser("profile", help="prove check commands and show the verification recipe")
     profile_sub = parser.add_subparsers(dest="profile_command", required=True)
-    prove_cmd = profile_sub.add_parser("prove", help="run candidate commands in a scratch worktree; write the recipe")
+    prove_cmd = profile_sub.add_parser("prove", help="run candidate commands on HEAD (the checkout when it matches HEAD, else a scratch worktree); write the recipe")
     prove_cmd.add_argument("--test", action="append", metavar="CMD", help="a test command to prove; repeat for more")
     prove_cmd.add_argument("--lint", action="append", metavar="CMD", help="a lint command to prove; repeat for more")
     prove_cmd.add_argument("--timeout", type=int, metavar="N", help="seconds per command; default profile.timeout_seconds")

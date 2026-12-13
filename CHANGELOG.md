@@ -73,6 +73,11 @@ director sign-off.
   import) is invalid, not a kill; a pytest kill needs exit 1 (H45).
 - The planted-break mutator changes executable code only: it skips strings, docstrings, comments
   and `if TYPE_CHECKING:` blocks, and config, example, docs and benchmark files (H45).
+- `factory profile prove` runs in the checkout when it matches HEAD, so planted mutants reach
+  code an editable src-layout install imports and ignored generated files are present. Each
+  mutant or break patch is written inside the fair base's journal and restored on exit, on a
+  signal, or by the next prove, verify or repair. A dirty checkout is still proven in a scratch
+  worktree; the recipe's `proven_in` says which (H45).
 
 ## [1.0.0] - 2026-12-13
 

@@ -1,0 +1,76 @@
+"""Where `profile prove` runs: the checkout when it holds HEAD, else a scratch worktree (pending director sign-off).
+
+In the checkout, an editable install of a src layout imports the code being mutated, and ignored
+generated files (a _version.py) are present; a scratch worktree has only tracked files and its
+imports can resolve to the checkout instead (H45). A dirty checkout is never proven in place.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from factory_cli import fair_base
+from factory_cli.common import Context, FactoryError
+
+DEP_DIRS = ("node_modules", ".venv", "venv")
+
+
+def _git(project: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        detail = getattr(exc, "stderr", "") or str(exc)
+        raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail.strip()}") from exc
+
+
+class Scratch:
+    """A detached worktree of HEAD outside the project, removed and pruned on exit."""
+
+    def __init__(self, project: Path) -> None:
+        self.project = project
+        self.holder = Path(tempfile.mkdtemp(prefix="factory-prove-"))
+        self.tree = self.holder / "tree"
+
+    def __enter__(self) -> Path:
+        try:
+            _git(self.project, "rev-parse", "--verify", "HEAD")
+            _git(self.project, "worktree", "add", "--detach", "--quiet", str(self.tree), "HEAD")
+        except FactoryError as exc:
+            shutil.rmtree(self.holder, ignore_errors=True)
+            raise FactoryError("no_commit", f"cannot open a scratch worktree of HEAD; commit first ({exc.message})") from exc
+        for name in DEP_DIRS:  # ignored dependency folders the scratch tree would lack
+            source = self.project / name
+            if source.is_dir() and not (self.tree / name).exists():
+                (self.tree / name).symlink_to(source, target_is_directory=True)
+        return self.tree
+
+    def __exit__(self, *exc: object) -> None:
+        removed = subprocess.run(["git", "-C", str(self.project), "worktree", "remove", "--force", str(self.tree)],
+                                 capture_output=True, check=False)
+        shutil.rmtree(self.holder, ignore_errors=True)
+        if removed.returncode != 0:  # only then is our entry left behind; prune drops it
+            subprocess.run(["git", "-C", str(self.project), "worktree", "prune"], capture_output=True, check=False)
+
+
+def _clean(project: Path) -> bool:
+    """The checkout holds HEAD: no tracked edit and no untracked file outside .factory/."""
+    try:
+        _git(project, "rev-parse", "--verify", "HEAD")
+        return not fair_base.changed_paths(project, "HEAD")
+    except FactoryError:
+        return False
+
+
+@contextmanager
+def tree_for(ctx: Context) -> Iterator[tuple[Path, str]]:
+    """(where the commands run, "checkout" or "scratch")."""
+    if _clean(ctx.project):
+        yield ctx.project, "checkout"
+        return
+    with Scratch(ctx.project) as tree:
+        yield tree, "scratch"

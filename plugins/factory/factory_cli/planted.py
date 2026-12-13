@@ -21,8 +21,10 @@ after come first; candidates are taken one per file in turn, at most K, and the 
 
 from __future__ import annotations
 
+import contextlib
 import re
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import code_rows, fair_base, failing_units
@@ -227,27 +229,60 @@ def _apply(tree: Path, patch: str, reverse: bool = False) -> str | None:
     return None if proc.returncode == 0 else (proc.stderr or proc.stdout).strip() or "git apply failed"
 
 
-def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str, str]) -> dict:
+Window = Callable[[list[str]], contextlib.AbstractContextManager]
+
+
+def no_window(_paths: list[str]) -> contextlib.AbstractContextManager:
+    return contextlib.nullcontext()
+
+
+def _touched(tree: Path, patch: str) -> list[str] | str:
+    """The paths a patch writes (both sides of a rename), or why git cannot read it."""
+    proc = subprocess.run(["git", "-C", str(tree), "apply", "--numstat", "-z", "-"], input=patch.encode("utf-8"),
+                          capture_output=True, check=False)
+    if proc.returncode != 0:
+        return (proc.stderr or proc.stdout).decode("utf-8", "replace").strip() or "git apply failed"
+    fields = proc.stdout.decode("utf-8", "surrogateescape").split("\0")
+    paths, index = [], 0
+    while index < len(fields) and fields[index]:
+        head = fields[index].split("\t")
+        if len(head) >= 3 and head[2]:
+            paths.append(head[2])
+            index += 1
+        else:  # a rename: the numstat record is followed by the old and new paths
+            paths += fields[index + 1:index + 3]
+            index += 3
+    return sorted(set(paths))
+
+
+def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str, str],
+              window: Window = no_window) -> dict:
     """Run command with patch applied, then reverse it; an apply failure is an error result."""
-    problem = _apply(tree, patch)
-    if problem:
-        return {"result": "error", "code": None, "detail": f"break patch does not apply: {problem}"}
-    try:
-        return run_shell(command, tree, timeout, env)
-    finally:
-        _apply(tree, patch, reverse=True)
+    touched = _touched(tree, patch)
+    if isinstance(touched, str):
+        return {"result": "error", "code": None, "detail": f"break patch does not apply: {touched}"}
+    with window(touched):
+        problem = _apply(tree, patch)
+        if problem:
+            return {"result": "error", "code": None, "detail": f"break patch does not apply: {problem}"}
+        try:
+            return run_shell(command, tree, timeout, env)
+        finally:
+            _apply(tree, patch, reverse=True)
 
 
-def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[str, str]) -> dict:
+def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[str, str],
+                window: Window = no_window) -> dict:
     path = tree / mutant["file"]
-    original = path.read_bytes()
-    lines = original.decode("utf-8").split("\n")
-    lines[mutant["line"] - 1] = mutant["after"]
-    path.write_bytes("\n".join(lines).encode("utf-8"))
-    try:
-        return run_shell(command, tree, timeout, env)
-    finally:
-        path.write_bytes(original)
+    with window([mutant["file"]]):
+        original = path.read_bytes()
+        lines = original.decode("utf-8").split("\n")
+        lines[mutant["line"] - 1] = mutant["after"]
+        path.write_bytes("\n".join(lines).encode("utf-8"))
+        try:
+            return run_shell(command, tree, timeout, env)
+        finally:
+            path.write_bytes(original)
 
 
 def unproven(recipe: dict | None, commands: list[str]) -> list[str]:
@@ -258,10 +293,14 @@ def unproven(recipe: dict | None, commands: list[str]) -> list[str]:
 
 
 def seen_failing(tree: Path, files: list[str], kind: str, runner: str, command: str, untouched: dict,
-                 timeout: int, env: dict[str, str], counter, patch: str | None = None) -> dict:
-    """The break record for one command: {seen_failing, how, tried, killed_by?, note}."""
+                 timeout: int, env: dict[str, str], counter, patch: str | None = None,
+                 window: Window = no_window) -> dict:
+    """The break record for one command: {seen_failing, how, tried, killed_by?, note}.
+
+    window(paths) wraps each write to the tree: in the project's checkout, a fair_base journal.
+    """
     if patch is not None:
-        outcome = run_patch(tree, patch, command, timeout, env)
+        outcome = run_patch(tree, patch, command, timeout, env, window)
         verdict = kill(runner, untouched, outcome, counter(outcome))
         return {"seen_failing": verdict == "killed", "how": "break patch", "tried": 1, "result": verdict,
                 "detail": clip(outcome.get("detail", ""))}
@@ -271,7 +310,7 @@ def seen_failing(tree: Path, files: list[str], kind: str, runner: str, command: 
     tried = 0
     for mutant in plan(tree, files, runner):
         tried += 1
-        outcome = _run_mutant(tree, mutant, command, timeout, env)
+        outcome = _run_mutant(tree, mutant, command, timeout, env, window)
         if kill(runner, untouched, outcome, counter(outcome)) == "killed":
             where = f"{mutant['file']}:{mutant['line']} {mutant['operator']}"
             return {"seen_failing": True, "how": "mutant", "tried": tried, "result": "killed", "killed_by": where,
