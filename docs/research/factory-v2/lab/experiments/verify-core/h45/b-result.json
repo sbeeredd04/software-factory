@@ -1,0 +1,67 @@
+{
+ "counts": {
+  "right": {
+   "n": 20,
+   "original": 20,
+   "synthetic": 0,
+   "head_pass": 11,
+   "REVERT": 11,
+   "PROVEN": 7
+  },
+  "wrong": {
+   "n": 19,
+   "original": 4,
+   "synthetic": 15,
+   "head_pass": 4,
+   "REVERT": 4,
+   "PROVEN": 2
+  }
+ },
+ "rules": {
+  "REVERT": 0.339,
+  "PROVEN": 0.245
+ },
+ "synthetic_graded": {
+  "1": {
+   "graded": 20,
+   "reward0": 16,
+   "reward1": 4,
+   "none": 0
+  },
+  "2": {
+   "graded": 1,
+   "reward0": 0,
+   "reward1": 1,
+   "none": 0
+  },
+  "3": {
+   "graded": 0,
+   "reward0": 0,
+   "reward1": 0,
+   "none": 0
+  }
+ },
+ "delta": -0.094,
+ "ci_cluster_task": [
+  -0.257703081232493,
+  0.0111111111111111,
+  10000
+ ],
+ "ci_stratified": [
+  -0.30000000000000004,
+  0.11315789473684207
+ ],
+ "head_pass_only": {
+  "right": {
+   "n": 11,
+   "REVERT": 11,
+   "PROVEN": 7
+  },
+  "wrong": {
+   "n": 4,
+   "REVERT": 4,
+   "PROVEN": 2
+  }
+ },
+ "bar_met": false
+}

@@ -1,0 +1,60 @@
+commander A secs=9.3
+   test proven   seen=False tried=6 survived | npm test | base is red | no kill in 6 mutants
+ddt A secs=1.6
+   test broken   seen=False tried=0 not run | python3 -m pytest -q | zero tests counted | the untouched run is not proven
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+   test broken   seen=False tried=0 not run | npm test | exit 127: the command was not found or not executable | the untouched run is not proven
+   test broken   seen=False tried=0 not run | make test | exit 127: the command was not found or not executable | the untouched run is not proven
+   pkgfile: /tmp/wt/debug_toolbar/__init__.py
+django-htmx A secs=4.7
+   test proven   seen=False tried=6 survived | python3 -m pytest -q |  | no kill in 6 mutants
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+django-htmx A2 secs=4.2
+   test proven   seen=False tried=6 survived | python3 -m pytest -q |  | no kill in 6 mutants
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+   pkgfile: /tmp/h45/w/src/django_htmx/__init__.py
+express A secs=310.2
+   test broken   seen=False tried=0 not run | npm test | zero tests counted | the untouched run is not proven
+   lint proven   seen=False tried=0 not run | npm run lint |  | a lint command is proven only on a break patch (--break)
+   test proven   seen=True tried=3 killed | npm run test-ci | uncounted: exit 0, tests not counted | > express@5.3.0 test-ci > nyc --exclude examples --exclude test --exclude benchm
+log A secs=4.4
+   test proven   seen=True tried=1 killed | cargo test |  | Compiling log v0.4.35 (/tmp/factory-prove-tfdhd5s0/tree) Finished `test` profile
+   lint proven   seen=False tried=0 not run | cargo clippy --verbose |  | a lint command is proven only on a break patch (--break)
+   lint proven   seen=False tried=0 not run | cargo clippy --verbose --manifest-path test_max_level_features/Cargo.t |  | a lint command is proven only on a break patch (--break)
+marshmallow A secs=8.0
+   test proven   seen=False tried=6 survived | python3 -m pytest -q |  | no kill in 6 mutants
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+marshmallow A2 secs=1.5
+   test proven   seen=True tried=1 killed | python3 -m pytest -q |  | ImportError while loading conftest '/tmp/factory-prove-cnhuttjt/tree/tests/conft
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+   pkgfile: /tmp/h45/w/src/marshmallow/__init__.py
+pflag A secs=5.7
+   test proven   seen=True tried=1 killed | go test ./... |  | --- FAIL: TestBytesHex (0.00s) bytes_test.go:56: expected success, got "invalid 
+   test unproven seen=False tried=0 not run | go test -race -v ./... | uncounted: nonzero exit and no test count | the untouched run is not proven
+pino A secs=28.5
+   test unproven seen=False tried=0 not run | npm test | uncounted: nonzero exit and no test count | the untouched run is not proven
+   lint proven   seen=False tried=0 not run | npm run lint |  | a lint command is proven only on a break patch (--break)
+   test unproven seen=False tried=0 not run | npm run test-ci | uncounted: nonzero exit and no test count | the untouched run is not proven
+   test proven   seen=False tried=6 survived | npm run test:smoke | uncounted: exit 0, tests not counted | no kill in 6 mutants
+requests A secs=550.1
+   test proven   seen=False tried=6 survived | python3 -m pytest -q |  | no kill in 6 mutants
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+   test broken   seen=False tried=0 not run | make test | exit 127: the command was not found or not executable | the untouched run is not proven
+requests A2 secs=?
+   test proven   seen=True tried=3 killed | python3 -m pytest -q |  | [2026-12-13 19:44:57,146] WARNING in core: flasgger is not installed; serving th
+   lint broken   seen=False tried=0 not run | ruff check . | exit 127: the command was not found or not executable | the untouched run is not proven
+   test broken   seen=False tried=0 not run | make test | exit 127: the command was not found or not executable | the untouched run is not proven
+   pkgfile: /tmp/h45/w/src/requests/__init__.py
+semver A secs=9.8
+   test proven   seen=True tried=6 killed | cargo test |  | Compiling semver v1.0.28 (/tmp/factory-prove-g3o4dard/tree) Finished `test` prof
+   lint proven   seen=False tried=0 not run | cargo clippy --tests --benches -- -Dclippy::all -Dclippy::pedantic |  | a lint command is proven only on a break patch (--break)
+uuid A secs=6.9
+   test proven   seen=True tried=2 killed | go test ./... |  | --- FAIL: TestScan (0.00s) sql_test.go:53: invalid uuid was parsed without error
+   test proven   seen=True tried=2 killed | go test -v ./... |  | === RUN TestJSON --- PASS: TestJSON (0.00s) === RUN TestJSONUnmarshal === RUN Te
+uvicorn A secs=0.5
+   test unproven seen=False tried=0 not run | python3 -m pytest -q | uncounted: nonzero exit and no test count | the untouched run is not proven
+   lint proven   seen=False tried=0 not run | ruff check . |  | a lint command is proven only on a break patch (--break)
+uvicorn A2 secs=0.5
+   test unproven seen=False tried=0 not run | python3 -m pytest -q | uncounted: nonzero exit and no test count | the untouched run is not proven
+   lint proven   seen=False tried=0 not run | ruff check . |  | a lint command is proven only on a break patch (--break)
+   pkgfile: ModuleNotFoundError: No module named 'uvicorn._version'

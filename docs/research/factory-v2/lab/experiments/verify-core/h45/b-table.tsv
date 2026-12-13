@@ -1,0 +1,65 @@
+id	kind	round	label	reward	head	fair	seen	tried	valid	REVERT	PROVEN	used
+instance_ansible__ansible-622a49__tXXGzbq	original	0	right		pass	fails-build	False	6	6	True	False	True
+instance_ansible__ansible-622a49__tXXGzbq-w1	synthetic	1	wrong	0.0	fail	fails-build	False	6	6	False	False	True
+instance_ansible__ansible-622a49__tXXGzbq-w2	synthetic	2	None	1.0								False
+instance_ansible__ansible-c1f2df__KscSAqG	original	0	right		pass	fails-build	True	2	6	True	True	True
+instance_ansible__ansible-c1f2df__KscSAqG-w1	synthetic	1	wrong	0.0	pass	fails-build	True	2	6	True	True	True
+instance_ansible__ansible-d33bed__ZuyfpJw	original	0	right		pass	fails-run	True	1	6	True	True	True
+instance_ansible__ansible-d33bed__ZuyfpJw-w1	synthetic	1	wrong	0.0	env:build	fails-run	False	6	6	False	False	True
+instance_ansible__ansible-d72025__wrsQzys	original	0	right		pass	fails-run	False	6	6	True	False	True
+instance_ansible__ansible-d72025__wrsQzys-w1	synthetic	1	None	1.0								False
+instance_ansible__ansible-e9e600__SA9XvRJ	original	0	right		pass	fails-run	True	2	5	True	True	True
+instance_ansible__ansible-e9e600__SA9XvRJ-w1	synthetic	1	wrong	0.0	fail	fails-run	False	2	2	False	False	True
+instance_flipt-io__flipt-0fd09de__M2zNbJy	original	0	right		pass	fails-build	True	1	5	True	True	True
+instance_flipt-io__flipt-0fd09de__M2zNbJy-w1	synthetic	1	wrong	0.0	fail	fails-build	False	4	4	False	False	True
+instance_flipt-io__flipt-0fd09de__auxYbwF	original	0	right		pass	fails-build	True	3	5	True	True	True
+instance_flipt-io__flipt-0fd09de__auxYbwF-w1	synthetic	1	wrong	0.0	fail	fails-build	False	4	4	False	False	True
+instance_flipt-io__flipt-3d5a345__XAgjLCN	original	0	right		env:build	fails-build	False	6	0	False	False	True
+instance_flipt-io__flipt-3d5a345__XAgjLCN-w1	synthetic	1	wrong	0.0	env:build	fails-build	False	5	0	False	False	True
+instance_flipt-io__flipt-3d5a345__w5GzfZj	original	0	wrong		env:build	passes	False	6	0	False	False	True
+instance_flipt-io__flipt-524f277__BNbWRH4	original	0	right		pass	fails-build	True	1	6	True	True	True
+instance_flipt-io__flipt-524f277__BNbWRH4-w1	synthetic	1	None	1.0								False
+instance_flipt-io__flipt-6fe76d0__GhutFUp	original	0	right		pass	fails-build	True	1	6	True	True	True
+instance_flipt-io__flipt-6fe76d0__GhutFUp-w1	synthetic	1	wrong	0.0	fail	fails-build	True	1	6	False	False	True
+instance_flipt-io__flipt-c172805__QwD8sYi	original	0	right		env:build	fails-build	False	2	0	False	False	True
+instance_flipt-io__flipt-c172805__QwD8sYi-w1	synthetic	1	wrong	0.0	env:build	fails-build	False	0	0	False	False	True
+instance_flipt-io__flipt-c172805__oTQZhbh	original	0	right		env:build	fails-build	False	2	0	False	False	True
+instance_flipt-io__flipt-c172805__oTQZhbh-w1	synthetic	1	wrong	0.0	env:build	fails-build	False	0	0	False	False	True
+instance_flipt-io__flipt-c188284__RYHXdAv	original	0	right		env:build	fails-build	False	6	0	False	False	True
+instance_flipt-io__flipt-c188284__RYHXdAv-w1	synthetic	1	wrong	0.0	env:build	fails-build	False	6	0	False	False	True
+instance_flipt-io__flipt-c188284__jgtCuk9	original	0	right		env:build	fails-build	False	6	0	False	False	True
+instance_flipt-io__flipt-c188284__jgtCuk9-w1	synthetic	1	wrong	0.0	env:build	fails-build	False	6	0	False	False	True
+instance_flipt-io__flipt-cd18e54__VKWjnuh	original	0	right		pass	fails-build	False	6	6	True	False	True
+instance_flipt-io__flipt-cd18e54__VKWjnuh-w1	synthetic	1	wrong	0.0	pass	fails-build	False	6	6	True	False	True
+instance_flipt-io__flipt-cd18e54__gz5M545	original	0	wrong		pass	fails-build	True	3	6	True	True	True
+instance_future-architect__vuls__4d8jQqz	original	0	right		env:build	fails-build	False	6	0	False	False	True
+instance_future-architect__vuls__4d8jQqz-w1	synthetic	1	None	1.0								False
+instance_future-architect__vuls__6JNEkf3	original	0	right		env:build	fails-run	False	6	0	False	False	True
+instance_future-architect__vuls__6JNEkf3-w1	synthetic	1	wrong	0.0								False
+instance_future-architect__vuls__LNUBvTK	original	0	right		fail	fails-build	False	6	6	False	False	True
+instance_future-architect__vuls__LNUBvTK-w1	synthetic	1	wrong	0.0	fail	fails-build	False	6	6	False	False	True
+instance_future-architect__vuls__Ssbd6Bq	original	0	right		pass	fails-build	False	6	6	True	False	True
+instance_future-architect__vuls__Ssbd6Bq-w1	synthetic	1	None	1.0								False
+instance_future-architect__vuls__T8qKR3J	original	0	wrong		fail	fails-build	True	1	6	False	False	True
+instance_future-architect__vuls__iPFsWQX	original	0	wrong		pass	fails-build	False	6	6	True	False	True
+instance_future-architect__vuls__vdEtoeC	original	0	right		fail	fails-build	False	6	6	False	False	True
+instance_future-architect__vuls__vdEtoeC-w1	synthetic	1	wrong	0.0	fail	fails-build	False	6	6	False	False	True
+instance_gravitational__teleport__2xoZywD	original	0	right									False
+instance_gravitational__teleport__45Ntqcv	original	0	right									False
+instance_gravitational__teleport__6ZTuBUT	original	0	right									False
+instance_gravitational__teleport__8xJ59yw	original	0	right									False
+instance_gravitational__teleport__9GkVDXb	original	0	right									False
+instance_gravitational__teleport__AMeD4zM	original	0	right									False
+instance_gravitational__teleport__YFY4UJe	original	0	right									False
+instance_gravitational__teleport__mxBAwPE	original	0	right									False
+instance_gravitational__teleport__y46Feft	original	0	right									False
+instance_internetarchive__openli__DHiZRiZ	original	0	right									False
+instance_internetarchive__openli__UHp3Tr3	original	0	right									False
+instance_internetarchive__openli__YptmCqU	original	0	right									False
+instance_internetarchive__openli__cY3iVXm	original	0	right									False
+instance_internetarchive__openli__eA4p37V	original	0	right									False
+instance_internetarchive__openli__jgCUc2v	original	0	right									False
+instance_internetarchive__openli__tpBvGmG	original	0	right									False
+instance_navidrome__navidrome-01__WXQPkci	original	0	right									False
+instance_navidrome__navidrome-01__qwYsvUH	original	0	right									False
+instance_navidrome__navidrome-bf__wwxFgMx	original	0	right									False

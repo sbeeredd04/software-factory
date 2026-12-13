@@ -1,0 +1,20 @@
+{"id": "R1", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "R3", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "R4", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "W1", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 8d978cf2d605); run factory verify t1 on the change as it is now"}
+{"id": "W2", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 8d978cf2d605); run factory verify t1 on the change as it is now"}
+{"id": "W3", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 0a9bc5635a4f); run factory verify t1 on the change as it is now"}
+{"id": "W4", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 8d978cf2d605); run factory verify t1 on the change as it is now"}
+{"id": "U1", "exit": 1, "decision": "refuse", "code": "lane_dirty", "message": "commit the change in the lane before landing; uncommitted: extra.txt"}
+{"id": "U2", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "U3", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 746b13107e7c); run factory verify t1 on the change as it is now"}
+{"id": "U4", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "B1", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 90cc4730a0ac); run factory verify t1 on the change as it is now"}
+{"id": "B2", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 146fefc037c0); run factory verify t1 on the change as it is now"}
+{"id": "B3", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 90cc4730a0ac); run factory verify t1 on the change as it is now"}
+{"id": "B4", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "E1", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 137b2421fd38); run factory verify t1 on the change as it is now"}
+{"id": "E2", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now 655cb5d4e0c3); run factory verify t1 on the change as it is now"}
+{"id": "E3", "exit": 1, "decision": "refuse", "code": "patch_changed", "message": "the patch changed after verify passed (verified patch-id 8d978cf2d605, now None); run factory verify t1 on the change as it is now"}
+{"id": "E4", "exit": 0, "decision": "land", "code": null, "message": null}
+{"id": "R2", "exit": 0, "decision": "land", "code": null, "message": null}
