@@ -10,7 +10,9 @@
       "skills/loop",
       "skills/principles",
       "skills/stack",
-      "skills/improve"
+      "skills/improve",
+      "skills/help",
+      "skills/audit"
     ],
     "agents": [
       "agents/verifier.md",

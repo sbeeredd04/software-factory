@@ -15,6 +15,15 @@ protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings
 medium_lines = 150
 high_lines = 600
 
+[profile]
+# Seconds `factory profile prove` allows each candidate command in its scratch worktree.
+timeout_seconds = 300
+
+[audit]
+# Whether an error code alone (`# noqa: E402`, `# type: ignore[attr-defined]`) counts as the
+# reason for a lint or type suppression. false reports such lines as code_only_suppression.
+code_is_reason = false
+
 [checks]
 # Commands the project uses to test and lint; setup allows exactly these.
 test = []
@@ -29,7 +38,7 @@ whole_suite = false
 [permissions]
 allow = [
   "Bash(date -u +%Y%m%dT%H%M%SZ)",
-  "Bash(factory *)",
+  "Bash(factory *)", "Edit(/.factory/audit/drafts/**)",
   "Bash(git status *)", "Bash(git status)", "Bash(git diff *)", "Bash(git diff)",
   "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)", "Bash(git switch *)",
   "Bash(git checkout -b *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git fetch *)",

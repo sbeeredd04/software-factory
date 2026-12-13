@@ -57,8 +57,9 @@ Dependency rules:
   - The core plugin is `factory`.
   - Its skills are addressed as `factory:<skill>`. Short names:
     <!-- check:skills plugins/factory/skills -->
-    `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`.
+    `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`, `help`, `audit`.
     <!-- /check:skills -->
+    `help` and `audit` are pending director sign-off (AD-14).
   - Module plugins are named `factory-<module>`.
   - Renaming after release changes plugin names only.
 
@@ -97,6 +98,7 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
+    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads and creates the empty `.factory/audit/drafts/`; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_guide`, `audit_comments`, `audit_refs`, `audit_cli`, `audit_dead`, `audit_dead_js`, `audit_cite`, `audit_scope`, `audit_verify`, `audit_report`, `audit_chunks`, `audit_setup`.
     - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`), `lanes` (frozen examples placed in a lane for a run, and which landed tickets a checkout already holds) and `trailers` (the record-only `Factory-Verify` and `Factory-Feature` lines; approved by the director, 2026-12-13).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
@@ -127,6 +129,9 @@ Dependency rules:
   runs/<id>.json          # run records, tracked
   runs/<id>.lock          # claim locks, ignored
   features.json           # feature map (AD-17); kernel-owned, written only by factory feature
+  profile/recipe.toml     # pending director sign-off: proven test and lint commands with the sha256 of their inputs at HEAD; kernel-owned, written only by factory profile prove; ignored by default (profile/.gitignore holds *), logs in profile/logs/
+  audit/<kind>.json       # approved 2026-12-13: saved audit reports; ignored by default (audit/.gitignore holds *)
+  audit/drafts/<kind>.json  # approved 2026-12-13: the audit skill's draft, written with a file tool; the one writable path under audit/
   cache/                  # ignored
 ```
 
@@ -304,6 +309,8 @@ Dependency rules:
     - to `factory:intake` when the ask has no approved ticket (BMad v7: Sofia writes the ticket into `.factory/tickets/`, then `factory freeze` locks it; the run cannot leave intake for plan until the lock verifies, AD-8);
     - to `factory:loop` when it has one.
   - Events and modules enter through the same skill.
+  - **Amendment, pending director sign-off:** `factory:help` sits in front of `factory:start` for plain asks. It reads `factory diagnose`, answers from facts, routes audits to `factory:audit` and setup to `factory:setup`, and hands every build ask to `factory:start` word for word, so build work still has one entry. It asks once before it runs a project command (`factory profile prove`) and never in unattended mode. `factory:audit` only reports; an applied finding becomes a ticket through `factory:start`.
+  - **Recipe, pending director sign-off:** when `.factory/profile/recipe.toml` exists, `factory begin` and `factory verify` re-prove it when an input file's sha256 at HEAD changed (prove runs HEAD, so uncommitted edits wait for their commit), before any base window, and report it under `recipe`. Verify marks it broken when a recorded test command, run whole, exits 126 or 127 or counts zero tests; a broken recipe is not re-proved until an input changes. `profile prove` runs only recognised runner calls (no shell syntax) or commands already recorded with `factory config set-checks`. With no recipe both commands are unchanged. Proving never records checks; `factory config set-checks` stays the director's step.
 
 ### AD-15: First modules
 
@@ -392,6 +399,16 @@ Status: approved by the director, 2026-12-13.
 | `feature show [ID]` | read one or all | `feature` / `features{}`, `counts{}` |
 | `feature affected [--base SHA] [--file P]...` | the verify selection for a change, without running it | `changed[]`, `touched[]`, `data[]`, `selected[]`, `skipped[]`, `tests[]` |
 | `feature parallel` | which pending features can run beside each other and beside the work in progress | `pending[]`, `busy[]`, `conflicts[]`, `free[]`, `group[]` |
+| `diagnose` | read-only repo, harness and factory facts; runs no project command (pending director sign-off) | `repo`, `harness`, `factory`, `recipe`, `audits` |
+| `profile prove [--test CMD]... [--lint CMD]... [--timeout N]` | run candidates in a scratch worktree of HEAD; write the recipe (pending director sign-off) | `path`, `recipe{status, commands[]}` |
+| `profile show` | the recipe and whether an input changed | `status`, `stale`, `changed[]`, `commands[]` |
+| `audit collect KIND` | candidates for setup, harness, instructions, comments, docs or deadcode; for the hybrid kinds also the files to read, chunked by directory, and the classes to read for; writes only the empty drafts folder (approved 2026-12-13) | `kind`, `commit`, `mode`, `draft`, `candidates[]`, `read_for`, `scope` |
+| `audit save KIND [--draft F] [--partial REASON]` | merge the stored chunks with the draft and store the report under `.factory/audit/`: findings whose cited line holds the quote are saved, the rest go to `rejected` with why, as do candidates left unjudged (a kept candidate whose finding is rejected is saved from the kernel's record); every TODO or suppression drop quotes its reason from within 2 lines, else it stays a finding; the save is refused only for a draft of the wrong shape, a covered entry whose line count or last line does not match the file, in-scope files not covered unless `--partial`, which needs one whole chunk covered, or, when the kind has more than one chunk, a chunk not stored with `--chunk N` (`--partial`: at least one stored); files over 1 MB are recorded as `skipped_large`; the draft, chunk drafts and stored chunks are deleted unless items were rejected without `--partial`, in which case they are kept (`kept`) for a fixed save; a chunk finding carries its `chunk` number (approved 2026-12-13) | `path`, `kind`, `findings`, `rejected`, `kept`, `candidates`, `drops_refused`, `uncovered`, `complete`, `skipped_large` |
+| `audit save KIND --chunk N` | check chunk N's draft (`drafts/KIND.chunk-N.json`; covered entries must match their files) and store it as `.factory/audit/chunks/KIND.N.json`, replacing an earlier save of that chunk; refused with `report_final` once the report for KIND at HEAD is saved complete with nothing rejected, until a new commit (approved 2026-12-13) | `chunk`, `stored`, `uncovered[]`, `findings`, `rejected`, `unjudged`, `drops_refused` |
+| `audit guide KIND` | the judging rules for a kind (or `apply`) from the audit skill's references, for sessions that cannot read the plugin folder | `kind`, `mode`, `guide` |
+| `audit next KIND [--draft F] [--chunk N]` | the first scope chunk with files neither the draft nor a stored chunk covers, or chunk N, with its candidates and chunk draft path; without `--chunk` also the candidates on files no chunk holds | `chunk`, `files[]`, `candidates[]`, `chunk_draft`, `chunks`, `chunks_left`, `chunks_open[]`, `outside_chunks[]`, `uncovered`, `done` |
+| `audit wait KIND [--timeout S]` | block until every chunk of a hybrid kind is stored for the current commit; refused with `wait_timeout`, naming the chunks still missing, after S seconds (default 100, at most 540); returns done with `final` at once when the report for KIND at HEAD is saved complete | `chunks`, `stored[]`, `missing[]`, `done`, `final`, `waited` |
+| `audit show [KIND]` | saved reports, stale when a cited file changed, incomplete when saved with `--partial`, with `read` as "N of M files read" | `reports{}` |
 
 <!-- /check:cli -->
 
@@ -479,6 +496,7 @@ plugins/factory/
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks,lanes,trailers}.py   # helpers, no commands
+  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_guide,audit_comments,audit_refs,audit_cli,audit_dead,audit_dead_js,audit_cite,audit_scope,audit_verify,audit_report,audit_chunks,audit_setup}.py   # pending director sign-off
   skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md

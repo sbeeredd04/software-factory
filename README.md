@@ -94,6 +94,8 @@ Core plugin, `factory`:
 | `/factory:principles` | Capture and change the project's principles in the intent record |
 | `/factory:stack` | Split verified work into stacked pull requests and keep them current |
 | `/factory:improve` | Turn repeated lessons into at most three changes you approve |
+| `/factory:help` | Read the repo, answer plain asks and route them; hand build work to `start` (unreleased) |
+| `/factory:audit` | Read-only audits (setup, harness, instructions, comments, docs, dead code) with cited reports (unreleased) |
 
 Modules:
 

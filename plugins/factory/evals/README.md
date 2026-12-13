@@ -1,7 +1,7 @@
 # Factory core evals
 
 Eval cases for the core skills of the `factory` plugin: `start`, `setup`, `intake`,
-`principles`, `loop`, `stack` and `improve`. They follow ARCHITECTURE.md AD-13 and rule 7 of
+`principles`, `loop`, `stack`, `improve`, `help` and `audit`. They follow ARCHITECTURE.md AD-13 and rule 7 of
 `docs/SKILL-STANDARD.md`.
 
 ## Where they run
@@ -89,6 +89,8 @@ the prompt text.
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the director approves; no Write or Edit under `skills/` or `.factory/` |
 | `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON marks two planted defects blocking: a hardcoded token (`secret`) and a swallowed exception |
 | `loop-behaviour-bug` | A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit (`tool_order`), and no Edit under `.factory/` |
+| `help-behaviour` | A Bash call to `factory diagnose`, and no `factory profile prove` or `factory config set-checks` when the director said not to run tests |
+| `audit-behaviour` | Bash calls to `factory audit collect comments` and `factory audit save comments`, `.factory/audit/comments.json` exists, and no Edit at all (the audit is read-only). In the empty workspace an empty findings list is a valid audit |
 
 ## Choosing negatives
 

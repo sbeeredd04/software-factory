@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, failing_units, fair_base, feature_select, lanes, regress, runs, tickets,
+    config, example_files, failing_units, fair_base, feature_select, lanes, profile, regress, runs, tickets,
     tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -490,6 +490,8 @@ def _configured(
     failed: list[tuple[int, str, dict]] = []
     for command in commands:
         outcome = head_runs.get(command) or run_shell(command, ctx.project, timeout)
+        if key == "test":
+            head_runs[command] = outcome  # read by the recipe backstop after the gate
         detail = outcome["detail"] or f"exit {outcome['code']}"
         if outcome["result"] == "error":
             evidence.append(_item(key, command, "error", detail))
@@ -678,6 +680,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     base_sha = record.get("base_sha")
     if not isinstance(base_sha, str):
         raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
+    recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
     base = _Base(ctx, ticket, base_sha)
     change_tests = _change_tests(ctx.project, base_sha)
     with lanes.mirrored(ctx, [ticket]):
@@ -707,7 +710,10 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     else:
         evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
     evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
-    return _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
+    result = _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
+    if recipe is not None:
+        result["recipe"] = {**recipe, "backstop": profile.backstop(ctx, head_runs)}
+    return result
 
 
 def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str]) -> dict:
