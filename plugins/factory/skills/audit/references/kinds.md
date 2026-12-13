@@ -1,6 +1,9 @@
 # Audit kinds
 
-Each kind: what `factory audit collect` gives, and how to judge it.
+Each kind: what `factory audit collect` gives. `setup` and `harness` are judged from these
+facts. For `instructions`, `comments`, `docs` and `deadcode` the audit reads the files
+(`references/read.md` holds the rules); the findings below are hints from pattern rules that
+miss paraphrases, stale facts and dynamic uses.
 
 ## setup
 
@@ -22,7 +25,7 @@ fact is about the whole file. Values never appear.
 
 Facts: stale references in CLAUDE.md, AGENTS.md and `.claude/` skills, commands and agents;
 the rule lines; `duplicate_rule` pairs; `always_loaded_bytes`.
-Rules: `stale_path`, `dead_command`, `dead_link`, `dead_anchor`, `removed_symbol`,
+Hints: `stale_path`, `dead_command`, `dead_link`, `dead_anchor`, `removed_symbol`,
 `stale_import`, `duplicate_rule`, `contradiction`, and the CLI and prop rules listed under
 `docs`.
 Judge: a `contradiction` is yours to find from the rule lines: two rules that cannot both be
@@ -31,7 +34,7 @@ followed. It needs `cites` with both file and line. Two rules that say the same 
 
 ## comments
 
-Rules: `todo_no_ticket` (a TODO, FIXME, XXX or HACK with no ticket or link),
+Hints: `todo_no_ticket` (a TODO, FIXME, XXX or HACK with no ticket or link),
 `bare_suppression` (noqa, type: ignore, eslint-disable and the like with no reason on the line
 or the line above), `commented_code` (comment lines that parse as code; one finding per run),
 `restates_code` (a short comment that says what the next line says, paraphrase included).
@@ -40,7 +43,7 @@ are never findings. Judge: a commented-out block kept on purpose says why next t
 
 ## docs
 
-Same reference rules as `instructions`, over every other tracked Markdown file (CHANGELOG
+Hints: the same reference rules as `instructions`, over every other tracked Markdown file (CHANGELOG
 is skipped), plus `unknown_subcommand` and `unknown_flag` (the repo's own CLI invoked with a
 subcommand or flag the source never declares) and `unknown_prop` (a component prop the
 component does not take). `removed_symbol` covers calls with arguments, dotted names and
@@ -51,7 +54,7 @@ placeholder is not stale. Commands in fenced blocks are checked; prose in them i
 
 ## deadcode
 
-Rules: `unreferenced` (a Python function, class or method, or a JavaScript function or class,
+Hints: `unreferenced` (a Python function, class or method, or a JavaScript function or class,
 named nowhere else in the repo; comments and export lists do not count as uses),
 `unreferenced_module` (a JavaScript file that exports code no file imports) and
 `unused_dependency` (a dependency of any package.json that no file under it imports).

@@ -1,8 +1,10 @@
 """`factory audit`: collect facts for a read-only audit, and save the judged report.
 
-`audit collect KIND` reads the repo and prints candidate findings; it writes nothing and runs no
-project command (the setup kind reads the recipe that `factory profile prove` wrote). The skill
-judges the candidates and `audit save KIND --file F` stores the report at
+`audit collect KIND` reads the repo and prints findings; it writes nothing and runs no project
+command (the setup kind reads the recipe that `factory profile prove` wrote). For the read kinds
+(instructions, comments, docs, deadcode) it also prints the `scope`: the files the model reads,
+chunked by directory; its findings are hints for that reading. Setup and harness are judged from
+the facts. `audit save KIND --file F` refuses a citation that does not hold (audit_cite) and stores the report at
 `.factory/audit/<kind>.json` with the commit and the sha256 of every file a finding cites. Saved
 reports are not tracked: the folder carries its own `.gitignore`. `audit show` lists saved reports
 and marks one stale when a cited file changed. Nothing here changes the project's own files.
@@ -16,10 +18,11 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import audit_comments, audit_dead, audit_harness, audit_refs, config, facts, profile
+from factory_cli import audit_cite, audit_comments, audit_dead, audit_harness, audit_refs, audit_scope, config, facts, profile
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, shown, write_json
 
 KINDS = ("setup", "harness", "instructions", "comments", "docs", "deadcode")
+READ_KINDS = ("instructions", "comments", "docs", "deadcode")
 CONFIDENCE = ("high", "medium", "low", "doubt")
 TWO_CITES = ("contradiction", "duplicate_rule")
 AUDIT_DIR = "audit"
@@ -126,7 +129,12 @@ def collect(ctx: Context, kind: str) -> dict:
         body = {"findings": audit_comments.collect(ctx.project, files)}
     else:
         body = audit_dead.collect(ctx.project, files)
-    return {"kind": kind, "commit": _head(ctx.project), **body}
+    if kind != "harness":
+        audit_cite.attach_quotes(ctx.project, body["findings"])
+    if kind in READ_KINDS:
+        return {"kind": kind, "commit": _head(ctx.project), "mode": "read", "scope": audit_scope.scope(ctx.project, kind, files),
+                **body}
+    return {"kind": kind, "commit": _head(ctx.project), "mode": "facts", **body}
 
 
 def _check_cite(cite: object, where: str) -> dict:
@@ -139,7 +147,7 @@ def _check_cite(cite: object, where: str) -> dict:
     return cite
 
 
-def validate(kind: str, doc: object) -> list[dict]:
+def validate(kind: str, doc: object, project: Path | None = None) -> list[dict]:
     if not isinstance(doc, dict) or not isinstance(doc.get("findings"), list):
         raise FactoryError("invalid_report", "the report must be a JSON object with a findings list")
     if doc.get("kind", kind) != kind:
@@ -159,6 +167,9 @@ def validate(kind: str, doc: object) -> list[dict]:
             for cite in cites:
                 _check_cite(cite, where)
         findings.append({**item, "id": str(item.get("id") or f"{kind}-{index}")})
+    problems = audit_cite.check(project, kind, findings) if project is not None else []
+    if problems:
+        raise FactoryError("invalid_report", "citations that do not hold: " + "; ".join(problems))
     return findings
 
 
@@ -174,7 +185,7 @@ def save(ctx: Context, kind: str, source: Path) -> dict:
         doc = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
-    findings = validate(kind, doc)
+    findings = validate(kind, doc, ctx.project)
     folder = ctx.state / AUDIT_DIR
     if not (folder / ".gitignore").is_file():
         atomic_write(folder / ".gitignore", "*\n")

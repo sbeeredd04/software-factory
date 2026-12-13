@@ -1,0 +1,114 @@
+"""`audit save` refuses citations that do not hold; `audit collect` gives quotes and a chunked scope."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from conftest import run_cli
+from dynrepos import make_repo
+from factory_cli import audit_scope
+
+REPO = {
+    "notes.md": "# Notes\n\nSee `lib/gone.py` for the parser.\n",
+    "lib/shapes.py": "def area(w, h):\n    # multiply width by height\n    return w * h\n",
+}
+
+
+@pytest.fixture
+def repo(tmp_path) -> Path:
+    return make_repo(tmp_path / "cite", REPO)
+
+
+def save(root: Path, kind: str, findings: list[dict]) -> tuple[int, dict]:
+    draft = root.parent / f"{kind}.draft.json"
+    draft.write_text(json.dumps({"kind": kind, "findings": findings}))
+    code, data, _ = run_cli(root, "audit", "save", kind, "--file", str(draft))
+    return code, data
+
+
+def item(**cite) -> dict:
+    return {"rule": "restates_code", "confidence": "high", "summary": "s", **cite}
+
+
+def test_a_quote_on_the_cited_line_is_saved(repo):
+    code, data = save(repo, "comments", [item(path="lib/shapes.py", line=2, quote="#   multiply width by  height")])
+    assert (code, data["findings"]) == (0, 1)
+
+
+def test_a_quote_that_is_on_another_line_is_refused_with_its_line(repo):
+    code, data = save(repo, "comments", [item(path="lib/shapes.py", line=3, quote="multiply width by height")])
+    assert code == 1 and "on line 2" in data["error"]["message"]
+
+
+@pytest.mark.parametrize("cite", [
+    {"path": "lib/shapes.py", "line": 2, "quote": "divide the area"},
+    {"path": "lib/shapes.py", "line": 2},
+    {"path": "lib/shapes.py", "line": 9, "quote": "return"},
+    {"path": "lib/missing.py", "line": 1, "quote": "def"},
+    {"path": "lib/shapes.py", "line": 2, "quote": "# "},
+])
+def test_a_citation_that_does_not_hold_is_refused(repo, cite):
+    code, data = save(repo, "comments", [item(**cite)])
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+
+
+def test_a_bad_second_citation_is_refused(repo):
+    cites = [{"path": "notes.md", "line": 1, "quote": "# Notes"}, {"path": "notes.md", "line": 2, "quote": "parser"}]
+    finding = {**item(path="notes.md", line=1, quote="Notes"), "rule": "contradiction", "cites": cites}
+    assert save(repo, "instructions", [finding])[0] == 1
+
+
+def test_whole_file_citations_need_no_quote(repo):
+    code, _ = save(repo, "docs", [item(path="notes.md", line=0), item(path="lib", line=0)])
+    assert code == 0
+
+
+def test_a_whole_file_citation_of_a_missing_file_is_refused(repo):
+    assert save(repo, "docs", [item(path="lib/gone.py", line=0)])[0] == 1
+
+
+def test_setup_may_cite_the_repo_or_an_absent_settings_file(repo):
+    code, _ = save(repo, "setup", [item(path=".", line=0), item(path=".claude/settings.json", line=0)])
+    assert code == 0
+
+
+def test_a_harness_finding_that_quotes_a_line_is_refused(repo):
+    assert save(repo, "harness", [item(path="notes.md", line=1, quote="# Notes")])[0] == 1
+
+
+def test_collect_findings_carry_quotes_and_save_as_they_are(repo):
+    code, data, raw = run_cli(repo, "audit", "collect", "docs")
+    assert code == 0 and data["mode"] == "read", raw
+    assert data["findings"] and all(f["quote"] for f in data["findings"])
+    assert save(repo, "docs", data["findings"])[0] == 0
+
+
+def test_collect_scope_lists_the_files_to_read(repo):
+    data = run_cli(repo, "audit", "collect", "comments")[1]
+    assert [c["files"] for c in data["scope"]["chunks"]] == [["lib/shapes.py"]]
+
+
+def test_fact_kinds_have_no_scope(repo):
+    data = run_cli(repo, "audit", "collect", "setup")[1]
+    assert data["mode"] == "facts" and "scope" not in data
+
+
+def test_a_directory_over_the_budget_is_split_and_every_file_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit_scope, "BUDGET", 50)
+    files = {f"src/{part}/m{n}.py": "x = 1\n" * 4 for part in ("a", "b") for n in range(3)}
+    files |= {f"flat/f{n}.py": "y = 2\n" * 4 for n in range(5)}
+    root = make_repo(tmp_path / "big", files)
+    out = audit_scope.scope(root, "comments", sorted(files))
+    listed = [rel for chunk in out["chunks"] for rel in chunk["files"]]
+    assert sorted(listed) == sorted(files) and all(c["bytes"] <= 50 for c in out["chunks"])
+
+
+@pytest.mark.parametrize("rel, kind, expected", [
+    ("CHANGELOG.md", "docs", False), ("CLAUDE.md", "docs", False), ("CLAUDE.md", "instructions", True),
+    ("node_modules/x/index.js", "comments", False), ("package.json", "deadcode", True), ("app.min.js", "comments", False),
+])
+def test_scope_by_kind(rel, kind, expected):
+    assert audit_scope.in_scope(kind, rel) is expected

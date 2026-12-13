@@ -1,0 +1,91 @@
+# Reading a repo for one kind
+
+For `instructions`, `comments`, `docs` and `deadcode` the audit is a careful read of the files,
+not a review of a candidate list. `factory audit collect <kind>` gives `scope` (the files to
+read, in directory chunks) and `findings` (hints from pattern rules).
+
+## How to read
+
+1. Take the chunks in `scope.chunks` one at a time. Read every file in a chunk in full, from the
+   first line to the last. Do not sample, skim or stop early. Files in `scope.skipped_large`
+   are over 1 MB; name them in `notes` instead of reading them.
+2. Judge each problem against the file you just read and the code it talks about. Open the
+   other files a problem depends on before you decide.
+3. Only then compare with the hints. A hint you confirm from the file stays; a hint you
+   cannot confirm goes. The hints miss paraphrases, stale facts and dynamic uses, so a
+   finding needs no hint.
+4. Never edit, create, move or delete a project file, and never run the project's commands.
+
+Precision matters as much as recall. Many lines look like problems and are not. Report a
+finding only when you can say, from what you read, why it is a problem. When unsure, leave it
+out.
+
+Every finding cites `path` and the 1-based `line` of the problem itself (the comment line,
+the stale link, the definition line) as the Read tool shows it, and `quote`: the text of that
+line, or a distinctive part of it, copied exactly. `audit save` refuses a finding whose line
+does not hold the quote; when it does, re-read the file and fix the line or drop the finding.
+Never guess a line.
+
+## comments
+
+Scope: every source file (tests included); Markdown is out of scope.
+
+- `todo_no_ticket`: a TODO, FIXME, XXX or HACK comment with no ticket id, issue link or owner.
+- `bare_suppression`: a lint or type suppression (noqa, type: ignore, pylint: disable,
+  eslint-disable, @ts-ignore, @ts-expect-error, nolint and the like) with no reason on the
+  same line or the line above.
+- `commented_code`: comment lines that are disabled code rather than prose. One finding per
+  contiguous block, cited at its first line.
+- `restates_code`: a comment that only says what the next line or the code it sits on already
+  says, paraphrase included ("increment i", "return the result", "loop over users"). It adds
+  no reason, constraint or context.
+- `stale_comment`: a comment that is now false about the code it describes: wrong parameter,
+  wrong default, wrong return, wrong behaviour, names a function or file that no longer exists.
+
+Never findings: licence headers; docstrings and JSDoc that document an API; usage examples;
+tool directives that are not suppressions (shebangs, encoding lines, "use strict",
+type-checker pragmas that enable checks); comments that give a reason, a constraint, a
+warning or a link; a suppression whose reason is given; a commented-out block that says why
+it is kept; section headings that organise a long file.
+
+## docs and instructions
+
+Scope: `docs` reads every documentation file (README, docs/, guides, CONTRIBUTING; CHANGELOG
+is history and out of scope); `instructions` reads CLAUDE.md, AGENTS.md and `.claude/` Markdown.
+Read the source code they describe so you can check every claim.
+
+- `stale_path`: a link or path to a file or directory that is not in the repository.
+- `dead_link`: a relative link whose target does not exist; `dead_anchor`: a #anchor that
+  matches no heading in its target.
+- `dead_command`: a command (npm run X, make X, python -m X, a script path) that the repository
+  does not provide.
+- `removed_symbol`: a function, class, method, export, option key, config field, environment
+  variable or endpoint the text names that the code no longer has.
+- `unknown_subcommand` / `unknown_flag`: the repository's own CLI shown with a subcommand or
+  flag its source does not declare.
+- `unknown_prop`: a component shown with a prop the component does not accept.
+- `wrong_fact`: a concrete claim the code contradicts: a default value, a limit, a port, a
+  return shape, a status code, a file format, a behaviour.
+- `instructions` only: `stale_import` (an `@path` import that does not exist),
+  `duplicate_rule` and `contradiction` (two rules that cannot both be followed; both need
+  `cites` with two entries, each with its own quote).
+
+Never findings: paths in clearly hypothetical examples or placeholders (`<your-file>`,
+example.com, foo/bar); external URLs you cannot check; prose inside fenced blocks that is
+output, not a command; style or wording opinions; missing documentation.
+
+## deadcode
+
+Scope: every source file and every package manifest, tests included as users of code.
+
+- `unreferenced`: a function, class, method, constant or component defined but used nowhere in
+  the repository. Comments, docs and export lists alone do not count as a use.
+- `unreferenced_module`: a source file that nothing imports and that is not an entry point.
+- `unused_dependency`: a declared dependency that no file imports or invokes (scripts, config
+  files and CLI tools named in package scripts count as uses).
+
+Never findings: entry points named in package manifests, bin fields, scripts, HTML script tags
+or framework conventions; public API that the package exports for outside users (the
+main/exports entry and what it re-exports); test functions; names reached by string lookup,
+decorators, registries, base-class overrides or reflection. When a name might be reached
+dynamically and you cannot prove it unreachable, report it with confidence `doubt`.
