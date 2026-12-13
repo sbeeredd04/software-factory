@@ -166,7 +166,7 @@ def _sessions(t: Trial, k: int) -> str:
             break
         claims = _main_claims(m)[1]
         audit = set(L.released_sections(features, k)) <= set(claims)
-        first = st["session"] == 0 and (k > 1 or st["tries"] == 0)
+        first = st["session"] == 0  # a limit-stopped session is not a session: its retry keeps the prompt
         prompt = L.session_prompt(k, first, audit)
         st["tries"] += 1
         label = f"r{k}-s{st['session'] + 1}" + (f"-try{st['tries']}" if st["tries"] > 1 else "")

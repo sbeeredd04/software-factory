@@ -319,6 +319,7 @@ def test_usage_limit_past_the_allowance_holds_then_resumes(tmp_path):
     again, calls2, rows2, _ = make_trial(tmp_path, annex, plan, max_pause=500.0, clock=clock)
     assert run_trial(again) == "done"
     assert calls2[0][0] == "r1-s1-try3" and rows2[0]["features"]["F01"] is True
+    assert {c[1] for c in calls + calls2 if c[0].startswith("r1-s1")} == {L.session_prompt(1, True, False)}
     assert [p["void"] for p in again.state["pauses"]] == [False, True]
 
 
