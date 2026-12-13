@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from conftest import git
 from factory_cli import tier, verify_run
@@ -12,7 +13,7 @@ from factory_cli import tier, verify_run
 PYTEST = f"{sys.executable} -m pytest -q -p no:cacheprovider"
 
 
-def _verify(project: Path, cli, files: dict[str, str], changed: dict[str, str]) -> dict:
+def _verify(project: Path, cli, files: dict[str, str], changed: dict[str, str], whole: bool = False) -> dict:
     for rel, text in files.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text)
@@ -28,7 +29,8 @@ def _verify(project: Path, cli, files: dict[str, str], changed: dict[str, str]) 
         (project / rel).write_text(text)
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "change")
-    code, data, _ = cli(project, "verify", "t6", "--session", "s", "--timeout", "120")
+    extra = ("--whole-suite",) if whole else ()
+    code, data, _ = cli(project, "verify", "t6", "--session", "s", "--timeout", "120", *extra)
     assert code == 0, data
     return next(item for item in data["evidence"] if item["check"] == "test")
 
@@ -53,8 +55,14 @@ def test_parametrised_ids_red_on_the_base_with_a_space_and_a_dollar_stay_inconcl
         "def test_p(v):\n    assert v == 'never'\n"
     )
     files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": legacy}
-    test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
+    test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST}, whole=True)
     assert (test["result"], test["detail"].startswith("fails on the base too (base exit 1, change exit 1)")) == ("inconclusive", True)
+
+
+def test_by_default_a_red_test_unrelated_to_the_change_does_not_run(project: Path, cli):
+    files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": "def test_legacy():\n    assert False\n"}
+    test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
+    assert (test["result"], test["command"]) == ("skipped", "")
 
 
 def test_renaming_a_test_red_on_the_base_reads_as_a_new_failing_test(project: Path, cli):
@@ -64,7 +72,7 @@ def test_renaming_a_test_red_on_the_base_reads_as_a_new_failing_test(project: Pa
         "tests/test_value.py": VALUE_TEST,
         "tests/test_legacy.py": "def test_renamed():\n    assert False\n",
     }
-    test = _verify(project, cli, files, changed)
+    test = _verify(project, cli, files, changed, whole=True)
     assert (test["result"], "not on the base: tests/test_legacy.py::test_renamed" in test["detail"]) == ("fail", True)
 
 
@@ -74,17 +82,19 @@ def _summary(units: list[str], passed: tuple[str, ...] = ()) -> str:
     return "\n".join(["=" * 27 + " short test summary info " + "=" * 28, *lines, f"{tally} in 0.01s"])
 
 
-def test_only_a_test_check_whose_base_run_exited_1_is_read_one_test_at_a_time(tmp_path: Path):
-    for side in ("base", "change"):
-        (tmp_path / side / "tests").mkdir(parents=True)
-        (tmp_path / side / "tests" / "test_b.py").write_text("def test_b():\n    pass\n")
-    git(tmp_path / "change", "init", "-q")
+def test_only_a_test_check_whose_base_run_exited_1_is_read_one_test_at_a_time(project: Path):
+    (project / "tests").mkdir()
+    (project / "tests" / "test_b.py").write_text("def test_b():\n    pass\n")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "b")
+    side = SimpleNamespace(ctx=SimpleNamespace(project=project), sha=git(project, "rev-parse", "HEAD"))
+    files = frozenset({"tests/test_b.py"})
     head = {"code": 1, "output": _summary(["tests/test_b.py::test_b"]), "detail": "exit 1"}
     base = {"code": 1, "output": _summary(["tests/test_legacy.py::test_legacy"], passed=("tests/test_b.py::test_b",))}
     judge = verify_run._judge_units
-    assert judge("test", "pytest -q", base, head, tmp_path / "base", tmp_path / "change")["result"] == "fail"
-    assert judge("test", "pytest -q", {**base, "code": 2}, head, tmp_path / "base", tmp_path / "change") is None
-    assert judge("lint", "pytest -q", base, head, tmp_path / "base", tmp_path / "change") is None
+    assert judge("test", "pytest -q", base, head, side, files)["result"] == "fail"
+    assert judge("test", "pytest -q", {**base, "code": 2}, head, side, files) is None
+    assert judge("lint", "pytest -q", base, head, side, files) is None
 
 
 def test_a_test_the_base_records_passing_is_still_blamed_through_verify(project: Path, cli):
@@ -92,8 +102,18 @@ def test_a_test_the_base_records_passing_is_still_blamed_through_verify(project:
              "tests/test_half.py": "import app\n\n\ndef test_half():\n    assert app.half(4) == 2\n",
              "tests/test_legacy.py": "def test_legacy():\n    assert False\n"}
     changed = {"app.py": "VALUE = 2\n\n\ndef half(x):\n    return x\n", "tests/test_value.py": VALUE_TEST}
-    test = _verify(project, cli, files, changed)
+    test = _verify(project, cli, files, changed, whole=True)
     assert (test["result"], "passes on the base, fails on the change: tests/test_half.py::test_half" in test["detail"]) == ("fail", True)
+
+
+def test_by_default_a_related_test_the_change_breaks_is_a_fail(project: Path, cli):
+    files = {"app.py": "VALUE = 1\n\n\ndef half(x):\n    return x / 2\n",
+             "tests/test_half.py": "import app\n\n\ndef test_half():\n    assert app.half(4) == 2\n",
+             "tests/test_legacy.py": "def test_legacy():\n    assert False\n"}
+    changed = {"app.py": "VALUE = 2\n\n\ndef half(x):\n    return x\n", "tests/test_value.py": VALUE_TEST}
+    test = _verify(project, cli, files, changed)
+    assert (test["result"], test["command"]) == ("fail", f"{PYTEST} tests/test_half.py")
+    assert test["detail"].startswith("passes on the base, fails on the change")
 
 
 def _base_runs(monkeypatch, codes: dict[str, int]) -> list[tuple[str, dict | None]]:

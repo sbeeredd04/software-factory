@@ -22,6 +22,9 @@ lint = []
 # Seconds `factory verify` allows each configured test or lint command. The harness
 # bash timeout is longer than this, so the command returns a verdict in the foreground.
 timeout_seconds = 900
+# `factory verify` runs the change's own tests and the tests related to the changed files.
+# true runs every configured test command whole, as `factory verify --whole-suite` does.
+whole_suite = false
 
 [permissions]
 allow = [

@@ -204,7 +204,7 @@ def test_failed_verify_keeps_the_tier_and_spends_the_budget(cli, project):
     ]
     assert [r["verdict"] for r in results] == ["fail"] * 4
     record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
-    assert (results[-1]["phase"], record["tier"], results[-1]["escalated"]) == ("parked", "low", False)
+    assert (results[-1]["phase"], record["tier"], "escalated" in results[-1]) == ("parked", "low", False)
     assert "budget of 3 attempts is spent" in record["question"]
 
 
@@ -284,10 +284,22 @@ def test_protected_diff_parks_at_high_instead_of_passing(cli, project):
     workflow.write_text("name: ci\n", encoding="utf-8")
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
-    assert data["escalated"] is True and data["phase"] == "parked" and data["tier"] == "high"
-    assert data["verdict"] is None
+    assert (data["phase"], data["tier"], data["verdict"]) == ("parked", "high", None)
     record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
-    assert record["question"]
+    assert "protected path" in record["question"]
+
+
+def test_a_high_tier_by_size_alone_is_reported_and_never_parks_verify(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "notes.txt").write_text("line\n" * 700, encoding="utf-8")
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    assert (data["tier"], data["reviewer"], data["verdict"], data["phase"]) == ("high", "advisory", "pass", "integrate")
+    assert "escalated" not in data
 
 
 def test_check_timeout_is_environment(cli, project):
@@ -305,7 +317,7 @@ def test_check_timeout_is_environment(cli, project):
     assert code == 0 and data["phase"] == "plan", data
     code, data, _ = cli(project, "run", "advance", TICKET, "build", "--session", SESSION)
     assert code == 0, data
-    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "1")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "1", "--whole-suite")
     assert code == 0, data
     assert data["verdict"] == "environment" and data["phase"] == "parked"
     assert any("timeout" in item["detail"] for item in data["evidence"])
@@ -415,14 +427,17 @@ def checked_project(cli, project: Path, command: str, files: dict[str, str]) -> 
     assert begin(cli, project)[0] == 0
 
 
-def verify_change(cli, project: Path, app: str, timeout: str = "120", add_test: bool = True) -> dict:
+def verify_change(
+    cli, project: Path, app: str, timeout: str = "120", add_test: bool = True, whole: bool = False,
+) -> dict:
     if add_test:
         (project / "tests").mkdir(exist_ok=True)
         (project / "tests" / "test_value.py").write_text(VALUE_TEST, encoding="utf-8")
     (project / "app.py").write_text(app, encoding="utf-8")
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "value two")
-    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", timeout)
+    extra = ("--whole-suite",) if whole else ()
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", timeout, *extra)
     assert code == 0, data
     return data
 
@@ -433,9 +448,19 @@ def results(data: dict, check: str) -> list[str]:
 
 def test_configured_suite_red_on_the_base_is_inconclusive(cli, project):
     checked_project(cli, project, RUNNER, {"tests/test_legacy.py": RED_TEST})
-    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n")
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", whole=True)
     assert (results(data, "test"), data["verdict"]) == (["inconclusive"], "pass")
     assert data["inconclusive"] == [f"test: {RUNNER}"]
+
+
+def test_a_runner_that_cannot_be_aimed_falls_back_to_the_configured_command(cli, project, tmp_path: Path):
+    log = tmp_path / "runs.log"
+    suite = f"echo run >> {log}\nexit 1\n"
+    checked_project(cli, project, "sh run.sh", {"run.sh": suite})
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", add_test=False)
+    detail = [item["detail"] for item in data["evidence"] if item["check"] == "test"][0]
+    assert results(data, "test") == ["inconclusive"] and detail.startswith("scope fell back to the configured command")
+    assert log.read_text().count("run") == 2  # the change, then the base
 
 
 def test_configured_suite_the_change_breaks_is_a_fail(cli, project):
@@ -450,7 +475,7 @@ def test_configured_suite_the_change_breaks_is_a_fail(cli, project):
 def test_base_run_that_does_not_finish_keeps_the_failure(cli, project):
     slow = "import sys, time\nimport app\n\nif app.VALUE == 1:\n    time.sleep(30)\nsys.exit(1)\n"
     checked_project(cli, project, "python3 check.py", {"check.py": slow})
-    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", timeout="3", add_test=False)
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", timeout="3", add_test=False, whole=True)
     detail = [item["detail"] for item in data["evidence"] if item["check"] == "test"][0]
     assert (results(data, "test"), "did not finish" in detail) == (["fail"], True)
 
@@ -461,11 +486,11 @@ def test_configured_command_that_names_the_changed_test_is_not_a_whole_suite(cli
     assert (results(data, "change-test"), data["verdict"]) == (["fail"], "fail")
 
 
-def test_known_limit_base_checkout_without_ignored_files_hides_a_regression(cli, project):
-    """Pins a known limit: the base checkout has no git-ignored files (deps, builds, venvs).
+def test_the_fair_base_keeps_ignored_files_so_a_regression_is_a_fail(cli, project):
+    """The base side runs in the project, so git-ignored files (deps, builds, venvs) are there.
 
-    A suite that needs them reads red on the base, so a real regression is inconclusive and a
-    discriminating change test still passes the verdict. See proposals/ad9-base-relative-checks.md.
+    A separate base checkout had none, read red, and hid this regression as inconclusive
+    (proposals/ad9-base-relative-checks.md, proposals/fair-base.md).
     """
     other = "import app\nimport deps.helper\n\n\ndef test_other():\n    assert app.OTHER == deps.helper.EXPECTED\n"
     checked_project(cli, project, RUNNER, {"tests/test_other.py": other})
@@ -475,8 +500,8 @@ def test_known_limit_base_checkout_without_ignored_files_hides_a_regression(cli,
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "ignore deps")
     data = verify_change(cli, project, "VALUE = 2\nOTHER = 2\n")
-    assert (results(data, "change-test"), results(data, "test")) == (["pass"], ["inconclusive"])
-    assert data["verdict"] == "pass"
+    assert (results(data, "change-test"), results(data, "test")) == (["pass"], ["fail"])
+    assert data["verdict"] == "fail"
 
 
 def test_whole_suite_runs_once_on_the_change(cli, project, tmp_path: Path):
@@ -486,8 +511,11 @@ def test_whole_suite_runs_once_on_the_change(cli, project, tmp_path: Path):
         "for t in tests/test_*.py; do python3 -m pytest -q -p no:cacheprovider $t || exit 1; done\n"
     )
     checked_project(cli, project, "sh run.sh", {"run.sh": suite, "tests/test_legacy.py": RED_TEST})
-    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n")
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n")  # cannot be aimed: the default runs it
     assert (results(data, "change-test"), results(data, "test")) == (["inconclusive"], ["inconclusive"])
+    assert all(
+        item["detail"].startswith("scope fell back") for item in data["evidence"] if item["check"] in ("test", "change-test")
+    )
     assert (results(data, "discriminate"), data["verdict"]) == (["fail"], "fail")
     assert log.read_text().count("run") == 3  # base and change for change-test, base for test
 

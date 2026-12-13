@@ -1,5 +1,15 @@
 """`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
 
+Every base side runs on the fair base (fair_base.py): the project's own checkout with the
+change's files put back to base_sha for the length of one command, then restored. Frozen
+examples and change tests keep the change's test files there; a project check's base run and
+the clean base of a narrowed Go test put the tests back too.
+
+By default pytest and go test commands are aimed at the change's tests and the tests related
+to the changed files (verify_scope.py); their whole suite runs only with --whole-suite or
+checks.whole_suite. Any other runner cannot be aimed, so its configured command runs as before
+and the result says the scope fell back. The tier is computed and reported; only a protected path parks.
+
 A project check that fails on the change runs again, whole, on the base. Red there too is
 `inconclusive`: listed in the result, never a pass, never discrimination. The exception is a
 pytest or `go test` run whose base run reached its end: a test that fails on the change and that
@@ -17,15 +27,15 @@ import json
 import os
 import re
 import shlex
-import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Callable, Iterator
-from contextlib import ExitStack, contextmanager
+from collections.abc import Callable
 from pathlib import Path
 
-from factory_cli import config, example_files, failing_units, regress, runs, tickets, tier
+from factory_cli import (
+    config, example_files, failing_units, fair_base, regress, runs, tickets, tier, verify_scope,
+)
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
 
@@ -34,6 +44,7 @@ from factory_cli.common import Context, FactoryError
 EXAMPLE_TIMEOUT = 60
 _HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
 _REPRO = "reproduce "
+FALLBACK = "scope fell back to the configured command (this runner cannot be aimed at files)"
 
 
 def _timeout(ctx: Context, override: int | None) -> int:
@@ -101,6 +112,9 @@ def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None 
     except subprocess.TimeoutExpired:
         _kill(proc)
         return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
+    except BaseException:
+        _kill(proc)  # interrupted: the command's process group goes before the tree is restored
+        raise
     code = proc.returncode
     output = "\n".join(part for part in (out, err) if part)
     if code == 0:
@@ -108,36 +122,27 @@ def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None 
     return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}", "output": output}
 
 
-@contextmanager
-def _worktree(project: Path, sha: str) -> Iterator[Path]:
-    """A detached checkout of sha, removed on the way out."""
-    tmp = Path(tempfile.mkdtemp(prefix="factory-verify-"))
-    added = False
-    try:
-        _git(project, "worktree", "add", "--detach", str(tmp), sha)
-        added = True
-        yield tmp
-    finally:
-        if added:
-            subprocess.run(
-                ["git", "-C", str(project), "worktree", "remove", "--force", str(tmp)],
-                capture_output=True, check=False,
-            )
-            subprocess.run(
-                ["git", "-C", str(project), "worktree", "prune"],
-                capture_output=True, check=False,
-            )
-        shutil.rmtree(tmp, ignore_errors=True)
+class _Base:
+    """The base side of every comparison: one command at a time on the fair base."""
 
+    def __init__(self, ctx: Context, ticket: str, sha: str) -> None:
+        self.ctx, self.ticket, self.sha = ctx, ticket, sha
 
-def _overlay_examples(ctx: Context, ticket: str, tree: Path) -> None:
-    """Copy the current frozen examples onto a tree that does not have them yet."""
-    source = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
-    if not source.is_dir():
-        return
-    dest = tree / ".factory" / "tickets" / ticket / tickets.EXAMPLES
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, dest, dirs_exist_ok=True)
+    def window(self, keep_tests: bool = True, sha: str | None = None):
+        """The project with the change's files at sha (default base_sha); tests kept unless asked."""
+        at = sha or self.sha
+        paths = fair_base.plan(self.ctx.project, at, keep_tests)
+        return fair_base.reverted(self.ctx, self.ticket, at, paths)
+
+    def run(self, command: str, timeout: int, keep_tests: bool = True, sha: str | None = None) -> dict:
+        with self.window(keep_tests, sha):
+            return run_shell(command, self.ctx.project, timeout, env=fair_base.base_env(self.ctx))
+
+    def has_go(self, package: str, sha: str | None = None) -> bool:
+        """Whether the package holds .go files at sha, read from git."""
+        prefix = package.removeprefix("./").strip("/")
+        out = _git(self.ctx.project, "ls-tree", "--name-only", sha or self.sha, "--", f"{prefix}/" if prefix else ".")
+        return any(line.endswith(".go") for line in out.splitlines())
 
 
 def _example_command(ctx: Context, path: Path) -> str | None:
@@ -168,20 +173,16 @@ def _item(check: str, command: str, result: str, detail: str) -> dict:
 item = _item
 
 
-def _both(command: str, base: Path, head: Path, timeout: int) -> tuple[dict, dict]:
-    return run_shell(command, base, timeout), run_shell(command, head, timeout)
-
-
-def run_example(path: Path, command: str, tree: Path, timeout: int) -> dict:
+def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     """One frozen example on one tree, placed at its `at:` path when it names one."""
     place = example_files.place(path, tickets.NO_REJECT)
     if place is None:
-        return run_shell(command, tree, timeout)
+        return run_shell(command, tree, timeout, env)
     problem = example_files.bad_place(place, (tree,))
     if problem is not None:
         return {"result": "error", "detail": problem, "code": None}
     with example_files.placed(tree, place, path.read_bytes()):
-        return run_shell(command, tree, timeout)
+        return run_shell(command, tree, timeout, env)
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str) -> dict:
@@ -214,7 +215,8 @@ def _is_example(path: Path) -> bool:
     return path.name.startswith(("accept-", "reject-", "accept_", "reject_"))
 
 
-def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> list[dict]:
+def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
+    ticket = base.ticket
     folder = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
     if not folder.is_dir():
         return []
@@ -229,22 +231,21 @@ def _frozen_examples(ctx: Context, ticket: str, base_sha: str, timeout: int) -> 
     ]
     if not any(command for _path, command in runnable):
         return evidence
-    with _worktree(ctx.project, base_sha) as tree:
-        _overlay_examples(ctx, ticket, tree)
-        for path, command in runnable:
-            rel = path.relative_to(ctx.project).as_posix()
-            if command is None:
-                if not _is_example(path):
-                    evidence.append(_item(rel, "", "skipped", "no runnable command"))
-                continue
-            place = example_files.place(path, tickets.NO_REJECT)
-            problem = place and example_files.bad_place(place, (tree, ctx.project))
-            if problem:
-                evidence.append(_item(rel, command, "error", problem))
-                continue
-            base = run_example(path, command, tree, timeout)
-            head = run_example(path, command, ctx.project, timeout)
-            evidence.append(_judge_pair(rel, command, base, head, "base"))
+    for path, command in runnable:
+        rel = path.relative_to(ctx.project).as_posix()
+        if command is None:
+            if not _is_example(path):
+                evidence.append(_item(rel, "", "skipped", "no runnable command"))
+            continue
+        place = example_files.place(path, tickets.NO_REJECT)
+        problem = place and example_files.bad_place(place, (ctx.project,))
+        if problem:
+            evidence.append(_item(rel, command, "error", problem))
+            continue
+        with base.window():
+            before = run_example(path, command, ctx.project, timeout, fair_base.base_env(ctx))
+        after = run_example(path, command, ctx.project, timeout)
+        evidence.append(_judge_pair(rel, command, before, after, "base"))
     return evidence
 
 
@@ -332,52 +333,45 @@ def _go_whole(command: str) -> str | None:
     return None
 
 
-def _has_go(tree: Path, package: str) -> bool:
-    folder = tree / package
-    return folder.is_dir() and any(folder.glob("*.go"))
-
-
-def _lazy_tree(stack: ExitStack, project: Path, sha: str) -> Callable[[], Path]:
-    """A clean checkout of sha, made on first use and removed when the stack closes."""
-    held: list[Path] = []
-
-    def get() -> Path:
-        if not held:
-            held.append(stack.enter_context(_worktree(project, sha)))
-        return held[0]
-
-    return get
+Runner = Callable[[str], dict]
 
 
 def _narrowed(
-    check: str, command: str, whole: str, base: Path, head: Path, clean: Callable[[], Path],
-    timeout: int, judge: Callable[[str, dict, dict], dict],
+    check: str, command: str, whole: str, base: _Base, timeout: int,
+    judge: Callable[[str, dict, dict], dict], before_sha: str | None = None,
 ) -> dict:
     """Judge a narrowed Go change test, once exit codes show the package's other tests allow it.
 
     The package also runs whole on the change. Green there: the narrowed result stands, unless the
     narrowed run fails alone (a test that needs an earlier one), when the package is judged whole on
     both sides, as before narrowing. Red there while the narrowed run passed: the package runs whole
-    on a clean checkout of the base, without the changed tests, which are red on the overlaid base by
-    design. Green or missing on that clean base is a fail; red there too, the narrowed result stands.
+    on a clean base (the changed tests put back too), since the changed tests are red on the
+    "before" side by design. Green or missing on that clean base is a fail; red there too, the
+    narrowed result stands. before_sha names the "before" side's commit (a reproduction commit);
+    the clean base is always base_sha.
     """
-    before, after = _both(command, base, head, timeout)
+    project = base.ctx.project
+    keep = before_sha is None
+
+    def before_run(cmd: str) -> dict:
+        return base.run(cmd, timeout, keep_tests=keep, sha=before_sha)
+
+    before, after = before_run(command), run_shell(command, project, timeout)
     if before["result"] == "error" or after["result"] == "error":
         return judge(command, before, after)
-    head_whole = run_shell(whole, head, timeout)
+    head_whole = run_shell(whole, project, timeout)
     if head_whole["result"] == "error":
         return _item(check, whole, "error", f"change {head_whole['detail']}")
     if after["code"] != 0:
         if head_whole["code"] == 0:
-            return judge(whole, run_shell(whole, base, timeout), head_whole)
+            return judge(whole, before_run(whole), head_whole)
         return judge(command, before, after)
     if head_whole["code"] == 0:
         return judge(command, before, after)
-    tree = clean()
     detail, code = head_whole["detail"], head_whole["code"]
-    if not _has_go(tree, whole.rsplit(" ", 1)[1]):
+    if not base.has_go(whole.rsplit(" ", 1)[1]):
         return _item(check, whole, "fail", f"fails on the change, run whole, and is not on the base (exit {code}): {detail}")
-    base_whole = run_shell(whole, tree, timeout)
+    base_whole = base.run(whole, timeout, keep_tests=False)
     if base_whole["result"] == "error":
         return _item(
             check, whole, "fail",
@@ -432,45 +426,45 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
 
 
 def _change_test_evidence(
-    ctx: Context, base_sha: str, commands: list[str], timeout: int, head_runs: dict[str, dict],
+    ctx: Context, base: _Base, commands: list[str], timeout: int, head_runs: dict[str, dict],
 ) -> list[dict]:
-    """Run the tests the change adds or edits on the base, with those files overlaid, and on the change.
+    """Run the tests the change adds or edits on the fair base, test files kept, and on the change.
 
     A planned command equal to a configured one that names none of the changed files is the whole
-    suite; its change-side run is kept in head_runs so the configured check does not run it again.
+    suite: the runner cannot be aimed at the files, so the scope falls back to the configured
+    command. Its change-side run is kept in head_runs so the test check does not run it again.
     """
-    files = _change_tests(ctx.project, base_sha)
+    files = _change_tests(ctx.project, base.sha)
     planned = _repro_commands(commands, files, ctx.project) if commands else [
         f"python3 {path}" for path in files if path.endswith(".py")
     ]
     if not files or not planned:
         return []
     evidence = []
-    with _worktree(ctx.project, base_sha) as tree, ExitStack() as stack:
-        for path in files:
-            dest = tree / path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ctx.project / path, dest)
-        clean = _lazy_tree(stack, ctx.project, base_sha)
-        for command in planned:
-            whole = _go_whole(command)
-            if whole:
-                evidence.append(_narrowed(
-                    "change-test", command, whole, tree, ctx.project, clean, timeout, _judge_change,
-                ))
-                continue
-            before, after = _both(command, tree, ctx.project, timeout)
-            whole_suite = command in commands and not any(path in command for path in files)
-            if whole_suite:
-                head_runs[command] = after
-            evidence.append(_judge_change(command, before, after, whole_suite))
+    for command in planned:
+        whole = _go_whole(command)
+        if whole:
+            evidence.append(_narrowed("change-test", command, whole, base, timeout, _judge_change))
+            continue
+        is_suite = command in commands and not any(path in command for path in files)
+        before = base.run(command, timeout)
+        after = run_shell(command, ctx.project, timeout)
+        judged = _judge_change(command, before, after, is_suite)
+        if is_suite:
+            head_runs[command] = after
+            judged["detail"] = f"{FALLBACK}; {judged['detail']}"
+        evidence.append(judged)
     return evidence
 
 
 def _bug_repro(
-    ctx: Context, ticket: str, base_sha: str, commands: list[str], timeout: int,
-    have_examples: bool,
+    ctx: Context, base: _Base, commands: list[str], timeout: int, have_examples: bool,
 ) -> list[dict]:
+    """A bug's reproduction commit: its tests fail on that commit and pass on the change.
+
+    The "before" side is the project with every changed file put back to the reproduction commit.
+    """
+    ticket, base_sha = base.ticket, base.sha
     try:
         kind = tickets.meta(ctx, ticket)["kind"]
     except FactoryError:
@@ -494,15 +488,14 @@ def _bug_repro(
     if not planned:
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
-    with _worktree(ctx.project, sha) as tree, ExitStack() as stack:
-        clean = _lazy_tree(stack, ctx.project, base_sha)
-        for command in _repro_commands(commands, files, tree):
-            whole = _go_whole(command)
-            if whole:
-                evidence.append(_narrowed("bug-repro", command, whole, tree, ctx.project, clean, timeout, _repro_judge))
-                continue
-            before, after = _both(command, tree, ctx.project, timeout)
-            evidence.append(_repro_judge(command, before, after))
+    for command in _repro_commands(commands, files, ctx.project):
+        whole = _go_whole(command)
+        if whole:
+            evidence.append(_narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha))
+            continue
+        before = base.run(command, timeout, keep_tests=False, sha=sha)
+        after = run_shell(command, ctx.project, timeout)
+        evidence.append(_repro_judge(command, before, after))
     return evidence
 
 
@@ -510,15 +503,32 @@ def _repro_judge(command: str, before: dict, after: dict) -> dict:
     return _judge_pair("bug-repro", command, before, after, "before the fix")
 
 
-def _configured(
-    ctx: Context, key: str, timeout: int, base_sha: str, head_runs: dict[str, dict],
+def _scoped_tests(
+    ctx: Context, base: _Base, timeout: int, change_tests: list[str], head_runs: dict[str, dict],
 ) -> list[dict]:
-    """Run each configured command on the change. One that fails runs again on base_sha."""
-    checks = config.load(ctx).get("checks", {})
-    commands = checks.get(key, []) if isinstance(checks, dict) else []
-    if not isinstance(commands, list):
-        commands = []
-    commands = [cmd for cmd in commands if isinstance(cmd, str) and cmd.strip()]
+    """The default test check. pytest and go test are narrowed to the tests related to the changed
+    files; any other runner cannot be aimed at files, so its configured command runs as before."""
+    commands = verify_scope.commands(ctx, "test")
+    if not commands:
+        return [_item("test", "", "skipped", "no command is configured")]
+    planned, unaimed = verify_scope.aimed(commands, ctx.project, base.sha, change_tests)
+    if not planned and not unaimed:
+        return [_item("test", "", "skipped", "no test is related to the changed files; the whole"
+                      " suite runs only when asked (factory verify --whole-suite)")]
+    evidence = _configured(ctx, "test", timeout, base, head_runs, planned + unaimed)
+    for item in evidence:
+        if item["command"] in unaimed:
+            item["detail"] = f"{FALLBACK}; {item['detail']}"
+    return evidence
+
+
+def _configured(
+    ctx: Context, key: str, timeout: int, base: _Base, head_runs: dict[str, dict],
+    commands: list[str] | None = None,
+) -> list[dict]:
+    """Run each command on the change. One that fails runs again on a clean fair base."""
+    if commands is None:
+        commands = verify_scope.commands(ctx, key)
     if not commands:
         return [_item(key, "", "skipped", "no command is configured")]
     evidence: list[dict] = []
@@ -534,15 +544,16 @@ def _configured(
             failed.append((len(evidence), command, outcome))
             evidence.append(_item(key, command, "fail", detail))
     if failed:
-        with _worktree(ctx.project, base_sha) as tree:
-            for index, command, outcome in failed:
-                base = _base_run(key, command, tree, timeout)
-                judged = _judge_units(key, command, base, outcome, tree, ctx.project)
-                evidence[index] = judged or _judge_configured(key, command, base, outcome)
+        files = _change_files(ctx.project)  # read before the window: it lists the change's tree
+        for index, command, outcome in failed:
+            with base.window(keep_tests=False):
+                before = _base_run(key, command, ctx.project, timeout, fair_base.base_env(ctx))
+            judged = _judge_units(key, command, before, outcome, base, files)
+            evidence[index] = judged or _judge_configured(key, command, before, outcome)
     return evidence
 
 
-def _base_run(key: str, command: str, tree: Path, timeout: int) -> dict:
+def _base_run(key: str, command: str, tree: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     """The base run of a failing check. For a test runner failing_units reads, it also lists passes.
 
     The flag goes on the command line (failing_units.base_command), so no process a test starts
@@ -552,10 +563,10 @@ def _base_run(key: str, command: str, tree: Path, timeout: int) -> dict:
     """
     kind = failing_units.runner(command) if key == "test" else None
     flagged = failing_units.base_command(kind, command) if kind else command
-    base = run_shell(flagged, tree, timeout)
-    if flagged != command and base["result"] != "error" and base["code"] not in (0, 1):
-        return run_shell(command, tree, timeout)
-    return base
+    before = run_shell(flagged, tree, timeout, env)
+    if flagged != command and before["result"] != "error" and before["code"] not in (0, 1):
+        return run_shell(command, tree, timeout, env)
+    return before
 
 
 def _names(units: list[str]) -> str:
@@ -569,7 +580,7 @@ def _change_files(project: Path) -> frozenset[str]:
     return frozenset(path for path in listed.split("\0") if path)
 
 
-def _judge_units(key: str, command: str, base: dict, head: dict, tree: Path, project: Path) -> dict | None:
+def _judge_units(key: str, command: str, base: dict, head: dict, side: _Base, files: frozenset[str]) -> dict | None:
     """A red test check on a red base: fail for each failing test the base run does not explain.
 
     Both sides are whole runs of the configured command. None leaves the whole-command
@@ -581,8 +592,10 @@ def _judge_units(key: str, command: str, base: dict, head: dict, tree: Path, pro
     units = failing_units.failing(kind, head.get("output", "")) if kind else None
     if not units:
         return None
-    trees = failing_units.Trees(tree, project, _change_files(project))
-    found = failing_units.unexplained(kind, command, units, base.get("output", ""), trees)
+    project = side.ctx.project
+    with fair_base.base_view(project, side.sha, files) as view:
+        trees = failing_units.Trees(view, project, files)
+        found = failing_units.unexplained(kind, command, units, base.get("output", ""), trees)
     if not found:
         return None
     parts = [f"{phrase}: {_names(found[reason])}" for reason, phrase in failing_units.PHRASES.items() if reason in found]
@@ -648,24 +661,22 @@ def _reviewer(stored: str) -> str:
     return "advisory" if stored in ("medium", "high") else "skipped"
 
 
-def _park_for_tier(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
-    question = (
-        "The diff raised this run to tier high ("
-        + "; ".join(reasons)[:400]
-        + "). Approve the plan before build continues, or say to rescope."
-    )
-    record = runs.advance(ctx, ticket, "parked", session, "re-tier after the diff", question)
+def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
+    """A diff that touches a protected path parks for approval. Size alone never parks."""
+    question = f"The diff touches a protected path ({'; '.join(reasons)[:400]}). Approve the change, or say to rescope."
+    record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff", question)
     return {
-        "brief": park_brief(ticket, session, question),
-        "ticket": ticket, "session": session, "verdict": None, "phase": record["phase"],
-        "tier": stored, "reviewer": _reviewer(stored), "escalated": True,
+        "brief": park_brief(ticket, session, question), "ticket": ticket, "session": session,
+        "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": _reviewer(stored),
         "reasons": reasons, "inconclusive": [], "evidence": [],
     }
 
 
-def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict:
+def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_suite: bool = False) -> dict:
     """Run the gate to completion and write the verdict. Blocks; no subagent."""
     ticket = runs._check_ticket(ticket)
+    recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
+    whole_suite = verify_scope.whole_suite(ctx, whole_suite)
     project_timeout = _timeout(ctx, timeout)
     example_timeout = min(EXAMPLE_TIMEOUT, project_timeout)
     record = runs.load(ctx, ticket)
@@ -677,18 +688,20 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
             "wrong_phase",
             f"run '{ticket}' is in {record['phase']}; factory verify runs from build, after the edit",
         )
-    tier_result = tier.compute(ctx, ticket)
+    tier_result = tier.compute(ctx, ticket)  # reported, sets the reviewer; only a protected path parks
     record = runs.load(ctx, ticket) or record
-    if (
-        record["phase"] == "build"
-        and record.get("tier") == "high"
-        and not runs.approved(record)
-    ):
-        return _park_for_tier(ctx, ticket, session, list(tier_result["reasons"]), record["tier"])
+    protected = [reason for reason in tier_result["reasons"] if reason.startswith("protected path")]
+    if record["phase"] == "build" and protected and not runs.approved(record):
+        return _park_protected(ctx, ticket, session, protected, record["tier"])
     if record["phase"] == "build":
         record = runs.advance(ctx, ticket, "verify", session, "factory verify", None)
 
     evidence: list[dict] = []
+    if recovered is not None:
+        evidence.append(_item(
+            "base-revert", "", "skipped",
+            f"restored {len(recovered['restored'])} files a killed base run had left reverted",
+        ))
     try:
         lock = tickets.verify(ctx, ticket)
     except FactoryError as exc:
@@ -706,7 +719,9 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
     base_sha = record.get("base_sha")
     if not isinstance(base_sha, str):
         raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
-    examples = _frozen_examples(ctx, ticket, base_sha, example_timeout)
+    base = _Base(ctx, ticket, base_sha)
+    change_tests = _change_tests(ctx.project, base_sha)
+    examples = _frozen_examples(ctx, base, example_timeout)
     evidence.extend(examples)
     test_commands = [
         cmd for cmd in config.load(ctx).get("checks", {}).get("test", [])
@@ -717,19 +732,20 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
         for item in examples
     )
     evidence.extend(_regression(ctx, ticket, example_timeout))
-    evidence.extend(_bug_repro(
-        ctx, ticket, base_sha, test_commands, example_timeout, have_examples=ran_example,
-    ))
+    evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
     head_runs: dict[str, dict] = {}
-    evidence.extend(_change_test_evidence(ctx, base_sha, test_commands, project_timeout, head_runs))
+    evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
     if _needs_discrimination(evidence):
         evidence.append(_item(
             "discriminate", "", "fail",
             "no frozen example, reproduction commit or change test failed on the base and passed"
             " on the change",
         ))
-    evidence.extend(_configured(ctx, "test", project_timeout, base_sha, head_runs))
-    evidence.extend(_configured(ctx, "lint", project_timeout, base_sha, {}))
+    if whole_suite:
+        evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
+    else:
+        evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
+    evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
     return _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
 
 
@@ -751,13 +767,13 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
     return {
         "brief": verdict_brief(ticket, session, outcome, record, evidence),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
-        "tier": stored, "reviewer": _reviewer(stored), "escalated": False,
+        "tier": stored, "reviewer": _reviewer(stored),
         "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,
     }
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
-    return verify(ctx, args.ticket, args.session, args.timeout)
+    return verify(ctx, args.ticket, args.session, args.timeout, args.whole_suite)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -769,4 +785,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")
     parser.add_argument("--timeout", type=int, help="seconds for each project check; default checks.timeout_seconds")
+    parser.add_argument(
+        "--whole-suite", action="store_true",
+        help="run the configured test commands whole; default: the change's tests and related tests",
+    )
     parser.set_defaults(func=_handle)

@@ -3,6 +3,7 @@
 `factory tier ID` diffs the working tree against the run's base_sha
 (`git diff --numstat`), adds untracked files that git does not ignore, and
 classifies the change. The stored tier only ever rises (runs.save_tier).
+`factory verify` reports the tier and uses it for the advisory reviewer; only a protected path parks.
 """
 
 from __future__ import annotations
@@ -17,9 +18,11 @@ from factory_cli.common import Context, FactoryError
 
 # Kernel bookkeeping the CLI writes itself; it is not part of the change.
 _BOOKKEEPING = re.compile(r"\.factory/runs/[^/]+\.(?:json|lock)\Z")
-# Factory state the loop writes on purpose (tickets, intent). It still meets the
-# protected-path check, but its lines do not count toward the size of the change.
-_UNCOUNTED = re.compile(r"\.factory/(?:tickets|intent)/")
+# Factory state the loop writes on purpose (tickets, intent), and bytecode caches a project
+# that does not ignore them leaves untracked. They still meet the protected-path check, but
+# their lines do not count toward the size of the change (one r1 run read 1,263 lines of
+# untracked __pycache__ for a 52-line change).
+_UNCOUNTED = re.compile(r"\A\.factory/(?:tickets|intent)/|(?:\A|/)__pycache__/|\.py[co]\Z")
 # The tier settings live here, so the change must not be able to edit them unseen.
 ALWAYS_PROTECTED = (".factory/overrides.toml",)
 _SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
@@ -131,7 +134,7 @@ def classify(changes: dict[str, int], settings: dict) -> tuple[str, list[str]]:
         if pattern is not None:
             reasons.append(f"protected path {path} matches {pattern}")
     protected = bool(reasons)
-    counted = {path: lines for path, lines in changes.items() if not _UNCOUNTED.match(path)}
+    counted = {path: lines for path, lines in changes.items() if not _UNCOUNTED.search(path)}
     total = sum(counted.values())
     summary = f"{total} lines changed in {len(counted)} files"
     if total > high:

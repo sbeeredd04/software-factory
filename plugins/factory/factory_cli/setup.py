@@ -9,7 +9,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from factory_cli import config, intent, modules, project, settings
+from factory_cli import config, fair_base, intent, modules, project, settings
 from factory_cli.common import MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, write_json
 from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
 
@@ -195,10 +195,23 @@ def _dependency_faults(root: Path) -> list[dict]:
             for problem in result["problems"] if problem["code"] == "missing_dependency"]
 
 
+def _base_revert_faults(ctx: Context) -> list[dict]:
+    """A base run killed inside its window leaves the change's files reverted, with a journal."""
+    try:
+        manifest = fair_base.pending(ctx)
+    except FactoryError as exc:
+        return [_fault("corrupt_state", _rel(ctx, fair_base.journal_dir(ctx)), exc.message, False)]
+    if manifest is None:
+        return []
+    count = len(manifest.get("paths", []))
+    return [_fault("base_revert_pending", _rel(ctx, fair_base.journal_dir(ctx)),
+                   f"a verify base run left {count} changed files reverted; repair restores them", True)]
+
+
 def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     """Every fault at once, plus static user-level recommendations."""
     faults = [*_missing_files(ctx), *_config_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
-              *_settings_drift(ctx), *_render_faults(ctx)]
+              *_settings_drift(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
     major, minor = _python_version()
     if (major, minor) < MIN_PYTHON:
@@ -220,6 +233,8 @@ def run_repair(ctx: Context, modules_root: Path | None = None) -> dict:
     before = diagnose(ctx, modules_root)["faults"]
     codes = {fault["code"] for fault in before}
     _ensure_state(ctx)
+    if "base_revert_pending" in codes:
+        fair_base.recover(ctx)
     if "edited_render" in codes:
         atomic_write(intent.render_path(ctx), intent.render(ctx))
     unsafe = any(fault["code"] == "unsafe_override" and "allow every" in fault["message"] for fault in before)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from factory_cli import verify_run
 from factory_cli.verify_run import _go_whole, _repro_commands
@@ -62,23 +63,26 @@ WHOLE = "go test -count=1 ./a"
 
 def _narrowed(tmp_path: Path, monkeypatch, codes: dict[tuple[str, str], int], on_base: bool = True):
     """Judge with run_shell answering codes[(command, side)]; side is base, head or clean."""
-    sides = {name: tmp_path / name for name in ("base", "head", "clean")}
-    for folder in sides.values():
-        folder.mkdir()
-    if on_base:
-        _write(sides["clean"], {"a/a.go": "package a\n"})
     calls = []
 
-    def run(command, cwd, timeout, env=None):
-        calls.append((command, cwd.name))
-        code = codes[(command, cwd.name)]
+    def answer(command: str, side: str) -> dict:
+        calls.append((command, side))
+        code = codes[(command, side)]
         return {"result": "pass" if code == 0 else "fail", "code": code, "detail": f"exit {code}", "output": ""}
 
-    monkeypatch.setattr(verify_run, "run_shell", run)
-    item = verify_run._narrowed(
-        "change-test", NARROW, WHOLE, sides["base"], sides["head"], lambda: sides["clean"], 60,
-        verify_run._judge_change,
-    )
+    class FakeBase:
+        """The fair base: a run with the tests kept is the base side, without them the clean base."""
+
+        ctx = SimpleNamespace(project=tmp_path / "head")
+
+        def run(self, command, timeout, keep_tests=True, sha=None):
+            return answer(command, "base" if keep_tests else "clean")
+
+        def has_go(self, package, sha=None):
+            return on_base
+
+    monkeypatch.setattr(verify_run, "run_shell", lambda command, cwd, timeout, env=None: answer(command, cwd.name))
+    item = verify_run._narrowed("change-test", NARROW, WHOLE, FakeBase(), 60, verify_run._judge_change)
     return item, calls
 
 

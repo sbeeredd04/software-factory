@@ -193,7 +193,7 @@ Dependency rules:
 | ground | intake, plan | no approved ticket / approved ticket |
 | intake | plan, parked | examples frozen / intent gap (question set) |
 | plan | build, parked | ok / new scope or tier high (question set) |
-| build | verify, parked | change ready / blocked, or the tier rose to high mid-build (question set) |
+| build | verify, parked | change ready / blocked, or the diff touches a protected path (question set) |
 | verify | integrate, build, parked | pass / fail with budget left (attempts +1) / budget spent, environment, mismatch (question set) |
 | integrate | report, ground | verified and PR open / conflict or base moved |
 | report | done | report written |
@@ -218,6 +218,9 @@ Dependency rules:
   - The blocking gate is `factory verify`. It runs the lock, every frozen example on the base commit and on the change, and the project's test and lint commands, each with a timeout, then writes the verdict through `factory run verdict`. An example that passes on the base does not discriminate: the verdict is `fail`, and the example is not weakened.
   - A bug ticket's reproduction commit is that same check: it fails before the fix and passes after.
   - An empty test or lint list is recorded as skipped. Skipped is not a pass.
+  - **Fair base:** every base side runs in the project's own checkout, not a separate worktree. For one command at a time, the change's files are put back to `base_sha` and then restored, so ignored files (dependencies, build output) and environment paths are the same on both sides. Before the tree is touched, each reverted file is copied to a journal under `.factory/cache/base-revert/`. The restore runs on error, Ctrl-C, SIGTERM and SIGHUP; after a SIGKILL, the next `factory verify` or `factory repair` restores the journal. Files under `.factory/` are never reverted. Frozen examples and change tests keep the change's test files, fixtures and test helpers on the base side; a project check's base run puts them back too. The base side runs with `PYTHONDONTWRITEBYTECODE=1` and its own `PYTHONPYCACHEPREFIX`.
+  - **Scope:** by default pytest and `go test` commands are aimed at the change's own tests and the tests related to the changed files (pytest: test files named for, or importing, a changed module; `go test`: the changed packages); their whole suite runs only with `--whole-suite` or `checks.whole_suite = true`. Any other runner (jest, cargo and the rest) cannot be aimed at files, so its configured command runs as before, and its evidence detail starts "scope fell back to the configured command". The related-test selection is a name and import heuristic, unverified as a regression net.
+  - **Tier:** verify computes and reports the tier (AD-10). Size alone never parks the run; a diff that touches a protected path parks it for approval.
   - The verifier subagent is a second read a person can ask for. It is not the gate.
   - **Review:** `factory:reviewer` is advisory and runs only when the stored tier is medium or high. A finding does not block and does not change the verdict.
 
@@ -230,11 +233,11 @@ Dependency rules:
     - **high:** any changed file matches `tier.protected_paths`, or more than `tier.high_lines` lines changed.
     - **medium:** more than `tier.medium_lines` lines changed.
     - **low:** everything else.
-    - **Not counted:** kernel bookkeeping (`.factory/runs/<id>.json` and `.lock`) is left out of the change. Files under `.factory/tickets/` and `.factory/intent/` still meet the protected-path check, but their lines do not count toward the size of the change.
+    - **Not counted:** kernel bookkeeping (`.factory/runs/<id>.json` and `.lock`) is left out of the change. Files under `.factory/tickets/` and `.factory/intent/`, `__pycache__/` folders and `.pyc`/`.pyo` files still meet the protected-path check, but their lines do not count toward the size of the change.
     - `.factory/overrides.toml` is always a protected path, whatever the overrides say.
     - A run without a valid hex `base_sha` is refused (`invalid_base`); a failing git call is `git_failed`.
   - **Storing it:** the stored tier is the higher of the stored and computed tiers. `factory run raise-tier` can raise it, never lower it.
-  - **High tiers:** a `high` tier sends plan to the developer, as `parked` with a question; the plan -> build gate (AD-8) enforces it. A tier that rises to high during build parks from build.
+  - **High tiers:** a `high` tier sends plan to the developer, as `parked` with a question; the plan -> build gate (AD-8) enforces it. `factory verify` reports the tier and sets the advisory reviewer from it. During build it parks only when the diff touches a protected path and no approval was given after the raise; a tier raised to high by size alone does not park (the size park parked correct changes; lab audit, FACTORY-AUDIT.md).
 
 ### AD-11: Permission profile
 
@@ -362,7 +365,7 @@ Dependency rules:
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
 | `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
-| `verify ID --session S [--timeout N]` | block; lock, fail-on-base, every other shipped ticket's examples (T1), project checks; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
+| `verify ID --session S [--timeout N] [--whole-suite]` | block; lock, fail-on-base on the fair base, every other shipped ticket's examples (T1), change and related tests (whole suite only when asked), lint; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
 | `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 | `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
@@ -382,6 +385,7 @@ Doctor fault codes:
 | `python_version` | Python is older than 3.11 |
 | `unsafe_override` | overrides allow every Bash command or turn off a guard switch |
 | `settings_drift` | a profile entry setup added is gone from `.claude/settings.json` (repair: yes) |
+| `base_revert_pending` | a verify base run was killed with the change's files reverted; repair restores them from the journal (repair: yes) |
 
 Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code, message}}`):
 
@@ -397,6 +401,8 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `verdict_required` | `run advance` out of verify; use `run verdict` |
 | `git_failed` | a git call the kernel needs failed |
 | `invalid_base` | the run has no valid hex `base_sha` |
+| `base_revert_busy` | another live process has the change reverted for a base run |
+| `base_revert_nested` | a base window was opened inside another one (a kernel bug) |
 | `unsupported_override` | `config set-checks` cannot rewrite this `[checks]` safely |
 | `invalid_after` | `ticket.md` `after` is not a list of valid ticket ids, or names the ticket itself |
 | `invalid_kind` | `ticket.md` `kind` is not feature, bug, refactor or spike |

@@ -14,7 +14,7 @@ Goal: a plan sized to the risk, inside the approved ticket.
 ## 2. Do not tier an empty diff
 
 The lane came from `factory begin`. Do not run `factory tier` here: the diff does not
-exist yet, and an empty diff is not a risk signal. `factory verify` re-tiers after the
+exist yet, and an empty diff is not a risk signal. `factory verify` computes the tier after the
 edit. A tier is raised, never lowered. You may run `factory run raise-tier` when the
 plan itself is high risk. You may not lower a tier.
 

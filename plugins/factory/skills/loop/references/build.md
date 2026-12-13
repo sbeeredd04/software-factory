@@ -76,5 +76,6 @@ skill is not installed.
 When the change is ready and committed, one command:
 `factory verify <id> --session <session>`
 
-Verify re-tiers from the diff. If the phase comes back `parked`, the tier rose to high
-or a check could not run. Report the question and stop. Do not call `factory tier` yourself.
+Verify computes the tier from the diff and reports it. Size alone never parks. If the phase
+comes back `parked`, the diff touches a protected path, a check could not run or the budget
+is spent. Report the question and stop. Do not call `factory tier` yourself.

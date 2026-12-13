@@ -16,7 +16,8 @@ an attempt.
 | `verdict` `mismatch` or `environment`, or phase `parked` | Report the question from `factory run show <id>`. Release the claim: `factory run release <id> --session <session>`. |
 | `reviewer` `advisory` | One fresh `factory:reviewer`, not in the background. Put findings in the report. They do not change the verdict. |
 | `reviewer` `skipped` | Do not dispatch a reviewer. |
-| `escalated` true | The diff is tier high (a protected path or its size). The run parked before any check ran and spent no attempt. Stop for a person. |
+| `test` `skipped`, detail names `--whole-suite` | A pytest or `go test` suite did not run whole; only the change's tests and the tests related to it did. Add `--whole-suite` only when the ticket asks for a full run. |
+| detail starts "scope fell back to the configured command" | The runner (not pytest or `go test`) cannot be aimed at files, so its configured command ran whole. Read the result as usual. |
 
 A check that passed on the base does not discriminate. Do not weaken the example to make
 the next verify pass. The kernel leaves the example file alone and records the failure.

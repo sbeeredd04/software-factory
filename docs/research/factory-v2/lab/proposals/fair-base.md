@@ -1,6 +1,11 @@
 # Proposal: run verify's base side on a fair base (H14)
 
-Needs a project decision: this changes what verify does to the working tree.
+Status: option A approved by the director on 2026-12-13 and built on exp/v3-kernel
+(`plugins/factory/factory_cli/fair_base.py`). Two departures from the text below: the journal is
+a copy of each reverted file plus a manifest under `.factory/cache/base-revert/` (git-ignored, so
+the change's file lists never see it), not a patch under `.factory/runs/<ticket>/`, because an
+untracked file is not in `git diff`; and the revert lasts one command, not the whole base side.
+`factory verify` and `factory repair` restore a journal a killed run left. Option B is not built.
 
 ## Evidence
 

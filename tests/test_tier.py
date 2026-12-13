@@ -83,6 +83,17 @@ def test_untracked_files_counted(cli, project: Path) -> None:
     assert data["computed"] == "medium"
 
 
+def test_untracked_bytecode_is_not_counted(cli, project: Path) -> None:
+    start(cli, project)
+    write_lines(project / "app.py", 10)
+    (project / "__pycache__").mkdir()
+    (project / "__pycache__" / "app.cpython-311.pyc").write_bytes(b"\0" * 4000)
+    (project / "lib.pyc").write_bytes(b"\0" * 10)
+    code, result, _ = cli(project, "tier", T)
+    assert code == 0, result
+    assert (result["tier"], result["reasons"][0]) == ("low", "10 lines changed in 1 files, at most tier.medium_lines 150"), result
+
+
 def test_ignored_files_not_counted(cli, project: Path) -> None:
     (project / ".gitignore").write_text("build/\n")
     git(project, "add", ".gitignore")

@@ -1,0 +1,123 @@
+"""Which tests verify runs by default: the change's own tests plus the tests related to the changed files.
+
+pytest and go test commands run whole only when asked (`factory verify --whole-suite` or
+`checks.whole_suite = true`): the whole suite took 47% of factory agent time and gave no
+signal in most runs (lab audit, FACTORY-AUDIT.md). By default those commands are aimed:
+
+- pytest: the test files related to a changed source file, appended to the command. A test file
+  is related when its name is test_<stem>.py or <stem>_test.py, or one of its import lines names
+  the stem (a package's __init__.py stands for the package name).
+- go test: `go test -count=1 ./<dir>` for each package that holds a changed non-test .go file.
+- any other runner cannot be aimed at files: its configured command runs as before, and the
+  result says the scope fell back to it.
+
+The selection is a name and import heuristic, not a feature map. It is unverified as a
+regression net; the H20 feature-map oracle is the measured design it stands in for.
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+from pathlib import Path, PurePosixPath
+
+from factory_cli import config, fair_base
+from factory_cli.common import Context, FactoryError
+
+_PY_TEST = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
+_IMPORT = re.compile(r"^\s*(?:from\s+\S+\s+import\s+.*|import\s+.*|from\s+\S+)$", re.MULTILINE)
+_WORD = re.compile(r"\w+")
+
+
+def commands(ctx: Context, key: str) -> list[str]:
+    """The configured [checks] commands under key, blanks and non-strings dropped."""
+    checks = config.load(ctx).get("checks", {})
+    listed = checks.get(key, []) if isinstance(checks, dict) else []
+    if not isinstance(listed, list):
+        return []
+    return [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()]
+
+
+def whole_suite(ctx: Context, asked: bool) -> bool:
+    """True when the run asked for the whole suite or checks.whole_suite is set."""
+    if asked:
+        return True
+    checks = config.load(ctx).get("checks", {})
+    value = checks.get("whole_suite", False) if isinstance(checks, dict) else False
+    if not isinstance(value, bool):
+        raise FactoryError("corrupt_config", "checks.whole_suite must be true or false")
+    return value
+
+
+def sources(project: Path, base_sha: str) -> list[str]:
+    """The change's files that are not tests, fixtures or helpers, .factory/ left out."""
+    return [path for path in fair_base.changed_paths(project, base_sha) if not fair_base.testish(path)]
+
+
+def _stems(paths: list[str]) -> set[str]:
+    stems = set()
+    for path in paths:
+        pure = PurePosixPath(path)
+        if pure.suffix != ".py":
+            continue
+        stem = pure.parent.name if pure.stem == "__init__" else pure.stem
+        if stem:
+            stems.add(stem)
+    return stems
+
+
+def _test_stem(name: str) -> str:
+    stem = name[:-3]
+    return stem[5:] if stem.startswith("test_") else stem[:-5] if stem.endswith("_test") else stem
+
+
+def _imports(path: Path) -> set[str]:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return set()
+    return {word for line in _IMPORT.findall(text) for word in _WORD.findall(line)}
+
+
+def python_related(project: Path, files: list[str], stems: set[str], exclude: set[str]) -> list[str]:
+    """Test files whose name or imports name one of the stems."""
+    found = []
+    for path in files:
+        if path in exclude or path.startswith(".factory/") or not _PY_TEST.search(path):
+            continue
+        if _test_stem(PurePosixPath(path).name) in stems or _imports(project / path) & stems:
+            found.append(path)
+    return found
+
+
+def go_packages(paths: list[str]) -> list[str]:
+    """./<dir> for every directory with a changed non-test .go file."""
+    dirs = {PurePosixPath(path).parent.as_posix() for path in paths if path.endswith(".go") and not path.endswith("_test.go")}
+    return sorted("./" if folder == "." else f"./{folder}" for folder in dirs)
+
+
+def _listed(project: Path) -> list[str]:
+    out = fair_base._git(project, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+    return sorted(path for path in str(out).split("\0") if path)
+
+
+def aimed(commands: list[str], project: Path, base_sha: str, change_tests: list[str]) -> tuple[list[str], list[str]]:
+    """(commands to run, configured commands that cannot be aimed). Empty commands: nothing is related."""
+    changed = sources(project, base_sha)
+    stems = _stems(changed)
+    py_files: list[str] | None = None
+    planned: list[str] = []
+    unaimed: list[str] = []
+    for command in commands:
+        if "pytest" in command:
+            if py_files is None:
+                py_files = python_related(project, _listed(project), stems, set(change_tests)) if stems else []
+            if py_files:
+                planned.append(f"{command} {shlex.join(py_files)}")
+        elif command.startswith("go test"):
+            planned.extend(
+                f"go test -count=1 {package}" for package in go_packages(changed) if (project / package).is_dir()
+            )
+        else:
+            unaimed.append(command)
+    return list(dict.fromkeys(planned)), unaimed
