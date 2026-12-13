@@ -49,7 +49,9 @@ number covers the marketplace and every plugin in it.
   `audit next <kind> --chunk N` gives the chunk's files and candidates, `audit save <kind>
   --chunk N` checks and stores that chunk's draft, and the final `audit save <kind>` merges
   them, keeping the drafts and chunks when items were rejected so a fixed save can follow.
-  `--partial` needs at least one whole chunk read.
+  `--partial` needs at least one whole chunk read. The default permission profile allows
+  `Edit(/.factory/audit/drafts/**)` (an `Edit` path rule also covers `Write`), so chunk agents
+  can write their drafts without the skill's pre-approval.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).
