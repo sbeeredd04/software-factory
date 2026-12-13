@@ -1,0 +1,61 @@
+name: Bug report
+description: A factory plugin does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include the exact commands or prompts you ran and their real output. Redact secrets,
+        tokens and private information.
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Which plugin is affected?
+      options:
+        - factory
+        - factory-ship
+        - factory-bugs
+        - factory-design
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The plugin version from its plugin.json, or the commit you installed from.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you observed. Quote error messages exactly.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A minimal, concrete sequence. Quote the exact commands or prompts.
+      placeholder: |
+        1. Install factory into a scratch repository and run /factory:setup
+        2. Run ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: factory doctor output
+      description: Run `factory doctor` in the project and paste its JSON output. Redact secrets.
+      render: json

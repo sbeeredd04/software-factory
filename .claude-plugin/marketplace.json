@@ -1,0 +1,34 @@
+{
+  "name": "software-factory",
+  "owner": {
+    "name": "Software Factory maintainers"
+  },
+  "description": "Software Factory: a core plugin and stackable modules that turn intent into verified changes in Claude Code.",
+  "version": "1.0.0",
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugins/factory",
+      "description": "Factory core: intent record, one loop from ask to verified change, independent verify, permission profile.",
+      "category": "development"
+    },
+    {
+      "name": "factory-design",
+      "source": "./plugins/factory-design",
+      "description": "Software design: finds code slop and design smells, then refactors with judgment.",
+      "category": "development"
+    },
+    {
+      "name": "factory-ship",
+      "source": "./plugins/factory-ship",
+      "description": "Ship readiness: gathers a change's evidence and says ship or hold.",
+      "category": "development"
+    },
+    {
+      "name": "factory-bugs",
+      "source": "./plugins/factory-bugs",
+      "description": "Bug intake: turns a bug report into a reproducible issue with a failing check.",
+      "category": "development"
+    }
+  ]
+}

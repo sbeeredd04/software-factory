@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    "factory",
+    "toy-x"
+  ],
+  "description": "Toy module toy-b for tests.",
+  "license": "MIT",
+  "name": "toy-b",
+  "version": "0.1.0"
+}

@@ -1,0 +1,13 @@
+# Dependabot keeps the CI actions current. The plugins are standard-library-only Python and
+# have no package manifests.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore
+      include: scope

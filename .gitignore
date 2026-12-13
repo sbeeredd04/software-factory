@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments (never required, but never committed either)
+.venv/
+venv/
+
+# Node (dev-tooling caches only)
+node_modules/
+
+# OS
+.DS_Store
+
+# Secrets and local environment files
+.env
+.env.*
+
+# Generated release output (built at release time, never committed)
+dist/
+
+# Factory project state: tracked except claim locks and cache
+.factory/runs/*.lock
+.factory/cache/
+
+# Test and tool caches
+.pytest_cache/
+

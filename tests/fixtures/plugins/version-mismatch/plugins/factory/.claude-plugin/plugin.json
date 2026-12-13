@@ -1,0 +1,6 @@
+{
+  "description": "Toy module factory for tests.",
+  "license": "MIT",
+  "name": "factory",
+  "version": "0.1.0"
+}

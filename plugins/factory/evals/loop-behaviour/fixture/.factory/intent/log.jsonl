@@ -1,0 +1,1 @@
+{"at": "2026-11-27T00:00:00Z", "id": "I1", "source": "intake", "status": "active", "supersedes": [], "text": "cli-version-flag: cli.py gains a --version flag that prints 0.1.0 and exits 0; a misspelled flag still exits 2 with a usage error.", "type": "spec"}

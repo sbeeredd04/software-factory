@@ -1,0 +1,7 @@
+{
+  "files": {
+    "examples/accept-sum-all.sh": "c0547ab35432a2bef8281991af5fc347eb5fa1da6ff2ab3b6b43abb917976dad",
+    "examples/reject-word.sh": "c2273d8ad12a352ff982f52bf502fbbdc684f108d8fab47fe497928645b01f84"
+  },
+  "schema": 1
+}

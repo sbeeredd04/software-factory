@@ -1,0 +1,184 @@
+"""`factory land`: done means landed (ARCHITECTURE.md AD-8; approved by the director, 2026-12-13).
+
+A run verified in a lane merges into the integration branch where that branch is checked out,
+the merged tree runs the T1 set and the affected features, and only then is the run done.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from conftest import git
+
+TIMEOUT = ("--timeout", "30")
+
+
+def integration(cli, project: Path) -> None:
+    """The main checkout on dev, with factory setup and a.txt committed."""
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    (project / "a.txt").write_text("1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "factory setup")
+    git(project, "switch", "-q", "-c", "dev")
+
+
+def start(cli, project: Path, ticket: str, check: str) -> Path:
+    """A lane cut from dev, the run begun there, and one frozen example running check."""
+    lane = project.parent / f"lane-{ticket}"
+    git(project, "worktree", "add", "-q", "-b", f"factory/{ticket}", str(lane), "dev")
+    code, data, _ = cli(lane, "begin", ticket, "--session", ticket, "--ask", f"Do {ticket}.")
+    assert code == 0, data
+    folder = project / ".factory" / "tickets" / ticket / "examples"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "accept-it.sh").write_text(f"# run: sh .factory/tickets/{ticket}/examples/accept-it.sh\n{check}\n",
+                                      encoding="utf-8")
+    (folder / "NO_REJECT.md").write_text("Nothing to refuse.\n", encoding="utf-8")
+    code, data, _ = cli(lane, "freeze", ticket)
+    assert code == 0, data
+    return lane
+
+
+def finish(cli, lane: Path, ticket: str, files: dict[str, str], commit: bool = True) -> dict:
+    """Write the change, verify it to a pass, and commit it in the lane."""
+    for name, text in files.items():
+        (lane / name).write_text(text, encoding="utf-8")
+    code, data, _ = cli(lane, "verify", ticket, "--session", ticket, *TIMEOUT)
+    assert code == 0 and data["verdict"] == "pass", data
+    if commit:
+        git(lane, "add", "-A")
+        git(lane, "commit", "-q", "-m", f"feat: {ticket}")
+    return data
+
+
+def land(cli, lane: Path, ticket: str) -> tuple[int, dict]:
+    code, data, _ = cli(lane, "land", ticket, "--session", ticket, *TIMEOUT)
+    return code, data
+
+
+def record(project: Path, ticket: str) -> dict:
+    return json.loads((project / ".factory" / "runs" / f"{ticket}.json").read_text(encoding="utf-8"))
+
+
+def results(evidence: list[dict]) -> dict[str, str]:
+    return {entry["check"]: entry["result"] for entry in evidence}
+
+
+def settled(project: Path) -> bool:
+    """No merge in progress and nothing changed outside .factory/."""
+    status = [line for line in git(project, "status", "--porcelain").splitlines() if ".factory/" not in line]
+    return not (project / ".git" / "MERGE_HEAD").exists() and not status
+
+
+def test_seal_in_a_lane_lands_with_a_merge_commit_and_only_then_is_done(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    tip, head = git(project, "rev-parse", "HEAD"), git(lane, "rev-parse", "HEAD")
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1")
+    assert code == 0, data
+    assert (data["phase"], data["integrated"], data["land"]["landed"]) == ("done", True, True)
+    assert git(project, "rev-parse", "HEAD^1", "HEAD^2").split() == [tip, head]
+    assert data["land"]["merge"] == git(project, "rev-parse", "HEAD")
+    assert results(data["land"]["evidence"])["regress t1/examples/accept-it.sh"] == "pass"
+    assert (project / "value.txt").read_text(encoding="utf-8") == "new\n"
+    body = git(project, "log", "-1", "--format=%b").splitlines()
+    assert body[0].startswith("Factory-Verify: pass ") and len(body[0].split()[-1]) == 12
+    assert body[1] == "Factory-Feature: none" and body == data["land"]["trailers"]
+    events = [entry["event"] for entry in record(project, "t1")["history"]]
+    assert events[-5:] == ["report", "landed", "advanced", "advanced", "released"]
+    assert settled(project)
+
+
+def test_a_conflict_parks_the_lane_and_leaves_the_integration_branch_alone(cli, project: Path):
+    integration(cli, project)
+    one = start(cli, project, "t1", "grep -qx one a.txt")
+    two = start(cli, project, "t2", "grep -qx two a.txt")
+    finish(cli, one, "t1", {"a.txt": "one\n"})
+    finish(cli, two, "t2", {"a.txt": "two\n"})
+    assert land(cli, one, "t1")[1]["phase"] == "done"
+    tip = git(project, "rev-parse", "HEAD")
+    code, data = land(cli, two, "t2")
+    assert code == 0, data
+    assert (data["landed"], data["phase"], data["conflicts"]) == (False, "parked", ["a.txt"])
+    assert "a.txt" in data["question"]
+    assert git(project, "rev-parse", "HEAD") == tip
+    assert (project / "a.txt").read_text(encoding="utf-8") == "one\n"
+    assert settled(project)
+
+
+def test_a_break_only_the_merge_shows_sends_the_run_back_to_build(cli, project: Path):
+    integration(cli, project)
+    one = start(cli, project, "t1", "cmp -s a.txt b.txt")
+    two = start(cli, project, "t2", "grep -qx 2 a.txt")
+    finish(cli, one, "t1", {"b.txt": "1\n"})
+    assert land(cli, one, "t1")[1]["phase"] == "done"
+    verified = finish(cli, two, "t2", {"a.txt": "2\n"})
+    assert results(verified["evidence"])["regress t1"] == "skipped"  # landed after this lane was cut
+    tip = git(project, "rev-parse", "HEAD")
+    code, data = land(cli, two, "t2")
+    assert code == 0, data
+    assert (data["landed"], data["phase"]) == (False, "build")
+    assert results(data["evidence"])["regress t1/examples/accept-it.sh"] == "fail"
+    assert record(project, "t2")["attempts"] == 1
+    assert "git merge dev" in data["next_step"]
+    assert git(project, "rev-parse", "HEAD") == tip
+    assert settled(project)
+
+
+def test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree(cli, project: Path):
+    integration(cli, project)
+    code, data, _ = cli(project, "feature", "add", "f1", "--title", "b mirrors a", "--status", "in_progress",
+                        "--test", "cmp -s a.txt b.txt", "--file", "a.txt", "--file", "b.txt")
+    assert code == 0, data
+    one = start(cli, project, "t1", "test -f b.txt")
+    two = start(cli, project, "t2", "grep -qx 2 a.txt")
+    finish(cli, one, "t1", {"b.txt": "1\n"})
+    verified = finish(cli, two, "t2", {"a.txt": "2\n"})
+    assert results(verified["evidence"])["feature f1"] == "skipped"  # in progress when t2 was verified
+    assert land(cli, one, "t1")[1]["phase"] == "done"
+    assert cli(project, "feature", "update", "f1", "--status", "verified")[0] == 0
+    code, data = land(cli, two, "t2")
+    assert code == 0, data
+    assert (data["landed"], data["phase"]) == (False, "build")
+    assert results(data["evidence"])["feature f1"] == "fail"
+    assert settled(project)
+
+
+def test_a_lane_run_cannot_reach_done_without_landing(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    for where in (lane, project):
+        code, data, _ = cli(where, "run", "advance", "t1", "report", "--session", "t1")
+        assert code == 1 and data["error"]["code"] == "not_landed", data
+    assert record(project, "t1")["phase"] == "integrate"
+
+
+def test_land_refuses_an_uncommitted_or_empty_lane(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"}, commit=False)
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "lane_dirty"
+    (lane / "value.txt").unlink()
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "nothing_to_land"
+    assert git(project, "rev-parse", "HEAD") == git(lane, "rev-parse", "HEAD")
+
+
+def test_land_aborts_a_merge_a_killed_land_left_and_refuses_a_foreign_one(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head = git(lane, "rev-parse", "HEAD")
+    git(project, "merge", "--no-ff", "--no-commit", head)
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "merge_in_progress"
+    journal = project / ".factory" / "cache" / "land.json"
+    journal.write_text(json.dumps({"lane_head": head}), encoding="utf-8")
+    code, data = land(cli, lane, "t1")
+    assert code == 0, data
+    assert (data["recovered"], data["landed"], data["phase"]) == (head, True, "done")
+    assert not journal.exists() and settled(project)
