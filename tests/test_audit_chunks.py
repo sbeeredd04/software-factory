@@ -60,6 +60,26 @@ def test_chunks_are_merged_by_the_final_save_and_then_cleared(repo):
     assert not list((repo / ".factory/audit/chunks").glob("*")) and not list((repo / ".factory/audit/drafts").glob("*"))
 
 
+def test_a_save_with_rejected_items_keeps_the_chunks_for_a_fixed_save(repo):
+    bad = {"path": "lib/a.py", "line": 3, "quote": "handle the empty case", "rule": "stale_comment",
+           "confidence": "high", "summary": "s"}
+    assert chunk(repo, 1, {"findings": [bad], "dropped": DROPS, "covered": covered(repo, LIB)})[0] == 0
+    assert chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})[0] == 0
+    code, data, raw = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["rejected"]["count"], data["rejected"]["items"][0]["chunk"]) == (0, 1, 1), raw
+    assert "kept" in data and (repo / ".factory/audit/chunks/comments.1.json").is_file()
+    assert chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})[0] == 0
+    code, data, raw = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["rejected"]["count"], data["complete"], "kept" in data) == (0, 0, True, False), raw
+    report = json.loads((repo / ".factory/audit/comments.json").read_text())
+    assert report["chunks"]["stored"] == [1, 2] and not list((repo / ".factory/audit/chunks").glob("*"))
+
+
+def test_next_lists_candidates_outside_every_chunk(repo):
+    code, data, _ = run_cli(repo, "audit", "next", "comments")
+    assert (code, data["outside_chunks"]) == (0, [])
+
+
 def test_a_repeat_chunk_save_replaces_the_chunk(repo):
     chunk(repo, 1, {"findings": [], "covered": covered(repo, ["lib/a.py"])})
     chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})

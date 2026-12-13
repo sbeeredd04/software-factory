@@ -15,7 +15,7 @@ from factory_cli.common import FactoryError
 
 CONFIDENCE = ("high", "medium", "low", "doubt")
 TWO_CITES = ("contradiction", "duplicate_rule")
-KEPT_FIELDS = ("path", "line", "rule", "quote", "candidate", "summary")
+KEPT_FIELDS = ("path", "line", "rule", "quote", "candidate", "summary", "chunk")
 
 
 def candidate_id(item: dict) -> str:

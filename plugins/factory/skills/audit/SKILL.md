@@ -50,24 +50,24 @@ Write the whole file again each time; never use Edit on it (Edit is not allowed 
    - One chunk: do it yourself, as a chunk agent would (below).
    - More than one: spawn one subagent per open chunk with the Agent tool, several at a
      time. You only assemble: do not read the chunks yourself. Give each this prompt, with
-     `<kind>`, `<n>` and the `guide` text from step 2 filled in: "You audit chunk <n> of
-     the <kind> audit, read-only. Run `factory audit next <kind> --chunk <n>`: it gives
-     `files`, `candidates` and `chunk_draft`. Read every file in full, first line to last.
+     `<kind>` and `<n>` filled in: "You audit chunk <n> of the <kind> audit, read-only.
+     Run `factory audit guide <kind>` for the rules, then `factory audit next <kind>
+     --chunk <n>`: it gives `files`, `candidates` and `chunk_draft`. Read every file in full, first line to last.
      Judge every candidate. Write `chunk_draft` with the Write tool as {covered, findings,
      dropped}; each covered entry is {path, lines, last}. Then run `factory audit save
      <kind> --chunk <n>`, fix what it lists under rejected, unjudged and uncovered, Write the
      whole draft again and save again. Use only factory commands (one per Bash call), Read,
-     Glob, Grep and Write: never Edit, heredocs or pipelines. Reply with the save output.
-     Rules: <guide>"
-   - Candidates on files outside every chunk go in your own draft,
-     `.factory/audit/drafts/<kind>.json`.
+     Glob, Grep and Write: never Edit, heredocs or pipelines. Reply with the save output."
+   - Judge the candidates `next` lists under `outside_chunks` (files no chunk holds) in your
+     own draft, `.factory/audit/drafts/<kind>.json`.
 6. **Save.** Run `factory audit save <kind>`. It merges the saved chunks with your draft
    (written with Write, if you have one; `judge` and `facts` kinds have only the draft:
    `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`). Findings that
    hold are saved; each one that does not (a quote not on its line, a candidate nobody
-   judged) is listed in `rejected` with why. Fix those you can and save again; never guess
-   a line. The whole save is refused only for a draft that is not the right JSON shape,
-   `covered` entries whose line count or last line does not match the file, and chunks
+   judged) is listed in `rejected` with why. The drafts and stored chunks are then kept:
+   fix a rejected item that names `chunk` N in that chunk's draft and run `save --chunk N`
+   (or ask its agent to), fix the rest in your draft, and save again; never guess a line.
+   The whole save is refused only for a draft that is not the right JSON shape, `covered` entries whose line count or last line does not match the file, and chunks
    not read. `--partial "<reason>"` is only for a genuine stop (context or budget) after at
    least one whole chunk was read, never instead of reading; the report is then marked
    incomplete with "N of M files read".

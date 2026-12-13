@@ -228,10 +228,14 @@ def save(ctx: Context, kind: str, source: Path | None, partial: str | None = Non
         report["chunks"] = {"stored": sorted(states), "stale": stale}
     target = _folder(ctx) / f"{kind}.json"
     write_json(target, report)
-    draft_path(ctx, kind).unlink(missing_ok=True)  # the next audit of this kind starts from chunk 1
-    audit_chunks.clear(ctx, kind)
     out = {"path": shown(ctx, target), "kind": kind, "findings": len(findings),
            "rejected": {"count": len(rejected), "items": rejected[:SHOWN]}}
+    if rejected and partial is None:
+        out["kept"] = ("drafts and stored chunks kept: fix each rejected item (one with chunk N in that chunk's "
+                       "draft, then save --chunk N; the rest in the main draft) and save again")
+    else:
+        draft_path(ctx, kind).unlink(missing_ok=True)  # the next audit of this kind starts from chunk 1
+        audit_chunks.clear(ctx, kind)
     if judged:
         out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped", "drops_refused", "unjudged")}
         out["complete"] = judged["complete"]
@@ -283,6 +287,10 @@ def next_chunk(ctx: Context, kind: str, draft: Path | None, chunk: int | None = 
         out["chunk"], out["files"] = pick
         out["chunk_draft"] = shown(ctx, audit_chunks.chunk_draft(ctx, kind, pick[0]))
         out["candidates"] = _chunk_candidates(ctx, kind, pick[1])
+    if chunk is None:
+        held = {rel for files in chunks for rel in files}
+        paths = {c.get("path") for c in _body(ctx, kind, facts.git_files(ctx.project))["findings"]} - held
+        out["outside_chunks"] = _chunk_candidates(ctx, kind, sorted(p for p in paths if isinstance(p, str)))
     return out
 
 

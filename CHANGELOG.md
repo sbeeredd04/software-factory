@@ -48,7 +48,8 @@ number covers the marketplace and every plugin in it.
   whole comment however short. Hybrid kinds can be read one chunk per agent:
   `audit next <kind> --chunk N` gives the chunk's files and candidates, `audit save <kind>
   --chunk N` checks and stores that chunk's draft, and the final `audit save <kind>` merges
-  them. `--partial` needs at least one whole chunk read.
+  them, keeping the drafts and chunks when items were rejected so a fixed save can follow.
+  `--partial` needs at least one whole chunk read.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

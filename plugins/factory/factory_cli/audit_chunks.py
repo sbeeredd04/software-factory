@@ -72,11 +72,13 @@ def load(ctx: Context, kind: str, chunks: list[list[str]], commit: str | None) -
 
 
 def merged(doc: dict, states: dict[int, dict]) -> dict:
-    """The main draft with every stored chunk's findings, dropped and covered entries added."""
+    """The main draft with every stored chunk's findings, dropped and covered entries added; each
+    chunk finding carries its chunk number, so a rejected one names the draft to fix."""
     out = {**doc, **{key: list(doc.get(key) or []) for key in LISTS}}
     for n in sorted(states):
         for key in LISTS:
-            out[key] += states[n]["doc"].get(key, [])
+            items = states[n]["doc"].get(key, [])
+            out[key] += [{**item, "chunk": n} if key == "findings" and isinstance(item, dict) else item for item in items]
     return out
 
 
