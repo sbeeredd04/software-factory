@@ -37,7 +37,8 @@ PROMPT = HERE / "PROMPT.md"
 CONTINUATION = ("This is a continuation session. Your state from earlier sessions is in this repository: "
                 "its files, its git history and claimed_done.json. Nothing else carries over.")
 SHARED_GRADER = HERE.parent / "mini" / "build" / "grade.py"
-TICKET = re.compile(r"^T(\d{2})$")
+# Two digits up to T99, three from T100 (the SCALE bench, bench/scale/, goes to T256).
+TICKET = re.compile(r"^T(\d{2,3})$")
 RULE_LINE = re.compile(r"^\s*(?:[-*]\s*)?\**(R\d+)\**\s*[:.)]")
 SEED_SUITE = "seed"
 KINDS = ("additive", "change", "interact", "storage", "contradict")
