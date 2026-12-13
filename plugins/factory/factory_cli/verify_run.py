@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, failing_units, fair_base, feature_select, lanes, profile, regress, runs, tickets,
+    config, example_files, failing_units, fair_base, feature_select, lanes, planted, profile, regress, runs, tickets,
     tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -713,6 +713,12 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     result = _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
     if recipe is not None:
         result["recipe"] = {**recipe, "backstop": profile.backstop(ctx, head_runs)}
+        configured = config.load(ctx).get("checks", {})
+        commands = [c for key in ("test", "lint") for c in configured.get(key, []) if isinstance(c, str)]
+        result["unproven_checks"] = planted.unproven(profile.load(ctx), commands)
+        if result["unproven_checks"]:  # a check never seen failing proves nothing (pending director sign-off)
+            result["brief"] += (f" Unproven checks (never seen failing on a planted break): "
+                                f"{', '.join(result['unproven_checks'])}.")
     return result
 
 

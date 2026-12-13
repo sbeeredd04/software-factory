@@ -26,7 +26,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from factory_cli import config, facts, failing_units, override_checks
+from factory_cli import config, facts, failing_units, override_checks, planted
 from factory_cli.common import Context, FactoryError, atomic_write, now, shown
 from factory_cli.verify_shell import clip, run_shell
 
@@ -155,8 +155,12 @@ def _timeout(ctx: Context, override: int | None) -> int:
     return value if value > 0 else DEFAULT_TIMEOUT
 
 
-def prove(ctx: Context, planned: list[dict], timeout: int | None = None) -> dict:
-    """Run each planned {kind, command, source?} in one scratch worktree; write and return the recipe."""
+def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: bool = True,
+          patch: str | None = None) -> dict:
+    """Run each planned {kind, command, source?} in one scratch worktree; write and return the recipe.
+
+    plant: also try planted breaks (planted.py); without it, a command keeps its earlier break record.
+    """
     if not planned:
         raise FactoryError("no_candidates", "no test or lint command was given or found; pass --test or --lint")
     configured = _configured_checks(ctx)
@@ -174,6 +178,7 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None) -> dict
     logs = ctx.state / LOG_DIR
     _ignore_profile(ctx)
     commands = []
+    earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or []) if not plant}
     with Scratch(ctx.project) as tree:
         head = _git(ctx.project, "rev-parse", "HEAD").strip()
         for index, item in enumerate(planned, 1):
@@ -183,16 +188,29 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None) -> dict
             seconds = round(time.monotonic() - started, 2)
             log = logs / f"{item['kind']}-{index}.log"
             atomic_write(log, outcome.get("output") or outcome.get("detail") or "")
+            judged = judge(item["kind"], runner, outcome)
             commands.append({
+                "break": _break(tree, files, item, runner, outcome, judged, limit, env, patch) if plant
+                else earlier.get(item["command"]),
                 "kind": item["kind"], "command": item["command"], "runner": runner,
                 "source": item.get("source") or "given", "seconds": seconds, "log": shown(ctx, log),
                 "detail": clip(outcome.get("detail", "")),
                 "inputs": facts.hashes(ctx.project, _inputs(ctx, item, files), committed=True),
-                **judge(item["kind"], runner, outcome),
+                **judged,
             })
     recipe = {"schema": 1, "status": overall(commands), "proven_at": head, "proven_on": now(), "commands": commands}
     write_recipe(ctx, recipe)
     return recipe
+
+
+def _break(tree: Path, files: list[str], item: dict, runner: str, outcome: dict, judged: dict, limit: int,
+           env: dict[str, str], patch: str | None) -> dict:
+    """Seen failing on a planted break, tried only once the untouched run is proven."""
+    if judged["status"] != "proven":
+        return {"seen_failing": False, "how": "none", "tried": 0, "result": "not run",
+                "detail": "the untouched run is not proven"}
+    return planted.seen_failing(tree, files, item["kind"], runner, item["command"], outcome, limit, env,
+                                lambda run: count_tests(runner, run.get("output", ""), run.get("code")), patch)
 
 
 def _configured_checks(ctx: Context) -> set[str]:
@@ -281,7 +299,7 @@ def summary(ctx: Context) -> dict:
     return {
         "status": recipe.get("status", "broken"), "stale": bool(changed), "changed": changed,
         "proven_at": recipe.get("proven_at"), "note": recipe.get("note", ""),
-        "commands": [{k: c.get(k) for k in ("kind", "command", "status", "tests_counted", "seconds", "note")}
+        "commands": [{k: c.get(k) for k in ("kind", "command", "status", "tests_counted", "seconds", "note", "break")}
                      for c in recipe.get("commands", [])],
     }
 
@@ -296,7 +314,7 @@ def ensure_fresh(ctx: Context) -> dict | None:
             return {"status": state["status"], "reproved": False, "changed": []}
         planned = [{"kind": c["kind"], "command": c["command"], "source": c.get("source")}
                    for c in (load(ctx) or {}).get("commands", []) if c.get("command")]
-        fresh = prove(ctx, planned)
+        fresh = prove(ctx, planned, plant=False)  # one run per command; break records carried
         return {"status": fresh["status"], "reproved": True, "changed": state["changed"]}
     except (FactoryError, OSError, KeyError, TypeError, ValueError) as exc:
         return {"status": "error", "reproved": False, "changed": [], "note": str(exc)}
@@ -337,7 +355,13 @@ def _planned(args: argparse.Namespace, ctx: Context) -> list[dict]:
 
 
 def _prove(args: argparse.Namespace, ctx: Context) -> dict:
-    recipe = prove(ctx, _planned(args, ctx), args.timeout)
+    patch = None
+    if args.break_patch:
+        try:
+            patch = Path(args.break_patch).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise FactoryError("invalid_break", f"cannot read break patch {args.break_patch}: {exc}") from exc
+    recipe = prove(ctx, _planned(args, ctx), args.timeout, patch=patch)
     return {"path": shown(ctx, recipe_path(ctx)), "recipe": recipe}
 
 
@@ -349,6 +373,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     prove_cmd.add_argument("--test", action="append", metavar="CMD", help="a test command to prove; repeat for more")
     prove_cmd.add_argument("--lint", action="append", metavar="CMD", help="a lint command to prove; repeat for more")
     prove_cmd.add_argument("--timeout", type=int, metavar="N", help="seconds per command; default profile.timeout_seconds")
+    prove_cmd.add_argument("--break", dest="break_patch", metavar="PATCH",
+                           help="a patch that must make each command fail; default: planted mutants for tests")
     prove_cmd.set_defaults(func=_prove)
     show = profile_sub.add_parser("show", help="the recipe's status and whether its inputs changed")
     show.set_defaults(func=lambda args, ctx: summary(ctx))

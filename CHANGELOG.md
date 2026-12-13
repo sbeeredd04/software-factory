@@ -10,6 +10,10 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
+- Planted breaks (pending director sign-off): `factory profile prove` records, for each
+  proven command, whether it was seen failing on a planted break (a reversible mutant of the
+  source, or a `--break PATCH`). `factory verify` lists checks never seen failing as
+  `unproven_checks`.
 - `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
   and CI commands found with their source lines), harness state (key names and counts only,
   never values) and factory state. Runs no project command.
