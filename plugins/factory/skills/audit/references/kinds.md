@@ -31,19 +31,26 @@ followed. It needs `cites` with both file and line. Two rules that say the same 
 ## comments
 
 Rules: `todo_no_ticket` (a TODO, FIXME, XXX or HACK with no ticket or link),
-`bare_suppression` (noqa, type: ignore, eslint-disable and the like with no reason),
-`restates_code` (a comment that says what the next line says). Licence headers, tool
-directives and comments that give a reason are never findings.
+`bare_suppression` (noqa, type: ignore, eslint-disable and the like with no reason on the line
+or the line above), `commented_code` (comment lines that parse as code; one finding per run),
+`restates_code` (a short comment that says what the next line says, paraphrase included).
+Licence headers, docstrings, JSDoc, examples, tool directives and comments that give a reason
+are never findings. Judge: a commented-out block kept on purpose says why next to it.
 
 ## docs
 
 Same reference rules as `instructions`, over every other tracked Markdown file (CHANGELOG
-is skipped). Judge: a path in an example or a placeholder is not stale. Commands in fenced
-blocks are checked; prose in them is not.
+is skipped), plus `unknown_subcommand` and `unknown_flag` (the repo's own CLI invoked with a
+subcommand or flag the source never declares) and `unknown_prop` (a component prop the
+component does not take). `removed_symbol` covers calls with arguments, dotted names and
+plain code identifiers; a bare identifier is low confidence. Judge: a path in an example or a
+placeholder is not stale. Commands in fenced blocks are checked; prose in them is not.
 
 ## deadcode
 
-Rules: `unreferenced` (a module-level Python function or class, or a JavaScript function,
-named nowhere else in the repo) and `unused_dependency` (a package.json dependency no file
-imports). `doubt` lists names reached by string, decorator or dynamic lookup: keep one only
-when you can show it is unreachable. Entry points named in packaging files are never dead.
+Rules: `unreferenced` (a Python function, class or method, or a JavaScript function or class,
+named nowhere else in the repo; comments and export lists do not count as uses),
+`unreferenced_module` (a JavaScript file that exports code no file imports) and
+`unused_dependency` (a dependency of any package.json that no file under it imports).
+`doubt` lists names reached by string, decorator, base-class override or a run-time lookup
+anywhere in the repo: keep one only when you can show it is unreachable. Entry points named in packaging files are never dead.

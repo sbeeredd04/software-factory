@@ -98,7 +98,7 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
-    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_comments`, `audit_refs`, `audit_dead`.
+    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_comments`, `audit_verbs`, `audit_refs`, `audit_cli`, `audit_dead`, `audit_dead_js`.
     - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`), `lanes` (frozen examples placed in a lane for a run, and which landed tickets a checkout already holds) and `trailers` (the record-only `Factory-Verify` and `Factory-Feature` lines; approved by the director, 2026-12-13).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
@@ -491,7 +491,7 @@ plugins/factory/
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks,lanes,trailers}.py   # helpers, no commands
-  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_comments,audit_refs,audit_dead}.py   # pending director sign-off
+  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_comments,audit_verbs,audit_refs,audit_cli,audit_dead,audit_dead_js}.py   # pending director sign-off
   skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md

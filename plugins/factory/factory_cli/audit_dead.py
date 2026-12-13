@@ -1,17 +1,19 @@
 """Dead code (audit kind `deadcode`, C8), found without a model.
 
-Python: module-level functions and classes read with `ast`. A definition is dead when no other
-place in any Python file names it (a call inside its own body does not count). Private names
-(`_x`) are high confidence, public ones medium (they may be a library's API). Never flagged:
-dunder names, `main`, test functions and files, names in `__all__`, names a packaging file
-(pyproject.toml, setup.cfg, setup.py) mentions. Doubt, listed apart and never as dead: a
-decorated definition, a name that appears in a string, a file that uses getattr, globals(),
-importlib or __getattr__, and a name another non-Python file mentions.
+Python: module-level functions and classes, and methods of classes, read with `ast`. A definition
+is dead when no other place in any Python file names it (a use inside its own body does not count;
+comments and docstrings never count). Private names (`_x`) are high confidence, public ones
+medium. Never flagged: dunder names, `main`, test functions, test files and test classes, names
+in `__all__`, names a packaging file (pyproject.toml, setup.cfg, setup.py) mentions, and framework
+hooks (`visit_*`, `do_*`, `setUp`). Doubt, listed apart and never as dead: a definition with a
+decorator other than staticmethod, classmethod or property; a name that appears in a string; a
+name a run-time lookup anywhere in the repo can reach (`getattr(x, f"cmd_{n}")` reaches `cmd_*`,
+`getattr(module, name)` reaches that module's public names, `importlib.import_module(f"pkg.{n}")` reaches
+`pkg/*`, `globals()[name]` and module `__getattr__` reach their own file); a method of a class
+with a base defined outside the repo; and a name another non-Python file mentions.
 
-JavaScript and TypeScript: `function name` and `const name = (...) =>` definitions by pattern.
-Dead when the name appears nowhere else in any JS or TS file; exported ones are medium. A name
-that appears in quotes is doubt. Unused npm `dependencies`: never imported or required and not
-named in a script (medium). Go, Rust and other languages are not scanned.
+JavaScript and TypeScript: see `audit_dead_js`. Unused npm `dependencies`: never imported or
+required and not named in a script (medium). Go, Rust and other languages are not scanned.
 """
 
 from __future__ import annotations
@@ -20,13 +22,11 @@ import ast
 import re
 from pathlib import Path
 
-from factory_cli import facts
+from factory_cli import audit_dead_js, facts
 
-JS = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
-DYNAMIC = re.compile(r"\bgetattr\(|\bglobals\(\)|\bimportlib\b|def __getattr__")
 PACKAGING = ("pyproject.toml", "setup.cfg", "setup.py")
-JS_DEF = re.compile(r"^\s*(export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s+([A-Za-z_$][\w$]*)|"
-                    r"^\s*(export\s+)?(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)")
+PLAIN_DECORATORS = {"staticmethod", "classmethod", "property", "cached_property", "abstractmethod", "override"}
+HOOKS = re.compile(r"\A(?:visit_|generic_visit\Z|do_[A-Z]|setUp|tearDown|test)")
 
 
 def _is_test(rel: str) -> bool:
@@ -34,10 +34,51 @@ def _is_test(rel: str) -> bool:
     return name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py" or "/tests/" in f"/{rel}"
 
 
+def _module_name(rel: str) -> str:
+    parts = list(Path(rel).with_suffix("").parts)
+    if parts and parts[-1] == "__init__":
+        parts.pop()
+    return ".".join(parts)
+
+
+def _affixes(node: ast.AST) -> tuple[str, str] | None:
+    """(prefix, suffix) of a string built at run time, or None when it is not built from parts."""
+    if isinstance(node, ast.JoinedStr):
+        values = node.values
+        head = values[0].value if values and isinstance(values[0], ast.Constant) else ""
+        tail = values[-1].value if len(values) > 1 and isinstance(values[-1], ast.Constant) else ""
+        return str(head), str(tail)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mod)):
+        head = node.left.value if isinstance(node.left, ast.Constant) and isinstance(node.left.value, str) else ""
+        if isinstance(node.op, ast.Mod):
+            return head.split("%", 1)[0], head.split("%s", 1)[-1] if "%s" in head else ""
+        tail = node.right.value if isinstance(node.right, ast.Constant) and isinstance(node.right.value, str) else ""
+        return head, tail
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "format":
+        return _affixes(node.func.value) if not isinstance(node.func.value, ast.Constant) else (
+            str(node.func.value.value).split("{", 1)[0], str(node.func.value.value).rsplit("}", 1)[-1])
+    return None
+
+
 class _Refs(ast.NodeVisitor):
     def __init__(self) -> None:
         self.names: list[tuple[str, int]] = []
         self.strings: set[str] = set()
+        self.affixes: set[tuple[str, str]] = set()
+        self.targets: set[str] = set()
+        self.modules: set[str] = set()
+        self.self_dynamic = False
+        self._docs: set[int] = set()
+
+    def _note_docstring(self, node: ast.AST) -> None:
+        body = getattr(node, "body", [])
+        if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+            self._docs.add(id(body[0].value))
+
+    def generic_visit(self, node: ast.AST) -> None:
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            self._note_docstring(node)
+        super().generic_visit(node)
 
     def visit_Name(self, node: ast.Name) -> None:
         self.names.append((node.id, node.lineno))
@@ -51,8 +92,38 @@ class _Refs(ast.NodeVisitor):
             self.names.append((alias.name, node.lineno))
 
     def visit_Constant(self, node: ast.Constant) -> None:
-        if isinstance(node.value, str):
+        if isinstance(node.value, str) and id(node) not in self._docs:
             self.strings.update(re.findall(r"[A-Za-z_]\w*", node.value))
+
+    def visit_Subscript(self, node: ast.Subscript) -> None:
+        if isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name) and node.value.func.id in ("globals", "vars"):
+            built = _affixes(node.slice)
+            if built and any(built):
+                self.affixes.add(built)
+            elif not isinstance(node.slice, ast.Constant):
+                self.self_dynamic = True
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        func = node.func
+        name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else ""
+        if name in ("getattr", "hasattr") and len(node.args) >= 2 and not isinstance(node.args[1], ast.Constant):
+            built = _affixes(node.args[1])
+            if built and any(built):
+                self.affixes.add(built)
+            else:
+                target = node.args[0]
+                if isinstance(target, ast.Name) and target.id in ("self", "cls"):
+                    self.self_dynamic = True
+                elif isinstance(target, ast.Name):
+                    self.targets.add(target.id)
+                elif isinstance(target, ast.Subscript) or isinstance(target, ast.Call):
+                    self.self_dynamic = True
+        if name in ("import_module", "__import__") and node.args and not isinstance(node.args[0], ast.Constant):
+            built = _affixes(node.args[0])
+            if built and built[0]:
+                self.modules.add(built[0])
+        self.generic_visit(node)
 
 
 def _all_names(tree: ast.Module) -> set[str]:
@@ -64,44 +135,76 @@ def _all_names(tree: ast.Module) -> set[str]:
     return found
 
 
+def _decorator_name(node: ast.expr) -> str:
+    while isinstance(node, ast.Call):
+        node = node.func
+    return node.attr if isinstance(node, ast.Attribute) else node.id if isinstance(node, ast.Name) else ""
+
+
+def _definitions(tree: ast.Module, local_classes: set[str]) -> list[tuple[ast.AST, str | None]]:
+    """(node, reason it is doubt or None) for module-level defs and methods."""
+    found: list[tuple[ast.AST, str | None]] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            found.append((node, None))
+        if not isinstance(node, ast.ClassDef) or node.name.startswith("Test"):
+            continue
+        bases = [_decorator_name(b) for b in node.bases]
+        foreign = [b for b in bases if b not in local_classes and b not in ("object", "")]
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not HOOKS.match(item.name):
+                found.append((item, f"may override a method of {foreign[0]}" if foreign else None))
+    return found
+
+
 def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict], list[dict]]:
-    trees: dict[str, tuple[ast.Module, str]] = {}
+    trees: dict[str, ast.Module] = {}
     for rel in files:
         if rel.endswith(".py") and not rel.startswith(".factory/"):
-            text = facts.read_text(project / rel)
             try:
-                trees[rel] = (ast.parse(text or ""), text or "")
-            except SyntaxError:
+                trees[rel] = ast.parse(facts.read_text(project / rel) or "")
+            except (SyntaxError, ValueError):
                 continue
     refs: dict[str, list[tuple[str, int]]] = {}
     strings: set[str] = set()
-    for rel, (tree, _text) in trees.items():
+    affixes: set[tuple[str, str]] = set()
+    reached: set[str] = set()
+    public: set[str] = set()
+    for rel, tree in trees.items():
         visitor = _Refs()
         visitor.visit(tree)
         strings |= visitor.strings
+        affixes |= visitor.affixes
+        if visitor.self_dynamic or any(isinstance(n, ast.FunctionDef) and n.name == "__getattr__" for n in tree.body):
+            reached.add(rel)
+        for module in visitor.modules:
+            reached |= {r for r in trees if _module_name(r).startswith(module.rstrip("."))}
+        for target in visitor.targets:
+            public |= {r for r in trees if Path(r).stem == target or _module_name(r).endswith("." + target)}
         for name, line in visitor.names:
             refs.setdefault(name, []).append((rel, line))
+    local_classes = {n.name for t in trees.values() for n in ast.walk(t) if isinstance(n, ast.ClassDef)}
     packaging = " ".join(facts.read_text(project / p) or "" for p in PACKAGING)
     dead, doubt = [], []
-    for rel, (tree, text) in trees.items():
+    for rel, tree in trees.items():
         if _is_test(rel):
             continue
         exported = _all_names(tree)
-        dynamic = bool(DYNAMIC.search(text))
-        for node in tree.body:
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                continue
+        for node, reason in _definitions(tree, local_classes):
             name = node.name
-            if name.startswith("__") or name == "main" or name in exported or re.search(rf"\b{name}\b", packaging):
+            if (name.startswith("__") and name.endswith("__")) or name == "main" or name in exported \
+                    or re.search(rf"\b{re.escape(name)}\b", packaging):
                 continue
             end = getattr(node, "end_lineno", node.lineno)
-            used = [r for r in refs.get(name, []) if not (r[0] == rel and node.lineno <= r[1] <= end)]
-            if used:
+            if [r for r in refs.get(name, []) if not (r[0] == rel and node.lineno <= r[1] <= end)]:
                 continue
             item = {"path": rel, "line": node.lineno, "rule": "unreferenced", "summary": f"{name} is never referenced"}
-            reason = ("decorated" if node.decorator_list else "named in a string" if name in strings
-                      else "the file looks names up at run time" if dynamic
-                      else "a non-Python file names it" if re.search(rf"\b{name}\b", other_text) else None)
+            plain = all(_decorator_name(d) in PLAIN_DECORATORS or _decorator_name(d) == "setter" for d in node.decorator_list)
+            reason = reason or ("decorated" if not plain else "named in a string" if name in strings
+                                else "a run-time lookup can reach it" if rel in reached
+                                or (rel in public and not name.startswith("_"))
+                                or any(name.startswith(p) and name.endswith(s) for p, s in affixes)
+                                else "a non-Python file names it" if re.search(rf"\b{re.escape(name)}\b", other_text) else None)
             if reason:
                 doubt.append({**item, "confidence": "doubt", "summary": f"{name}: {reason}"})
             else:
@@ -109,52 +212,35 @@ def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     return dead, doubt
 
 
-def _javascript(project: Path, files: list[str]) -> tuple[list[dict], list[dict]]:
-    texts = {rel: facts.read_text(project / rel) or "" for rel in files if Path(rel).suffix in JS and not rel.startswith(".factory/")}
-    joined = "\n".join(texts.values())
-    dead, doubt = [], []
-    for rel, text in texts.items():
-        for number, line in enumerate(text.splitlines(), 1):
-            match = JS_DEF.match(line)
-            if not match:
-                continue
-            exported = bool(match.group(1) or match.group(3))
-            name = match.group(2) or match.group(4)
-            pattern = re.compile(rf"(?<![\w$]){re.escape(name)}(?![\w$])")
-            quoted = len(re.findall(rf"[\"'`]{re.escape(name)}[\"'`]", joined))
-            uses = len(pattern.findall(joined)) - len(pattern.findall(line)) - quoted
-            if uses > 0:
-                continue
-            item = {"path": rel, "line": number, "rule": "unreferenced"}
-            if quoted:
-                doubt.append({**item, "confidence": "doubt", "summary": f"{name}: named in a string"})
-                continue
-            dead.append({**item, "confidence": "medium" if exported else "high", "summary": f"{name} is never referenced"})
-    return dead, doubt
-
-
 def _npm_deps(project: Path, files: list[str]) -> list[dict]:
-    doc = facts.package_json(project)
-    deps = (doc or {}).get("dependencies")
-    if not isinstance(deps, dict):
-        return []
-    text = "\n".join(facts.read_text(project / f) or "" for f in files if Path(f).suffix in JS)
-    scripts = " ".join(str(v) for v in ((doc or {}).get("scripts") or {}).values())
-    raw = facts.read_text(project / "package.json") or ""
+    """Unused `dependencies` of every tracked package.json, judged against the files under it."""
     found = []
-    for name in sorted(deps):
-        quoted = re.escape(name)
-        if re.search(rf"[\"'`]{quoted}(?:/[^\"'`]*)?[\"'`]", text) or re.search(rf"\b{quoted}\b", scripts):
+    for manifest in sorted(f for f in files if Path(f).name == "package.json" and "node_modules/" not in f):
+        folder = Path(manifest).parent.as_posix()
+        doc = facts.package_json(project / folder) or {}
+        deps = doc.get("dependencies")
+        if not isinstance(deps, dict):
             continue
-        found.append({"path": "package.json", "line": facts.line_of(raw, '"' + name + '"'), "rule": "unused_dependency",
-                      "confidence": "medium", "summary": f"dependency {name} is never imported"})
+        under = [f for f in files if Path(f).suffix in audit_dead_js.JS and (folder == "." or f.startswith(folder + "/"))]
+        text = "\n".join(audit_dead_js.strip_comments(facts.read_text(project / f) or "") for f in under)
+        scripts = " ".join(str(v) for v in (doc.get("scripts") or {}).values())
+        raw = facts.read_text(project / manifest) or ""
+        for name in sorted(deps):
+            quoted = re.escape(name)
+            if re.search(rf"[\"'`]{quoted}(?:/[^\"'`]*)?[\"'`]", text) or re.search(rf"\b{quoted}\b", scripts):
+                continue
+            if name.startswith("@types/") or (name == "react-dom" and re.search(r"[\"']react-dom/", text)):
+                continue
+            found.append({"path": manifest, "line": facts.line_of(raw, '"' + name + '"'), "rule": "unused_dependency",
+                          "confidence": "medium", "summary": f"dependency {name} is never imported"})
     return found
 
 
 def collect(project: Path, files: list[str]) -> dict:
     other = "\n".join(facts.read_text(project / f) or "" for f in files
-                      if Path(f).suffix not in (".py", ".md") and Path(f).suffix not in JS and not f.startswith(".factory/")
+                      if Path(f).suffix not in (".py", ".md") and Path(f).suffix not in audit_dead_js.JS
+                      and not f.startswith(".factory/") and (project / f).is_file()
                       and (project / f).stat().st_size < 1_000_000)
     py_dead, py_doubt = _python(project, files, other)
-    js_dead, js_doubt = _javascript(project, files)
+    js_dead, js_doubt = audit_dead_js.collect(project, files, other)
     return {"findings": py_dead + js_dead + _npm_deps(project, files), "doubt": py_doubt + js_doubt}

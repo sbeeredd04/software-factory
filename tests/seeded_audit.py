@@ -43,10 +43,10 @@ FILES = {
         "    # return the result\n"
         "    return result\n"
         "\n\n"
-        "def handler(event):\n"
+        "def handle_event(event):\n"
         "    return event\n"
         "\n\n"
-        "DISPATCH = {\"event\": \"handler\"}\n"
+        "DISPATCH = {\"event\": \"handle_event\"}\n"
         "print(os.sep)\n"
     ),
     "app/cli.py": (
@@ -56,10 +56,10 @@ FILES = {
         "from app.core import total\n"
         "\n\n"
         "def by_name(name):\n"
-        "    return getattr(core, name)\n"
+        "    return getattr(core, f\"handle_{name}\")\n"
         "\n\n"
         "def cli_main():\n"
-        "    print(total([1, 2]), by_name('handler'))\n"
+        "    print(total([1, 2]), by_name('event'))\n"
     ),
     "tests/test_core.py": (
         "from app.core import total\n"
@@ -160,7 +160,7 @@ LOOK_ALIKES = [
     ("docs", "README.md", "path/to/your"),
     ("docs", "README.md", "example.com"),
     ("deadcode", "app/core.py", "def used_helper"),
-    ("deadcode", "app/core.py", "def handler"),
+    ("deadcode", "app/core.py", "def handle_event"),
     ("deadcode", "app/cli.py", "def by_name"),
     ("deadcode", "app/cli.py", "def cli_main"),
     ("deadcode", "tests/test_core.py", "def test_total"),
