@@ -1,0 +1,15 @@
+sha256 of label files (in /private/tmp/claude-501/s/920867281542/scratchpad/audit-blind2/labels):
+8f9f8c10971f3427fb71f22ee74abca7683e2850f8a271b62182d882d61ec1e4  habit-board.labels.json
+60b7f0bf44781b5a3f6751a48b0699ab8c14190421012e2df476fca42d214bc6  mdlinkcheck.labels.json
+558f5bfd2729f6f6b2401a63754b1eeda9e2122eb97131b536ec88c603a50f9e  notify-svc.labels.json
+0bf889ef1563e822cad353991acd84f77a24eb42d2eb29c201f76e91bd725415  retrykit.labels.json
+2d69329336e69c0556d545620f1674f0bf1abe1a657b4f3cbe5aaffce81cce43  stockctl.labels.json
+9d680ef7396d42c76ff408b7db7e8d5675386490e7003383b11b61b5967ede0d  weatherdash.labels.json
+
+repo HEADs (in /private/tmp/claude-501/s/920867281542/scratchpad/audit-blind2/repos):
+stockctl 337c8e46cf4fd6fa2334238fc0afac115d92c2fe
+retrykit 7b7a7f73ea4e18a2272ae619a3806e14cc4e4be6
+notify-svc b951c408cd39bdf6cb59a263d1db394a74ed23b4
+mdlinkcheck 1a40cf0d82d41a5a2d7dbc9ca15eb29f09b4299c
+habit-board 8388971878a6e12d727f5654eddcccb1458cbcc7
+weatherdash 68b19808f1ca640649c2a7d71d10f14fdb1030e3
