@@ -68,3 +68,20 @@ def test_a_pass_with_no_binding_is_refused(cli, project: Path):
     path.write_text(json.dumps(doc), encoding="utf-8")
     code, data = land(cli, lane, "t1")
     assert code == 1 and data["error"]["code"] == "unbound_verdict", data
+
+
+def test_a_non_lane_seal_refuses_an_edit_after_verify(cli, project: Path):
+    from test_lean import DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0 and data["verdict"] == "pass", data
+    (project / "value.txt").write_text("new\nmore\n", encoding="utf-8")
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 1 and data["error"]["code"] == "patch_changed", data
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 0 and data["phase"] == "done", data
