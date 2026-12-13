@@ -17,7 +17,7 @@ from factory_cli import config, runs
 from factory_cli.common import Context, FactoryError
 
 # Kernel bookkeeping the CLI writes itself; it is not part of the change.
-_BOOKKEEPING = re.compile(r"\.factory/runs/[^/]+\.(?:json|lock)\Z")
+_BOOKKEEPING = re.compile(r"\.factory/(?:runs/[^/]+\.(?:json|lock)|profile/.*|audit/.*)\Z")
 # Factory state the loop writes on purpose (tickets, intent), and bytecode caches a project
 # that does not ignore them leaves untracked. They still meet the protected-path check, but
 # their lines do not count toward the size of the change (one r1 run read 1,263 lines of

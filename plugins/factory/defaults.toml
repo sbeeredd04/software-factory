@@ -15,6 +15,10 @@ protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings
 medium_lines = 150
 high_lines = 600
 
+[profile]
+# Seconds `factory profile prove` allows each candidate command in its scratch worktree.
+timeout_seconds = 300
+
 [checks]
 # Commands the project uses to test and lint; setup allows exactly these.
 test = []

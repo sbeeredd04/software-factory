@@ -21,10 +21,12 @@ FROZEN_REASON = (
 KERNEL_REASON = (
     "{path} is factory kernel state. Change it only through factory commands: "
     "factory run for run records, factory intent append and factory intent render for intent, "
-    "factory setup or factory repair for installed.json, factory feature for features.json. Do not write, move or delete it directly."
+    "factory setup or factory repair for installed.json, factory feature for features.json, "
+    "factory profile prove for profile/recipe.toml, factory audit save for audit reports. "
+    "Do not write, move or delete it directly."
 )
-KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json")
-KERNEL_DIRS = ("", "runs", "intent")  # "" is .factory itself
+KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml")
+KERNEL_DIRS = ("", "runs", "intent", "profile", "audit")  # "" is .factory itself
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
     "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "jq", "mkdir", "factory",
@@ -67,7 +69,7 @@ def _kernel(ctx: Context, path: Path) -> bool:
         except ValueError:
             continue
         rel = "" if rel == "." else rel
-        if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", *(f"{f}/" for f in KERNEL_FILES))):
+        if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", "audit/", *(f"{f}/" for f in KERNEL_FILES))):
             return True
     return False
 

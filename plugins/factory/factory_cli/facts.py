@@ -1,0 +1,314 @@
+"""Repo facts read from files alone: languages, package managers, candidate commands, CI steps.
+
+Nothing here runs a project command or writes a file. `factory diagnose`, `factory profile prove`
+and the setup audit share it. A candidate is a command the repo's own files name, with the
+`file:line` it came from and the files it reads (its inputs, hashed by the recipe).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shlex
+import subprocess
+import tomllib
+from pathlib import Path
+
+LANGUAGES = {
+    ".py": "python", ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript",
+    ".ts": "typescript", ".tsx": "typescript", ".go": "go", ".rs": "rust", ".rb": "ruby", ".java": "java",
+    ".kt": "kotlin", ".sh": "shell", ".c": "c", ".h": "c", ".cpp": "cpp", ".cs": "csharp", ".php": "php",
+    ".swift": "swift",
+}
+LOCKFILES = {
+    "package-lock.json": "npm", "yarn.lock": "yarn", "pnpm-lock.yaml": "pnpm", "bun.lockb": "bun",
+    "poetry.lock": "poetry", "uv.lock": "uv", "Pipfile.lock": "pipenv", "requirements.txt": "pip",
+    "go.mod": "go", "Cargo.toml": "cargo", "Gemfile.lock": "bundler", "composer.lock": "composer",
+}
+SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".factory", "dist", "build", ".tox"}
+PY_CONFIGS = ("pytest.ini", "pyproject.toml", "setup.cfg", "tox.ini", "conftest.py")
+PY_DEPS = ("requirements.txt", "requirements-dev.txt", "poetry.lock", "uv.lock", "Pipfile.lock")
+NODE_LOCKS = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml")
+NPM_DEFAULT_TEST = "no test specified"
+_SHELL_META = re.compile(r"[;&|<>`$()\n]")
+RECOGNISED = re.compile(
+    r"\A(?:python3? -m (?:pytest|unittest)|pytest|npm (?:test|run [\w:.-]+)|yarn [\w:.-]+|pnpm (?:run )?[\w:.-]+"
+    r"|go (?:test|vet)|cargo (?:test|clippy)|make [\w.-]+|ruff check|flake8|mypy|npx (?:eslint|jest|vitest)"
+    r"|eslint|node --test)(?:\s|\Z)"
+)
+
+
+def git_files(root: Path) -> list[str]:
+    """Tracked and untracked, not ignored, files; a walk that skips dependency dirs without git."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8", "replace")
+        return sorted(name for name in out.split("\0") if name and (root / name).is_file())
+    except (OSError, subprocess.CalledProcessError):
+        found = []
+        for path in root.rglob("*"):
+            rel = path.relative_to(root)
+            if path.is_file() and not SKIP_DIRS.intersection(rel.parts):
+                found.append(rel.as_posix())
+        return sorted(found)
+
+
+def read_text(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def sha256(path: Path) -> str:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return "absent"
+
+
+def line_of(text: str, needle: str) -> int:
+    for number, line in enumerate(text.splitlines(), 1):
+        if needle in line:
+            return number
+    return 1
+
+
+def languages(files: list[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for name in files:
+        lang = LANGUAGES.get(Path(name).suffix.lower())
+        if lang:
+            counts[lang] = counts.get(lang, 0) + 1
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
+
+
+def package_managers(files: list[str]) -> list[dict]:
+    return [{"manager": LOCKFILES[name], "file": name} for name in files if name in LOCKFILES]
+
+
+def _candidate(kind: str, command: str, runner: str, source: str, inputs: list[str]) -> dict:
+    return {"kind": kind, "command": command, "runner": runner, "source": source, "inputs": sorted(set(inputs))}
+
+
+def _node_runner(script: str) -> str:
+    for word, runner in (("node --test", "node-test"), ("jest", "jest"), ("vitest", "vitest"), ("mocha", "mocha"),
+                         ("eslint", "eslint")):
+        if word in script:
+            return runner
+    return "npm-script"
+
+
+def package_json(root: Path) -> dict | None:
+    text = read_text(root / "package.json")
+    if text is None:
+        return None
+    try:
+        doc = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
+def _node(root: Path, files: list[str]) -> list[dict]:
+    doc = package_json(root)
+    if doc is None:
+        return []
+    text = read_text(root / "package.json") or ""
+    scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
+    tool = "yarn" if "yarn.lock" in files else "pnpm" if "pnpm-lock.yaml" in files else "npm"
+    inputs = ["package.json", *[name for name in NODE_LOCKS if name in files]]
+    found = []
+    for key, kind in (("test", "test"), ("lint", "lint")):
+        script = scripts.get(key)
+        if not isinstance(script, str):
+            continue
+        command = f"{tool} test" if key == "test" else f"{tool} run lint"
+        needle = '"' + key + '"'
+        found.append(_candidate(kind, command, _node_runner(script), f"package.json:{line_of(text, needle)}", inputs))
+    return found
+
+
+def _pytest_source(root: Path, files: list[str]) -> str | None:
+    for name, marker in (("pytest.ini", "[pytest]"), ("pyproject.toml", "[tool.pytest"),
+                         ("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):
+        text = read_text(root / name) if name in files else None
+        if text and marker in text:
+            return f"{name}:{line_of(text, marker)}"
+    if "conftest.py" in files or any(name.endswith("/conftest.py") for name in files):
+        return "conftest.py:1" if "conftest.py" in files else f"{next(n for n in files if n.endswith('/conftest.py'))}:1"
+    tests = [name for name in files if re.search(r"(?:\A|/)test_[^/]*\.py\Z|_test\.py\Z", name)]
+    if tests:
+        text = read_text(root / tests[0]) or ""
+        if "import unittest" in text and "pytest" not in text:
+            return None
+        return f"{tests[0]}:1"
+    return None
+
+
+def _python(root: Path, files: list[str]) -> list[dict]:
+    if not any(name.endswith(".py") for name in files):
+        return []
+    inputs = [name for name in (*PY_CONFIGS, *PY_DEPS) if name in files]
+    found = []
+    source = _pytest_source(root, files)
+    if source:
+        found.append(_candidate("test", "python3 -m pytest -q", "pytest", source, inputs))
+    else:
+        tests = [n for n in files if re.search(r"(?:\A|/)test_[^/]*\.py\Z", n)]
+        if tests:
+            start = "tests" if any(n.startswith("tests/") for n in tests) else "."
+            found.append(_candidate("test", f"python3 -m unittest discover -s {start}", "unittest",
+                                    f"{tests[0]}:1", inputs))
+    pyproject = read_text(root / "pyproject.toml") if "pyproject.toml" in files else None
+    for name in ("ruff.toml", ".ruff.toml"):
+        if name in files:
+            found.append(_candidate("lint", "ruff check .", "ruff", f"{name}:1", [name]))
+            break
+    else:
+        if pyproject and "[tool.ruff" in pyproject:
+            found.append(_candidate("lint", "ruff check .", "ruff", f"pyproject.toml:{line_of(pyproject, '[tool.ruff')}",
+                                    ["pyproject.toml"]))
+    if ".flake8" in files:
+        found.append(_candidate("lint", "flake8", "flake8", ".flake8:1", [".flake8"]))
+    return found
+
+
+def _other(root: Path, files: list[str]) -> list[dict]:
+    found = []
+    if "go.mod" in files:
+        found.append(_candidate("test", "go test ./...", "go", "go.mod:1", [n for n in ("go.mod", "go.sum") if n in files]))
+    if "Cargo.toml" in files:
+        found.append(_candidate("test", "cargo test", "cargo", "Cargo.toml:1",
+                                [n for n in ("Cargo.toml", "Cargo.lock") if n in files]))
+    text = read_text(root / "Makefile") if "Makefile" in files else None
+    for target in ("test", "lint"):
+        if text and re.search(rf"^{target}\s*:", text, re.M):
+            line = next(i for i, l in enumerate(text.splitlines(), 1) if re.match(rf"{target}\s*:", l))
+            found.append(_candidate(target, f"make {target}", "make", f"Makefile:{line}", ["Makefile"]))
+    return found
+
+
+def ci_steps(root: Path, files: list[str]) -> list[dict]:
+    """Every `run:` command in GitHub workflow files, one line each, with file:line."""
+    steps = []
+    for name in files:
+        if not re.match(r"\A\.github/workflows/[^/]+\.ya?ml\Z", name):
+            continue
+        lines = (read_text(root / name) or "").splitlines()
+        index = 0
+        while index < len(lines):
+            match = re.match(r"\A(\s*)(?:-\s+)?run:\s*(.*)\Z", lines[index])
+            index += 1
+            if not match:
+                continue
+            value = match.group(2).strip()
+            if value and value[0] not in "|>":
+                steps.append({"file": name, "line": index, "command": value.strip("'\"")})
+                continue
+            indent = len(match.group(1))
+            while index < len(lines) and (not lines[index].strip() or len(lines[index]) - len(lines[index].lstrip()) > indent):
+                if lines[index].strip():
+                    steps.append({"file": name, "line": index + 1, "command": lines[index].strip()})
+                index += 1
+    return steps
+
+
+def recognised(command: str) -> bool:
+    """A single test or lint runner invocation with no shell syntax: safe to offer for a prove."""
+    return bool(RECOGNISED.match(command)) and not _SHELL_META.search(command)
+
+
+def _ci_candidates(steps: list[dict], have: set[str]) -> list[dict]:
+    found = []
+    for step in steps:
+        command = step["command"]
+        if command in have or not recognised(command):
+            continue
+        kind = "lint" if re.search(r"lint|ruff|flake8|eslint|mypy|vet|clippy", command) else "test"
+        if kind == "test" and not re.search(r"test|pytest|jest|vitest|unittest", command):
+            continue
+        have.add(command)
+        found.append(_candidate(kind, command, runner_of(command), f"{step['file']}:{step['line']}", [step["file"]]))
+    return found
+
+
+def candidates(root: Path, files: list[str] | None = None) -> list[dict]:
+    files = git_files(root) if files is None else files
+    found = [*_python(root, files), *_node(root, files), *_other(root, files)]
+    have = {item["command"] for item in found}
+    return found + _ci_candidates(ci_steps(root, files), have)
+
+
+def runner_of(command: str, root: Path | None = None) -> str:
+    """The test runner a command invokes, as far as the words tell; npm scripts read package.json."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return "unknown"
+    text = " ".join(words)
+    if re.search(r"(?:\A|\s|/)(?:pytest|py\.test)(?:\s|\Z)", text) or "-m pytest" in text:
+        return "pytest"
+    if "-m unittest" in text:
+        return "unittest"
+    if text.startswith("go test"):
+        return "go"
+    if text.startswith("cargo test"):
+        return "cargo"
+    if text.startswith("node --test"):
+        return "node-test"
+    for word in ("jest", "vitest", "mocha", "eslint", "ruff", "flake8"):
+        if re.search(rf"(?:\A|\s|/){word}(?:\s|\Z)", text):
+            return word
+    if root is not None and words and words[0] in ("npm", "yarn", "pnpm"):
+        doc = package_json(root) or {}
+        scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
+        key = words[1] if len(words) > 1 and words[1] != "run" else (words[2] if len(words) > 2 else "")
+        script = scripts.get(key)
+        if isinstance(script, str):
+            return _node_runner(script)
+    return "unknown"
+
+
+def inputs_for(root: Path, command: str, files: list[str] | None = None) -> list[str]:
+    """The files a command reads by its runner: configs, manifests and lockfiles, plus paths it names."""
+    files = git_files(root) if files is None else files
+    runner = runner_of(command, root)
+    names: list[str] = []
+    if runner in ("pytest", "unittest"):
+        names += [n for n in (*PY_CONFIGS, *PY_DEPS) if n in files]
+    if runner in ("node-test", "jest", "vitest", "mocha", "eslint", "npm-script") or command.split()[:1] in (["npm"], ["yarn"], ["pnpm"]):
+        names += ["package.json", *[n for n in NODE_LOCKS if n in files]]
+    if runner == "go":
+        names += [n for n in ("go.mod", "go.sum") if n in files]
+    if runner == "cargo":
+        names += [n for n in ("Cargo.toml", "Cargo.lock") if n in files]
+    if runner == "ruff":
+        names += [n for n in ("ruff.toml", ".ruff.toml", "pyproject.toml") if n in files]
+    if command.startswith("make "):
+        names.append("Makefile")
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        words = []
+    names += [w for w in words[1:] if not w.startswith("-") and (root / w).is_file()]
+    return sorted(set(names))
+
+
+def hashes(root: Path, paths: list[str]) -> list[dict]:
+    return [{"path": path, "sha256": sha256(root / path)} for path in sorted(set(paths))]
+
+
+def changed(root: Path, recorded: list[dict]) -> list[str]:
+    return [item["path"] for item in recorded if sha256(root / item["path"]) != item.get("sha256")]
+
+
+def read_toml(path: Path) -> dict | None:
+    try:
+        with path.open("rb") as handle:
+            return tomllib.load(handle)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None

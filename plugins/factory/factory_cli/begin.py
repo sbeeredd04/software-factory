@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, intent, project, runs, setup, tickets
+from factory_cli import config, intent, profile, project, runs, setup, tickets
 from factory_cli.common import Context, FactoryError, atomic_write
 
 LANES = ("fast", "full", "high")
@@ -172,6 +172,7 @@ def begin(
             "unhealthy",
             f"project is not healthy ({codes}); run factory:setup, then factory begin again",
         )
+    recipe = profile.ensure_fresh(ctx)  # lazy re-prove when an input changed; None without a recipe
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None
@@ -207,7 +208,7 @@ def begin(
         and not runs.approved(record)
         and record["phase"] in ("plan", "ground", "intake", "parked")
     )
-    return {
+    result = {
         "lane": chosen,
         "phase": record["phase"],
         "session": session,
@@ -223,6 +224,9 @@ def begin(
         "created_run": created_run,
         "healthy": True,
     }
+    if recipe is not None:
+        result["recipe"] = recipe
+    return result
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
