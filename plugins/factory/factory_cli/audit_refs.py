@@ -141,8 +141,30 @@ def _command_problem(repo: Repo, doc: str, command: str) -> str | None:
     return None
 
 
-def _call_problem(repo: Repo, token: str) -> bool:
-    """True when a backticked code name (call, dotted name or plain identifier) is defined nowhere."""
+CODE_WORD = r"(?:functions?|methods?|class|classes|helpers?|decorators?|hooks?|calls?|called|invokes?|imports?|imported|def)"
+CODE_BEFORE = re.compile(rf"\b(?:{CODE_WORD}|from\s+\S+\s+import)\s*\Z", re.I)
+CODE_AFTER = re.compile(rf"\A\s*(?:{CODE_WORD}|returns?|raises?)\b", re.I)
+
+
+def _code_context(repo: Repo, line: str, token: str, parts: list[str]) -> bool:
+    """True when the line shows that a bare backticked name is code: a call, import or attribute context."""
+    if len(parts) > 1:
+        root = re.escape(parts[0])
+        return re.search(rf"(?<![\w$]){root}(?![\w$])", repo.source_text()) is not None
+    name = re.escape(parts[0])
+    if re.search(rf"(?<![\w$.]){name}\(|\bimport\s+(?:\{{[^}}]*)?\b{name}\b|\.{name}\b", line.replace(f"`{token}`", "")):
+        return True
+    for before, after in re.findall(rf"(.{{0,40}})`{name}`(.{{0,30}})", line):
+        if CODE_BEFORE.search(before) or CODE_AFTER.search(after):
+            return True
+    return False
+
+
+def _call_problem(repo: Repo, token: str, line: str = "") -> bool:
+    """True when a backticked code name (call, dotted name or plain identifier) is defined nowhere.
+
+    A name without parentheses counts only when the line shows it is code (see _code_context).
+    """
     match = CALL.match(token)
     if not match or not repo.source_text():
         return False
@@ -155,6 +177,8 @@ def _call_problem(repo: Repo, token: str) -> bool:
         if name in ("snake_case", "camelCase", "kebab_case", "PascalCase", "lowerCamelCase"):
             return False
         if not plain_code or len(name) < 4 or name.isupper() or re.fullmatch(r"[A-Z0-9_]+", name):
+            return False
+        if not _code_context(repo, line, token, parts):
             return False
     if parts[0] in JS_GLOBALS or parts[0] in STDLIB or hasattr(builtins, name) or hasattr(builtins, parts[0]):
         return False
@@ -245,7 +269,8 @@ def scan_doc(repo: Repo, doc: str, instruction: bool) -> list[dict]:
             problem = _command_problem(repo, doc, command)
             if problem:
                 add("dead_command", "high", f"{line.strip()}: {problem}")
-            for rule, confidence, summary in surface.command_problems(audit_cli.invocation(command)) if command else []:
+            columns = re.search(r"\S\s{2,}\S", command)  # an aligned listing, not a command line
+            for rule, confidence, summary in surface.command_problems(audit_cli.invocation(command)) if command and not columns else []:
                 add(rule, confidence, summary)
             continue
         for raw in LINK.findall(line):
@@ -271,7 +296,7 @@ def scan_doc(repo: Repo, doc: str, instruction: bool) -> list[dict]:
                     add(rule, confidence, summary)
             elif _path_problem(repo, doc, token):
                 add("stale_path", "high", f"{token} does not exist")
-            elif _call_problem(repo, token):
+            elif _call_problem(repo, token, line):
                 add("removed_symbol", "medium" if "(" in token else "low", f"{token} is defined nowhere in the source")
         if instruction and Path(doc).name == "CLAUDE.md":
             for ref in IMPORT.findall(line):

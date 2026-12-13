@@ -97,9 +97,12 @@ DOCS_REPO = {
         "Run `tally count --since 2d`.\n"
         "Call `Counter.tally_rows(rows)`.\n"
         "Call `Counter.drop_rows(rows)`.\n"
-        "Rows pass through `rowSieve` first.\n"
+        "Rows pass through the `rowSieve` helper first.\n"
         "See `fixtures/rows.csv`.\n"
         "Render `<Meter value={3} max={5} />` or `<Meter value={3} label=\"x\" />`.\n"
+        "Name a test after its behaviour, for example `rows_keep_order`.\n"
+        "There is no `rowCache` setting.\n"
+        "Read `stats.mean_value` from the response.\n"
     ),
 }
 
@@ -117,6 +120,11 @@ def docs_findings(tmp_path_factory) -> dict[int, str]:
 ])
 def test_doc_claims_checked_against_code(docs_findings, line, rule):
     assert docs_findings.get(line) == rule
+
+
+@pytest.mark.parametrize("line", [11, 12, 13])
+def test_bare_name_without_code_context_is_not_a_removed_symbol(docs_findings, line):
+    assert line not in docs_findings
 
 
 @pytest.mark.parametrize("line", [3, 6])
@@ -190,6 +198,7 @@ GAPS_REPO = {
         "Run `python tool.py --sort`.\n"
         "Run `python tool.py --limit 3`.\n"
         "Render `<Card title=\"a\" glossy />`.\n"
+        "```\ntool.py           sorts the rows\n```\n"
     ),
 }
 
@@ -205,6 +214,10 @@ def gaps(tmp_path_factory) -> dict:
 
 def test_flag_of_a_script_run_by_path_is_checked(gaps):
     assert gaps["docs"].get(3) == "unknown_flag" and 4 not in gaps["docs"]
+
+
+def test_aligned_file_listing_is_not_a_command(gaps):
+    assert 7 not in gaps["docs"]
 
 
 def test_props_typed_without_destructuring_are_checked(gaps):

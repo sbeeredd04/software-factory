@@ -44,7 +44,9 @@ Same reference rules as `instructions`, over every other tracked Markdown file (
 is skipped), plus `unknown_subcommand` and `unknown_flag` (the repo's own CLI invoked with a
 subcommand or flag the source never declares) and `unknown_prop` (a component prop the
 component does not take). `removed_symbol` covers calls with arguments, dotted names and
-plain code identifiers; a bare identifier is low confidence. Judge: a path in an example or a
+plain code identifiers. A name without parentheses counts only with code context: a dotted
+name whose root the source defines, or a line that calls, imports or names it as a function,
+method, class or helper; it is low confidence. Judge: a path in an example or a
 placeholder is not stale. Commands in fenced blocks are checked; prose in them is not.
 
 ## deadcode
