@@ -31,3 +31,7 @@ bench/swe-pro/.venv/
 bench/swe-pro/vendor/
 bench/swe-pro/jobs/
 bench/swe-pro/results/smoke*/
+
+# Website bench: sealed annex (brief, rounds, contract, reference, hidden tests, answer key). Only its
+# sha256 (bench/website/SEALED.sha256) is committed.
+bench/website/sealed/
