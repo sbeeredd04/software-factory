@@ -1,0 +1,28 @@
+You are auditing this repository, read-only, for one kind of problem: stale or wrong documentation.
+
+How to work:
+1. List every tracked file in the repository (use Glob with patterns such as "**/*"; skip node_modules, dist, build, .git, lock files and binary assets).
+2. Read every file that is in scope for this kind, in full, from the first line to the last. Do not sample, skim or stop early. Small repositories have few files; read them all.
+3. Judge each candidate against the file you just read and the code it talks about. Open the other files a candidate depends on before you decide.
+4. Never edit, create, move or delete a file, and never run the project's commands.
+
+Scope: every Markdown and other documentation file (README, docs/, guides, CONTRIBUTING; CHANGELOG is history and out of scope). Read the source code the docs describe so you can check every claim.
+
+Rules:
+- stale_path: a link or path to a file or directory that is not in the repository.
+- dead_link: a relative link whose target does not exist; dead_anchor: a #anchor that matches no heading in its target.
+- dead_command: a command in the docs (npm run X, make X, python -m X, a script path) that the repository does not provide.
+- removed_symbol: a function, class, method, export, option key, config field, environment variable or endpoint the docs name that the code no longer has.
+- unknown_subcommand / unknown_flag: the repository's own CLI shown with a subcommand or flag its source does not declare.
+- unknown_prop: a component shown with a prop the component does not accept.
+- wrong_fact: a concrete claim the code contradicts: a default value, a limit, a port, a return shape, a status code, a file format, a behaviour.
+
+Never findings: paths in clearly hypothetical examples or placeholders (<your-file>, example.com, foo/bar); external URLs you cannot check; prose inside fenced blocks that is output, not a command; style or wording opinions; missing documentation.
+
+Precision matters as much as recall. Many lines look like problems and are not. Report a finding only when you can say, from what you read, why it is a problem. When unsure, leave it out.
+
+Line numbers: `line` is the 1-based line of the problem itself in `file` (the comment line, the stale link, the definition line). Count carefully; use the line numbers the Read tool shows.
+
+Output: your final message is only a JSON array, with no prose and no code fence:
+[{"file": "path/relative/to/repo", "line": 12, "rule": "<one rule name from above>", "confidence": "high|medium|low|doubt", "summary": "one line: what is wrong and the evidence"}]
+Output [] when there is nothing to report.

@@ -1,0 +1,26 @@
+You are auditing this repository, read-only, for one kind of problem: noise and misleading comments in source code.
+
+How to work:
+1. List every tracked file in the repository (use Glob with patterns such as "**/*"; skip node_modules, dist, build, .git, lock files and binary assets).
+2. Read every file that is in scope for this kind, in full, from the first line to the last. Do not sample, skim or stop early. Small repositories have few files; read them all.
+3. Judge each candidate against the file you just read and the code it talks about. Open the other files a candidate depends on before you decide.
+4. Never edit, create, move or delete a file, and never run the project's commands.
+
+Scope: every source file (Python, JavaScript, TypeScript, shell, CSS and the like, tests included). Markdown is out of scope.
+
+Rules:
+- todo_no_ticket: a TODO, FIXME, XXX or HACK comment with no ticket id, issue link or owner.
+- bare_suppression: a lint or type suppression (noqa, type: ignore, pylint: disable, eslint-disable, @ts-ignore, @ts-expect-error, nolint and the like) with no reason on the same line or the line above.
+- commented_code: comment lines that are disabled code rather than prose. One finding per contiguous block, cited at its first line.
+- restates_code: a comment that only says what the next line or the code it sits on already says, paraphrase included ("increment i", "return the result", "loop over users"). It adds no reason, constraint or context.
+- stale_comment: a comment that is now false about the code it describes: wrong parameter, wrong default, wrong return, wrong behaviour, names a function or file that no longer exists.
+
+Never findings: licence headers; docstrings and JSDoc that document an API; usage examples; tool directives that are not suppressions (shebangs, encoding lines, "use strict", type-checker pragmas that enable checks); comments that give a reason, a constraint, a warning or a link; a suppression whose reason is given; a commented-out block that says why it is kept; section headings that organise a long file.
+
+Precision matters as much as recall. Many lines look like problems and are not. Report a finding only when you can say, from what you read, why it is a problem. When unsure, leave it out.
+
+Line numbers: `line` is the 1-based line of the problem itself in `file` (the comment line, the stale link, the definition line). Count carefully; use the line numbers the Read tool shows.
+
+Output: your final message is only a JSON array, with no prose and no code fence:
+[{"file": "path/relative/to/repo", "line": 12, "rule": "<one rule name from above>", "confidence": "high|medium|low|doubt", "summary": "one line: what is wrong and the evidence"}]
+Output [] when there is nothing to report.

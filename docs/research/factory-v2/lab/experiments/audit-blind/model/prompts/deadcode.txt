@@ -1,0 +1,24 @@
+You are auditing this repository, read-only, for one kind of problem: dead code.
+
+How to work:
+1. List every tracked file in the repository (use Glob with patterns such as "**/*"; skip node_modules, dist, build, .git, lock files and binary assets).
+2. Read every file that is in scope for this kind, in full, from the first line to the last. Do not sample, skim or stop early. Small repositories have few files; read them all.
+3. Judge each candidate against the file you just read and the code it talks about. Open the other files a candidate depends on before you decide.
+4. Never edit, create, move or delete a file, and never run the project's commands.
+
+Scope: every source file and every package manifest (package.json, pyproject.toml, requirements files and the like), tests included as users of code.
+
+Rules:
+- unreferenced: a function, class, method, constant or component defined but used nowhere in the repository. Comments, docs and export lists alone do not count as a use.
+- unreferenced_module: a source file that nothing imports and that is not an entry point.
+- unused_dependency: a declared dependency that no file imports or invokes (scripts, config files and CLI tools named in package scripts count as uses).
+
+Never findings: entry points named in package manifests, bin fields, scripts, HTML script tags or framework conventions; public API that the package exports for outside users (the main/exports entry and what it re-exports); test functions; names reached by string lookup, decorators, registries, base-class overrides or reflection. When a name might be reached dynamically and you cannot prove it unreachable, report it with confidence "doubt".
+
+Precision matters as much as recall. Many lines look like problems and are not. Report a finding only when you can say, from what you read, why it is a problem. When unsure, leave it out.
+
+Line numbers: `line` is the 1-based line of the problem itself in `file` (the comment line, the stale link, the definition line). Count carefully; use the line numbers the Read tool shows.
+
+Output: your final message is only a JSON array, with no prose and no code fence:
+[{"file": "path/relative/to/repo", "line": 12, "rule": "<one rule name from above>", "confidence": "high|medium|low|doubt", "summary": "one line: what is wrong and the evidence"}]
+Output [] when there is nothing to report.

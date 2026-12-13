@@ -51,7 +51,16 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout
 
 
+RAW_ONLY = False  # --raw: read raw/<tag>/<repo>.<kind>.json made elsewhere instead of running factory
+
+
 def collect(factory: Path, repo: Path, kind: str, raw_dir: Path) -> dict:
+    if RAW_ONLY:
+        path = raw_dir / f"{repo.name}.{kind}.json"
+        if not path.is_file():
+            print(f"WARN {repo.name} {kind}: no raw file {path}", file=sys.stderr)
+            return {"findings": [], "doubt": [], "error": "missing"}
+        return json.loads(path.read_text())
     proc = subprocess.run([str(factory), "audit", "collect", kind], cwd=repo, capture_output=True, text=True)
     out = raw_dir / f"{repo.name}.{kind}.json"
     if proc.returncode != 0:
@@ -131,9 +140,10 @@ def ratio(a: int, b: int) -> str:
 
 
 def report(factory: Path, tag: str, tally: dict, rows: list[dict], unmatched: list[dict]) -> str:
-    head = git(factory, "rev-parse", "HEAD").strip()
+    source = (f"Pre-made raw JSON in `raw/{tag}/` (--raw mode; factory not run)." if RAW_ONLY
+              else f"Factory checkout: `{factory}` at `{git(factory, 'rev-parse', 'HEAD').strip()}`.")
     out = [f"# Audit detectors on the frozen held-out set: {tag}", "",
-           f"Factory checkout: `{factory}` at `{head}`.",
+           source,
            f"Rule: caught if a candidate of the same kind in the same file is within +-{TOL} lines. "
            "Deadcode counts findings[] only; doubt[] is a separate column. Bar: recall >= 0.8 per kind.",
            "",
@@ -173,9 +183,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("checkout", type=Path)
     ap.add_argument("tag")
+    ap.add_argument("--raw", action="store_true", help="score existing raw/<tag>/ JSON; checkout is ignored")
     args = ap.parse_args()
+    global RAW_ONLY
+    RAW_ONLY = args.raw
     factory = args.checkout.resolve() / "plugins/factory/bin/factory"
-    if not factory.exists():
+    if not RAW_ONLY and not factory.exists():
         sys.exit(f"no factory CLI at {factory}")
     verify_frozen()
     tally, rows, unmatched = score(factory, args.tag)
