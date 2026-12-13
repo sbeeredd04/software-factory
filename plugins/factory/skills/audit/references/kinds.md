@@ -55,7 +55,8 @@ in fenced blocks are checked; prose in them is not.
 
 Candidates: `unreferenced` (a Python function, class or method, or a JavaScript function or class,
 named nowhere else in the repo; comments and export lists do not count as uses),
-`unreferenced_module` (a JavaScript file that exports code no file imports) and
+`unreferenced_module` (a JavaScript file that exports code no file imports, or a Python file no
+file imports that is not an entry point, a test, `__init__` or `__main__`) and
 `unused_dependency` (a dependency of any package.json that no file under it imports).
 `doubt` lists names reached by string, decorator, base-class override or a run-time lookup
 anywhere in the repo: keep one only when you can show it is unreachable. Entry points named in

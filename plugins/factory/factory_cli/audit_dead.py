@@ -11,6 +11,10 @@ name a run-time lookup anywhere in the repo can reach (`getattr(x, f"cmd_{n}")` 
 `getattr(module, name)` reaches that module's public names, `importlib.import_module(f"pkg.{n}")` reaches
 `pkg/*`, `globals()[name]` and module `__getattr__` reach their own file); a method of a class
 with a base defined outside the repo; and a name another non-Python file mentions.
+`unreferenced_module` (medium): a Python file no other file imports, except tests, `__init__`,
+`__main__`, files with a `__main__` guard and files a packaging or other non-Python file names
+(entry points, configured scripts); doubt when a run-time import or a string can reach it or it
+sits in a script folder.
 
 JavaScript and TypeScript: see `audit_dead_js`. Unused npm `dependencies`: never imported or
 required and not named in a script (medium). Go, Rust and other languages are not scanned.
@@ -160,7 +164,67 @@ def _definitions(tree: ast.Module, local_classes: set[str]) -> list[tuple[ast.AS
     return found
 
 
-def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict], list[dict]]:
+SCRIPT_DIRS = ("scripts/", "bin/", "tools/", "examples/", "docs/", "benchmarks/")
+NOT_MODULES = ("__init__.py", "__main__.py", "conftest.py", "setup.py", "manage.py", "main.py", "app.py", "wsgi.py",
+               "asgi.py", "noxfile.py", "fabfile.py")
+
+
+def _imports(rel: str, tree: ast.Module) -> set[str]:
+    """Every dotted module name an import in the file can load, with relative imports resolved."""
+    package = _module_name(rel).split(".") if Path(rel).name == "__init__.py" else _module_name(rel).split(".")[:-1]
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = package[:len(package) - node.level + 1] if node.level else []
+            module = ".".join([*base, *(node.module.split(".") if node.module else [])])
+            names = [module, *(f"{module}.{alias.name}" if module else alias.name for alias in node.names)]
+        else:
+            continue
+        for name in filter(None, names):
+            parts = name.split(".")
+            found |= {".".join(parts[:n]) for n in range(1, len(parts) + 1)}
+    return found
+
+
+def _is_entry(rel: str, tree: ast.Module, text: str, docs: str) -> bool:
+    """A file run directly: a __main__ guard, named by a packaging or other non-Python file, or run
+    by a command in the docs (`python path/x.py`, `python -m pkg.x`)."""
+    for node in tree.body:
+        if isinstance(node, ast.If) and "__main__" in ast.unparse(node.test):
+            return True
+    parts = _module_name(rel).split(".")
+    dotted = [".".join(parts[n:]) for n in range(len(parts) - 1)]
+    pattern = "|".join([*(rf"(?<![\w.]){re.escape(d)}(?![\w])" for d in dotted),
+                        rf"(?<![\w.-]){re.escape(Path(rel).name)}\b", rf"(?<![\w.]){re.escape(parts[-1])}:\w"])
+    run = rf"python[\d.]*\s+(?:-m\s+(?:{'|'.join(map(re.escape, dotted or parts))})(?![\w.])|\S*{re.escape(Path(rel).name)}\b)"
+    return bool(re.search(pattern, text) or re.search(run, docs))
+
+
+def _modules(trees: dict[str, ast.Module], text: str, docs: str, strings: set[str],
+             reached: set[str]) -> tuple[list[dict], list[dict]]:
+    """`unreferenced_module`: a Python file no other file imports that is not an entry point."""
+    imported: dict[str, set[str]] = {rel: _imports(rel, tree) for rel, tree in trees.items()}
+    dead, doubt = [], []
+    for rel, tree in trees.items():
+        if _is_test(rel) or Path(rel).name in NOT_MODULES or not tree.body or _is_entry(rel, tree, text, docs):
+            continue
+        parts = _module_name(rel).split(".")
+        names = {".".join(parts[n:]) for n in range(len(parts))}
+        if any(names & found for other, found in imported.items() if other != rel):
+            continue
+        item = {"path": rel, "line": 1, "rule": "unreferenced_module"}
+        reason = ("a run-time import can load it" if rel in reached else "its name is in a string" if parts[-1] in strings
+                  else "in a script folder; it may be run directly" if rel.startswith(SCRIPT_DIRS) else None)
+        if reason:
+            doubt.append({**item, "confidence": "doubt", "summary": f"{rel}: {reason}"})
+        else:
+            dead.append({**item, "confidence": "medium", "summary": f"{rel} is never imported"})
+    return dead, doubt
+
+
+def _python(project: Path, files: list[str], other_text: str, docs: str = "") -> tuple[list[dict], list[dict]]:
     trees: dict[str, ast.Module] = {}
     for rel in files:
         if rel.endswith(".py") and not rel.startswith(".factory/"):
@@ -212,7 +276,8 @@ def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict
                 doubt.append({**item, "confidence": "doubt", "summary": f"{name}: {reason}"})
             else:
                 dead.append({**item, "confidence": "high" if name.startswith("_") else "medium"})
-    return dead, doubt
+    mod_dead, mod_doubt = _modules(trees, packaging + "\n" + other_text, docs, strings, reached)
+    return mod_dead + dead, mod_doubt + doubt
 
 
 def _npm_deps(project: Path, files: list[str]) -> list[dict]:
@@ -244,6 +309,7 @@ def collect(project: Path, files: list[str]) -> dict:
                       if Path(f).suffix not in (".py", ".md") and Path(f).name not in LOCKFILES and Path(f).suffix not in audit_dead_js.JS
                       and not f.startswith(".factory/") and (project / f).is_file()
                       and (project / f).stat().st_size < 1_000_000)
-    py_dead, py_doubt = _python(project, files, other)
+    docs = "\n".join(facts.read_text(project / f) or "" for f in files if Path(f).suffix == ".md" and (project / f).is_file())
+    py_dead, py_doubt = _python(project, files, other, docs)
     js_dead, js_doubt = audit_dead_js.collect(project, files, other)
     return {"findings": py_dead + js_dead + _npm_deps(project, files), "doubt": py_doubt + js_doubt}
