@@ -12,7 +12,7 @@ from conftest import PLUGIN
 @pytest.mark.parametrize("skill", ["loop", "start"])
 def test_a_skill_ends_each_ticket_by_asking_factory_next(skill: str):
     text = (PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
-    step = re.search(r"\*\*Continue\.\*\*(.*?)(?:\n\d+\. \*\*|\n## |\Z)", text, re.S)
+    step = re.search(r"\*\*(?:\d+\. )?Continue\.\*\*(.*?)(?:\n\d+\. \*\*|\n## |\Z)", text, re.S)
     assert step, f"{skill} has no Continue step"
     assert "factory next --session" in step.group(1) and "ticket: null" in step.group(1)
 
