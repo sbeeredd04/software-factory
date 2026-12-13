@@ -151,10 +151,10 @@
 - **Subscription usage.** Scheduled tasks draw down subscription usage the same way interactive sessions do. No quota numbers are published [U].
 - **Workflows and teams.** Up to 16 concurrent agents by default (workflows.md). Concurrent-subagent limit value not read [U].
 
-**Sizing 10,000 PRs per month [I; uses owner's CONTEXT numbers, not PR data].**
+**Sizing 10,000 PRs per month [I; uses CONTEXT.md numbers, not PR data].**
 - Averaged over 24 hours, that is about 14 PRs per hour. A per-account routine cap of 100 per hour is not binding on average. A single API-triggered task caps at 30 per hour, so bursts need several tasks or a queue.
 - Request rate: 14 runs per hour times 53.7 turns per run is about 750 requests per hour, or about 12.5 RPM. That is far below the Scale-tier 10,000 RPM. ITPM depends on uncached input, which I cannot estimate from the docs.
-- Spend: the owner's HARD-51 figures give $28.19 over 46 factory tasks, about $0.61 per task, and $7.84 over 46 baseline tasks, about $0.17 per task. At 10,000 per month that is roughly $6,100 (factory) and $1,700 (baseline). Both exceed the $1,000 Build-tier spend cap. Neither exceeds the $200,000 Scale cap. These are SWE-bench Pro task costs from client estimates, not PR costs or billed amounts.
+- Spend: the HARD-51 figures in CONTEXT.md give $28.19 over 46 factory tasks, about $0.61 per task, and $7.84 over 46 baseline tasks, about $0.17 per task. At 10,000 per month that is roughly $6,100 (factory) and $1,700 (baseline). Both exceed the $1,000 Build-tier spend cap. Neither exceeds the $200,000 Scale cap. These are SWE-bench Pro task costs from client estimates, not PR costs or billed amounts.
 - GitHub Actions minutes for 10,000 runs are not quantified in the docs [U].
 - Conclusion [I]: on subscription routines, the constraint is the unpublished quota. On the API path, the constraint is the spend tier, not RPM.
 

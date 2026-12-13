@@ -1,0 +1,27 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/auth/touchid/api_test.go
+@@SRCFILES lib/auth/touchid/api.go lib/auth/touchid/api_darwin.go lib/auth/touchid/api_other.go lib/auth/touchid/credentials.h lib/auth/touchid/credentials.m tool/tsh/mfa.go
+@@AGENT head exit=0 secs=17
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.111s
+@@AGENT fairbase exit=2 secs=26
+FAIL	github.com/gravitational/teleport/lib/auth/touchid [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=28
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.106s
+@@AGENT mut:m02 exit=1 secs=30
+--- FAIL: TestRegister_rollback (0.01s)
+        	Error Trace:	api_test.go:265
+        	Error:      	Received unexpected error:
+        	Messages:   	Rollback failed
+FAIL
+FAIL	github.com/gravitational/teleport/lib/auth/touchid	0.108s
+FAIL
+@@AGENT mut:m03 exit=0 secs=32
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.107s
+@@AGENT mut:m04 exit=0 secs=33
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.125s
+@@AGENT mut:m05 exit=0 secs=34
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.118s
+@@AGENT mut:m06 exit=0 secs=36
+ok  	github.com/gravitational/teleport/lib/auth/touchid	0.110s
+@@DONE

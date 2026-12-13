@@ -1,7 +1,7 @@
 # Factory v2 research: questions and method
 
 Research date: 2026-11-27. Status: research complete; see [SYNTHESIS.md](SYNTHESIS.md).
-Owner positions going into design: [POSITIONS.md](POSITIONS.md).
+Project positions going into design: [POSITIONS.md](POSITIONS.md).
 Understanding comes before design; no v2 design decisions are made here.
 
 ## Framing

@@ -46,4 +46,4 @@ HARD-51 (SWE-bench Pro) showed the current factory at no better pass rate for 3.
 | [06-evaluation.md](06-evaluation.md) | §14 Hypotheses; §15 Experiments (E1 Ambig-SWE, E2 todo++); §16 Kill criteria; §17 Threats |
 | [07-evidence-and-roadmap.md](07-evidence-and-roadmap.md) | §18 HARD-51 losses; §19 Current gaps; §20 Roadmap; §21 Concept; §22 References |
 
-Related: [post-mortem handoff](../../../handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md), [owner positions](../../../archive/research/factory-v2/POSITIONS.md).
+Related: [post-mortem handoff](../../../handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md), [project positions](../../../archive/research/factory-v2/POSITIONS.md).

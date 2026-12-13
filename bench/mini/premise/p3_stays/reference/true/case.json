@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "A night is taken when check_in <= day < check_out."
+}

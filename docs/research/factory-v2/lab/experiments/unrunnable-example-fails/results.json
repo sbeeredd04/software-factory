@@ -1,0 +1,30 @@
+{
+ "kernel": "working tree after H8 change",
+ "P1": "3 frozen examples: before the change 2 of 3 failed as predicted (the unrunnable file was 'skipped'; the all-unrunnable folder returned no evidence and verify passed on the change test), after it all 3 pass",
+ "P2": {
+  "tickets": 14,
+  "files": 54,
+  "flagged": [],
+  "not_examples": [
+   ".factory/tickets/base-pass-evidence/examples/NO_REJECT.md",
+   ".factory/tickets/go-sibling-regression/examples/NO_REJECT.md"
+  ],
+  "falsified": false
+ },
+ "P3": {
+  "n": 76,
+  "flagged": [
+   "15__accept-get-exporter_test.go.txt",
+   "16__reject-unsupported-exporter_test.go.txt",
+   "17__accept-config-defaults_test.go.txt",
+   "42__accept_send_enabled_test.go.txt",
+   "43__reject_disabled_test.go.txt",
+   "50__accept-single-key-or.md"
+  ],
+  "non_examples": [
+   "18__run-examples.sh (runnable)"
+  ],
+  "note": "descriptive: computed from H7 p2-replay.json"
+ },
+ "P2_regression": "Verify of this ticket found what the P2 scan missed: t1-regression-set's reject-regression-pass-is-not-discrimination builds a ticket whose only example is a prose .md note and expects a 'discriminate' fail. The new unrunnable fail suppressed that item, because _needs_discrimination returned early on any fail. Fixed: an unrunnable-example fail does not count as discrimination evidence. P2 as scanned held (0 of 54 files flagged); its scope was too narrow, since it did not cover the tickets the examples build."
+}

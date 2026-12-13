@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES openlibrary/tests/solr/test_update_work.py
+@@SRCFILES openlibrary/solr/update_work.py scripts/solr_updater.py
+@@AGENT head exit=0
+======================= 63 passed, 113 warnings in 0.52s =======================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+collected 0 items / 1 error
+ImportError while importing test module '/app/openlibrary/tests/solr/test_update_work.py'.
+E   ImportError: cannot import name 'SolrUpdateState' from 'openlibrary.solr.update_work' (/app/openlibrary/solr/update_work.py)
+------------------------------- Captured stderr --------------------------------
+========================= 4 warnings, 1 error in 0.45s =========================
+@@REGRESS base skipped
+@@DONE

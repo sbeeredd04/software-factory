@@ -1,0 +1,24 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/config/test_manager.py
+@@SRCFILES lib/ansible/config/manager.py
+@@AGENT head exit=0
+============================== 79 passed in 0.12s ==============================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': 'a'
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+E   ValueError: cannot convert NaN to integer
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': '1.1'
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': -1.1
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+@@REGRESS base skipped
+@@DONE

@@ -1,10 +1,10 @@
 # Harvest: lessons, intent and the environment, mapped onto the v2.0 plan (draft, 2026-12-04)
 
-Status: a draft record, not a decision. It changes no other file in this plan. Corrections to D6, D9, CONVERGED and the principles map are listed in §6 as proposals awaiting owner rulings. No skill, rule or hook loads this file.
+Status: a draft record, not a decision. It changes no other file in this plan. Corrections to D6, D9, CONVERGED and the principles map are listed in §6 as proposals awaiting rulings. No skill, rule or hook loads this file.
 
 ## What this is
 
-The owner asked that the theory hold in this repository and that everything collected over time be gathered in one place. That covers:
+The aim is that the theory holds in this repository and that everything collected over time is gathered in one place. That covers:
 
 - the lessons from past sessions;
 - pstack and the no-comments rule;
@@ -15,7 +15,7 @@ The owner asked that the theory hold in this repository and that everything coll
 
 Three inputs fed it:
 
-1. Three passes over the owner's private lesson notes: 137 lessons, each mapped to the FP principles, the paper's assumptions and theorems, and this plan. The notes are private. Lessons appear here only in general form and grouped by failure family, with no source names.
+1. Three passes over private lesson notes: 137 lessons, each mapped to the FP principles, the paper's assumptions and theorems, and this plan. The notes are private. Lessons appear here only in general form and grouped by failure family, with no source names.
 2. A pass over how intent is captured today, from request to ledger, with proposals.
 3. A pass over how a verification environment is set up on a codebase that is already red.
 
@@ -33,14 +33,14 @@ The ids are new series, to avoid clashing with the paper's P1-P5, the paper's T1
 
 | Topic | Where it lives | Enforced today on dev | Gap |
 |---|---|---|---|
-| No comments (pstack's no-comments skill and Comment Sicko) | research/pstack.md:108; research/implicit-slop.md:124-125; CONTEXT.md:79 (poteto's text-liability input); CONVERGED §3.9a | No. Nothing counts or reviews comments | Comment density as a ratchet (D7's implicit catalogue) and constraint comments converted to a test or lint. A reviewer with fresh eyes may advise; only the ratchet may block (FP5) |
+| No comments (pstack's no-comments skill and Comment Sicko) | research/pstack.md:108; research/implicit-slop.md:124-125; CONTEXT.md:87 (poteto's text-liability input); CONVERGED §3.9a | No. Nothing counts or reviews comments | Comment density as a ratchet (D7's implicit catalogue) and constraint comments converted to a test or lint. A reviewer with fresh eyes may advise; only the ratchet may block (FP5) |
 | pstack | research/pstack.md; CONVERGED §3.10; PRINCIPLES-MAP §D | Partly. Red-first freeze and the regression set are on dev | The per-project profile pstack lacks is the factory's difference (research/implicit-slop.md:64) |
 | Pocock's grill-me interview | research/pocock.md:54 (grill-me), :26 (grill-with-docs); CONVERGED §3.1 (setup elicitation); PRINCIPLES-MAP §E | No. `/factory:setup` has no interview on dev | IP-4 (restated reading), IP-9 (only questions the code cannot answer), IP-2 ("what must not change?") |
 | Factory design | CONVERGED, D1-D15 | Kernel slice only: begin, freeze, verify, regress, run phases | Build order §8; `factory ci` (D4) is the verdict and is not built |
 | Retro | OR-29 (CONVERGED:609); the plugin is on feat/factory-v2 only | No | Ship as an optional module after v2.0 (OR-29). Its role in the loop: recurring failures become tests or lints, not prose |
 | Environment for verifiable results | FP11; D2; D4 rule 4; D6 Stage 4 and ticket 0 | No. `doctor` checks the install, not the project (§3.1) | §3: the control |
 | Goals and intent | FP1, FP2; the intent ledger; D3 (separate drafter); D6 criteria | Partly. `factory intent` records entries; no criteria interview | §4: IP-1 to IP-9 |
-| sf-help | Owner spec, 2026-12-04 | No | §5: SF-1, an amendment against D6 and D10 |
+| sf-help | Project spec, 2026-12-04 | No | §5: SF-1, an amendment against D6 and D10 |
 
 ## 2. Lesson families
 
@@ -49,14 +49,14 @@ Each family groups lessons from the three passes. "Notes" counts the private not
 | Id | Family: the rule in general form | Notes | Maps to | Plan today | Status | Proposed home |
 |---|---|---|---|---|---|---|
 | LF-1 | Trust the live system, not the repository or a command's intent. After a merge or deploy, read back the deployed commit and its effective config; run the real user path end to end at the last hop before "done"; every environment-scoped operation names its environment and reads it back; close a production defect only on production evidence | about 34 | FP0, FP11, A7 | Live behaviour is post-merge detection (D4.md:197); config and environment are outside T8 (paper/02-kernel.md:78) | gap | A `verify-deployed` step in the recipe of any repo that deploys: compare the deployed commit and config with the merge SHA; report-only until proven, then blocking |
-| LF-2 | A baseline failure is a blind spot, not a known quantity. Use the project's real CI command as the control, drive it to zero failures, compare failure reasons rather than names, and run under a second configuration (control parity: same lockfile, same code path, no untracked environment) | at least 9, plus the owner's own ruling | FP11, A6, A7, T8 | G-6 adopts the by-name rule the lesson rejects (§3.2) | conflict | §3 |
+| LF-2 | A baseline failure is a blind spot, not a known quantity. Use the project's real CI command as the control, drive it to zero failures, compare failure reasons rather than names, and run under a second configuration (control parity: same lockfile, same code path, no untracked environment) | at least 9, plus a project ruling | FP11, A6, A7, T8 | G-6 adopts the by-name rule the lesson rejects (§3.2) | conflict | §3 |
 | LF-3 | Pair every empty result with a positive control that proves the search could have found something. Give each meaning of a missing value its own explicit value. A metric is evidence only about what it measures; a claim is no broader than the search behind it; reachability is never inferred from naming | about 20 (one lesson alone is restated 11 more times inside the notes) | FP0, FP3, T13 | `no_tests` is never green (D2.md:41-46); nothing generalizes it | gap | The FP3 analogue for queries: a check that returns zero items carries a probe case that must return one. Every verdict reports what it searched |
 | LF-4 | Once test selection replaces run-everything, keep an always-run set (source-scanning ratchets, output pins), and select by coverage edges, never by names or imports | about 19 (the most recurrent failure in the set) | FP7, T1, T8 | T8 selection after D3's trigger (CONVERGED:561) | partial | A condition on T8: an always-run set in config, and selection only from recorded coverage edges |
 | LF-5 | A second fix round on the same area is a design checkpoint: find the root cause and the design delta before patching again. Falsify first: show the failing case before the fix | about 9 | FP3, FP9 | Adopted as a candidate, not enforced | partial | A per-area round counter in the ledger that parks the ticket at round 2 with a design question |
 | LF-6 | Read structured CI results, preflight every check-run on the SHA before merge, and land stacked PRs bottom up | about 7 | FP5 | The lander is planned (D4) | partial | Inputs to `factory ci` |
 | LF-7 | Check for live work before a merge, deploy or restart touches a shared machine or environment; never kill by pattern; cap workers | about 10 | FP6 | Guards cover factory paths only | gap | A guard deny for pattern kills and daemon restarts; a quiescence probe before restart |
 | LF-8 | Secrets never reach output: no environment dumps, and error paths scrub values | about 4 | FP10 | Secret-named files only | partial | A guard deny on environment dumps; a scrub test on the kernel's error paths |
-| LF-9 | Do not encode judgment as a regex or keyword table; every guard must name an observed failure | about 8 | FP8 (in tension) | Not addressed | open | Owner question Q3 (§6) |
+| LF-9 | Do not encode judgment as a regex or keyword table; every guard must name an observed failure | about 8 | FP8 (in tension) | Not addressed | open | Open question Q3 (§6) |
 | LF-10 | Data and environment operations: diff the live schema and out-of-band config before promotion; dry-run destructive counts; probe effective privileges as the restricted role; check expiry on time-limited settings | about 7 | FP0, A7 | Outside v2.0 | gap | Not v2.0; recorded for the recipe catalogue |
 
 Lessons that the plan already covers fully are not repeated here.
@@ -79,7 +79,7 @@ All paths are under `plugins/factory/factory_cli/` on dev.
 | Id | Plan text | Conflict | Proposed resolution |
 |---|---|---|---|
 | BC-1 | G-6, marked adopt: "A failing test is ignored only if it also fails on the base" (PRINCIPLES-MAP.draft.md:286); D9.md:305, "red-at-base is pre-existing" | This is the by-name comparison the lesson rejects: a regression inside an already-red test is absorbed | Revise G-6: a failing test is ignored only if it fails on base **for the same normalized reason, outside the changed area**. Inside the changed area it is a blind spot (inconclusive), never ignored |
-| BC-2 | D6.md:178, Stage 4: "Never the full suite" | The control must be the real CI command, which is usually the full suite | Owner ruling. Option A: take the control from CI itself (its conclusion and per-test report for the base SHA). Option B: one full control run per base SHA in Stage 4, under its batch bound |
+| BC-2 | D6.md:178, Stage 4: "Never the full suite" | The control must be the real CI command, which is usually the full suite | Open ruling. Option A: take the control from CI itself (its conclusion and per-test report for the base SHA). Option B: one full control run per base SHA in Stage 4, under its batch bound |
 | BC-3 | C-2, "frozen cases fail on the base", as implemented | Any non-zero base exit counts as red, with no reason | Extend D2's failure signature to the project suite |
 | BC-4 | D6.md:207: ticket 0 when no check proves or Doctor fails | A repo whose checks prove but whose CI is red does not get ticket 0 | Add a third trigger: the control is not green |
 
@@ -159,7 +159,7 @@ Priority if only three fit v2.0: **IP-7**, because without it E1 may not measure
 
 ## 5. SF-1: sf-help as the entry point (amendment proposal against D6 and D10)
 
-The owner's spec: sf-help asks the user, runs a read-only diagnosis of the codebase the agent is in, then either acts on a yes or suggests the next action, and it can start the factory.
+The spec: sf-help asks the user, runs a read-only diagnosis of the codebase the agent is in, then either acts on a yes or suggests the next action, and it can start the factory.
 
 - D10 deletes the `start` skill, so sf-help cannot be written as a layer above it. It replaces that entry point instead.
 - **Diagnosis** is read-only and code-driven:
@@ -174,7 +174,7 @@ The owner's spec: sf-help asks the user, runs a read-only diagnosis of the codeb
   - otherwise the next ready ticket.
 - **Text.** It adds one skill and must fit the agent-facing text cap.
 
-## 6. Corrections and owner questions
+## 6. Corrections and open questions
 
 Staleness found while writing this:
 
@@ -183,7 +183,7 @@ Staleness found while writing this:
 - `EXAMPLE_TIMEOUT = 60` (verify_run.py:27 on dev) and `regress`'s 60 s default are stale against OR-2's 300 s per case (CONVERGED:183).
 - CI checks out with the default shallow depth (`.github/workflows/ci.yml`), so any CI check that compares with base must fetch the base first.
 
-Questions for the owner:
+Open questions:
 
 | # | Question | Recommendation |
 |---|---|---|

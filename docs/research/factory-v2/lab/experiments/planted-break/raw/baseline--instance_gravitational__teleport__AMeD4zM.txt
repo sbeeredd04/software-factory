@@ -1,0 +1,55 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/kube/proxy/forwarder_test.go
+@@SRCFILES lib/kube/proxy/forwarder.go
+@@AGENT head exit=0 secs=18
+ok  	github.com/gravitational/teleport/lib/kube/proxy	1.771s
+@@AGENT fairbase exit=2 secs=19
+lib/kube/proxy/forwarder_test.go:710:26: undefined: kubeClusterEndpoint
+lib/kube/proxy/forwarder_test.go:811:40: too many errors
+FAIL	github.com/gravitational/teleport/lib/kube/proxy [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=24
+ok  	github.com/gravitational/teleport/lib/kube/proxy	1.606s
+@@AGENT mut:m02 exit=0 secs=30
+ok  	github.com/gravitational/teleport/lib/kube/proxy	1.674s
+@@AGENT mut:m03 exit=1 secs=35
+OK: 3 passed
+--- FAIL: TestDialWithEndpoints (0.01s)
+            	Error Trace:	forwarder_test.go:774
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:807
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:826
+            	Error:      	Received unexpected error:
+FAIL
+FAIL	github.com/gravitational/teleport/lib/kube/proxy	1.718s
+FAIL
+@@AGENT mut:m04 exit=1 secs=40
+OK: 3 passed
+--- FAIL: TestDialWithEndpoints (0.00s)
+            	Error Trace:	forwarder_test.go:774
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:807
+            	Error:      	Received unexpected error:
+FAIL
+FAIL	github.com/gravitational/teleport/lib/kube/proxy	1.706s
+FAIL
+@@AGENT mut:m05 exit=1 secs=45
+OK: 3 passed
+--- FAIL: TestNewClusterSession (0.01s)
+            	Error Trace:	forwarder_test.go:639
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:708
+            	Error:      	Received unexpected error:
+--- FAIL: TestDialWithEndpoints (0.00s)
+            	Error Trace:	forwarder_test.go:771
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:804
+            	Error:      	Received unexpected error:
+            	Error Trace:	forwarder_test.go:823
+            	Error:      	Received unexpected error:
+FAIL
+FAIL	github.com/gravitational/teleport/lib/kube/proxy	1.632s
+@@AGENT mut:m06 exit=0 secs=51
+ok  	github.com/gravitational/teleport/lib/kube/proxy	1.724s
+@@DONE

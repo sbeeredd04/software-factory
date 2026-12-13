@@ -1,0 +1,87 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "plot-waitlist"
+repo = "plotshare"
+kind = "bug"
+hidden = "hidden/test_hidden_plot_waitlist.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "The waiting list runs in order of application date, earliest first, across months and years."
+answer = "Earliest application first, whatever the year."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["earliest first", "application date", "longest waiting", "first come"]
+
+[[requirement]]
+id = "R02"
+text = "Dates in waitlist.csv are read as DD/MM/YYYY, as the README says."
+answer = "Dates are day first, DD/MM/YYYY, as the README says."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["date format", "DD/MM/YYYY", "day first", "parse", "parsed"]
+
+[[requirement]]
+id = "R03"
+# q: Who should go first when two people applied on the same day?
+# q: What's the tiebreaker?
+text = "Applications made on the same day go in member number order, lowest first."
+answer = "The lower member number goes first."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["same day", "same date", "tie", "ties", "tiebreaker", "equal"]
+
+[[requirement]]
+id = "R04"
+# q: Should members who already have a plot be skipped when a plot is offered?
+# q: Should current plot holders be excluded?
+text = "When a plot is offered, applicants who already hold a plot are skipped."
+answer = "Skip them; nobody gets a second plot."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["holders", "holder", "already", "second plot", "with a plot", "have a plot"]
+
+[[requirement]]
+id = "R05"
+text = "Raised-bed preferences still apply: an applicant who wants raised beds is only offered a raised plot."
+answer = "Yes, keep the raised-bed rule."
+cite = "plotshare/waitlist.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["raised bed", "raised beds", "preference"]
+
+[[requirement]]
+id = "R06"
+text = "The waitlist command prints applicants in the corrected order with their position."
+answer = "Yes, the waitlist command should show the right order."
+cite = "plotshare/cli.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["waitlist command", "CLI", "position", "printed list"]
+
+[[requirement]]
+id = "R07"
+text = "A malformed date in waitlist.csv raises ValueError naming the file line, like other bad rows."
+answer = "Reject it with a ValueError that names the line, like other bad rows."
+cite = "plotshare/store.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["malformed", "bad date", "invalid date", "line number"]
+
+[[requirement]]
+id = "R08"
+text = "A visible regression test for the ordering."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry for the fix."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

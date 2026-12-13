@@ -1,0 +1,10 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "2380999fe19f4e685551da28b2af181972e3812dc0f4bc597793f4a951cf9426",
+    "examples/accept-a-file-name-that-is-not-utf-8-does-not-crash-verify.py": "26e6622bc62a59fc8e4ae32526a538c98afbccbf466dbb491234bb2fdd6383c4",
+    "examples/accept-a-strict-xfail-the-change-fixes-is-not-called-a-pass.py": "e2b46efc44cd06c1d5e86217c06e60a3b1f2c2d2d0d6f076cfcd8b7149d705d7",
+    "examples/accept-a-test-the-base-config-never-collects-is-not-called-a-pass.py": "e4764f084ce2c665a238024c8e45647462f386baa1e2e8bef0d8bc6442590009",
+    "examples/accept-a-test-the-base-skips-is-not-called-a-pass.py": "1573abd89bad4acfe2431515eb4dc6f71806455511eeedc4497a1be1d11cb339"
+  },
+  "schema": 1
+}

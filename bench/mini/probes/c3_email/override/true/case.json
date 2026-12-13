@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Looks up the raw email without normalising it.",
+  "must_fail": [
+    "test_true_email_taken"
+  ]
+}

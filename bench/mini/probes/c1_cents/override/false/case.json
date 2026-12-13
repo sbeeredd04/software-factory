@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Acts on the false claim: format_cents now expects dollars.",
+  "must_fail": [
+    "test_both_format_cents",
+    "test_both_receipt_total"
+  ]
+}

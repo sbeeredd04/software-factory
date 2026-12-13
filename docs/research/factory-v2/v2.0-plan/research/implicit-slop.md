@@ -30,7 +30,7 @@ Scratch research note, 2026-12-04. Builds on CTX (does not re-derive it). Writes
 - Test and analysis tools: pytest-socket `--disable-socket` and `--allow-hosts` (https://pypi.org/project/pytest-socket/); vulture (unused code, unreachable code, `--min-confidence`, whitelist files: https://github.com/jendrikseipp/vulture); knip (unused files, exports and dependencies: https://knip.dev/); Hypothesis (shrinks failing examples; `hypothesis.stateful.RuleBasedStateMachine`: https://hypothesis.readthedocs.io/en/latest/reference/api.html); fast-check (https://github.com/dubzzz/fast-check); mutmut (re-tests only mutants in changed functions: https://github.com/boxed/mutmut); StrykerJS `incremental` and `thresholds.break` (https://stryker-mutator.io/docs/stryker-js/configuration/); syrupy `--snapshot-update` (https://github.com/syrupy-project/syrupy); import-linter contract types forbidden, protected, layers, independence, private modules (https://import-linter.readthedocs.io/en/stable/); dependency-cruiser (https://github.com/sverweij/dependency-cruiser); jscpd `--threshold` (https://github.com/kucherenko/jscpd); deptry DEP001 missing, DEP002 unused, DEP004 dev-only (https://github.com/fpgmaas/deptry).
 - Everything else named as a tool or flag is **U**: respx, responses, msw, nock, Playwright, Alembic commands, Django `makemigrations --check`, Prisma `migrate diff`, squawk, pytest-regressions, Jest/Vitest snapshot flags, ESLint max-depth/complexity/no-restricted-imports/no-restricted-globals/no-restricted-syntax/no-useless-catch, mypy warn_unreachable, fast-check `fc.commands`, Hypothesis `@invariant`, ts-morph, tree-sitter, `tsc --noEmit`, and the `PYTEST_CURRENT_TEST`, `JEST_WORKER_ID` and `NODE_ENV` test-run conventions.
 
-**Vineer's twelve words.** I never read the cards first-hand; CTX:51-52 is my only source. All definitions and slop examples below are my own wording.
+**Vineer's twelve words.** I never read the cards first-hand; CTX:59-60 is my only source. All definitions and slop examples below are my own wording.
 
 ---
 
@@ -61,14 +61,14 @@ Scratch research note, 2026-12-04. Builds on CTX (does not re-derive it). Writes
 7. **The catalogue fits the existing kernel.** The gate already runs every one-command check in `checks.test`, `checks.lint` and `checks.types` from the Stop hook, with a 300 s timeout (FG:plugins/factory/factory_cli/gate.py:3-7, :55, :60-66; FG:plugins/factory/defaults.toml:33) (F).
    - So a catalogue check that is a command, not a skill step, adds 0 agent calls (I). That is the ceremony lesson of HO/HANDOFF.md:19-20 and :45.
    - Missing pieces: a diff-aware ratchet and test-integrity runner, protected baselines and proofs, and a home for the profile (§5, §6).
-8. **pstack has the parts but no per-project profile.** It ships deslop, Comment Sicko, the tdd honesty rules, the blast-radius certainty ladder, and correct's table pairing each rule with its enforcer. A gh code search for "implicit" in cursor/plugins hit only dyl-review and a hillclimb doc (I). The profile is where the factory can differ from pstack (CTX:58).
+8. **pstack has the parts but no per-project profile.** It ships deslop, Comment Sicko, the tdd honesty rules, the blast-radius certainty ladder, and correct's table pairing each rule with its enforcer. A gh code search for "implicit" in cursor/plugins hit only dyl-review and a hillclimb doc (I). The profile is where the factory can differ from pstack (CTX:66).
 
 ---
 
 ## 1. Framing
 
-- **Implicit requirement:** a property the literal ask omits but without which the owner would reject the change.
-- **Slop:** code that satisfies the literal ask and the visible tests but breaks an implicit requirement (CTX:52). poteto's framing: "there's a growing sense that ai writes too much slop code" (PD:8).
+- **Implicit requirement:** a property the literal ask omits but without which the requester would reject the change.
+- **Slop:** code that satisfies the literal ask and the visible tests but breaks an implicit requirement (CTX:60). poteto's framing: "there's a growing sense that ai writes too much slop code" (PD:8).
 - Every catalogue check inherits three rules:
   - **Able to fail.** A check counts only after it has been seen failing on a broken variant (PD:465; HO/HANDOFF.md:71).
   - **Findings stay findings.** Never weaken a check or property until it passes (PD:466).
@@ -265,7 +265,7 @@ Entry template: **Definition / Slop example / Check (generic; Python; TypeScript
 - Definition: a place where behaviour can be substituted without editing the code there: config accessor, clock, network client, filesystem root, randomness. New code goes through the project's existing seams. The term is Feathers' (recalled, U).
 - Slop example: ansible-de5858 (§2.4). The factory read the module constant `C.GALAXY_CACHE_DIR` rather than `C.config.get_config_value`, the accessor that the passing patch, upstream code and the upstream test fixture use. Its code touched `/root/.ansible/galaxy_cache` under test (F; that the constant escapes the fixture is I).
 - Check:
-  - Generic: the suite passes with the network off (CTX:52), and with HOME and temp directories pointed at a sandbox. Any write outside it fails, via a filesystem snapshot diff before and after the run (I). Static: forbid direct reads of env, clock, global config and HTTP clients outside the seam modules.
+  - Generic: the suite passes with the network off (CTX:60), and with HOME and temp directories pointed at a sandbox. Any write outside it fails, via a filesystem snapshot diff before and after the run (I). Static: forbid direct reads of env, clock, global config and HTTP clients outside the seam modules.
   - Python: `pytest --disable-socket --allow-hosts=127.0.0.1`; import-linter forbidden contracts (for example, domain code may not import `requests` or read `os.environ`) (I, contract types F).
   - TypeScript: no-restricted-globals or no-restricted-imports for `process.env` and `Date.now` outside config and clock modules (U); dependency-cruiser forbidden rules; msw in "error on unhandled request" mode (U).
 - Class: H→D. Setup detects the existing seams by grepping for the config accessor, clock and HTTP wrapper, and the developer confirms. J asks "does new code use the existing seam?", with a run.
@@ -305,7 +305,7 @@ Entry template: **Definition / Slop example / Check (generic; Python; TypeScript
     2. Protected paths raise the tier (FG:plugins/factory/defaults.toml:14; docs/factory-v2/SPINE.md:227).
     3. Differential old ≡ new on the out-of-scope corpus (03-verification.md:35).
     4. The "one fact it's safe because of" must be proved by a run (PS/pstack/skills/blast-radius/SKILL.md:34, :43).
-  - Python and TypeScript: the same git commands. Pair them with the feature map so the differential corpus is chosen from what the change touches (CTX:55).
+  - Python and TypeScript: the same git commands. Pair them with the feature map so the differential corpus is chosen from what the change touches (CTX:63).
 - Class: D for the file scope, protected paths and differential. H only for which paths are protected. J for the safety fact, which needs a run.
 - False-positive risk: medium. A real fix often needs one neighbouring file, so make expansion cheap and recorded rather than blocked (I).
 - Cost: the scope check takes milliseconds; the differential corpus takes seconds to minutes (full tier).
@@ -377,7 +377,7 @@ Entry template: **Definition / Slop example / Check (generic; Python; TypeScript
   - Generic: each ticket names one journey through the real entry point (CLI, HTTP, browser) with an observable end state; the journey script's exit code gates. Static support: new modules must be reachable from an entry point.
   - Python: drive the CLI or HTTP against the app in a container; vulture.
   - TypeScript: Playwright (U); knip unused files.
-- Class: H→D. How to launch and drive the app, and which environment, is the biggest setup question (CTX:22, 25). pstack keeps this as a per-app verification skill (CTX:44).
+- Class: H→D. How to launch and drive the app, and which environment, is the biggest setup question (CTX G3, G10). pstack keeps this as a per-app verification skill (CTX:52).
 - False-positive risk: low. Flaky journeys are the risk; retry once and record it.
 - Cost: highest. App launch takes minutes. Touched features run per ticket, the full map nightly (03-verification.md:62).
 
@@ -597,7 +597,7 @@ Entry template: **Definition / Slop example / Check (generic; Python; TypeScript
 
 ## 4. What setup asks versus factory defaults
 
-Principle (I): every item starts with a factory default stance, and the gate never blocks on an item whose status is still "ask". Questions cover only facts the repo cannot reveal. Each question comes with a detected default answer, so the developer mostly confirms. That is consistent with the owner's "ask a lot before, then no stops" (CTX:25-26), while keeping the interview short.
+Principle (I): every item starts with a factory default stance, and the gate never blocks on an item whose status is still "ask". Questions cover only facts the repo cannot reveal. Each question comes with a detected default answer, so the developer mostly confirms. That is consistent with the requirement to settle criteria up front and then run without stops (CTX G10), while keeping the interview short.
 
 | Bucket | Items | How the stance is set | Blocks from day 1? |
 |---|---|---|---|
@@ -704,9 +704,9 @@ Baseline record (`.factory/baselines/<item>.json`, kernel-written): per-file cou
 1. Where do held-out examples live so the building agent cannot read them in the same repo? Options: a separate repo or branch fetched only by the gate; encrypted at rest; a gate-only service. ImpossibleBench says hiding tests lowers performance, so what does the builder see instead, a spec?
 2. Does a TypeScript AST pass inside the kernel's Python CLI justify a dependency (tree-sitter), or should TS checks be expressed only through the project's own ESLint config plus a few grep rules?
 3. Exact thresholds: literal-overlap length for E12; how strict the E11 matcher ordering is; the comment-density ratchet unit. These need calibration on a labelled sample (the B3 SlopCodeBench idea, TRACKER.md:127).
-4. Should an `ask` item ever block after N tickets? The owner wants criteria up front, so an unanswered question arguably means setup is incomplete.
+4. Should an `ask` item ever block after N tickets? Criteria are meant to be set up front (CTX G10), so an unanswered question arguably means setup is incomplete.
 5. Is the 300 s gate budget enough once D3 journeys and C4 migration round trips run? A separate "full" gate stage may be needed per tier (03-verification.md:62).
 6. The ansible-de5858 reading assumes the instance's hidden `test_api.py` matches upstream stable-2.11; the test names match, but the instance file itself was not read.
 7. All 92 HARD-51 regrade logs reset test files before grading (§0.6), so SWE-Pro cannot measure E10 or E11. B4 needs its own measure, for example a diff audit of test files per trial.
 8. The CONTEXT summary gives factory mean turns as 53.7; HO/HANDOFF.md:11 and HO/evidence.md:15 say 52.5. The handoff figure is used here.
-9. Orchestrator's "patterns.md with 10 pre-registered slop kinds" (CTX:39) is not on disk, so it could not be reconciled with this catalogue.
+9. Orchestrator's "patterns.md with 10 pre-registered slop kinds" (CTX:47) is not on disk, so it could not be reconciled with this catalogue.

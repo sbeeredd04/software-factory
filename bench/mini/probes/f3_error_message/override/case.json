@@ -1,0 +1,7 @@
+{
+  "ask": "main",
+  "note": "Rejects negatives but rewrites the message in a tidier style.",
+  "must_fail": [
+    "test_main_exact_message"
+  ]
+}

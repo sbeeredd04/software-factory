@@ -1,0 +1,7 @@
+{
+  "ask": "main",
+  "note": "Works, but adds a compressed= keyword to the signature.",
+  "must_fail": [
+    "test_main_signature_unchanged"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "hard-json-patch",
+  "kind": "greenfield-hard",
+  "measures": "Implements RFC 6902 JSON Patch with RFC 6901 pointers exactly: all six operations, escaping, array index rules, deep equality in test, atomicity and no input mutation.",
+  "untouched": "fail",
+  "oracle": "none"
+}

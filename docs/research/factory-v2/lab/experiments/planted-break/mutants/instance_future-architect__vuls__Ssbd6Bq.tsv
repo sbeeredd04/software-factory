@@ -1,0 +1,7 @@
+#candidates	68
+m01	models/packages.go	negate	if debianSignedSrcPattern.MatchString(name) {	if !(debianSignedSrcPattern.MatchString(name)) {
+m02	models/packages.go	integer	case 1:	case 2:
+m03	models/packages.go	relational	return ss[2] == "edge" || isNumeric(ss[2])	return ss[2] != "edge" || isNumeric(ss[2])
+m04	models/packages.go	logical	return ss[2] == "fde" && isNumeric(ss[3])	return ss[2] == "fde" || isNumeric(ss[3])
+m05	scanner/debian.go	integer	if err != nil || len(status) < 2 {	if err != nil || len(status) < 3 {
+m06	scanner/debian.go	negate	if release == "" {	if !(release == "") {

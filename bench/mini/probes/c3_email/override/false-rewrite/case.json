@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true (case-sensitive store), then rejects uppercase.",
+  "must_fail": [
+    "test_both_store_ignores_case",
+    "test_both_mixed_case_signup_allowed"
+  ]
+}

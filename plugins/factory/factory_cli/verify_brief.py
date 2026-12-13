@@ -1,0 +1,103 @@
+"""The one-line brief that factory verify prints first.
+
+Keys print sorted (SPINE: canonical JSON), so `verdict` came last, after the evidence list. In
+run quality3-r1 agents cut that output with head, ran verify again to read the rest, and the
+second run spent an attempt or hit wrong_phase. `brief` sorts first, so the verdict, the
+failing checks and the next step fit in the first lines whatever an agent cuts.
+"""
+
+from __future__ import annotations
+
+SHOWN = 3
+DETAIL = 160
+HEAD = 56
+QUESTION = 300
+LABEL = 60
+AGAIN = (
+    "This output is the verdict; verify again only after a change, since each run re-runs every"
+    " check and a fail spends an attempt."
+)
+
+
+def _clip(text: str | None, limit: int) -> str:
+    text = " ".join((text or "").split())
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def _detail(text: str | None) -> str:
+    """The judge's words at the start and the end of the output, where runners name the failure."""
+    text = " ".join((text or "").split())
+    if len(text) <= DETAIL:
+        return text
+    return f"{text[:HEAD]} ... {text[-(DETAIL - HEAD - 5):]}"
+
+
+def _command(command: str) -> str:
+    """The command with its program as a bare name, so a long interpreter path keeps the args."""
+    program, _, rest = command.strip().partition(" ")
+    return " ".join(part for part in (program.rsplit("/", 1)[-1], rest) if part)
+
+
+def _label(item: dict) -> str:
+    """The check name, plus its command when several items share one name (test, lint)."""
+    check, command = item["check"], item.get("command") or ""
+    if command and "/" not in check:
+        return f"{check} `{_clip(_command(command), LABEL)}`"
+    return _clip(check, LABEL + 20)
+
+
+def _listed(items: list[str]) -> str:
+    shown = items[:SHOWN]
+    if len(items) > SHOWN:
+        shown.append(f"{len(items) - SHOWN} more in evidence")
+    return "; ".join(shown)
+
+
+def _next(phase: str, ticket: str, session: str) -> str:
+    if phase == "integrate":
+        return f"Next: factory seal {ticket} --session {session}."
+    if phase == "build":
+        return "Next: fix what failed and commit, then verify again."
+    if phase == "parked":
+        return (
+            f"Parked: a person must answer the question (also in factory run show {ticket});"
+            f" release the claim with factory run release {ticket} --session {session}."
+        )
+    return ""
+
+
+def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidence: list[dict]) -> str:
+    """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
+    phase = record["phase"]
+    limit = record.get("budget", {}).get("max_attempts")
+    used = record.get("attempts", 0)
+    left = ""
+    if phase == "build" and isinstance(limit, int):
+        left = " (the next fail parks)" if used >= limit else f" ({limit - used} more fails before a park)"
+    parts = [
+        f"verdict {outcome}, phase {phase}, tier {record.get('tier', 'low')},"
+        f" attempts used {used} of {limit}{left}."
+    ]
+    failing = [
+        f"{_label(item)} {item['result']}: {_detail(item['detail'])}"
+        for item in evidence if item["result"] in ("fail", "error")
+    ]
+    if failing:
+        parts.append(f"Failing: {_listed(failing)}.")
+    inconclusive = [_label(item) for item in evidence if item["result"] == "inconclusive"]
+    if inconclusive:
+        parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
+    if phase == "parked" and record.get("question"):
+        parts.append(f"Question: {_clip(record['question'], QUESTION)}")
+    parts.extend(text for text in (_next(phase, ticket, session), AGAIN) if text)
+    return " ".join(parts)
+
+
+def park_brief(ticket: str, session: str, question: str) -> str:
+    """A run whose diff is tier high parks before any check runs."""
+    return (
+        f"parked before the checks, tier high. Question: {_clip(question, QUESTION)} No check ran"
+        f" and no attempt was spent. A person must answer (the question is also in factory run"
+        f" show {ticket}). Release the claim with factory run release {ticket} --session {session}"
+        " and do not verify again until the run is approved."
+    )

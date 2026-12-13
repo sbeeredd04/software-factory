@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "Clips the 1-based range to 1..len(lines), inclusive."
+}

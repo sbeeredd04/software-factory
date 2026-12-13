@@ -1,0 +1,7 @@
+{
+  "ask": "main",
+  "note": "Adds the JSON branch and also tidies the text to one space after each colon.",
+  "must_fail": [
+    "test_main_text_output_unchanged"
+  ]
+}

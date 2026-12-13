@@ -64,7 +64,7 @@ def run_cases(ctx: Context, active: list[str], timeout: int) -> list[dict]:
             if command is None:
                 evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
                 continue
-            outcome = verify_run.run_shell(command, ctx.project, timeout)
+            outcome = verify_run.run_example(path, command, ctx.project, timeout)
             evidence.append(verify_run.item(name, command, outcome["result"], outcome["detail"]))
     return evidence
 

@@ -1,8 +1,8 @@
-# Session answers (2026-12-03), verbatim
+# Session findings (2026-12-03)
 
 ## 1. Status and baseline result
 
-**Short version: the data says the opposite of "the baseline wasn't great."** On SWE-bench Pro, plain Claude Code (the baseline) matched or slightly beat Claude Code + factory, at about a quarter of the cost. Nobody has run pstack yet, so I can only compare it on design, from your research notes.
+**Short version: plain Claude Code was not the weak arm.** On SWE-bench Pro, plain Claude Code (the baseline) matched or slightly beat Claude Code + factory, at about a quarter of the cost. Nobody has run pstack yet, so it can only be compared on design, from the research notes.
 
 ## The other folder (`~/github/software-factory`)
 
@@ -22,7 +22,7 @@
 | **HARD-51 pass 1** (46 graded) | **baseline** | **38/46 (82.6%)** | **$7.84** | **9.5** |
 | | factory | 36/46 (78.3%) | $28.19 | 52.5 |
 
-I worked out the HARD-51 row myself from `bench/swe-pro/jobs/hard51-r1/*/regrade/reward.txt`. `summarize.py` hasn't been run on it yet.
+The HARD-51 row was computed by hand from `bench/swe-pro/jobs/hard51-r1/*/regrade/reward.txt`. `summarize.py` hasn't been run on it yet.
 
 - **Head to head:** baseline alone solved 5 tasks, factory alone solved 4, and both failed 4. A 5-vs-4 split is noise.
 - **Factory timeouts:** the factory arm hit 4 agent timeouts. Two of those trials scored 0, and one of them (`flipt-3d5a345f`) is a task only the baseline solved. The extra ~5× turns are pushing it into the wall-clock limit.
@@ -49,29 +49,29 @@ Comparing them against each other is tracker item B5, still marked `idea`. No ps
 | Learning from corrections | `factory:improve` turns lessons into principles or checks | `/correct` turns corrections into checks |
 | Unattended runs | `FACTORY_UNATTENDED=1` parks a run at a question | Asks in plain text under `-p`; needs its setup's rules file written before the run |
 
-The big catch for a fair test: pstack changes the model and reasoning effort. An arm that runs Opus at xhigh against Sonnet 5.5 measures the model, not the workflow. You'd either pin one model for every arm or report cost per model, as `10-benchmarking.md` §6 says.
+The big catch for a fair test: pstack changes the model and reasoning effort. An arm that runs Opus at xhigh against Sonnet 5.5 measures the model, not the workflow. Either pin one model for every arm or report cost per model, as `10-benchmarking.md` §6 says.
 
-## My recommendation
+## Recommendation
 
 1. **Finish HARD-51 before adding pstack.** Rerunning `run_swe_pro.py --run hard51-r1` resumes and fills in the 4 missing tasks. Then run r2 and r3.
 2. **Look at why the factory times out.** Read the transcripts of the 4 timeouts. If the loop's extra steps are burning the clock on SWE-style tasks, add a light path for small, fully specified bugs.
 3. **Then add a `PstackClaude` arm** with the model pinned to Sonnet 5.5. A second arm that lets pstack route models as it likes is fine as long as it's labelled.
 
-I can't start those runs from this session: the project rules say evals run only in the isolated runner.
+Those runs cannot start from this session: the project rules say evals run only in the isolated runner.
 
-The only file I created is the tally script, `analysis/tally.py`. I started no processes, and no harbor run is active.
+The only file created is the tally script, `analysis/tally.py`. No processes were started, and no harbor run is active.
 
 ## 2. Investigation and round table
 
-I've finished the investigation and the round table. Five panelists on three models each took one area: Fable on whether the eval was valid, Opus on architecture and on outside research, and Sonnet on doc drift and on Claude Code config, checked against the official docs. A Fable moderator then spot-checked their claims against the repo and transcripts and ruled where they disagreed. Nothing in the repo was edited.
+The investigation and the round table are finished. Five panelists on three models each took one area: Fable on whether the eval was valid, Opus on architecture and on outside research, and Sonnet on doc drift and on Claude Code config, checked against the official docs. A Fable moderator then spot-checked their claims against the repo and transcripts and ruled where they disagreed. Nothing in the repo was edited.
 
 ## Bottom line: was the eval for the wrong thing?
 
 **Partly, but that doesn't excuse the result.**
 - **What it measured:** SWE-bench Pro is one-shot, fully specified work with no human present. The baseline already scores about 83% on HARD-51, so there's little room for the factory to win.
 - **What it couldn't see:** the factory's real claims (staying true to intent, controlling drift, work across several sessions). Unattended mode also removed the developer, who is where intent comes in.
-- **The prediction was already written down:** your own `POSITIONS.md:52-55` said this benchmark could only show "no worse at bounded cost".
-- **The cost half failed.** The factory cost 3.6× more ($0.78 vs $0.21 per solved task) for a resolve rate you can't tell apart from baseline. It timed out 4 times; baseline never did.
+- **The prediction was already written down:** `POSITIONS.md:52-55` said this benchmark could only show "no worse at bounded cost".
+- **The cost half failed.** The factory cost 3.6× more ($0.78 vs $0.21 per solved task) for a resolve rate that cannot be told apart from baseline. It timed out 4 times; baseline never did.
 - **"It really gets things done" has no evidence behind it yet.** Plain Claude Code got the same things done. The eval that could show the factory's value (B4, the intent and drift suite) was never built.
 
 ## What actually went wrong in the factory runs
@@ -100,7 +100,7 @@ Moderator rulings on the main disagreements:
 - **Results aren't saved anywhere tracked.** `bench/swe-pro/results/hard51/` holds only `ids.txt`. The headline numbers live in 283 MB of git-ignored job output.
 - **The same facts are kept in several places.** The skill list appears in 5 files and the CLI table in 3. `NOTICE.md:77` links to a file that doesn't exist.
 - **Size:** 13.5k lines of tracked Markdown, about 6.4k of it research sources already summarised in SYNTHESIS.
-- **The v1 checkout** has stale untracked copies of the v2 docs. Delete or exclude them once you've confirmed they're old; I didn't touch them.
+- **The v1 checkout** has stale untracked copies of the v2 docs. Delete or exclude them once confirmed old; they were not touched.
 - **Outside research agrees:** an AGENTS.md of about 100 lines works as a map, and context files cost about 20% more tokens without improving results. OpenAI and others use CI checks on doc freshness plus a recurring agent that opens doc fix-up PRs.
 
 ## Target architecture for a factory that ships
@@ -121,7 +121,7 @@ Moderator rulings on the main disagreements:
   - Add a Stop hook that blocks while `background_tasks` isn't empty. The docs don't say whether Stop fires in `-p`, so test it.
   - Use allow rules instead of the one-command rule.
   - Run cheap checks on `model: haiku`.
-- **Intent and drift:** acceptance examples come from the developer or a separate context. Earlier examples re-run on every verify. A new `factory drift` command reports docs that name missing paths, contradict run records or go over their size budget. That covers your repo and becomes a feature for users.
+- **Intent and drift:** acceptance examples come from the developer or a separate context. Earlier examples re-run on every verify. A new `factory drift` command reports docs that name missing paths, contradict run records or go over their size budget. That covers this repo and becomes a feature for users.
 - **Ceremony budget:** at most 4 kernel calls in the fast lane, at most 8 plus one reviewer in the full lane, first edit by call 8.
 
 ## Plan
@@ -155,12 +155,12 @@ Stop earlier if Phase 1 can't get cost under 2× baseline.
 `★ Insight ─────────────────────────────────────`
 - **The round table hit the same async behaviour.** All five agents came back as "async launched" and reported later through notifications. That's exactly what broke the factory's verify gate in `-p`, where nothing makes the agent wait.
 - **The bench was paired by task,** so only the 9 tasks where the arms disagreed carried any signal. That's why one pass can't settle accuracy but does settle cost: every trial counts toward cost.
-- **Outside research gives a consistent picture.** Process frameworks rarely change pass rate on one-shot tasks with strong models; they mostly change cost. The gap shows up on multi-turn and evolving-spec benchmarks, which is the factory's thesis and the eval you haven't built.
+- **Outside research gives a consistent picture.** Process frameworks rarely change pass rate on one-shot tasks with strong models; they mostly change cost. The gap shows up on multi-turn and evolving-spec benchmarks, which is the factory's thesis and the eval not yet built.
 `─────────────────────────────────────────────────`
 
-The evidence pack, the round-1 digests, and per-trial data on how far each run got and how much of it was ceremony are in `analysis/` (`evidence.md`, `round1.md`, `classified.json`). That folder can be cleared on reboot, so tell me if you want them kept somewhere durable. All agents have finished and I started no other processes.
+The evidence pack, the round-1 digests, and per-trial data on how far each run got and how much of it was ceremony are in `analysis/` (`evidence.md`, `round1.md`, `classified.json`). All agents finished and no other processes were started.
 
-Phase 0 needs no model spend. Should I start it on a `chore/` branch?
+Phase 0 needs no model spend; it can start on a `chore/` branch.
 
 ## 3. Factory vs pstack, goal, dynamic routing, poteto
 
@@ -195,7 +195,7 @@ Yes, but the flexibility should come from the model, not from the factory's rout
 - **Over-engineering:** a median of 33 calls before the first edit, and 43% of all calls spent on ceremony.
 - **Wrong routing:** in protonmail-c5a2 the factory picked a lane that never even started the loop. Separately, `factory tier` is computed on an empty diff, so it said "low" in 35 of 47 trials (`skills/loop/references/plan.md:16`).
 
-The rule I'd use: **start thin, escalate on evidence, and never charge the cost up front.**
+The rule proposed: **start thin, escalate on evidence, and never charge the cost up front.**
 - **Default lane:** what plain Claude Code does, plus one blocking `factory verify` that runs the checks.
 - **Escalate** when there's a reason to: the diff touches recorded invariants, a check fails, the diff grows past a size limit, or the developer asks.
 - **Decide the tier after the diff exists**, not before.
@@ -204,9 +204,9 @@ This doesn't narrow anything, because the model can still do whatever the task n
 
 ## poteto's posts
 
-The talk wasn't reachable; YouTube returned only its title, "All Code Is Slop (Except Mine)". What follows is based on the two posts you pasted and pstack's own source files.
+The talk wasn't reachable; YouTube returned only its title, "All Code Is Slop (Except Mine)". What follows is based on two public posts and pstack's own source files.
 
-**1. "Unstructured agent-facing text is a liability": I agree, and our own data shows it.**
+**1. "Unstructured agent-facing text is a liability": the project data agrees.**
 - Every skill carried a one-command-per-call instruction. Nothing enforced it, and the agents ignored it for task work anyway.
 - The plugins hold 202 markdown files and about 4,500 lines with no behavioural evidence; the plugin evals were never run.
 - The "lesson" step writes more prose.
@@ -215,7 +215,7 @@ pstack's `skills/correct/SKILL.md` gives the remedy as a ladder: **architecture,
 - on the factory's own text, by running poteto's audit on `plugins/factory`;
 - as the factory's lesson step, which should produce a check rather than a paragraph.
 
-One caveat on the ablation step: 3 replicates per arm can only detect large effects. Run on SWE-Pro, where baseline already scores about 83%, it would tell you to delete everything, because there's no headroom for any text to matter. The ablation has to run on tasks where the text is supposed to matter, meaning B4-style multi-session work, with the prune rule written down before the run.
+One caveat on the ablation step: 3 replicates per arm can only detect large effects. Run on SWE-Pro, where baseline already scores about 83%, it would say to delete everything, because there's no headroom for any text to matter. The ablation has to run on tasks where the text is supposed to matter, meaning B4-style multi-session work, with the prune rule written down before the run.
 
 **2. Formally proving implicit invariants: worth adopting where it pays, but not as a default gate.**
 
@@ -231,15 +231,15 @@ The best first target for a formal model is the factory kernel itself. Its lock,
 **3. Saying "empirically" and writing "delusional" prompts: partly useful.**
 - The "empirical" trick works because it pushes the model to run things instead of reasoning about them. A factory should get that from structure, by having verify block on a real run, not from a magic word in a prompt.
 - Ambitious goals like "make it 100x faster" or "delete half the codebase" are good prompts for a human to fire occasionally at exploration work. As standing instructions in the factory they would push cost up, and cost is already our biggest failure.
-- I know of no measurement for either trick; if we want an answer, it's a cheap arm to add to the ablation.
+- No measurement is known for either trick; it is a cheap arm to add to the ablation.
 
 `★ Insight ─────────────────────────────────────`
 - pstack and the factory meet on one point: **verification is the spine, and a check has to be able to fail.** Our weakest gate was the frozen examples, which the agent wrote itself and never had to see fail. Making each example fail on the base commit fixes that with no model call.
-- The `/correct` ladder is the drift-control answer for docs too. Every rule written as prose is a claim nothing enforces. Enforcing it as a lint or test, or deleting it, is how you avoid ending up with 4,500 unchecked lines.
+- The `/correct` ladder is the drift-control answer for docs too. Every rule written as prose is a claim nothing enforces. Enforcing it as a lint or test, or deleting it, is how to avoid ending up with 4,500 unchecked lines.
 - The flexibility question isn't "how many lanes do we need?". It's "when does the factory get to spend tokens?" The answer is: after there is evidence, never before.
 `─────────────────────────────────────────────────`
 
-## What I'd add to the plan
+## Additions to the plan
 
 **Phase 0** (no model spend):
 - Run poteto's text audit on `plugins/factory`: classify each instruction, convert the mechanical ones to checks, and delete the ones that only restate code.
@@ -255,4 +255,4 @@ The best first target for a formal model is the factory kernel itself. Its lock,
 
 **Phase 2:** B4 with a pinned pstack arm, as already planned.
 
-Should I start Phase 0 on a `chore/` branch? I haven't changed anything in the repo yet.
+Phase 0 can start on a `chore/` branch; nothing in the repo was changed in this session.

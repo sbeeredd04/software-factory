@@ -9,11 +9,11 @@ Scratch research note, 2026-12-04. Read-only study; nothing here was run.
 - **Read in full.** All of `pstack/docs/guide/*` (10 pages), `docs/harness/claude-code.md`, the poteto-mode router, `worker.md`, all 22 playbooks, `references/bugbot-triage.md`, all 60 SKILL.md files (including create/maintain-verification-skill, create/maintain-formal-verification-skill, show-me-your-work, correct, sharpen, interrogate, blast-radius, swarm, ketchup, benchmark-checklist, figure-it-out, recall, reflect, no-prose, arena, setup-pstack), both agents, the whole Benny automation pack (FOR_AGENTS, 3 skills, 4 references, 3 templates), both manifests, README, `show-me-your-work/scripts/log.sh`, the watch-pr TypeScript (cli, github, policy, render, types), `worktree-audit.sh`, and at repo root `.claude-plugin/marketplace.json`, `scripts/generate-pstack-harness-trees.mjs`, `scripts/check-pstack-docs.mjs`, `scripts/validate-plugins.mjs`, `.github/workflows/validate-plugins.yml`, plus a diff sample of the generated `harness/pstack/claude-code/` tree.
 - **Counted, not read.** The statechart pipeline (53 script files under `pstack/skills/statechart/scripts/`) and the test corpus (443 of the 643 blobs under `pstack/` are test files), the 6 guide images, `assets/logo.png`. **Outside pstack:** the `cursor-team-kit` plugin supplies `/deslop`, `control-ui` and `control-cli` (referenced at `pstack/skills/poteto-mode/SKILL.md:24-25`). It is in the same repository (52 paths under `cursor-team-kit/`, version 1.2.0, `cursor-team-kit/.cursor-plugin/plugin.json`) with a Cursor manifest only; `cursor-team-kit/.claude-plugin` returns 404 and `.claude-plugin/marketplace.json` does not list it, so Claude Code installs do not get it. Of it I read the manifest and those three SKILL.md files only.
 
-### Delta against CONTEXT.md:42-49
+### Delta against CONTEXT.md:50-57
 
-1. **pstack is supported in Claude Code by its vendor**, not Cursor-only. CONTEXT.md:42 calls this unverified. Install is `/plugin marketplace add cursor/plugins` then `/plugin install pstack@cursor-plugins` (`pstack/README.md:21-26`); the marketplace entry points at a generated tree `./harness/pstack/claude-code` (`.claude-plugin/marketplace.json`); CI fails when that tree is stale (`pstack/README.md:32`, `.github/workflows/validate-plugins.yml:31-32`). Whether it works well there is a separate question (section 5).
+1. **pstack is supported in Claude Code by its vendor**, not Cursor-only. CONTEXT.md:50 calls this unverified. Install is `/plugin marketplace add cursor/plugins` then `/plugin install pstack@cursor-plugins` (`pstack/README.md:21-26`); the marketplace entry points at a generated tree `./harness/pstack/claude-code` (`.claude-plugin/marketplace.json`); CI fails when that tree is stale (`pstack/README.md:32`, `.github/workflows/validate-plugins.yml:31-32`). Whether it works well there is a separate question (section 5).
 2. **Counts.** 60 SKILL.md files: 36 command skills and 24 principle skills; 22 playbooks; 2 agents. 59 of 60 skills set `disable-model-invocation: true` (all but setup-pstack).
-3. **"maintain-verification-skill audits it daily" (CONTEXT.md:44) is guide advice, not skill behaviour.** The guide says "Run this at least once a day, ideally from a scheduled automation so nobody has to remember" (`pstack/docs/guide/06-verify-and-ship.md:88`); the generator skill says "Suggest a cadence only if they ask." (`pstack/skills/create-verification-skill/SKILL.md:44`). Nothing schedules it.
+3. **"maintain-verification-skill audits it daily" (CONTEXT.md:52) is guide advice, not skill behaviour.** The guide says "Run this at least once a day, ideally from a scheduled automation so nobody has to remember" (`pstack/docs/guide/06-verify-and-ship.md:88`); the generator skill says "Suggest a cadence only if they ask." (`pstack/skills/create-verification-skill/SKILL.md:44`). Nothing schedules it.
 4. **The automation pack is dormant and Cursor-only.** "the files in this directory are dormant setup and automation sources. they do not appear as slash skills." (`pstack/automations/benny/README.md:5`). The Claude Code tree leaves out `pstack/automations` (`scripts/generate-pstack-harness-trees.mjs:23`). It has two automations (triage; reproduce-and-fix), not a four-stage chain; "verify" is a reference inside reproduce-and-fix.
 5. **There are no hooks anywhere in pstack.** Process discipline is prose. The only code is a TSV logger, a read-only PR watcher, a read-only worktree audit, the statechart pipeline, and repo CI that checks the plugin itself (section 4).
 6. **"Overnight" and "coordinator" are composites, not files.** Overnight is guide 07 plus the autonomous-run playbook, figure-it-out and show-me-your-work. The coordinator is a Cursor Project (guide 07:96) plus `worker.md`.
@@ -393,7 +393,7 @@ There is no overnight playbook file. The path is guide 07 plus four skills.
 - the agent, when told, writes enforcement into the product repo (verify skills, lints, tests, formal checks);
 - the harness itself stays prose plus two read-only scripts.
 
-This is coherent for a human-steered workflow. It is the opposite of the factory's conclusion that "discipline must be mechanised (kernel/CI/merge queue), not prose" (CONTEXT.md:57). Under pstack, an agent that skips the patch-id check, skips the independent verifier or relaxes the predicate is caught only by a later model reading the log (the Attention review), or by the human.
+This is coherent for a human-steered workflow. It is the opposite of the factory's conclusion that "discipline must be mechanised (kernel/CI/merge queue), not prose" (CONTEXT.md:65). Under pstack, an agent that skips the patch-id check, skips the independent verifier or relaxes the predicate is caught only by a later model reading the log (the Attention review), or by the human.
 
 
 ## 5. Can pstack run inside Claude Code?
@@ -479,7 +479,7 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
 3. **A Projects analog.** One coordinator session per body of work. Persistent context must come from files, because Claude Code has no Project chat store.
 4. **Access to `cursor-team-kit`'s `deslop`, `control-ui` and `control-cli`.** Either install them by hand (they are plain prose skills) and record that as an arm modification, or let each step print its skip line. Decide once for the comparison (5.5).
 5. **A cross-vendor reviewer.** Either an external model through MCP or CLI, or accept that the review is same-vendor and say so in every Attention section.
-6. **A completion guarantee.** Background subagents are the default (:27). In `-p` the parent can end before verifiers report. HARD-51 hit this failure mode (evidence.md:23; CONTEXT.md:33).
+6. **A completion guarantee.** Background subagents are the default (:27). In `-p` the parent can end before verifiers report. HARD-51 hit this failure mode (evidence.md:23; CONTEXT.md:41).
 
 ### 5.5 Keeping a pstack comparison arm fair
 
@@ -503,14 +503,14 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
 
 ## 6. Adopt / adapt / reject for the factory
 
-"Adopt" means take the rule as written. "Adapt" means keep the idea but change where it lives, usually from prose into the kernel or CI, per CONTEXT.md:57. Reasons tie to HARD-51 evidence where it applies.
+"Adopt" means take the rule as written. "Adapt" means keep the idea but change where it lives, usually from prose into the kernel or CI, per CONTEXT.md:65. Reasons tie to HARD-51 evidence where it applies.
 
 ### Adopt
 
 1. **The verdict covers a patch, keyed by `git patch-id`** (`shipping.md:7`; `autopilot-full.md:5`). Bind each verify record to a patch-id and diff-only-tests/docs carry rules, so a rebase does not force a full re-verify. Needed for 10k PRs a month. *Mechanize it in the kernel*: a merge gate compares the patch-id of the head with the one in the verdict record.
 2. **"Green CI alone never authorizes a merge"** (`autopilot-full.md:17`) plus land "the contiguous verified run rooted at the bottom" (`shipping.md:6`) and read the merge state back (`shipping.md:8`). Mechanize these as merge-queue rules.
 3. **"Able to fail" for every check** (`create-formal-verification-skill/SKILL.md:24`; `correct/SKILL.md:26`; `no-prose/SKILL.md:22`). This targets the HARD-51 defect where frozen accept and reject examples ran the identical command (evidence.md:28). *Mechanize it*: `factory freeze` refuses a reject example unless a recorded run shows it failing on the base or a broken variant.
-4. **The verify-<app> skill as a generated, proven environment artifact.** Keep its shape: Launch / Doctor / Drive / Evidence / Cleanup / Helpers, "Interview the repo, not the user", evidence survives cleanup, and a skill "never executed is a draft" (`create-verification-skill/SKILL.md:11,25-32,40`). This is the concrete form of "environment as an artifact" (CONTEXT.md:55) and answers the owner's "setting up the required tests and environment" (CONTEXT.md:22).
+4. **The verify-<app> skill as a generated, proven environment artifact.** Keep its shape: Launch / Doctor / Drive / Evidence / Cleanup / Helpers, "Interview the repo, not the user", evidence survives cleanup, and a skill "never executed is a draft" (`create-verification-skill/SKILL.md:11,25-32,40`). This is the concrete form of "environment as an artifact" (CONTEXT.md:63) and answers the setup goal of collecting the tests and the environment (CONTEXT.md G3).
 5. **The worker bar** "The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it." and "Hold or block only for a failing run at this head or a bug a user would hit." (`worker.md:4,6`). Also "Block a PR only for a problem you can show" and base problems don't block (`autopilot-full.md:16`). This is a direct counter to the 43% ceremony and late first edit in HARD-51 (evidence.md:19-20).
 6. **Verdict vocabulary with no soft pass.** VERIFIED / NOT VERIFIED / INCONCLUSIVE, "Inconclusive is not a pass" (`figure-it-out/SKILL.md:42`). "A gap does not count as a pass" (`swarm/SKILL.md:37`). "A finding survives only when a run proves it" (`interrogate/SKILL.md:9`). Make the reviewer's `blocking: true` (SPINE.md:219) require a reproducing command.
 7. **Liveness for unattended runs.** Each subagent has a recorded id and a "stuck-after runtime from past runs of its kind". The audit probes "by its side effects, because status text and summaries can hide a stuck child" and replaces stuck agents at once (`autopilot-full.md:12,22`). This addresses HARD-51's sessions that ended with work still running (evidence.md:23-26).
@@ -528,7 +528,7 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
    - Replace "another vendor's model" with a fresh-context reviewer plus the mechanical check, because Claude Code cannot meet the cross-vendor rule (5.3).
    - Keep the Attention section as the only human-facing summary.
 3. **The finish predicate never relaxes** (`autonomous-run.md:11`). The factory already freezes examples (SPINE.md:158-169). Extend the freeze to the run's done-predicate, so a criteria edit needs a new intent entry. Drive the loop with `factory next` (SPINE.md:317) and a Stop hook (origin/feat/factory-gate `plugins/factory/hooks/hooks.json`), not a session-scoped `/loop`.
-4. **Feature map.** Keep pstack's user-POV shape, "Never weaken the journey to make it pass", and drift-versus-regression (`create-verification-skill/SKILL.md:36`; `maintain-verification-skill/SKILL.md:21`). Add the link pstack lacks: each journey cites the criteria-ledger ids it proves. Rebuild coverage from that link (CONTEXT.md:55).
+4. **Feature map.** Keep pstack's user-POV shape, "Never weaken the journey to make it pass", and drift-versus-regression (`create-verification-skill/SKILL.md:36`; `maintain-verification-skill/SKILL.md:21`). Add the link pstack lacks: each journey cites the criteria-ledger ids it proves. Rebuild coverage from that link (CONTEXT.md:63).
 5. **Run maintain-verification-skill as a scheduled job.** Use outcomes clean / changed / blocked, edit scope limited to the verify dir, at most one PR (`maintain-verification-skill/SKILL.md:15-21,37`). pstack leaves the cadence to the user. The factory should schedule it.
 6. **Promote lessons.** Use "A class counts once it has happened twice" (`correct/SKILL.md:15`), the architecture > types/lint > tests > docs order (:19-22), the rule-to-enforcer table (:30), and confidence levels candidate / recurring / strong (`bugbot-triage.md:22,29`) for `factory:improve`. Drop reflect's per-edit human approval (`reflect/SKILL.md:15`) where the promoted lesson is a check proven to fail on the past mistake. Keep approval only for prose rules.
 7. **Benny as the signal pipeline.**
@@ -539,13 +539,13 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
 
 ### Reject
 
-1. **Prose-only process enforcement and no hooks.** It contradicts CONTEXT.md:57, and, by my reading of HARD-51 (inference from evidence.md:23-24), prose loop rules did not hold headless. pstack can afford it because a human starts every loop (`07-overnight.md:113`) and audits in the morning.
+1. **Prose-only process enforcement and no hooks.** It contradicts CONTEXT.md:65, and, by my reading of HARD-51 (inference from evidence.md:23-24), prose loop rules did not hold headless. pstack can afford it because a human starts every loop (`07-overnight.md:113`) and audits in the morning.
 2. **Skills that only run when typed, plus Read-to-follow hops** (59 of 60 `disable-model-invocation`; `claude-code.md:12`). For a 24/7 factory, the entry point must be a kernel command or a hook, not a typed slash command.
 3. **Cross-vendor review as a hard requirement inside Claude Code.** It cannot be met (`claude-code.md:36,46`). A rule that cannot be met teaches agents to skip rules.
-4. **Session-scoped `/loop` and chat-prompt contracts as the overnight driver** (`07-overnight.md:20-36`). Criteria must outlive the chat (CONTEXT.md:57).
-5. **Opus-xhigh-everywhere routing and panel defaults** (`poteto-mode/SKILL.md:90-96`) as the default. The factory needs near-zero ceremony per accepted PR (CONTEXT.md:57) and lost on cost at 3.6x (CONTEXT.md:33). Keep the heavy routes for high-risk tiers only.
-6. **Transcript-reconstructed memory** (`recall/SKILL.md:13-15`; `session-pickup.md:5-6`) as the source of intent. The owner explicitly wants files and evidence, not recall (CONTEXT.md:26). Use recall only as a convenience over committed records.
-7. **Mid-run human gates that pstack keeps.** Plans wait for "the operator's explicit go" (`multi-phase-plan.md:9`). Reflect waits for approval. Autopilot waits for the operator's go (`autopilot-full.md:7,22`). These conflict with "criteria up front, then no stops" (CONTEXT.md:25). The factory should take that go once at criteria time.
+4. **Session-scoped `/loop` and chat-prompt contracts as the overnight driver** (`07-overnight.md:20-36`). Criteria must outlive the chat (CONTEXT.md:65).
+5. **Opus-xhigh-everywhere routing and panel defaults** (`poteto-mode/SKILL.md:90-96`) as the default. The factory needs near-zero ceremony per accepted PR (CONTEXT.md:65) and lost on cost at 3.6x (CONTEXT.md:41). Keep the heavy routes for high-risk tiers only.
+6. **Transcript-reconstructed memory** (`recall/SKILL.md:13-15`; `session-pickup.md:5-6`) as the source of intent. The goals require files and evidence, not recall (CONTEXT.md G1). Use recall only as a convenience over committed records.
+7. **Mid-run human gates that pstack keeps.** Plans wait for "the operator's explicit go" (`multi-phase-plan.md:9`). Reflect waits for approval. Autopilot waits for the operator's go (`autopilot-full.md:7,22`). These conflict with "criteria up front, then no stops" (CONTEXT.md G10). The factory should take that go once at criteria time.
 
 
 ## 7. Where pstack would beat a criteria-ledger factory, and where it is weakest
@@ -563,7 +563,7 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
    - So is visual-parity's zero-diff rule (`visual-parity.md:8`).
 3. **Merge mechanics for stacks and queues.** Patch-id verdicts, contiguous bottom-up landing, read-back, a tested read-only watcher (`shipping.md:5-10`; watch-pr). Whether the factory-ship module has equivalents was not checked here.
 4. **Operational maturity.** VM death, stuck agents, liveness probing by side effects, stand-down orders, worktree cleanup (`autopilot-full.md:12,22,23`; `worktree-audit.sh`).
-5. **Breadth.** 22 playbooks cover perf, hillclimb with a frozen harness, eval with blinding, visual parity, runtime forensics, prototypes. The factory has three optional modules (CONTEXT.md:30).
+5. **Breadth.** 22 playbooks cover perf, hillclimb with a frozen harness, eval with blinding, visual parity, runtime forensics, prototypes. The factory has three optional modules (CONTEXT.md:38).
 6. **Lessons land in the product repo.** `/correct` and `/no-prose` turn mistakes into lints, tests and types that run in CI regardless of harness (`correct/SKILL.md:19-30`). That enforcement survives switching agents. A factory whose discipline lives in its own kernel loses it when the plugin is removed.
 7. **Candor rules.** "No is an acceptable answer." (`poteto-mode/SKILL.md:82`) and "Never hand the human a check you could run." (:104). These reduce sycophantic over-delivery, one source of slop.
 
@@ -573,8 +573,8 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
    - The acceptance bar is "The bar in your kickoff" (`worker.md:4`), or by default "no worse than its base and pass its own tests" (:5).
    - Requirements live in chat prompts (`07-overnight.md:20-27`), Cursor Project chat context (:101), a local TSV (`show-me-your-work/SKILL.md:46`), and plan files with no fixed location (`multi-phase-plan.md:7`).
    - The feature map records what the app does and how to prove it, not which criteria were agreed (3.4).
-   - **Inference:** a requirement settled in week 1 is protected in week 4 only if someone happened to encode it as a test or a map journey. A midway requirement change, or a contradiction with an earlier decision, has no ledger to be checked against. This is exactly the factory's stated bet (CONTEXT.md:58).
-2. **Persistent intent depends on recall.** `/recall` and session-pickup rebuild state from transcripts (`recall/SKILL.md:13-15`; `session-pickup.md:5-7`). Session-pickup also says "The prior trail is authoritative input. Resist the bias to re-derive it." (:6). Taken together, inherited mistakes propagate unless step 5's re-verification (:9) catches them. The owner rejected this memory model (CONTEXT.md:26).
+   - **Inference:** a requirement settled in week 1 is protected in week 4 only if someone happened to encode it as a test or a map journey. A midway requirement change, or a contradiction with an earlier decision, has no ledger to be checked against. This is exactly the factory's stated bet (CONTEXT.md:66).
+2. **Persistent intent depends on recall.** `/recall` and session-pickup rebuild state from transcripts (`recall/SKILL.md:13-15`; `session-pickup.md:5-7`). Session-pickup also says "The prior trail is authoritative input. Resist the bias to re-derive it." (:6). Taken together, inherited mistakes propagate unless step 5's re-verification (:9) catches them. The goals rule out this memory model (CONTEXT.md G1).
 3. **Enforcement is prose.** No hooks (section 4). The rules that matter most for unattended merging are all model-followed:
    - verifier independence;
    - the patch-id re-check;
@@ -594,7 +594,7 @@ This is coherent for a human-steered workflow. It is the opposite of the factory
    - Every loop "still waits for you to start it" (`07-overnight.md:113`).
    - That fits a supervising engineer. It does not fit a 24/7 factory fed by webhooks.
 6. **Event automation is thin and Cursor-bound.** One Slack-report pipeline that ends in a draft PR (`reproduce-and-fix-issues/SKILL.md:291`), dormant by default, absent from Claude Code.
-7. **No benchmark data.** pstack's README and guide report no measured outcomes for pstack itself against a baseline; their numbers are examples inside prompts (grep of README and docs/guide for %, benchmark, baseline). CONTEXT.md:33 notes no factory-vs-pstack data either. (Inference from the files read; unverified beyond them.)
+7. **No benchmark data.** pstack's README and guide report no measured outcomes for pstack itself against a baseline; their numbers are examples inside prompts (grep of README and docs/guide for %, benchmark, baseline). CONTEXT.md:41 notes no factory-vs-pstack data either. (Inference from the files read; unverified beyond them.)
 
 ### Hypotheses this suggests for the showcase (to preregister)
 

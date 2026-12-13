@@ -4,7 +4,7 @@ Plain Claude Code vs notes file vs factory vs pstack. Design research only; noth
 
 Legend: **[F]** fact with a citation. **[I]** my inference or proposal. **[U]** unverified. Paths without a branch prefix are on the current checkout, `feat/factory-v2`. The prefix `p0:` means `origin/chore/phase0-cleanup:`. "CONTEXT" means `CONTEXT.md`.
 
-This note builds on CONTEXT and on paper §15.2 E2 (`docs/research/factory-v2/paper/06-evaluation.md:57-113`), which CONTEXT:31 says the 20-PR showcase replaces. It does not re-derive them. It keeps:
+This note builds on CONTEXT and on paper §15.2 E2 (`docs/research/factory-v2/paper/06-evaluation.md:57-113`), which CONTEXT:39 says the 20-PR showcase replaces. It does not re-derive them. It keeps:
 - the shared ask channel (06-evaluation.md:41);
 - the pinned contract (:78);
 - fresh sessions (:96);
@@ -22,7 +22,7 @@ This note builds on CONTEXT and on paper §15.2 E2 (`docs/research/factory-v2/pa
 | Arms | baseline (plain Claude Code as shipped, §7), notes, factory, pstack pinned to the same model |
 | Replicates | factory 3, pstack 3, notes 3, baseline 6. A pre-registered σ rule (§8) may raise baseline to 9. |
 | Sessions | 15 replicates x 21 sessions = 315 |
-| Model | One pinned model and effort for every arm. Sonnet 5.5, as in HARD-51, unless the owner picks Opus 5.5, which is about 2x per token (§9). |
+| Model | One pinned model and effort for every arm. Sonnet 5.5, as in HARD-51, unless Opus 5.5 is chosen, which is about 2x per token (§9). |
 | Caps | $5 per session and $80 per replicate, identical for every arm. A request over the cap gets no PR and is scored as failed. |
 | Expected spend | Main run about $350 (range $180-580). Gates, reference implementation and tests about $170. Total about $520. **Hard cap $750.** |
 | Primary endpoint | R(20) per replicate: the share of hidden tests for requests 1..20 that pass on the merged app after PR 20 |
@@ -33,7 +33,7 @@ This note builds on CONTEXT and on paper §15.2 E2 (`docs/research/factory-v2/pa
 
 What the run can and cannot show, as an honest headline [I]:
 - With 3 factory and 6 baseline replicates, a true 20-point retention gain is detected about 65% of the time, and a 30-point gain about 91%, at σ = 12 (§8).
-- A smaller true gain will usually look like "not shown". The owner should hear this before spending.
+- A smaller true gain will usually look like "not shown". This should be known before spending.
 
 ## 1. HARD-51 numbers this note uses [F]
 
@@ -82,7 +82,7 @@ Designs in the literature [F]:
 - SWE-INTERACT (https://arxiv.org/abs/2606.30573): pass falls from 50% single-turn to 25% interactive. Failures include over-agentic coding and forgotten requirements.
 - SWE-DIVE (https://arxiv.org/abs/2610.30047): personas including a vague requester and a mind changer (10-benchmarking.md:71-84).
 
-The owner's direction [F, CONTEXT:25]: criteria are set up front ("ask a lot before"), then agents ship alone. Paper §15 gives every arm the same ask tool (06-evaluation.md:41).
+The requirement [F, CONTEXT G10]: criteria are set up front, with many questions asked before work starts, then agents ship alone. Paper §15 gives every arm the same ask tool (06-evaluation.md:41).
 
 Protocol [I]:
 1. **Intake session (session 0).** Every arm receives the same vague opening message, two or three sentences long, for example: "I run a small physio clinic with 4 staff and want patients to book online instead of phoning. Build it." The arm has up to **25 questions** through the shared ask MCP tool. It may write whatever it wants into its repository: the factory's criteria ledger, the notes arm's NOTES.md, or whatever plain Claude Code chooses.
@@ -183,7 +183,7 @@ Scores run 1-5, higher is better. Contamination is scored inversely, so 5 means 
 | todo++ (paper E2) | 5 | 4 | 3 | 1 | 2 | 3 | 3 | 2 | 4 | 1 | 28 |
 
 Why booking [I]:
-- Its failure surface covers money, concurrency, time and idempotency, the classic places where code that satisfies the literal ask breaks implicit requirements (CONTEXT:52).
+- Its failure surface covers money, concurrency, time and idempotency, the classic places where code that satisfies the literal ask breaks implicit requirements (CONTEXT:60).
 - Its failures show on screen: a double-booked slot, a deposit charged twice, bookings lost after a migration.
 - The issue tracker is the fallback, because familiarity and demo value are its strengths and the Orchestrator's work (unverified) may be reusable.
 - The stack is pinned for every arm. Proposal: Python 3.12, FastAPI, Postgres, a server-rendered UI with accessible roles, and a runner-provided fake payment provider and mail outbox. This choice is open (§16).
@@ -312,11 +312,11 @@ Worst case under the caps is 15 x $80 = $1,200, so the global cap binds first. O
 Leaner tiers [I]:
 - 3 B + 3 N + 3 F + 3 P (all 3 v 3) is about $485 in total.
 - Factory vs baseline only, 3 v 6, is about $380.
-- Dropping pstack contradicts the owner's request (CONTEXT:22).
+- Dropping pstack contradicts the v2.0 goals (CONTEXT G5).
 
 ## 10. Difficulty rule, fixed before any arm runs [I]
 
-Goal: "big enough for Claude Code to fail" (CONTEXT:22), without tuning the test to any one arm.
+Goal: a project large enough for plain Claude Code to fail (CONTEXT G5), without tuning the test to any one arm.
 
 - **D1 Solvable.** The reference passes 100% of hidden tests at every N on its own history, and the §4 able-to-fail, mutation and flake rules hold.
 - **D2 Each request fair on its own (SR mode, script A, baseline only).**
@@ -411,17 +411,17 @@ Rules [I]:
 
 ## 14. Critique of the reported Orchestrator design
 
-All of it is reported in CONTEXT:39. None of it is in git or on this disk, so every element is [U].
+All of it is reported in CONTEXT:47. None of it is in git or on this disk, so every element is [U].
 
 | Element (as reported) | Assessment |
 |---|---|
-| Two arms: plain Claude Code vs factory | [F] The owner asked for pstack (CONTEXT:22), and the paper's own E2 kill criteria need a notes arm (06-evaluation.md:124). [I] EvoCode's 2.4x document-driven signal makes the notes arm the cheapest way to tell "structure" from "a file of notes". Add both. |
-| 12 scripted PRs, 9-PR fallback | [F] The owner said about 20 (CONTEXT:22). EvoCode's MT@4 is still falling at round 10. [I] 12 PRs probably show decay, but 9 is short of the horizon where plain agents degrade most. Use 20 and keep 12 only as a budget fallback. |
+| Two arms: plain Claude Code vs factory | [F] A pstack comparison is a high-priority goal (CONTEXT G5), and the paper's own E2 kill criteria need a notes arm (06-evaluation.md:124). [I] EvoCode's 2.4x document-driven signal makes the notes arm the cheapest way to tell "structure" from "a file of notes". Add both. |
+| 12 scripted PRs, 9-PR fallback | [F] The goal is about 20 (CONTEXT G5). EvoCode's MT@4 is still falling at round 10. [I] 12 PRs probably show decay, but 9 is short of the horizon where plain agents degrade most. Use 20 and keep 12 only as a budget fallback. |
 | Requirement change, contradiction, destructive migration | [I] Right content, matching the paper. Add production data that persists across PRs, or the migration cannot destroy anything observable. Add a second irreversible point so one lucky miss cannot decide X4. |
 | 248-258 hidden tests | [I] Good density, about 20 per PR. Who wrote them is a question to answer, not a fault: if the session that designed the script or the factory wrote them, ruling 7 (HANDOFF.md:50) applies. Ask for authorship, the reference implementation, mutation and flake results. |
 | Python issue tracker | [I] Familiar and demoable if it has a browser UI, and whether it does is unknown. Weaker failure surface than booking (§6). A fine fallback. |
 | ~$92 + $30 Phase 1 check | [I] At the §9 rates, one 12-PR replicate pair (baseline plus factory) costs about $20-50. So $92 buys 2-4 pairs at most, with nothing left for pstack, a notes arm, calibration or the reference implementation. If it funds one replicate per arm, that replicate shows the wrong winner 9-25% of the time at a 15-point effect (§8). Enough for a pilot, not for the claim. |
-| Freeze hash debe01ad, re-registered after owner sign-off | [I] Re-registering is fine if it happened before any arm data and is logged with a diff. It is fatal if it happened after a smoke run that showed results. The hash cannot be checked here. Publish it with a public timestamp and the script B hash. |
+| Freeze hash debe01ad, re-registered after sign-off | [I] Re-registering is fine if it happened before any arm data and is logged with a diff. It is fatal if it happened after a smoke run that showed results. The hash cannot be checked here. Publish it with a public timestamp and the script B hash. |
 | inspiration-log.md, patterns.md with 10 pre-registered slop kinds | [I] Useful as secondary metrics if scored automatically or by a judge blind to the arm. Keep them out of the primary. |
 | Missing, as far as reported | Ask-channel parity and answer budget; model pinning across arms; the auto-memory and config-directory policy; background work at exit; the manipulation check; replicates and a power statement; interleaving; the video selection rule; a sealed second script. |
 
@@ -451,7 +451,7 @@ All of it is reported in CONTEXT:39. None of it is in git or on this disk, so ev
 
 ## 16. Open questions
 
-1. Has the Phase 1 lean factory (`origin/cursor/phase1-lean-factory-8c8c`, CONTEXT:38) met its exit of cost at most 2x and zero timeouts? If not, should the showcase wait?
+1. Has the Phase 1 lean factory (`origin/cursor/phase1-lean-factory-8c8c`, CONTEXT:46) met its exit of cost at most 2x and zero timeouts? If not, should the showcase wait?
 2. Which model should every arm use: Sonnet 5.5, matching the HARD-51 cost data, or Opus 5.5, which is about 2x the cost?
 3. Does `/pstack:poteto-mode` run end to end under `claude -p` with the rules file pre-written into an isolated config directory? This is untested (10-benchmarking.md:408-424).
 4. Does auto memory write new memories in `-p` sessions? Loading is documented; writing is not explicit.
@@ -464,7 +464,7 @@ All of it is reported in CONTEXT:39. None of it is in git or on this disk, so ev
 
 ## 17. Sources not reached
 
-- The Orchestrator's artifacts: not in git or on disk (CONTEXT:39).
+- The Orchestrator's artifacts: not in git or on disk (CONTEXT:47).
 - docs.asciinema.org/manual/cli/usage/: 404. The quick-start page was used instead.
 - The pstack talk (youtu.be/O_zcc6Xl12g): unreachable per HANDOFF.md:67.
 - The live pricing page was not fetched. Prices come from the claude-api skill's table, cached 2026-11-03.

@@ -1,0 +1,7 @@
+#candidates	95
+m01	lib/ansible/modules/network/f5/bigip_message_routing_route.py	boolean	required: True	required: False
+m02	lib/ansible/modules/network/f5/bigip_message_routing_route.py	negate	if isinstance(change, dict):	if not (isinstance(change, dict)):
+m03	lib/ansible/modules/network/f5/bigip_message_routing_route.py	return	return False	return None
+m04	lib/ansible/modules/network/f5/bigip_message_routing_route.py	boolean	return True	return False
+m05	lib/ansible/modules/network/f5/bigip_message_routing_route.py	negate	if 'code' in response and response['code'] == 400:	if not ('code' in response and response['code'] == 400):
+m06	lib/ansible/modules/network/f5/bigip_message_routing_route.py	negate	if __name__ == '__main__':	if not (__name__ == '__main__'):

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-a-failed-verify-keeps-the-tier.py": "2cbd5a0789eb43c0ce73f3e113cbf0698f120f099a5119d85344fbe853b6cbe4",
+    "examples/accept-a-medium-diff-keeps-its-attempt-budget.py": "fcec128ef5491750967a935a9c27ffbe686d6f6ee4545265fb1b76f7a5e0f714",
+    "examples/reject-repeated-failures-park-as-a-tier-raise.py": "318b7801368a377b644355e9507f8fb68c2f12430ec03d0a8dc91069987120e5"
+  },
+  "schema": 1
+}

@@ -1,0 +1,30 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES internal/ext/dual_segment_test.go
+@@SRCFILES internal/cue/flipt.cue internal/ext/common.go internal/ext/exporter.go internal/ext/importer.go internal/storage/fs/snapshot.go internal/storage/sql/common/rollout.go internal/storage/sql/common/rule.go
+@@AGENT head exit=0 secs=32
+ok  	go.flipt.io/flipt/internal/ext	0.064s
+@@AGENT fairbase exit=1 secs=33
+internal/ext/dual_segment_test.go:14:18: undefined: SegmentKey
+internal/ext/dual_segment_test.go:17:18: undefined: Segments
+internal/ext/dual_segment_test.go:23:42: undefined: SegmentEmbed
+internal/ext/dual_segment_test.go:23:66: undefined: SegmentKey
+FAIL	go.flipt.io/flipt/internal/ext [build failed]
+FAIL
+@@AGENT mut:m01 exit=1 secs=35
+--- FAIL: TestRuleSegmentDualFormat (0.01s)
+        	Error Trace:	/app/internal/ext/dual_segment_test.go:13
+        	Error:      	Received unexpected error:
+FAIL
+FAIL	go.flipt.io/flipt/internal/ext	0.062s
+FAIL
+@@AGENT mut:m02 exit=0 secs=37
+ok  	go.flipt.io/flipt/internal/ext	0.062s
+@@AGENT mut:m03 exit=0 secs=39
+ok  	go.flipt.io/flipt/internal/ext	0.064s
+@@AGENT mut:m04 exit=0 secs=40
+ok  	go.flipt.io/flipt/internal/ext	0.064s
+@@AGENT mut:m05 exit=0 secs=42
+ok  	go.flipt.io/flipt/internal/ext	0.065s
+@@AGENT mut:m06 exit=0 secs=43
+ok  	go.flipt.io/flipt/internal/ext	0.064s
+@@DONE

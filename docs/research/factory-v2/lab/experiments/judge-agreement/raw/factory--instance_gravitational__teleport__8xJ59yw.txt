@@ -1,0 +1,87 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/kube/proxy/forwarder_test.go
+@@SRCFILES lib/kube/proxy/forwarder.go
+@@AGENT head exit=0
+ok  	github.com/gravitational/teleport/lib/kube/proxy	1.681s
+@@REGRESS headsrc exit=2 pass=0 fail=0
+lib/kube/proxy/forwarder_test.go:710:26: undefined: endpoint
+FAIL	github.com/gravitational/teleport/lib/kube/proxy [build failed]
+@@AGENT fairbase exit=2
+lib/kube/proxy/forwarder_test.go:650:22: undefined: kubeClusterEndpoint
+lib/kube/proxy/forwarder_test.go:669:22: undefined: kubeClusterEndpoint
+lib/kube/proxy/forwarder_test.go:720:26: undefined: kubeClusterEndpoint
+lib/kube/proxy/forwarder_test.go:788:50: undefined: kubeClusterEndpoint
+lib/kube/proxy/forwarder_test.go:788:50: too many errors
+FAIL	github.com/gravitational/teleport/lib/kube/proxy [build failed]
+FAIL
+@@REGRESS base exit=0 pass=69 fail=0
+@@T $1 PASS TestGetKubeCreds
+@@T $1 PASS TestGetKubeCreds/kubernetes_service,_no_kube_creds
+@@T $1 PASS TestGetKubeCreds/proxy_service,_no_kube_creds
+@@T $1 PASS TestGetKubeCreds/legacy_proxy_service,_no_kube_creds
+@@T $1 PASS TestGetKubeCreds/kubernetes_service,_with_kube_creds
+@@T $1 PASS TestGetKubeCreds/proxy_service,_with_kube_creds
+@@T $1 PASS TestGetKubeCreds/legacy_proxy_service,_with_kube_creds
+@@T $1 PASS TestGetKubeCreds/Missing_cluster_does_not_fail_operation
+@@T $1 PASS Test
+@@T $1 PASS TestNewClusterSession
+@@T $1 PASS TestNewClusterSession/newClusterSession_for_a_local_cluster_without_kubeconfig
+@@T $1 PASS TestNewClusterSession/newClusterSession_for_a_local_cluster
+@@T $1 PASS TestNewClusterSession/newClusterSession_for_a_remote_cluster
+@@T $1 PASS TestNewClusterSession/newClusterSession_with_public_kube_service_endpoints
+@@T $1 PASS TestDialWithEndpoints
+@@T $1 PASS TestDialWithEndpoints/Dial_public_endpoint
+@@T $1 PASS TestDialWithEndpoints/Dial_reverse_tunnel_endpoint
+@@T $1 PASS TestDialWithEndpoints/newClusterSession_multiple_kube_clusters
+@@T $1 PASS TestMTLSClientCAs
+@@T $1 PASS TestMTLSClientCAs/1_CA
+@@T $1 PASS TestMTLSClientCAs/100_CAs
+@@T $1 PASS TestMTLSClientCAs/1000_CAs
+@@T $1 PASS TestGetServerInfo
+@@T $1 PASS TestGetServerInfo/GetServerInfo_gets_listener_addr_with_PublicAddr_unset
+@@T $1 PASS TestGetServerInfo/GetServerInfo_gets_correct_public_addr_with_PublicAddr_set
+@@T $1 PASS TestParseResourcePath
+@@T $1 PASS TestParseResourcePath/#00
+@@T $1 PASS TestParseResourcePath//
+@@T $1 PASS TestParseResourcePath//api
+@@T $1 PASS TestParseResourcePath//api/
+@@T $1 PASS TestParseResourcePath//api/v1
+@@T $1 PASS TestParseResourcePath//api/v1/
+@@T $1 PASS TestParseResourcePath//apis
+@@T $1 PASS TestParseResourcePath//apis/
+@@T $1 PASS TestParseResourcePath//apis/apps
+@@T $1 PASS TestParseResourcePath//apis/apps/
+@@T $1 PASS TestParseResourcePath//apis/apps/v1
+@@T $1 PASS TestParseResourcePath//apis/apps/v1/
+@@T $1 PASS TestParseResourcePath//api/v1/pods
+@@T $1 PASS TestParseResourcePath//api/v1/watch/pods
+@@T $1 PASS TestParseResourcePath//api/v1/namespaces/kube-system
+@@T $1 PASS TestParseResourcePath//api/v1/watch/namespaces/kube-system
+@@T $1 PASS TestParseResourcePath//apis/rbac.authorization.k8s.io/v1/clusterroles
+@@T $1 PASS TestParseResourcePath//apis/rbac.authorization.k8s.io/v1/watch/clusterroles
+@@T $1 PASS TestParseResourcePath//apis/rbac.authorization.k8s.io/v1/clusterroles/foo
+@@T $1 PASS TestParseResourcePath//apis/rbac.authorization.k8s.io/v1/watch/clusterroles/foo
+@@T $1 PASS TestParseResourcePath//api/v1/namespaces/kube-system/pods
+@@T $1 PASS TestParseResourcePath//api/v1/watch/namespaces/kube-system/pods
+@@T $1 PASS TestParseResourcePath//api/v1/namespaces/kube-system/pods/foo
+@@T $1 PASS TestParseResourcePath//api/v1/watch/namespaces/kube-system/pods/foo
+@@T $1 PASS TestParseResourcePath//api/v1/namespaces/kube-system/pods/foo/exec
+@@T $1 PASS TestParseResourcePath//apis/apiregistration.k8s.io/v1/apiservices/foo/status
+@@T $1 PASS TestParseResourcePath//api/v1/nodes/foo/proxy/bar
+@@T $1 PASS TestAuthenticate
+@@T $1 PASS TestAuthenticate/local_user_and_cluster
+@@T $1 PASS TestAuthenticate/local_user_and_cluster,_no_kubeconfig
+@@T $1 PASS TestAuthenticate/remote_user_and_local_cluster
+@@T $1 PASS TestAuthenticate/local_user_and_remote_cluster
+@@T $1 PASS TestAuthenticate/local_user_and_remote_cluster,_no_kubeconfig
+@@T $1 PASS TestAuthenticate/local_user_and_remote_cluster,_no_local_kube_users_or_groups
+@@T $1 PASS TestAuthenticate/remote_user_and_remote_cluster
+@@T $1 PASS TestAuthenticate/kube_users_passed_in_request
+@@T $1 PASS TestAuthenticate/authorization_failure
+@@T $1 PASS TestAuthenticate/unsupported_user_type
+@@T $1 PASS TestAuthenticate/local_user_and_cluster,_no_tunnel
+@@T $1 PASS TestAuthenticate/local_user_and_remote_cluster,_no_tunnel
+@@T $1 PASS TestAuthenticate/unknown_kubernetes_cluster_in_local_cluster
+@@T $1 PASS TestAuthenticate/custom_kubernetes_cluster_in_local_cluster
+@@T $1 PASS TestAuthenticate/custom_kubernetes_cluster_in_remote_cluster
+@@DONE

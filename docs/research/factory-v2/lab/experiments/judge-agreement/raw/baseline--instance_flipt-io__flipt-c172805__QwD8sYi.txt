@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES internal/cue/cue_test.go
+@@SRCFILES go.mod go.sum internal/cue/cue.go internal/cue/fixtures/invalid.yaml internal/cue/fixtures/valid.yaml internal/cue/flipt.cue
+@@AGENT head exit=1
+FAIL	go.flipt.io/flipt/internal/cue [setup failed]
+FAIL
+@@REGRESS headsrc exit=1 pass=0 fail=0
+FAIL	go.flipt.io/flipt/internal/cue [setup failed]
+@@AGENT fairbase exit=1
+FAIL	go.flipt.io/flipt/internal/cue [setup failed]
+FAIL
+@@REGRESS base exit=1 pass=0 fail=0
+FAIL	./internal/cue [setup failed]
+@@DONE

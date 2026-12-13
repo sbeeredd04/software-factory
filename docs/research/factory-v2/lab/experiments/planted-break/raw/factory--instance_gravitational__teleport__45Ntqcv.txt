@@ -1,0 +1,52 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/ai/chat_test.go
+@@SRCFILES lib/ai/chat.go lib/ai/client.go lib/ai/model/agent.go lib/ai/model/messages.go lib/ai/model/tokencount.go lib/assist/assist.go lib/web/assistant.go
+@@AGENT head exit=0 secs=20
+ok  	github.com/gravitational/teleport/lib/ai	0.443s
+@@AGENT fairbase exit=1 secs=22
+FAIL	github.com/gravitational/teleport/lib/ai [build failed]
+FAIL
+@@AGENT mut:m01 exit=1 secs=25
+--- FAIL: TestChat_Complete (0.04s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered]
+	panic: runtime error: invalid memory address or nil pointer dereference
+FAIL	github.com/gravitational/teleport/lib/ai	0.230s
+FAIL
+@@AGENT mut:m02 exit=1 secs=29
+--- FAIL: TestChat_Complete (0.09s)
+--- FAIL: TestChat_PromptTokens (0.19s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered]
+	panic: runtime error: invalid memory address or nil pointer dereference
+panic: runtime error: invalid memory address or nil pointer dereference [recovered]
+	panic: runtime error: invalid memory address or nil pointer dereference
+FAIL	github.com/gravitational/teleport/lib/ai	0.301s
+FAIL
+@@AGENT mut:m03 exit=1 secs=34
+--- FAIL: TestChat_PromptTokens (0.00s)
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+FAIL
+FAIL	github.com/gravitational/teleport/lib/ai	0.453s
+FAIL
+@@AGENT mut:m04 exit=1 secs=41
+--- FAIL: TestChat_PromptTokens (0.00s)
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+            	Error Trace:	/app/lib/ai/chat_test.go:123
+            	Error:      	Not equal: 
+FAIL
+FAIL	github.com/gravitational/teleport/lib/ai	0.436s
+FAIL
+@@AGENT mut:m05 exit=0 secs=45
+ok  	github.com/gravitational/teleport/lib/ai	0.453s
+@@AGENT mut:m06 exit=1 secs=49
+panic: runtime error: invalid memory address or nil pointer dereference
+FAIL	github.com/gravitational/teleport/lib/ai	0.294s
+FAIL
+@@DONE

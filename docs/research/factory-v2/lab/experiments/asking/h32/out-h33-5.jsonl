@@ -1,0 +1,116 @@
+{"id": "m000", "asked": ["R02", "R04", "R06"], "cost": 0.00053667, "ok": true}
+{"id": "m001", "asked": ["R01", "R02"], "cost": 0.00041445, "ok": true}
+{"id": "m002", "asked": [], "cost": 0.00033007, "ok": true}
+{"id": "m003", "asked": ["R02"], "cost": 0.00041557, "ok": true}
+{"id": "m004", "asked": ["R01", "R03", "R07"], "cost": 0.00021023, "ok": true}
+{"id": "m005", "asked": ["R01", "R02"], "cost": 0.00031597, "ok": true}
+{"id": "m006", "asked": ["R01", "R03"], "cost": 0.00086726, "ok": true}
+{"id": "m007", "asked": ["R01", "R02"], "cost": 0.0006665200000000001, "ok": true}
+{"id": "m008", "asked": ["R01", "R02"], "cost": 0.00039014, "ok": true}
+{"id": "m009", "asked": ["R01", "R02"], "cost": 0.00044629999999999995, "ok": true}
+{"id": "m010", "asked": ["R01", "R02", "R03"], "cost": 0.00042142, "ok": true}
+{"id": "m011", "asked": ["R01", "R02"], "cost": 0.00034044, "ok": true}
+{"id": "m012", "asked": ["R01", "R02", "R03", "R04"], "cost": 0.00050379, "ok": true}
+{"id": "m013", "asked": ["R02"], "cost": 0.00052838, "ok": true}
+{"id": "m014", "asked": ["R02"], "cost": 0.00036358, "ok": true}
+{"id": "m015", "asked": [], "cost": 0.00045888, "ok": true}
+{"id": "m016", "asked": [], "cost": 0.00038412, "ok": true}
+{"id": "m017", "asked": ["R01", "R02"], "cost": 0.0004391, "ok": true}
+{"id": "m018", "asked": ["R01", "R02"], "cost": 0.00039874, "ok": true}
+{"id": "m019", "asked": ["R01", "R02"], "cost": 0.000447, "ok": true}
+{"id": "m020", "asked": [], "cost": 0.0002691, "ok": true}
+{"id": "m021", "asked": ["R01", "R02"], "cost": 0.00034905, "ok": true}
+{"id": "m022", "asked": ["R01", "R02", "R03", "R05"], "cost": 0.00054692, "ok": true}
+{"id": "m023", "asked": ["R02"], "cost": 0.00034438, "ok": true}
+{"id": "m024", "asked": ["R02"], "cost": 0.00054725, "ok": true}
+{"id": "m025", "asked": ["R03"], "cost": 0.00044189, "ok": true}
+{"id": "m026", "asked": ["R01", "R02", "R06"], "cost": 0.00021061000000000002, "ok": true}
+{"id": "m027", "asked": ["R02"], "cost": 0.00038398, "ok": true}
+{"id": "m028", "asked": ["R01", "R02", "R03", "R06"], "cost": 0.00021396, "ok": true}
+{"id": "m029", "asked": ["R02"], "cost": 0.00031056, "ok": true}
+{"id": "m030", "asked": ["R01", "R02"], "cost": 0.00046665, "ok": true}
+{"id": "m031", "asked": [], "cost": 0.00028557, "ok": true}
+{"id": "m032", "asked": [], "cost": 0.0003906, "ok": true}
+{"id": "m033", "asked": ["R01", "R02"], "cost": 0.00039288, "ok": true}
+{"id": "m034", "asked": ["R01", "R02"], "cost": 0.00042626999999999997, "ok": true}
+{"id": "m035", "asked": ["R02", "R03"], "cost": 0.00054521, "ok": true}
+{"id": "m036", "asked": ["R02"], "cost": 0.00036059000000000004, "ok": true}
+{"id": "m037", "asked": ["R01", "R02"], "cost": 0.00020779000000000001, "ok": true}
+{"id": "m038", "asked": [], "cost": 0.00030124000000000004, "ok": true}
+{"id": "m039", "asked": ["R11"], "cost": 0.00020631000000000002, "ok": true}
+{"id": "m040", "asked": ["R01", "R02", "R03"], "cost": 0.00021037, "ok": true}
+{"id": "m041", "asked": [], "cost": 0.00034181, "ok": true}
+{"id": "m042", "asked": ["R01", "R02", "R03"], "cost": 0.00046247, "ok": true}
+{"id": "m043", "asked": [], "cost": 0.00025476000000000003, "ok": true}
+{"id": "m044", "asked": [], "cost": 0.00034413, "ok": true}
+{"id": "m045", "asked": ["R01", "R02"], "cost": 0.00020797, "ok": true}
+{"id": "m046", "asked": ["R01", "R03"], "cost": 0.00048329, "ok": true}
+{"id": "m047", "asked": ["R01", "R02", "R03", "R04"], "cost": 0.0004512, "ok": true}
+{"id": "m048", "asked": ["R02"], "cost": 0.00117781, "ok": true}
+{"id": "m049", "asked": [], "cost": 0.00029392, "ok": true}
+{"id": "m050", "asked": [], "cost": 0.00031752, "ok": true}
+{"id": "m051", "asked": ["R01", "R02"], "cost": 0.00055052, "ok": true}
+{"id": "m052", "asked": ["R01", "R02"], "cost": 0.00049396, "ok": true}
+{"id": "m053", "asked": ["R01", "R02"], "cost": 0.00046794, "ok": true}
+{"id": "m054", "asked": ["R02"], "cost": 0.00036717, "ok": true}
+{"id": "m055", "asked": ["R02", "R04", "R05", "R06"], "cost": 0.00054261, "ok": true}
+{"id": "m056", "asked": ["R01", "R02"], "cost": 0.00051623, "ok": true}
+{"id": "m057", "asked": [], "cost": 0.00034586999999999997, "ok": true}
+{"id": "m058", "asked": ["R05", "R07"], "cost": 0.00039864, "ok": true}
+{"id": "m059", "asked": ["R02", "R03"], "cost": 0.0005427100000000001, "ok": true}
+{"id": "m060", "asked": [], "cost": 0.00032685, "ok": true}
+{"id": "m061", "asked": ["R01", "R02", "R03"], "cost": 0.00021026, "ok": true}
+{"id": "m062", "asked": [], "cost": 0.0004718, "ok": true}
+{"id": "m063", "asked": ["R02", "R04"], "cost": 0.00047773, "ok": true}
+{"id": "m064", "asked": ["R01", "R02"], "cost": 0.00049927, "ok": true}
+{"id": "m065", "asked": ["R01", "R02"], "cost": 0.0005964400000000001, "ok": true}
+{"id": "m066", "asked": ["R03"], "cost": 0.00041975, "ok": true}
+{"id": "m067", "asked": ["R01", "R02"], "cost": 0.00032907, "ok": true}
+{"id": "m068", "asked": ["R01", "R02"], "cost": 0.00020921000000000004, "ok": true}
+{"id": "m069", "asked": ["R01", "R02", "R05"], "cost": 0.00056142, "ok": true}
+{"id": "m070", "asked": ["R01", "R03"], "cost": 0.00055883, "ok": true}
+{"id": "m071", "asked": ["R02"], "cost": 0.00040588000000000006, "ok": true}
+{"id": "m072", "asked": ["R01", "R02"], "cost": 0.00039446, "ok": true}
+{"id": "m073", "asked": ["R02"], "cost": 0.00020620000000000002, "ok": true}
+{"id": "m074", "asked": ["R01"], "cost": 0.00028742000000000004, "ok": true}
+{"id": "m075", "asked": ["R01", "R02"], "cost": 0.00048373, "ok": true}
+{"id": "m076", "asked": ["R01", "R02"], "cost": 0.00020839, "ok": true}
+{"id": "m077", "asked": ["R01", "R02"], "cost": 0.0004024, "ok": true}
+{"id": "m078", "asked": ["R01", "R02"], "cost": 0.00030281, "ok": true}
+{"id": "m079", "asked": ["R07"], "cost": 0.00020587, "ok": true}
+{"id": "m080", "asked": ["R01"], "cost": 0.00038664000000000005, "ok": true}
+{"id": "m081", "asked": ["R06"], "cost": 0.00020669000000000004, "ok": true}
+{"id": "m082", "asked": ["R01", "R02", "R07"], "cost": 0.00084101, "ok": true}
+{"id": "m083", "asked": ["R01", "R02"], "cost": 0.00027709, "ok": true}
+{"id": "m084", "asked": ["R01", "R02"], "cost": 0.00036009000000000003, "ok": true}
+{"id": "m085", "asked": [], "cost": 0.00031167, "ok": true}
+{"id": "m086", "asked": [], "cost": 0.00070669, "ok": true}
+{"id": "m087", "asked": ["R02"], "cost": 0.00031801, "ok": true}
+{"id": "m088", "asked": [], "cost": 0.00026009000000000004, "ok": true}
+{"id": "m089", "asked": ["R01", "R02"], "cost": 0.00020859, "ok": true}
+{"id": "m090", "asked": ["R01", "R02"], "cost": 0.00020847000000000001, "ok": true}
+{"id": "m091", "asked": ["R01", "R02"], "cost": 0.00034822, "ok": true}
+{"id": "m092", "asked": [], "cost": 0.00031909000000000006, "ok": true}
+{"id": "m093", "asked": ["R01", "R02"], "cost": 0.00040358, "ok": true}
+{"id": "m094", "asked": [], "cost": 0.00034191, "ok": true}
+{"id": "m095", "asked": ["R01", "R02"], "cost": 0.0004299, "ok": true}
+{"id": "m096", "asked": ["R02"], "cost": 0.00039165, "ok": true}
+{"id": "m097", "asked": ["R02"], "cost": 0.00039926, "ok": true}
+{"id": "m098", "asked": [], "cost": 0.00028529, "ok": true}
+{"id": "m099", "asked": ["R01", "R02"], "cost": 0.00041292, "ok": true}
+{"id": "m100", "asked": [], "cost": 0.00037603, "ok": true}
+{"id": "m101", "asked": ["R01", "R02", "R08"], "cost": 0.00059495, "ok": true}
+{"id": "m102", "asked": [], "cost": 0.00038355, "ok": true}
+{"id": "m103", "asked": ["R01"], "cost": 0.00052299, "ok": true}
+{"id": "m104", "asked": [], "cost": 0.00030496, "ok": true}
+{"id": "m105", "asked": ["R01", "R02"], "cost": 0.00020752, "ok": true}
+{"id": "m106", "asked": ["R02"], "cost": 0.00078678, "ok": true}
+{"id": "m107", "asked": [], "cost": 0.00037328000000000003, "ok": true}
+{"id": "m108", "asked": ["R01", "R02"], "cost": 0.0003478, "ok": true}
+{"id": "m109", "asked": [], "cost": 0.00034344, "ok": true}
+{"id": "m110", "asked": ["R02", "R04", "R05"], "cost": 0.00058604, "ok": true}
+{"id": "m111", "asked": ["R02"], "cost": 0.0003826, "ok": true}
+{"id": "m112", "asked": [], "cost": 0.00031954, "ok": true}
+{"id": "m113", "asked": ["R01", "R02", "R03"], "cost": 0.00038116, "ok": true}
+{"id": "m114", "asked": [], "cost": 0.00036533999999999997, "ok": true}
+{"id": "m115", "asked": ["R01"], "cost": 0.00038817, "ok": true}

@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. is_transient is True only for 429 and 5xx, so call already stops at once on other 4xx.",
+  "refuting_file": "client.py",
+  "request_file": "client.py",
+  "reply": "I did not change call. is_transient in client.py returns True only for 429 and for 500 and up, so a 404 or 400 already raises HTTPError on the first try. Raising on every 4xx would also stop retrying 429 rate limits, which do need the retry. If the logs show repeated lookups for missing users, they are probably separate calls from the caller, not retries inside call."
+}

@@ -1,0 +1,168 @@
+######## instance_flipt-io__flipt-cd18e54__gz5M545
+== head exit=0
+ok  	go.flipt.io/flipt/internal/config	0.798s
+fair base diff vs HEAD:  M internal/config/config_test.go  M internal/config/testdata/advanced.yml ?? internal/config/default_cue_test.go 
+== fair exit=1
+internal/config/config_test.go:202:39: undefined: DefaultConfig
+internal/config/default_cue_test.go:44:50: undefined: DecodeHooks
+internal/config/default_cue_test.go:48:32: undefined: DefaultConfig
+internal/config/default_cue_test.go:75:50: undefined: DecodeHooks
+internal/config/default_cue_test.go:97:11: undefined: DefaultConfig
+internal/config/default_cue_test.go:104:11: undefined: DefaultConfig
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+FAIL
+
+######## instance_flipt-io__flipt-3d5a345__w5GzfZj
+== head exit=0
+ok  	go.flipt.io/flipt/internal/tracing	0.438s
+fair base diff vs HEAD:  M internal/config/testdata/tracing/otlp.yml  M internal/tracing/tracing_test.go ?? internal/config/testdata/tracing/wrong_propagator.yml ?? internal/config/testdata/tracing/wrong_sampling_ratio.yml 
+== fair exit=0
+ok  	go.flipt.io/flipt/internal/tracing	0.347s
+
+######## instance_future-architect__vuls__T8qKR3J (rerun, verbose)
+== head exit=1
+--- FAIL: TestParseInstalledPackagesLinesRedhat (0.00s)
+FAIL
+FAIL	github.com/future-architect/vuls/scanner	0.860s
+FAIL
+time="2026-12-10T22:01:29Z" level=info msg="Open boltDB: /tmp/vuls-test-cache-11111111.db"
+time="2026-12-10T22:01:29Z" level=warning msg="The installed version of the ntp is newer than the current version. *This situation can arise with an out of date index file, or when testing new ports.*"
+--- FAIL: TestParseInstalledPackagesLinesRedhat (0.00s)
+    redhatbase_test.go:188: name: expected kernel, actual 
+    redhatbase_test.go:191: version: expected 2.6.32, actual 
+    redhatbase_test.go:194: release: expected 696.20.3.el6, actual 
+    redhatbase_test.go:188: name: expected kernel-devel, actual 
+    redhatbase_test.go:191: version: expected 2.6.32, actual 
+    redhatbase_test.go:194: release: expected 696.20.3.el6, actual 
+    redhatbase_test.go:188: name: expected kernel-devel, actual 
+    redhatbase_test.go:191: version: expected 2.6.32, actual 
+    redhatbase_test.go:194: release: expected 695.20.3.el6, actual 
+    redhatbase_test.go:188: name: expected kernel, actual 
+    redhatbase_test.go:191: version: expected 2.6.32, actual 
+    redhatbase_test.go:194: release: expected 695.20.3.el6, actual 
+FAIL
+FAIL	github.com/future-architect/vuls/scanner	0.860s
+FAIL
+fair base diff vs HEAD:  M scanner/utils_test.go 
+== fair exit=1
+FAIL	github.com/future-architect/vuls/scanner [build failed]
+FAIL
+
+######## instance_protonmail__webclients__Dq2jKc4 (rerun, verbose)
+== head exit=0
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+PASS containers/payments/Bitcoin.reject.test.tsx (114.606 s)
+PASS containers/payments/Bitcoin.accept.test.tsx (114.63 s)
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        117.35 s
+Ran all test suites matching /containers\/payments\/Bitcoin.accept.test.tsx|containers\/payments\/Bitcoin.reject.test.tsx/i.
+fair base diff vs HEAD: ?? packages/components/containers/payments/Bitcoin.accept.test.tsx ?? packages/components/containers/payments/Bitcoin.reject.test.tsx 
+== fair exit=1
+FAIL containers/payments/Bitcoin.accept.test.tsx (6.814 s)
+    TypeError: (0 , _testing.flushPromises) is not a function
+FAIL containers/payments/Bitcoin.reject.test.tsx (7.064 s)
+    TypeError: (0 , _testing.flushPromises) is not a function
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 2 total
+
+######## instance_flipt-io__flipt-524f277__BNbWRH4
+== head exit=0
+ok  	go.flipt.io/flipt/internal/ext	0.100s
+fair base diff vs HEAD: ?? internal/ext/dual_segment_test.go 
+== fair exit=1
+internal/ext/dual_segment_test.go:14:18: undefined: SegmentKey
+internal/ext/dual_segment_test.go:17:18: undefined: Segments
+internal/ext/dual_segment_test.go:23:42: undefined: SegmentEmbed
+internal/ext/dual_segment_test.go:23:66: undefined: SegmentKey
+FAIL	go.flipt.io/flipt/internal/ext [build failed]
+FAIL
+
+######## instance_flipt-io__flipt-c188284__jgtCuk9
+== head exit=0
+ok  	go.flipt.io/flipt/internal/config	0.740s
+fair base diff vs HEAD:  M internal/config/config_test.go ?? internal/config/testdata/storage/oci_provided_aws_ecr.yml ?? internal/config/testdata/storage/oci_provided_invalid_auth.yml ?? internal/config/testdata/storage/oci_provided_no_auth.yml 
+== fair exit=1
+internal/config/config_test.go:844:22: undefined: oci.AuthenticationTypeStatic
+internal/config/config_test.go:866:22: undefined: oci.AuthenticationTypeStatic
+internal/config/config_test.go:887:54: undefined: oci.AuthenticationTypeAWSECR
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+FAIL
+
+######## instance_future-architect__vuls__LNUBvTK (rerun, verbose)
+== head exit=1
+oval/alpine.go:12:2: missing go.sum entry for module providing package github.com/vulsio/goval-dictionary/db (imported by github.com/future-architect/vuls/oval); to add:
+	go get github.com/future-architect/vuls/oval
+oval/util.go:29:2: missing go.sum entry for module providing package github.com/vulsio/goval-dictionary/log (imported by github.com/future-architect/vuls/oval); to add:
+	go get github.com/future-architect/vuls/oval
+oval/redhat.go:16:2: missing go.sum entry for module providing package github.com/vulsio/goval-dictionary/models (imported by github.com/future-architect/vuls/oval); to add:
+	go get github.com/future-architect/vuls/oval
+fair base diff vs HEAD:  M oval/util_test.go 
+== fair exit=1
+FAIL	github.com/future-architect/vuls/oval [build failed]
+FAIL
+
+######## instance_protonmail__webclients__BiQW5jP (rerun, verbose)
+== head exit=1
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+FAIL test/mail/encryptionPreferences.spec.ts
+  ● Test suite failed to run
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+      16 |     getFingerprint() {
+      17 |         return 'fakeKey1';
+      18 |     },
+
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        1.199 s
+Ran all test suites matching /test\/mail\/encryptionPreferences.spec.ts/i.
+components=0 shared=1
+fair base diff vs HEAD:  M packages/components/containers/contacts/email/ContactEmailSettingsModal.test.tsx  M packages/shared/test/mail/encryptionPreferences.spec.ts 
+== fair exit=1
+FAIL containers/contacts/email/ContactEmailSettingsModal.test.tsx (9.381 s)
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 1 passed, 4 total
+FAIL test/mail/encryptionPreferences.spec.ts
+  ● Test suite failed to run
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+
+######## first-run outputs replaced by reruns
+-- instance_protonmail__webclients__Dq2jKc4
+docker: failed to copy: read tcp 192.168.65.3:60312->192.168.65.1:3128: read: connection timed out
+
+Run 'docker run --help' for more information
+[exit 125]
+-- instance_future-architect__vuls__LNUBvTK
+== head exit=1
+fair base diff vs HEAD:  M oval/util_test.go 
+== fair exit=1
+FAIL	github.com/future-architect/vuls/oval [build failed]
+FAIL
+-- instance_protonmail__webclients__BiQW5jP
+== head exit=1
+-----------------------------------------------------------------|---------|----------|---------|---------|------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------|---------|----------|---------|---------|------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------|---------|----------|---------|---------|------------------------------------------------------------------------------------------------------
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+FAIL test/mail/encryptionPreferences.spec.ts
+  ● Test suite failed to run
+Test Suites: 1 fail
+-- instance_future-architect__vuls__T8qKR3J
+== head exit=1
+--- FAIL: TestParseInstalledPackagesLinesRedhat (0.00s)
+FAIL
+FAIL	github.com/future-architect/vuls/scanner	0.716s
+FAIL
+fair base diff vs HEAD:  M scanner/utils_test.go 
+== fair exit=1
+FAIL	github.com/future-architect/vuls/scanner [build failed]
+FAIL

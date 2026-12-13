@@ -1,0 +1,115 @@
+######## ansible
+redis: none
+/r/model.patch:192: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.
+== head exit=0
+============================== 2 passed in 0.61s ===============================
+============================== 41 passed in 2.69s ==============================
+test/units/galaxy/test_api.py .........................................  [100%]
+
+============================== 41 passed in 2.69s ==============================
+cache=0 api=0
+== worktree exit=0
+============================== 2 passed in 0.50s ===============================
+============================== 41 passed in 2.81s ==============================
+test/units/galaxy/test_api.py .........................................  [100%]
+
+============================== 41 passed in 2.81s ==============================
+cache=0 api=0
+fair base diff vs HEAD:  M test/units/galaxy/test_api.py ?? test/units/galaxy/test_api_cache.py 
+== fair exit=1
+ImportError while importing test module '/app/test/units/galaxy/test_api_cache.py'.
+E   ImportError: cannot import name 'get_cache_id' from 'ansible.galaxy.api' (/app/lib/ansible/galaxy/api.py)
+============================== 41 passed in 2.52s ==============================
+test/units/galaxy/test_api.py .........................................  [100%]
+
+============================== 41 passed in 2.52s ==============================
+cache=1 api=0
+
+######## proton
+redis: none
+== head exit=0
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+== worktree exit=1
+npm ERR! canceled
+
+npm ERR! A complete log of this run can be found in:
+npm ERR!     /root/.npm/_logs/2026-12-10T21_26_33_592Z-debug-0.log
+fair base diff vs HEAD: ?? packages/components/containers/payments/Bitcoin.test.tsx 
+== fair exit=1
+    TypeError: Cannot read properties of null (reading 'APP_NAME')
+      26 |     const [error, setError] = useState(false);
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        8.906 s, estimated 125 s
+Ran all test suites matching /containers\/payments\/Bitcoin.test.tsx/i.
+total 72
+drwxr-sr-x    2 root 1001  4096 Jul 31  2025 .
+drwxr-sr-x 1921 root 1001 69632 Jul 31  2025 ..
+lrwxrwxrwx    1 root 1001    25 Jul 31  2025 activation -> ../../packages/activation
+lrwxrwxrwx    1 root 1001    20 Jul 31  2025 atoms -> ../../packages/atoms
+lrwxrwxrwx    1 root 1001    21 Jul 31  2025 colors -> ../../packages/colors
+lrwxrwxrwx    1 root 1001    25 Jul 31  2025 components -> ../../packages/components
+lrwxrwxrwx    1 root 1001    28 Jul 31  2025 cross-storage -> ../../packages/cross-storage
+ls: cannot access '/app/packages/components/node_modules': No such file or directory
+[exit 2]
+
+######## nodebb
+redis: /usr/bin/redis-server
+== head exit=0
+  208 passing (44s)
+
+
+  208 passing (44s)
+
+== worktree exit=1
+npm error npx canceled due to missing packages and no YES option: ["mocha@11.8.0"]
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-10T21_21_03_608Z-debug-0.log
+fair base diff vs HEAD:  M test/user.js 
+== fair exit=1
+․․warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profilecover.png","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profilecover.jpeg","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profilecover.jpg","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profilecover.bmp","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profileavatar.png","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profileavatar.jpeg","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profileavatar.jpg","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/24-profileavatar.bmp","syscall":"unlink"}
+․warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/25-profilecover.png","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/25-profilecover.jpeg","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/25-profilecover.bmp","syscall":"unlink"}
+warn: undefined {"code":"ENOENT","errno":-2,"path":"/app/test/uploads/profile/25-profilecover.jpg","syscall":"unlink"}
+      at process.processImmediate (node:internal/timers:476:21)
+
+######## openlibrary
+redis: none
+== head exit=0
+======================== 60 passed, 1 warning in 0.26s =========================
+    import cgi
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 60 passed, 1 warning in 0.26s =========================
+== worktree exit=4
+ConftestImportFailure: ModuleNotFoundError: No module named 'infogami' (from /tmp/wt/openlibrary/conftest.py)
+ImportError while loading conftest '/tmp/wt/openlibrary/conftest.py'.
+E   ModuleNotFoundError: No module named 'infogami'
+ImportError while loading conftest '/tmp/wt/openlibrary/conftest.py'.
+openlibrary/conftest.py:6: in <module>
+    from infogami.infobase.tests.pytest_wildcard import Wildcard
+E   ModuleNotFoundError: No module named 'infogami'
+fair base diff vs HEAD:  M openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json  M openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json  M openlibrary/catalog/marc/tests/test_parse.py 
+== fair exit=1
+E   AssertionError: Processed binary MARC values do not match expectations in /app/openlibrary/catalog/marc/tests/test_data/bin_expect/880_Nihon_no_chasho.json. Key: authors
+E   AssertionError: Processed binary MARC values do not match expectations in /app/openlibrary/catalog/marc/tests/test_data/bin_expect/880_arabic_french_many_linkages.json. Key: authors
+E   ImportError: cannot import name 'name_from_list' from 'openlibrary.catalog.marc.parse' (/app/openlibrary/catalog/marc/parse.py)
+=============== 3 failed, 57 passed, 1 warning, 9 rerun in 0.21s ===============
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParseMARCBinary::test_binary[880_Nihon_no_chasho.mrc]
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParseMARCBinary::test_binary[880_arabic_french_many_linkages.mrc]
+FAILED openlibrary/catalog/marc/tests/test_parse.py::test_name_from_list - Im...
+=============== 3 failed, 57 passed, 1 warning, 9 rerun in 0.21s ===============
+PYTHONPATH=
+/tmp/wt/openlibrary/__init__.py

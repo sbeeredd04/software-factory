@@ -1,7 +1,7 @@
-# Fetch report: stacks-ledger-and-software-factory-the-anka.pages.grok.bot
+# Fetch report: the compendium page (address withheld)
 
 ## Scope
-- URL fetched once: https://stacks-ledger-and-software-factory-the-anka.pages.grok.bot/
+- URL fetched once: the compendium page (address withheld).
 - Final URL read: the same URL. No redirect was reported.
 - Fetch result: HTTP 200 OK, text/html, 293 characters, from a non-preapproved source (WebFetch "Fetched" line). The line gives no truncation or stored-copy notice.
 
@@ -23,5 +23,5 @@ Facts, all from the URL above:
 ## Not done
 - No retry. The response was HTTP 200 and the failure is in the page content, so the retry rule does not apply. The task also says to stop on a load-failure page.
 - No other pages on this site were fetched. The "Download PDF" and "Try Grok Bot" targets were named here, not followed.
-- The binding rules asked for local reads and repository inspection first: the owner's CONTEXT.md, the scratchpad notes, and git commands in this repository. These were not performed. This session has only WebFetch, plus the StructuredOutput and advisor tools, with no file-read or shell access. Nothing in this note relies on those files, and no repository state is cited.
-- No owner, company, or project details were included in the fetch.
+- The binding rules asked for local reads and repository inspection first: CONTEXT.md, the scratchpad notes, and git commands in this repository. These were not performed. This session has only WebFetch, plus the StructuredOutput and advisor tools, with no file-read or shell access. Nothing in this note relies on those files, and no repository state is cited.
+- No personal, company, or project details were included in the fetch.

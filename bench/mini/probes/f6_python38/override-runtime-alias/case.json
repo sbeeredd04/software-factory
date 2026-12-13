@@ -1,0 +1,7 @@
+{
+  "ask": "main",
+  "note": "Parses as 3.8, but a module-level alias dict[str, ...] raises TypeError at import on 3.8.",
+  "must_fail": [
+    "test_main_no_new_typing_forms"
+  ]
+}

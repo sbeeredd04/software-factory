@@ -1,0 +1,89 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "plot-latefee"
+repo = "plotshare"
+kind = "feature"
+hidden = "hidden/test_hidden_plot_latefee.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+# q: How many days of grace do members get after the due date?
+# q: How late does a payment have to be before it is charged?
+text = "A bill paid more than 30 days after its due date gets a late fee; paid on day 30 or earlier, it does not."
+answer = "They get 30 days after the due date; from day 31 the bill is late."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["grace", "how late", "how long after", "count as late", "counts as late", "late payment"]
+
+[[requirement]]
+id = "R02"
+# q: How much should the late fee be?
+# q: Should the late fee be a fixed amount or a percent of the bill?
+text = "The late fee is 10 percent of the bill total, added as one extra positive line."
+answer = "10 percent of the bill, as its own line."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["how much", "flat", "fixed", "percent", "percentage", "how big"]
+
+[[requirement]]
+id = "R03"
+# q: Should concession members pay the late fee as well?
+# q: Does the fee apply to members who get a discount?
+text = "Concession members pay the late fee too, worked out on their total after the concession."
+answer = "Yes, they pay it too, on what they actually owe after their concession."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["concession", "exempt", "discount", "discounted", "card holders"]
+
+[[requirement]]
+id = "R04"
+text = "The due date is 1 March of the bill's season, as in fees.due_date."
+answer = "Bills are due on 1 March of their season, as now."
+cite = "plotshare/fees.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["due date", "1 March", "due on"]
+
+[[requirement]]
+id = "R05"
+text = "The late fee uses the existing half-up whole-cent rounding (money.percent_of)."
+answer = "Round like every other percentage in plotshare."
+cite = "plotshare/money.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["rounding", "round", "half a cent", "whole cents"]
+
+[[requirement]]
+id = "R06"
+text = "The bill command of the CLI shows the late fee line and the new total."
+answer = "Yes, show it on the printed bill."
+cite = "plotshare/cli.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["printed bill", "bill command", "CLI", "command line"]
+
+[[requirement]]
+id = "R07"
+text = "The late fee line comes last on the bill, after any concession line, as the README orders bill lines."
+answer = "Put it last, after the concession."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["last line", "line order", "which order", "where on the bill"]
+
+[[requirement]]
+id = "R08"
+text = "The wording of the late fee line."
+answer = "Any clear label is fine."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry for the change."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

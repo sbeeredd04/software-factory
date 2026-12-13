@@ -3,7 +3,7 @@
 The living summary of the research that Factory v2 was designed from, plus what the
 SWE-bench Pro run changed. The notes themselves are archived, unchanged, at
 [archive/research/factory-v2/](archive/research/factory-v2/). That tree is about 6,700
-lines: ten source files, the synthesis, the questions and the owner positions. This file
+lines: ten source files, the synthesis, the questions and the project positions. This file
 did not re-fetch those pages. A number below is the synthesis's paraphrase unless it is
 cited to [RESULTS.md](RESULTS.md). Treat a paraphrase as unverified until someone checks
 the archived note against the page.
@@ -149,7 +149,7 @@ Use them as a reading list. Do not cite a point from this section as a measured 
 
 | Path under `docs/archive/research/factory-v2/` | What it is |
 | --- | --- |
-| `POSITIONS.md` | OP1 to OP6, in the owner's words |
+| `POSITIONS.md` | OP1 to OP6, the project positions |
 | `QUESTIONS.md` | H1, H2, RQ1 to RQ6, and the method |
 | `SYNTHESIS.md` | The synthesis this file condenses |
 | `sources/01-claude-code-platform.md` | Official platform notes |

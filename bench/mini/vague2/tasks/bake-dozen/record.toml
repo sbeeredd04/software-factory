@@ -1,0 +1,89 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "bake-dozen"
+repo = "bakebook"
+kind = "behaviour"
+hidden = "hidden/test_hidden_bake_dozen.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "For every 13 of the same item in an order, one is free, so 13 pay for 12, 25 pay for 24 and 26 pay for 24."
+answer = "One free for every full 13."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["thirteenth","13","every 13","free one"]
+
+[[requirement]]
+id = "R02"
+text = "The 10% bulk discount is gone."
+answer = "Yes, no more percentage off."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["10%","percentage","bulk discount","old discount"]
+
+[[requirement]]
+id = "R03"
+text = "Twelve of an item get nothing off."
+answer = "Right, twelve is full price."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["twelve","12","exactly a dozen"]
+
+[[requirement]]
+id = "R04"
+text = "The free items show as their own bill line, right after the item, with \"baker's dozen\" in the label and minus the price of the free items."
+answer = "Put a separate line just under the item that says baker's dozen, minus the free ones."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["label","separate line","receipt","how it shows"]
+
+[[requirement]]
+id = "R05"
+text = "Different items do not combine: 7 croissants and 6 pains au chocolat get nothing free."
+answer = "Only the same item counts. No mixing."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["mix","combine","different items","mixed"]
+
+[[requirement]]
+id = "R06"
+text = "Celebration cakes never count toward a baker's dozen."
+answer = "Cakes are made to order. They never get a free one."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["cake","cakes","celebration"]
+
+[[requirement]]
+id = "R07"
+text = "The deposit is worked out on the total after the free items."
+answer = "Yes, on what they actually pay."
+cite = "bakebook/pricing.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["deposit","deposits","upfront"]
+
+[[requirement]]
+id = "R08"
+text = "Orders placed in the order book use the new deal."
+answer = "Yes, everywhere."
+cite = "bakebook/orders.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["order book","placed orders","OrderBook"]
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG and README update for the new deal."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R10"
+text = "The exact wording of the free line beyond the words \"baker's dozen\"."
+answer = "Up to you."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

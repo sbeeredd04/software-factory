@@ -1,0 +1,1 @@
+This change relaxes a guard for unfrozen drafts; its guard (a frozen ticket past intake still refuses edits) passes on the base by design, so it lives in tests/test_guard_draft_examples.py and runs in check.sh.

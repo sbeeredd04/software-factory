@@ -1,0 +1,85 @@
+{
+  "attempts": 0,
+  "base_sha": "246afea4efaed983d71c4541ee5c96447cc1ce70",
+  "branch": "feat/factory-lab",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-05T14:56:31Z",
+      "detail": {
+        "base_sha": "246afea4efaed983d71c4541ee5c96447cc1ce70",
+        "branch": "feat/factory-lab"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T14:56:31Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T14:56:31Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T14:57:32Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: begin writes kind feature plus a lane line; verify adds change-test from diff test files; skills and tests follow"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T15:01:30Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "368 lines changed in 12 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T15:01:30Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T15:11:23Z",
+      "detail": {
+        "session": "lab-opus-1205"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 8,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 368 lines changed in 12 files, more than tier.medium_lines 150). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "fast-lane-evidence",
+  "tier": "high"
+}

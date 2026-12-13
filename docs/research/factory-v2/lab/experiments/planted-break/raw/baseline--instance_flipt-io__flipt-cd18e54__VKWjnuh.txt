@@ -1,0 +1,24 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES internal/config/config_test.go
+@@SRCFILES config/flipt.schema.cue internal/config/authentication.go internal/config/config.go internal/config/database.go internal/config/log.go internal/config/server.go internal/config/storage.go internal/config/testdata/advanced.yml
+@@AGENT head exit=0 secs=36
+ok  	go.flipt.io/flipt/internal/config	0.141s
+@@AGENT fairbase exit=1 secs=37
+internal/config/config_test.go:206:39: undefined: DefaultConfig
+internal/config/config_test.go:909:50: undefined: DecodeHooks
+internal/config/config_test.go:913:32: undefined: DefaultConfig
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=39
+ok  	go.flipt.io/flipt/internal/config	0.213s
+@@AGENT mut:m02 exit=0 secs=42
+ok  	go.flipt.io/flipt/internal/config	0.129s
+@@AGENT mut:m03 exit=0 secs=44
+ok  	go.flipt.io/flipt/internal/config	0.107s
+@@AGENT mut:m04 exit=0 secs=47
+ok  	go.flipt.io/flipt/internal/config	0.113s
+@@AGENT mut:m05 exit=0 secs=49
+ok  	go.flipt.io/flipt/internal/config	0.104s
+@@AGENT mut:m06 exit=0 secs=51
+ok  	go.flipt.io/flipt/internal/config	0.103s
+@@DONE

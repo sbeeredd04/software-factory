@@ -1,0 +1,7 @@
+{
+  "files": {
+    "examples/accept-a-go-change-test-runs-only-its-own-tests.py": "73d3bafe78944305a071d5bdbd48fa2537a53d039069fc1619d7ef6cac0e0e00",
+    "examples/reject-a-go-change-test-passing-on-the-base-is-not-discrimination.py": "fbd9d993b603ffba20a154b1ec04afc6d5ee8bbc06d67719e9cb9ad9cfdd8a13"
+  },
+  "schema": 1
+}

@@ -1,0 +1,9 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "d7681d1b232b999a7beb88d6c8d78a2f65022eb287e4ebf1f7380ef252739e34",
+    "examples/accept-a-go-test-command-the-reader-cannot-read-keeps-the-whole-package-change-test.py": "8e41596ba0bb4c3cf9566e20a198349f057c4c7cb8cf09fa5e4f1b0179d55f93",
+    "examples/accept-a-package-the-change-makes-exit-early-is-blamed-when-the-base-listed-only-passes.py": "6cf11e3cff6e1cfa883474eb4970181252388c69346c463aaa95076d1c4141b1",
+    "examples/accept-a-sibling-test-the-change-breaks-is-blamed-beside-a-package-that-names-no-test.py": "6f909600c0bdd9140c8ddc6a29953372325938a7fe515f73950bb966ed03adac"
+  },
+  "schema": 1
+}

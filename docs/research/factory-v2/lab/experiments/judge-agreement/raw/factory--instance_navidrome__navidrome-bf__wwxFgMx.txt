@@ -1,0 +1,29 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES utils/gg/gg_test.go
+@@SRCFILES core/external_metadata.go core/share.go model/album.go model/artist.go model/share.go scanner/refresher.go server/public/encode_id.go server/subsonic/sharing.go utils/gg/gg.go
+@@AGENT head exit=0
+ok  	github.com/navidrome/navidrome/utils/gg	0.093s
+@@REGRESS headsrc exit=0 pass=6 fail=0
+@@T $1 PASS TestCore
+@@T $1 PASS TestModel
+@@T $1 PASS TestScanner
+@@T $1 PASS TestPublicEndpoints
+@@T $1 PASS TestSubsonicApi
+@@T $1 PASS TestGG
+@@AGENT fairbase exit=1
+utils/gg/gg_test.go:62:15: undefined: gg.P
+utils/gg/gg_test.go:63:14: undefined: gg.P
+utils/gg/gg_test.go:64:14: undefined: gg.P
+utils/gg/gg_test.go:70:14: undefined: gg.V
+utils/gg/gg_test.go:70:19: undefined: gg.P
+utils/gg/gg_test.go:71:14: undefined: gg.V
+FAIL	github.com/navidrome/navidrome/utils/gg [build failed]
+FAIL
+@@REGRESS base exit=0 pass=6 fail=0
+@@T $1 PASS TestCore
+@@T $1 PASS TestModel
+@@T $1 PASS TestScanner
+@@T $1 PASS TestPublicEndpoints
+@@T $1 PASS TestSubsonicApi
+@@T $1 PASS TestGG
+@@DONE

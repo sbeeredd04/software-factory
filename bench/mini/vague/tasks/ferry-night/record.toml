@@ -1,0 +1,97 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "ferry-night"
+repo = "ferryfare"
+kind = "bug"
+hidden = "hidden/test_hidden_ferry_night.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "After the last sailing of the day, next_departure returns the first sailing of the next day."
+answer = "Yes, give the first one tomorrow."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["last sailing", "next_departure", "first sailing", "tomorrow"]
+
+[[requirement]]
+id = "R02"
+text = "The next day uses its own weekday service, so Saturday night rolls over to the Sunday timetable."
+answer = "Each day has its own timetable; use the one for that day."
+cite = "ferryfare/timetable.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["timetable", "Saturday", "rolls over", "Sunday timetable"]
+
+[[requirement]]
+id = "R03"
+text = "Dates in CLOSED_DATES are skipped when rolling over."
+answer = "No ferries on closed dates; skip them."
+cite = "ferryfare/timetable.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["CLOSED_DATES", "closed dates", "skipped", "skip"]
+
+[[requirement]]
+id = "R04"
+text = "When the next day has no service, the search goes on to the next day that has, so a port with only a Sunday sailing is found from Monday; a port with no sailings still gives None."
+answer = "Find the next day that has a sailing. If there is none, return None as now."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["no service", "no sailings", "no sailing", "next day that has", "Monday", "only a Sunday"]
+
+[[requirement]]
+id = "R11"
+text = "The search looks at most seven days ahead; a sailing further away than that gives None."
+answer = "Look up to a week ahead. If there is nothing in that week, return None."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["seven days", "week", "weeks", "how far", "how many days", "days ahead"]
+
+[[requirement]]
+id = "R05"
+text = "Overnight sailings arrive on the next calendar day."
+answer = "Yes, arrive is the real arrival time, which can be the next day."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["overnight", "arrive", "arrival", "next calendar day"]
+
+[[requirement]]
+id = "R06"
+text = "Same-day results are unchanged, and a sailing leaving exactly at the given time still counts."
+answer = "Keep same-day behaviour exactly as it is."
+cite = "tests/test_timetable.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["same-day", "exactly at", "given time", "leaving exactly"]
+
+[[requirement]]
+id = "R07"
+text = "The next command prints the weekday and date before the departure time when it is not today, as in \"HAV Tue 02 Mar 06:40 -> TAR 07:25\"; same-day output stays \"HAV 09:10 -> GUL 09:40\"."
+answer = "Put the weekday and date before the time when it is not today, like Tue 02 Mar 06:40."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["next command", "weekday", "date", "display", "output format", "not today"]
+
+[[requirement]]
+id = "R08"
+text = "The result is still a Departure with origin, dest, depart and arrive."
+answer = "Keep the Departure type."
+cite = "ferryfare/timetable.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["Departure type", "origin", "dest", "still a Departure"]
+
+[[requirement]]
+id = "R09"
+text = "A CHANGELOG entry for the fix."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R10"
+text = "The message printed when nothing is found within the week."
+answer = "Any clear message."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

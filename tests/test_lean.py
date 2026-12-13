@@ -129,7 +129,7 @@ def test_verify_requires_base_fail_and_change_pass(cli, project):
     names = {item["check"]: item["result"] for item in data["evidence"]}
     assert names[".factory/tickets/t1/examples/accept-greeting.sh"] == "pass"
     assert names["test"] == "skipped" and names["lint"] == "skipped"
-    assert names["bug-repro"] == "skipped"
+    assert "bug-repro" not in names  # a begin-created ticket is a feature
 
 
 def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project):
@@ -141,7 +141,7 @@ def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
     assert data["verdict"] == "fail" and data["phase"] == "build"
-    assert data["tier"] == "medium"  # a failed check raises one step
+    assert data["tier"] == "low"  # only paths and size set the tier (AD-10)
     item = next(item for item in data["evidence"] if item["check"].endswith("accept-greeting.sh"))
     assert item["result"] == "fail" and "does not discriminate" in item["detail"]
     assert path.read_bytes() == before
@@ -159,8 +159,86 @@ def test_lock_mismatch_stops_as_mismatch(cli, project):
     assert any(item["check"] == "verify-lock" and item["result"] == "fail" for item in data["evidence"])
 
 
+def bug_ticket(project: Path) -> None:
+    folder = project / ".factory" / "tickets" / TICKET
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "ticket.md").write_text(f"---\nkind: bug\n---\n\n{ASK}\n", encoding="utf-8")
+
+
+def ticket_text(project: Path) -> str:
+    return (project / ".factory" / "tickets" / TICKET / "ticket.md").read_text(encoding="utf-8")
+
+
+def test_new_ask_is_a_feature_ticket_that_keeps_its_lane(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    text = ticket_text(project)
+    assert text.startswith("---\nkind: feature\n---\n") and text.rstrip().endswith("lane: fast")
+    code, data, _ = begin(cli, project, ask="Fix the greeting again.")
+    assert code == 0, data
+    assert (data["lane"], data["phase"], data["lane_reason"]) == ("fast", "build", "named in the ticket")
+
+
+def test_stored_ask_keeps_only_the_chosen_lane(cli, project):
+    setup_committed(cli, project)
+    code, data, _ = begin(cli, project, "--lane", "fast", ask="Add a report.\nlane: full")
+    assert code == 0, data
+    text = ticket_text(project)
+    assert text.count("lane:") == 1 and "lane: fast" in text
+
+
+def test_fast_ask_without_a_discriminating_check_fails(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert code == 0, data
+    names = {item["check"]: item["result"] for item in data["evidence"]}
+    assert (data["verdict"], names.get("discriminate"), "bug-repro" in names) == ("fail", "fail", False)
+
+
+def test_failed_verify_keeps_the_tier_and_spends_the_budget(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    results = [
+        cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")[1] for _ in range(4)
+    ]
+    assert [r["verdict"] for r in results] == ["fail"] * 4
+    record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
+    assert (results[-1]["phase"], record["tier"], results[-1]["escalated"]) == ("parked", "low", False)
+    assert "budget of 3 attempts is spent" in record["question"]
+
+
+def test_change_test_runs_the_new_test_file_with_the_configured_runner(cli, project):
+    runner = f"{sys.executable} -m pytest -q -p no:cacheprovider"
+    assert cli(project, "setup")[0] == 0
+    assert cli(project, "config", "set-checks", "--test", runner)[0] == 0
+    assert cli(project, "setup")[0] == 0
+    (project / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "app")
+    assert begin(cli, project)[0] == 0
+    tests = project / "tests"
+    tests.mkdir()
+    (tests / "test_value.py").write_text(
+        "import pathlib, sys\n"
+        "sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))\n"
+        "import app\n\n\n"
+        "def test_value():\n"
+        "    assert app.VALUE == 2\n",
+        encoding="utf-8",
+    )
+    (tests / "data.json").write_text("{}\n", encoding="utf-8")
+    (project / "app.py").write_text("VALUE = 2\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "120")
+    assert code == 0, data
+    changed = [(item["command"], item["result"]) for item in data["evidence"] if item["check"] == "change-test"]
+    assert changed == [(f"{runner} tests/test_value.py", "pass")]
+    assert data["verdict"] == "pass"
+
+
 def test_bug_without_a_discriminating_check_fails(cli, project):
     setup_committed(cli, project)
+    bug_ticket(project)
     assert begin(cli, project)[0] == 0
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
@@ -176,6 +254,7 @@ def test_reproduction_commit_fails_before_the_fix_and_passes_after(cli, project)
     code, data, _ = cli(project, "setup")
     assert code == 0, data
     (project / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+    bug_ticket(project)
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "app")
     assert begin(cli, project)[0] == 0
@@ -315,3 +394,109 @@ def test_stop_hook_script_matches_the_cli(tmp_path: Path):
     )
     assert proc.returncode == 0 and proc.stdout.strip() == ""
     assert json.loads(log.read_text(encoding="utf-8"))["blocked"] is False
+
+
+RUNNER = f"{sys.executable} -m pytest -q -p no:cacheprovider"
+VALUE_TEST = "import app\n\n\ndef test_value():\n    assert app.VALUE == 2\n"
+RED_TEST = "def test_legacy():\n    assert False, 'red before the change'\n"
+
+
+def checked_project(cli, project: Path, command: str, files: dict[str, str]) -> None:
+    """Configure one test command, add app.py and files, commit, and begin a fast ask."""
+    (project / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+    (project / "app.py").write_text("VALUE = 1\nOTHER = 1\n", encoding="utf-8")
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    for args in (("setup",), ("config", "set-checks", "--test", command), ("setup",)):
+        assert cli(project, *args)[0] == 0
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "app")
+    assert begin(cli, project)[0] == 0
+
+
+def verify_change(cli, project: Path, app: str, timeout: str = "120", add_test: bool = True) -> dict:
+    if add_test:
+        (project / "tests").mkdir(exist_ok=True)
+        (project / "tests" / "test_value.py").write_text(VALUE_TEST, encoding="utf-8")
+    (project / "app.py").write_text(app, encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "value two")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", timeout)
+    assert code == 0, data
+    return data
+
+
+def results(data: dict, check: str) -> list[str]:
+    return [item["result"] for item in data["evidence"] if item["check"] == check]
+
+
+def test_configured_suite_red_on_the_base_is_inconclusive(cli, project):
+    checked_project(cli, project, RUNNER, {"tests/test_legacy.py": RED_TEST})
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n")
+    assert (results(data, "test"), data["verdict"]) == (["inconclusive"], "pass")
+    assert data["inconclusive"] == [f"test: {RUNNER}"]
+
+
+def test_configured_suite_the_change_breaks_is_a_fail(cli, project):
+    other = "import app\n\n\ndef test_other():\n    assert app.OTHER == 1\n"
+    checked_project(cli, project, RUNNER, {"tests/test_other.py": other})
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 2\n")
+    detail = [item["detail"] for item in data["evidence"] if item["check"] == "test"][0]
+    assert (results(data, "test"), data["verdict"]) == (["fail"], "fail")
+    assert detail.startswith("passes on the base")
+
+
+def test_base_run_that_does_not_finish_keeps_the_failure(cli, project):
+    slow = "import sys, time\nimport app\n\nif app.VALUE == 1:\n    time.sleep(30)\nsys.exit(1)\n"
+    checked_project(cli, project, "python3 check.py", {"check.py": slow})
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", timeout="3", add_test=False)
+    detail = [item["detail"] for item in data["evidence"] if item["check"] == "test"][0]
+    assert (results(data, "test"), "did not finish" in detail) == (["fail"], True)
+
+
+def test_configured_command_that_names_the_changed_test_is_not_a_whole_suite(cli, project):
+    checked_project(cli, project, "python3 tests/test_value.py", {})
+    data = verify_change(cli, project, "VALUE = 3\nOTHER = 1\n")
+    assert (results(data, "change-test"), data["verdict"]) == (["fail"], "fail")
+
+
+def test_known_limit_base_checkout_without_ignored_files_hides_a_regression(cli, project):
+    """Pins a known limit: the base checkout has no git-ignored files (deps, builds, venvs).
+
+    A suite that needs them reads red on the base, so a real regression is inconclusive and a
+    discriminating change test still passes the verdict. See proposals/ad9-base-relative-checks.md.
+    """
+    other = "import app\nimport deps.helper\n\n\ndef test_other():\n    assert app.OTHER == deps.helper.EXPECTED\n"
+    checked_project(cli, project, RUNNER, {"tests/test_other.py": other})
+    (project / ".gitignore").write_text("__pycache__/\ndeps/\n", encoding="utf-8")
+    (project / "deps").mkdir()
+    (project / "deps" / "helper.py").write_text("EXPECTED = 1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "ignore deps")
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 2\n")
+    assert (results(data, "change-test"), results(data, "test")) == (["pass"], ["inconclusive"])
+    assert data["verdict"] == "pass"
+
+
+def test_whole_suite_runs_once_on_the_change(cli, project, tmp_path: Path):
+    log = tmp_path / "runs.log"
+    suite = (
+        f"echo run >> {log}\n"
+        "for t in tests/test_*.py; do python3 -m pytest -q -p no:cacheprovider $t || exit 1; done\n"
+    )
+    checked_project(cli, project, "sh run.sh", {"run.sh": suite, "tests/test_legacy.py": RED_TEST})
+    data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n")
+    assert (results(data, "change-test"), results(data, "test")) == (["inconclusive"], ["inconclusive"])
+    assert (results(data, "discriminate"), data["verdict"]) == (["fail"], "fail")
+    assert log.read_text().count("run") == 3  # base and change for change-test, base for test
+
+
+def test_verify_prints_the_brief_first(cli, project):
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    _code, _data, raw = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
+    assert raw.splitlines()[1].startswith('  "brief": "verdict pass, phase integrate'), raw

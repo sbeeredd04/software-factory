@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "Builds a new reversed list; the cached list is untouched."
+}

@@ -1,0 +1,7 @@
+#candidates	27
+m01	internal/config/config.go	relational	if cfg.Storage.Type == "" {	if cfg.Storage.Type != "" {
+m02	internal/config/config.go	integer	TTL:     1 * time.Minute,	TTL:     2 * time.Minute,
+m03	internal/config/config.go	integer	HTTPSPort: 443,	HTTPSPort: 444,
+m04	internal/config/config.go	boolean	TelemetryEnabled: true,	TelemetryEnabled: false,
+m05	internal/config/config.go	integer	FlushPeriod: 2 * time.Minute,	FlushPeriod: 3 * time.Minute,
+m06	internal/config/storage.go	negate	if c.Local == nil || c.Local.Path == "" {	if !(c.Local == nil || c.Local.Path == "") {

@@ -1,0 +1,56 @@
+# Feature map: which reference modules hold each feature's code.
+# Paths are relative to the built repo root. "shared" modules are the facade class and the
+# error type; they are not mapped to one feature.
+spec = "shiftplan"
+package = "shiftplan"
+shared = ["shiftplan/__init__.py", "shiftplan/planner.py", "shiftplan/errors.py"]
+
+[features.F1]
+title = "Staff list"
+depends = []
+modules = ["shiftplan/roster.py"]
+
+[features.F2]
+title = "Shifts"
+depends = []
+modules = ["shiftplan/shifts.py"]
+
+[features.F3]
+title = "Putting people on shifts"
+depends = ["F1", "F2"]
+modules = ["shiftplan/assigning.py"]
+
+[features.F4]
+title = "Roles"
+depends = ["F3"]
+modules = ["shiftplan/role_rule.py"]
+
+[features.F5]
+title = "No double booking"
+depends = ["F3"]
+modules = ["shiftplan/overlap_rule.py"]
+
+[features.F6]
+title = "Weekly hours"
+depends = ["F3"]
+modules = ["shiftplan/hours_rule.py"]
+
+[features.F7]
+title = "Time off"
+depends = ["F3"]
+modules = ["shiftplan/timeoff.py"]
+
+[features.F8]
+title = "Fill the rota automatically"
+depends = ["F3", "F4", "F5", "F6", "F7"]
+modules = ["shiftplan/autofill.py"]
+
+[features.F9]
+title = "Coverage report"
+depends = ["F2", "F3"]
+modules = ["shiftplan/coverage.py"]
+
+[features.F10]
+title = "Rest between days"
+depends = ["F3"]
+modules = ["shiftplan/rest_rule.py"]

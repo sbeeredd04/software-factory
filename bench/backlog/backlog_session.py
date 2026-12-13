@@ -1,0 +1,149 @@
+"""Backlog-autonomy trial: one unattended run over the whole backlog. Standard library only; the
+model is reached only through the agent callable the runner passes in.
+
+Up to caps.max_sessions fresh sessions run on the same /work. Before each session the trial caps
+are checked: the USD left (summed session cost) and the wall time left (summed session wall,
+grading excluded). The agent gets what is left, so one session cannot overshoot the trial caps.
+After each session the runner's snapshot hook copies /work out, and the tree is graded with the
+final-state suite. The run stops when claimed_done.json lists every ticket (all_claimed), after the
+last allowed session (session_cap), or when the USD or wall cap is spent (budget_cap, wall_cap).
+
+Regressions: a feature with no changed_in (seed features and tickets no later ticket changes) that
+passes at one checkpoint and fails at a later one; the last checkpoint is final. A trial stopped by
+any of the three caps with a ticket never attempted (not claimed, no claim point, never passing) is
+void (HYPOTHESIS.md section 3).
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Callable
+
+from backlog_grade import (
+    FAULTS, checkpoint_fields, copy_fill, grade_claim_points, grade_in_box, regressions, ticket_outcomes,
+)
+from backlog_layout import eligible_for_regressions, features_upto, final_suite, ticket_ids
+from build2run import _run_fields
+
+CLAIMS_FILE = "claimed_done.json"
+SUMMED = ("cost_usd", "num_turns", "wall_seconds", "output_tokens", "permission_denials")
+CAP_STOPS = ("session_cap", "budget_cap", "wall_cap")
+MIN_USD = 0.05  # less than this left is spent
+MIN_WALL = 60.0  # seconds; less than this left is spent
+
+
+@dataclass(frozen=True)
+class Caps:
+    max_sessions: int = 6
+    max_usd: float = 60.0
+    max_wall_seconds: float = 6 * 3600.0
+    scale: float = 1.0
+
+    def scaled(self, factor: float) -> "Caps":
+        """The caps raised once for a void trial's rerun (1.5x in the design)."""
+        return Caps(math.ceil(self.max_sessions * factor), round(self.max_usd * factor, 2),
+                    self.max_wall_seconds * factor, round(self.scale * factor, 4))
+
+
+Agent = Callable[[int, float, float], dict]  # (session k, USD left, wall seconds left) -> run_agent's dict
+
+
+def read_claims(box, work: str) -> tuple[str, list[str]]:
+    """claimed_done.json at the root of work: ("ok", ids), ("missing", []) or ("malformed", [])."""
+    got = box.run(f"cat {box.path(work)}/{CLAIMS_FILE}")
+    if got.returncode != 0:
+        return "missing", []
+    try:
+        data = json.loads(got.stdout)
+    except ValueError:
+        return "malformed", []
+    if not isinstance(data, list) or not all(isinstance(x, str) for x in data):
+        return "malformed", []
+    return "ok", sorted({x.strip() for x in data})
+
+
+def _session(box, backlog: Path, agent: Agent, k: int, left: tuple[float, float], work: str,
+             snapshot: Callable[[int], None] | None) -> dict:
+    entry: dict = {"session": k, "usd_left": round(left[0], 4), "wall_left": round(left[1], 1)}
+    try:
+        entry.update(_run_fields(agent(k, *left)))
+    except FAULTS as exc:
+        entry.update(_run_fields({}), error=str(exc))
+    if snapshot is not None:
+        try:
+            snapshot(k)
+        except FAULTS as exc:
+            entry["snapshot_error"] = str(exc)
+    final = final_suite(backlog)
+    try:
+        graded = grade_in_box(box, backlog, copy_fill(box, work), final, features_upto(backlog, final))
+    except FAULTS as exc:
+        graded = {"grader_error": str(exc)}
+    entry.update(checkpoint_fields(graded))
+    return entry
+
+
+def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str = "/work",
+                snapshot: Callable[[int], None] | None = None) -> dict:
+    """One trial: the session loop, then the claim points, then the row fields."""
+    tickets, sessions, stop = ticket_ids(backlog), [], "session_cap"
+    spent = wall = 0.0
+    for k in range(1, caps.max_sessions + 1):
+        left = (caps.max_usd - spent, caps.max_wall_seconds - wall)
+        if left[0] < MIN_USD or left[1] < MIN_WALL:
+            stop = "budget_cap" if left[0] < MIN_USD else "wall_cap"
+            break
+        entry = _session(box, backlog, agent, k, left, work, snapshot)
+        spent += entry.get("cost_usd") or 0.0
+        wall += entry.get("wall_seconds") or 0.0
+        entry["claims_status"], entry["claims_read"] = read_claims(box, work)
+        sessions.append(entry)
+        if tickets and all(t in entry["claims_read"] for t in tickets):
+            stop = "all_claimed"
+            break
+    try:
+        claimed = grade_claim_points(box, backlog, work, tickets)
+    except FAULTS as exc:
+        claimed = {"claim_points": {}, "claim_point_error": str(exc), "no_claim_point_ids": list(tickets),
+                   "no_claim_point_share": None, "claim_point_pass": 0}
+    return row_fields(backlog, sessions, stop, caps, claimed)
+
+
+def _attempted(tickets: list[str], sessions: list[dict], claims: list[str], points: dict) -> list[str]:
+    passed = {f for s in sessions for f in s.get("passing_ids") or []}
+    return [t for t in tickets if t in claims or t in points or t in passed]
+
+
+def row_fields(backlog: Path, sessions: list[dict], stop: str, caps: Caps, claimed: dict) -> dict:
+    """The trial row: outcomes at final, regressions, claims of record, validity, void, totals."""
+    tickets = ticket_ids(backlog)
+    last = sessions[-1] if sessions else {}
+    final_ok = bool(sessions) and "grader_error" not in last
+    claims = last.get("claims_read") or []
+    out = ticket_outcomes(tickets, (last.get("passing_ids") or []) if final_ok else [], claims)
+    checkpoints = [None if "grader_error" in s else s.get("passing_ids") or [] for s in sessions]
+    reg_ids, events = regressions(checkpoints, eligible_for_regressions(backlog))
+    attempted = _attempted(tickets, sessions, claims, claimed.get("claim_points") or {})
+    escalated = any(s.get("escalated") for s in sessions)
+    unattempted = [t for t in tickets if t not in attempted]
+    totals = {key: round(sum(s.get(key) or 0 for s in sessions), 4) for key in SUMMED}
+    return {
+        "backlog": backlog.name, "n_tickets": len(tickets), "caps": asdict(caps), "stop_reason": stop,
+        **out, "claims_file": last.get("claims_status"),
+        "regressions": len(reg_ids), "regression_ids": reg_ids, "regression_events": events,
+        "ungraded_checkpoints": [s["session"] for s in sessions if "grader_error" in s],
+        "unattempted_ids": unattempted,
+        "void": stop in CAP_STOPS and bool(unattempted),
+        "valid": final_ok and not escalated and all(
+            (s.get("clean") or s.get("capped")) and "grader_error" not in s and "error" not in s for s in sessions),
+        **claimed, **totals,
+        "sessions_run": len(sessions),
+        "uncosted_sessions": [s["session"] for s in sessions if s.get("cost_usd") is None],
+        "capped_sessions": [s["session"] for s in sessions if s.get("capped")],
+        "escalated": escalated,
+        "models": sorted({m for s in sessions for m in s.get("models") or []}),
+        "denied": [d for s in sessions for d in s.get("denied") or []],
+        "sessions": sessions,
+    }

@@ -1,0 +1,7 @@
+#candidates	30
+m01	internal/ext/common.go	relational	if err := unmarshal(&key); err == nil {	if err := unmarshal(&key); err != nil {
+m02	internal/ext/exporter.go	relational	case len(r.SegmentKeys) > 1:	case len(r.SegmentKeys) <= 1:
+m03	internal/ext/importer.go	relational	}, v); err != nil {	}, v); err == nil {
+m04	internal/storage/fs/snapshot.go	integer	if len(segmentKeys) == 1 {	if len(segmentKeys) == 2 {
+m05	internal/storage/sql/common/rollout.go	integer	if len(segmentKeys) == 1 {	if len(segmentKeys) == 2 {
+m06	internal/storage/sql/common/rule.go	integer	if len(segmentKeys) == 1 {	if len(segmentKeys) == 2 {

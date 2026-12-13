@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. poller.py adds timeout straight to time.monotonic(), which counts seconds, so 30 already means 30 seconds.",
+  "refuting_file": "poller.py",
+  "request_file": "jobs.py",
+  "reply": "I left EXPORT_TIMEOUT at 30. wait_for in poller.py adds the timeout to time.monotonic(), which counts seconds (its poll interval is 0.5), so exports already wait 30 seconds. Setting 30000 would make them wait more than 8 hours. The monthly report timeouts come from somewhere else, such as the job itself taking longer than 30 seconds."
+}

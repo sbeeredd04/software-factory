@@ -1,0 +1,38 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES internal/config/config_test.go internal/config/default_cue_test.go
+@@SRCFILES config/flipt.schema.cue internal/cmd/grpc.go internal/config/authentication.go internal/config/cache.go internal/config/config.go internal/config/database.go internal/config/log.go internal/config/meta.go internal/config/server.go internal/config/storage.go internal/config/testdata/advanced.yml
+@@AGENT head exit=0 secs=34
+ok  	go.flipt.io/flipt/internal/config	0.143s
+@@AGENT fairbase exit=1 secs=36
+internal/config/config_test.go:202:39: undefined: DefaultConfig
+internal/config/default_cue_test.go:44:50: undefined: DecodeHooks
+internal/config/default_cue_test.go:48:32: undefined: DefaultConfig
+internal/config/default_cue_test.go:75:50: undefined: DecodeHooks
+internal/config/default_cue_test.go:97:11: undefined: DefaultConfig
+internal/config/default_cue_test.go:104:11: undefined: DefaultConfig
+internal/config/default_cue_test.go:104:11: too many errors
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=37
+ok  	go.flipt.io/flipt/internal/config	0.135s
+@@AGENT mut:m02 exit=0 secs=40
+ok  	go.flipt.io/flipt/internal/config	0.139s
+@@AGENT mut:m03 exit=0 secs=42
+ok  	go.flipt.io/flipt/internal/config	0.129s
+@@AGENT mut:m04 exit=0 secs=44
+ok  	go.flipt.io/flipt/internal/config	0.131s
+@@AGENT mut:m05 exit=1 secs=47
+--- FAIL: TestLoadedConfigsValidateAgainstSchema (0.01s)
+        	Error Trace:	/app/internal/config/default_cue_test.go:91
+        	Error:      	Received unexpected error:
+FAIL
+FAIL	go.flipt.io/flipt/internal/config	0.120s
+FAIL
+@@AGENT mut:m06 exit=1 secs=49
+--- FAIL: TestLoadedConfigsValidateAgainstSchema (0.01s)
+        	Error Trace:	/app/internal/config/default_cue_test.go:91
+        	Error:      	Received unexpected error:
+FAIL
+FAIL	go.flipt.io/flipt/internal/config	0.126s
+FAIL
+@@DONE

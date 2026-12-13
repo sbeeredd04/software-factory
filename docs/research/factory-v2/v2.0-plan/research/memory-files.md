@@ -47,9 +47,9 @@ Scratch research note, 2026-12-04. Not committed. Scope: the files a factory kee
 
 | Id | Requirement | Source |
 |---|---|---|
-| R-a | Approved criteria, implicit requirements and standing principles are recalled precisely from files and evidence, not vector recall | CONTEXT.md:26 (scratch) |
-| R-b | The human sets criteria up front, including implicit requirements; then no mid-build stops | CONTEXT.md:25, 56 |
-| R-c | Runs 24/7; webhook signals wake the harness; 10,000 PRs a month without bottlenecks | CONTEXT.md:22, 57 |
+| R-a | Approved criteria, implicit requirements and standing principles are recalled precisely from files and evidence, not vector recall | CONTEXT.md G1 |
+| R-b | The human sets criteria up front, including implicit requirements; then no mid-build stops | CONTEXT.md G10, :64 |
+| R-c | Runs 24/7; webhook signals wake the harness; 10,000 PRs a month without bottlenecks | CONTEXT.md G6, G8, G12, :65 |
 | R-d | The ledger is an append-only event log; removing an obligation needs a logged supersede with authority | docs/research/factory-v2/paper/01-model.md:56, 67, 78 |
 | R-e | The ledger merges across parallel branches as a semilattice | docs/research/factory-v2/paper/02-kernel.md:42-45, 89 |
 | R-f | Every obligation is admitted with a witness | 01-model.md:68 |
@@ -195,7 +195,7 @@ blobs: CAS bucket or CI artifacts
  "supersedes":[]}
 ```
 
-Proposed compilation of the 12 words in CONTEXT.md:51-52. Only 4 of these mappings come from CONTEXT.md (idempotent, golden, blast radius, seam); the rest are inference.
+Proposed compilation of the 12 words in CONTEXT.md:59-60. Only 4 of these mappings come from CONTEXT.md (idempotent, golden, blast radius, seam); the rest are inference.
 
 | Word | check.kind | Mechanical check | Mechanical? |
 |---|---|---|---|
@@ -217,7 +217,7 @@ Proposed compilation of the 12 words in CONTEXT.md:51-52. Only 4 of these mappin
 - Same envelope as criteria, with two extra fields:
   - `applies` (features or paths, or `all`);
   - `enforced_by: [check ids]`, or `[]` for prose. This is the enforcement ladder, prose → test → lint → type → architecture (04-capture-and-human.md:45).
-- CI reports the share of principles still at prose level. Fewer is better, following pstack's "encode lessons in structure" (CONTEXT.md:48).
+- CI reports the share of principles still at prose level. Fewer is better, following pstack's "encode lessons in structure" (CONTEXT.md:56).
 - Factory principles stay in the plugin and are cited, not copied (SPINE.md:155).
 
 ### 5.4 Feature map (`features/`)
@@ -273,7 +273,7 @@ status: active          # active or retired (renames use replaces: <old-id>)
   - Records go to branch `factory-evidence` as `by-tree/<tree>.json`. It is a normal branch, so the default refspec fetches it. It holds one file per tree, so concurrent pushes never conflict textually; a push race retries.
   - Blobs (logs, junit, coverage, screenshots) go to a content-addressed bucket keyed `sha256/<ab>/<rest>`, or to CI artifacts, which have a 90-day default retention (GitHub docs). Expiry degrades only the blob. The record keeps the digest of what was claimed.
   - `refs/notes/factory` may mirror records on the merged commit for local `git log --notes`. It is secondary only, because notes are not copied on rewrite without `notes.rewriteRef` (git-notes docs).
-- **Local runs** write to `.factory/cache/evidence/`. They are fast feedback, never the gate. The authoritative record comes from the merge-group runner, which matches pstack's rule that no owner merges on its own verdict (CONTEXT.md:46).
+- **Local runs** write to `.factory/cache/evidence/`. They are fast feedback, never the gate. The authoritative record comes from the merge-group runner, which matches pstack's rule that no owner merges on its own verdict (CONTEXT.md:54).
 
 ### 5.7 Environment manifest (`env.toml`)
 
@@ -352,7 +352,7 @@ Two caveats:
 - **Rules may not fire on the paths agents actually use.**
   - Path rules load on Read, Write or Edit, and on Bash reads such as cat or head (Claude memory docs).
   - The HARD-51 baseline worked almost entirely through dense Bash calls (docs/handoff/2026-12-03-swe-pro-postmortem/evidence.md:18). Whether `rg`, `sed -n` or `python` heredocs trigger path rules is **unverified**.
-  - Fallback: a PostToolUse hook on Bash maps touched paths to features and injects that feature's rule once per session through `additionalContext` (capped at 10,000 chars, CONTEXT.md:40).
+  - Fallback: a PostToolUse hook on Bash maps touched paths to features and injects that feature's rule once per session through `additionalContext` (capped at 10,000 chars, CONTEXT.md:48).
 - **Whether unpathed rules survive compaction is unverified.** Root CLAUDE.md does; path rules reload on touch (Claude memory docs). Fallback: keep L1 tiny and repeat its counts in L0.
 
 **Cost model** (inference, using the paper's numbers):
@@ -392,7 +392,7 @@ The `lock`, `env` and `ledger` digests are implied by the tree hash, because tho
 
 1. **Bind to the tree, not the commit.**
    - Squash and rebase rewrite commit ids. The tree is identical when the content is (inference from git's object model).
-   - A rebase onto a moved main changes the tree, so evidence correctly goes stale (S7). That is the pstack rule "re-verify after rebase" (CONTEXT.md:46), made mechanical.
+   - A rebase onto a moved main changes the tree, so evidence correctly goes stale (S7). That is the pstack rule "re-verify after rebase" (CONTEXT.md:54), made mechanical.
 2. **Bind to the merge-group tree.**
    - GitHub runs required checks on a temporary `merge_group` branch that combines the latest base with the queued PRs (GitHub merge-queue docs). That tree is the combined state the queue intends to land, so the gate's evidence is produced there.
    - Whether main's resulting commit has exactly that tree is **unverified**. Check it once per repo with `git rev-parse main^{tree}` after a queue merge.
@@ -479,7 +479,7 @@ Implications (inference):
 | 15 | phase0 adds doc checks (origin/chore/phase0-cleanup:scripts/doc_check.py) | `factory ci` C1-C11 in the merge group | Freshness must be mechanical (OpenAI harness) | 1-7 |
 | 16 | Tickets accumulate forever (SPINE.md:123) | Monthly archive of `done` tickets, as a bot PR through the merge queue | Tree size at 10,000 per month | new |
 
-Kept as is: the examples.lock format, AD-7's freeze guard, run claims, the AD-11 guard, and "factory principles cited, not copied". Not carried over: the paper's §9.5 per-region approval levels, which the owner's "criteria up front, then no stops" supersedes (CONTEXT.md:31).
+Kept as is: the examples.lock format, AD-7's freeze guard, run claims, the AD-11 guard, and "factory principles cited, not copied". Not carried over: the paper's §9.5 per-region approval levels, which the requirement "criteria up front, then no stops" supersedes (CONTEXT.md G10, :39).
 
 ## 14. What could make this wrong
 
@@ -497,7 +497,7 @@ Kept as is: the examples.lock format, AD-7's freeze guard, run claims, the AD-11
 2. Are unpathed `.claude/rules` files re-injected after compaction?
 3. Does a GitHub merge-queue merge leave main at exactly the merge-group tree?
 4. Can a SessionStart hook write gitignored rule files that Claude then loads in the same session? That would avoid tracking generated rules. Does Claude scan the rules directory once at launch or on each file touch?
-5. Is CODEOWNERS approval acceptable to the owner as "the human sets criteria up front", given that it is a PR approval and not a chat answer?
+5. Does CODEOWNERS approval count as "the human sets criteria up front" (CONTEXT.md G10), given that it is a PR approval and not a chat answer?
 6. What is the real coverage-tag syntax per language for repos without pytest markers? Comment tags are language-agnostic but invisible to test runners.
 7. What retention period should evidence blobs have, versus the months-long audit horizon?
 

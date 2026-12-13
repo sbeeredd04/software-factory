@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "Check \"is None\", not falsiness."
+}

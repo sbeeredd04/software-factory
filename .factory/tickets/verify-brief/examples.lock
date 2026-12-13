@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-a-tier-park-has-a-brief.py": "3772fbae45ea4270d53873ea0037c2be7ff728a3f9d1c746bea207ec7345324a",
+    "examples/accept-the-verdict-is-on-the-second-line.py": "bc04761f5447242cbbb7ce9fbb5020fe183f45b43df350b2f731f1a356fe4110",
+    "examples/reject-many-failing-checks-do-not-bury-the-verdict.py": "bf1c76d06eaf37daaabe429c7394365b07db62324a6da953878b434f83547ef6"
+  },
+  "schema": 1
+}

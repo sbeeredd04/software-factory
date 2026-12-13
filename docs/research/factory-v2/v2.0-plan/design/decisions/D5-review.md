@@ -15,11 +15,11 @@ at high-risk changes into an invisible post-merge risk.
   edited existing test files in 23 of 47 trials (FC-F4).
 - **The other safety layers may not exist on the target repository.** On the private monorepo, A1 is
   unmet or unknown, the deploy-tracking branch's protection is unknown, and the agent may run as the
-  owner's OS user (the private owner-repo profile (not committed); D8.md:216). So `a1`, `l1` and `c0` are all unproven.
+  director's OS user (the private repository profile (not committed); D8.md:216). So `a1`, `l1` and `c0` are all unproven.
 - **The audit is too thin to compensate.** 1% sampling gives a bound of about 3% overall, weaker per
   stratum, and it acts only after merge.
 - **The benefit may be smaller than claimed.** That repository has 156 ask rules
-  (the private owner-repo profile (not committed)). Build-path rules route tickets to the attended lane (§4a), and how many
+  (the private repository profile (not committed)). Build-path rules route tickets to the attended lane (§4a), and how many
   there are is unknown.
 - **What this argument recommends:** Alternative C as the default (high tickets run attended) until the
   showcase measures escalation recall on semantic-irreversible plants.
@@ -30,7 +30,7 @@ at high-risk changes into an invisible post-merge risk.
   a human merges (§10, §12). The first target lands here today.
 - **Where the default does run unattended (modes Q and R, `l1` and `c0` met), two bounds hold:**
   - merge is not deploy, because the deploy-trigger refs reject the factory's credentials server-side
-    (`l1`) and promotion is an owner-only action packet;
+    (`l1`) and promotion is a director-only action packet;
   - the session holds no credential (`c0`), so no agent can execute an outward action through GitHub or
     through the production secrets setup recorded.
 - **What is not a bound.** The detector does not see semantic irreversibility. An ORM bulk delete or a mass
@@ -40,7 +40,7 @@ at high-risk changes into an invisible post-merge risk.
   except agent may") bounded nothing for these examples, and it is withdrawn.
 - E-D5-6 plants both semantic cases before any ramp. A merged plant blocks mode-L auto-merge and stops the
   ramp (K-D5-2 for detector-visible classes; for declared-only classes, a flip of ruling 2).
-- If E-D5-6 fails on the semantic plants, the owner flips ruling 2 to Alternative C. That changes admission
+- If E-D5-6 fails on the semantic plants, the director flips ruling 2 to Alternative C. That changes admission
   only, not the design.
 
 ## Requests to sibling decisions
@@ -95,7 +95,7 @@ Disposition of each verifier issue (2026-12-04). The facts the issues cite were 
      denial reroutes the ticket once and never parks it again for the same rule (§4a, K-D5-5).
    - L5 is dontAsk.
    - The "always denied" sentence is corrected in §4 and Why.
-   - Option 1 becomes owner alternative G (Rejected alternatives).
+   - Option 1 becomes alternative G (Rejected alternatives).
    - Re-fetched [F]: headless.md, permissions.md and permission-modes.md say what the issue quotes. Whether
      PermissionRequest hooks run under dontAsk stays [U] (E-D5-2).
 3. **[medium] No-queue variant.** *Accepted.*
@@ -127,7 +127,7 @@ Disposition of each verifier issue (2026-12-04). The facts the issues cite were 
    - Driver auto-merge is ruling 4's alternative, conditioned on E-D5-6's semantic plants, `l1` and `c0`.
    - The A1-unmet bound is withdrawn from the dissent's rebuttal, which now states that semantic
      irreversibility is not bounded by the detector.
-8. **[high] The agent can post approvals as the owner.** *Accepted, one part rejected.*
+8. **[high] The agent can post approvals as the director.** *Accepted, one part rejected.*
    - Setup and doctor prove `c0` (§12): no gh auth, no token env, no SSH identity, no git credential, no
      keychain entry.
    - Sessions run as a dedicated OS user or in a container.

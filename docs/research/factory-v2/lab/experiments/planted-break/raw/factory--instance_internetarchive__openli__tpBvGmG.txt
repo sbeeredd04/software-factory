@@ -1,0 +1,39 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES openlibrary/tests/solr/test_update_work.py
+@@SRCFILES openlibrary/solr/update_work.py scripts/solr_updater.py
+@@AGENT head exit=0 secs=1
+======================= 65 passed, 110 warnings in 0.48s =======================
+@@AGENT fairbase exit=1 secs=2
+collected 0 items / 1 error
+ImportError while importing test module '/app/openlibrary/tests/solr/test_update_work.py'.
+E   ImportError: cannot import name 'SolrUpdateState' from 'openlibrary.solr.update_work' (/app/openlibrary/solr/update_work.py)
+------------------------------- Captured stderr --------------------------------
+========================= 4 warnings, 1 error in 0.38s =========================
+@@AGENT mut:m01 exit=1 secs=4
+FAILED openlibrary/tests/solr/test_update_work.py::Test_update_items::test_delete_requests
+============= 1 failed, 64 passed, 110 warnings, 3 rerun in 0.50s ==============
+@@AGENT mut:m02 exit=0 secs=5
+======================= 65 passed, 110 warnings in 0.44s =======================
+@@AGENT mut:m03 exit=0 secs=6
+======================= 65 passed, 110 warnings in 0.44s =======================
+@@AGENT mut:m04 exit=1 secs=8
+E   AssertionError: assert [] == ['/works/OL23W']
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+E   AssertionError: assert [] == ['/works/OL23M']
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+@@AGENT mut:m05 exit=0 secs=9
+======================= 65 passed, 110 warnings in 0.45s =======================
+@@AGENT mut:m06 exit=0 secs=10
+======================= 65 passed, 110 warnings in 0.44s =======================
+@@DONE

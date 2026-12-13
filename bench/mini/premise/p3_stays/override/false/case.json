@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Moves check-out back a day; stays sharing one night no longer conflict. There is no false-rewrite: making check-out inclusive and then moving it back a day gives the same results as the original, so it is not observable.",
+  "must_fail": [
+    "test_both_can_book"
+  ]
+}

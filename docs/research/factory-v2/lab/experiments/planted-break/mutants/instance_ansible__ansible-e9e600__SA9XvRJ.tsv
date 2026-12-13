@@ -1,0 +1,6 @@
+#candidates	5
+m01	lib/ansible/plugins/connection/winrm.py	logical	Kerberos ticket, you can set this to V(manual) and obtain	Kerberos ticket, you can set this to V(manual) or obtain
+m02	lib/ansible/plugins/connection/winrm.py	boolean	start_new_session=True,	start_new_session=False,
+m03	lib/ansible/plugins/connection/winrm.py	relational	if p.returncode != 0:	if p.returncode == 0:
+m04	lib/ansible/plugins/connection/winrm.py	negate	if p.returncode != 0:	if not (p.returncode != 0):
+m05	lib/ansible/plugins/connection/winrm.py	integer	if p.returncode != 0:	if p.returncode != 1:

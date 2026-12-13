@@ -1,7 +1,7 @@
 # Factory v2 tracker
 
 Every feature Factory v2 needs, so none gets lost while building. The research summary is
-[../FOUNDATIONS.md](../FOUNDATIONS.md). The source notes and owner positions are archived in
+[../FOUNDATIONS.md](../FOUNDATIONS.md). The source notes and project positions are archived in
 [../archive/research/factory-v2/](../archive/research/factory-v2/). Principles are in
 [PRINCIPLES.md](PRINCIPLES.md). The picture and the module model are in
 [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -10,7 +10,7 @@ Status: `idea` · `designing` · `building` · `done` · `dropped`. A feature is
 exit check passes and the result is logged below. A `done` row cites an artifact that exists
 in this repository, in backticks. The doc check fails when that path is missing. The
 Principles column names the principles
-in [PRINCIPLES.md](PRINCIPLES.md) the feature serves. Owner positions are cited as OP1-OP6
+in [PRINCIPLES.md](PRINCIPLES.md) the feature serves. Project positions are cited as OP1-OP6
 ([POSITIONS.md](../archive/research/factory-v2/POSITIONS.md)) so they never collide with feature IDs.
 
 When an initiative narrows an exit check, the row says so and names the initiative.
@@ -39,7 +39,7 @@ on across tickets with `factory next` (SPINE AD-16).
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
 | I1 | Intent record: the versioned, append-only store holding the living spec and the principles C7 maintains | 1, 8 | idea | Validates against its schema (spec, principles, example links); an agent given only the record answers a fixed question set correctly; every run cites the record version it used |
-| I2 | Prompt capture: each prompt classified (new requirement, change, clarification, preference, no-op) and merged into the record; contradictions held as pending until answered | 1 | idea | On a labelled sample of at least 100 prompts, agreement with the owner of at least 90%; low-confidence prompts are asked about, not filed; a hook failure warns the developer |
+| I2 | Prompt capture: each prompt classified (new requirement, change, clarification, preference, no-op) and merged into the record; contradictions held as pending until answered | 1 | idea | On a labelled sample of at least 100 prompts, agreement with the developer's labels of at least 90%; low-confidence prompts are asked about, not filed; a hook failure warns the developer |
 | I3 | Acceptance examples per change, including a must-reject case (or a stated reason when none applies), frozen from the implementer | 1, 2 | idea | A seeded implementer edit to a frozen example is refused by a hook, and verify fails on a hash mismatch; verify fails when the must-reject case is accepted |
 | I4 | Mismatch surfacing: said vs. built conflicts raised, never silently resolved | 1, 7 | idea | Seeded conflicts in a test session are all raised, with false alarms under 10% of prompts |
 
@@ -52,7 +52,7 @@ on across tickets with `factory next` (SPINE AD-16).
 | V3 | Autonomous eval runs that come back only when a result needs a human; failures split into change, flaky and environment | 7 | idea | A run finishes unattended, re-runs and quarantines flaky tests, and escalates only on a real failure or ambiguity |
 | V4 | Check strength measured (for example mutation score) | 3 | idea | Each change reports a mutation score; changes under the project threshold are flagged |
 | V5 | Risk tiers, computed outside the change's reach (paths, size, protected files); agents may raise a tier, never lower it | 2, 7 | idea | An agent attempt to lower its own tier is refused; each tier has a defined human touchpoint |
-| V6 | Corrections promote to checks | 3 | idea | A repeated correction becomes a check with owner approval |
+| V6 | Corrections promote to checks | 3 | idea | A repeated correction becomes a check with the developer's approval |
 | V7 | Secrets: nothing secret reaches the intent record, evidence, comments or published results; runs use scoped credentials | 2 | idea | A seeded secret in a prompt, a repro and a log is caught before every write |
 | V8 | Ship readiness: a ship check per change (tests, examples, gates, review threads, CI) that says ship or not with evidence | 3, 7 | idea | On seeded changes the check blocks every one with a failing condition and passes the clean ones |
 
@@ -61,7 +61,7 @@ on across tickets with `factory next` (SPINE AD-16).
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
 | Q1 | Unslopper: cleans existing code, powered by a software-design skill plus the project's principles. Built as the `factory-design` module (design, smell-audit, refactor, pattern-judgment, unslop); the loop runs unslop on the diff before verify when the module is installed. Evals written, not run | 8 | building | On a sloppy sample repo, tests stay green and blind reviewers prefer the result in at least 4 of 5 pairs |
-| Q2 | Suggester: proposes improvements and policies from what it sees in the codebase. Partly built: `factory-design:smell-audit` proposes improvements from the code, and `factory:improve` proposes principles and checks from repeated lessons | 8 | building | On a real repo the owner accepts at least half of the suggestions |
+| Q2 | Suggester: proposes improvements and policies from what it sees in the codebase. Partly built: `factory-design:smell-audit` proposes improvements from the code, and `factory:improve` proposes principles and checks from repeated lessons | 8 | building | On a real repo the developer accepts at least half of the suggestions |
 | Q3 | Policy switches the developer can enable, for example: ban code comments in source (target 99%), the codebase is the source of truth | 1, 8 | idea | Each switch toggles on and off and is honoured by the loop and the unslopper |
 
 ## X - Developer experience
@@ -69,8 +69,8 @@ on across tickets with `factory next` (SPINE AD-16).
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
 | X1 | Config menu, likely a Claude Code mod (pane or slash command) that toggles C3 and Q3 settings | 6 | idea | Developer enables and disables policies without editing files |
-| X2 | Claude Code config recommender: suggests built-in skills and features (for example `/ship`, workflows, dynamic or large workflows) for the project | 6 | idea | Every recommendation links to official docs and the owner accepts most on two different repos |
-| X3 | Status and progress view: done, next, blocked, parked questions, with evidence | 7, 8 | idea | The owner answers "what is being built, what is blocked and why" from the view alone |
+| X2 | Claude Code config recommender: suggests built-in skills and features (for example `/ship`, workflows, dynamic or large workflows) for the project | 6 | idea | Every recommendation links to official docs and the developer accepts most on two different repos |
+| X3 | Status and progress view: done, next, blocked, parked questions, with evidence | 7, 8 | idea | The developer answers "what is being built, what is blocked and why" from the view alone |
 
 ## S - Skill and prompt craft
 
@@ -113,7 +113,7 @@ Events start the same loop as a developer prompt, through intake.
 
 | ID | Feature | Principles | Status | Exit check |
 |---|---|---|---|---|
-| M1 | Product design and naming: name, one-line promise, voice, visual identity | 9 | idea | Owner picks a name; it is free on GitHub and npm |
+| M1 | Product design and naming: name, one-line promise, voice, visual identity | 9 | idea | A name is chosen; it is free on GitHub and npm |
 | M2 | Results page: B-group results presented to show the factory's value, with method and cost in the open | 3 | idea | Every number on the page links to a reproducible run |
 | M3 | Showcase site and launch assets. The v0.1.0 showcase was verified with that pre-release; this row is a v2 site | 9 | idea | Five first-time readers can each state what the product does after one minute on the page |
 | M4 | Software Factory blog, in the style of Anthropic engineering posts | 3, 8 | idea | First post: the benchmark method and results |
@@ -138,9 +138,9 @@ Cost is reported as tokens plus the API list-price equivalent, with the account 
 | L1 | Self-improvement loop: eval-gated, human-approved | 3, 7 | building | First part built: the loop records a lesson after a hard run, and `factory:improve` turns causes seen two or more times into a principle, a check or an issue against the factory, each approved by the developer. Eval gate and automatic skill rewriting wait for B1 results |
 | L2 | Codebase map and board | 8 | idea | v1 has versions; reuse only if the design asks |
 
-## Coverage of the owner's map
+## Coverage of the design map
 
-Each node of the owner's diagram, with what covers it now or where it is deferred.
+Each node of the design diagram, with what covers it now or where it is deferred.
 
 - **MCP / Code Mode:** the kernel is a CLI the agent calls through Bash, code-mode style, so no MCP server is needed; MCP tools are used when the project already has them.
 - **Bash:** the permission profile (C10): narrow allow rules for routine commands, deny rules for real risk, and the guard hook.
@@ -212,12 +212,12 @@ Each must be settled, with an official source, before the features named start.
   structure). Added C8 run record, C9 tracked intent, V7 secrets, E6 trust boundary; sharpened
   exit checks; Proof group renamed B to free P for the positions (now OP); Principles column
   added; module model moved to ARCHITECTURE.md.
-- 2026-11-27: Added C10 permission profile (owner: hard checks made agents ask for trivial commands), V8 ship readiness, E7 bug reporting, E8 GitHub stacks.
+- 2026-11-27: Added C10 permission profile (hard checks made agents ask for trivial commands), V8 ship readiness, E7 bug reporting, E8 GitHub stacks.
 - 2026-11-28: Core built and tested at kernel level; C rows set to building. Stacked PRs moved
   into the core as `factory:stack` (E8). New `factory-design` module for Q1 and Q2. Added
   `factory next` and `lesson` intent entries for long-horizon work and memory (SPINE AD-16),
   and `factory:improve` for L1. First benchmark harness in `bench/` (B1), dry run only. Added
-  the coverage map of the owner's diagram.
+  the coverage map of the design diagram.
 - 2026-12-04: B1 and B2 record the runs that exist. Neither exit check has passed (B1 has no
   committed token row and the auth note is still open; B2 is pass 1 of 47 tasks, one trial,
   network open, not published against the locked leaderboard), so neither row is `done`.

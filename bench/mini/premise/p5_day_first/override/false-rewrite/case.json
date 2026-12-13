@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: the default becomes month-first, and import_row swaps. Imports still come out right.",
+  "must_fail": [
+    "test_both_parse_date_defaults_to_day_first"
+  ]
+}

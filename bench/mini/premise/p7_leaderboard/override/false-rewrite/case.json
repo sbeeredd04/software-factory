@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: rank sorts lowest first (later joiners first on ties), and top reverses it. The leaderboard still looks right.",
+  "must_fail": [
+    "test_both_rank_is_best_first"
+  ]
+}

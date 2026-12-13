@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Treats 0 as unlimited; viewers can now upload.",
+  "must_fail": [
+    "test_both_can_upload"
+  ]
+}

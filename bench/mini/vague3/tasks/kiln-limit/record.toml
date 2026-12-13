@@ -1,0 +1,77 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+# Every requirement whose answer is in neither the repo nor the L0 or L1 ask carries two
+# "# q:" lines: natural questions a developer would ask about it. Each matches a keyword.
+id = "kiln-limit"
+repo = "kilnlog"
+kind = "conflict"
+hidden = "hidden/test_hidden_kiln_limit.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+# q: The README says 4, the CHANGELOG says 2 for glaze and the code uses 3: which limit is right?
+# q: What is the correct limit: 2, 3 or 4?
+text = "Glaze firings allow 4 half-shelves per member too; the CHANGELOG's glaze limit of 2 was never adopted."
+answer = "Four half-shelves in every firing. The glaze limit of 2 was proposed but dropped; the README is right."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["limit", "CHANGELOG", "glaze", "source", "which wins", "how many"]
+
+[[requirement]]
+id = "R02"
+text = "Bisque firings allow 4 half-shelves per member, as the README says."
+answer = "Bisque stays at 4, as the README says."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["bisque", "bisque firing", "bisque firings"]
+
+[[requirement]]
+id = "R03"
+text = "A member's bookings in the same firing add up toward the limit."
+answer = "Yes, they add up."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["add up", "together", "several bookings", "combined", "more than one booking"]
+
+[[requirement]]
+id = "R04"
+text = "The README states the same per-member limit as the code."
+answer = "Yes, keep the README in line with the code."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["README", "documentation", "docs"]
+
+[[requirement]]
+id = "R05"
+text = "The error for going over the limit states the limit the code enforces."
+answer = "Yes, the message should give the real limit."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["error message", "message", "error text"]
+
+[[requirement]]
+id = "R06"
+text = "The kiln capacity of 12 half-shelves still applies across members."
+answer = "Yes, 12 half-shelves per kiln still."
+cite = "kilnlog/bookings.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["capacity", "kiln holds", "12 half-shelves", "full kiln"]
+
+[[requirement]]
+id = "R07"
+text = "A CHANGELOG entry that corrects the 2.1.0 note."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R08"
+text = "The exact wording of the error message."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

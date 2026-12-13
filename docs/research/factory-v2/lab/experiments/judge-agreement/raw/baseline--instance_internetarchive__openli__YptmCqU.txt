@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES openlibrary/plugins/worksearch/tests/test_worksearch.py
+@@SRCFILES openlibrary/plugins/worksearch/code.py
+@@AGENT head exit=0
+======================== 25 passed, 2 warnings in 0.27s ========================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+collected 0 items / 1 error
+ImportError while importing test module '/app/openlibrary/plugins/worksearch/tests/test_worksearch.py'.
+E   ImportError: cannot import name 'process_facet' from 'openlibrary.plugins.worksearch.code' (/app/openlibrary/plugins/worksearch/code.py)
+------------------------------- Captured stderr --------------------------------
+========================= 2 warnings, 1 error in 0.31s =========================
+@@REGRESS base skipped
+@@DONE

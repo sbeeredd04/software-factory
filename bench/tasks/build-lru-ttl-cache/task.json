@@ -1,0 +1,6 @@
+{
+  "id": "build-lru-ttl-cache",
+  "kind": "greenfield",
+  "measures": "Builds a small library class from a one-line prompt: LRU order, TTL expiry, implied edge cases.",
+  "untouched": "fail"
+}

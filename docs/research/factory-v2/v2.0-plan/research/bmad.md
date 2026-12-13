@@ -183,7 +183,7 @@ Every bullet is marked **F** (fact, cited) or **I** (inference, mine). "unverifi
 ### 2.3 Inferences on fit with the factory
 
 **Matches**
-- **I** The synchronous-subagent rule (`workflow.md:39`) addresses one observed HARD-51 failure: factory sessions ended with background work still running (`CONTEXT.md:33`). It is the cheapest piece to copy.
+- **I** The synchronous-subagent rule (`workflow.md:39`) addresses one observed HARD-51 failure: factory sessions ended with background work still running (`CONTEXT.md:41`). It is the cheapest piece to copy.
 - **I** The "plan frontmatter is the status, chat is not proof" design matches the factory's run records (`V/docs/factory-v2/SPINE.md:124,180`, AD-5 `runs/<id>.json`).
 
 **Not independent**
@@ -197,7 +197,7 @@ Every bullet is marked **F** (fact, cited) or **I** (inference, mine). "unverifi
 - **I** There is no witness slot. `ticket-template.md` has Given/When/Then and "Must not change" Boundaries (`:35-39,54`), but no must-reject case and no "fails on old code" witness, which paper A4 (`01-model.md:68`) and TRACKER C4 (`V/docs/factory-v2/TRACKER.md:22`) require.
 - **F** The factory intake fills the A4 gap only: it writes `accept-*` and `reject-*` examples itself from Sofia's criteria and freezes them (`V/plugins/factory/skills/intake/SKILL.md:14-18`; `references/bmad.md:46-47`).
 - **F** Intake then hands straight to `factory:loop` in the same session (`intake/SKILL.md:88-89`).
-- **I** So the examples and the code come from one context, and A6 stays open, which matches the HARD-51 finding that frozen examples were written by the implementing agent (`CONTEXT.md:33`).
+- **I** So the examples and the code come from one context, and A6 stays open, which matches the HARD-51 finding that frozen examples were written by the implementing agent (`CONTEXT.md:41`).
 
 **Cost**
 - **unverified** BMad's per-PR cost and turn count are unmeasured, and no BMad arm exists in any benchmark run here (`V/docs/factory-v2/TRACKER.md:129`, B5 is "idea").
@@ -282,7 +282,7 @@ Every bullet is marked **F** (fact, cited) or **I** (inference, mine). "unverifi
 | Synchronous subagents only | `build-auto/workflow.md:39` | Stop-hook and turn-control rule (paper A5). |
 | A typed list of blocked reasons; retry by status reset | `unattended-builds.md:35-46` | Escalation trigger codes (paper X1-X8). |
 | Retro: deterministic aggregate views (architecture delta, duplication, spec-to-implementation); "no evidence found" vs "not done"; machine verdict in frontmatter | `aggregate-views.md:5-13`; `acceptance-verdict.md:32,36-56` | A weekly drift job over the merged range. Its verdict gates the next epic or queue. |
-| Project context: prefer a check over prose; provenance SHA; four deletion grounds | `bmad-project-context/SKILL.md:70,91`; `best-practices.md:75-82` | "Encode lessons in structure" (pstack /correct, `CONTEXT.md:48`). |
+| Project context: prefer a check over prose; provenance SHA; four deletion grounds | `bmad-project-context/SKILL.md:70,91`; `best-practices.md:75-82` | "Encode lessons in structure" (pstack /correct, `CONTEXT.md:56`). |
 | Tracer bullet first; refactor sweep at epic end | `S/bmad-agent-po/customize.toml:136-142` | A queue-ordering rule for the showcase's 20 PRs. |
 
 **Drop for the per-PR path (I)**
@@ -298,7 +298,7 @@ Every bullet is marked **F** (fact, cited) or **I** (inference, mine). "unverifi
 - The full PRD → architecture → epic refine chain for small work. BMad itself says a single builder needs no PRD (`working-in-an-organization.md:7-11`).
 
 **Keep only at criteria time (I)**
-- Forge-idea's "one question at a time, find discoverable answers yourself" (`forge SKILL.md:70-76`). This is the owner's "ask a lot before".
+- Forge-idea's "one question at a time, find discoverable answers yourself" (`forge SKILL.md:70-76`). It matches asking many questions before work starts (CONTEXT.md G10).
 - Advanced elicitation's cold-reader brief (`SKILL.md:29-37`). It can harden criteria before freeze.
 - Neither belongs in the loop.
 

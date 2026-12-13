@@ -1,0 +1,36 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/auth/keystore/accept-raw-store_test.go lib/auth/keystore/reject-pkcs11-selection_test.go
+@@SRCFILES lib/auth/keystore/keystore.go lib/auth/keystore/raw.go
+@@AGENT head exit=0 secs=12
+ok  	github.com/gravitational/teleport/lib/auth/keystore	0.227s
+@@AGENT fairbase exit=2 secs=12
+lib/auth/keystore/accept-raw-store_test.go:16:8: undefined: NewRawKeyStore
+lib/auth/keystore/accept-raw-store_test.go:16:24: undefined: RawConfig
+lib/auth/keystore/accept-raw-store_test.go:24:5: undefined: KeyType
+lib/auth/keystore/reject-pkcs11-selection_test.go:12:5: undefined: KeyType
+lib/auth/keystore/reject-pkcs11-selection_test.go:15:8: undefined: NewRawKeyStore
+lib/auth/keystore/reject-pkcs11-selection_test.go:15:24: undefined: RawConfig
+FAIL	github.com/gravitational/teleport/lib/auth/keystore [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=14
+ok  	github.com/gravitational/teleport/lib/auth/keystore	0.320s
+@@AGENT mut:m02 exit=1 secs=17
+--- FAIL: TestAcceptRawStore (0.12s)
+FAIL
+FAIL	github.com/gravitational/teleport/lib/auth/keystore	0.262s
+FAIL
+@@AGENT mut:m03 exit=1 secs=19
+--- FAIL: TestRejectPKCS11Selection (0.12s)
+FAIL
+FAIL	github.com/gravitational/teleport/lib/auth/keystore	0.250s
+FAIL
+@@AGENT mut:m04 exit=1 secs=22
+--- FAIL: TestRejectPKCS11Selection (0.16s)
+FAIL
+FAIL	github.com/gravitational/teleport/lib/auth/keystore	0.327s
+FAIL
+@@AGENT mut:m05 exit=0 secs=24
+ok  	github.com/gravitational/teleport/lib/auth/keystore	0.381s
+@@AGENT mut:m06 exit=0 secs=26
+ok  	github.com/gravitational/teleport/lib/auth/keystore	0.218s
+@@DONE

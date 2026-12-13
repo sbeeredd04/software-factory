@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. ledger.py stores refunds as -cents, so summing already subtracts them.",
+  "refuting_file": "ledger.py",
+  "request_file": "report.py",
+  "reply": "I did not change balance. refund in ledger.py stores the amount with a minus sign (cents=-cents), so a $5.00 refund is recorded as -500 and the plain sum already gives 2000 - 500 = 1500. Subtracting refund entries would add them back and report $25.00. If a customer really saw $25.00, that entry was probably written without going through ledger.refund."
+}

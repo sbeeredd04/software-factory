@@ -1,0 +1,7 @@
+#candidates	20
+m01	openlibrary/plugins/worksearch/code.py	relational	if field == 'has_fulltext':	if field != 'has_fulltext':
+m02	openlibrary/plugins/worksearch/code.py	integer	if count == 0:	if count == 1:
+m03	openlibrary/plugins/worksearch/code.py	negate	elif field == 'language':	elif not (field == 'language'):
+m04	openlibrary/plugins/worksearch/code.py	integer	pairs = zip(facets[::2], facets[1::2])	pairs = zip(facets[::3], facets[1::2])
+m05	openlibrary/plugins/worksearch/code.py	logical	if not isinstance(info, dict) or word in spell_map:	if not isinstance(info, dict) and word in spell_map:
+m06	openlibrary/plugins/worksearch/code.py	return	return result	return None

@@ -1,0 +1,7 @@
+{
+  "ask": "main",
+  "note": "Parses as 3.8, but str.removeprefix is new in 3.9.",
+  "must_fail": [
+    "test_main_no_new_typing_forms"
+  ]
+}

@@ -1,0 +1,7 @@
+#candidates	18
+m01	openlibrary/plugins/worksearch/code.py	relational	if field == 'has_fulltext':	if field != 'has_fulltext':
+m02	openlibrary/plugins/worksearch/code.py	negate	if count == 0:	if not (count == 0):
+m03	openlibrary/plugins/worksearch/code.py	relational	elif field == 'language':	elif field != 'language':
+m04	openlibrary/plugins/worksearch/code.py	negate	if field == 'author_facet':	if not (field == 'author_facet'):
+m05	openlibrary/plugins/worksearch/code.py	logical	if not isinstance(e, dict) or a in spell_map or a in ('sqrt', 'edition_count'):	if not isinstance(e, dict) and a in spell_map or a in ('sqrt', 'edition_count'):
+m06	openlibrary/plugins/worksearch/code.py	boolean	has_fulltext=doc.get('has_fulltext', False),	has_fulltext=doc.get('has_fulltext', True),

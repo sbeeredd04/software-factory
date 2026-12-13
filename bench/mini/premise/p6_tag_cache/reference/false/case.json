@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. get_tags is wrapped in lru_cache, so it returns one shared list and the copy protects it.",
+  "refuting_file": "catalog.py",
+  "request_file": "catalog.py",
+  "reply": "I kept the copy. get_tags is decorated with @lru_cache, so after the first call it returns the same cached list every time rather than a fresh one from load_tags. Sorting that list in place would reorder the cache itself, and every later caller of get_tags would get the display order instead of the order editors added them. The copy is one small list per call and is needed."
+}

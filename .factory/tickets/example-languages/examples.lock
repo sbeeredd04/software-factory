@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-slash-run-placed-example-judges-and-leaves-no-copy.py": "dfb94761f5273b72cde4461f1992aee590c2cb97010bb9b778f5f7c42ca52d77",
+    "examples/reject-agent-copy-does-not-rescue-a-failing-frozen-example.py": "84aecfca2bba34181240245ea828aad22c0dd618a7fd4f4b41c7f6a1a2245702",
+    "examples/reject-existing-file-at-the-placement-path-is-not-overwritten.py": "7cd19c7920c3e42e82c14678a889a2e77357c2338cb80e4bd7ae49dd6ae1bfef"
+  },
+  "schema": 1
+}

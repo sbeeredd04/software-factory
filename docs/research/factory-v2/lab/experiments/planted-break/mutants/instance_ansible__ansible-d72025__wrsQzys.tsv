@@ -1,0 +1,7 @@
+#candidates	86
+m01	lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py	boolean	self.sysdefs = {'mode': 'layer3', 'L2_enabled': True, 'L3_enabled': False}	self.sysdefs = {'mode': 'layer3', 'L2_enabled': False, 'L3_enabled': False}
+m02	lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py	logical	something to configure, or to create a missing interface.	something to configure, and to create a missing interface.
+m03	lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py	logical	if have_enabled is not None and want_enabled != have_enabled:	if have_enabled is not None or want_enabled != have_enabled:
+m04	lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py	return	return ['interface ' + name] + cmds	return None
+m05	lib/ansible/module_utils/network/nxos/facts/interfaces/interfaces.py	negate	if len(interfaces_cfg) > 1 and 'mode' not in interfaces_cfg:	if not (len(interfaces_cfg) > 1 and 'mode' not in interfaces_cfg):
+m06	lib/ansible/modules/network/nxos/nxos_interfaces.py	logical	or C(false) to disable it. When omitted the module does not	and C(false) to disable it. When omitted the module does not

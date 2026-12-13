@@ -1,0 +1,7 @@
+#candidates	19
+m01	lib/auth/keystore/keystore.go	integer	Copyright 2021 Gravitational, Inc.	Copyright 2022 Gravitational, Inc.
+m02	lib/auth/keystore/raw.go	negate	if err != nil {	if !(err != nil) {
+m03	lib/auth/keystore/raw.go	relational	if kp.KeyType != types.PrivateKeyType_RAW {	if kp.KeyType == types.PrivateKeyType_RAW {
+m04	lib/auth/keystore/raw.go	relational	if kp.PrivateKeyType != types.PrivateKeyType_RAW {	if kp.PrivateKeyType == types.PrivateKeyType_RAW {
+m05	lib/auth/keystore/raw.go	negate	if err != nil {	if !(err != nil) {
+m06	lib/auth/keystore/raw.go	negate	if err != nil {	if !(err != nil) {

@@ -66,7 +66,7 @@ docs/factory-v2/                  SPINE (binding), ARCHITECTURE, PRINCIPLES, TRA
                                   SKILL-STANDARD, VERSIONS (the only version pins)
 docs/FOUNDATIONS.md               living summary of the research; at most 400 lines
 docs/RESULTS.md                   recorded bench comparisons and the limits on each
-docs/archive/research/factory-v2/ archived sources, synthesis and owner positions
+docs/archive/research/factory-v2/ archived sources, synthesis and project positions
 .github/
   workflows/ci.yml                runs scripts/check.sh on Python 3.11
   ISSUE_TEMPLATE/                 bug_report.yml and feature_request.yml (plugin, version, doctor)
@@ -104,7 +104,7 @@ read `ok` and `problems`, not only the exit code.
   includes `claude plugin validate` and `claude plugin eval`.
 - **Evals and benchmarks run only in the isolated runner**, a separate checkout set aside for
   headless runs. Write eval cases here; never run them here. `bench/run.py --dry-run` makes no
-  model calls; a real bench run calls Claude Code inside its containers, and only the owner
+  model calls; a real bench run calls Claude Code inside its containers, and only a person
   starts one.
 - **Pull requests target `dev`.** Never push to `main` and never force-push.
 - **Project state changes only through the `factory` CLI.** Nothing else writes `.factory/`.

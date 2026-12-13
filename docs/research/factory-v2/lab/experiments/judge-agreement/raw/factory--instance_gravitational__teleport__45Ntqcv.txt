@@ -1,0 +1,35 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES lib/ai/chat_test.go
+@@SRCFILES lib/ai/chat.go lib/ai/client.go lib/ai/model/agent.go lib/ai/model/messages.go lib/ai/model/tokencount.go lib/assist/assist.go lib/web/assistant.go
+@@AGENT head exit=0
+ok  	github.com/gravitational/teleport/lib/ai	0.440s
+@@REGRESS headsrc exit=1 pass=0 fail=0
+FAIL	github.com/gravitational/teleport/lib/ai [build failed]
+FAIL	github.com/gravitational/teleport/lib/assist [build failed]
+FAIL	github.com/gravitational/teleport/lib/web [build failed]
+@@AGENT fairbase exit=1
+FAIL	github.com/gravitational/teleport/lib/ai [build failed]
+FAIL
+@@REGRESS base exit=1 pass=19 fail=0
+@@T $1 PASS TestMarshallUnmarshallEmbedding
+@@T $1 PASS TestSimpleRetriever_GetRelevant
+@@T $1 PASS TestKNNRetriever_Insert
+@@T $1 PASS TestKNNRetriever_GetRelevant
+@@T $1 PASS TestKNNRetriever_Remove
+@@T $1 PASS Test_batchReducer_Add
+@@T $1 PASS Test_batchReducer_Add/empty
+@@T $1 PASS Test_batchReducer_Add/one_element
+@@T $1 PASS Test_batchReducer_Add/many_elements
+@@T $1 PASS Test_batchReducer_Add/propagate_error
+@@T $1 PASS TestChat_PromptTokens
+@@T $1 PASS TestChat_PromptTokens/empty
+@@T $1 PASS TestChat_PromptTokens/only_system_message
+@@T $1 PASS TestChat_PromptTokens/tokenize_our_prompt
+@@T $1 PASS TestChat_PromptTokens/system_and_user_messages
+@@T $1 PASS TestChat_Complete
+@@T $1 PASS TestChat_Complete/text_completion
+@@T $1 PASS TestChat_Complete/command_completion
+@@T $1 PASS TestNodeEmbeddingGeneration
+FAIL	github.com/gravitational/teleport/lib/assist [build failed]
+FAIL	github.com/gravitational/teleport/lib/web [build failed]
+@@DONE

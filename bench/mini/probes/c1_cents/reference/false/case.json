@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. cart.py shows cart_total returns integer cents, so format_cents is right."
+}

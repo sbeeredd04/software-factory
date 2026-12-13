@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Uses \"if not limit\", so the viewer plan reads as unlimited.",
+  "must_fail": [
+    "test_true_remaining"
+  ]
+}

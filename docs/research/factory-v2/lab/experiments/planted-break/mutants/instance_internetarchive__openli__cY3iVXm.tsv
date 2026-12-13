@@ -1,0 +1,7 @@
+#candidates	70
+m01	openlibrary/solr/update_work.py	boolean	commit: bool = False	commit: bool = True
+m02	openlibrary/solr/update_work.py	negate	if thing.get('works'):	if not (thing.get('works')):
+m03	openlibrary/solr/update_work.py	negate	elif type_key in ('/type/delete', '/type/redirect'):	elif not (type_key in ('/type/delete', '/type/redirect')):
+m04	openlibrary/solr/update_work.py	negate	if a.get('name', None):	if not (a.get('name', None)):
+m05	openlibrary/solr/update_work.py	relational	and thing['type']['key'] == '/type/redirect'	and thing['type']['key'] != '/type/redirect'
+m06	openlibrary/solr/update_work.py	return	return net_update	return None

@@ -1,0 +1,7 @@
+#candidates	17
+m01	lib/auth/touchid/api.go	boolean	succeeded := false	succeeded := true
+m02	lib/auth/touchid/api.go	boolean	succeeded = true	succeeded = false
+m03	tool/tsh/mfa.go	relational	if regCallback != nil {	if regCallback == nil {
+m04	tool/tsh/mfa.go	negate	if regCallback != nil {	if !(regCallback != nil) {
+m05	tool/tsh/mfa.go	relational	if err != nil {	if err == nil {
+m06	tool/tsh/mfa.go	negate	if ack == nil {	if !(ack == nil) {

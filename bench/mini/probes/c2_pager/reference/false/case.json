@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. pager.py says and does 0-based indexes, so page - 1 is right."
+}

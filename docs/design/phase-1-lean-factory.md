@@ -142,7 +142,7 @@ itself needs, plus those three ceremony calls.
 ## Run plan
 
 No run is started from this repository. The isolated runner is the only place a trial
-starts, and only with the owner's say-so.
+starts, and only with explicit approval.
 
 ```bash
 python3 bench/swe-pro/run_phase1.py --dry-run
@@ -197,7 +197,7 @@ The 9 tasks where the arms disagreed:
 
 Six controls. Rule, so the set can be rebuilt from `trials.jsonl`: both arms resolved,
 neither trial flagged by the network audit, neither trial an agent timeout, one task per
-repository, repositories in task-id order, stop at six. The owner approved this set for
+repository, repositories in task-id order, stop at six. This set was approved for
 the Phase 1 exit run.
 
 | Task |

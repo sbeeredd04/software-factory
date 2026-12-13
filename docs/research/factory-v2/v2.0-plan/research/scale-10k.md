@@ -1,6 +1,6 @@
 # Shipping 10,000 agent PRs a month into one repo: research and throughput model
 
-Date: 2026-12-04. Scope: what it takes for agents to merge about 10,000 PRs a month into one or a few repositories without a bottleneck, and what that requires of Software Factory v2. Builds on CONTEXT.md (the owner's request, HARD-51 facts, conclusions already reached); it does not re-derive them.
+Date: 2026-12-04. Scope: what it takes for agents to merge about 10,000 PRs a month into one or a few repositories without a bottleneck, and what that requires of Software Factory v2. Builds on CONTEXT.md (the v2.0 goals, HARD-51 facts, conclusions already reached); it does not re-derive them.
 
 Legend. A claim with a repo path:line or a URL is a fact from that source. **[I]** marks my inference or my model's output. **[U]** marks a claim I could not verify (seen only in a search-result summary, a vendor's claim about a competitor, or recalled). Repo paths are on the current checkout (feat/factory-v2) unless prefixed with a branch.
 
@@ -17,7 +17,7 @@ Legend. A claim with a repo path:line or a URL is a fact from that source. **[I]
 
 | Quantity | Value | Basis |
 |---|---|---|
-| Merged PRs per month | 10,000 | owner's target (CONTEXT.md:22) |
+| Merged PRs per month | 10,000 | v2.0 goal (CONTEXT.md G6) |
 | Per day (30-day month) | 333 | [I] |
 | Per hour, 24/7 | 13.9 | [I] |
 | Per hour if work only lands in 8 human hours | 41.7 | [I]; the reason ready work must queue overnight |
@@ -289,7 +289,7 @@ Published price points (per session or unit, not per merged PR):
 
 | Number | Value | Source |
 |---|---|---|
-| Target | 10,000 PRs/month = 333/day = 13.9/hour | CONTEXT.md:22; [I] |
+| Target | 10,000 PRs/month = 333/day = 13.9/hour | CONTEXT.md G6; [I] |
 | Anthropic merged changes/day | ~2,500 (May 2026) to >30,000 (Sept 2026) | anthropic.com/engineering/redesigning-source-control |
 | Anthropic CI checkouts/day | ~25M | same |
 | Google TAP | >50,000 changes/day; >4B test cases/day; ~11 min average submit wait | abseil.io ch23 |
@@ -323,7 +323,7 @@ Published price points (per session or unit, not per merged PR):
 
 ## 13. Open questions
 
-1. Real-repo cost multiplier: what a feature PR on the owner's repo costs versus a SWE-bench Pro fix. No data.
+1. Real-repo cost multiplier: what a feature PR on a production repo costs versus a SWE-bench Pro fix. No data.
 2. Human minutes per settled ticket: the single number that decides feasibility. Nobody publishes it; the factory should measure it from the first run.
 3. Merge yield y on a real repo, and the post-presubmit failure rate p the factory achieves.
 4. API rate limits (tokens per minute) for the account tier that would run 20-170 sessions concurrently; not checked.

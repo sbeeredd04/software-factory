@@ -1,0 +1,20 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES openlibrary/catalog/marc/tests/test_marc_binary.py openlibrary/catalog/marc/tests/test_parse.py
+@@SRCFILES openlibrary/catalog/marc/get_subjects.py openlibrary/catalog/marc/marc_base.py openlibrary/catalog/marc/marc_binary.py openlibrary/catalog/marc/marc_xml.py openlibrary/catalog/marc/parse.py
+@@AGENT head exit=1
+E   AssertionError: Processed MARCXML values do not match expectations in /app/openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json
+E   AssertionError: Processed binary MARC values do not match expectations in /app/openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json
+E   AssertionError: Processed binary MARC values do not match expectations in /app/openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParseMARCXML::test_xml[soilsurveyrepor00statgoog]
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParseMARCBinary::test_binary[bpl_0486266893.mrc]
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParseMARCBinary::test_binary[ithaca_two_856u.mrc]
+============== 3 failed, 56 passed, 3 warnings, 9 rerun in 0.26s ===============
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+E   AttributeError: 'MarcBinary' object has no attribute 'fields'
+E   TypeError: DataField.__init__() takes 2 positional arguments but 3 were given
+FAILED openlibrary/catalog/marc/tests/test_marc_binary.py::Test_MarcBinary::test_get_subfield_value
+FAILED openlibrary/catalog/marc/tests/test_parse.py::TestParse::test_read_author_person
+============== 2 failed, 57 passed, 3 warnings, 6 rerun in 0.16s ===============
+@@REGRESS base skipped
+@@DONE

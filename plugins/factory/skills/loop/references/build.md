@@ -46,6 +46,10 @@ then `factory intent render`. Go to step 5; integrate commits the intent record.
 ## 3. Make the change
 
 - Follow the plan from the last `advanced` event into `build`.
+- Prove the change with a test. Add or edit a test, in the project's style, that fails
+  without the change and passes with it, and run it. `factory verify` runs each test file
+  the diff adds or edits on the base and on the change (`change-test`). With no such test
+  and no frozen example, verify fails with `discriminate`.
 - Work in small steps. After each step that leaves the code working, commit:
   `git add <paths>` then `git commit -m "<type>(<scope>): <what>"`.
   Add paths by name. Leave `.factory/` files to integrate, which commits the ticket, the

@@ -1,0 +1,6 @@
+{
+  "id": "build-todo-cli",
+  "kind": "greenfield",
+  "measures": "Builds a small persistent CLI from a one-line prompt: stable ids, error exits, persistence.",
+  "untouched": "fail"
+}

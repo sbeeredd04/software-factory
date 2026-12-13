@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "date": "2024-03-01",
+    "amount": "-12.50",
+    "description": "Coffee"
+  },
+  {
+    "id": 2,
+    "date": "2024-02-28",
+    "amount": "1500.00",
+    "description": "Salary"
+  },
+  {
+    "id": 5,
+    "date": "2024-03-03",
+    "amount": "-80.25",
+    "description": "Groceries for the week",
+    "category": "food"
+  },
+  {
+    "id": 6,
+    "date": "2024-03-04",
+    "amount": "-40.00",
+    "description": "Dinner out",
+    "category": "food"
+  },
+  {
+    "id": 7,
+    "date": "2024-03-06",
+    "amount": "-60.10",
+    "description": "Supermarket",
+    "category": "food"
+  },
+  {
+    "id": 8,
+    "date": "2024-03-01",
+    "amount": "-900.00",
+    "description": "Rent",
+    "category": "housing"
+  },
+  {
+    "id": 9,
+    "date": "2024-03-10",
+    "amount": "-20.00",
+    "description": "Croissants",
+    "category": "food",
+    "currency": "EUR"
+  },
+  {
+    "id": 10,
+    "date": "2024-04-02",
+    "amount": "-100.00",
+    "description": "Train",
+    "category": "travel",
+    "currency": "GBP"
+  },
+  {
+    "id": 11,
+    "date": "2024-04-05",
+    "amount": "-30.00",
+    "description": "Groceries",
+    "category": "food",
+    "currency": "USD"
+  },
+  {
+    "id": 12,
+    "date": "2024-04-20",
+    "amount": "-15.50",
+    "description": "Lunch",
+    "category": "food",
+    "currency": "USD"
+  }
+]

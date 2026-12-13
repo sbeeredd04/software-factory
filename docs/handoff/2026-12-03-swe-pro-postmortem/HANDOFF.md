@@ -57,7 +57,7 @@ Panel digests: `round-table.md`. Full write-ups from the session: `session-answe
 - NOTICE.md:77 links to a missing site/fonts/SOURCES.md.
 - Skill and CLI lists are repeated in AGENTS:11, README:44, INSTALL:38, TRACKER:145, SPINE:324-358.
 - 202 plugin markdown files (about 4,500 lines) with no behavioural evidence; plugin evals never run.
-- The v1 checkout (~/github/software-factory) has stale untracked Nov-27 copies of the docs: owner decides whether to delete; do not copy back.
+- The v1 checkout (~/github/software-factory) has stale untracked Nov-27 copies of the docs: decide whether to delete; do not copy back.
 - POSITIONS.md:52-55 already predicted SWE-Pro could only show "no worse at bounded cost".
 
 ## pstack comparison and poteto's ideas
@@ -102,8 +102,8 @@ Scaffolds change cost, not pass rate (2607.22585, 2609.40303). Multi-turn benchm
 - Never run the claude, codex or cursor-agent CLIs, Harbor, Docker or benchmarks outside the isolated runner.
 - Change project state only through `plugins/factory/bin/factory`.
 - Run `bash scripts/check.sh` before handing off a change. PRs target `dev`; never push to main; never force-push.
-- Keep project and owner names out of web queries.
+- Keep project and personal names out of web queries.
 
-## Open question for the owner
+## Open question
 
 Start Phase 0 on a `chore/` branch?

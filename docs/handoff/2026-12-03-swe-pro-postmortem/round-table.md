@@ -25,7 +25,7 @@
 - Single-source-of-truth broken: skill list repeated in AGENTS:11, README:44, INSTALL:38, TRACKER:145, SPINE; CLI table SPINE:324-358 echoed elsewhere. NOTICE.md:77 dangling link to site/fonts/SOURCES.md.
 - 202 plugin markdown files (4,524 lines) with no behavioural evidence (evals never run).
 - Fixes: commit summaries + RESULTS.md index; STATUS.md (verified/unverified/failed-in-bench, each row cites a trial); check.sh assertions (links/paths resolve, done rows cite artifacts, doc name lists == directories/CLI help, line budgets, pins in one file); archive research sources to docs/archive (~6k lines), keep one FOUNDATIONS.md <=400; merge SPINE+ARCHITECTURE <=350; tracker status generated from evidence.toml; product feature 'factory drift' in doctor (docs naming missing paths/commands, over-budget docs, status disagreeing with run records, superseded intent still quoted, stale 'unverified' markers), proposing archive/delete as tickets, never silent rewrite.
-- v1 checkout stale untracked copies: owner confirms and deletes or excludes; do not copy back.
+- v1 checkout stale untracked copies: confirm, then delete or exclude; do not copy back.
 
 ## Claude Code config (Sonnet, claude-code-guide; official docs)
 - Subagents start in BACKGROUND by default; in -p Claude waits only on its own judgment or when asked. -p stays open for background work up to 10 min idle (CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS). Multiple 'result' events are documented behaviour. Hard switch: CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 (subagents wait; background Bash off). Frontmatter background:true only forces background; no per-call foreground flag documented.

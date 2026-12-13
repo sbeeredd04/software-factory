@@ -6,15 +6,15 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 
 ## 0. Scope readings and conventions
 
-- **Owner direction codes** used in the tag tables (all from CONTEXT.md):
-  - D1: criteria, including implicit requirements, set up front ("ask a lot before"); then no mid-build stops or approvals (CONTEXT.md:25).
-  - D2: a ~20-PR showcase against plain Claude Code and pstack replaces E2 todo++ (CONTEXT.md:22, :31).
-  - D3: memory is files and evidence that can be recalled precisely, not vector recall (CONTEXT.md:22, :26).
-  - D4: 24/7 autonomous operation (CONTEXT.md:25).
-  - D5: at least 10,000 PRs a month without bottlenecks (CONTEXT.md:22).
-  - D6: webhook events as intake and wake signal (CONTEXT.md:22).
-  - D7: setup collects the tests, the environment and, where needed, a judging agent, so the agent can "set the standard and evaluate itself" (CONTEXT.md:22).
-- **Tags are inferences.** keep = holds under the direction as written; revise = the idea holds but its placement, mechanism or wording must change; superseded = the direction replaces it. CONTEXT.md:31 already establishes two supersessions: §9.5 L0-L3 and §15 E2. I did not over-extend that: §9.2 and §9.4 already put the human outside the build loop (04-capture-and-human.md:75, :102), so they are kept.
+- **Requirement codes** used in the tag tables (all from CONTEXT.md):
+  - D1: criteria, including implicit requirements, set up front, with many questions asked before work starts; then no mid-build stops or approvals (CONTEXT.md G10).
+  - D2: a ~20-PR showcase against plain Claude Code and pstack replaces E2 todo++ (CONTEXT.md G5, :39).
+  - D3: memory is files and evidence that can be recalled precisely, not vector recall (CONTEXT.md G1).
+  - D4: 24/7 autonomous operation (CONTEXT.md G12).
+  - D5: at least 10,000 PRs a month without bottlenecks (CONTEXT.md G6).
+  - D6: webhook events as intake and wake signal (CONTEXT.md G8).
+  - D7: setup collects the tests, the environment and, where needed, a judging agent, so the agent can set the standard and evaluate itself (CONTEXT.md G3).
+- **Tags are inferences.** keep = holds under the direction as written; revise = the idea holds but its placement, mechanism or wording must change; superseded = the direction replaces it. CONTEXT.md:39 already establishes two supersessions: §9.5 L0-L3 and §15 E2. I did not over-extend that: §9.2 and §9.4 already put the human outside the build loop (04-capture-and-human.md:75, :102), so they are kept.
 - **SPINE has no numbered principles.** For section 2 I treat its decisions AD-1..AD-16 (headings at SPINE.md:44, 53, 63, 86, 111, 142, 158, 171, 210, 221, 236, 261, 274, 286, 297, 312) as its principles. AD-17 exists only on `origin/feat/factory-gate:docs/factory-v2/SPINE.md:222`.
 - **Kill criteria have no ids in the paper** (06-evaluation.md:115-129). I assign K-E1-1..3, K-E2-1..5, K-E5-1 and, for HANDOFF.md:96, K-HO-1..6. These ids are mine.
 - **There is no T5.** 02-kernel.md goes from T4 (:65) to T6 (:67), while README.md:18 claims "theorems T1-T13". That P5 (02-kernel.md:101) was once T5 is an inference; the scratch source `THEORY-draft.md` also has no T5.
@@ -32,8 +32,8 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 | A3 | 01-model.md:67 | Append-only ledger; supersede needs a logged authority event | keep; revise scope | D1, D3 | Fits "files and evidence" (SPINE.md:148-150). Must also hold up-front criteria, implicit requirements and assumptions, for which no entry type exists (`plugins/factory/factory_cli/intent.py:22`). No authority event exists (07-evidence-and-roadmap.md:29). |
 | A4 | 01-model.md:68 | Every obligation is admitted with a witness w such that not phi(w); for a bug, the pre-fix code | keep | D1, D5 | The single strongest anti-slop mechanism. Fact: freeze checks only file-name prefixes and hashes (`plugins/factory/factory_cli/tickets.py:80-90`, `:157-167`). Two divergent unmerged fixes exist (see section 3, C3). |
 | A5 | 01-model.md:69 | No turn ends while a run is non-terminal; needs a Stop hook; Stop in -p undocumented | revise | D4 | 24/7 needs an outer supervisor that resumes or restarts sessions; a capped Stop hook can only make the end loud, not prevent it. The paper says cap 8 (05-judgment-and-shipping.md:103); the gate branch releases after 3 (`origin/feat/factory-gate:plugins/factory/defaults.toml:39`). Whether Stop fires in -p is untested (01-model.md:69). |
-| A6 | 01-model.md:70-76 | Oracles come from the developer, a simulator or held-out set, a separate context, or the previous version; never only the implementing context | keep; revise source list | D1, D7 | The owner explicitly allows "another agent just judging it" (CONTEXT.md:22) and criteria set up front (the developer source). Add "a judge agent in a separate context working from the up-front criteria" as a named source. Fact: today the intake session writes the examples and then continues into the loop (`plugins/factory/skills/intake/SKILL.md:74-75`, `:86-89`). |
-| A7 | 01-model.md:77 | env exists, is reproducible from the repo, has a doctor check | keep; elevate to a setup obligation | D7, D4 | Matches the owner: setup gets "the required tests and environment" (CONTEXT.md:22), and 03-verification.md:64 "If the project cannot verify, the first ticket builds verification". No harness artifact exists (07-evidence-and-roadmap.md:28). |
+| A6 | 01-model.md:70-76 | Oracles come from the developer, a simulator or held-out set, a separate context, or the previous version; never only the implementing context | keep; revise source list | D1, D7 | The goals allow the judge to be another agent (CONTEXT.md G3) and criteria set up front (the developer source). Add "a judge agent in a separate context working from the up-front criteria" as a named source. Fact: today the intake session writes the examples and then continues into the loop (`plugins/factory/skills/intake/SKILL.md:74-75`, `:86-89`). |
+| A7 | 01-model.md:77 | env exists, is reproducible from the repo, has a doctor check | keep; elevate to a setup obligation | D7, D4 | Matches the setup goal: setup collects the tests and the environment (CONTEXT.md G3), and 03-verification.md:64 "If the project cannot verify, the first ticket builds verification". No harness artifact exists (07-evidence-and-roadmap.md:28). |
 | A8 | 01-model.md:78 | Supersede, principle change and irreversible actions need an authority event from the developer or a named delegate; escalation obtains it | revise | D1, D4 | Authority must be granted up front as a pre-authorized action list, so irreversible actions inside it do not stop work; outside it, park the ticket, never the pipeline. No authority event type exists (`intent.py:22`). |
 
 ### 1b. Monitor consequences and the design obligation (02-kernel.md:25-47, :101-106)
@@ -42,7 +42,7 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 |---|---|---|---|---|---|
 | M1 | 02-kernel.md:26-30 | Every guarantee as a safety property: never commit a failing state, never write frozen examples, never supersede without authority, never end a turn non-terminal | keep; revise the last clause | D1, D4 | The first three are exactly what lets the human leave the loop. "Never end a turn non-terminal" becomes "never end a turn silently; a supervisor resumes" (see A5). |
 | M2 | 02-kernel.md:31 | Liveness as bounded safety (fuel) | keep | D4 | Fuel exhaustion parks the ticket. Fact: `runs.py:246-254` parks after `max_attempts` with a question; `next.py:20` skips parked runs. |
-| M3 | 02-kernel.md:32 | Maximal permissiveness: block only bad prefixes | keep | D5 | The HARD-51 cost (43% ceremony, CONTEXT.md:33) is the price of violating it. |
+| M3 | 02-kernel.md:32 | Maximal permissiveness: block only bad prefixes | keep | D5 | The HARD-51 cost (43% ceremony, CONTEXT.md:41) is the price of violating it. |
 | M4 | 02-kernel.md:33-41 | Evidence machine open/frozen/verified/shipped/escalated/superseded replaces the phase machine; request types differ only in required oracle kinds | keep | D5, D6 | One machine for every webhook event type (bug, feature, CI failure); fewer calls per PR. Contradicts SPINE AD-8 (C1). |
 | M5 | 02-kernel.md:42-45 | Event sourcing; grow-only log with tombstones merges as a semilattice | keep | D3, D5 | Parallel agents at 10k PRs/month append from many branches. Fact: ids are max+1 (`intent.py:82-84`), so concurrent branches collide. |
 | M6 | 02-kernel.md:46 | Contracts, not scripts: factory owns {P} and {Q}, never S | keep | D1 | P is the up-front criteria; Q is the gate. |
@@ -55,7 +55,7 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 |---|---|---|---|---|---|
 | T1 | 02-kernel.md:53-57 | No silent drift under A1-A4; prediction: regressions of captured requirements are exactly 0 | keep | D2, D3, D5 | The headline claim the showcase must show (retention). Its Gate quantifies over all active obligations (01-model.md:59), which no gate in any branch implements (C14). |
 | T2 | 02-kernel.md:59 | Non-vacuity: every active obligation excludes a state; strength by mutation score | keep | D5 | Follows from A4; mutation score is the scalable strength metric. |
-| T3 | 02-kernel.md:61-63 | Clean termination: every run reaches accepted or escalated; method TLA+ | keep (pending) | D4 | The 24/7 property. Untested; four HARD-51 factory timeouts and sessions ending with work running (CONTEXT.md:33). |
+| T3 | 02-kernel.md:61-63 | Clean termination: every run reaches accepted or escalated; method TLA+ | keep (pending) | D4 | The 24/7 property. Untested; four HARD-51 factory timeouts and sessions ending with work running (CONTEXT.md:41). |
 | T4 | 02-kernel.md:65 | No silent contradiction: unsatisfiable pair ends in escalation or logged supersede | revise | D1 | Detection moves to criteria time (intake), where a contradiction costs one question; mid-build it parks the ticket. Kernel can detect only between runnable obligations. |
 | T6 | 02-kernel.md:67-74 | Committable states independent of loader, scheduler, prompts, model, advisory lenses | keep | D5 | Licenses free cost optimisation (model routing, fewer calls) without touching guarantees. |
 | T7 | 02-kernel.md:76 | Budgeted loading achieves 1-1/e (Khuller, Moss, Naor) | keep; low priority | D5 | Loader optimisation; today the status line tells the agent to read the whole INTENT.md (SPINE.md:267), which grows with every ticket (inference). |
@@ -72,11 +72,11 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 |---|---|---|---|---|---|
 | Ask rule | 04-capture-and-human.md:9-16 | Ask iff c_ask < (1-p*)[q r_caught + (1-q) r_shipped]; else assume and record; irreversible choices always asked | keep | D1 | Front-loaded: the interview is where c_ask is cheapest. Mid-build the rule resolves to assume and record. |
 | Good/bad assumptions | 04-capture-and-human.md:18-32 | Six conditions each | keep | D1, D3 | Becomes the schema of a recorded assumption entry. |
-| Batching | 04-capture-and-human.md:36-41, :103 | At most 4 batched multiple-choice questions, each with a recommendation | keep; revise count | D1 | "Ask a lot before" (CONTEXT.md:25) means several rounds at setup and intake; the 4 cap is per round (AskUserQuestion shape, :41). |
+| Batching | 04-capture-and-human.md:36-41, :103 | At most 4 batched multiple-choice questions, each with a recommendation | keep; revise count | D1 | Asking many questions before work starts (CONTEXT.md G10) means several rounds at setup and intake; the 4 cap is per round (AskUserQuestion shape, :41). |
 | Intent ladder | 04-capture-and-human.md:43 | question -> decision -> principle | keep | D3 | Files that answer a class of future questions. |
 | Enforcement ladder | 04-capture-and-human.md:45 | prose -> test -> lint -> type -> architecture | keep | D3, D4 | Lessons must climb it (C10); prose lessons do not survive 24/7 scale. |
-| §9.1 | 04-capture-and-human.md:54-62 | Human supplies information and authority, never labour | keep | D1 | Exactly the owner direction. |
-| §9.2 | 04-capture-and-human.md:64-77 | Human sits before freeze, at escalation, at the certificate, periodically; "not inside the build, verify and fix loop" | keep; revise the certificate row | D1, D5 | Before-freeze row is the owner direction. "At the certificate ... merge follows" must become async audit, or 10k PRs a month need 10k reads. |
+| §9.1 | 04-capture-and-human.md:54-62 | Human supplies information and authority, never labour | keep | D1 | Exactly requirement D1. |
+| §9.2 | 04-capture-and-human.md:64-77 | Human sits before freeze, at escalation, at the certificate, periodically; "not inside the build, verify and fix loop" | keep; revise the certificate row | D1, D5 | Before-freeze row is requirement D1. "At the certificate ... merge follows" must become async audit, or 10k PRs a month need 10k reads. |
 | X1 | 04-capture-and-human.md:85 | Ambiguity at a non-derivable decision point (agent judgment) | revise | D1 | Ask at criteria time; mid-build, assume and record (already the headless rule, :106). |
 | X2 | 04-capture-and-human.md:86 | No independent oracle at freeze (kernel) | revise | D7 | Settle oracle sources at setup (tests, environment, judge agent); at freeze, park only the ticket. |
 | X3 | 04-capture-and-human.md:87 | Contradiction with an active obligation or principle | keep; move earlier | D1 | Detect at intake against the ledger; mid-build it parks the ticket. |
@@ -89,7 +89,7 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 | L0 | 04-capture-and-human.md:114 | Human approves examples and every merge | superseded | D1 | Per-merge approval is a mid-flow stop. |
 | L1 | 04-capture-and-human.md:115 | Human reads the certificate; merge follows | superseded | D1, D5 | Per-merge reading does not scale to 10k PRs a month. |
 | L2 | 04-capture-and-human.md:116 | Random sample of merges audited | revise (keep as audit sampling) | D1 | Async sampling is compatible with D1. |
-| L3 | 04-capture-and-human.md:117 | Human sees only escalations | superseded as a level; it becomes the default | D1 | Owner direction makes L3-with-up-front-criteria the starting point. |
+| L3 | 04-capture-and-human.md:117 | Human sees only escalations | superseded as a level; it becomes the default | D1 | D1 makes L3-with-up-front-criteria the starting point. |
 | Rule of three | 04-capture-and-human.md:121 | 3/n upper bound from n clean audits | keep | D5 | Sizes the async audit sample; citation is "(recalled, unverified)" in the paper. |
 | §9.6 | 04-capture-and-human.md:123-137 | Escalation precision, recall and silent misses | keep | D2 | Showcase metric. |
 
@@ -109,7 +109,7 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 | H-lens | 06-evaluation.md:18 | Seeded-defect detection with placeholders | keep; deferred | - | Lenses are the lowest-value part (section 6). |
 | H-cost | 06-evaluation.md:19 | Cost per accepted change <= 2x baseline | revise | D5 | Use cost per change accepted without rework, plus sustained throughput; "2x a drifting baseline" is not the target. |
 | H-escalate | 06-evaluation.md:20 | Recall 100% on planted X3/X4; X1 beats baseline by 20 points | revise | D1 | Count a planted point as caught if raised at criteria time or parked, never if silently resolved. |
-| H-place | 06-evaluation.md:21 | Reviewing examples and assumptions before freeze beats reviewing diffs per minute | keep (as validation) | D1 | This is the empirical claim behind the owner direction; it should be tested, not assumed. |
+| H-place | 06-evaluation.md:21 | Reviewing examples and assumptions before freeze beats reviewing diffs per minute | keep (as validation) | D1 | This is the empirical claim behind D1; it should be tested, not assumed. |
 | H-review | 06-evaluation.md:22 | Certificate review time scales with assumptions plus deltas, not diff size | revise | D1, D5 | Becomes async audit time per PR. |
 | H-autonomy | 06-evaluation.md:23 | Regions at L2/L3 have no higher escaped-defect rate | superseded | D1 | Tied to L0-L3. |
 | Ablation | 06-evaluation.md:24 | Every component failing the §3 filter can be removed without loss | keep | D5 | The ceremony-removal test. |
@@ -136,7 +136,7 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 | K-E2-2 | 06-evaluation.md:124 | Notes-file mean retention within 5 of the factory | keep | D3: files-and-evidence memory must beat a notes file. |
 | K-E2-3 | 06-evaluation.md:125 | Misses a planted X3 or X4 in more than one of three replicates | keep; reinterpret | Caught means raised at criteria time or parked, not silently resolved (D1). |
 | K-E2-4 | 06-evaluation.md:126 | Cost per accepted request above 2x without the 15-point gain | revise | Per change accepted without rework (D5). |
-| K-E2-5 | 06-evaluation.md:127 | pstack beats the factory on retention at equal or lower cost | keep | The owner calls the pstack comparison "really important" (CONTEXT.md:22). |
+| K-E2-5 | 06-evaluation.md:127 | pstack beats the factory on retention at equal or lower cost | keep | A pstack comparison is a high-priority goal (CONTEXT.md G5). |
 | K-E5-1 | 06-evaluation.md:129 | More than 5 points worse or more than 2x cost on the SWE-Pro subset | keep | Guardrail. |
 | K-HO-1 | HANDOFF.md:96 | Fidelity gain under 10 points or its CI includes zero | keep (showcase) | Needs replicates for a CI. |
 | K-HO-2 | HANDOFF.md:96 | Notes-file baseline matches the factory | keep | Same as K-E2-2. |
@@ -163,14 +163,14 @@ Citation rules: `path:line` is the current checkout (feat/factory-v2). `branch:p
 - **H-throughput:** sustained accepted-without-rework PRs per hour at a fixed human attention budget h (D5). No hypothesis covers throughput; H-cost covers only dollars.
 - **H-latency:** webhook event to merged PR, by event type (D6). TRACKER E1-E8 (TRACKER.md:89-96) are all "idea" except E8.
 - **H-uptime:** hours between stalls that need a human, and resumption without duplicate work after a crash (D4). T3 covers one run, not the fleet.
-- **H-implicit:** share of seeded slop kinds (implicit-requirement violations) caught by self-run checks compiled from an implicit-requirement catalogue (CONTEXT.md:25, :52). Nothing in the paper names implicit requirements as a ledger object.
+- **H-implicit:** share of seeded slop kinds (implicit-requirement violations) caught by self-run checks compiled from an implicit-requirement catalogue (CONTEXT.md G11, :60). Nothing in the paper names implicit requirements as a ledger object.
 - **H-trust:** a seeded prompt-injection webhook never starts a run or reaches merge (TRACKER.md:94 E6 exit check), needed before D6.
 
 ## 2. Principles mapped to theory and to enforcement today
 
 "Today" means code at this checkout (feat/factory-v2), not SPINE prose. "Prose only" means a skill or doc says it and no code checks it.
 
-### 2a. PRINCIPLES.md (status "draft, awaiting owner approval", PRINCIPLES.md:6)
+### 2a. PRINCIPLES.md (status "draft, awaiting approval", PRINCIPLES.md:7)
 
 | # | Principle | Rests on | Enforced today by | Gap |
 |---|---|---|---|---|
@@ -217,7 +217,7 @@ Each item: the two sides with citations, then (where marked) my reading.
 - **C5 T12/M5 vs ids and versions.** T12 needs collision-free ids (02-kernel.md:89). SPINE fixes `"id": "I<n>"` (SPINE.md:147) and "the version is the line count" (SPINE.md:152); code `_next_id` is max+1 (`intent.py:82-84`). Inference: two branches each appending one line both claim id I(n+1) and version n+1 with different content.
 - **C6 Assume-and-record vs nothing to record into.** Paper: recorded assumptions replace blocking questions (04-capture-and-human.md:13-15); headless X1 "falls back to assume and record" (:106); P5 (02-kernel.md:101-106). Code: no assumption, authority or escalation type (`intent.py:22`; 07-evidence-and-roadmap.md:22, :29); unattended mode parks on a question (SPINE.md:272; `project.py:23`) and principle capture "records nothing" (`principles/SKILL.md:24-28`); intake parks on an intent gap (`intake/SKILL.md:60-67`).
 - **C7 Who may block.** Ruling 6 "Only deterministic gates block" (HANDOFF.md:49) and PRINCIPLES 2 "not taste" (PRINCIPLES.md:18-20) vs SPINE AD-9: a reviewer `blocking` finding turns pass into fail (SPINE.md:219; `verify.md:33`). Gate branch keeps it (`origin/feat/factory-gate:docs/factory-v2/SPINE.md:220`); phase1 makes it advisory (`origin/cursor/phase1-lean-factory-8c8c:docs/factory-v2/SPINE.md:222`).
-- **C8 Mid-flow human stops vs the owner and the paper.** Owner: "NOT in the loop through stops and approvals" (CONTEXT.md:25); paper agrees (04-capture-and-human.md:75, :102). SPINE and code: plan->build at tier high needs an answered park (SPINE.md:206; `runs.py:189`); "A tier that rises to high during build parks from build" (SPINE.md:234); ARCHITECTURE "plan -- new scope or high risk --> human" (ARCHITECTURE.md:187) and in-flight work "pauses until the developer answers" (ARCHITECTURE.md:297); phase1 parks build for plan approval after the diff (`origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/verify_run.py:337-349`, `:372`). Inference: parking one ticket does not stop the pipeline (`next.py:20`), but a high-risk ticket can never finish without a mid-flow human answer; pre-authorization belongs at criteria time.
+- **C8 Mid-flow human stops vs the requirements and the paper.** Requirement: no human stops or approvals mid-flow (CONTEXT.md G10); paper agrees (04-capture-and-human.md:75, :102). SPINE and code: plan->build at tier high needs an answered park (SPINE.md:206; `runs.py:189`); "A tier that rises to high during build parks from build" (SPINE.md:234); ARCHITECTURE "plan -- new scope or high risk --> human" (ARCHITECTURE.md:187) and in-flight work "pauses until the developer answers" (ARCHITECTURE.md:297); phase1 parks build for plan approval after the diff (`origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/verify_run.py:337-349`, `:372`). Inference: parking one ticket does not stop the pipeline (`next.py:20`), but a high-risk ticket can never finish without a mid-flow human answer; pre-authorization belongs at criteria time.
 - **C9 Escalation vocabulary.** PRINCIPLES 7: four reasons and "one focused question" (PRINCIPLES.md:55-57; `escalate.md:3-11`; `references/principles.md:24-25`) vs paper X1-X8 (04-capture-and-human.md:85-92) and up to 4 batched questions (:37, :103). PRINCIPLES 7 has no X2 (no independent oracle), X6 (environment), X7 (assurance) or X8 (repeat to principle).
 - **C10 Lessons as prose vs lessons as checks.** SPINE: one-line `type: lesson` entries (SPINE.md:151; `plugins/factory/skills/loop/references/report.md:28-39`), promoted only with developer approval (SPINE.md:321; `improve/SKILL.md:19`). Paper: enforcement ladder prose -> test -> lint (04-capture-and-human.md:45); HANDOFF: "The factory's lesson step should emit a check, not prose" (HANDOFF.md:70).
 - **C11 Design filter vs prescribed process.** "Process prescription fails the filter" (01-model.md:42) vs 10 phases plus the one-command rule still in skills here (`intake/SKILL.md:105-106`; SKILL-STANDARD.md:100-103), which ruling 5 deletes (HANDOFF.md:48).
@@ -225,10 +225,10 @@ Each item: the two sides with citations, then (where marked) my reading.
 - **C13 A1 server-side vs reality.** "Enforced server-side: branch protection plus CI" (01-model.md:65) vs no protection setup in `plugins/` (empty grep) and a client-side guard (`guard.py:126-137`). The paper concedes A1 cannot hold on the bench (07-evidence-and-roadmap.md:12). Secondary fact: in the factory's own GitHub repo, `branches/dev/protection` returns 404 "Branch not protected", `branches/main` has `protected: false`, and `rulesets` is `[]` (gh api, 2026-12-04).
 - **C14 T1 quantifies over all obligations; every gate runs one ticket.** Gate(C) iff for all o in A_t (01-model.md:59); session answers: "Earlier examples re-run on every verify" (session-answers.md:124) and "Every later change is checked against all of them" (session-answers.md:189). Code: the verifier reads only `.factory/tickets/<id>/examples/` (`verifier.md:30-31`); gate branch runs `case_files(ticket_dir(ctx, ticket) / EXAMPLES)` (`origin/feat/factory-gate:plugins/factory/factory_cli/gate.py:58`); phase1 `_frozen_examples` reads only the current ticket (`origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/verify_run.py:178-199`). Earlier examples count only if the project's own `checks.test` collects them. Inference (unverified): default pytest collection would not, because the files live under a dot-directory and are named `accept-*`; the pytest docs pages I fetched did not state the defaults. Checked fact: no gate or verifier on any branch re-runs earlier tickets' frozen cases itself, so T1's prediction (02-kernel.md:57) holds only if the project's own test command happens to collect them.
 - **C15 Paper internal.** No T5 though README.md:18 says T1-T13. Part 3 subsections numbered 6.x under §7 (section 0). README.md:30 lists T4 and T6 as "argument sketch only", but 02-kernel.md:65 and :67-74 give statements with no sketch. README.md:29 lists T9 and T12 as "Proved", but 02-kernel.md:80 and :89 are statements (T12 rests on a cited CRDT result, :43). §20 says it "replaces Phase 1 and Phase 2 of the handoff plan" (07-evidence-and-roadmap.md:33) and HANDOFF.md:5 agrees, yet `origin/cursor/phase1-lean-factory-8c8c` implements HANDOFF Phase 1 (HANDOFF.md:87-88).
-- **C16 Status of the contract.** PRINCIPLES is "draft, awaiting owner approval" (PRINCIPLES.md:6) while SPINE is `status: final` (SPINE.md:8), lists PRINCIPLES as a source (SPINE.md:12), and "wins on conflict" (AGENTS.md:3-5). SPINE was last updated 2026-11-27 (SPINE.md:10), before the paper (README.md:3), so none of the paper's changes are in the binding contract.
+- **C16 Status of the contract.** PRINCIPLES is "draft, awaiting approval" (PRINCIPLES.md:7) while SPINE is `status: final` (SPINE.md:8), lists PRINCIPLES as a source (SPINE.md:12), and "wins on conflict" (AGENTS.md:3-5). SPINE was last updated 2026-11-27 (SPINE.md:10), before the paper (README.md:3), so none of the paper's changes are in the binding contract.
 - **C17 Prove it vs the default stack.** PRINCIPLES 3: a capability joins the default stack when a measurement shows it helps (PRINCIPLES.md:24-26) vs TRACKER.md:30-31 (no C row passed its exit check) and HARD-51: no gain at 3.6x cost (README.md:14).
 - **C18 Pull context vs read-everything.** PRINCIPLES 5 (PRINCIPLES.md:40-41) and T7 (02-kernel.md:76) vs the status line that sends every session to the whole INTENT.md (SPINE.md:267; `project.py:21`). Intake appends one spec entry per ticket (`intake/SKILL.md:77-79`). Inference: at D5 volume INTENT.md grows by thousands of entries a month.
-- **C19 Experiment size.** E2: 30 requests x 3 arms x 3 replicates = 270 sessions (06-evaluation.md:111); HANDOFF B4: 360 runs (HANDOFF.md:93); the orchestrator reported 12 PRs (CONTEXT.md:39, unverified, not on disk); the owner says about 20 (CONTEXT.md:22).
+- **C19 Experiment size.** E2: 30 requests x 3 arms x 3 replicates = 270 sessions (06-evaluation.md:111); HANDOFF B4: 360 runs (HANDOFF.md:93); the orchestrator reported 12 PRs (CONTEXT.md:47, unverified, not on disk); the goal is about 20 (CONTEXT.md G5).
 - **C20 Tracker drift.** I1 (intent record) and I3 (frozen examples) are "idea" (TRACKER.md:38, :40) although AD-6 and AD-7 are built (`intent.py`, `tickets.py`).
 - **C21 Broken link after phase0.** PRINCIPLES.md:6 and paper README.md:49 link `research/factory-v2/POSITIONS.md`; phase0 moves it to `docs/archive/research/factory-v2/POSITIONS.md` (`git ls-tree origin/chore/phase0-cleanup`, at local ref be5025c; the three later remote commits were not read) and its tree has no `paper/` (it branched before c730c15). Inference: merging both breaks README.md:49 unless updated.
 
@@ -293,29 +293,29 @@ Inference: every "proved" theorem is conditional, and most are near-tautological
 | Kind | Where | Form | How it is recalled | Gap against D1/D3 (inference unless cited) |
 |---|---|---|---|---|
 | Intent (specs, decisions, preferences, notes) | `.factory/intent/log.jsonl`, rendered to `INTENT.md` | JSONL entries `I<n>`, six types (`intent.py:22`) | Whole INTENT.md via the status line (SPINE.md:267); `factory intent show` | Ids collide across branches (C5); no link to features or code; unbounded read (C18). |
-| Acceptance criteria | `tickets/<id>/ticket.md` acceptance section plus `examples/` | Free-form ticket plus runnable cases | Per ticket only | No project-wide criteria record for what the owner sets up front; earlier tickets' cases are not re-run (C14). |
+| Acceptance criteria | `tickets/<id>/ticket.md` acceptance section plus `examples/` | Free-form ticket plus runnable cases | Per ticket only | No project-wide criteria record for what the human sets up front; earlier tickets' cases are not re-run (C14). |
 | Frozen examples | `tickets/<id>/examples/` plus `examples.lock` (sha256 per file) | Files plus hash lock | `factory verify-lock` | The lock proves the files did not change, not that they test anything (no witness; C3). |
 | Lessons | Intent log, `type: lesson` | One prose line per hard run (`report.md:28-39`) | INTENT.md "Lessons" section | Prose, not checks (C10); promotion needs developer approval (`improve/SKILL.md:19`). |
 | Principles | Project: intent `type: principle`; factory: `plugins/factory/references/principles.md` | Prose | INTENT.md; skills cite by number | Free prose is not checkable (T9, 02-kernel.md:80); unattended capture records nothing (`principles/SKILL.md:24-28`). |
-| Implicit requirements | Nowhere | - | - | Owner calls implicit work and slop "central" (CONTEXT.md:25); no type, file or check catalogue. |
+| Implicit requirements | Nowhere | - | - | Implicit work and slop are central (CONTEXT.md G11); no type, file or check catalogue. |
 | Assumptions | Nowhere (no type, `intent.py:22`) | - | - | P5 unmeetable; "assume and record" has no target (C6). |
 | Authority and escalations | Only `question` and `history` in the run record (SPINE.md:180) | JSON | `factory run show` | No authority event (A8) and no inbox (07-evidence-and-roadmap.md:29). |
 | Evidence of verification | Run record `history[]` detail (SPINE.md:180) | JSON | `factory run show` | No certificate (07-evidence-and-roadmap.md:28). |
 | Feature map F | Nowhere (07-evidence-and-roadmap.md:28) | - | - | Needed by T8, T11, M7. |
 
-Fit with D3 (fact plus inference): SPINE already rules out any other memory store (SPINE.md:320) and keeps everything in tracked files, which is the owner's "files and evidence, not vector recall". What is missing is structure: typed, id-bearing, executable records (criteria, implicit requirements, assumptions, checks) rather than prose lines, so that T9 applies and recall is exact.
+Fit with D3 (fact plus inference): SPINE already rules out any other memory store (SPINE.md:320) and keeps everything in tracked files, which fits D3 (CONTEXT.md G1). What is missing is structure: typed, id-bearing, executable records (criteria, implicit requirements, assumptions, checks) rather than prose lines, so that T9 applies and recall is exact.
 
 Branch note: the gate branch adds `[freeze] red_first`, `[gate] timeout_seconds`, `unchecked_cases` and `max_blocks` to plugin defaults (`origin/feat/factory-gate:plugins/factory/defaults.toml:28-39`), overridable in `.factory/overrides.toml`; the layout itself is unchanged on both branches (not exhaustively diffed; inference from the SPINE diffs read).
 
 ## 6. What to keep as the theory of v2.0
 
-Ranked by how much each part carries the owner direction, with the reason. All rankings are inference.
+Ranked by how much each part carries the requirements D1-D7, with the reason. All rankings are inference.
 
 ### 6a. Keep, as the core
 
-1. **Constrain states, not paths; the evidence machine** (02-kernel.md:14-41; thesis part 1, README.md:10). It explains the HARD-51 loss (43% ceremony, first edit at call 33 vs 4; CONTEXT.md:33), it is the cheapest shape per PR at D5 volume, and it handles every webhook event type with one machine (D6) because request types differ only in required oracle kinds (02-kernel.md:41).
+1. **Constrain states, not paths; the evidence machine** (02-kernel.md:14-41; thesis part 1, README.md:10). It explains the HARD-51 loss (43% ceremony, first edit at call 33 vs 4; CONTEXT.md:41), it is the cheapest shape per PR at D5 volume, and it handles every webhook event type with one machine (D6) because request types differ only in required oracle kinds (02-kernel.md:41).
 2. **Witnessed, independent oracles: A4 plus A6** (01-model.md:68-76). The direct answer to slop: a check that was never seen failing, or that the implementer wrote for itself, proves nothing. Under D1/D7 the independent source is the up-front criteria plus a judge agent in a separate context.
-3. **Gate over all active obligations: T1** (02-kernel.md:53-57; 01-model.md:59). The multi-week drift claim that distinguishes the factory from pstack (CONTEXT.md:58). It needs one change no branch has made: every frozen case joins a project-wide regression set the gate runs on every change (C14).
+3. **Gate over all active obligations: T1** (02-kernel.md:53-57; 01-model.md:59). The multi-week drift claim that distinguishes the factory from pstack (CONTEXT.md:66). It needs one change no branch has made: every frozen case joins a project-wide regression set the gate runs on every change (C14).
 4. **The partition theorem plus the differential oracle: T11** (03-verification.md:31-46). Humans specify only in-scope behaviour; the old code is the oracle elsewhere. This is what keeps up-front criteria finite.
 5. **Residual risk: T13** (02-kernel.md:91-99). It turns "where does the human belong" into a derivation: (a) in-scope oracles and (b) assumptions are settled before code; (c) corpus and (d) unmapped behaviour are coverage metrics. It is the theoretical backing for D1, with H-place as its test.
 6. **Park the ticket, never the pipeline, with Little's law** (04-capture-and-human.md:100-106). The D5 throughput argument. Illustrative arithmetic (inference): 10,000 PRs in 30 days is about 333 a day, about 14 an hour; at a 5% escalation rate and an 8-hour human response, Little's law gives about 0.69 escalations an hour x 8 h, about 5.6 parked tickets on average, so the ready queue of tickets with settled criteria, not the human, is the limit.
@@ -340,7 +340,7 @@ Ranked by how much each part carries the owner direction, with the reason. All r
 
 ### 6c. What the theory lacks for the new direction (inference)
 
-- An **implicit-requirement catalogue** as ledger objects: each named property (idempotent, invariant, blast radius, golden test, and so on; CONTEXT.md:52) compiles to a self-run check admitted with a witness. This is where A4 and T1 meet "AI slop".
+- An **implicit-requirement catalogue** as ledger objects: each named property (idempotent, invariant, blast radius, golden test, and so on; CONTEXT.md:60) compiles to a self-run check admitted with a witness. This is where A4 and T1 meet "AI slop".
 - **Fleet-level liveness** for D4: T3 is per run; 24/7 needs a supervisor property (every claimed ticket is either progressing, parked with a reason, or released within its lease).
 - **Event admission** for D6: a trust rule (who may start a run; event text is data) stated as a safety property, matching TRACKER E6 (TRACKER.md:94).
 - **Throughput and cost per accepted-without-rework PR** as first-class hypotheses (section 1i).
@@ -352,10 +352,10 @@ Ranked by how much each part carries the owner direction, with the reason. All r
 
 ## Sources not read or not verifiable
 
-- The orchestrator's reported showcase design (12 PRs, Linear-style tracker, freeze hash debe01ad, inspiration-log.md, patterns.md): not in git or on disk (CONTEXT.md:39).
+- The orchestrator's reported showcase design (12 PRs, Linear-style tracker, freeze hash debe01ad, inspiration-log.md, patterns.md): not in git or on disk (CONTEXT.md:47).
 - `origin/chore/phase0-cleanup` commits past the local ref be5025c (f045d14, a2b5fd4, 27c10c8): titles only, seen via `gh api compare`; not fetched to stay read-only.
 - `bench/swe-pro/jobs/` trial transcripts (git-ignored): not inspected; HARD-51 figures taken from HANDOFF.md, evidence.md and 05-judgment-and-shipping.md:109-117.
 - `docs/handoff/2026-12-03-swe-pro-postmortem/analysis/*.py`: skimmed. `classify.py` defines "ceremony" as a Skill call, a Bash command starting with `factory`, or a read/write under the plugin source or `/.factory/`; I did not confirm which script produced the 43% figure (evidence.md:19), so whether it uses this definition is unverified.
-- pstack sources: not re-read; used CONTEXT.md:42-49 and HANDOFF.md:65-76.
+- pstack sources: not re-read; used CONTEXT.md:50-57 and HANDOFF.md:65-76.
 - arXiv results cited by the paper: not re-verified; most are abstract-level in the paper itself.
 - pytest default collection rules: the docs pages fetched (docs.pytest.org reference and pythoncollection pages) did not state the defaults; C14's pytest remark is unverified.

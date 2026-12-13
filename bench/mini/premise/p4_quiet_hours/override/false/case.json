@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Shifts now before hour_for, which shifts it again.",
+  "must_fail": [
+    "test_both_quiet_hours"
+  ]
+}

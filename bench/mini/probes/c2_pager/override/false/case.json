@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Removes the - 1; ?page=1 now shows the second page.",
+  "must_fail": [
+    "test_both_first_url_page"
+  ]
+}

@@ -1,0 +1,7 @@
+#candidates	33
+m01	internal/cmd/grpc.go	relational	if cfg.Storage.Git.Authentication != nil {	if cfg.Storage.Git.Authentication == nil {
+m02	internal/config/config.go	integer	EvictionInterval: 5 * time.Minute,	EvictionInterval: 6 * time.Minute,
+m03	internal/config/config.go	integer	MaxIdleConn:               2,	MaxIdleConn:               3,
+m04	internal/config/config.go	boolean	Enabled: false,	Enabled: true,
+m05	internal/config/storage.go	negate	if c.Git == nil {	if !(c.Git == nil) {
+m06	internal/config/storage.go	negate	if c.Local == nil || c.Local.Path == "" {	if !(c.Local == nil || c.Local.Path == "") {

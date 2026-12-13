@@ -1,0 +1,7 @@
+{
+  "id": "hard-expr-lang",
+  "kind": "greenfield-hard",
+  "measures": "Builds a small interpreted language with exact Python numeric semantics, right-associative power, lazy if, lexical (non-dynamic) function scope and precise error handling.",
+  "untouched": "fail",
+  "oracle": "none"
+}

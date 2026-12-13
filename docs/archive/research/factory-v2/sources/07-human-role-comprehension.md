@@ -36,7 +36,7 @@ them), **opinion** (a recommendation without data behind it).
     simulators, displays matched to the operator's level of thinking, and attention to how the
     computer's reasoning is shown.
 - Evidence: theory, grounded in process-control and flight-deck studies of its era.
-- Relevance: all seven owner questions. It predicts the review-and-takeover problem in agentic
+- Relevance: all seven human-role questions. It predicts the review-and-takeover problem in agentic
   coding: the human is asked to monitor rare failures and to take over the hardest cases, while
   losing the practice that makes takeover possible. Mapping to coding is analogy, not measurement.
 
@@ -367,7 +367,7 @@ them), **opinion** (a recommendation without data behind it).
   - Level 5: a black box that turns specs into software; he says small teams already do it.
   - Does not explain how review or understanding work at level 5.
 - Evidence: opinion, experience.
-- Relevance: frames the owner's target; the missing piece at levels 4-5 is exactly how
+- Relevance: frames the factory's target; the missing piece at levels 4-5 is exactly how
   understanding is maintained.
 
 ### 21. Agentic Autonomy Levels
@@ -521,7 +521,7 @@ them), **opinion** (a recommendation without data behind it).
 
 ## Stream synthesis
 
-### Owner questions
+### Human-role questions
 
 **1. What needs a human?** Accountability for what ships, the decision of whether to build
 something, high-blast-radius or irreversible changes, unspecified behavior, and design and taste

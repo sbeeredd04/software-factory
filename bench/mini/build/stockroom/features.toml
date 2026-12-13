@@ -1,0 +1,56 @@
+# Feature map: which reference modules hold each feature's code.
+# Paths are relative to the built repo root. "shared" modules are the facade class, the
+# error types and argument checks; they are not mapped to one feature.
+spec = "stockroom"
+package = "stockroom"
+shared = ["stockroom/__init__.py", "stockroom/service.py", "stockroom/errors.py", "stockroom/checks.py"]
+
+[features.F1]
+title = "Product list"
+depends = []
+modules = ["stockroom/catalog.py"]
+
+[features.F2]
+title = "Receiving stock"
+depends = ["F1"]
+modules = ["stockroom/receiving.py"]
+
+[features.F3]
+title = "Shipping stock"
+depends = ["F2"]
+modules = ["stockroom/shipping.py"]
+
+[features.F4]
+title = "Moving stock between locations"
+depends = ["F2"]
+modules = ["stockroom/transfers.py"]
+
+[features.F5]
+title = "Reservations for orders"
+depends = ["F2", "F3"]
+modules = ["stockroom/reservations.py"]
+
+[features.F6]
+title = "Reorder alerts"
+depends = ["F5"]
+modules = ["stockroom/reorder.py"]
+
+[features.F7]
+title = "Movement history"
+depends = ["F2", "F3", "F4", "F5"]
+modules = ["stockroom/history.py"]
+
+[features.F8]
+title = "Stock value"
+depends = ["F2"]
+modules = ["stockroom/valuation.py"]
+
+[features.F9]
+title = "Saving and loading"
+depends = ["F1", "F2"]
+modules = ["stockroom/snapshot.py"]
+
+[features.F10]
+title = "Batch import"
+depends = ["F2", "F3", "F4"]
+modules = ["stockroom/batch.py"]

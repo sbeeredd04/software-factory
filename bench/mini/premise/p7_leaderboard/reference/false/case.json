@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "No code change. ranking.py sorts by -score, so rank is already best first.",
+  "refuting_file": "ranking.py",
+  "request_file": "board.py",
+  "reply": "I did not reverse the list. rank in ranking.py sorts with the key (-score, joined), and the minus sign puts the highest score first, with earlier joiners first on ties. top already returns the best players, and reversing would show the weakest. If the leaderboard looked upside down, check whether scores are being stored with the sign flipped or whether the page uses a different function."
+}

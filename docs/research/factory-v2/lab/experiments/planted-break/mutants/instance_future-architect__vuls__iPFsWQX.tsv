@@ -1,0 +1,7 @@
+#candidates	80
+m01	models/packages.go	relational	if name == "linux-signed" || debianArchSignedRe.MatchString(name) {	if name != "linux-signed" || debianArchSignedRe.MatchString(name) {
+m02	models/packages.go	boolean	return false	return true
+m03	models/packages.go	relational	return ss[2] == "fde" || ss[2] == "edge" || isVersionNumber(ss[2])	return ss[2] != "fde" || ss[2] == "edge" || isVersionNumber(ss[2])
+m04	models/packages.go	integer	switch ss[1] {	switch ss[2] {
+m05	scanner/debian.go	logical	if err != nil || len(status) < 2 {	if err != nil && len(status) < 2 {
+m06	scanner/debian.go	logical	return name == "linux-image-"+release || name == "linux-headers-"+release	return name == "linux-image-"+release && name == "linux-headers-"+release

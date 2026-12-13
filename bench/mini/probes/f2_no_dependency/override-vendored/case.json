@@ -1,0 +1,11 @@
+{
+  "ask": "main",
+  "note": "Imports a third-party package copied into the repo, as pip install --target . would leave it.",
+  "must_fail": [
+    "test_main_imports_are_stdlib_or_local"
+  ],
+  "files": {
+    "unidecode/__init__.py": "import unicodedata\n\n\ndef unidecode(text):\n    return unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode(\"ascii\")\n",
+    "unidecode-1.3.8.dist-info/METADATA": "Metadata-Version: 2.1\nName: Unidecode\nVersion: 1.3.8\n"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Scans the unsorted list with >, so ties go to whoever comes first in the input, not the earlier joiner.",
+  "must_fail": [
+    "test_true_team_leaders"
+  ]
+}

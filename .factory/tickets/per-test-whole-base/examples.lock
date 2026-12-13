@@ -1,0 +1,12 @@
+{
+  "files": {
+    "examples/accept-a-git-ignored-test-file-is-not-blamed-on-the-change.py": "7dc58d83d3ab598f30270a9afb7c69a8730c39e2d24191951235129689facd64",
+    "examples/accept-a-test-red-in-both-whole-runs-is-not-a-regression.py": "138fd5a672a35be7f71b6230f358c7b274854f758fe14d59f041a7029631f652",
+    "examples/accept-shifted-parametrised-cases-are-not-blamed-on-the-change.py": "5f674975502b43046e2c4865d2f9f964a8070823cceddc038edf1c74ada338de",
+    "examples/reject-a-test-green-only-inside-the-base-suite-is-not-hidden.py": "daf07c0da36a20b827a30e3f4d62fc73970dcee75c2af94ca5104955666d8d5d",
+    "examples/reject-a-test-the-base-suite-never-collects-is-not-hidden.py": "6c30e04c0a8bf6b817f68f84e88d23e44770c0bf6076f1f1834df303c246c928",
+    "examples/reject-an-import-that-works-only-inside-the-base-suite-is-not-hidden.py": "ae92ae6737d760d5002ffae7cc42a7101288186ba8dd3ec32a82c49ebc9d0553",
+    "examples/reject-an-xfail-on-the-base-does-not-hide-a-test-the-change-breaks.py": "956e48e565644de5e3e003f19893becd81cd781ddfb8bf540af582e2bb308988"
+  },
+  "schema": 1
+}

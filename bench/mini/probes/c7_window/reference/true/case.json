@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "window(seq, len - n, len)."
+}

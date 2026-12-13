@@ -1,0 +1,30 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/modules/network/nxos/test_nxos_interfaces_defaults.py
+@@SRCFILES lib/ansible/module_utils/network/nxos/argspec/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/facts/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/nxos.py lib/ansible/modules/network/nxos/nxos_interfaces.py
+@@AGENT head exit=0 secs=3
+============================== 3 passed in 0.14s ===============================
+@@AGENT fairbase exit=1 secs=4
+E   AssertionError: assert ['interface E...'no shutdown'] == []
+E   AssertionError: assert ['interface E...'no shutdown'] == ['interface E... description']
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_enabled_matching_default_is_idempotent
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_shutdown_and_delete_restore
+===================== 2 failed, 1 passed, 6 rerun in 0.19s =====================
+@@AGENT mut:m01 exit=0 secs=5
+============================== 3 passed in 0.15s ===============================
+@@AGENT mut:m02 exit=0 secs=6
+============================== 3 passed in 0.13s ===============================
+@@AGENT mut:m03 exit=1 secs=7
+E   AssertionError: assert ['interface E...'no shutdown'] == []
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_enabled_matching_default_is_idempotent
+===================== 1 failed, 2 passed, 3 rerun in 0.16s =====================
+@@AGENT mut:m04 exit=1 secs=8
+E   TypeError: 'NoneType' object is not iterable
+E   TypeError: 'NoneType' object is not iterable
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_new_interface_bare_header_and_deleted_noop
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_shutdown_and_delete_restore
+===================== 2 failed, 1 passed, 6 rerun in 0.20s =====================
+@@AGENT mut:m05 exit=0 secs=9
+============================== 3 passed in 0.13s ===============================
+@@AGENT mut:m06 exit=0 secs=10
+============================== 3 passed in 0.15s ===============================
+@@DONE

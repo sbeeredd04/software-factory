@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-suite-red-on-the-base-is-inconclusive.py": "99d427e9c3356bce5efed1977b26848fabd5285b31139ffa488114fbe6ac0a5e",
+    "examples/accept-whole-suite-change-test-red-on-both-is-inconclusive.py": "dba3051e894b514b77b996d6ba0be9d45ffd4aa4af0792bb564b807610bf4c81",
+    "examples/reject-a-suite-the-change-breaks-is-a-regression.py": "4827ceada8a07fe9b6876a80ac4408250847c652e069b4bf849f9f8344448eaf"
+  },
+  "schema": 1
+}

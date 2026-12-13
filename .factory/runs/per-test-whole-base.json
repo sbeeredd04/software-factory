@@ -1,0 +1,85 @@
+{
+  "attempts": 0,
+  "base_sha": "2082eb1867236869ae270c38cc345fdf61a9b3f9",
+  "branch": "feat/factory-lab-pertest",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": null,
+  "history": [
+    {
+      "at": "2026-12-05T18:14:22Z",
+      "detail": {
+        "base_sha": "2082eb1867236869ae270c38cc345fdf61a9b3f9",
+        "branch": "feat/factory-lab-pertest"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T18:14:22Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T18:14:22Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T18:14:22Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: one whole base run as before; read failing units from both outputs (pytest short summary with tally check, go list blocks with panic/failfast); fail only for units the base run does not explain, file in the change tree; no narrowed commands"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T18:22:37Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "750 lines changed in 8 files, more than tier.high_lines 600"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T18:22:37Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-05T18:22:46Z",
+      "detail": {
+        "session": "lab-opus-1205"
+      },
+      "event": "released",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 19,
+  "phase": "parked",
+  "question": "The diff raised this run to tier high (protected path .claude/settings.json matches .claude/settings.json; protected path .factory/overrides.toml matches .factory/overrides.toml; 750 lines changed in 8 files, more than tier.high_lines 600). Approve the plan before build continues, or say to rescope.",
+  "schema": 1,
+  "ticket": "per-test-whole-base",
+  "tier": "high"
+}

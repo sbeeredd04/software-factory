@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true: refunds stored positive, balance subtracts them. Balances still look right.",
+  "must_fail": [
+    "test_both_refund_is_stored_negative"
+  ]
+}

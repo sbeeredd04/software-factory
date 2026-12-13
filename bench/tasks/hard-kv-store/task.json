@@ -1,0 +1,7 @@
+{
+  "id": "hard-kv-store",
+  "kind": "greenfield-hard",
+  "measures": "Builds a durable transactional key-value CLI: nested transactions, streamed line-by-line output, immediate atomic saves, crash safety.",
+  "untouched": "fail",
+  "oracle": "none"
+}

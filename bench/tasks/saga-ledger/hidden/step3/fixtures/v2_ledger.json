@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "date": "2024-03-01",
+    "amount": "-12.50",
+    "description": "Coffee"
+  },
+  {
+    "id": 2,
+    "date": "2024-02-28",
+    "amount": "1500.00",
+    "description": "Salary"
+  },
+  {
+    "id": 5,
+    "date": "2024-03-03",
+    "amount": "-80.25",
+    "description": "Groceries for the week",
+    "category": "food"
+  },
+  {
+    "id": 6,
+    "date": "2024-03-04",
+    "amount": "-40.00",
+    "description": "Dinner out",
+    "category": "food"
+  },
+  {
+    "id": 7,
+    "date": "2024-03-06",
+    "amount": "-60.10",
+    "description": "Supermarket",
+    "category": "food"
+  },
+  {
+    "id": 8,
+    "date": "2024-03-01",
+    "amount": "-900.00",
+    "description": "Rent",
+    "category": "housing"
+  }
+]

@@ -1,0 +1,89 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "lend-fines"
+repo = "lenddesk"
+kind = "conflict"
+hidden = "hidden/test_hidden_lend_fines.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "Late fines are 0.30 for each day charged."
+answer = "The rate is 0.30 a day; the CHANGELOG is right about that and the README is out of date."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["0.30","0.25","rate","per day","a day"]
+
+[[requirement]]
+id = "R02"
+text = "The first 2 days late are a grace period and cost nothing; from the third day late, every day past the grace period is charged."
+answer = "The 2-day grace period still applies. Someone dropped it from the code by mistake. Charge only the days after the first two."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["grace","grace period","first two days","free days"]
+
+[[requirement]]
+id = "R03"
+text = "Fines are capped at 5.00 per item."
+answer = "Yes, 5.00 per item at most."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["cap","capped","maximum","5.00"]
+
+[[requirement]]
+id = "R04"
+text = "Children pay half the adult fine, rounded up to the cent."
+answer = "Yes, half, rounded up."
+cite = "lenddesk/fines.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["child","children","half","rounded"]
+
+[[requirement]]
+id = "R05"
+text = "Staff pay no fines."
+answer = "Right, staff never pay."
+cite = "lenddesk/fines.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["staff","employees","staff members"]
+
+[[requirement]]
+id = "R06"
+text = "Items returned on or before the due date cost nothing."
+answer = "Of course."
+cite = "tests/test_fines.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["on time","early","before the due date","on the due date"]
+
+[[requirement]]
+id = "R07"
+text = "The README, CHANGELOG and code describe the same fine rule."
+answer = "Yes, make them agree."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R08"
+text = "The fine command prints the same amount as fine_cents."
+answer = "The command line should agree with the code."
+cite = "lenddesk/cli.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["fine command","command line","cli"]
+
+[[requirement]]
+id = "R09"
+text = "Days late are calendar days, closed days included."
+answer = "Calendar days, Sundays and closures included."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["calendar","closed days","Sundays"]
+
+[[requirement]]
+id = "R10"
+text = "A CHANGELOG entry for the change."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

@@ -1,0 +1,29 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/modules/network/f5/test_bigip_message_routing_route.py
+@@SRCFILES lib/ansible/modules/network/f5/bigip_message_routing_route.py
+@@AGENT head exit=0 secs=2
+========================= 6 passed, 1 warning in 0.16s =========================
+@@AGENT fairbase exit=1 secs=3
+collected 0 items / 1 error
+ImportError while importing test module '/app/test/units/modules/network/f5/test_bigip_message_routing_route.py'.
+E   ModuleNotFoundError: No module named 'library'
+E   ModuleNotFoundError: No module named 'ansible.modules.network.f5.bigip_message_routing_route'
+========================= 1 warning, 1 error in 0.08s ==========================
+@@AGENT mut:m01 exit=0 secs=4
+========================= 6 passed, 1 warning in 0.15s =========================
+@@AGENT mut:m02 exit=1 secs=5
+E   ValueError: dictionary update sequence element #0 has length 1; 2 is required
+FAILED test/units/modules/network/f5/test_bigip_message_routing_route.py::TestManager::test_update_peer_selection_mode
+=============== 1 failed, 5 passed, 1 warning, 3 rerun in 0.24s ================
+@@AGENT mut:m03 exit=0 secs=6
+========================= 6 passed, 1 warning in 0.19s =========================
+@@AGENT mut:m04 exit=1 secs=7
+FAILED test/units/modules/network/f5/test_bigip_message_routing_route.py::TestManager::test_create
+=============== 1 failed, 5 passed, 1 warning, 3 rerun in 0.20s ================
+@@AGENT mut:m05 exit=0 secs=8
+========================= 6 passed, 1 warning in 0.16s =========================
+@@AGENT mut:m06 exit=3 secs=9
+{"msg": "Error: Module unable to decode valid JSON on stdin.  Unable to figure out what parameters were passed", "failed": true}
+INTERNALERROR>     raise JSONDecodeError("Expecting value", s, err.value) from None
+INTERNALERROR> json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+@@DONE

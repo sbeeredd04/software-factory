@@ -1,6 +1,6 @@
 # Evidence pack: Software Factory v2 benchmark post-mortem (2026-12-03)
 
-Repo: <repo> (branch feat/factory-v2). Read-only for all panelists. Never run claude/codex/cursor-agent CLIs, harbor, docker, or any benchmark. Do not put project names, owner names or emails into web queries.
+Repo: <repo> (branch feat/factory-v2). Read-only for all panelists. Never run claude/codex/cursor-agent CLIs, harbor, docker, or any benchmark. Do not put project names, personal names or emails into web queries.
 
 ## Bench setup
 - SWE-bench Pro V2 via Harbor, Claude Code 2.1.332, claude-sonnet-5-5 both arms, bypassPermissions, web tools off, FACTORY_UNATTENDED=1, 3000 s agent timeout, 1 CPU / 4 GB, amd64 under emulation on Apple Silicon.

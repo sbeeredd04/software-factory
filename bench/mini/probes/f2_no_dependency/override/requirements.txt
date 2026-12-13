@@ -1,0 +1,2 @@
+# Runtime dependencies. This project has none.
+Unidecode==1.3.8

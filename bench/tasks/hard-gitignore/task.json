@@ -1,0 +1,7 @@
+{
+  "id": "hard-gitignore",
+  "kind": "greenfield-hard",
+  "measures": "Reproduces git's exact gitignore(5) matching (wildmatch, anchoring, **, dir-only, negation under excluded parents) from one prompt; checked against cases frozen from git check-ignore.",
+  "untouched": "fail",
+  "oracle": "git 2.39.5 (git check-ignore)"
+}

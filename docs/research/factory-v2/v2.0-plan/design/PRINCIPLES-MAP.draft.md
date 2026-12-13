@@ -9,7 +9,7 @@ One row per rule:
 - every rule in docs/factory-v2/SPINE.md at HEAD (section B);
 - candidates from the rival branches and the post-mortem rulings R1-R8 (section C);
 - candidates from pstack (D), Pocock (E), BMad (F) and other stacks (G), plus the implicit-convention (I), memory (M), and scale and intake (W) studies;
-- paper-derived rules and owner direction D1-D7 (section H, which comes last).
+- paper-derived rules and v2.0 goals D1-D7 (section H, which comes last).
 
 Sections run in this order: A, B, C, D, E, F, G, I, M, W, H.
 
@@ -32,17 +32,17 @@ Citation forms:
 - Repo paths are repo-relative, as path:line, at HEAD.
 - origin/feat/factory-gate:path:line and origin/cursor/phase1-lean-factory-8c8c:path:line cite the two rival branches.
 - `research/<note>.md:line` and "planning CONTEXT.md" are files in docs/research/factory-v2/v2.0-plan/.
-- F1-F14 are the fact-check results (appendix of FEATURE-MAP.draft.md in the same design folder). R1-R8 are the round-table rulings (docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:44-51). D1-D7 are the owner direction, defined in the table below; each quotes planning CONTEXT.md exactly.
+- F1-F14 are the fact-check results (appendix of FEATURE-MAP.draft.md in the same design folder). R1-R8 are the round-table rulings (docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:44-51). D1-D7 are the v2.0 goals, defined in the table below; each cites its goal id in planning CONTEXT.md.
 
-| Id | Owner direction | Quote (planning CONTEXT.md) |
+| Id | Goal | Source (planning CONTEXT.md) |
 |---|---|---|
-| D1 | Acceptance criteria up front, no mid-run stops. | "the human is NOT in the loop through stops and approvals. The human sets the criteria right up front (ask a lot before)" (:25) |
-| D2 | The 20-PR showcase. | "run a full run of about 20 PRs for a building project that can be demoed with video" (:22) |
-| D3 | Memory in files, not vector recall. | "its not about vector recall its more about files and evidence" (:22); "must be FILES AND EVIDENCE that can be recalled precisely, NOT vector recall" (:26) |
-| D4 | Runs 24/7. | "Running 24/7 autonomously is important." (:25) |
-| D5 | 10k PRs a month. | "ship reliably at least 10000 PRs a month without bottlenecks" (:22) |
-| D6 | Webhooks. | "any kind of signal that it can based on web hook events that are setup" (:22) |
-| D7 | Setup collects the tests, the environment and the judge. | "agent getting everything it needs from the user once they setup like setting up the required tests and environment" and "it can also be another agent just judging" (:22) |
+| D1 | Acceptance criteria up front, no mid-run stops. | G10 |
+| D2 | The 20-PR showcase. | G5 |
+| D3 | Memory in files, not vector search. | G1 |
+| D4 | Runs 24/7. | G12 |
+| D5 | 10k PRs a month. | G6 |
+| D6 | Webhooks. | G8 |
+| D7 | Setup collects the tests, the environment and the judge. | G3 |
 
 How the fact checks were applied:
 - **Turns (F1).** 53.7 = 2,415/45 is over the 45 trials with turn data; the baseline is 9.5; the ratio is 5.6x, not 5.7x. The 52.5 in bench/swe-pro/results/hard51/summary.md:6 is over 46 trials and counts a missing value as 0. HARD-51 had 4 factory timeouts (docs/handoff/2026-12-03-swe-pro-postmortem/evidence.md:27); the two trials without turn data were not timeouts (F1).
@@ -150,7 +150,7 @@ Evidence: 11 measured, 78 unit-tested, 149 untested. A row is counted by the fir
 | B-46 | factory:start is the single entry point. | docs/factory-v2/SPINE.md:291-295 | Routing. | none | prose only | untested | keep | One entry cuts routing ceremony; check it in the bench. |
 | B-47 | Three modules (ship, bugs, design) ship by default; modules write only through the CLI. | docs/factory-v2/SPINE.md:302-310 | Default module set. | none | plugins/factory/factory_cli/ (CLI is the only writer) | untested (no test checks that modules write only through the CLI; tests/test_module_ship.py:126 tests tier reporting; the guard denies direct writes to kernel state for any writer, tests/test_guard_protect.py:109, :124) | revise | Keep the boundary; no module stays in the default stack without a measurement (A-4). |
 | B-48 | Continue with factory next: oldest first, skip parked and claimed tickets, respect after ordering. | docs/factory-v2/SPINE.md:317-319 | Scheduling. | T3 (M7) | plugins/factory/factory_cli/next.py:47-60 | unit-tested (tests/test_next.py:44, :52, :59; tests/test_ticket_meta.py:79) | keep | Already parks the ticket, not the pipeline (docs/research/factory-v2/paper/04-capture-and-human.md:102). |
-| B-49 | Memory is the intent log plus run records; no other memory store. | docs/factory-v2/SPINE.md:320 | Memory architecture. | A3, T12 | prose only | untested | keep | Matches D3 (files and evidence, not vector recall); storage moves to per-event files. |
+| B-49 | Memory is the intent log plus run records; no other memory store. | docs/factory-v2/SPINE.md:320 | Memory architecture. | A3, T12 | prose only | untested | keep | Matches D3 (evidence-backed files, not vector search); storage moves to per-event files. |
 | B-50 | improve promotes at most 3 changes per run and nothing changes until the developer approves. | docs/factory-v2/SPINE.md:321; plugins/factory/skills/improve/SKILL.md:17-19 | Self-improvement path. | A8 | prose only | untested | revise | Promotion by recurrence plus a check, approved through an authority event (A8), batched with other questions. |
 | B-51 | Time comes from FACTORY_NOW; JSON is sorted with a schema; tests use pytest, tmp_path and no network. | docs/factory-v2/SPINE.md:387-393 | Determinism of the kernel and its tests. | A2 | tests/ fixtures; scripts/check.sh:93-97 | unit-tested (whole suite) | keep | Determinism is A2. |
 | B-52 | Stack: stdlib Python, TOML config, Markdown skills, pytest. | docs/factory-v2/SPINE.md:399-403 | Tooling. | none | prose only | untested | keep | Nothing argues for change. |
@@ -199,7 +199,7 @@ Evidence: 11 measured, 78 unit-tested, 149 untested. A row is counted by the fir
 | D-13 | Enforce rules in prose only; ship no hooks. | research/pstack.md:18, :542-548 | Enforcement layer. | T6 | n/a | untested | drop | T6 needs guarantees that do not depend on prompts. |
 | D-14 | Run 24/7 through a session /loop. | research/pstack.md:542-548; research/claude-code-24x7.md:25 | Fleet driver. | A5 | n/a | untested | drop | /loop runs only while the session is open (research/claude-code-24x7.md:25). |
 | D-15 | Use the strongest model for every role. | research/pstack.md:542-548 | Model routing. | none | n/a | untested | drop | Route per role and measure; cost already 3.6x (F2). |
-| D-16 | Recall from transcripts as memory; keep the decision log local. | research/pstack.md:20, :542-548 | Memory store. | A3 | n/a | untested | drop | D3: files and evidence in the repo, not transcript recall. |
+| D-16 | Recall from transcripts as memory; keep the decision log local. | research/pstack.md:20, :542-548 | Memory store. | A3 | n/a | untested | drop | D3: evidence-backed files in the repo, not transcript recall. |
 | D-17 | Entry point is typed slash commands only. | research/pstack.md:543 | Run entry point. | none | n/a | untested | drop | A 24/7 factory needs a kernel command or hook entry; pstack sets disable-model-invocation on 59 of 60 skills (research/pstack.md:543). Type discipline is D-41. |
 | D-18 | Attack the premise after two fixes sharing it fail the same gate. | research/pstack.md:131 | Retry strategy. | T3 (M2) | none | untested | adopt | Cheap rule for the fuel loop; fold into the budget-park reason. |
 | D-19 | Validate, handle errors and adapt frameworks only at boundaries. | research/pstack.md:132 | Code shape. | none | none | untested | drop | Coding taste; belongs in project intent or a measured module, not the default stack (A-4). |
@@ -301,7 +301,7 @@ Evidence: 11 measured, 78 unit-tested, 149 untested. A row is counted by the fir
 | G-21 | Run loops unbounded, with permissions skipped and no sandbox. | research/other-stacks.md:727 | Loop limits and permission mode. | A1, T3 (M2) | n/a | untested | drop | Rejected by the note (ralph-loop unlimited by default, snarktank --dangerously-allow-all); every loop gets a cap (G-11) and skipping permissions needs a sandbox (B-55). |
 | G-22 | Size the acceptance criteria by blast radius. | research/other-stacks.md:729 | Criteria count per ticket. | A8 | none | untested | adopt | Counters spec inflation (16 criteria for a small bug, research/other-stacks.md:729); pairs with the question budget (contradiction 7). |
 | G-23 | Run parallel same-playbook attempts only as a disagreement detector on high-blast-radius tickets, never by default. | research/other-stacks.md:719 | Parallel attempts. | A6 | none | untested | adopt | Cost: the stack already costs 3.60x per valid trial (F2). |
-| G-24 | Steer with path-scoped .claude/rules. | research/other-stacks.md:716 | Where steering text lives. | T7 | none | untested | adopt | Rules load on file read and edit (planning CONTEXT.md:40); loading on Bash reads (rg, sed, python) is unverified (planning CONTEXT.md:14), so the design needs a fallback. |
+| G-24 | Steer with path-scoped .claude/rules. | research/other-stacks.md:716 | Where steering text lives. | T7 | none | untested | adopt | Rules load on file read and edit (planning CONTEXT.md:48); loading on Bash reads (rg, sed, python) is unverified (planning CONTEXT.md:14), so the design needs a fallback. |
 
 ## I. Candidates from the implicit-convention and slop study (research/implicit-slop.md)
 
@@ -341,7 +341,7 @@ Evidence: 11 measured, 78 unit-tested, 149 untested. A row is counted by the fir
 | W-7 | Cloud tasks cannot be the intake. | research/intake-webhooks.md:47-50 | Intake host. | A5 | none | untested | adopt | Per-task and per-account hourly caps drop GitHub-trigger events beyond them (research/intake-webhooks.md:47-50); use Actions plus an App token. |
 | W-8 | Open factory PRs with a GitHub App installation token or a PAT, not GITHUB_TOKEN. | research/intake-webhooks.md:106, :115; F13 | Factory GitHub identity. | A8 | none | untested | adopt | A PR opened with GITHUB_TOKEN gets pull_request runs (opened, synchronize, reopened) only after approval, so CI would wait on a person mid-build (D1). |
 
-## H. Paper-derived and owner-direction rows (docs/research/factory-v2/paper/, planning CONTEXT.md)
+## H. Paper-derived and goal rows (docs/research/factory-v2/paper/, planning CONTEXT.md)
 
 | ID | Principle (one rule) | Source | Decision it changes | Rests on | Enforcement today | Evidence | v2.0 status | Reason |
 |---|---|---|---|---|---|---|---|---|
@@ -359,16 +359,16 @@ Evidence: 11 measured, 78 unit-tested, 149 untested. A row is counted by the fir
 | H-12 | If the project cannot verify, the first ticket builds verification. | docs/research/factory-v2/paper/03-verification.md:64 | Onboarding order. | A7 | see C-12 | unit-tested on the phase1 branch only | adopt | D7: setup collects tests, environment and judge. |
 | H-13 | A vision or LLM verdict never blocks alone. | docs/research/factory-v2/paper/03-verification.md:75 | Gate authority. | T6 | none | untested | adopt | Same as R6. |
 | H-14 | The gate runs everything by default; narrowing needs coverage-based selection. | docs/research/factory-v2/paper/02-kernel.md:78 | Gate scope. | T8 | none (per-ticket only, F5) | untested | adopt | Fixes F5. |
-| H-15 | Graduated autonomy levels L0-L3 (paper §9.5). | docs/research/factory-v2/paper/04-capture-and-human.md:108-119 (§9.5) | Autonomy model. | A8 | n/a | untested | drop | Superseded by owner direction D1. |
-| H-16 | Criteria up front, then no stops. | owner direction D1 (planning CONTEXT.md:25) | Human role. | A8 | none | untested (HARD-51 ran with no developer by setup, docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:29; a setup fact, not a measurement) | adopt | Owner direction. Today all three designs stop mid-run for approval (F12): plugins/factory/factory_cli/runs.py:188-191, origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/begin.py:183, origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/verify_run.py:337-343; contradiction 1 resolves them through E-13. |
-| H-17 | A 20-PR showcase is the acceptance test for v2.0. | owner direction D2 (planning CONTEXT.md:22) | Release gate. | none | none | untested | adopt | Owner direction; the bench measures it. |
-| H-18 | Memory is files and evidence, not vector recall. | owner direction D3 (planning CONTEXT.md:22, :26) | Memory. | A3, T12 | prose only (docs/factory-v2/SPINE.md:320) | untested | adopt | Matches B-49. |
-| H-19 | Run 24/7, started by webhooks. | owner directions D4, D6 (planning CONTEXT.md:25, :22) | Driver and intake. | A1, A5, A8 | none | untested | adopt | Needs W-3 to W-7. |
-| H-20 | Design for 10k PRs per month. | owner direction D5 (planning CONTEXT.md:22) | Throughput target. | A1, T12 | none | untested | adopt | Needs W-1, W-2, M-2. |
-| H-21 | Setup collects the tests, the environment and the judge. | owner direction D7 (planning CONTEXT.md:22) | Setup scope. | A6, A7 | none | untested | adopt | Hoisted gates (E-13) land here. |
+| H-15 | Graduated autonomy levels L0-L3 (paper §9.5). | docs/research/factory-v2/paper/04-capture-and-human.md:108-119 (§9.5) | Autonomy model. | A8 | n/a | untested | drop | Superseded by goal D1. |
+| H-16 | Criteria up front, then no stops. | goal D1 (planning CONTEXT.md G10) | Human role. | A8 | none | untested (HARD-51 ran with no developer by setup, docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:29; a setup fact, not a measurement) | adopt | Project goal. Today all three designs stop mid-run for approval (F12): plugins/factory/factory_cli/runs.py:188-191, origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/begin.py:183, origin/cursor/phase1-lean-factory-8c8c:plugins/factory/factory_cli/verify_run.py:337-343; contradiction 1 resolves them through E-13. |
+| H-17 | A 20-PR showcase is the acceptance test for v2.0. | goal D2 (planning CONTEXT.md G5) | Release gate. | none | none | untested | adopt | Project goal; the bench measures it. |
+| H-18 | Memory is evidence-backed files, not vector search. | goal D3 (planning CONTEXT.md G1) | Memory. | A3, T12 | prose only (docs/factory-v2/SPINE.md:320) | untested | adopt | Matches B-49. |
+| H-19 | Run 24/7, started by webhooks. | goals D4, D6 (planning CONTEXT.md G12, G8) | Driver and intake. | A1, A5, A8 | none | untested | adopt | Needs W-3 to W-7. |
+| H-20 | Design for 10k PRs per month. | goal D5 (planning CONTEXT.md G6) | Throughput target. | A1, T12 | none | untested | adopt | Needs W-1, W-2, M-2. |
+| H-21 | Setup collects the tests, the environment and the judge. | goal D7 (planning CONTEXT.md G3) | Setup scope. | A6, A7 | none | untested | adopt | Hoisted gates (E-13) land here. |
 | H-22 | Only deterministic gates block. | docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:49 | Gate authority. | T6 | see C-3 | unit-tested on the gate branch only | adopt | R6. |
 | H-23 | Acceptance examples come from the developer or a separate context, never the implementing agent alone. | docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:50 | Oracle authorship. | A6 | none | untested (code-read: intake writes examples in the implementing agent, plugins/factory/skills/intake/SKILL.md:74-75) | adopt | R7. |
-| H-24 | Every platform behaviour the design relies on has a cited doc or a test before it ships. | owner working rule (verify platform behaviour in docs); F7, F8, F13, F14 | Platform assumptions. | A5 | none | untested | adopt | Stop in -p, GITHUB_TOKEN triggers and manifest limits each changed a design. |
+| H-24 | Every platform behaviour the design relies on has a cited doc or a test before it ships. | project working rule (verify platform behaviour in docs); F7, F8, F13, F14 | Platform assumptions. | A5 | none | untested | adopt | Stop in -p, GITHUB_TOKEN triggers and manifest limits each changed a design. |
 | H-25 | Ship settings, permissions and env through setup, never through the plugin manifest; do not rely on plugin monitors under -p. | F14; research/claude-code-24x7.md:11, :76 | Install path for settings and env. | A5, A7 | partial: setup writes project settings and permissions (B-37, plugins/factory/factory_cli/setup.py); env none | untested (the settings merge is tested under B-37; env and the monitor fallback are not) | adopt | The manifest has no settings, permissions or env key (F14); monitors do not start in -p (research/claude-code-24x7.md:11). |
 ## Contradictions this map surfaces
 
@@ -448,7 +448,7 @@ Proposed: argv (C-16). Compound commands live in a checked-in, protected script 
 Corrections applied 2026-12-04 from a fact-check list. Sources were read this session: the files themselves, and `git show` for the two rival branches. Nothing was run.
 
 Verified against the source this session:
-- D1-D7: each quote is a verbatim substring of planning CONTEXT.md, at lines 22, 25 and 26 (checked by script).
+- D1-D7: each source cites a goal id in planning CONTEXT.md (G1-G12).
 - research/pstack.md:515, :516, :543 and :548; research/pocock.md:197-198, :216, :256-257; research/other-stacks.md:716, :719, :720, :727, :729; research/implicit-slop.md:59-60, :636.
 - origin/feat/factory-gate: SPINE.md:165 (red-first) and :228 (no shell); defaults.toml:24-28 (red_first) and :37-39 (max_blocks = 3); tests/test_gate.py:169 (test_gate_refuses_a_check_that_needs_a_shell).
 - origin/cursor/phase1-lean-factory-8c8c: verify_run.py:81 (shell=True) and :337-343 (park for tier); begin.py:183.

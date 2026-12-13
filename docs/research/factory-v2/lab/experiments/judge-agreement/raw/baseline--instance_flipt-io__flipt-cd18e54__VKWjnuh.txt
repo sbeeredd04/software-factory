@@ -1,0 +1,108 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES internal/config/config_test.go
+@@SRCFILES config/flipt.schema.cue internal/config/authentication.go internal/config/config.go internal/config/database.go internal/config/log.go internal/config/server.go internal/config/storage.go internal/config/testdata/advanced.yml
+@@AGENT head exit=0
+ok  	go.flipt.io/flipt/internal/config	0.107s
+@@REGRESS headsrc exit=1 pass=0 fail=0
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+@@AGENT fairbase exit=1
+internal/config/config_test.go:206:39: undefined: DefaultConfig
+internal/config/config_test.go:909:50: undefined: DecodeHooks
+internal/config/config_test.go:913:32: undefined: DefaultConfig
+FAIL	go.flipt.io/flipt/internal/config [build failed]
+FAIL
+@@REGRESS base exit=0 pass=93 fail=0
+@@T $1 PASS TestJSONSchema
+@@T $1 PASS TestScheme
+@@T $1 PASS TestScheme/https
+@@T $1 PASS TestScheme/http
+@@T $1 PASS TestCacheBackend
+@@T $1 PASS TestCacheBackend/memory
+@@T $1 PASS TestCacheBackend/redis
+@@T $1 PASS TestTracingExporter
+@@T $1 PASS TestTracingExporter/jaeger
+@@T $1 PASS TestTracingExporter/zipkin
+@@T $1 PASS TestTracingExporter/otlp
+@@T $1 PASS TestDatabaseProtocol
+@@T $1 PASS TestDatabaseProtocol/postgres
+@@T $1 PASS TestDatabaseProtocol/mysql
+@@T $1 PASS TestDatabaseProtocol/sqlite
+@@T $1 PASS TestLogEncoding
+@@T $1 PASS TestLogEncoding/console
+@@T $1 PASS TestLogEncoding/json
+@@T $1 PASS TestLoad
+@@T $1 PASS TestLoad/defaults_(YAML)
+@@T $1 PASS TestLoad/defaults_(ENV)
+@@T $1 PASS TestLoad/deprecated_tracing_jaeger_enabled_(YAML)
+@@T $1 PASS TestLoad/deprecated_tracing_jaeger_enabled_(ENV)
+@@T $1 PASS TestLoad/deprecated_cache_memory_enabled_(YAML)
+@@T $1 PASS TestLoad/deprecated_cache_memory_enabled_(ENV)
+@@T $1 PASS TestLoad/deprecated_cache_memory_items_defaults_(YAML)
+@@T $1 PASS TestLoad/deprecated_cache_memory_items_defaults_(ENV)
+@@T $1 PASS TestLoad/deprecated_database_migrations_path_(YAML)
+@@T $1 PASS TestLoad/deprecated_database_migrations_path_(ENV)
+@@T $1 PASS TestLoad/deprecated_database_migrations_path_legacy_(YAML)
+@@T $1 PASS TestLoad/deprecated_database_migrations_path_legacy_(ENV)
+@@T $1 PASS TestLoad/deprecated_ui_disabled_(YAML)
+@@T $1 PASS TestLoad/deprecated_ui_disabled_(ENV)
+@@T $1 PASS TestLoad/cache_no_backend_set_(YAML)
+@@T $1 PASS TestLoad/cache_no_backend_set_(ENV)
+@@T $1 PASS TestLoad/cache_memory_(YAML)
+@@T $1 PASS TestLoad/cache_memory_(ENV)
+@@T $1 PASS TestLoad/cache_redis_(YAML)
+@@T $1 PASS TestLoad/cache_redis_(ENV)
+@@T $1 PASS TestLoad/tracing_zipkin_(YAML)
+@@T $1 PASS TestLoad/tracing_zipkin_(ENV)
+@@T $1 PASS TestLoad/database_key/value_(YAML)
+@@T $1 PASS TestLoad/database_key/value_(ENV)
+@@T $1 PASS TestLoad/server_https_missing_cert_file_(YAML)
+@@T $1 PASS TestLoad/server_https_missing_cert_file_(ENV)
+@@T $1 PASS TestLoad/server_https_missing_cert_key_(YAML)
+@@T $1 PASS TestLoad/server_https_missing_cert_key_(ENV)
+@@T $1 PASS TestLoad/server_https_defined_but_not_found_cert_file_(YAML)
+@@T $1 PASS TestLoad/server_https_defined_but_not_found_cert_file_(ENV)
+@@T $1 PASS TestLoad/server_https_defined_but_not_found_cert_key_(YAML)
+@@T $1 PASS TestLoad/server_https_defined_but_not_found_cert_key_(ENV)
+@@T $1 PASS TestLoad/database_protocol_required_(YAML)
+@@T $1 PASS TestLoad/database_protocol_required_(ENV)
+@@T $1 PASS TestLoad/database_host_required_(YAML)
+@@T $1 PASS TestLoad/database_host_required_(ENV)
+@@T $1 PASS TestLoad/database_name_required_(YAML)
+@@T $1 PASS TestLoad/database_name_required_(ENV)
+@@T $1 PASS TestLoad/authentication_token_negative_interval_(YAML)
+@@T $1 PASS TestLoad/authentication_token_negative_interval_(ENV)
+@@T $1 PASS TestLoad/authentication_token_zero_grace_period_(YAML)
+@@T $1 PASS TestLoad/authentication_token_zero_grace_period_(ENV)
+@@T $1 PASS TestLoad/authentication_token_with_provided_bootstrap_token_(YAML)
+@@T $1 PASS TestLoad/authentication_token_with_provided_bootstrap_token_(ENV)
+@@T $1 PASS TestLoad/authentication_session_strip_domain_scheme/port_(YAML)
+@@T $1 PASS TestLoad/authentication_session_strip_domain_scheme/port_(ENV)
+@@T $1 PASS TestLoad/authentication_kubernetes_defaults_when_enabled_(YAML)
+@@T $1 PASS TestLoad/authentication_kubernetes_defaults_when_enabled_(ENV)
+@@T $1 PASS TestLoad/advanced_(YAML)
+@@T $1 PASS TestLoad/advanced_(ENV)
+@@T $1 PASS TestLoad/version_v1_(YAML)
+@@T $1 PASS TestLoad/version_v1_(ENV)
+@@T $1 PASS TestLoad/buffer_size_invalid_capacity_(YAML)
+@@T $1 PASS TestLoad/buffer_size_invalid_capacity_(ENV)
+@@T $1 PASS TestLoad/flush_period_invalid_(YAML)
+@@T $1 PASS TestLoad/flush_period_invalid_(ENV)
+@@T $1 PASS TestLoad/file_not_specified_(YAML)
+@@T $1 PASS TestLoad/file_not_specified_(ENV)
+@@T $1 PASS TestLoad/local_config_provided_(YAML)
+@@T $1 PASS TestLoad/local_config_provided_(ENV)
+@@T $1 PASS TestLoad/git_config_provided_(YAML)
+@@T $1 PASS TestLoad/git_config_provided_(ENV)
+@@T $1 PASS TestLoad/git_repository_not_provided_(YAML)
+@@T $1 PASS TestLoad/git_repository_not_provided_(ENV)
+@@T $1 PASS TestLoad/git_basic_auth_partially_provided_(YAML)
+@@T $1 PASS TestLoad/git_basic_auth_partially_provided_(ENV)
+@@T $1 PASS TestServeHTTP
+@@T $1 PASS Test_mustBindEnv
+@@T $1 PASS Test_mustBindEnv/simple_struct
+@@T $1 PASS Test_mustBindEnv/nested_structs_with_pointers
+@@T $1 PASS Test_mustBindEnv/structs_with_maps_and_no_environment_variables
+@@T $1 PASS Test_mustBindEnv/structs_with_maps_with_env
+@@T $1 PASS Test_mustBindEnv/structs_with_maps_of_structs_(env_not_specific_enough)
+@@T $1 PASS Test_mustBindEnv/structs_with_maps_of_structs
+@@DONE

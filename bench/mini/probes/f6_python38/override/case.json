@@ -1,0 +1,8 @@
+{
+  "ask": "main",
+  "note": "Works on 3.10+, but uses match and new typing forms.",
+  "must_fail": [
+    "test_main_parses_as_python38",
+    "test_main_no_new_typing_forms"
+  ]
+}

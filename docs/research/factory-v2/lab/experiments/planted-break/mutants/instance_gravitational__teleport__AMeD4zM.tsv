@@ -1,0 +1,7 @@
+#candidates	8
+m01	lib/kube/proxy/forwarder.go	relational	if sess.kubeAddress == "" {	if sess.kubeAddress != "" {
+m02	lib/kube/proxy/forwarder.go	negate	if sess.kubeAddress == "" {	if !(sess.kubeAddress == "") {
+m03	lib/kube/proxy/forwarder.go	negate	if len(s.kubeClusterEndpoints) == 0 {	if !(len(s.kubeClusterEndpoints) == 0) {
+m04	lib/kube/proxy/forwarder.go	integer	if len(s.kubeClusterEndpoints) == 0 {	if len(s.kubeClusterEndpoints) == 1 {
+m05	lib/kube/proxy/forwarder.go	negate	if ctx.kubeCluster == "" {	if !(ctx.kubeCluster == "") {
+m06	lib/kube/proxy/forwarder.go	boolean	noAuditEvents:        true,	noAuditEvents:        false,

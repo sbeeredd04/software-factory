@@ -1,0 +1,8 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true (enterprise limit 0) and treats 0 as unlimited.",
+  "must_fail": [
+    "test_both_limit_values",
+    "test_both_can_upload"
+  ]
+}

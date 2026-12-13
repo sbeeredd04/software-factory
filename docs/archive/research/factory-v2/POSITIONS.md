@@ -1,6 +1,6 @@
-# Factory v2: owner positions
+# Factory v2: project positions
 
-Recorded 2026-11-27. These are the owner's stated positions going into design. They are
+Recorded 2026-11-27. These are the project's stated positions going into design. They are
 inputs, not findings: where the research ([SYNTHESIS.md](SYNTHESIS.md)) agrees, disagrees or
 has little evidence, that is noted.
 

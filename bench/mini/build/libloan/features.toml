@@ -1,0 +1,56 @@
+# Feature map: which reference modules hold each feature's code.
+# Paths are relative to the built repo root. "shared" modules carry plumbing every feature
+# uses (command dispatch, the data file, error type); they are not mapped to one feature.
+spec = "libloan"
+package = "libloan"
+shared = ["libloan/cli.py", "libloan/store.py", "libloan/errors.py", "libloan/__main__.py"]
+
+[features.F1]
+title = "Add books to the catalogue"
+depends = []
+modules = ["libloan/catalog.py"]
+
+[features.F2]
+title = "Register members"
+depends = []
+modules = ["libloan/members.py"]
+
+[features.F3]
+title = "Browse the catalogue"
+depends = ["F1"]
+modules = ["libloan/catalog.py"]
+
+[features.F4]
+title = "Borrow a book"
+depends = ["F1", "F2"]
+modules = ["libloan/loans.py"]
+
+[features.F5]
+title = "Return a book"
+depends = ["F4"]
+modules = ["libloan/returns.py"]
+
+[features.F6]
+title = "Loan limit"
+depends = ["F4", "F5"]
+modules = ["libloan/limits.py"]
+
+[features.F7]
+title = "Late fees"
+depends = ["F5"]
+modules = ["libloan/fees.py"]
+
+[features.F8]
+title = "Fees block borrowing, and paying them off"
+depends = ["F4", "F7"]
+modules = ["libloan/payments.py"]
+
+[features.F9]
+title = "Holds"
+depends = ["F4", "F5"]
+modules = ["libloan/holds.py"]
+
+[features.F10]
+title = "Overdue report"
+depends = ["F4", "F5"]
+modules = ["libloan/reports.py"]

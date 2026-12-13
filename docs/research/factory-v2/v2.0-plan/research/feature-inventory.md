@@ -70,7 +70,7 @@ Facts carry a citation. Lines starting with **Inference:** are mine.
 | Permission profile | allow/deny lists; deny includes the claude/codex/cursor-agent CLIs, force push, reset --hard, .env reads | base:plugins/factory/defaults.toml:23-51 | exists-untested | merged by setup; HARD-51 ran in bypassPermissions mode (p0:docs/RESULTS.md:67). **Inference, unverified:** allow rules did not matter in that mode; whether deny rules still applied was not checked |
 | config show / get / set-checks | effective config = defaults deep-merged with .factory/overrides.toml; set-checks rewrites only [checks] | base:factory_cli/config.py:112-119; override_checks.py:1-7 | exercised-in-bench | config 144 (evidence.md:19) |
 | Intent record | `intent append / render / show`: append-only intent log (principles, decisions), INTENT.md rendered from it | base:factory_cli/intent.py:1-6, 180-190 | exercised-in-bench | intent 166 (evidence.md:19) |
-| Frozen examples | ticket show, freeze (sha256 into examples.lock), verify-lock | base:factory_cli/tickets.py:1-8, 228-236 | exercised-in-bench | freeze 41, verify-lock 75 (evidence.md:19); the examples were written by the implementing agent (CONTEXT.md:33) |
+| Frozen examples | ticket show, freeze (sha256 into examples.lock), verify-lock | base:factory_cli/tickets.py:1-8, 228-236 | exercised-in-bench | freeze 41, verify-lock 75 (evidence.md:19); the examples were written by the implementing agent (CONTEXT.md:41) |
 | Run records | `run create / claim / release / advance / verdict / show / list / raise-tier` (base:runs.py:346); phases ground..done/parked/closed along TRANSITIONS; verdicts pass/fail/flaky/environment/mismatch; claims with leases and an flock write lock | base:factory_cli/runs.py:23-40, 336-347; claims.py:1-9 | exercised-in-bench | run 326 (evidence.md:19) |
 | next | pick the next workable ticket (oldest open run, then frozen tickets; `after:` dependencies) | base:factory_cli/next.py:1-12, 111 | exists-untested | not in evidence.md:19; each bench task is a single ticket |
 | tier | risk tier from the diff (numstat + untracked) vs base_sha; protected paths; only rises | base:factory_cli/tier.py:1-6, 144-145, 173; defaults.toml:13-16 | exercised-in-bench | tier 51 (evidence.md:19) |
@@ -217,9 +217,9 @@ p0's three newer commits (be5025c..27c10c8) touch AGENTS.md, INSTALL.md, README.
   **Inference:** doc_check's link check (p0:doc_check.py:93) fails until the paper moves or the link changes.
 - **v2 is stale against gate and p1.** v2:07-evidence-and-roadmap.md:24 says there is no Stop
   hook. Both gate and p1 add one. CONTEXT.md also marks paper §9 (L0-L3 approvals) and §15 E2 as
-  superseded by the owner.
-- **Stops versus the owner's direction.** CONTEXT.md:25 says the human is not in the loop through stops and approvals. Still in code: the base kernel requires "a developer answer before a high-tier build" (base:plugins/factory/factory_cli/runs.py:4-6). p1's high lane sets "lane high: a person approves before build" (p1:begin.py:183). p1's verify parks at high (p1:verify_run.py:337-343). **Inference:** these are the same kind of mid-build stop as paper §9, which CONTEXT.md marks superseded.
-- **Numbers.** CONTEXT.md:33 says mean turns "9.5 vs 53.7". Every repo source says 52.5:
+  superseded by the v2.0 goals (G10, G5).
+- **Stops versus the no-stops requirement.** CONTEXT.md G10 requires no human stops or approvals mid-flow. Still in code: the base kernel requires "a developer answer before a high-tier build" (base:plugins/factory/factory_cli/runs.py:4-6). p1's high lane sets "lane high: a person approves before build" (p1:begin.py:183). p1's verify parks at high (p1:verify_run.py:337-343). **Inference:** these are the same kind of mid-build stop as paper §9, which CONTEXT.md marks superseded.
+- **Numbers.** CONTEXT.md:41 says mean turns "9.5 vs 53.7". Every repo source says 52.5:
   base:bench/swe-pro/results/hard51/summary.md:6; base:docs/handoff/2026-12-03-swe-pro-postmortem/HANDOFF.md:9;
   evidence.md:15; p0:docs/RESULTS.md:26. Use 52.5 unless the source of 53.7 is found.
 
@@ -234,12 +234,12 @@ The repo rule is that pull requests target dev (CLAUDE.md, "Pull requests target
 
 | branch | needs (fact-based) | needs (inference) |
 | --- | --- | --- |
-| p0 | Owner review of PR #5. Decide whether merge a2b5fd4 belongs: it brings main's publication edits (AGENTS, INSTALL, README, TRACKER) into v2 docs. | Merge first; every other branch must then pass its doc_check. |
+| p0 | Human review of PR #5. Decide whether merge a2b5fd4 belongs: it brings main's publication edits (AGENTS, INSTALL, README, TRACKER) into v2 docs. | Merge first; every other branch must then pass its doc_check. |
 | p1 | Rebase onto p0's tip 27c10c8 to clear CONFLICTING. p1's own commits and p0's newer commits both edit AGENTS.md and TRACKER.md (2a). The Phase 1 exit run has never started (p1:docs/RESULTS.md:59-60). It needs a native amd64 host with nft fib (p1:run_phase1.py:96-106, 250-276). | Resolve AD-9 against gate before merging, or the SPINE goes into dev contradicting a branch that may follow. Settle whether Stop fires in -p: p1's exit counts a run where the hook never fires as not met (p1:design:120-123). |
 | gate | Open a PR. Rebase onto p0 and put the `gate` row in the check:cli block. Resolve the log_event, AREA_NAMES, hooks.json and defaults.toml conflicts with p1. The open items at gate:SPINE.md:475 are not tested. | Its Stop hook ignores stop_hook_active (only test_gate.py:59 mentions it). Never benched. |
 | v2 | Move the paper or fix the `../POSITIONS.md` link. Update 07:24 (no Stop hook) and the superseded §9 and §15 E2. | Docs only, so it can land last at low risk. |
 
-Suggested consolidation order (inference; the owner decides):
+Suggested consolidation order (inference; an open project decision):
 1. **p0 (PR #5)**, after deciding on the main merge. It is p1's base, it adds the doc gates
    the others must pass, and CI is green.
 2. **One verification design, not two.** Merge p1 (rebased) as the frame: begin/verify/seal and
@@ -249,7 +249,7 @@ Suggested consolidation order (inference; the owner decides):
    - one checks timeout;
    - one Stop hook entry that blocks while background_tasks is non-empty or a claimed run in an
      active phase fails the floor, with an explicit cap (section 4).
-   If the owner prefers gate's doctrine (the verifier subagent stays the verdict), p1's AD-9
+   If the project prefers gate's doctrine (the verifier subagent stays the verdict), p1's AD-9
    rewrite goes instead.
 3. **v2 paper**, moved and updated to match whichever design won.
 4. Run the Phase 1 exit (15 tasks) on the merged kernel before any showcase run. No result
@@ -295,7 +295,7 @@ There are two counters with different reset rules.
 | p1 | 8, platform only; stop_hook.py has no cap and ignores stop_hook_active | p1:docs/design/phase-1-lean-factory.md:120: "The platform caps blocks (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`, default 8)."; p1:bench/swe-pro/harness.py:70: "Add the Stop hook once. A second copy would spend the block cap twice." |
 
 **Inferences:**
-- The "releases after 3" that another session reported (CONTEXT.md:40) matches gate's
+- The "releases after 3" that another session reported (CONTEXT.md:48) matches gate's
   `gate.max_blocks`, not the platform. The platform default is 8.
 - gate's cap of 3 binds first, because 3 < 8. Tool calls between stops reset the platform count,
   so the platform cap rarely binds for a working agent.

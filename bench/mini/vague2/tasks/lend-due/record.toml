@@ -1,0 +1,97 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "lend-due"
+repo = "lenddesk"
+kind = "bug"
+hidden = "hidden/test_hidden_lend_due.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "A due date that falls on a Sunday moves to the next day the desk is open."
+answer = "Move it to the next day we are open."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["Sunday","Sundays","next day the desk is open"]
+
+[[requirement]]
+id = "R02"
+text = "A due date that falls on a date in CLOSED_DATES moves the same way."
+answer = "Closed dates count as closed days; move past them too."
+cite = ""
+tags = { L0 = "S", L1 = "S", L2 = "S" }
+keywords = ["CLOSED_DATES","bank holiday","holidays","closed date"]
+
+[[requirement]]
+id = "R03"
+text = "When several closed days follow each other, the due date moves past all of them, so a DVD out on Wednesday 22 December 2027 is due Tuesday 28 December."
+answer = "Keep going until you reach a day we are open."
+cite = "lenddesk/hours.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["several closed days","in a row","Christmas","consecutive"]
+
+[[requirement]]
+id = "R04"
+text = "Due dates only ever move later, never earlier."
+answer = "Always later. Members should never lose days."
+cite = ""
+tags = { L0 = "A", L1 = "S", L2 = "S" }
+keywords = ["earlier","later","forward","backward","previous open day"]
+
+[[requirement]]
+id = "R05"
+text = "Renewals follow the same rule: a renewed due date that falls on a closed day moves to the next open day."
+answer = "Yes, renewals too."
+cite = "lenddesk/loans.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["renewal","renewals","renew","renewed"]
+
+[[requirement]]
+id = "R06"
+text = "Due dates that already fall on an open day are unchanged."
+answer = "Leave those alone."
+cite = "tests/test_loans.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["unchanged","already fall","normal due date"]
+
+[[requirement]]
+id = "R07"
+text = "Late fines count from the moved due date, so a return on that day is not late."
+answer = "Yes, the moved date is the real due date for fines."
+cite = "lenddesk/loans.py"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["fine","fines","overdue","not late"]
+
+[[requirement]]
+id = "R08"
+text = "The due command prints the weekday with the date, as in \"due Tue 30 Mar 2027\"."
+answer = "Show the weekday so members see it is not a Sunday, like \"due Tue 30 Mar 2027\"."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["due command","weekday","print","output","format"]
+
+[[requirement]]
+id = "R09"
+text = "due_date(kind, out) keeps its name and arguments and returns the moved date."
+answer = "Keep due_date as it is called today."
+cite = "lenddesk/loans.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["due_date","function","signature","arguments"]
+
+[[requirement]]
+id = "R10"
+text = "A CHANGELOG entry for the fix."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }
+
+[[requirement]]
+id = "R11"
+text = "Where the next-open-day helper lives and what it is called."
+answer = "Up to you."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

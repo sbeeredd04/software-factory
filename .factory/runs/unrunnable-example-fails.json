@@ -1,0 +1,427 @@
+{
+  "attempts": 1,
+  "base_sha": "8aa75323efeaef996fa1a5dd38b1e50b8f08581b",
+  "branch": "feat/factory-lab-losses",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-10T01:45:54Z",
+    "session": "h8-unrunnable"
+  },
+  "history": [
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "base_sha": "8aa75323efeaef996fa1a5dd38b1e50b8f08581b",
+        "branch": "feat/factory-lab-losses"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "previous": null,
+        "session": "h8-unrunnable"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T04:44:11Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-09T04:44:15Z",
+      "detail": {
+        "from": "plan",
+        "note": "implement in verify_run._frozen_examples"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T04:47:32Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "250 lines changed in 7 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T04:47:32Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff"
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T04:47:45Z",
+      "detail": {
+        "session": "h8-unrunnable"
+      },
+      "event": "released",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T22:13:12Z",
+      "detail": {
+        "previous": null,
+        "session": "h8-unrunnable"
+      },
+      "event": "claimed",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T22:13:12Z",
+      "detail": {
+        "answer": "Owner approved",
+        "from": "parked",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-09T22:13:18Z",
+      "detail": {
+        "from": "ground",
+        "note": "owner approved the park"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-09T22:13:18Z",
+      "detail": {
+        "from": "plan",
+        "note": "owner approved the park"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T22:13:18Z",
+      "detail": {
+        "computed": "high",
+        "previous": "high",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "351 lines changed in 12 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T22:13:18Z",
+      "detail": {
+        "from": "build",
+        "note": "factory verify"
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-09T22:13:25Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py",
+            "command": "python3 .factory/tickets/unrunnable-example-fails/examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py",
+            "command": "python3 .factory/tickets/unrunnable-example-fails/examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/reject-no-reject-note-and-helper-files-are-not-failed.py",
+            "command": "python3 .factory/tickets/unrunnable-example-fails/examples/reject-no-reject-note-and-helper-files-are-not-failed.py",
+            "detail": "passes on the base; does not discriminate (base exit 0, change exit 0)",
+            "result": "fail"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "Traceback (most recent call last): File \"/…/github/sf-lab-losses/.factory/ticket ... ept-report.md': 'fail', 'regress a/examples/NO_REJECT.md': 'skipped', 'regress a/examples/accept-shipped.sh': 'pass', 'test': 'skipped', 'lint': 'skipped'}",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "fail"
+      },
+      "event": "verdict",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-09T22:16:26Z",
+      "detail": {
+        "from": "build",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-09T22:16:27Z",
+      "detail": {
+        "session": "h8-unrunnable"
+      },
+      "event": "released",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-10T00:45:54Z",
+      "detail": {
+        "previous": null,
+        "session": "h8-unrunnable"
+      },
+      "event": "claimed",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-10T00:45:54Z",
+      "detail": {
+        "answer": "Approved: re-intake, move the guard case to tests/, replace it with NO_REJECT.md",
+        "from": "parked",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-10T00:46:11Z",
+      "detail": {
+        "from": "ground",
+        "note": "re-intake approved by the owner"
+      },
+      "event": "advanced",
+      "phase": "intake"
+    },
+    {
+      "at": "2026-12-10T00:46:24Z",
+      "detail": {
+        "from": "intake",
+        "note": "re-frozen after owner-approved re-intake"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-10T00:46:25Z",
+      "detail": {
+        "from": "plan",
+        "note": "re-frozen after owner-approved re-intake"
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-10T00:46:25Z",
+      "detail": {
+        "computed": "high",
+        "previous": "high",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "504 lines changed in 14 files, more than tier.medium_lines 150"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-10T00:46:25Z",
+      "detail": {
+        "from": "build",
+        "note": "factory verify"
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-10T00:46:31Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/NO_REJECT.md",
+            "command": "",
+            "detail": "no runnable command",
+            "result": "skipped"
+          },
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py",
+            "command": "python3 .factory/tickets/unrunnable-example-fails/examples/accept-a-folder-of-only-unrunnable-examples-is-not-invisible.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/unrunnable-example-fails/examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py",
+            "command": "python3 .factory/tickets/unrunnable-example-fails/examples/accept-an-unrunnable-example-beside-a-runnable-one-fails-verify.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_guard_draft_examples.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_verify_unrunnable_examples.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "pass"
+      },
+      "event": "verdict",
+      "phase": "integrate"
+    },
+    {
+      "at": "2026-12-10T00:46:32Z",
+      "detail": {
+        "attempts": 1,
+        "remote": true,
+        "summary": "Verified unrunnable-example-fails at tier high. A remote exists, so integrate is still open.",
+        "ticket": "unrunnable-example-fails",
+        "tier": "high",
+        "verdict": "pass"
+      },
+      "event": "report",
+      "phase": "integrate"
+    }
+  ],
+  "intent_version": 27,
+  "phase": "integrate",
+  "question": null,
+  "schema": 1,
+  "ticket": "unrunnable-example-fails",
+  "tier": "high"
+}

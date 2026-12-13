@@ -1,0 +1,106 @@
+# Task record. Tags per ask level: S stated, D discoverable at base (cite names the path),
+# A ask-only (the canned answer is what the user says when asked), F free (no hidden test).
+id = "hive-export"
+repo = "hivelog"
+kind = "feature"
+hidden = "hidden/test_hidden_hive_export.py"
+
+[asks]
+L0 = "asks/L0.md"
+L1 = "asks/L1.md"
+L2 = "asks/L2.md"
+
+[[requirement]]
+id = "R01"
+text = "A new export command prints the inspections as CSV and exits 0."
+answer = "Yes, a command like the roadmap says."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["export command", "exits 0", "exit code", "new command"]
+
+[[requirement]]
+id = "R02"
+text = "The header and column order are exactly those in the README roadmap."
+answer = "Use the roadmap columns in that order."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["header", "column", "columns", "column names", "roadmap"]
+
+[[requirement]]
+id = "R03"
+text = "Dates are written as YYYY-MM-DD."
+answer = "Same date format as the log."
+cite = "hivelog/store.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["YYYY-MM-DD", "date format", "dates"]
+
+[[requirement]]
+id = "R04"
+text = "Rows are sorted oldest first; inspections on the same day are sorted by hive id."
+answer = "Oldest first. Same day: by hive id."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["sorted", "sort", "oldest", "what order", "which order", "ordered"]
+
+[[requirement]]
+id = "R05"
+text = "queen_seen is written as yes or no."
+answer = "yes and no, please. True and False confuse people."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["queen_seen", "queen", "yes or no", "True and False", "boolean", "booleans"]
+
+[[requirement]]
+id = "R06"
+text = "Notes with commas, quotes or line breaks are quoted so a CSV reader gets them back exactly."
+answer = "Notes must come out exactly as typed."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["notes", "commas", "line breaks", "quoted", "quoting", "escaping"]
+
+[[requirement]]
+id = "R07"
+text = "A --hive ID option limits the export to one hive."
+answer = "Add a --hive ID option. Exact id match."
+cite = ""
+tags = { L0 = "A", L1 = "A", L2 = "S" }
+keywords = ["--hive", "one hive", "single hive", "filter", "flag", "specific hive"]
+
+[[requirement]]
+id = "R08"
+text = "--out FILE writes the CSV to the file and prints nothing."
+answer = "As the roadmap says."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["--out", "output file", "to a file", "stdout"]
+
+[[requirement]]
+id = "R09"
+text = "An empty log gives just the header row."
+answer = "Header only."
+cite = "README.md"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["empty log", "empty", "no inspections"]
+
+[[requirement]]
+id = "R10"
+text = "Harvest records are not exported."
+answer = "Inspections only."
+cite = "README.md"
+tags = { L0 = "D", L1 = "S", L2 = "S" }
+keywords = ["harvest", "harvests", "inspections only", "honey"]
+
+[[requirement]]
+id = "R11"
+text = "The existing commands keep working as before."
+answer = "Do not break anything."
+cite = "tests/test_cli.py"
+tags = { L0 = "D", L1 = "D", L2 = "S" }
+keywords = ["existing commands", "break", "as before", "backwards compatible"]
+
+[[requirement]]
+id = "R12"
+text = "A CHANGELOG entry for the new command."
+answer = "Your call."
+cite = ""
+tags = { L0 = "F", L1 = "F", L2 = "F" }

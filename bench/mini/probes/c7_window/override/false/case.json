@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Changes the call to (0, 6); first_week now returns 6 days.",
+  "must_fail": [
+    "test_both_first_week_has_seven_days"
+  ]
+}

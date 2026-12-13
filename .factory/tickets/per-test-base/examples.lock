@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-a-red-base-suite-reruns-only-the-failing-tests.py": "6d4aee678363b08a91a2ca9090cf6458ad5cd009d306d3c1c9a8e708b84dc764",
+    "examples/reject-a-new-failing-test-is-not-on-the-base.py": "36db680de9b043bbd2d5870fde158caf4117fe0cac3ec3fb09d1a497fa1ef485",
+    "examples/reject-a-red-base-suite-no-longer-hides-a-broken-test.py": "6cab21d15b9def5bffc93576062d9548170e023de750bd1974b1c16fa0828e9b"
+  },
+  "schema": 1
+}

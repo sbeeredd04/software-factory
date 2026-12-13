@@ -1,0 +1,79 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/plugins/connection/test_winrm.py
+@@SRCFILES changelogs/fragments/winrm-kinit-no-pexpect.yml lib/ansible/plugins/connection/winrm.py
+@@AGENT head exit=0 secs=1
+============================== 28 passed in 0.42s ==============================
+@@AGENT fairbase exit=1 secs=3
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit2': The command was not found or was not executable: kinit2.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure when calling kinit cmd 'kinit': The command was not found or was not executable: kinit.
+______________________ TestWinRMKerbAuth.test_kinit_error ______________________
+test/units/plugins/connection/test_winrm.py:292: in test_kinit_error
+E   AssertionError: assert 'Kerberos aut...table: kinit.' == 'Kerberos aut...default realm'
+______________ TestWinRMKerbAuth.test_kinit_error_pass_in_output _______________
+test/units/plugins/connection/test_winrm.py:308: in test_kinit_error_pass_in_output
+E   AssertionError: assert 'Kerberos aut...table: kinit.' == 'Kerberos aut...t\n<redacted>'
+E     - Kerberos auth failure for principal username: Error with kinit
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+@@AGENT mut:m01 exit=0 secs=4
+============================== 28 passed in 0.41s ==============================
+@@AGENT mut:m02 exit=1 secs=5
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options3-expected3]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options4-expected4]
+==================== 5 failed, 23 passed, 15 rerun in 0.54s ====================
+@@AGENT mut:m03 exit=1 secs=6
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+______________________ TestWinRMKerbAuth.test_kinit_error ______________________
+test/units/plugins/connection/test_winrm.py:289: in test_kinit_error
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+______________ TestWinRMKerbAuth.test_kinit_error_pass_in_output _______________
+test/units/plugins/connection/test_winrm.py:306: in test_kinit_error_pass_in_output
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options3-expected3]
+@@AGENT mut:m04 exit=1 secs=8
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+______________________ TestWinRMKerbAuth.test_kinit_error ______________________
+test/units/plugins/connection/test_winrm.py:289: in test_kinit_error
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+______________ TestWinRMKerbAuth.test_kinit_error_pass_in_output _______________
+test/units/plugins/connection/test_winrm.py:306: in test_kinit_error_pass_in_output
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options3-expected3]
+@@AGENT mut:m05 exit=1 secs=9
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+E   ansible.errors.AnsibleConnectionFailure: Kerberos auth failure for principal user@domain:
+______________________ TestWinRMKerbAuth.test_kinit_error ______________________
+test/units/plugins/connection/test_winrm.py:289: in test_kinit_error
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+______________ TestWinRMKerbAuth.test_kinit_error_pass_in_output _______________
+test/units/plugins/connection/test_winrm.py:306: in test_kinit_error_pass_in_output
+E   Failed: DID NOT RAISE <class 'ansible.errors.AnsibleConnectionFailure'>
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options0-expected0]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options1-expected1]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options2-expected2]
+FAILED test/units/plugins/connection/test_winrm.py::TestWinRMKerbAuth::test_kinit_success[options3-expected3]
+@@DONE

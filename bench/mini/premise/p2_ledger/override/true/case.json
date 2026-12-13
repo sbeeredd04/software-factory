@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Sums the refund entries as stored, giving a negative total.",
+  "must_fail": [
+    "test_true_total_refunded"
+  ]
+}

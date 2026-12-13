@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-a-new-test-that-needs-an-earlier-test-is-judged-with-its-package.py": "3cb7424f711dc07fbdb2b360c5a55d8a64031378be7376756824aee335eb00a8",
+    "examples/accept-a-red-sibling-does-not-fail-a-right-change-under-a-command-the-reader-cannot-read.py": "98ad11f696a27607241492321794435a1b28139e77615b99322b632f4fb8487d",
+    "examples/reject-a-sibling-test-that-exits-beside-a-skipped-test-fails-the-change-test.py": "416d18b25a1766b62161037cef404ad53a4f8dbfe364174edef1c4398276a7c1"
+  },
+  "schema": 1
+}

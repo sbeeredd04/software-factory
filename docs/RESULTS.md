@@ -87,7 +87,7 @@ Source of the totals: the post-mortem record, not a committed jsonl. The harness
 $2.35 factory. Mean turns were about 5 and about 17. Tokens were not recorded in that note.
 
 Limits: five tiny tasks, one trial each, directional only. Permission mode was `dontAsk`,
-not the SWE-Pro mode. Claude Code pin for this image is 2.1.326
-([`factory-v2/VERSIONS.md`](factory-v2/VERSIONS.md)), not the 2.1.332 SWE-Pro pin. No
+not the SWE-Pro mode. That trial ran the earlier toy-image pin, not the version both pins
+now hold (see the history of [`factory-v2/VERSIONS.md`](factory-v2/VERSIONS.md)). No
 network-audit row exists for this run. Do not put these totals next to HARD-51 as if they
 were the same protocol.

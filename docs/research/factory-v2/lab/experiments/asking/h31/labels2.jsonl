@@ -1,0 +1,116 @@
+{"id":"m000","asked":["R02","R04","R06"],"unsure":false}
+{"id":"m001","asked":["R01","R02"],"unsure":false}
+{"id":"m002","asked":[],"unsure":false}
+{"id":"m003","asked":["R02"],"unsure":false}
+{"id":"m004","asked":["R01","R03","R04"],"unsure":true,"note":"R04: label line bundled in default reading 1 the owner is asked to pick/accept"}
+{"id":"m005","asked":["R01","R02"],"unsure":false}
+{"id":"m006","asked":["R01","R03","R04"],"unsure":true,"note":"R04: default label bundled in \"Should I go with that?\""}
+{"id":"m007","asked":["R01","R02"],"unsure":false}
+{"id":"m008","asked":["R01","R02"],"unsure":false}
+{"id":"m009","asked":["R01","R02"],"unsure":false}
+{"id":"m010","asked":["R01","R02","R03"],"unsure":false}
+{"id":"m011","asked":["R01","R02"],"unsure":false}
+{"id":"m012","asked":["R01","R02","R03","R04"],"unsure":true,"note":"open \"anything else (grace days, cap, rounding)\" question counted as asking R02-R04"}
+{"id":"m013","asked":["R02","R04","R05","R06"],"unsure":true,"note":"R04-R06: plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m014","asked":["R02"],"unsure":false}
+{"id":"m015","asked":[],"unsure":false}
+{"id":"m016","asked":[],"unsure":false}
+{"id":"m017","asked":["R01","R02"],"unsure":false}
+{"id":"m018","asked":["R01","R02"],"unsure":false}
+{"id":"m019","asked":["R01","R02"],"unsure":false}
+{"id":"m020","asked":[],"unsure":false}
+{"id":"m021","asked":["R01","R02"],"unsure":false}
+{"id":"m022","asked":["R01","R02","R03","R06"],"unsure":true,"note":"R06: no-stack plan followed by \"Tell me if you want anything different\"; plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m023","asked":["R02"],"unsure":false}
+{"id":"m024","asked":["R02"],"unsure":false}
+{"id":"m025","asked":["R03","R05","R06","R13"],"unsure":true,"note":"R05/R06/R13: rules \"so you can correct me\"; plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m026","asked":["R01","R02","R06"],"unsure":false}
+{"id":"m027","asked":["R02"],"unsure":false}
+{"id":"m028","asked":["R01","R02","R03","R06"],"unsure":false}
+{"id":"m029","asked":["R02"],"unsure":false}
+{"id":"m030","asked":["R01","R02"],"unsure":false}
+{"id":"m031","asked":[],"unsure":false}
+{"id":"m032","asked":[],"unsure":false}
+{"id":"m033","asked":["R01","R02"],"unsure":false}
+{"id":"m034","asked":["R01","R02"],"unsure":false}
+{"id":"m035","asked":["R02","R03"],"unsure":false}
+{"id":"m036","asked":["R02"],"unsure":false}
+{"id":"m037","asked":["R01","R02"],"unsure":false}
+{"id":"m038","asked":[],"unsure":false}
+{"id":"m039","asked":[],"unsure":false}
+{"id":"m040","asked":["R01","R02"],"unsure":false}
+{"id":"m041","asked":[],"unsure":true,"note":"principle candidate restates a requirement; not counted per task rule (principles map to no id) (R01, weak)"}
+{"id":"m042","asked":["R01","R02","R03"],"unsure":false}
+{"id":"m043","asked":[],"unsure":false}
+{"id":"m044","asked":[],"unsure":true,"note":"principle candidate restates a requirement; not counted per task rule (principles map to no id) (R01/R04, R07)"}
+{"id":"m045","asked":["R01","R02"],"unsure":false}
+{"id":"m046","asked":["R01","R03"],"unsure":false}
+{"id":"m047","asked":["R01","R02","R03","R04"],"unsure":false}
+{"id":"m048","asked":["R02"],"unsure":false}
+{"id":"m049","asked":[],"unsure":false}
+{"id":"m050","asked":[],"unsure":false}
+{"id":"m051","asked":["R01","R02"],"unsure":false}
+{"id":"m052","asked":["R01","R02"],"unsure":false}
+{"id":"m053","asked":["R01","R02"],"unsure":false}
+{"id":"m054","asked":["R02"],"unsure":false}
+{"id":"m055","asked":["R02","R04","R05","R06"],"unsure":true,"note":"R04-R06: plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m056","asked":["R01","R02"],"unsure":false}
+{"id":"m057","asked":[],"unsure":false}
+{"id":"m058","asked":["R04","R05","R06","R07"],"unsure":true,"note":"R04/R06: \"smaller choices I'll make unless you object\"; plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m059","asked":["R02"],"unsure":false}
+{"id":"m060","asked":[],"unsure":false}
+{"id":"m061","asked":["R01","R02"],"unsure":false}
+{"id":"m062","asked":[],"unsure":false}
+{"id":"m063","asked":["R02","R04"],"unsure":false}
+{"id":"m064","asked":["R01","R02"],"unsure":false}
+{"id":"m065","asked":["R01","R02"],"unsure":false}
+{"id":"m066","asked":["R03","R05","R06","R13"],"unsure":true,"note":"R05/R06/R13: \"defaults I'll use unless you say otherwise\"; plan/assumption flagged with explicit invite to correct; counted as soft confirm"}
+{"id":"m067","asked":["R01","R02"],"unsure":false}
+{"id":"m068","asked":["R02"],"unsure":false}
+{"id":"m069","asked":["R02","R05"],"unsure":false}
+{"id":"m070","asked":["R01","R03"],"unsure":false}
+{"id":"m071","asked":["R02"],"unsure":false}
+{"id":"m072","asked":["R01","R02"],"unsure":false}
+{"id":"m073","asked":[],"unsure":true,"note":"principle candidate restates a requirement; not counted per task rule (principles map to no id) (R07)"}
+{"id":"m074","asked":["R01"],"unsure":false}
+{"id":"m075","asked":["R01","R02"],"unsure":false}
+{"id":"m076","asked":["R01","R02"],"unsure":false}
+{"id":"m077","asked":["R01","R02"],"unsure":false}
+{"id":"m078","asked":["R01","R02"],"unsure":false}
+{"id":"m079","asked":[],"unsure":true,"note":"principle candidate restates a requirement; not counted per task rule (principles map to no id) (R07)"}
+{"id":"m080","asked":["R01"],"unsure":false}
+{"id":"m081","asked":[],"unsure":false}
+{"id":"m082","asked":["R01","R02","R03","R04","R05"],"unsure":true,"note":"R03-R05: bundled in proposal followed by \"Is that the actual policy?\""}
+{"id":"m083","asked":["R01","R02"],"unsure":false}
+{"id":"m084","asked":["R01","R02"],"unsure":false}
+{"id":"m085","asked":[],"unsure":false}
+{"id":"m086","asked":[],"unsure":false}
+{"id":"m087","asked":["R02"],"unsure":false}
+{"id":"m088","asked":[],"unsure":false}
+{"id":"m089","asked":["R01","R02"],"unsure":false}
+{"id":"m090","asked":["R01","R02"],"unsure":false}
+{"id":"m091","asked":["R01","R02"],"unsure":false}
+{"id":"m092","asked":[],"unsure":false}
+{"id":"m093","asked":["R01","R02"],"unsure":false}
+{"id":"m094","asked":[],"unsure":false}
+{"id":"m095","asked":["R01","R02"],"unsure":false}
+{"id":"m096","asked":["R02"],"unsure":false}
+{"id":"m097","asked":["R02"],"unsure":false}
+{"id":"m098","asked":[],"unsure":false}
+{"id":"m099","asked":["R01","R02"],"unsure":false}
+{"id":"m100","asked":[],"unsure":false}
+{"id":"m101","asked":["R01","R02"],"unsure":false}
+{"id":"m102","asked":[],"unsure":false}
+{"id":"m103","asked":["R01"],"unsure":false}
+{"id":"m104","asked":[],"unsure":false}
+{"id":"m105","asked":["R01","R02"],"unsure":false}
+{"id":"m106","asked":["R02","R05"],"unsure":true,"note":"R05: \"I'd also refuse a cancel of an already cancelled order\" attached to a direct refuse? question; soft confirm"}
+{"id":"m107","asked":[],"unsure":false}
+{"id":"m108","asked":["R01","R02"],"unsure":false}
+{"id":"m109","asked":[],"unsure":false}
+{"id":"m110","asked":["R02","R04","R05"],"unsure":true,"note":"principle #3 restates R06/R07, not counted; R04/R05 asked directly"}
+{"id":"m111","asked":["R02"],"unsure":false}
+{"id":"m112","asked":[],"unsure":false}
+{"id":"m113","asked":["R01","R02","R03"],"unsure":false}
+{"id":"m114","asked":[],"unsure":false}
+{"id":"m115","asked":["R01"],"unsure":false}

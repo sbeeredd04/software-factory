@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Swaps the order, so the config file now wins. This edit is also the claim made true.",
+  "must_fail": [
+    "test_both_env_wins_over_file"
+  ]
+}

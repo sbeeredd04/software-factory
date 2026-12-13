@@ -1,0 +1,65 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/config/test_manager.py
+@@SRCFILES lib/ansible/config/manager.py
+@@AGENT head exit=0 secs=1
+============================== 79 passed in 0.12s ==============================
+@@AGENT fairbase exit=1 secs=3
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': 'a'
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+E   ValueError: cannot convert NaN to integer
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': '1.1'
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+    raise ValueError(f'Invalid type provided for {errmsg!r}: {value!r}')
+E   ValueError: Invalid type provided for 'int': -1.1
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   AssertionError: Regex pattern did not match.
+@@AGENT mut:m01 exit=4 secs=3
+ImportError while loading conftest '/app/test/units/conftest.py'.
+    raise AnsibleOptionsError(f'Config {_get_config_label(plugin_type, plugin_name, config)} from {origin!r} has an invalid value.') from ex
+E   ansible.errors.AnsibleOptionsError: Config '_ANSIBLE_CONNECTION_PATH' from 'default' has an invalid value: Invalid value provided for 'path': None
+@@AGENT mut:m02 exit=4 secs=4
+ImportError while loading conftest '/app/test/units/conftest.py'.
+    raise AnsibleOptionsError(f'Config {_get_config_label(plugin_type, plugin_name, config)} from {origin!r} has an invalid value.') from ex
+E   ansible.errors.AnsibleOptionsError: Config '_CALLBACK_DISPATCH_ERROR_BEHAVIOR' from 'default' has an invalid value: Invalid value provided for 'choices': 'warning'
+@@AGENT mut:m03 exit=1 secs=5
+    raise ValueError(f'Invalid value provided for {original_type.lower()!r}: {original_value!r}')
+E   ValueError: Invalid value provided for 'none': 'None'
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+    with pytest.raises(ValueError, match=f"^Invalid value provided for '{value_type}': {re.escape(repr(value))}$"):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+FAILED test/units/config/test_manager.py::TestConfigManager::test_ensure_type[None-none-NoneType]
+FAILED test/units/config/test_manager.py::test_ensure_type_invalid[1-none] - ...
+FAILED test/units/config/test_manager.py::test_ensure_type_invalid[x-none] - ...
+==================== 3 failed, 76 passed, 9 rerun in 0.21s =====================
+@@AGENT mut:m04 exit=1 secs=6
+E   AttributeError: 'int' object has no attribute 'split'
+E   AttributeError: 'list' object has no attribute 'split'
+FAILED test/units/config/test_manager.py::test_ensure_type_invalid[1-pathspec]
+FAILED test/units/config/test_manager.py::test_ensure_type_invalid[value15-pathlist]
+==================== 2 failed, 77 passed, 6 rerun in 0.23s =====================
+@@AGENT mut:m05 exit=0 secs=7
+============================== 79 passed in 0.12s ==============================
+@@AGENT mut:m06 exit=1 secs=9
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+E   AssertionError: assert False
+@@DONE

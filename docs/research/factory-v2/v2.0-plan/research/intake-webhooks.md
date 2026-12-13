@@ -42,7 +42,7 @@ This note builds on `CONTEXT.md` in the plan folder and does not re-derive it. V
    - From an event, only two things may settle criteria:
      - (a) a differential oracle: a named check that was green at SHA A and is red at SHA B
      - (b) acceptance examples approved by a trusted human, pinned by hash
-   - An agent-written repro of an outsider's report is not an independent oracle. HARD-51 found that examples written by the implementing agent are not independent (CONTEXT.md:33; docs/handoff/2026-12-03-swe-pro-postmortem/evidence.md:28).
+   - An agent-written repro of an outsider's report is not an independent oracle. HARD-51 found that examples written by the implementing agent are not independent (CONTEXT.md:41; docs/handoff/2026-12-03-swe-pro-postmortem/evidence.md:28).
 4. **(I) Turn on "wake the loop" only after a gate passes.** The headless loop almost never reaches `done`: in HARD-51 the last phase reached was `done` in only 2 of 47 trials (F, docs/handoff/2026-12-03-swe-pro-postmortem/evidence.md:24). v2.0 should ship record, triage and ask first. The wake step stays behind a config switch until the headless loop reaches `done` reliably.
 5. **(I) At 10,000 PRs a month (about 14 per hour), cloud scheduled tasks cannot be the intake.**
    - GitHub-trigger events beyond the per-task and per-account hourly caps "are dropped until the window resets", though no numbers are given (F, routines.md:277-281).
@@ -468,7 +468,7 @@ The freeze of an event-born ticket must carry a `criteria_ref`, and the kernel s
 - **Differential (auto-settled):**
   - A named existing check was green at `good_sha` and is red at `bad_sha`. The acceptance criterion is "that check green again at head, and no check that was green at `good_sha` goes red".
   - **Flake guard:** the differential counts only after a confirming re-run of the failing job on `bad_sha` fails again. A flaky red must not auto-settle and wake a build with no human. Re-runs are allowed up to 50 per run (F, GitHub "Actions limits").
-  - The oracle predates the fix and is independent of the implementing agent. This is the partition theorem's out-of-scope rule, old equals new, from CONTEXT.md:55.
+  - The oracle predates the fix and is independent of the implementing agent. This is the partition theorem's out-of-scope rule, old equals new, from CONTEXT.md:63.
 - **Human-approved:**
   - The intake agent drafts acceptance examples and posts them on the source with one focused question (ARCHITECTURE.md:251).
   - A trusted actor approves with a comment command, for example `/factory approve`, or a `factory:ready` label checked by labeler permission.
@@ -566,7 +566,7 @@ The freeze of an event-born ticket must carry a `criteria_ref`, and the kernel s
 **(I) Conclusion:**
 - The intake transport is not the bottleneck at 10k per month on Actions.
 - The bottlenecks are:
-  - criteria settlement: the ready queue, which CONTEXT.md:57 already names
+  - criteria settlement: the ready queue, which CONTEXT.md:65 already names
   - runner concurrency
   - spend
 - So the human-approval path (7.6) has to be cheap: one comment, one command.

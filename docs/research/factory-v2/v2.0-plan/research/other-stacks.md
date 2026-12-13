@@ -1,7 +1,7 @@
 # Other agent stacks: criteria, verification, autonomy, long-running work
 
 Survey for the Software Factory v2.0 plan. Written 2026-12-04. Scratch research note, not committed.
-Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, the partition theorem). It does not re-derive any of that.
+Builds on `CONTEXT.md` (v2.0 goals, HARD-51, pstack, the evidence machine, the partition theorem). It does not re-derive any of that.
 
 ## How to read this note
 
@@ -22,7 +22,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
 
   spec-kit HEAD moved during the session, so I re-fetched it at 28dd472. Every repo line cited below was re-checked against these SHAs; section 8 lists the files.
 - **Facts and inferences are kept apart.** An inference starts with "Inference:"; every other bullet in a stack section is a sourced fact.
-- **Cost lens.** HARD-51 showed 43% of factory tool calls were ceremony, at 3.6x cost, for no gain (CONTEXT.md:33). So every adopt item says three things:
+- **Cost lens.** HARD-51 showed 43% of factory tool calls were ceremony, at 3.6x cost, for no gain (CONTEXT.md:41). So every adopt item says three things:
   - when it runs: at criteria time (the human is present, once per ticket), at build time (agent tokens on every PR), or with zero agents (kernel, hook, CI or merge queue);
   - where it is enforced;
   - roughly what it costs per PR.
@@ -35,7 +35,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
    - an "also fails on base" differential: Amp Ship;
    - a file ledger that the agent trusts over its own memory: Superpowers SDD.
 
-   None of them chains these into one mechanised loop from criteria to evidence to merge. Inference: that combination is the factory's defensible space, and it overlaps pstack only partly (CONTEXT.md:42-49).
+   None of them chains these into one mechanised loop from criteria to evidence to merge. Inference: that combination is the factory's defensible space, and it overlaps pstack only partly (CONTEXT.md:50-57).
 2. **Every durable long-running loop is a chain of short sessions with its state in files.**
    - Ralph runs a fresh process per iteration (ghuntley/how-to-ralph-wiggum README.md:73, :229-233).
    - SDD keeps a ledger that survives compaction (obra/superpowers skills/subagent-driven-development/SKILL.md:108-126).
@@ -68,7 +68,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
 | 2 | The agent runs tests itself and judges the result | Aider `--auto-test`; Codex "iteratively run tests until it receives a passing result"; Copilot; Cursor cloud agents |
 | 3 | A separate reviewer or verifier agent, same session owner | Superpowers task review; Kiro autonomous "verification agent"; Factory Missions validation workers; OpenHands critic |
 | 4 | A separate judge audits the transcript for evidence, failing closed | OpenHands conversation-goal judge (unparseable verdict means `complete=False`) |
-| 5 | A deterministic gate merges only the exact head with independent statuses, and re-accepts after any change | OpenHands software-factory watchdog ("starts no agent"). Near miss: pstack autopilot-full checks the exact head and re-checks after changes, but with a swarm of agents (CONTEXT.md:46; pstack-dump.md:88) |
+| 5 | A deterministic gate merges only the exact head with independent statuses, and re-accepts after any change | OpenHands software-factory watchdog ("starts no agent"). Near miss: pstack autopilot-full checks the exact head and re-checks after changes, but with a swarm of agents (CONTEXT.md:54; pstack-dump.md:88) |
 
 ## 1. Per-stack findings
 
@@ -129,7 +129,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
 **Strongest idea:** "rulings, not stalls" plus the four-item stop list, recorded in a ledger whose identity line lets the agent trust files over memory.
 
 **Inference**
-- The stop list is the closest public match to the owner's rule: no human mid-build, escalate only on gaps, contradictions or irreversible actions (CONTEXT.md:56).
+- The stop list is the closest public match to the factory's rule: no human mid-build, escalate only on gaps, contradictions or irreversible actions (CONTEXT.md:64).
 - The per-task review plus a 5-round fix loop is build-time ceremony on every task, the cost pattern HARD-51 punished.
 
 ### 1.2 github/spec-kit (about 154k stars)
@@ -180,7 +180,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
 - a read-only analyze that rates an untestable criterion HIGH and a constitution conflict CRITICAL.
 
 **Inference**
-- All of this runs while the human is present, which matches "ask a lot before" (CONTEXT.md:25) at no build-time cost.
+- All of this runs while the human is present, which matches asking many questions before work starts (CONTEXT.md G10) at no build-time cost.
 - Converge is the only public drift checker found, but an LLM reads it with "no git". The factory version should be a kernel query: every criterion without fresh evidence at HEAD becomes a ticket.
 
 ### 1.3 Kiro (AWS): specs, steering, hooks, autonomous agent
@@ -228,7 +228,7 @@ Builds on `CONTEXT.md` (owner direction, HARD-51, pstack, the evidence machine, 
 **Strongest idea:** EARS acceptance criteria that map one-to-one to tests, plus the bugfix spec's explicit **unchanged behaviour** section.
 
 **Inference**
-- "Unchanged behaviour" is the partition theorem's out-of-scope half (CONTEXT.md:55) written as a criteria field. The factory should ask for it at intake and enforce it as an old==new differential.
+- "Unchanged behaviour" is the partition theorem's out-of-scope half (CONTEXT.md:63) written as a criteria field. The factory should ask for it at intake and enforce it as an old==new differential.
 - Property derivation from requirements is the nearest public analogue of compiling implicit requirements into checks.
 
 ### 1.4 The Ralph loop (Huntley) and its descendants
@@ -326,7 +326,7 @@ They run on a `*/5` cron inside Docker workspaces.
 **Strongest idea:** a **zero-agent watchdog** that merges only the exact head carrying independent acceptance statuses and passing CI, and that requires fresh acceptance after any change.
 
 **Inference**
-- This is the only public design found that is shaped for the 10,000-PRs-a-month goal (CONTEXT.md:22, :57): the merge decision costs no tokens and cannot be argued with.
+- This is the only public design found that is shaped for the 10,000-PRs-a-month goal (CONTEXT.md G6, :65): the merge decision costs no tokens and cannot be argued with.
 - The goal judge's fail-closed parse is a cheap rule worth copying.
 - The memory cap that drops the oldest lines must never apply to criteria.
 
@@ -498,7 +498,7 @@ They run on a `*/5` cron inside Docker workspaces.
 **Strongest idea:** the playbook as an **intake form**: postconditions, forbidden actions and what's needed from the user, all declared up front.
 
 **Inference**
-- The vendor's own conclusion (upfront requirements, no mid-task changes) is the owner's direction (CONTEXT.md:25, :56) stated independently.
+- The vendor's own conclusion (upfront requirements, no mid-task changes) is the factory's own requirement (CONTEXT.md G10, :64) stated independently.
 - The move from Knowledge to repo SKILL.md is a vendor walking away from hidden memory.
 
 ### 1.11 Cursor cloud agents (now under "Grok Build")
@@ -538,7 +538,7 @@ They run on a `*/5` cron inside Docker workspaces.
 **Strongest idea:** the **environment as a committed, versioned artifact where a failed build never replaces the last good one**, plus media evidence (screenshots and video) from the running app.
 
 **Inference**
-- This is A7 "environment as an artifact" (CONTEXT.md:55) with a safe-rollout rule.
+- This is A7 "environment as an artifact" (CONTEXT.md:63) with a safe-rollout rule.
 - Video evidence also serves the 20-PR demo directly.
 - Learning rules from PR reactions is useful, but the rules belong in repo files and lints, not a dashboard.
 
@@ -608,7 +608,7 @@ They run on a `*/5` cron inside Docker workspaces.
 
 **Inference**
 - A PR body whose every claim links to an evidence file is mechanically checkable at zero agent cost.
-- Network-off at agent time is the cheap version of "seam: suite passes with network off" (CONTEXT.md:52).
+- Network-off at agent time is the cheap version of "seam: suite passes with network off" (CONTEXT.md:60).
 
 ## 2. Cross-stack table
 
@@ -644,7 +644,7 @@ The **Evidence** column uses four grades:
   - OpenHands replaced microagents with skills and AGENTS.md (1.5);
   - Kiro, Amp, Codex and Cursor all read AGENTS.md.
 
-  Hidden stores remain at Copilot Memory, Kiro Web learnings and Bugbot dashboard rules. What they hold is documented as preferences and learnings, not approved criteria. Where the Kiro autonomous agent stores its criteria is undocumented (open question 2). This supports the owner's "files and evidence, not vector recall" (CONTEXT.md:26).
+  Hidden stores remain at Copilot Memory, Kiro Web learnings and Bugbot dashboard rules. What they hold is documented as preferences and learnings, not approved criteria. Where the Kiro autonomous agent stores its criteria is undocumented (open question 2). This supports keeping criteria as files and evidence rather than vector recall (CONTEXT.md G1).
 - **P2. Durable autonomy means bounded sessions plus state in files plus external wakes.** Session lengths:
 
   | Stack | Session length |
@@ -662,7 +662,7 @@ The **Evidence** column uses four grades:
     - Kiro's properties (optional, IDE-only);
     - Ralph's "Single sources of truth, no migrations/adapters" and "no placeholders", written as prompt prose;
     - spec-kit's constitution (rated CRITICAL by an LLM read).
-- **P4. Independent verification is rare; zero-agent merge gates are rarer.** Hosted agents verify themselves (rung 2). Only OpenHands' recipe (zero-agent) and pstack (agent swarm; "no owner merges on its own verdict", CONTEXT.md:46) separate "who merges" from "who built".
+- **P4. Independent verification is rare; zero-agent merge gates are rarer.** Hosted agents verify themselves (rung 2). Only OpenHands' recipe (zero-agent) and pstack (agent swarm; "no owner merges on its own verdict", CONTEXT.md:54) separate "who merges" from "who built".
 - **P5. Ceremony backlash.**
   - Agent OS subtracted orchestration and verifiers.
   - Superpowers documents its own most expensive failures.
@@ -713,32 +713,32 @@ Placement rule, derived from HARD-51 (inference):
   - Keep: the independent verifier on the exact head, and model escalation only after repeated failure (fix-loop.md:29-34).
   - Drop: a reviewer on every task. Verify once per PR at the head.
   - Also drop the prose orchestration that produced the 42k-char dispatches (SDD :220-224).
-- **Kiro steering inclusion modes** become path-scoped `.claude/rules`, already supported by Claude Code (CONTEXT.md:40).
-- **Learning from PR comments** (Kiro Web, Bugbot) becomes a repo file plus pstack's "advice repeated twice becomes a lint" (CONTEXT.md:48; pstack-dump.md:368). The vendor dashboard is replaced by `git`.
+- **Kiro steering inclusion modes** become path-scoped `.claude/rules`, already supported by Claude Code (CONTEXT.md:48).
+- **Learning from PR comments** (Kiro Web, Bugbot) becomes a repo file plus pstack's "advice repeated twice becomes a lint" (CONTEXT.md:56; pstack-dump.md:368). The vendor dashboard is replaced by `git`.
 - **OpenHands MEMORY.md tiers** are fine for preferences. Criteria and principles must never sit under a cap that drops the oldest lines.
 - **Devin's parallel same-playbook runs** can be used only as a disagreement detector on high-blast-radius tickets, never by default (cost).
-- **LLM-as-judge** (Ralph's llm-review, the OpenHands critic) is allowed only for criteria that have no deterministic oracle, such as tone or visual taste. It must be binary, fail closed, and run on a different model family from the builder (pstack, CONTEXT.md:45).
+- **LLM-as-judge** (Ralph's llm-review, the OpenHands critic) is allowed only for criteria that have no deterministic oracle, such as tone or visual taste. It must be binary, fail closed, and run on a different model family from the builder (pstack, CONTEXT.md:53).
 
 **REJECT**
 - **Self-attested completion**: snarktank prompt.md:15, ralph.sh:99, and the exact promise string in ralph-loop. Rung 1 lets slop pass.
 - **Removing verification as "bloat"** (agent-os CHANGELOG.md:71, :125-133). Removing ceremony is right; removing the oracle is not.
-- **Hidden vendor memory as the record of intent**: Devin Knowledge, Copilot Memory, Kiro Web learnings, Bugbot dashboard rules. This conflicts with CONTEXT.md:26.
-- **Human review between build steps** (spec-kit README.md:107). This conflicts with "nothing waits on the human mid-build" (CONTEXT.md:56). Human approval of the design doc at criteria time, as in superpowers brainstorming :270, is compatible.
+- **Hidden vendor memory as the record of intent**: Devin Knowledge, Copilot Memory, Kiro Web learnings, Bugbot dashboard rules. This conflicts with CONTEXT.md G1.
+- **Human review between build steps** (spec-kit README.md:107). This conflicts with "nothing waits on the human mid-build" (CONTEXT.md:64). Human approval of the design doc at criteria time, as in superpowers brainstorming :270, is compatible.
 - **Unbounded loops that skip permissions without a sandbox.** ralph-loop's `--max-iterations` defaults to unlimited (README.md:60); snarktank runs `--dangerously-allow-all` (ralph.sh:92).
 - **Continuing after a failed environment setup** (Copilot customize-the-agent-environment).
 - **Spec inflation**: 16 acceptance criteria for a small bug (Kiro, per martinfowler.com). The size of the criteria must scale with blast radius.
 
 ## 5. Against pstack (inference, checked against the scratch copy of pstack's docs)
 
-pstack sources here are CONTEXT.md:42-49 and `scratchpad/pstack-dump.md`, a scratch copy of the pstack README and guide from github.com/cursor/plugins.
+pstack sources here are CONTEXT.md:50-57 and `scratchpad/pstack-dump.md`, a scratch copy of the pstack README and guide from github.com/cursor/plugins.
 
 **pstack already holds several of the best ideas above:**
 - a finish condition as checks (pstack-dump.md:703), like Ralph's backpressure and Factory's success criteria;
 - an exact-head verifier swarm, with a fresh check after every later change (pstack-dump.md:88), close to the OpenHands watchdog;
-- a decision log and a morning audit by a different model family (CONTEXT.md:45), close to Superpowers' rulings and a stronger Amp Oracle;
+- a decision log and a morning audit by a different model family (CONTEXT.md:53), close to Superpowers' rulings and a stronger Amp Oracle;
 - a verification skill per app, with a feature map and a daily maintenance audit (pstack-dump.md:156-157, :755, :782), like Cursor's environment and media evidence;
 - lessons encoded as structure: repeated advice becomes "a lint, metadata flag, runtime check, or script" (pstack-dump.md:368). `/correct` keeps a table pairing each rule with what enforces it (:589-616).
-- **Correction to CONTEXT.md:42.** pstack does run in Claude Code, through an adapter, as `/pstack:poteto-mode`. Cursor-only steps "such as bugbot or automations" are skipped there (pstack-dump.md:33-35).
+- **Correction to CONTEXT.md:50.** pstack does run in Claude Code, through an adapter, as `/pstack:poteto-mode`. Cursor-only steps "such as bugbot or automations" are skipped there (pstack-dump.md:33-35).
 
 **So "adopt the best of the other stacks" alone does not beat pstack.** On the evidence read, three gaps remain that no surveyed stack fills, and that pstack's docs do not show filling:
 
@@ -749,7 +749,7 @@ pstack sources here are CONTEXT.md:42-49 and `scratchpad/pstack-dump.md`, a scra
    - Wakes: its automations are among the Cursor-only steps skipped in Claude Code (:33).
    - OpenHands' watchdog is the only zero-agent merge precedent found.
 
-These three are what the 20-PR showcase must exercise for the factory to have a reason to exist (CONTEXT.md:58):
+These three are what the 20-PR showcase must exercise for the factory to have a reason to exist (CONTEXT.md:66):
 - a requirement change midway;
 - a regression in untouched code several PRs later;
 - an implicit requirement nobody restated;
@@ -765,7 +765,7 @@ These three are what the 20-PR showcase must exercise for the factory to have a 
    - Will the cloud-agent docs and the `.cursor/` environment file conventions survive the rename?
    - Which pstack steps degrade in its Claude Code adapter beyond bugbot and automations (pstack-dump.md:33)? That decides what "pstack" means in the comparison arm.
 6. **Superpowers.** What do the superpowers-evals results (Quorum, Gauntlet) show, if published?
-7. **Ralph-loop Stop hook under `claude -p`.** Does it fire headless? CONTEXT.md:40 says Stop in -p is undocumented. This matters if the factory reuses the Stop-hook loop instead of an external driver.
+7. **Ralph-loop Stop hook under `claude -p`.** Does it fire headless? CONTEXT.md:48 says Stop in -p is undocumented. This matters if the factory reuses the Stop-hook loop instead of an external driver.
 8. **Cost per accepted PR.** No stack publishes it. The Register's figure of about $10/h for Ralph is the only rate found. What should the factory's target be, given HARD-51's $28.19 for 46 tasks?
 9. **Factory Missions.** Do validation workers use a different model from the implementers? Not stated.
 

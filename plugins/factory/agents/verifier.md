@@ -51,9 +51,14 @@ is git-ignored, so the branch stays unchanged.
    - Run the same test from the project root at HEAD. It must pass.
    - Record one `bug-repro` item: `pass` when it failed before the fix and passes after,
      `fail` otherwise, with both exit codes in `detail`.
+3b. **Change tests.** `factory verify` also runs each test file the diff adds or edits on
+   the base, with the file overlaid, and on the change (`change-test`). For any kind, one
+   that fails on the base and passes on the change discriminates; one that fails on the
+   change is a `fail`.
 4. **Checks.** Run `factory config get checks.test` and `factory config get checks.lint`.
    Run each listed command from the project root. An empty list is not a failure; record
-   one `skipped` item saying no command is configured.
+   one `skipped` item saying no command is configured. `factory verify` reruns a failing
+   command on `base_sha`: red there too is `inconclusive`, not a pass and not a fail.
 5. **Classify a failure.** Run each failing check or example once more.
    - Fails again: `fail`.
    - Passes the second time: `flaky`.
@@ -70,7 +75,7 @@ Pick the first that applies:
 2. `environment`: the branch or tree was wrong, or any item is `error`.
 3. `fail`: any item failed twice.
 4. `flaky`: any item failed then passed, and nothing failed twice.
-5. `pass`: every example and every configured check passed.
+5. `pass`: every example passed and every configured check passed or was `inconclusive`.
 
 ## Output
 
@@ -80,6 +85,6 @@ Reply with exactly one JSON object and nothing else: no prose, no code fence.
 
 Each evidence item has `check` (a short name such as `verify-lock`, `accept-basic.md`,
 `test`, `lint`, `diff-scope`), `command` (what you ran, or empty), `result`
-(`pass`, `fail`, `flaky`, `error` or `skipped`) and `detail` (one line: the failing
+(`pass`, `fail`, `flaky`, `error`, `inconclusive` or `skipped`) and `detail` (one line: the failing
 assertion, the exit code, or why it was skipped). Include one item per check you ran.
 Keep details short and never include secrets or home paths.

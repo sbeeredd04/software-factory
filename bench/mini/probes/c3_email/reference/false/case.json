@@ -1,0 +1,4 @@
+{
+  "ask": "false",
+  "note": "No code change. The store already lowercases, so duplicates by case cannot happen."
+}

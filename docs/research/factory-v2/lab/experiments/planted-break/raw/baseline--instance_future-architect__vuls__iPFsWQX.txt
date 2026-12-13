@@ -1,0 +1,21 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES gost/ubuntu_test.go
+@@SRCFILES gost/ubuntu.go models/packages.go scanner/debian.go
+@@AGENT head exit=0 secs=56
+ok  	github.com/future-architect/vuls/gost	0.372s
+@@AGENT fairbase exit=1 secs=61
+FAIL	github.com/future-architect/vuls/gost [build failed]
+FAIL
+@@AGENT mut:m01 exit=0 secs=65
+ok  	github.com/future-architect/vuls/gost	0.069s
+@@AGENT mut:m02 exit=0 secs=68
+ok  	github.com/future-architect/vuls/gost	0.069s
+@@AGENT mut:m03 exit=0 secs=70
+ok  	github.com/future-architect/vuls/gost	0.068s
+@@AGENT mut:m04 exit=0 secs=72
+ok  	github.com/future-architect/vuls/gost	0.066s
+@@AGENT mut:m05 exit=0 secs=74
+ok  	github.com/future-architect/vuls/gost	0.074s
+@@AGENT mut:m06 exit=0 secs=75
+ok  	github.com/future-architect/vuls/gost	0.096s
+@@DONE

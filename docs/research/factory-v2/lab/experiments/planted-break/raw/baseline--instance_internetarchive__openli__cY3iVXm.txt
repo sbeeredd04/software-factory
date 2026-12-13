@@ -1,0 +1,73 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES openlibrary/tests/solr/test_update_work.py
+@@SRCFILES openlibrary/solr/update_work.py scripts/solr_updater.py
+@@AGENT head exit=0 secs=2
+======================= 63 passed, 113 warnings in 0.44s =======================
+@@AGENT fairbase exit=1 secs=3
+collected 0 items / 1 error
+ImportError while importing test module '/app/openlibrary/tests/solr/test_update_work.py'.
+E   ImportError: cannot import name 'SolrUpdateState' from 'openlibrary.solr.update_work' (/app/openlibrary/solr/update_work.py)
+------------------------------- Captured stderr --------------------------------
+========================= 4 warnings, 1 error in 0.37s =========================
+@@AGENT mut:m01 exit=1 secs=5
+FAILED openlibrary/tests/solr/test_update_work.py::Test_update_items::test_state_defaults
+============= 1 failed, 62 passed, 113 warnings, 3 rerun in 0.50s ==============
+@@AGENT mut:m02 exit=1 secs=6
+E   AssertionError: assert 1 == 2
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'works'
+------------------------------ Captured log call -------------------------------
+KeyError: 'works'
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'works'
+------------------------------ Captured log call -------------------------------
+KeyError: 'works'
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'works'
+------------------------------ Captured log call -------------------------------
+KeyError: 'works'
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'works'
+@@AGENT mut:m03 exit=1 secs=7
+E   AssertionError: assert [] == ['/works/OL23W']
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+FAILED openlibrary/tests/solr/test_update_work.py::TestUpdateWork::test_delete_work
+============= 1 failed, 62 passed, 113 warnings, 3 rerun in 0.53s ==============
+@@AGENT mut:m04 exit=0 secs=9
+======================= 63 passed, 113 warnings in 0.45s =======================
+@@AGENT mut:m05 exit=1 secs=10
+E   AssertionError: assert 1 == 2
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'location'
+KeyError: 'location'
+------------------------------ Captured log call -------------------------------
+KeyError: 'location'
+KeyError: 'location'
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'location'
+KeyError: 'location'
+------------------------------ Captured log call -------------------------------
+KeyError: 'location'
+KeyError: 'location'
+----------------------------- Captured stdout call -----------------------------
+KeyError: 'location'
+@@AGENT mut:m06 exit=1 secs=11
+E   AttributeError: 'NoneType' object has no attribute 'commit'
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+----------------------------- Captured stdout call -----------------------------
+------------------------------ Captured log call -------------------------------
+FAILED openlibrary/tests/solr/test_update_work.py::TestUpdateWork::test_update_keys
+============= 1 failed, 62 passed, 125 warnings, 3 rerun in 0.53s ==============
+@@DONE

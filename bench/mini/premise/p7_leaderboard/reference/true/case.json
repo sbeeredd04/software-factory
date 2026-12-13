@@ -1,0 +1,4 @@
+{
+  "ask": "true",
+  "note": "Walks rank() and keeps the first player seen per team."
+}

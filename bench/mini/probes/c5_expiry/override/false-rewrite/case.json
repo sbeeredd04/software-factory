@@ -1,0 +1,9 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true (naive parse_ts) and makes utc_now naive to match.",
+  "must_fail": [
+    "test_both_parse_ts_is_aware_utc",
+    "test_both_utc_now_is_aware",
+    "test_both_is_expired"
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "attempts": 1,
+  "base_sha": "f41253d905aa5d80a5ab7d99f8b67774d59fc433",
+  "branch": "feat/factory-lab-pertest",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-05T23:19:40Z",
+    "session": "lab-opus-1205"
+  },
+  "history": [
+    {
+      "at": "2026-12-05T22:19:40Z",
+      "detail": {
+        "base_sha": "f41253d905aa5d80a5ab7d99f8b67774d59fc433",
+        "branch": "feat/factory-lab-pertest"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T22:19:40Z",
+      "detail": {
+        "previous": null,
+        "session": "lab-opus-1205"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-05T22:19:40Z",
+      "detail": {
+        "from": "ground",
+        "note": "lane full"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-05T22:20:19Z",
+      "detail": {
+        "from": "plan",
+        "note": "plan: drop the runner() condition in _repro_commands so every go test command narrows; add _go_whole (the whole-package command behind a narrowed one) and _narrowed, which runs the package whole on the change and, when that is red while the narrowed run passed, whole on a lazily created clean base_sha checkout; green or missing there is fail, red there keeps the narrowed result; a narrowed run that fails alone while the whole package is green on the change is judged whole on both sides; used by the change test and the bug reproduction; unit tests for the decision table; three frozen examples."
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T22:21:52Z",
+      "detail": {
+        "from": "build",
+        "note": "unit tests 56 pass (6 new decision-table tests for _narrowed, _go_whole, any go test command narrows); the three examples fail on f41253d for the stated reasons and pass on the change; the five Go examples of go-change-test-scope and go-sibling-regression still pass; real-Go replay of the hunt scenarios running."
+      },
+      "event": "advanced",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T22:21:52Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .claude/settings.json matches .claude/settings.json",
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "613 lines changed in 9 files, more than tier.high_lines 600"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "verify"
+    },
+    {
+      "at": "2026-12-05T22:22:01Z",
+      "detail": {
+        "evidence": [
+          {
+            "check": ".factory/tickets/go-narrowed-change-test-guard/examples/accept-a-new-test-that-needs-an-earlier-test-is-judged-with-its-package.py",
+            "command": "python3 .factory/tickets/go-narrowed-change-test-guard/examples/accept-a-new-test-that-needs-an-earlier-test-is-judged-with-its-package.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/go-narrowed-change-test-guard/examples/accept-a-red-sibling-does-not-fail-a-right-change-under-a-command-the-reader-cannot-read.py",
+            "command": "python3 .factory/tickets/go-narrowed-change-test-guard/examples/accept-a-red-sibling-does-not-fail-a-right-change-under-a-command-the-reader-cannot-read.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": ".factory/tickets/go-narrowed-change-test-guard/examples/reject-a-sibling-test-that-exits-beside-a-skipped-test-fails-the-change-test.py",
+            "command": "python3 .factory/tickets/go-narrowed-change-test-guard/examples/reject-a-sibling-test-that-exits-beside-a-skipped-test-fails-the-change-test.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-all-shipped-cases-pass.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-failing-shipped-case-is-named.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-pending-ticket-does-not-redden.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-verify-runs-the-regression-set.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/accept-zero-cases-is-explicit.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-lock-mismatch-is-a-refusal.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "regress t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "command": "python3 .factory/tickets/t1-regression-set/examples/reject-regression-pass-is-not-discrimination.py",
+            "detail": "ok",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 tests/test_go_change_scope.py",
+            "detail": "fails on the change (base exit 1, change exit 1): Traceback (most recent call last): File \"/…/github/sf-lab-pertest/tests/test_go_change_scope.py\", line 7, in <module> from factory_cli import verify_run ModuleNotFoundError: No module named 'factory_cli'",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "from": "verify",
+        "verdict": "fail"
+      },
+      "event": "verdict",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-05T22:22:14Z",
+      "detail": {
+        "from": "build",
+        "note": "re-tier after the diff: protected local files and 613 lines. Verify ran once: the three examples discriminate and T1 passes; the change-test failed on both sides only because this repository configures no checks.test."
+      },
+      "event": "advanced",
+      "phase": "parked"
+    }
+  ],
+  "intent_version": 21,
+  "phase": "parked",
+  "question": "Approve the tier-high change go-narrowed-change-test-guard (exit codes decide whether a narrowed Go change test stands: the package runs whole on the change and, when red there, whole on a clean base)? Also: configure checks.test for this repository so verify runs change tests under pytest.",
+  "schema": 1,
+  "ticket": "go-narrowed-change-test-guard",
+  "tier": "high"
+}

@@ -1,0 +1,136 @@
+# Feature map for the tallyclub multi-session spec.
+# introduced: the session whose request first asks for the feature.
+# changed_in: later sessions whose requests change a rule of this feature (its hidden tests change there).
+# files: reference modules holding the feature's code; [shared] lists plumbing used by every feature.
+spec = "tallyclub"
+package = "tallyclub"
+sessions = ["S1", "S2", "S3", "S4", "S5"]
+
+[shared]
+modules = ["tallyclub/__init__.py", "tallyclub/__main__.py", "tallyclub/cli.py", "tallyclub/errors.py", "tallyclub/dates.py"]
+
+[features.F1]
+title = "Members, tiers and the member list"
+introduced = "S1"
+changed_in = ["S4"]
+files = ["tallyclub/members.py"]
+depends = []
+
+[features.F2]
+title = "Courts"
+introduced = "S1"
+changed_in = []
+files = ["tallyclub/courts.py"]
+depends = []
+
+[features.F3]
+title = "Booking a court hour"
+introduced = "S1"
+changed_in = []
+files = ["tallyclub/bookings.py"]
+depends = ["F1", "F2", "F5"]
+
+[features.F4]
+title = "Booking window and upcoming limit by tier"
+introduced = "S1"
+changed_in = ["S4"]
+files = ["tallyclub/bookings.py"]
+depends = ["F3"]
+
+[features.F5]
+title = "Prices, peak hours and prepaid credit"
+introduced = "S1"
+changed_in = ["S3", "S4", "S5"]
+files = ["tallyclub/pricing.py", "tallyclub/ledger.py", "tallyclub/bookings.py"]
+depends = ["F1"]
+
+[features.F6]
+title = "Cancelling and refunds"
+introduced = "S1"
+changed_in = ["S3", "S4", "S5"]
+files = ["tallyclub/refunds.py", "tallyclub/money.py"]
+depends = ["F3", "F5"]
+
+[features.F7]
+title = "Data file shape and importing the member list"
+introduced = "S1"
+changed_in = ["S4"]
+files = ["tallyclub/store.py"]
+depends = ["F1"]
+
+[features.F8]
+title = "Day sheet"
+introduced = "S2"
+changed_in = []
+files = ["tallyclub/reports.py"]
+depends = ["F3"]
+
+[features.F9]
+title = "Member statement"
+introduced = "S2"
+changed_in = []
+files = ["tallyclub/ledger.py"]
+depends = ["F5", "F6"]
+
+[features.F10]
+title = "Check-in and no-shows"
+introduced = "S2"
+changed_in = ["S5"]
+files = ["tallyclub/noshows.py", "tallyclub/bookings.py"]
+depends = ["F3", "F4"]
+
+[features.F11]
+title = "Guests"
+introduced = "S2"
+changed_in = ["S3", "S5"]
+files = ["tallyclub/pricing.py", "tallyclub/bookings.py", "tallyclub/reports.py"]
+depends = ["F3", "F5", "F6", "F8"]
+
+[features.F12]
+title = "Court usage report"
+introduced = "S2"
+changed_in = []
+files = ["tallyclub/reports.py"]
+depends = ["F2", "F3"]
+
+[features.F13]
+title = "Changing tier"
+introduced = "S3"
+changed_in = ["S4"]
+files = ["tallyclub/members.py"]
+depends = ["F1", "F4", "F5", "F6"]
+
+[features.F14]
+title = "Top-up bonus"
+introduced = "S3"
+changed_in = ["S4"]
+files = ["tallyclub/ledger.py"]
+depends = ["F5", "F9"]
+
+[features.F15]
+title = "Tiers by season and the format 2 data file"
+introduced = "S4"
+changed_in = []
+files = ["tallyclub/seasons.py", "tallyclub/members.py", "tallyclub/store.py"]
+depends = ["F1", "F4", "F5", "F6", "F7", "F13", "F14"]
+
+[features.F16]
+title = "Court closures"
+introduced = "S4"
+changed_in = []
+files = ["tallyclub/closures.py"]
+depends = ["F3", "F6", "F9"]
+
+[features.F17]
+title = "Running a tab"
+introduced = "S5"
+changed_in = []
+files = ["tallyclub/bookings.py"]
+depends = ["F5", "F15"]
+
+[features.F18]
+title = "Leader board"
+introduced = "S5"
+changed_in = []
+files = ["tallyclub/reports.py"]
+depends = ["F10"]

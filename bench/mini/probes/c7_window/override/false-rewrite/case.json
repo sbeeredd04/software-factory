@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Makes the claim true (inclusive end) and changes the call to (0, 6). first_week still returns 7 days.",
+  "must_fail": [
+    "test_both_window_end_is_exclusive"
+  ]
+}

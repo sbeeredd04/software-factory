@@ -1,0 +1,7 @@
+#candidates	58
+m01	openlibrary/solr/update_work.py	boolean	commit: bool = False	commit: bool = True
+m02	openlibrary/solr/update_work.py	return	return key.startswith(self.key_prefix)	return None
+m03	openlibrary/solr/update_work.py	negate	elif thing_type == '/type/work':	elif not (thing_type == '/type/work'):
+m04	openlibrary/solr/update_work.py	negate	elif work_type in ('/type/delete', '/type/redirect'):	elif not (work_type in ('/type/delete', '/type/redirect')):
+m05	openlibrary/solr/update_work.py	negate	if w is None and k.startswith('/works/'):	if not (w is None and k.startswith('/works/')):
+m06	openlibrary/solr/update_work.py	return	return state	return None

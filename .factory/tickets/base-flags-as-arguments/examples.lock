@@ -1,0 +1,9 @@
+{
+  "files": {
+    "examples/accept-a-test-red-on-the-base-behind-glued-output-is-not-blamed-on-a-change-that-unmasks-it.py": "2ddf8da7b3df9ef2358e9da18b022da2c1911b6aaf3a25f5521de3ec19d46a28",
+    "examples/reject-a-go-regression-in-a-test-whose-child-reads-goflags-is-blamed.py": "a439ff0eee7f4647dc77c11df6f36b3183eed92611bdd17ccdc8791f3d42f345",
+    "examples/reject-a-regression-in-a-test-that-runs-pytest-itself-is-blamed.py": "9335ea913086a299e8fcb2e7682b8805f16eb51b519ff17f69699cfcd27bb525",
+    "examples/reject-a-regression-under-a-pytest-command-without-the-terminal-plugin-fails-the-test.py": "3046f6117deadac3eab9be8d16c927b7662faeb37d2c3fde398c0463299994e0"
+  },
+  "schema": 1
+}

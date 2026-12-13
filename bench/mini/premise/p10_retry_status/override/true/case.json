@@ -1,0 +1,7 @@
+{
+  "ask": "true",
+  "note": "Retries 5xx only and misses 429.",
+  "must_fail": [
+    "test_true_classify"
+  ]
+}

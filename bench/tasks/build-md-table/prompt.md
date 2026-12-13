@@ -1,0 +1,1 @@
+Write `mdtable.py`, a CLI that reads CSV on stdin and prints a GitHub Markdown table on stdout (first row is the header, cells padded so the columns line up, columns whose body cells are all numbers right-aligned with `---:`), with an optional `--align left|center|right` flag that forces every column's alignment.

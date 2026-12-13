@@ -1,0 +1,7 @@
+#candidates	27
+m01	lib/ai/model/agent.go	relational	if err != nil {	if err == nil {
+m02	lib/ai/model/agent.go	negate	if err != nil {	if !(err != nil) {
+m03	lib/ai/model/tokencount.go	integer	perRequest = 3	perRequest = 4
+m04	lib/ai/model/tokencount.go	relational	return v == nil	return v != nil
+m05	lib/ai/model/tokencount.go	relational	if err != nil {	if err == nil {
+m06	lib/ai/model/tokencount.go	negate	if err != nil {	if !(err != nil) {

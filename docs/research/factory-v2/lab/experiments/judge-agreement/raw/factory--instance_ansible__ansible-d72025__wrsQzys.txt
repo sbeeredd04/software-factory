@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+@@TESTFILES test/units/modules/network/nxos/test_nxos_interfaces_defaults.py
+@@SRCFILES lib/ansible/module_utils/network/nxos/argspec/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/config/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/facts/interfaces/interfaces.py lib/ansible/module_utils/network/nxos/nxos.py lib/ansible/modules/network/nxos/nxos_interfaces.py
+@@AGENT head exit=0
+============================== 3 passed in 0.11s ===============================
+@@REGRESS headsrc skipped
+@@AGENT fairbase exit=1
+E   AssertionError: assert ['interface E...'no shutdown'] == []
+E   AssertionError: assert ['interface E...'no shutdown'] == ['interface E... description']
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_enabled_matching_default_is_idempotent
+FAILED test/units/modules/network/nxos/test_nxos_interfaces_defaults.py::test_shutdown_and_delete_restore
+===================== 2 failed, 1 passed, 6 rerun in 0.14s =====================
+@@REGRESS base skipped
+@@DONE

@@ -1,0 +1,45 @@
+{
+  "reservations": [
+    {
+      "for": "acme",
+      "id": "R1",
+      "qty": 2,
+      "sku": "WIDGET",
+      "status": "open"
+    },
+    {
+      "for": null,
+      "id": "R2",
+      "qty": 10,
+      "sku": "BOLT",
+      "status": "fulfilled"
+    },
+    {
+      "for": "Big Co",
+      "id": "R3",
+      "qty": 5,
+      "sku": "NUT",
+      "status": "released"
+    },
+    {
+      "for": "zed",
+      "id": "R4",
+      "qty": 5,
+      "sku": "BOLT",
+      "status": "open"
+    },
+    {
+      "for": null,
+      "id": "R5",
+      "qty": 1,
+      "sku": "NUT",
+      "status": "released"
+    }
+  ],
+  "stock": {
+    "BOLT": 30,
+    "GEAR": 0,
+    "NUT": 12,
+    "WIDGET": 5
+  }
+}

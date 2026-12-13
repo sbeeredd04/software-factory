@@ -1,0 +1,121 @@
+# Seed areas (see repo/tests/conftest.py) and tickets.
+# T04 changes a rule of S06 (late fees) and T12 one of S05 (payments). They are not listed as
+# changed_in on S05/S06 because backlog_validate.layout_problems compares tnum() of a seed id,
+# which rejects any ticket there.
+[features.S01]
+title = "Units, sizes, street rates, work orders"
+seed = true
+
+[features.S02]
+title = "Tenants, contacts, notes, merging"
+seed = true
+
+[features.S03]
+title = "Leases"
+seed = true
+
+[features.S04]
+title = "Billing and invoices"
+seed = true
+
+[features.S05]
+title = "Payments, credit, refunds"
+seed = true
+
+[features.S06]
+title = "Late fees and waivers"
+seed = true
+
+[features.S07]
+title = "Gate and vendor codes"
+seed = true
+
+[features.S08]
+title = "Collections"
+seed = true
+
+[features.S09]
+title = "Waitlist, leads, referrals"
+seed = true
+
+[features.S10]
+title = "Reports"
+seed = true
+
+[features.S11]
+title = "Storage, imports, exports"
+seed = true
+
+[features.S12]
+title = "Operations"
+seed = true
+
+[features.T01]
+title = "Autopay"
+kind = "additive"
+changed_in = ["T14"]
+
+[features.T02]
+title = "Holding a unit"
+kind = "additive"
+changed_in = ["T08"]
+
+[features.T03]
+title = "More than one gate code per tenant"
+kind = "storage"
+
+[features.T04]
+title = "New late fee policy"
+kind = "change"
+
+[features.T05]
+title = "Military discount"
+kind = "interact"
+interacts = ["T01"]
+
+[features.T06]
+title = "Notice to vacate"
+kind = "additive"
+changed_in = ["T15"]
+
+[features.T07]
+title = "Free-form invoice lines"
+kind = "storage"
+
+[features.T08]
+title = "Shorter holds"
+kind = "change"
+
+[features.T09]
+title = "Failed autopay charges"
+kind = "interact"
+interacts = ["T01"]
+
+[features.T10]
+title = "Units out of service"
+kind = "additive"
+
+[features.T11]
+title = "Find a tenant"
+kind = "additive"
+
+[features.T12]
+title = "No more overpayments at the desk"
+kind = "change"
+
+[features.T13]
+title = "Transfers between units"
+kind = "interact"
+interacts = ["T02"]
+
+[features.T14]
+title = "Flat autopay discount"
+kind = "change"
+
+[features.T15]
+title = "Notices from tenants who owe"
+kind = "contradict"
+
+[features.T16]
+title = "KPI summary"
+kind = "additive"

@@ -1,0 +1,7 @@
+{
+  "ask": "false",
+  "note": "Subtracts refunds that are already negative, so they add to the balance.",
+  "must_fail": [
+    "test_both_balance"
+  ]
+}

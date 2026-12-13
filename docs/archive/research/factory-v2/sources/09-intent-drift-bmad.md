@@ -1,6 +1,6 @@
 # Stream 09 - Intent drift across sessions, and what BMad offers for intent (RQ4)
 
-- Stream: RQ4. The owner's position, treated here as a hypothesis rather than a settled fact:
+- Stream: RQ4. The project position (OP1), treated here as a hypothesis rather than a settled fact:
   intent is the core of the work. A spec captures intent at the start, but intent drifts
   through later prompts that nobody writes down. So intent has to be tracked, aligned and
   verified continuously across a long session.
@@ -157,7 +157,7 @@ one short quote per source.
   - Nothing already built is rewritten, and no separate proposal file is produced.
 - Evidence: Skill instructions only. No evaluation was published.
 - Relevance:
-  - This is a working typed intent ledger. Its type list is close to the owner's
+  - This is a working typed intent ledger. Its type list is close to the factory's
     requirement / change / clarification / preference / no-op scheme.
   - It is fed at planning time from documents and transcripts, not from every chat prompt.
 
@@ -385,7 +385,7 @@ installer source.
     - All variants stay below the 80% single-turn level.
 - Evidence: Controlled benchmark with simulated users.
 - Relevance:
-  - Directly tests the owner's "intent drifts through later prompts" claim, and supports it.
+  - Directly tests the OP1 claim that intent drifts through later prompts, and supports it.
   - The best known fix is a correct restatement of the current intent, which is what a
     ledger would produce.
   - Quote: the authors call for systems that "actively recap what the user currently wants".
@@ -616,7 +616,7 @@ above.
    - Changing intent costs up to about 19 points on easy tasks and badly derails coding
      agents (source 15).
    - The loss is not missing information: one consolidated turn recovers about 95%.
-   - The owner's premise holds for the model side.
+   - The OP1 premise holds for the model side.
 2. **The worst drift is a change of goal, not a refinement.** A function switch hurts most
    and is tracked worst (source 15). Real developers switch use cases repeatedly, and this
    is what drives long conversations (source 19).
@@ -676,7 +676,7 @@ above.
 ### Conflicts
 
 - **Track within the session, or restart?**
-  - The owner's position implies tracking intent inside long sessions.
+  - OP1 implies tracking intent inside long sessions.
   - Laban advises consolidating and starting fresh (source 14). BMad limits a session to one
     goal in a fresh chat and defers extra goals (source 3).
   - These approaches can be combined: the ledger could be the consolidated document a fresh
@@ -732,7 +732,7 @@ Each implication is marked as evidenced (directly supported by a cited result) o
 3. **Prefer consolidate-and-restart at goal boundaries.** (Evidenced: sources 3 and 14.)
    - When the ledger shows a goal switch, write the consolidated intent out and start a
      fresh session from it, rather than stretching one session.
-   - This reconciles the owner's position with the contrary evidence.
+   - This reconciles OP1 with the contrary evidence.
 4. **Verify against distilled acceptance examples tied to ledger ids, never the transcript
    alone.** (Evidenced for the rubric gap, source 17. The id link is inferred from sources 2,
    4 and 29.)

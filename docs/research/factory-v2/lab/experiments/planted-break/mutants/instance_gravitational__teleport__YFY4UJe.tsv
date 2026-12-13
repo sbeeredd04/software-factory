@@ -1,0 +1,7 @@
+#candidates	6
+m01	lib/auth/touchid/api.go	relational	if retErr != nil {	if retErr == nil {
+m02	lib/auth/touchid/api.go	negate	if retErr != nil {	if !(retErr != nil) {
+m03	lib/auth/touchid/api.go	relational	if err := reg.Rollback(); err != nil {	if err := reg.Rollback(); err == nil {
+m04	lib/auth/touchid/api.go	relational	if r.CCR != nil {	if r.CCR == nil {
+m05	lib/auth/touchid/api.go	negate	if r.CCR != nil {	if !(r.CCR != nil) {
+m06	lib/auth/touchid/api_darwin.go	integer	case 0: // aka success	case 1: // aka success

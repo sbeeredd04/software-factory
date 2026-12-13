@@ -1,0 +1,7 @@
+#candidates	16
+m01	core/external_metadata.go	relational	if album.ExternalInfoUpdatedAt == nil {	if album.ExternalInfoUpdatedAt != nil {
+m02	core/external_metadata.go	negate	if time.Since(gg.V(album.ExternalInfoUpdatedAt)) > conf.Server.DevAlbumInfoTimeToLive {	if !(time.Since(gg.V(album.ExternalInfoUpdatedAt)) > conf.Server.DevAlbumInfoTimeToLive) {
+m03	core/external_metadata.go	relational	if time.Since(gg.V(artist.ExternalInfoUpdatedAt)) > conf.Server.DevArtistInfoTimeToLive {	if time.Since(gg.V(artist.ExternalInfoUpdatedAt)) <= conf.Server.DevArtistInfoTimeToLive {
+m04	core/share.go	logical	if share.ExpiresAt != nil && !share.ExpiresAt.IsZero() && share.ExpiresAt.Before(time.Now()) {	if share.ExpiresAt != nil || !share.ExpiresAt.IsZero() && share.ExpiresAt.Before(time.Now()) {
+m05	core/share.go	integer	s.ExpiresAt = gg.P(time.Now().Add(365 * 24 * time.Hour))	s.ExpiresAt = gg.P(time.Now().Add(366 * 24 * time.Hour))
+m06	utils/gg/gg.go	negate	if p == nil {	if !(p == nil) {

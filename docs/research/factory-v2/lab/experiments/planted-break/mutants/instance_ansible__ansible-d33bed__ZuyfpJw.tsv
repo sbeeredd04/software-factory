@@ -1,0 +1,7 @@
+#candidates	61
+m01	lib/ansible/config/manager.py	negate	if value is None:	if not (value is None):
+m02	lib/ansible/config/manager.py	relational	elif value_type == 'float':	elif value_type != 'float':
+m03	lib/ansible/config/manager.py	relational	if value == "None":	if value != "None":
+m04	lib/ansible/config/manager.py	negate	if _is_str(value):	if not (_is_str(value)):
+m05	lib/ansible/config/manager.py	logical	if origin_ftype and origin_ftype == 'ini':	if origin_ftype or origin_ftype == 'ini':
+m06	lib/ansible/config/manager.py	return	return value	return None

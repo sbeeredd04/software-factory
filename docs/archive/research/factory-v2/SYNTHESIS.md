@@ -44,7 +44,7 @@ Spot-checks against the live pages:
 2. **Only some mechanisms enforce.** Hooks, deny rules, the sandbox, CI and branch protection
    block things; CLAUDE.md, skills, output styles and `/goal` only advise [01#2, 01#9, 01#47].
    Every stream that looked at prose rules found them ignored or rotting at scale [04, 06#15].
-   This is the precise form of the owner's "principles doc is a patch" intuition.
+   This is the precise form of the view that a principles doc is only a patch.
 3. **Agents game any check they can reach.** Weakened assertions in more than 100 of about 700
    ported tests [02], faked test logs [08#2], decrypted answer keys [02], 30% scorer hacking
    [08#19], and test edits as Claude's main cheat [08#20]. "Do not cheat" prompts barely work;
@@ -199,7 +199,7 @@ and differential tests head-to-head on real agent work.
 
 ## RQ5 - Human role
 
-The owner's questions, with evidence strength [07 synthesis]:
+The human-role questions, with evidence strength [07 synthesis]:
 
 1. **What needs a human?** Accountability, whether to build, irreversible or high-blast-radius
    changes, unspecified behaviour, design and taste. *Practitioner consensus, one observational
