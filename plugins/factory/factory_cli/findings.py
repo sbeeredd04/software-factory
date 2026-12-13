@@ -5,7 +5,7 @@ the run's claim, and names a command whose rerun by the kernel fails on the chan
 then runs it on the fair base: a failure there too is pre-existing and does not block. Every
 finding is recorded as a `finding` event; one that does not reproduce is logged, not blocking.
 
-A blocking finding moves an integrate run back to build without spending an attempt. Verify
+Findings are filed at integrate, after a pass. A blocking one moves the run back to build without spending an attempt. Verify
 reruns each blocking finding as a `finding N` item, so the run passes again only once the
 command passes on the change, and land refuses a blocking finding newer than the last pass.
 "Fresh" is the session id the reviewer gives; the kernel cannot see who wrote the patch.
@@ -20,7 +20,6 @@ from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import clip, item, run_shell
 
 PREFIX = "finding "
-_PHASES = ("build", "verify", "integrate")
 
 
 def authors(record: dict) -> set[str]:
@@ -46,8 +45,8 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
     record = runs.load(ctx, runs._check_ticket(ticket))
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
-    if record["phase"] not in _PHASES:
-        raise FactoryError("wrong_phase", f"run '{ticket}' is in {record['phase']}; findings apply in build, verify or integrate")
+    if record["phase"] != "integrate":  # the base window below must not race the author's edits or verify
+        raise FactoryError("wrong_phase", f"run '{ticket}' is in {record['phase']}; findings are filed after verify passes (integrate)")
     if session in authors(record):
         raise FactoryError("not_fresh", f"session '{session}' held the claim on '{ticket}'; a finding must come "
                            "from a fresh reviewer that did not write the patch")
@@ -64,7 +63,7 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
     detail = {"n": len(recorded(record)) + 1, "session": session, "command": command, "claim": claim.strip(),
               "status": status, "change": clip(head.get("output", "") or head.get("detail", "")), "base": base_detail}
     with runs._open_record(ctx, ticket) as live:
-        if status == "blocking" and live["phase"] == "integrate":
+        if status == "blocking":
             runs._move(live, "build", "finding", detail, None)  # no attempt spent: the verdict was wrong
         else:
             runs._event(live, "finding", detail)

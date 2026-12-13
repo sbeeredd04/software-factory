@@ -22,11 +22,13 @@ KERNEL_REASON = (
     "{path} is factory kernel state. Change it only through factory commands: "
     "factory run for run records, factory intent append and factory intent render for intent, "
     "factory setup or factory repair for installed.json, factory feature for features.json, "
-    "factory profile prove for profile/recipe.toml, factory audit save for audit reports "
+    "factory profile prove for profile/recipe.toml, factory principle prove for profile/principle-checks.json "
+    "and profile/breaks/, factory audit save for audit reports "
     "(drafts go in .factory/audit/drafts/). "
     "Do not write, move or delete it directly."
 )
-KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml")
+KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml",
+                "profile/principle-checks.json", "profile/breaks")
 KERNEL_DIRS = ("", "runs", "intent", "profile", "audit")  # "" is .factory itself
 DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kernel
 READ_ONLY = {

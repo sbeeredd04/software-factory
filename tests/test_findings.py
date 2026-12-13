@@ -80,3 +80,10 @@ def test_land_refuses_a_blocking_finding_newer_than_the_last_pass():
         findings.refuse_open({"ticket": "t1", "history": history})
     assert caught.value.code == "open_finding"
     findings.refuse_open({"ticket": "t1", "history": list(reversed(history))})
+
+
+def test_a_finding_before_the_pass_is_refused(cli, project: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    assert add(cli, lane, CHECK)[1]["phase"] == "build"
+    code, data = add(cli, lane, CHECK, session="other-reviewer")
+    assert code == 1 and data["error"]["code"] == "wrong_phase", data
