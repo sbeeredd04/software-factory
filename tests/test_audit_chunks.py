@@ -188,3 +188,38 @@ def test_wait_sees_a_chunk_stored_while_it_waits(repo):
 @pytest.mark.parametrize("args, code", [(["deadcode"], "no_scope"), (["comments", "--timeout", "0"], "invalid_timeout")])
 def test_wait_refuses_a_kind_without_chunks_and_a_bad_timeout(repo, args, code):
     assert run_cli(repo, "audit", "wait", *args)[1]["error"]["code"] == code
+
+
+def finish(repo: Path) -> dict:
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})
+    code, data, raw = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["complete"], data["rejected"]["count"]) == (0, True, 0), raw
+    return data
+
+
+def test_a_chunk_save_after_the_final_report_is_refused_and_wait_is_done(repo):
+    finish(repo)
+    code, data = chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    assert (code, data["error"]["code"]) == (1, "report_final") and "complete" in data["error"]["message"]
+    assert not list((repo / ".factory/audit/chunks").glob("*"))
+    code, data, _ = run_cli(repo, "audit", "wait", "comments", "--timeout", "1")
+    assert (code, data["done"], data["final"]) == (0, True, True)
+
+
+def test_a_new_commit_reopens_chunk_saves(repo):
+    finish(repo)
+    (repo / "lib/d.py").write_text("Y = 2\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "more"], cwd=repo, check=True)
+    code, data = chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, [*LIB, "lib/d.py"])})
+    assert code == 0, data
+
+
+def test_a_save_with_rejected_items_leaves_chunk_saves_open(repo):
+    bad = {"path": "lib/a.py", "line": 3, "quote": "handle the empty case", "rule": "stale_comment",
+           "confidence": "high", "summary": "s"}
+    chunk(repo, 1, {"findings": [bad], "dropped": DROPS, "covered": covered(repo, LIB)})
+    chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})
+    assert run_cli(repo, "audit", "save", "comments")[1]["rejected"]["count"] == 1
+    assert chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})[0] == 0

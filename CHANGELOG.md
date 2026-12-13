@@ -54,7 +54,9 @@ number covers the marketplace and every plugin in it.
   can write their drafts without the skill's pre-approval. When a kind has more than one chunk,
   the final save is refused until every chunk is stored with `--chunk N`, so one draft cannot
   stand in for the fan-out. `audit wait <kind> [--timeout S]` blocks until every chunk is
-  stored, so the lead waits for its chunk agents with one factory command.
+  stored, so the lead waits for its chunk agents with one factory command. Once the report
+  for a kind is saved complete at HEAD, `audit save <kind> --chunk N` is refused with
+  `report_final` and `audit wait` returns done with `final`; a new commit reopens the audit.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

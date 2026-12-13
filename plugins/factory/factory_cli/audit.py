@@ -271,10 +271,26 @@ def _chunk_candidates(ctx: Context, kind: str, files: list[str]) -> list[dict]:
     return [{"id": candidate_id(c), **audit_verify.candidate_fields(c)} for c in cands if c.get("path") in files]
 
 
+def _final(ctx: Context, kind: str) -> dict | None:
+    """The saved report when it is final for HEAD: complete with nothing rejected, so its chunks
+    were cleared. A new commit, a partial save or rejected items leave the audit open."""
+    path = _folder(ctx) / f"{kind}.json"
+    try:
+        doc = read_json(path) if path.is_file() else None
+    except FactoryError:
+        return None
+    final = doc and doc.get("commit") == _head(ctx.project) and doc.get("complete") is True and not doc.get("rejected")
+    return doc if final else None
+
+
 def save_chunk(ctx: Context, kind: str, n: int, source: Path | None) -> dict:
     _kind(kind)
     if MODES[kind] != "hybrid":
         raise FactoryError("no_scope", f"audit kind {kind} has no chunks; save it with --draft")
+    if _final(ctx, kind):
+        raise FactoryError("report_final", f"the {kind} audit for this commit is complete (saved in "
+                                           f".factory/audit/{kind}.json); chunk {n} is not needed. A new commit "
+                                           f"opens a new audit")
     chunks, _ = _chunks(ctx, kind, facts.git_files(ctx.project))
     files = chunks[n - 1] if 1 <= n <= len(chunks) else []
     return audit_chunks.save_chunk(ctx, kind, n, source, chunks, _chunk_candidates(ctx, kind, files), _head(ctx.project))
@@ -317,6 +333,8 @@ def wait(ctx: Context, kind: str, timeout: float) -> dict:
         raise FactoryError("no_scope", f"audit kind {kind} has no chunks to wait for")
     if not 0 < timeout <= MAX_WAIT:
         raise FactoryError("invalid_timeout", f"--timeout must be 1 to {MAX_WAIT} seconds; got {timeout:g}")
+    if _final(ctx, kind):
+        return {"kind": kind, "done": True, "final": True, "missing": [], "waited": 0}
     return audit_chunks.wait(ctx, kind, lambda: (_chunks(ctx, kind, facts.git_files(ctx.project))[0], _head(ctx.project)),
                              timeout)
 
