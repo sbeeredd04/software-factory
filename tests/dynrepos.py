@@ -23,6 +23,17 @@ def make_repo(root: Path, files: dict[str, str]) -> Path:
     return root
 
 
+def covered(root: Path, rels: list[str]) -> list[dict]:
+    """`covered` entries for an audit draft, as a model that read each file would write them."""
+    entries = []
+    for rel in rels:
+        lines = (root / rel).read_text(encoding="utf-8").split("\n")
+        lines = lines[:-1] if lines and lines[-1] == "" else lines
+        filled = [text for text in lines if text.strip()]
+        entries.append({"path": rel, "lines": len(lines), "last": filled[-1] if filled else ""})
+    return entries
+
+
 def commit(root: Path, message: str = "change") -> None:
     subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
     subprocess.run(["git", "commit", "-q", "-m", message], cwd=root, check=True, capture_output=True)

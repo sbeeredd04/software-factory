@@ -10,16 +10,16 @@ from pathlib import Path
 import pytest
 
 from conftest import CLI, run_cli
-from dynrepos import make_repo
+from dynrepos import covered, make_repo
 
 REPO = {
     "lib/a.py": "import os  # noqa\n# TODO handle the empty case\nX = 1\n",
-    "lib/b.py": "import sys  # noqa: E402\n",
+    "lib/b.py": "# sys must load after the path hook below\nHOOK = 1\nimport sys  # noqa: E402\n",
     "web/c.js": "export const y = 2;\n",
 }
 TODO = "todo_no_ticket:lib/a.py:2"
 BARE = "bare_suppression:lib/a.py:1"
-CODE = "code_only_suppression:lib/b.py:1"
+CODE = "code_only_suppression:lib/b.py:3"
 
 
 @pytest.fixture
@@ -69,26 +69,27 @@ def test_a_drop_without_a_reason_is_refused(repo):
 def test_candidates_kept_by_id_or_candidate_field_and_dropped_are_counted(repo):
     found = candidates(repo)
     findings = [kept(found[TODO]), {**kept(found[BARE]), "rule": "stale_comment", "candidate": BARE}]
-    code, data = save(repo, "comments", {"findings": findings, "dropped": [{"id": CODE, "reason": "import order"}],
-                                         "covered": ["lib/a.py", "lib/b.py", "web/c.js"]})
-    assert (code, data["candidates"], data["uncovered"]["count"]) == (0, {"candidates": 3, "kept": 2, "dropped": 1}, 0)
+    code, data = save(repo, "comments", {"findings": findings, "dropped": [{"id": CODE, "reason": "import order",
+                                                                     "quote": "must load after the path hook"}],
+                                         "covered": covered(repo, ALL)})
+    assert (code, data["candidates"], data["uncovered"]["count"]) == (0, {"candidates": 3, "kept": 2, "dropped": 1, "drops_refused": 0}, 0)
 
 
 def test_a_hybrid_save_with_unread_files_is_refused_and_names_them(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": ["lib/a.py"]})
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])})
     assert (code, data["error"]["code"]) == (1, "invalid_report")
     assert "lib/b.py, web/c.js" in data["error"]["message"] and "--partial" in data["error"]["message"]
 
 
 def test_a_partial_save_is_kept_and_shown_incomplete(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": ["lib/a.py"]}, "--partial", "ran out of time")
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "ran out of time")
     assert (code, data["uncovered"], data["complete"]) == (0, {"count": 2, "files": ["lib/b.py", "web/c.js"]}, False)
     shown = run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
     assert (shown["uncovered"], shown["incomplete"], shown["partial"]) == (2, True, "ran out of time")
 
 
 def test_a_relative_draft_path_is_read_from_the_project_root(repo):
-    write_draft(repo, "comments", {**JUDGED, "covered": ALL})
+    write_draft(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)})
     out = subprocess.run([sys.executable, str(CLI), "--project", str(repo), "audit", "save", "comments", "--draft",
                           ".factory/audit/drafts/comments.json"], cwd=repo / "lib", capture_output=True, text=True)
     assert out.returncode == 0, out.stdout
@@ -99,7 +100,7 @@ def test_a_partial_save_needs_a_reason(repo):
 
 
 def test_a_full_save_is_complete_and_not_marked_incomplete(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": ALL})
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)})
     assert (code, data["complete"]) == (0, True)
     assert "incomplete" not in run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
 
@@ -117,22 +118,22 @@ def test_collect_names_the_draft_path_and_creates_its_folder(repo):
 def test_next_walks_the_chunks_the_draft_has_not_covered(repo):
     first = run_cli(repo, "audit", "next", "comments")[1]
     assert (first["chunk"], first["files"], first["chunks_left"], first["done"]) == (1, ["lib/a.py", "lib/b.py"], 2, False)
-    write_draft(repo, "comments", {"covered": ["lib/a.py", "lib/b.py"]})
+    write_draft(repo, "comments", {"covered": covered(repo, ["lib/a.py", "lib/b.py"])})
     second = run_cli(repo, "audit", "next", "comments")[1]
     assert (second["chunk"], second["files"], second["uncovered"]) == (2, ["web/c.js"], 1)
-    write_draft(repo, "comments", {"covered": ALL})
+    write_draft(repo, "comments", {"covered": covered(repo, ALL)})
     assert run_cli(repo, "audit", "next", "comments")[1]["done"] is True
 
 
 def test_a_save_removes_the_draft_so_the_next_audit_starts_at_chunk_one(repo):
-    assert save(repo, "comments", {**JUDGED, "covered": ALL})[0] == 0
+    assert save(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)})[0] == 0
     assert not (repo / ".factory/audit/drafts/comments.json").exists()
     assert run_cli(repo, "audit", "next", "comments")[1]["chunk"] == 1
 
 
 def test_files_over_the_size_limit_are_recorded_not_dropped(tmp_path):
     root = make_repo(tmp_path / "big", {**REPO, "lib/huge.py": "x = 1\n" * 200_000})
-    code, data = save(root, "comments", {**JUDGED, "covered": ALL})
+    code, data = save(root, "comments", {**JUDGED, "covered": covered(root, ALL)})
     assert (code, data["skipped_large"]) == (0, ["lib/huge.py"])
     assert run_cli(root, "audit", "show", "comments")[1]["reports"]["comments"]["skipped_large"] == 1
 

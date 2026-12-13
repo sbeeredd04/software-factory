@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import run_cli
-from dynrepos import make_repo
+from dynrepos import covered, make_repo
 from factory_cli import audit_scope
 
 REPO = {
@@ -27,11 +27,11 @@ def save(root: Path, kind: str, findings: list[dict]) -> tuple[int, dict]:
     covered, so only citations are tested."""
     collected = run_cli(root, "audit", "collect", kind)[1]
     candidates = collected.get("candidates", [])
-    covered = [rel for chunk in (collected.get("scope") or {"chunks": []})["chunks"] for rel in chunk["files"]]
+    in_scope = [rel for chunk in (collected.get("scope") or {"chunks": []})["chunks"] for rel in chunk["files"]]
     kept = {f"{f.get('rule')}:{f.get('path')}:{f.get('line')}" for f in findings}
     dropped = [{"id": c["id"], "reason": "not the subject of this test"} for c in candidates if c["id"] not in kept]
     draft = root.parent / f"{kind}.draft.json"
-    draft.write_text(json.dumps({"kind": kind, "findings": findings, "dropped": dropped, "covered": covered}))
+    draft.write_text(json.dumps({"kind": kind, "findings": findings, "dropped": dropped, "covered": covered(root, in_scope)}))
     code, data, _ = run_cli(root, "audit", "save", kind, "--file", str(draft))
     return code, data
 

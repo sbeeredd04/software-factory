@@ -18,6 +18,10 @@ Tools: only `factory` commands, one per Bash call, plus Read, Write, Glob and Gr
 pipelines, loops, heredocs, `mkdir`, `ls`, `cat` or `python`, and never open files under the
 plugin folder: `factory audit guide` prints every rule you need.
 
+The draft is written only with the Write tool. Earlier runs wrote it with a shell heredoc
+(`cat > ... <<EOF`); that is not allowed, and the guard may block it. The only way to save
+is `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
+
 ## Steps
 
 1. **Pick the kind.** From the ask, or from factory:help. Kinds: `setup`, `harness`,
@@ -33,14 +37,19 @@ plugin folder: `factory audit guide` prints every rule you need.
    - `hybrid` (`instructions`, `comments`, `docs`): judge every candidate one by one, and
      read the files in `scope` for the problems in `read_for`, which no rule finds.
 4. **Judge and read, chunk by chunk.** Open each candidate's line with Read and keep it as a
-   finding or drop it with a one-line reason; none may be skipped. In `hybrid` mode run
+   finding or drop it with a one-line reason; none may be skipped. A `todo_no_ticket`,
+   `bare_suppression` or `code_only_suppression` drop also needs `quote`: the reason text,
+   copied from within 2 lines of the candidate (for a TODO, its ticket id or link). The error
+   code or the directive alone is not a reason; without a valid quote it stays a finding. In `hybrid` mode run
    `factory audit next <kind>`: it names the next chunk's `files`. Read each in full, then
-   Write the whole draft again with those files added to `covered` and the findings so far.
+   Write the whole draft again with those files added to `covered`, each as
+   `{"path", "lines": <line count>, "last": "<last non-empty line>"}`, and the findings so far.
    Repeat until `next` says `done`. Every finding cites a line and quotes it.
 5. **Save.** Write the final draft with the Write tool, then run exactly
    `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. The kernel refuses
    a report that leaves a candidate unjudged, a hybrid report with in-scope files missing
-   from `covered`, a finding without a file and line, a line that does not hold its
+   from `covered`, a `covered` entry whose line count or last line does not match the file,
+   a finding without a file and line, a line that does not hold its
    `quote`, and a contradiction without two citations. On a refusal, fix the draft and save
    again; never guess a line. Only when you cannot read every file (time, size), add
    `--partial "<reason>"`; the report is then marked incomplete.

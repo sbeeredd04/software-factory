@@ -25,7 +25,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    audit_cite, audit_comments, audit_dead, audit_guide, audit_harness, audit_refs, audit_scope, config, facts, profile,
+    audit_cite, audit_comments, audit_dead, audit_guide, audit_harness, audit_refs, audit_scope, audit_verify, config, facts,
+    profile,
 )
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, shown, write_json
 
@@ -223,27 +224,10 @@ def validate(kind: str, doc: object, project: Path | None = None) -> list[dict]:
     return findings
 
 
-def _dropped(doc: dict) -> dict[str, str]:
-    """Candidate id -> reason, from `dropped` entries ({"id" or "ids", "reason"})."""
-    dropped = doc.get("dropped", [])
-    if not isinstance(dropped, list):
-        raise FactoryError("invalid_report", "dropped must be a list")
-    reasons = {}
-    for index, item in enumerate(dropped, 1):
-        item = item if isinstance(item, dict) else {}
-        ids = [item["id"]] if "id" in item else item.get("ids")
-        reason = item.get("reason")
-        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids) or not isinstance(reason, str) or not reason.strip():
-            raise FactoryError("invalid_report", f"dropped {index} needs id (or ids) and a reason")
-        reasons.update({i: reason for i in ids})
-    return reasons
-
-
 def _covered(doc: dict) -> list[str]:
+    """The paths of the draft's covered entries, for `audit next`."""
     covered = doc.get("covered", [])
-    if not isinstance(covered, list) or not all(isinstance(p, str) for p in covered):
-        raise FactoryError("invalid_report", "covered must be a list of the files read in full")
-    return covered
+    return audit_verify.covered_paths(covered) if isinstance(covered, list) else []
 
 
 def _chunks(ctx: Context, kind: str, files: list[str]) -> tuple[list[list[str]], list[str]]:
@@ -252,20 +236,30 @@ def _chunks(ctx: Context, kind: str, files: list[str]) -> tuple[list[list[str]],
     return [chunk["files"] for chunk in scope["chunks"]], scope.get("skipped_large", [])
 
 
-def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: str | None) -> dict:
-    """Refuse a report that leaves a kernel candidate unjudged or, unless partial, an in-scope file unread."""
+def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: str | None) -> tuple[dict, list[dict]]:
+    """Refuse a report that leaves a kernel candidate unjudged or, unless partial, an in-scope file unread.
+
+    Also returns the candidates whose drop did not hold, which stay findings."""
     files = facts.git_files(ctx.project)
     body = _body(ctx, kind, files)
     ids = [candidate_id(item) for item in body["findings"]]
     kept = {item.get("candidate") or candidate_id(item) for item in findings}
-    dropped = _dropped(doc)
+    dropped = audit_verify.dropped(doc)
     missing = [i for i in dict.fromkeys(ids) if i not in kept and i not in dropped]
     if missing:
         more = f" and {len(missing) - SHOWN} more" if len(missing) > SHOWN else ""
         raise FactoryError("invalid_report", f"{len(missing)} candidates are not judged (keep each as a finding or "
                                              f"list it in dropped with a reason): {', '.join(missing[:SHOWN])}{more}")
-    judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept), "dropped": len(set(ids) & set(dropped))}
+    audit_cite.attach_quotes(ctx.project, body["findings"])
+    refused = audit_verify.refused_drops(ctx.project, body["findings"], ids, kept, dropped)
+    judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept) + len(refused),
+              "dropped": len(set(ids) & set(dropped)) - len(refused), "drops_refused": len(refused)}
     if MODES[kind] == "hybrid":
+        problems = audit_verify.covered_problems(ctx.project, doc.get("covered", []))
+        if problems:
+            more = f" and {len(problems) - SHOWN} more" if len(problems) > SHOWN else ""
+            raise FactoryError("invalid_report", f"covered entries that do not match their files: "
+                                                 f"{'; '.join(problems[:SHOWN])}{more}")
         covered = set(_covered(doc))
         chunks, too_large = _chunks(ctx, kind, files)
         in_scope = [rel for chunk in chunks for rel in chunk]
@@ -280,7 +274,7 @@ def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: s
         judged["complete"] = not uncovered
         if uncovered:
             judged["partial"] = partial
-    return judged
+    return judged, refused
 
 
 def _cited(findings: list[dict]) -> list[str]:
@@ -299,7 +293,8 @@ def save(ctx: Context, kind: str, source: Path, partial: str | None = None) -> d
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
     findings = validate(kind, doc, ctx.project)
-    judged = _judged(ctx, kind, doc, findings, partial) if MODES[kind] != "facts" else {}
+    judged, refused = _judged(ctx, kind, doc, findings, partial) if MODES[kind] != "facts" else ({}, [])
+    findings = findings + refused
     folder = _folder(ctx)
     report = {"schema": 1, "kind": kind, "commit": _head(ctx.project), "saved_at": now(),
               "findings": findings, "notes": doc.get("notes", ""), **judged,
@@ -309,7 +304,9 @@ def save(ctx: Context, kind: str, source: Path, partial: str | None = None) -> d
     draft_path(ctx, kind).unlink(missing_ok=True)  # the next audit of this kind starts from chunk 1
     out = {"path": shown(ctx, path), "kind": kind, "findings": len(findings)}
     if judged:
-        out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped")}
+        out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped", "drops_refused")}
+        if refused:
+            out["drops_refused"] = [{"id": f["id"], "why": f["drop_refused"]} for f in refused[:SHOWN]]
     if "coverage" in judged:
         uncovered = judged["coverage"]["uncovered"]
         out["uncovered"] = {"count": len(uncovered), "files": uncovered[:SHOWN]}
@@ -375,7 +372,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     save_cmd.add_argument("kind", metavar="KIND", help="the audit kind the report is for")
     source = save_cmd.add_mutually_exclusive_group(required=True)
     source.add_argument("--draft", type=Path, metavar="F", help="the judged draft, .factory/audit/drafts/KIND.json")
-    source.add_argument("--file", type=Path, metavar="F", help="the same as --draft")
+    source.add_argument("--file", type=Path, metavar="F", help=argparse.SUPPRESS)  # older name for --draft
     save_cmd.add_argument("--partial", metavar="REASON", help="save a hybrid report with in-scope files unread")
     save_cmd.set_defaults(func=lambda args, ctx: save(ctx, args.kind, args.draft or args.file, args.partial))
     guide_cmd = audit_sub.add_parser("guide", help="print the judging rules for one kind, or apply")

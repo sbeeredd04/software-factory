@@ -35,7 +35,11 @@ number covers the marketplace and every plugin in it.
   `.factory/audit/`) and saves with `audit save <kind> --draft`, and `audit next <kind>` names
   the next chunk the draft has not covered. Files over 1 MB are recorded as `skipped_large`.
   `[audit] code_is_reason` (default false) decides whether an error code alone,
-  as in `noqa: E402`, counts as a suppression's reason.
+  as in `noqa: E402`, counts as a suppression's reason. A `todo_no_ticket`, `bare_suppression`
+  or `code_only_suppression` candidate is dropped only with a `quote` of its reason from within
+  2 lines (a ticket or link for a TODO, not just the error code); otherwise `save` keeps it as
+  a finding marked `drop_refused`. Each hybrid `covered` entry is `{path, lines, last}`, and
+  `save` refuses one whose line count or last non-empty line does not match the file.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

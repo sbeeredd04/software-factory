@@ -98,7 +98,7 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
-    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads and creates the empty `.factory/audit/drafts/`; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_guide`, `audit_comments`, `audit_refs`, `audit_cli`, `audit_dead`, `audit_dead_js`, `audit_cite`, `audit_scope`.
+    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads and creates the empty `.factory/audit/drafts/`; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_guide`, `audit_comments`, `audit_refs`, `audit_cli`, `audit_dead`, `audit_dead_js`, `audit_cite`, `audit_scope`, `audit_verify`.
     - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`), `lanes` (frozen examples placed in a lane for a run, and which landed tickets a checkout already holds) and `trailers` (the record-only `Factory-Verify` and `Factory-Feature` lines; approved by the director, 2026-12-13).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
@@ -403,7 +403,7 @@ Status: approved by the director, 2026-12-13.
 | `profile prove [--test CMD]... [--lint CMD]... [--timeout N]` | run candidates in a scratch worktree of HEAD; write the recipe (pending director sign-off) | `path`, `recipe{status, commands[]}` |
 | `profile show` | the recipe and whether an input changed | `status`, `stale`, `changed[]`, `commands[]` |
 | `audit collect KIND` | candidates for setup, harness, instructions, comments, docs or deadcode; for the hybrid kinds also the files to read, chunked by directory, and the classes to read for; writes only the empty drafts folder (pending director sign-off) | `kind`, `commit`, `mode`, `draft`, `candidates[]`, `read_for`, `scope` |
-| `audit save KIND --draft F [--partial REASON]` | validate a judged report (every cited line must hold its quote; every candidate kept or dropped with a reason; every in-scope file covered unless `--partial`) and store it under `.factory/audit/`; files over 1 MB are recorded as `skipped_large`; a saved draft is deleted (`--file` is the same as `--draft`; pending director sign-off) | `path`, `kind`, `findings`, `candidates`, `uncovered`, `complete`, `skipped_large` |
+| `audit save KIND --draft F [--partial REASON]` | validate a judged report (every cited line must hold its quote; every candidate kept or dropped with a reason; every TODO or suppression drop quotes its reason from within 2 lines, else it stays a finding; every in-scope file covered unless `--partial`, each covered entry's line count and last line matching the file) and store it under `.factory/audit/`; files over 1 MB are recorded as `skipped_large`; a saved draft is deleted (pending director sign-off) | `path`, `kind`, `findings`, `candidates`, `drops_refused`, `uncovered`, `complete`, `skipped_large` |
 | `audit guide KIND` | the judging rules for a kind (or `apply`) from the audit skill's references, for sessions that cannot read the plugin folder | `kind`, `mode`, `guide` |
 | `audit next KIND [--draft F]` | the first scope chunk with files the draft's `covered` lacks | `chunk`, `files[]`, `chunks`, `chunks_left`, `uncovered`, `done` |
 | `audit show [KIND]` | saved reports, stale when a cited file changed, incomplete when saved with `--partial` | `reports{}` |
@@ -494,7 +494,7 @@ plugins/factory/
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks,lanes,trailers}.py   # helpers, no commands
-  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_guide,audit_comments,audit_refs,audit_cli,audit_dead,audit_dead_js,audit_cite,audit_scope}.py   # pending director sign-off
+  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_guide,audit_comments,audit_refs,audit_cli,audit_dead,audit_dead_js,audit_cite,audit_scope,audit_verify}.py   # pending director sign-off
   skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md
