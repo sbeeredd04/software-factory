@@ -269,6 +269,10 @@ def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: s
             raise FactoryError("invalid_report", f"{len(uncovered)} of {len(in_scope)} in-scope files are not in covered: "
                                                  f"{', '.join(uncovered[:SHOWN])}{more}. Read them (factory audit next "
                                                  f"{kind} gives the next chunk) or save with --partial \"<reason>\"")
+        if uncovered and len(uncovered) == len(in_scope):
+            raise FactoryError("invalid_report", f"--partial needs files read first: covered has none of the {len(in_scope)} "
+                                                 f"in-scope files. Run factory audit next {kind} and read its files; --partial "
+                                                 f"is for stopping part way, never instead of reading")
         judged["coverage"] = {"files": len(in_scope), "covered": len(in_scope) - len(uncovered), "uncovered": uncovered,
                               "skipped_large": too_large}
         judged["complete"] = not uncovered
@@ -351,7 +355,9 @@ def show(ctx: Context, kind: str | None) -> dict:
             reports[name] = {"saved_at": doc.get("saved_at"), "commit": doc.get("commit"),
                              "findings": len(doc.get("findings", [])), "stale": bool(changed), "changed": changed}
             if isinstance(doc.get("coverage"), dict):
-                reports[name]["uncovered"] = len(doc["coverage"].get("uncovered", []))
+                coverage = doc["coverage"]
+                reports[name]["uncovered"] = len(coverage.get("uncovered", []))
+                reports[name]["read"] = f"{coverage.get('covered', 0)} of {coverage.get('files', 0)} files read"
                 reports[name]["skipped_large"] = len(doc["coverage"].get("skipped_large", []))
             if doc.get("complete") is False:
                 reports[name]["incomplete"] = True

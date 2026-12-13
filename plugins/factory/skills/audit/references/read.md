@@ -10,7 +10,7 @@ definitions). `hybrid` kinds also give `scope` (the files to read, in directory 
 
 1. Take the candidates one at a time. Open the cited line and the code it depends on, then
    keep it as a finding or list its `id` in `dropped` with a one-line reason. TODO and suppression drops also
-   need `quote`, the reason text from within 2 lines (a ticket or link for a TODO). Every candidate
+   need `quote`, the reason text from within 2 lines (an issue reference such as `#123` or `ENG-4` counts for both; a TODO needs one). Every candidate
    gets one of the two; `audit save` refuses a report that leaves one out.
 2. A kept candidate keeps its `path`, `line`, `rule` and `quote`; to change its rule or
    line, add `"candidate": "<id>"` so the kernel can match it.
@@ -21,7 +21,8 @@ definitions). `hybrid` kinds also give `scope` (the files to read, in directory 
    from the first line to the last. Do not sample, skim or stop early. Then Write the draft
    with those files added to `covered` as `{path, lines, last}` (the line count and the last
    non-empty line, which `save` checks against the file), and run `next` again until it says `done`. `save`
-   refuses in-scope files missing from `covered` unless you pass `--partial "<reason>"`.
+   refuses in-scope files missing from `covered` unless you pass `--partial "<reason>"`,
+   which is only for stopping part way after reading chunks, never instead of reading.
    Files in `scope.skipped_large` are over 1 MB; name them in `notes` instead of reading them.
 2. Look for the classes in `read_for`. Judge each problem against the file you just read and
    the code it talks about. Open the other files a problem depends on before you decide.

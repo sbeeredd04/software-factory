@@ -20,7 +20,8 @@ plugin folder: `factory audit guide` prints every rule you need.
 
 The draft is written only with the Write tool. Earlier runs wrote it with a shell heredoc
 (`cat > ... <<EOF`); that is not allowed, and the guard may block it. The only way to save
-is `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
+is `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. To change the draft,
+Write the whole file again each time; never use Edit on it (Edit is not allowed and is denied).
 
 ## Steps
 
@@ -39,7 +40,8 @@ is `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
 4. **Judge and read, chunk by chunk.** Open each candidate's line with Read and keep it as a
    finding or drop it with a one-line reason; none may be skipped. A `todo_no_ticket`,
    `bare_suppression` or `code_only_suppression` drop also needs `quote`: the reason text,
-   copied from within 2 lines of the candidate (for a TODO, its ticket id or link). The error
+   copied from within 2 lines of the candidate. An issue reference (`#123`, `owner/repo#123`,
+   `ENG-4`, a link) is a reason for a TODO or a suppression; a TODO needs one. The error
    code or the directive alone is not a reason; without a valid quote it stays a finding. In `hybrid` mode run
    `factory audit next <kind>`: it names the next chunk's `files`. Read each in full, then
    Write the whole draft again with those files added to `covered`, each as
@@ -51,8 +53,10 @@ is `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
    from `covered`, a `covered` entry whose line count or last line does not match the file,
    a finding without a file and line, a line that does not hold its
    `quote`, and a contradiction without two citations. On a refusal, fix the draft and save
-   again; never guess a line. Only when you cannot read every file (time, size), add
-   `--partial "<reason>"`; the report is then marked incomplete.
+   again; never guess a line. `--partial "<reason>"` is only for stopping part way: after
+   you have worked through chunks with `audit next` and must stop (context or budget). It is
+   never a way to skip reading, and `save` refuses it when `covered` holds no in-scope file.
+   The report is then marked incomplete with "N of M files read".
 6. **Report.** Per kind: the count by confidence, then the high findings as
    `path:line rule summary`, then whether the report is incomplete and why, and any
    `skipped_large` files (over 1 MB, not read). Point to

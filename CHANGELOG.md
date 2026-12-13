@@ -29,7 +29,8 @@ number covers the marketplace and every plugin in it.
   refuses an unjudged candidate and a citation whose file is missing, whose line is out of
   range, or whose line does not hold the finding's `quote`. It also refuses a hybrid report
   with in-scope files not covered unless given `--partial "<reason>"`, which marks the report
-  incomplete in `audit show` and `diagnose`. The flow needs only `factory` commands plus Read
+  incomplete in `audit show` and `diagnose` with "N of M files read"; `--partial` is refused
+  when no in-scope file is covered. The flow needs only `factory` commands plus Read
   and Write: `audit guide <kind>` prints the judging rules from the skill's references, the
   skill writes its draft to `.factory/audit/drafts/<kind>.json` (the one writable path under
   `.factory/audit/`) and saves with `audit save <kind> --draft`, and `audit next <kind>` names
@@ -37,7 +38,8 @@ number covers the marketplace and every plugin in it.
   `[audit] code_is_reason` (default false) decides whether an error code alone,
   as in `noqa: E402`, counts as a suppression's reason. A `todo_no_ticket`, `bare_suppression`
   or `code_only_suppression` candidate is dropped only with a `quote` of its reason from within
-  2 lines (a ticket or link for a TODO, not just the error code); otherwise `save` keeps it as
+  2 lines (an issue reference such as `#123`, `owner/repo#123` or `ENG-4` counts, and a TODO
+  needs one; the error code alone does not); otherwise `save` keeps it as
   a finding marked `drop_refused`. Each hybrid `covered` entry is `{path, lines, last}`, and
   `save` refuses one whose line count or last non-empty line does not match the file.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a

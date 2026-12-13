@@ -85,7 +85,7 @@ def test_a_partial_save_is_kept_and_shown_incomplete(repo):
     code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "ran out of time")
     assert (code, data["uncovered"], data["complete"]) == (0, {"count": 2, "files": ["lib/b.py", "web/c.js"]}, False)
     shown = run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
-    assert (shown["uncovered"], shown["incomplete"], shown["partial"]) == (2, True, "ran out of time")
+    assert (shown["uncovered"], shown["incomplete"], shown["partial"], shown["read"]) == (2, True, "ran out of time", "1 of 3 files read")
 
 
 def test_a_relative_draft_path_is_read_from_the_project_root(repo):
@@ -105,9 +105,15 @@ def test_a_full_save_is_complete_and_not_marked_incomplete(repo):
     assert "incomplete" not in run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
 
 
-def test_diagnose_carries_the_incomplete_mark(repo):
-    save(repo, "comments", {**JUDGED, "covered": []}, "--partial", "large repo")
-    assert run_cli(repo, "diagnose")[1]["audits"]["comments"]["incomplete"] is True
+def test_diagnose_carries_the_incomplete_mark_and_the_files_read(repo):
+    save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "large repo")
+    shown = run_cli(repo, "diagnose")[1]["audits"]["comments"]
+    assert (shown["incomplete"], shown["read"]) == (True, "1 of 3 files read")
+
+
+def test_a_partial_save_with_nothing_read_is_refused(repo):
+    code, data = save(repo, "comments", {**JUDGED, "covered": []}, "--partial", "large repo")
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "never instead of reading" in data["error"]["message"]
 
 
 def test_collect_names_the_draft_path_and_creates_its_folder(repo):

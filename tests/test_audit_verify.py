@@ -84,3 +84,30 @@ def test_a_save_with_a_false_covered_entry_is_refused(repo):
     ids = [c["id"] for c in run_cli(repo, "audit", "collect", "comments")[1]["candidates"]]
     code, data = save(repo, "comments", {"findings": [], "dropped": [{"ids": ids, "reason": "r"}], "covered": [entry]})
     assert (code, data["error"]["code"]) == (1, "invalid_report") and "has 10 lines" in data["error"]["message"]
+
+
+ISSUE_LINE = "resp = pool.urlopen(url)  # type: ignore[arg-type]  # urllib3#3072\n"
+REFS = (
+    "import a  # type: ignore[import]  # owner/repo#123\n"   # 1
+    "import b  # noqa: F401  # project#45\n"                # 2
+    "import c  # noqa: E402  #123\n"                        # 3
+    "import d  # pyright: ignore  # ENG-4\n"                # 4
+    "import e  # nosec  # https://example.com/issues/9\n"    # 5
+)
+
+
+def test_an_issue_reference_is_a_reason_for_a_suppression(tmp_path):
+    repo = make_repo(tmp_path / "issue", {"lib/http.py": ISSUE_LINE})
+    ids = [c["id"] for c in run_cli(repo, "audit", "collect", "comments")[1]["candidates"]]
+    assert ids, "the suppression line must be a candidate"
+    dropped = [{"ids": ids, "reason": "the issue explains the ignore", "quote": "urllib3#3072"}]
+    code, data = save(repo, "comments", {"findings": [], "dropped": dropped, "covered": covered(repo, ["lib/http.py"])})
+    assert (code, data["candidates"]["drops_refused"]) == (0, 0)
+
+
+@pytest.mark.parametrize("line, quote", [(1, "owner/repo#123"), (2, "project#45"), (3, "#123"), (4, "ENG-4"),
+                                         (5, "https://example.com/issues/9")])
+def test_each_issue_reference_form_is_a_reason(tmp_path, line, quote):
+    repo = make_repo(tmp_path / "refs", {"lib/r.py": REFS})
+    candidate = {"path": "lib/r.py", "line": line, "rule": "code_only_suppression"}
+    assert audit_verify.drop_problem(repo, candidate, quote, {}) is None

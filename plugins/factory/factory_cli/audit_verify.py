@@ -2,8 +2,8 @@
 
 A drop of a `todo_no_ticket`, `bare_suppression` or `code_only_suppression` candidate must
 quote its reason: text found within two lines of the candidate. For a TODO the quote must hold a
-ticket id or link; for a suppression it must hold at least two words that are not the
-directive or its error codes. A drop that fails stays a finding. Each `covered` entry carries
+ticket id or link; for a suppression it must hold an issue reference (#123, owner/repo#123,
+ENG-4, a link) or at least two words that are not the directive or its error codes. A drop that fails stays a finding. Each `covered` entry carries
 the file's line count and its last non-empty line, so a file counts as read only when both match.
 """
 
@@ -18,6 +18,7 @@ from factory_cli.common import FactoryError
 
 QUOTED_DROPS = ("todo_no_ticket", "bare_suppression", "code_only_suppression")
 WINDOW = 2
+MIN_TICKET = 3
 DIRECTIVE = {"noqa", "type", "ignore", "pyright", "pylint", "disable", "enable", "nosec", "eslint", "next", "line",
              "ts", "expect", "error", "nocheck", "nolint", "rubocop"}
 
@@ -39,10 +40,14 @@ def drop_problem(project: Path, candidate: dict, quote: object, cache: dict) -> 
     lines = _lines(project, rel, cache) or []
     wanted = audit_cite._norm(quote)
     window = lines[max(0, line - 1 - WINDOW): line + WINDOW]
-    if len(wanted) < audit_cite.MIN_QUOTE or not any(wanted in audit_cite._norm(text) for text in window):
+    ticket = TICKET.search(wanted)
+    shortest = MIN_TICKET if ticket else audit_cite.MIN_QUOTE
+    if len(wanted) < shortest or not any(wanted in audit_cite._norm(text) for text in window):
         return f"the quote is not on {rel} lines {max(1, line - WINDOW)}-{line + WINDOW}"
     if rule == "todo_no_ticket":
-        return None if TICKET.search(wanted) else "a TODO is dropped only by quoting its ticket id or link"
+        return None if ticket else "a TODO is dropped only by quoting its ticket id or link"
+    if ticket:
+        return None
     directive = _directive_words(lines[line - 1] if line <= len(lines) else "")
     prose = [w for w in re.findall(r"[A-Za-z]{2,}", wanted) if w.lower() not in directive]
     return None if len(prose) >= 2 else "the quote is the suppression or its error code, not a reason"

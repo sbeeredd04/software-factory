@@ -26,7 +26,8 @@ folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind
   a one-line `reason`. `save` refuses a report where a candidate from `collect` is neither a
   finding nor dropped. A `todo_no_ticket`, `bare_suppression` or `code_only_suppression` drop
   also needs `quote`: reason text copied from within 2 lines of the candidate (8 characters or
-  more; for a TODO, a ticket id like `#12` or `ENG-4`, or a link). A quote that is only the
+  more, or an issue reference: `#12`, `owner/repo#12`, `ENG-4` or a link; a TODO needs one;
+  an issue reference is also a reason for a suppression). A quote that is only the
   directive or its error code does not count. A drop that fails this is saved as a finding
   with `drop_refused` saying why. A finding matches its candidate by `rule`, `path` and `line`, or by a
   `candidate` field holding the id.
@@ -34,7 +35,8 @@ folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind
   `lines` is the file's line count and `last` its last non-empty line (or 8+ characters of
   it). `save` refuses the report when either does not match the file. `save` refuses in-scope files
   missing from it unless run with `--partial "<reason>"`, which saves the report marked
-  incomplete with those files as `uncovered`.
+  incomplete with those files as `uncovered` and "N of M files read". `--partial` is refused
+  when `covered` holds none of the in-scope files: it is for stopping part way, not for skipping.
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
   it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one space. `save`
