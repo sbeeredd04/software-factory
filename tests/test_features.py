@@ -214,3 +214,4 @@ def test_a_red_feature_test_reruns_on_the_fair_base_with_ignored_files(cli, proj
     item = next(i for i in data["evidence"] if i["check"] == "feature old")
     assert (item["result"], item["detail"].startswith("passes on the base")) == ("fail", True)
     assert (project / "value.txt").read_text() == "new\n"
+    assert len(git(project, "worktree", "list", "--porcelain").split("\n\n")) == 1  # no base worktree

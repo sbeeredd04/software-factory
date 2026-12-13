@@ -56,7 +56,8 @@ Only when the base did not move. When the change is too large to review in one g
 3. None: `gh pr create --base <integration_branch> --head <branch> --title "<type>(<scope>): <ticket title>" --body "<body>"`.
    One exists: `gh pr edit <number> --body "<body>"`.
 4. The body states the ticket id, the intent version, the tier, the verdict evidence in
-   short, and what the change does. No secrets, no home paths.
+   short, and what the change does. No secrets, no home paths. End it with the two lines of
+   seal's `report.trailers` (`Factory-Verify`, `Factory-Feature`), as they are.
 5. Read `gh pr checks <number>` once and keep the CI state as evidence: `passing` (all
    checks pass), `pending` (any still running) or `failing` (any failed). Pending is fine;
    failing goes in the report.

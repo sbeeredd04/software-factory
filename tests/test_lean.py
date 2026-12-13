@@ -338,6 +338,9 @@ def test_seal_without_a_remote_finishes_and_does_not_push(cli, project):
     record = json.loads((project / ".factory" / "runs" / f"{TICKET}.json").read_text())
     assert record["phase"] == "done" and record["claim"] is None
     assert any(event["event"] == "report" for event in record["history"])
+    verify_line, feature_line = data["report"]["trailers"]
+    assert verify_line.startswith("Factory-Verify: pass ") and feature_line == "Factory-Feature: none"
+    assert verify_line.split()[-1] not in ("unknown", "e3b0c44298fc")  # not the digest of an empty patch
 
 
 def test_seal_with_a_remote_does_not_push(cli, project, tmp_path: Path):

@@ -19,14 +19,27 @@ from factory_cli.common import Context
 DIGEST_CHARS = 12
 
 
+def _git(ctx: Context, *args: str) -> bytes | None:
+    proc = subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True)
+    return proc.stdout if proc.returncode == 0 else None
+
+
 def patch_digest(ctx: Context, base: str, head: str | None = None) -> str:
-    """sha256 prefix of `git diff --binary base [head]` (the working tree when head is None)."""
-    args = ["git", "-C", str(ctx.project), "diff", "--binary", base, *([head] if head else []), "--", ".",
-            ":(exclude).factory"]
-    proc = subprocess.run(args, capture_output=True)
-    if proc.returncode != 0:
+    """sha256 prefix of `git diff --binary base [head]`, outside .factory/. With no head the
+    working tree is the patch, so untracked files count too (path, then bytes)."""
+    digest = hashlib.sha256()
+    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory")
+    if diff is None:
         return "unknown"
-    return hashlib.sha256(proc.stdout).hexdigest()[:DIGEST_CHARS]
+    digest.update(diff)
+    if head is None:
+        listed = _git(ctx, "ls-files", "-z", "--others", "--exclude-standard", "--", ".", ":(exclude).factory")
+        for name in sorted(filter(None, (listed or b"").split(b"\0"))):
+            path = ctx.project / name.decode("utf-8", "surrogateescape")
+            digest.update(b"\0" + name + b"\0")
+            if path.is_file():
+                digest.update(path.read_bytes())
+    return digest.hexdigest()[:DIGEST_CHARS]
 
 
 def _verdict(record: dict) -> str:
