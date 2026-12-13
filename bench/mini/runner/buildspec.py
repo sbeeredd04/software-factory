@@ -37,9 +37,9 @@ def metrics(result: dict) -> dict:
 
 
 def grade_build(box, task: Path, work: str, gradebin: str, spec: Path | None = None,
-                grader: Path | None = None) -> dict:
+                grader: Path | None = None, keep_tests: bool = False) -> dict:
     """Grade the tree at work against the spec (or a staged one-session spec dir). A crash or
-    unreadable output is a fault."""
+    unreadable output is a fault. keep_tests adds passed_tests, the ids of the hidden tests that pass."""
     spec = spec or task
     home = f"/buildspec/{spec.name}"
     box.put(spec / "hidden", f"{home}/hidden")
@@ -69,6 +69,8 @@ def grade_build(box, task: Path, work: str, gradebin: str, spec: Path | None = N
         "hidden_total": len(tests),
         "hidden_tail": str(result.get("log_tail") or "")[-400:],
     }
+    if keep_tests:
+        out["passed_tests"] = sorted(t for t, ok in tests.items() if ok)
     if "timeout" == result.get("log_tail"):
         out["timed_out"] = True
     return out

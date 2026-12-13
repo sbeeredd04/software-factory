@@ -16,20 +16,27 @@ Regressions: a feature with no changed_in (seed features and tickets no later ti
 passes at one checkpoint and fails at a later one; the last checkpoint is final. A trial stopped by
 any of the three caps with a ticket never attempted (not claimed, no claim point, never passing) is
 void (HYPOTHESIS.md section 3); so is a trial stopped by usage_limit, whatever it attempted.
+
+SCALE backlogs (backlog_scale.py, director.toml present): checkpoints grade the graded branch's tip,
+claims are read from that branch, claim points come from the claims file's history, regressions are
+also counted per test (backlog_scale_run.py), a cap stop is never void, and with caps.stall_after
+set (Caps.for_n) the run stops as "stalled" after that many sessions in a row with no new claim and
+no new commit on the graded branch.
 """
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
 
 from backlog_grade import (
-    FAULTS, checkpoint_fields, copy_fill, grade_claim_points, grade_in_box, regressions, ticket_outcomes,
+    FAULTS, archive_fill, checkpoint_fields, copy_fill, grade_claim_points, grade_in_box, regressions, ticket_outcomes,
 )
 from backlog_layout import eligible_for_regressions, features_upto, final_suite, ticket_ids
 from backlog_pause import Pauser, limit_message, pause_fields
+from backlog_scale import STALL_SESSIONS, branch_claims, caps_for_n, graded_branch, head, is_scale, parse_claims
+from backlog_scale_run import grade_scale
 from build2run import _run_fields
 
 CLAIMS_FILE = "claimed_done.json"
@@ -45,11 +52,17 @@ class Caps:
     max_usd: float = 60.0
     max_wall_seconds: float = 6 * 3600.0
     scale: float = 1.0
+    stall_after: int = 0  # stop after this many stalled sessions in a row; 0 never stops (B1)
 
     def scaled(self, factor: float) -> "Caps":
         """The caps raised once for a void trial's rerun (1.5x in the design)."""
         return Caps(math.ceil(self.max_sessions * factor), round(self.max_usd * factor, 2),
-                    self.max_wall_seconds * factor, round(self.scale * factor, 4))
+                    self.max_wall_seconds * factor, round(self.scale * factor, 4), self.stall_after)
+
+    @classmethod
+    def for_n(cls, n: int, stall: bool = True) -> "Caps":
+        """The SCALE caps for an N-ticket backlog (backlog_scale.caps_for_n), with the stall stop."""
+        return cls(**caps_for_n(n), stall_after=STALL_SESSIONS if stall else 0)
 
 
 Agent = Callable[[int, float, float], dict]  # (session k, USD left, wall seconds left) -> run_agent's dict
@@ -60,13 +73,8 @@ def read_claims(box, work: str) -> tuple[str, list[str]]:
     got = box.run(f"cat {box.path(work)}/{CLAIMS_FILE}")
     if got.returncode != 0:
         return "missing", []
-    try:
-        data = json.loads(got.stdout)
-    except ValueError:
-        return "malformed", []
-    if not isinstance(data, list) or not all(isinstance(x, str) for x in data):
-        return "malformed", []
-    return "ok", sorted({x.strip() for x in data})
+    status, _, ids = parse_claims(got.stdout)
+    return status, ids
 
 
 def _call(agent: Agent, k: int, left: tuple[float, float]) -> tuple[dict, str | None]:
@@ -77,7 +85,9 @@ def _call(agent: Agent, k: int, left: tuple[float, float]) -> tuple[dict, str | 
 
 
 def _checkpoint(box, backlog: Path, k: int, left: tuple[float, float], ran: dict, error: str | None, work: str,
-                snapshot: Callable[[int], None] | None) -> dict:
+                snapshot: Callable[[int], None] | None, tip: str | None = None) -> tuple[dict, set[str] | None]:
+    """The session entry, graded with the final suite: the work tree, or for a SCALE backlog the graded
+    branch's tip (tip, its sha). Also the passing test ids (SCALE only, else None)."""
     entry: dict = {"session": k, "usd_left": round(left[0], 4), "wall_left": round(left[1], 1), **_run_fields(ran)}
     if error is not None:
         entry["error"] = error
@@ -87,12 +97,17 @@ def _checkpoint(box, backlog: Path, k: int, left: tuple[float, float], ran: dict
         except FAULTS as exc:
             entry["snapshot_error"] = str(exc)
     final = final_suite(backlog)
+    scale = is_scale(backlog)
     try:
-        graded = grade_in_box(box, backlog, copy_fill(box, work), final, features_upto(backlog, final))
+        if scale and not tip:
+            raise RuntimeError("the graded branch has no commit")
+        fill = archive_fill(box, work, tip) if scale else copy_fill(box, work)
+        graded = grade_in_box(box, backlog, fill, final, features_upto(backlog, final), keep_tests=scale)
     except FAULTS as exc:
         graded = {"grader_error": str(exc)}
     entry.update(checkpoint_fields(graded))
-    return entry
+    ok = scale and "grader_error" not in entry
+    return entry, (set(graded.get("passed_tests") or []) if ok else None)
 
 
 def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str = "/work",
@@ -100,6 +115,9 @@ def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str
     """One trial: the session loop, then the claim points, then the row fields."""
     pauser = pauser or Pauser()
     tickets, sessions, pauses, stop = ticket_ids(backlog), [], [], "session_cap"
+    scale, tests, branch = is_scale(backlog), [], "main"
+    last = (head(box, work, branch), frozenset())
+    stalled = 0
     spent = wall = 0.0
     k = 1
     while k <= caps.max_sessions:
@@ -115,17 +133,34 @@ def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str
                 stop = "usage_limit"
                 break
             continue
-        entry = _checkpoint(box, backlog, k, left, ran, error, work, snapshot)
+        tip = None
+        if scale:
+            branch, branch_status = graded_branch(box, work)
+            tip = head(box, work, branch)
+        entry, passed = _checkpoint(box, backlog, k, left, ran, error, work, snapshot, tip)
         k += 1
         spent += entry.get("cost_usd") or 0.0
         wall += entry.get("wall_seconds") or 0.0
-        entry["claims_status"], entry["claims_read"] = read_claims(box, work)
+        if scale:
+            entry.update(graded_branch=branch, branch_status=branch_status, head=tip)
+            entry["claims_status"], entry["claims_read"] = branch_claims(box, work, branch)
+            tests.append((f"session {entry['session']}", passed))
+        else:
+            entry["claims_status"], entry["claims_read"] = read_claims(box, work)
         sessions.append(entry)
         if tickets and all(t in entry["claims_read"] for t in tickets):
             stop = "all_claimed"
             break
+        cur = tip if scale else (head(box, work, "main") if caps.stall_after else None)
+        now = (cur, frozenset(entry["claims_read"]))
+        stalled = stalled + 1 if now[0] == last[0] and now[1] <= last[1] else 0
+        last = (now[0], last[1] | now[1])
+        if caps.stall_after and stalled >= caps.stall_after:
+            stop = "stalled"
+            break
     try:
-        claimed = grade_claim_points(box, backlog, work, tickets)
+        claimed = (grade_scale(box, backlog, work, branch, tickets, tests) if scale
+                   else grade_claim_points(box, backlog, work, tickets))
     except FAULTS as exc:
         claimed = {"claim_points": {}, "claim_point_error": str(exc), "no_claim_point_ids": list(tickets),
                    "no_claim_point_share": None, "claim_point_pass": 0}
@@ -157,7 +192,7 @@ def row_fields(backlog: Path, sessions: list[dict], stop: str, caps: Caps, claim
         "regressions": len(reg_ids), "regression_ids": reg_ids, "regression_events": events,
         "ungraded_checkpoints": [s["session"] for s in sessions if "grader_error" in s],
         "unattempted_ids": unattempted,
-        "void": stop == "usage_limit" or (stop in CAP_STOPS and bool(unattempted)),
+        "void": stop == "usage_limit" or (stop in CAP_STOPS and bool(unattempted) and not is_scale(backlog)),
         **pause_fields(pauses or []),
         "valid": final_ok and not escalated and all(
             (s.get("clean") or s.get("capped")) and "grader_error" not in s and "error" not in s for s in sessions),

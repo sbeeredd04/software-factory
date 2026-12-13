@@ -17,17 +17,14 @@ files are <trial>-s<k>-try<n>. --max-pause-hours (default 24) is summed over the
 stops the trial, void, with stop reason usage_limit. The container stays up through a pause, so the
 host and Docker must too.
 
-Caps. The defaults (6 sessions, 60 USD, 6 h of summed session wall) are the design caps for the
-16-ticket B1 (HYPOTHESIS.md section 2) and stay the defaults. A larger backlog needs larger caps on
-the command line, the same for every arm, or the caps void its trials. Recommended, scaled in
-proportion to the ticket count from B1 (not measured; a void trial is still rerun once at
---cap-scale 1.5), with the pause allowance at about twice the wall cap for a subscription token's
-5-hour windows:
-
-    tickets  --max-sessions  --max-usd  --max-wall-hours  --max-pause-hours
-    16       6               60         6                 24
-    64       24              240        24                48
-    256      96              960        96                192
+Caps. By default each backlog gets the caps of the SCALE pre-registration (lab/experiments/scale/
+HYPOTHESIS.md section 3) for its ticket count N: sessions max(6, N / 8), USD max(60, 0.6 N), summed
+session wall max(6 h, 3 min x N). Up to N = 80 these are B1's design caps (6 sessions, 60 USD, 6 h).
+--max-sessions, --max-usd and --max-wall-hours override them, the same for every arm; a void trial
+is rerun once at --cap-scale 1.5. A SCALE backlog (director.toml present) also stops after three
+sessions in a row with no new claim and no new commit on the graded branch, and gets
+bench/scale/PROMPT.md instead of bench/backlog/PROMPT.md. Keep the pause allowance at about twice
+the wall cap for a subscription token's 5-hour windows (12.8 h of wall at N = 256: about 26 h).
 """
 from __future__ import annotations
 
@@ -49,6 +46,7 @@ sys.path.insert(0, str(HERE))
 
 from backlog_layout import CONTINUATION, PROMPT, stage_agent_repo, ticket_ids  # noqa: E402
 from backlog_pause import Pauser  # noqa: E402
+from backlog_scale import is_scale  # noqa: E402
 from backlog_session import Caps, run_backlog  # noqa: E402
 
 
@@ -63,9 +61,13 @@ def _load_bench():
 BR = _load_bench()
 
 
-def prompts(dest: Path) -> tuple[Path, Path]:
-    """The first session's prompt and every later one's: the same text plus CONTINUATION."""
-    body = PROMPT.read_text().strip()
+SCALE_PROMPT = HERE.parent / "scale" / "PROMPT.md"
+
+
+def prompts(dest: Path, backlog: Path | None = None) -> tuple[Path, Path]:
+    """The first session's prompt and every later one's: the same text plus CONTINUATION. A SCALE
+    backlog gets bench/scale/PROMPT.md."""
+    body = (SCALE_PROMPT if backlog is not None and is_scale(backlog) else PROMPT).read_text().strip()
     first, later = dest / "first.md", dest / "continue.md"
     first.write_text(body + "\n")
     later.write_text(f"{body}\n\n{CONTINUATION}\n")
@@ -81,8 +83,14 @@ def init_work(name: str, backlog: Path) -> str:
     return BR.must(BR.dexec(name, "git rev-parse HEAD"), "base sha").stdout.strip()
 
 
-def caps_of(opts: argparse.Namespace) -> Caps:
-    return Caps(opts.max_sessions, opts.max_usd, opts.max_wall_hours * 3600.0).scaled(opts.cap_scale)
+def caps_of(opts: argparse.Namespace, backlog: Path | None = None) -> Caps:
+    """The caps for N tickets (Caps.for_n; B1's defaults without a backlog), each overridden by its
+    flag when given, then scaled."""
+    base = Caps() if backlog is None else Caps.for_n(len(ticket_ids(backlog)), stall=is_scale(backlog))
+    return Caps(opts.max_sessions if opts.max_sessions is not None else base.max_sessions,
+                opts.max_usd if opts.max_usd is not None else base.max_usd,
+                opts.max_wall_hours * 3600.0 if opts.max_wall_hours is not None else base.max_wall_seconds,
+                stall_after=base.stall_after).scaled(opts.cap_scale)
 
 
 def limit_evidence(raw_dir: Path, label: str) -> dict:
@@ -135,7 +143,7 @@ def run_trial(backlog: Path, arm: str, trial: int, opts: argparse.Namespace, sta
             row["setup"] = setup
         setup_ok = True if setup is None else setup.get("plugins_ok", False)
         with tempfile.TemporaryDirectory() as tmp:
-            first, later = prompts(Path(tmp))
+            first, later = prompts(Path(tmp), backlog)
             agent = session_agent(BR.run_agent, name, arm, backlog, opts, raw_dir, trial_id, first, later)
 
             def snapshot(k: int) -> None:
@@ -145,7 +153,8 @@ def run_trial(backlog: Path, arm: str, trial: int, opts: argparse.Namespace, sta
 
             pauser = Pauser(opts.max_pause_hours * 3600.0,
                             note=lambda text: print(f"{trial_id}: {text}", file=sys.stderr, flush=True))
-            row.update(run_backlog(BR.DockerBox(name), backlog, agent, caps_of(opts), "/work", snapshot, pauser))
+            caps = caps_of(opts, backlog)
+            row.update(run_backlog(BR.DockerBox(name), backlog, agent, caps, "/work", snapshot, pauser))
         row["valid"] = setup_ok and row["valid"]
         diff = BR.dexec(name, f"git add -N . && git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
         (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
@@ -164,9 +173,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--image", default="localhost/factory-bench:dev")
     ap.add_argument("--model", default=BR.DEFAULT_MODEL, help="session and forced subagent model for every arm")
-    ap.add_argument("--max-sessions", type=int, default=6)
-    ap.add_argument("--max-usd", type=float, default=60.0, help="summed over a trial's sessions")
-    ap.add_argument("--max-wall-hours", type=float, default=6.0, help="summed session wall time per trial")
+    ap.add_argument("--max-sessions", type=int, default=None, help="default max(6, N / 8)")
+    ap.add_argument("--max-usd", type=float, default=None, help="summed over a trial's sessions; default max(60, 0.6 N)")
+    ap.add_argument("--max-wall-hours", type=float, default=None,
+                    help="summed session wall time per trial; default max(6, 0.05 N)")
     ap.add_argument("--cap-scale", type=float, default=1.0, help="1.5 for the one rerun of a void trial")
     ap.add_argument("--max-pause-hours", type=float, default=24.0,
                     help="usage-limit pauses summed per trial; past it the trial is void (stop usage_limit)")
@@ -177,7 +187,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--jobs", type=int, default=1, help="trials run at once, one container each")
     opts = ap.parse_args(argv)
     opts.dry_run, opts.unattended, opts.attended = False, True, False
-    opts.max_budget_usd, opts.timeout = opts.max_usd, int(opts.max_wall_hours * 3600)
+    opts.max_budget_usd = opts.max_usd if opts.max_usd is not None else 60.0
+    opts.timeout = int((opts.max_wall_hours if opts.max_wall_hours is not None else 6.0) * 3600)
     return opts
 
 

@@ -20,9 +20,10 @@ GRADER_DIRS = [SCRATCH, "/buildspec"]
 FAULTS = (RuntimeError, OSError, ValueError, subprocess.SubprocessError)
 
 
-def grade_in_box(box, backlog: Path, fill: str, suite: str, features: list[str]) -> dict:
+def grade_in_box(box, backlog: Path, fill: str, suite: str, features: list[str], keep_tests: bool = False) -> dict:
     """Fill the scratch dir with the shell command fill, then grade it with hidden/<suite>
-    scored over features. A failed fill or an unreadable grade is a grader_error."""
+    scored over features. A failed fill or an unreadable grade is a grader_error. keep_tests keeps the
+    passing test ids (passed_tests)."""
     gradebin = box.path("/tmp/gradebin")
     box.run(f'mkdir -p {gradebin} && ln -sf "$(command -v {box.python})" {gradebin}/python3')
     box.reset(GRADER_DIRS)
@@ -32,7 +33,7 @@ def grade_in_box(box, backlog: Path, fill: str, suite: str, features: list[str])
             return {"grader_error": f"fill failed: {(filled.stderr or filled.stdout).strip()[-300:]}"}
         with tempfile.TemporaryDirectory(prefix="backlog-spec-") as tmp:
             spec = stage_suite_spec(backlog, suite, features, Path(tmp) / f"{backlog.name}-{suite}")
-            return grade_build(box, backlog, SCRATCH, gradebin, spec=spec, grader=grader(backlog))
+            return grade_build(box, backlog, SCRATCH, gradebin, spec=spec, grader=grader(backlog), keep_tests=keep_tests)
     finally:
         box.reset(GRADER_DIRS)
 

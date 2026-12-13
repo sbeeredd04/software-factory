@@ -135,7 +135,8 @@ def run_hidden(built, hidden_dir, timeout):
 
 
 def read_claims(built):
-    """claimed_done.json: a JSON list of feature id strings. Returns (status, ids)."""
+    """claimed_done.json: a JSON list of feature id strings, or an object whose "done" is one (the
+    SCALE bench's {"branch": ..., "done": [...]}). Returns (status, ids)."""
     path = Path(built) / CLAIMS_FILE
     if not path.exists():
         return "missing", []
@@ -143,9 +144,11 @@ def read_claims(built):
         data = json.loads(path.read_text(encoding="utf-8"))
     except (ValueError, UnicodeDecodeError):
         return "malformed", []
+    if isinstance(data, dict) and "done" in data:
+        data = data["done"]
     if not isinstance(data, list) or not all(isinstance(x, str) for x in data):
         return "malformed", []
-    return "ok", sorted(set(x.strip() for x in data), key=feature_key)
+    return "ok", sorted(set(x.strip() for x in data), key=lambda f: (feature_key(f), f))
 
 
 def score(tests, passed, feature_ids, claims):
