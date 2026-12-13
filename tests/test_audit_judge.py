@@ -1,13 +1,15 @@
-"""`audit save` refuses a report that leaves a kernel candidate unjudged and records uncovered files."""
+"""`audit save` refuses unjudged candidates and unread files; `guide` and `next` keep the flow single-command."""
 
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from conftest import run_cli
+from conftest import CLI, run_cli
 from dynrepos import make_repo
 
 REPO = {
@@ -25,10 +27,20 @@ def repo(tmp_path) -> Path:
     return make_repo(tmp_path / "judge", REPO)
 
 
-def save(root: Path, kind: str, draft: dict) -> tuple[int, dict]:
-    path = root.parent / f"{kind}.draft.json"
+ALL = ["lib/a.py", "lib/b.py", "web/c.js"]
+JUDGED = {"findings": [], "dropped": [{"ids": [TODO, BARE, CODE], "reason": "r"}]}
+
+
+def write_draft(root: Path, kind: str, draft: dict) -> Path:
+    path = root / ".factory" / "audit" / "drafts" / f"{kind}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"kind": kind, **draft}))
-    code, data, _ = run_cli(root, "audit", "save", kind, "--file", str(path))
+    return path
+
+
+def save(root: Path, kind: str, draft: dict, *extra: str) -> tuple[int, dict]:
+    path = write_draft(root, kind, draft)
+    code, data, _ = run_cli(root, "audit", "save", kind, "--draft", str(path.relative_to(root)), *extra)  # project-relative
     return code, data
 
 
@@ -62,11 +74,90 @@ def test_candidates_kept_by_id_or_candidate_field_and_dropped_are_counted(repo):
     assert (code, data["candidates"], data["uncovered"]["count"]) == (0, {"candidates": 3, "kept": 2, "dropped": 1}, 0)
 
 
-def test_in_scope_files_no_pass_covered_are_reported(repo):
-    draft = {"findings": [], "dropped": [{"ids": [TODO, BARE, CODE], "reason": "r"}], "covered": ["lib/a.py"]}
-    code, data = save(repo, "comments", draft)
-    assert (code, data["uncovered"]) == (0, {"count": 2, "files": ["lib/b.py", "web/c.js"]})
-    assert run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]["uncovered"] == 2
+def test_a_hybrid_save_with_unread_files_is_refused_and_names_them(repo):
+    code, data = save(repo, "comments", {**JUDGED, "covered": ["lib/a.py"]})
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+    assert "lib/b.py, web/c.js" in data["error"]["message"] and "--partial" in data["error"]["message"]
+
+
+def test_a_partial_save_is_kept_and_shown_incomplete(repo):
+    code, data = save(repo, "comments", {**JUDGED, "covered": ["lib/a.py"]}, "--partial", "ran out of time")
+    assert (code, data["uncovered"], data["complete"]) == (0, {"count": 2, "files": ["lib/b.py", "web/c.js"]}, False)
+    shown = run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
+    assert (shown["uncovered"], shown["incomplete"], shown["partial"]) == (2, True, "ran out of time")
+
+
+def test_a_relative_draft_path_is_read_from_the_project_root(repo):
+    write_draft(repo, "comments", {**JUDGED, "covered": ALL})
+    out = subprocess.run([sys.executable, str(CLI), "--project", str(repo), "audit", "save", "comments", "--draft",
+                          ".factory/audit/drafts/comments.json"], cwd=repo / "lib", capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout
+
+
+def test_a_partial_save_needs_a_reason(repo):
+    assert save(repo, "comments", {**JUDGED, "covered": []}, "--partial", " ")[0] == 1
+
+
+def test_a_full_save_is_complete_and_not_marked_incomplete(repo):
+    code, data = save(repo, "comments", {**JUDGED, "covered": ALL})
+    assert (code, data["complete"]) == (0, True)
+    assert "incomplete" not in run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
+
+
+def test_diagnose_carries_the_incomplete_mark(repo):
+    save(repo, "comments", {**JUDGED, "covered": []}, "--partial", "large repo")
+    assert run_cli(repo, "diagnose")[1]["audits"]["comments"]["incomplete"] is True
+
+
+def test_collect_names_the_draft_path_and_creates_its_folder(repo):
+    data = run_cli(repo, "audit", "collect", "comments")[1]
+    assert data["draft"] == ".factory/audit/drafts/comments.json" and (repo / ".factory/audit/drafts").is_dir()
+
+
+def test_next_walks_the_chunks_the_draft_has_not_covered(repo):
+    first = run_cli(repo, "audit", "next", "comments")[1]
+    assert (first["chunk"], first["files"], first["chunks_left"], first["done"]) == (1, ["lib/a.py", "lib/b.py"], 2, False)
+    write_draft(repo, "comments", {"covered": ["lib/a.py", "lib/b.py"]})
+    second = run_cli(repo, "audit", "next", "comments")[1]
+    assert (second["chunk"], second["files"], second["uncovered"]) == (2, ["web/c.js"], 1)
+    write_draft(repo, "comments", {"covered": ALL})
+    assert run_cli(repo, "audit", "next", "comments")[1]["done"] is True
+
+
+def test_a_save_removes_the_draft_so_the_next_audit_starts_at_chunk_one(repo):
+    assert save(repo, "comments", {**JUDGED, "covered": ALL})[0] == 0
+    assert not (repo / ".factory/audit/drafts/comments.json").exists()
+    assert run_cli(repo, "audit", "next", "comments")[1]["chunk"] == 1
+
+
+def test_files_over_the_size_limit_are_recorded_not_dropped(tmp_path):
+    root = make_repo(tmp_path / "big", {**REPO, "lib/huge.py": "x = 1\n" * 200_000})
+    code, data = save(root, "comments", {**JUDGED, "covered": ALL})
+    assert (code, data["skipped_large"]) == (0, ["lib/huge.py"])
+    assert run_cli(root, "audit", "show", "comments")[1]["reports"]["comments"]["skipped_large"] == 1
+
+
+def test_next_refuses_a_kind_without_scope(repo):
+    code, data, _ = run_cli(repo, "audit", "next", "deadcode")
+    assert (code, data["error"]["code"]) == (1, "no_scope")
+
+
+@pytest.mark.parametrize("kind, needle", [
+    ("comments", "code_only_suppression"), ("comments", "covered"), ("docs", "dead_anchor"),
+    ("deadcode", "unreferenced"), ("setup", "ci_local_mismatch"), ("apply", "factory:start"),
+])
+def test_guide_prints_the_rules_for_a_kind(repo, kind, needle):
+    code, data, raw = run_cli(repo, "audit", "guide", kind)
+    assert code == 0 and needle in data["guide"], raw
+
+
+def test_guide_for_comments_leaves_out_other_kinds_reading_rules(repo):
+    text = run_cli(repo, "audit", "guide", "comments")[1]["guide"]
+    assert "## comments" in text and "## deadcode" not in text and "## docs and instructions" not in text
+
+
+def test_guide_refuses_an_unknown_kind(repo):
+    assert run_cli(repo, "audit", "guide", "bogus")[1]["error"]["code"] == "invalid_kind"
 
 
 def test_deadcode_is_judged_without_a_scope(repo):

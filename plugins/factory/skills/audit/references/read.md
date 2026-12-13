@@ -16,13 +16,15 @@ definitions). `hybrid` kinds also give `scope` (the files to read, in directory 
 
 ## How to read (hybrid)
 
-1. Take the chunks in `scope.chunks` one at a time. Read every file in a chunk in full, from the
-   first line to the last. Do not sample, skim or stop early. Add each file you read to
-   `covered`; `save` reports the in-scope files missing from it. Files in
-   `scope.skipped_large` are over 1 MB; name them in `notes` instead of reading them.
+1. Run `factory audit next <kind>` for the next chunk's `files`. Read every file in it in full,
+   from the first line to the last. Do not sample, skim or stop early. Then Write the draft
+   with those files added to `covered`, and run `next` again until it says `done`. `save`
+   refuses in-scope files missing from `covered` unless you pass `--partial "<reason>"`.
+   Files in `scope.skipped_large` are over 1 MB; name them in `notes` instead of reading them.
 2. Look for the classes in `read_for`. Judge each problem against the file you just read and
    the code it talks about. Open the other files a problem depends on before you decide.
 3. Never edit, create, move or delete a project file, and never run the project's commands.
+   Use one `factory` command per Bash call, and Read and Write; no pipelines, loops or heredocs.
 
 Precision matters as much as recall. Many lines look like problems and are not. Report a
 finding only when you can say, from what you read, why it is a problem. When unsure, leave it

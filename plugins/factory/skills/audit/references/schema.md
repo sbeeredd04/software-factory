@@ -1,6 +1,7 @@
 # Saved audit JSON
 
-Write this JSON to `.factory/cache/audit-<kind>.draft.json`, then `factory audit save`.
+Write this JSON with the Write tool to `.factory/audit/drafts/<kind>.json` (`collect` creates the
+folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
 
 ```json
 {
@@ -23,8 +24,9 @@ Write this JSON to `.factory/cache/audit-<kind>.draft.json`, then `factory audit
   a one-line `reason`. `save` refuses a report where a candidate from `collect` is neither a
   finding nor dropped. A finding matches its candidate by `rule`, `path` and `line`, or by a
   `candidate` field holding the id.
-- `covered` (hybrid kinds) lists the files you read in full; `save` records the in-scope files
-  missing from it as `uncovered`.
+- `covered` (hybrid kinds) lists the files you read in full. `save` refuses in-scope files
+  missing from it unless run with `--partial "<reason>"`, which saves the report marked
+  incomplete with those files as `uncovered`.
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
   it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one space. `save`

@@ -59,13 +59,14 @@ def test_harness_names_keys_and_never_values(tmp_path):
     assert TOKEN not in (root / ".factory/audit/harness.json").read_text()
 
 
-def test_collect_writes_nothing(tmp_path):
+def test_collect_writes_only_the_ignored_drafts_folder(tmp_path):
     root = make_repo(tmp_path / "ro", {**PYTHON_PYTEST, "README.md": "See [gone](docs/gone.md).\n", "docs/a.md": "# A\n"})
     for kind in ("setup", "harness", "instructions", "comments", "docs", "deadcode"):
         code, data, raw = run_cli(root, "audit", "collect", kind)
         assert code == 0, raw
     status = subprocess.run(["git", "status", "--porcelain", "--ignored"], cwd=root, capture_output=True, text=True).stdout
-    assert status == ""
+    written = sorted(p.relative_to(root).as_posix() for p in (root / ".factory").rglob("*"))
+    assert (status, written) == ("!! .factory/\n", [".factory/audit", ".factory/audit/.gitignore", ".factory/audit/drafts"])
 
 
 def test_collect_and_save_work_in_an_empty_directory_that_is_not_a_repo(tmp_path):

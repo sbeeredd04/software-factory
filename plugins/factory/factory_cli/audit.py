@@ -1,15 +1,19 @@
 """`factory audit`: collect facts for a read-only audit, and save the judged report.
 
-`audit collect KIND` reads the repo and prints candidates; it writes nothing and runs no project
-command (the setup kind reads the recipe that `factory profile prove` wrote). The mode says how
-the skill judges: `facts` (setup, harness) from the facts; `judge` (deadcode) every candidate
+`audit collect KIND` reads the repo and prints candidates; it runs no project command (the setup
+kind reads the recipe that `factory profile prove` wrote) and writes only the empty
+`.factory/audit/drafts/` folder, where the skill writes its draft with a file tool. The mode says
+how the skill judges: `facts` (setup, harness) from the facts; `judge` (deadcode) every candidate
 one by one; `hybrid` (instructions, comments, docs) every candidate plus a read of the files in
-`scope`, chunked by directory, for the `read_for` classes no rule can find. `audit save KIND
---file F` refuses a citation that does not hold (audit_cite) and, for judge and hybrid kinds, a
-report that leaves a candidate unjudged; it records the in-scope files no pass covered, and stores the report at
-`.factory/audit/<kind>.json` with the commit and the sha256 of every file a finding cites. Saved
-reports are not tracked: the folder carries its own `.gitignore`. `audit show` lists saved reports
-and marks one stale when a cited file changed. Nothing here changes the project's own files.
+`scope`, chunked by directory, for the `read_for` classes no rule can find; `audit next KIND`
+names the next chunk the draft has not covered. `audit save KIND --draft F` refuses a citation
+that does not hold (audit_cite), a report that leaves a candidate unjudged and, unless
+`--partial REASON` is given, a hybrid report with in-scope files not covered. It stores the report
+at `.factory/audit/<kind>.json` with the commit and the sha256 of every file a finding cites.
+Saved reports are not tracked: the folder carries its own `.gitignore`. `audit show` lists saved
+reports, marks one stale when a cited file changed and incomplete when it was saved partial.
+`audit guide KIND` prints the judging rules (audit_guide). Nothing here changes the project's own
+files.
 """
 
 from __future__ import annotations
@@ -20,7 +24,9 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import audit_cite, audit_comments, audit_dead, audit_harness, audit_refs, audit_scope, config, facts, profile
+from factory_cli import (
+    audit_cite, audit_comments, audit_dead, audit_guide, audit_harness, audit_refs, audit_scope, config, facts, profile,
+)
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, shown, write_json
 
 KINDS = ("setup", "harness", "instructions", "comments", "docs", "deadcode")
@@ -35,6 +41,7 @@ SHOWN = 20
 CONFIDENCE = ("high", "medium", "low", "doubt")
 TWO_CITES = ("contradiction", "duplicate_rule")
 AUDIT_DIR = "audit"
+DRAFTS = "drafts"
 
 
 def _kind(kind: str) -> str:
@@ -148,8 +155,22 @@ def _body(ctx: Context, kind: str, files: list[str]) -> dict:
     return audit_dead.collect(ctx.project, files)
 
 
+def _folder(ctx: Context) -> Path:
+    """.factory/audit/ with its drafts folder; git ignores both."""
+    folder = ctx.state / AUDIT_DIR
+    (folder / DRAFTS).mkdir(parents=True, exist_ok=True)
+    if not (folder / ".gitignore").is_file():
+        atomic_write(folder / ".gitignore", "*\n")
+    return folder
+
+
+def draft_path(ctx: Context, kind: str) -> Path:
+    return ctx.state / AUDIT_DIR / DRAFTS / f"{kind}.json"
+
+
 def collect(ctx: Context, kind: str) -> dict:
     _kind(kind)
+    _folder(ctx)
     files = facts.git_files(ctx.project)
     body = _body(ctx, kind, files)
     candidates = body.pop("findings")
@@ -157,7 +178,8 @@ def collect(ctx: Context, kind: str) -> dict:
         audit_cite.attach_quotes(ctx.project, candidates)
     for item in candidates:
         item["id"] = candidate_id(item)
-    out = {"kind": kind, "commit": _head(ctx.project), "mode": MODES[kind], "candidates": candidates}
+    out = {"kind": kind, "commit": _head(ctx.project), "mode": MODES[kind], "draft": shown(ctx, draft_path(ctx, kind)),
+           "candidates": candidates}
     if MODES[kind] == "hybrid":
         out["read_for"] = READ_FOR[kind]
         out["scope"] = audit_scope.scope(ctx.project, kind, files)
@@ -217,8 +239,21 @@ def _dropped(doc: dict) -> dict[str, str]:
     return reasons
 
 
-def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict]) -> dict:
-    """Refuse a report that leaves a kernel candidate unjudged; count kept and dropped."""
+def _covered(doc: dict) -> list[str]:
+    covered = doc.get("covered", [])
+    if not isinstance(covered, list) or not all(isinstance(p, str) for p in covered):
+        raise FactoryError("invalid_report", "covered must be a list of the files read in full")
+    return covered
+
+
+def _chunks(ctx: Context, kind: str, files: list[str]) -> tuple[list[list[str]], list[str]]:
+    """The scope's chunk file lists, and the in-scope files over the size limit that no chunk holds."""
+    scope = audit_scope.scope(ctx.project, kind, files) or {"chunks": []}
+    return [chunk["files"] for chunk in scope["chunks"]], scope.get("skipped_large", [])
+
+
+def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: str | None) -> dict:
+    """Refuse a report that leaves a kernel candidate unjudged or, unless partial, an in-scope file unread."""
     files = facts.git_files(ctx.project)
     body = _body(ctx, kind, files)
     ids = [candidate_id(item) for item in body["findings"]]
@@ -231,13 +266,20 @@ def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict]) -> dict:
                                              f"list it in dropped with a reason): {', '.join(missing[:SHOWN])}{more}")
     judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept), "dropped": len(set(ids) & set(dropped))}
     if MODES[kind] == "hybrid":
-        covered = doc.get("covered", [])
-        if not isinstance(covered, list) or not all(isinstance(p, str) for p in covered):
-            raise FactoryError("invalid_report", "covered must be a list of the files read in full")
-        scope = audit_scope.scope(ctx.project, kind, files) or {"chunks": []}
-        in_scope = [rel for chunk in scope["chunks"] for rel in chunk["files"]]
-        judged["coverage"] = {"files": len(in_scope), "covered": len(set(in_scope) & set(covered)),
-                              "uncovered": [rel for rel in in_scope if rel not in set(covered)]}
+        covered = set(_covered(doc))
+        chunks, too_large = _chunks(ctx, kind, files)
+        in_scope = [rel for chunk in chunks for rel in chunk]
+        uncovered = [rel for rel in in_scope if rel not in covered]
+        if uncovered and not partial:
+            more = f" and {len(uncovered) - SHOWN} more" if len(uncovered) > SHOWN else ""
+            raise FactoryError("invalid_report", f"{len(uncovered)} of {len(in_scope)} in-scope files are not in covered: "
+                                                 f"{', '.join(uncovered[:SHOWN])}{more}. Read them (factory audit next "
+                                                 f"{kind} gives the next chunk) or save with --partial \"<reason>\"")
+        judged["coverage"] = {"files": len(in_scope), "covered": len(in_scope) - len(uncovered), "uncovered": uncovered,
+                              "skipped_large": too_large}
+        judged["complete"] = not uncovered
+        if uncovered:
+            judged["partial"] = partial
     return judged
 
 
@@ -247,28 +289,55 @@ def _cited(findings: list[dict]) -> list[str]:
     return sorted(paths)
 
 
-def save(ctx: Context, kind: str, source: Path) -> dict:
+def save(ctx: Context, kind: str, source: Path, partial: str | None = None) -> dict:
     _kind(kind)
+    source = source if source.is_absolute() else ctx.project / source
+    if partial is not None and not partial.strip():
+        raise FactoryError("invalid_report", "--partial needs a reason")
     try:
         doc = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
     findings = validate(kind, doc, ctx.project)
-    judged = _judged(ctx, kind, doc, findings) if MODES[kind] != "facts" else {}
-    folder = ctx.state / AUDIT_DIR
-    if not (folder / ".gitignore").is_file():
-        atomic_write(folder / ".gitignore", "*\n")
+    judged = _judged(ctx, kind, doc, findings, partial) if MODES[kind] != "facts" else {}
+    folder = _folder(ctx)
     report = {"schema": 1, "kind": kind, "commit": _head(ctx.project), "saved_at": now(),
               "findings": findings, "notes": doc.get("notes", ""), **judged,
               "inputs": facts.hashes(ctx.project, _cited(findings))}
     path = folder / f"{kind}.json"
     write_json(path, report)
+    draft_path(ctx, kind).unlink(missing_ok=True)  # the next audit of this kind starts from chunk 1
     out = {"path": shown(ctx, path), "kind": kind, "findings": len(findings)}
     if judged:
         out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped")}
     if "coverage" in judged:
         uncovered = judged["coverage"]["uncovered"]
         out["uncovered"] = {"count": len(uncovered), "files": uncovered[:SHOWN]}
+        out["complete"] = judged["complete"]
+        out["skipped_large"] = judged["coverage"]["skipped_large"]
+    return out
+
+
+def next_chunk(ctx: Context, kind: str, draft: Path | None) -> dict:
+    """The first scope chunk with files the draft's covered list lacks; done when there is none."""
+    _kind(kind)
+    if MODES[kind] != "hybrid":
+        raise FactoryError("no_scope", f"audit kind {kind} has no files to read; judge its candidates")
+    source = draft_path(ctx, kind) if draft is None else draft if draft.is_absolute() else ctx.project / draft
+    covered: set[str] = set()
+    if source.is_file():
+        try:
+            doc = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
+        covered = set(_covered(doc if isinstance(doc, dict) else {}))
+    chunks, too_large = _chunks(ctx, kind, facts.git_files(ctx.project))
+    left = [(n, [rel for rel in chunk if rel not in covered]) for n, chunk in enumerate(chunks, 1)]
+    left = [(n, files) for n, files in left if files]
+    out = {"kind": kind, "draft": shown(ctx, source), "chunks": len(chunks), "chunks_left": len(left),
+           "uncovered": sum(len(files) for _, files in left), "done": not left, "skipped_large": too_large}
+    if left:
+        out["chunk"], out["files"] = left[0]
     return out
 
 
@@ -286,22 +355,36 @@ def show(ctx: Context, kind: str | None) -> dict:
                              "findings": len(doc.get("findings", [])), "stale": bool(changed), "changed": changed}
             if isinstance(doc.get("coverage"), dict):
                 reports[name]["uncovered"] = len(doc["coverage"].get("uncovered", []))
+                reports[name]["skipped_large"] = len(doc["coverage"].get("skipped_large", []))
+            if doc.get("complete") is False:
+                reports[name]["incomplete"] = True
+                reports[name]["partial"] = doc.get("partial")
         except (FactoryError, AttributeError, TypeError) as exc:
             reports[name] = {"error": str(exc)}
     return {"reports": reports}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `audit collect`, `audit save` and `audit show`."""
+    """Add `audit collect`, `save`, `show`, `guide` and `next`."""
     parser = sub.add_parser("audit", help="collect audit facts read-only; save and show judged reports")
     audit_sub = parser.add_subparsers(dest="audit_command", required=True)
-    collect_cmd = audit_sub.add_parser("collect", help="print candidate findings for one kind; writes nothing")
+    collect_cmd = audit_sub.add_parser("collect", help="print candidates for one kind; creates only the drafts folder")
     collect_cmd.add_argument("kind", metavar="KIND", help="setup, harness, instructions, comments, docs or deadcode")
     collect_cmd.set_defaults(func=lambda args, ctx: collect(ctx, args.kind))
     save_cmd = audit_sub.add_parser("save", help="validate a judged report and store it under .factory/audit/")
     save_cmd.add_argument("kind", metavar="KIND", help="the audit kind the report is for")
-    save_cmd.add_argument("--file", required=True, type=Path, metavar="F", help="the report JSON")
-    save_cmd.set_defaults(func=lambda args, ctx: save(ctx, args.kind, args.file))
+    source = save_cmd.add_mutually_exclusive_group(required=True)
+    source.add_argument("--draft", type=Path, metavar="F", help="the judged draft, .factory/audit/drafts/KIND.json")
+    source.add_argument("--file", type=Path, metavar="F", help="the same as --draft")
+    save_cmd.add_argument("--partial", metavar="REASON", help="save a hybrid report with in-scope files unread")
+    save_cmd.set_defaults(func=lambda args, ctx: save(ctx, args.kind, args.draft or args.file, args.partial))
+    guide_cmd = audit_sub.add_parser("guide", help="print the judging rules for one kind, or apply")
+    guide_cmd.add_argument("kind", metavar="KIND", help="an audit kind, or apply")
+    guide_cmd.set_defaults(func=lambda args, ctx: audit_guide.guide(ctx, args.kind, KINDS, MODES.get(args.kind)))
+    next_cmd = audit_sub.add_parser("next", help="the next scope chunk the draft has not covered")
+    next_cmd.add_argument("kind", metavar="KIND", help="instructions, comments or docs")
+    next_cmd.add_argument("--draft", type=Path, metavar="F", help="default .factory/audit/drafts/KIND.json")
+    next_cmd.set_defaults(func=lambda args, ctx: next_chunk(ctx, args.kind, args.draft))
     show_cmd = audit_sub.add_parser("show", help="saved reports, with stale ones marked")
     show_cmd.add_argument("kind", nargs="?", metavar="KIND", help="one kind; default every kind")
     show_cmd.set_defaults(func=lambda args, ctx: show(ctx, args.kind))

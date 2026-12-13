@@ -19,7 +19,7 @@ number covers the marketplace and every plugin in it.
   files at HEAD. Exit 126 or 127, zero tests counted or a missing script marks a command
   broken. Only recognised runner calls or recorded checks are run. `factory begin` and
   `factory verify` re-prove a stale recipe and report it; with no recipe they are unchanged.
-- `factory audit collect`, `audit save` and `audit show`: six read-only audit kinds (setup,
+- `factory audit collect`, `audit save`, `audit show`, `audit guide` and `audit next`: six read-only audit kinds (setup,
   harness, instructions, comments, docs, deadcode). Saved reports live in `.factory/audit/`,
   which git ignores by default. For instructions, comments, docs and deadcode the pattern rules
   list every candidate of the classes they can enumerate (paths, links, commands, CLI flags,
@@ -27,8 +27,14 @@ number covers the marketplace and every plugin in it.
   reason; for instructions, comments and docs it also reads every file in scope (`collect`
   gives the files in directory chunks) for the classes only a read finds. `audit save`
   refuses an unjudged candidate and a citation whose file is missing, whose line is out of
-  range, or whose line does not hold the finding's `quote`, and records the in-scope files no
-  pass covered. `[audit] code_is_reason` (default false) decides whether an error code alone,
+  range, or whose line does not hold the finding's `quote`. It also refuses a hybrid report
+  with in-scope files not covered unless given `--partial "<reason>"`, which marks the report
+  incomplete in `audit show` and `diagnose`. The flow needs only `factory` commands plus Read
+  and Write: `audit guide <kind>` prints the judging rules from the skill's references, the
+  skill writes its draft to `.factory/audit/drafts/<kind>.json` (the one writable path under
+  `.factory/audit/`) and saves with `audit save <kind> --draft`, and `audit next <kind>` names
+  the next chunk the draft has not covered. Files over 1 MB are recorded as `skipped_large`.
+  `[audit] code_is_reason` (default false) decides whether an error code alone,
   as in `noqa: E402`, counts as a suppression's reason.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets

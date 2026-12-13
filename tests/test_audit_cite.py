@@ -23,12 +23,15 @@ def repo(tmp_path) -> Path:
 
 
 def save(root: Path, kind: str, findings: list[dict]) -> tuple[int, dict]:
-    """Save findings; every kernel candidate not among them is dropped, so only citations are tested."""
-    candidates = run_cli(root, "audit", "collect", kind)[1].get("candidates", [])
+    """Save findings; every kernel candidate not among them is dropped and every in-scope file is
+    covered, so only citations are tested."""
+    collected = run_cli(root, "audit", "collect", kind)[1]
+    candidates = collected.get("candidates", [])
+    covered = [rel for chunk in (collected.get("scope") or {"chunks": []})["chunks"] for rel in chunk["files"]]
     kept = {f"{f.get('rule')}:{f.get('path')}:{f.get('line')}" for f in findings}
     dropped = [{"id": c["id"], "reason": "not the subject of this test"} for c in candidates if c["id"] not in kept]
     draft = root.parent / f"{kind}.draft.json"
-    draft.write_text(json.dumps({"kind": kind, "findings": findings, "dropped": dropped}))
+    draft.write_text(json.dumps({"kind": kind, "findings": findings, "dropped": dropped, "covered": covered}))
     code, data, _ = run_cli(root, "audit", "save", kind, "--file", str(draft))
     return code, data
 

@@ -102,6 +102,7 @@ def test_reads_of_frozen_ticket_silent(project, cli, command):
 KERNEL = [
     ".factory/runs/T-1.json", ".factory/installed.json",
     ".factory/intent/log.jsonl", ".factory/intent/INTENT.md",
+    ".factory/audit/comments.json", ".factory/audit/drafts",
 ]
 
 
@@ -133,6 +134,12 @@ def test_bash_denied_on_kernel_files(project, cli, command):
 ])
 def test_kernel_reads_silent(project, cli, command):
     data, _ = bash(cli, project, command)
+    assert data is None
+
+
+@pytest.mark.parametrize("tool", ["Write", "Edit"])
+def test_audit_drafts_are_writable_with_file_tools(project, cli, tool):
+    data, _ = run_guard(cli, project, event(project, tool, file_path=".factory/audit/drafts/comments.json"))
     assert data is None
 
 

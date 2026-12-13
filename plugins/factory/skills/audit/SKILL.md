@@ -14,37 +14,49 @@ allowed-tools: Bash(factory *), Read, Glob, Grep, Write
 You find problems and cite them; you do not fix them. Every finding names a file and line.
 A report is a file the director reads; the repo stays as it was.
 
+Tools: only `factory` commands, one per Bash call, plus Read, Write, Glob and Grep. No shell
+pipelines, loops, heredocs, `mkdir`, `ls`, `cat` or `python`, and never open files under the
+plugin folder: `factory audit guide` prints every rule you need.
+
 ## Steps
 
 1. **Pick the kind.** From the ask, or from factory:help. Kinds: `setup`, `harness`,
    `instructions`, `comments`, `docs`, `deadcode`. Several kinds run one after another.
-2. **Collect.** Run `factory audit collect <kind>`. It is read-only and runs no project
-   command. It lists `candidates`, each with an `id`; `mode` says what else to do:
-   - `facts` (`setup`, `harness`): judge the candidates with `references/kinds.md`. Open
-     each cited line; keep, drop or reword. Drop one you cannot confirm from the file.
+2. **Get the rules.** Run `factory audit guide <kind>`. Its `guide` text holds the judging and
+   reading rules for the kind and the draft shape. Follow it.
+3. **Collect.** Run `factory audit collect <kind>`. It runs no project command. It lists
+   `candidates`, each with an `id`, and `draft`, the path for your draft
+   (`.factory/audit/drafts/<kind>.json`); `mode` says what else to do:
+   - `facts` (`setup`, `harness`): open each cited line; keep, drop or reword. Drop one
+     you cannot confirm from the file.
    - `judge` (`deadcode`): judge every candidate one by one; you may add findings.
    - `hybrid` (`instructions`, `comments`, `docs`): judge every candidate one by one, and
      read the files in `scope` for the problems in `read_for`, which no rule finds.
-3. **Judge and read.** Follow `references/read.md`. Open each candidate's line and keep it as a
-   finding or drop it with a one-line reason; none may be skipped. In `hybrid` mode read every
-   chunk of `scope` in full and list the files you read in `covered`. Every finding cites a
-   line and quotes it.
-4. **Save.** Write the judged report as JSON to `.factory/cache/audit-<kind>.draft.json` in
-   the shape `references/schema.md` gives, then run
-   `factory audit save <kind> --file .factory/cache/audit-<kind>.draft.json`. The kernel
-   refuses a report that leaves a candidate unjudged, a finding without a file and line, a
-   line that does not hold its `quote`, and a contradiction without two citations. On a
-   refusal, re-read the file and fix or drop the finding; never guess a line. `save` returns
-   the in-scope files no pass covered under `uncovered`.
-5. **Report.** Per kind: the count by confidence, then the high findings as
-   `path:line rule summary`, then the uncovered files, if any. Point to `.factory/audit/<kind>.json` for the rest.
-6. **Apply only when asked.** Read `references/apply.md`. Unattended runs stop at step 5.
+4. **Judge and read, chunk by chunk.** Open each candidate's line with Read and keep it as a
+   finding or drop it with a one-line reason; none may be skipped. In `hybrid` mode run
+   `factory audit next <kind>`: it names the next chunk's `files`. Read each in full, then
+   Write the whole draft again with those files added to `covered` and the findings so far.
+   Repeat until `next` says `done`. Every finding cites a line and quotes it.
+5. **Save.** Write the final draft with the Write tool, then run exactly
+   `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. The kernel refuses
+   a report that leaves a candidate unjudged, a hybrid report with in-scope files missing
+   from `covered`, a finding without a file and line, a line that does not hold its
+   `quote`, and a contradiction without two citations. On a refusal, fix the draft and save
+   again; never guess a line. Only when you cannot read every file (time, size), add
+   `--partial "<reason>"`; the report is then marked incomplete.
+6. **Report.** Per kind: the count by confidence, then the high findings as
+   `path:line rule summary`, then whether the report is incomplete and why, and any
+   `skipped_large` files (over 1 MB, not read). Point to
+   `.factory/audit/<kind>.json` for the rest.
+7. **Apply only when asked.** Run `factory audit guide apply` and follow it. Unattended runs
+   stop at step 6.
 
 ## Rules
 
 - Read-only. Never edit, delete or move a project file, and never run the project's
-  commands. The `setup` kind reads the recipe; to refresh it, route to factory:help, which
-  asks before it runs `factory profile prove`.
+  commands. The only file you write is the draft under `.factory/audit/drafts/`. The
+  `setup` kind reads the recipe; to refresh it, route to factory:help, which asks before it
+  runs `factory profile prove`.
 - `harness`: name keys, rule counts and server names only. Never copy a value from
   settings, env, MCP config or a hook command into the report or the chat, and never
   give a harness finding a `quote`: cite such files at line 0.

@@ -3,7 +3,7 @@
 Each kind: what `factory audit collect` gives. `setup` and `harness` are judged from these
 facts. For `instructions`, `comments`, `docs` and `deadcode` the candidates below must each be
 judged, kept or dropped with a reason, and the hybrid kinds also read the files for the
-classes no rule finds (`references/read.md` holds the rules).
+classes no rule finds.
 
 ## setup
 

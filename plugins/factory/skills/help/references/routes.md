@@ -26,7 +26,9 @@ Read the ask, then the diagnose JSON. Pick the first row that matches.
 - `harness`: counts and key names. `check_commands_not_allowed` lists recorded checks that
   will prompt.
 - `factory`: installed, healthy, faults, recorded checks, unattended.
-- `audits`: saved reports with their finding counts; `stale` when a cited file changed.
+- `audits`: saved reports with their finding counts; `stale` when a cited file changed;
+  `incomplete` (with the `partial` reason) when the audit was saved without reading every file.
+  When you cite an incomplete audit, say it is incomplete and give the reason.
 
 ## Ambiguous asks
 
