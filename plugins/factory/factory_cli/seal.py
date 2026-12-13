@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import land, runs, trailers
+from factory_cli import binding, findings, land, runs, trailers
 from factory_cli.common import Context, FactoryError
 
 
@@ -68,6 +68,8 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
             "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
         }
+    binding.check(ctx.project, record)  # the working tree is the patch the pass verified
+    findings.refuse_open(record)
     report = _report(record, remote)
     report["trailers"] = trailers.lines(ctx, record)
     runs.log_event(ctx, ticket, session, "report", report)

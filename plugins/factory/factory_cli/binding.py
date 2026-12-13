@@ -1,0 +1,92 @@
+"""A verify verdict is bound to one patch (pending director sign-off).
+
+The patch is the diff from the run's base_sha to the change, outside .factory/. At verify it is
+the working tree with untracked files (read through a temporary index, so the real index is never
+touched); at land it is base_sha..the lane head. Both ends use the same diff flags, so a change
+verified uncommitted and then committed unchanged has the same id. The binding is:
+
+- `patch_id`: `git patch-id --stable` of that diff, which survives a reworded commit and moved
+  hunks, as pstack's shipping playbook keys verdicts;
+- `diff_sha256`: sha256 of the exact diff bytes, because patch-id ignores whitespace and a
+  whitespace edit can change Python code;
+- `head`: the commit checked out at verify, recorded for a ledger; not compared, since verify
+  may run before the commit.
+
+`land` refuses when either of the first two differs from the latest pass verdict, or when that
+verdict has no binding.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from factory_cli.common import FactoryError
+
+
+def _last_pass(history: list) -> int:
+    from factory_cli.runs import _last_pass as last  # runs imports this module
+    return last(history)
+
+_FLAGS = ("--binary", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--full-index")
+_PATHS = ("--", ".", ":(exclude).factory")
+
+
+def _git(project: Path, *args: str, env: dict[str, str] | None = None, stdin: bytes | None = None) -> bytes:
+    try:
+        proc = subprocess.run(["git", "-C", str(project), *args], input=stdin, capture_output=True,
+                              env=env, check=True)
+    except FileNotFoundError as exc:
+        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = exc.stderr.decode("utf-8", "replace").strip()
+        raise FactoryError("git_failed", f"git {' '.join(args[:2])} failed: {detail}") from exc
+    return proc.stdout
+
+
+def _worktree_diff(project: Path, base: str) -> bytes:
+    """base against the working tree, untracked files included, through a throwaway index."""
+    holder = Path(tempfile.mkdtemp(prefix="factory-bind-"))
+    env = {**os.environ, "GIT_INDEX_FILE": str(holder / "index")}
+    try:
+        _git(project, "read-tree", "HEAD", env=env)
+        _git(project, "add", "-A", *_PATHS, env=env)
+        return _git(project, "diff", "--cached", *_FLAGS, base, *_PATHS, env=env)
+    finally:
+        shutil.rmtree(holder, ignore_errors=True)
+
+
+def diff(project: Path, base: str, head: str | None = None) -> bytes:
+    """The patch: base..head, or base against the working tree when head is None."""
+    if head is None:
+        return _worktree_diff(project, base)
+    return _git(project, "diff", *_FLAGS, base, head, *_PATHS)
+
+
+def bind(project: Path, base: str, head: str | None = None) -> dict:
+    """{patch_id, diff_sha256, head}; patch_id is None for an empty diff."""
+    text = diff(project, base, head)
+    out = _git(project, "patch-id", "--stable", stdin=text).decode("utf-8").split() if text else []
+    commit = head or _git(project, "rev-parse", "HEAD").decode("utf-8").strip()
+    return {"patch_id": out[0] if out else None, "diff_sha256": hashlib.sha256(text).hexdigest(), "head": commit}
+
+
+def check(project: Path, record: dict, head: str | None = None) -> dict:
+    """Refuse unless the patch at head (or the working tree) is the one the latest pass verified."""
+    history = record.get("history") or []
+    index = _last_pass(history)
+    bound = (history[index].get("detail") or {}).get("binding") if index >= 0 else None
+    ticket = record.get("ticket")
+    if not isinstance(bound, dict) or not bound.get("diff_sha256"):
+        raise FactoryError("unbound_verdict", f"run '{ticket}' has no pass verdict bound to a patch; "
+                           f"run factory verify {ticket} again")
+    now = bind(project, str(record["base_sha"]), head)
+    if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
+        raise FactoryError("patch_changed", f"the patch changed after verify passed (verified patch-id "
+                           f"{str(bound.get('patch_id'))[:12]}, now {str(now['patch_id'])[:12]}); "
+                           f"run factory verify {ticket} on the change as it is now")
+    return now

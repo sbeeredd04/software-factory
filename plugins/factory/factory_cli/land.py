@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -104,8 +104,9 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
+    bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
-    return {"into": into, "target": target, "branch": branch, "head": head,
+    return {"binding": bound, "into": into, "target": target, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
 
 
@@ -193,7 +194,7 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
 
 
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:
-    detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"],
+    detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
               "already": bool(result.get("already")), "checks": len(result["evidence"])}
     runs.log_event(ctx, ticket, session, "landed", detail)
     runs.advance(ctx, ticket, "report", session, f"landed on {plan['into']}", None)
@@ -219,7 +220,7 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     record = runs.load(ctx, ticket) or {}
     return {
         "next_step": _next_step(record.get("phase"), plan, ticket, session), "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
-        "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"],
+        "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
         "conflicts": result["conflicts"], "question": record.get("question"), "recovered": recovered,
         "trailers": plan["trailers"], "evidence": result["evidence"],
     }

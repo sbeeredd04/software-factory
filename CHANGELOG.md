@@ -21,6 +21,9 @@ number covers the marketplace and every plugin in it.
 - Reproduced findings (pending director sign-off): `factory finding add` records a fresh
   reviewer's finding with a command; it blocks only when the kernel's rerun fails on the change
   and passes on the fair base. Verify reruns blocking findings until they pass.
+- Verdict bound to the patch (pending director sign-off): each verdict records the
+  `git patch-id --stable` and exact-diff sha256 of the change; `factory land` and the
+  non-lane `factory seal` refuse a patch that differs from the one the last pass verified.
 - `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
   and CI commands found with their source lines), harness state (key names and counts only,
   never values) and factory state. Runs no project command.
