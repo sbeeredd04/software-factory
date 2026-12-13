@@ -26,7 +26,7 @@ and a finished ticket. Run `factory begin <id> --session <session> --ask <verbat
 On `unhealthy`, invoke `factory:setup`, then begin once more; still unhealthy, stop and report.
 Setup files not yet committed (`.claude/settings.json`, `.factory/`) count as protected changes
 and park verify, so commit them alone first (`chore(factory): set up`). A phase other than
-`build`: report the question from `factory run show <id>` and stop.
+`build`: report the question from `factory run show <id>` and go to step 6.
 
 **2. Ask once, decide the rest.** Read the ask, docs and code. Product calls no run, test or file
 can settle (what users see, a policy, a conflict between ask, docs and code) go into one message,
@@ -57,3 +57,8 @@ id to integrate. Fail in phase `build`: fix what the evidence names, commit, ver
 weaken a test. Anything else: report the question from `factory run show <id>`, then
 `factory run release <id> --session <session>`. Only verify's verdict makes the work done.
 Report the verdict, branch, assumptions, "also:" lines, inconclusive checks and what is open.
+
+**6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so in
+one line and take it from step 1 with its ticket text as the ask. Stop when it returns
+`ticket: null`, or a ticket you already handled with its phase unchanged; then list every ticket
+you touched with its phase and any open question.

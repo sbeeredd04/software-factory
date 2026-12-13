@@ -4,7 +4,7 @@ It records the report. In a lane (pending director sign-off) done means landed: 
 run to `factory land` (land.py), which merges it into the integration branch, checks the merged
 tree and only then marks it done. Otherwise, when the project has no git remote, it moves the
 run to done and releases the claim. It does not push, it does not open a pull request, and it
-does not call `factory next`. A remote leaves the run in integrate for that one step.
+does not call `factory next`; the loop does (AD-16). A remote leaves the run in integrate.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _report(record: dict, remote: bool, lane: bool = False) -> dict:
     elif remote:
         summary += " A remote exists, so integrate is still open."
     else:
-        summary += " No remote, so no pull request and no next ticket."
+        summary += " No remote, so no pull request; the loop moves on with factory next."
     return {
         "ticket": record["ticket"],
         "verdict": "pass",

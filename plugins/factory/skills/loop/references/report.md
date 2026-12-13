@@ -2,10 +2,9 @@
 
 Goal: the developer knows in under a minute what happened and what is next.
 
-If `factory seal` returned phase `done`, it already recorded this report. There is no
-remote, so do not integrate, push, or run `factory next`. Say what seal's `report.summary`
-says, and stop. Read the rest of this file only when a remote is still open or the run
-is parked.
+If `factory seal` returned phase `done`, it already recorded this report. Do not integrate
+or push. Say what seal's `report.summary` says in one line, then go to "Next ticket". Read
+the rest of this file only when a remote is still open or the run is parked.
 
 ## 1. Gather the evidence
 

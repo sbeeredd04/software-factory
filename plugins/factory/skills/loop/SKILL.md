@@ -62,14 +62,20 @@ says `reviewer` is `advisory`.
    `factory run show <id>` and release the claim. A reviewer runs only when
    `reviewer` is `advisory`: one `factory:reviewer`, not in the background. Findings do
    not change the verdict and do not block seal.
-5. **Seal.** With no remote, seal ends at `done`. It does not push, integrate or call
-   `factory next`. Report that and stop. With a remote, the phase stays `integrate`;
-   read `references/integrate.md` once.
+5. **Seal.** With no remote, seal ends at `done`; it does not push or integrate. In a lane
+   seal lands the run (`land` in its JSON): `done` means merged into the integration branch,
+   phase `build` means the merged tree failed a check (fix, commit, verify again), `parked`
+   means a conflict. With a remote, the phase stays `integrate`; read `references/integrate.md` once.
+6. **Continue.** After `done` or a park, run `factory next --session <session>` and work the
+   ticket it names from step 1, with the same session (`references/report.md`, "Next ticket").
+   Stop only when it returns `ticket: null`, or names a ticket you already handled whose
+   phase has not changed; then give the final report.
 
 ## Rules
 
 - Every change to `.factory/` goes through a `factory` command. Read those files with Read.
-- On `lease_expired`, claim again and retry once. On `claimed_by_other`, stop and report.
+- On `lease_expired`, claim again and retry once. On `claimed_by_other`, another lane has the
+  ticket: run `factory next --session <session>` and take the ticket it names.
 - On `approval_required`, park. Do not retry build in a loop.
 - Release the claim when you stop (`factory run release <id> --session <session>`), unless seal
   already released it (`not_claimed` is fine).
