@@ -156,3 +156,39 @@ Kept locally in the scratch `audit-e2e/` folder:
   4739ba0d... is the version before that edit), `analyze_h44d.py`, `process_h44d.py`
 - `OUTPUTS-h44d.sha256`, `coverage-h44d.json`, `sample-h44d-*.json`, `labels-own-h44d*.json` (+ .sha256), `verify-h44d/`
 - `runs-h44d/`, `runs-h44d-aborted/`
+
+## Follow-up run on 1bf7dd7
+
+The run was preregistered in the PREREG-H44d.md addendum before it ran. It is real uvicorn comments, seed 1, on a git
+archive of 1bf7dd7.
+
+- **Profile:**
+  - The settings file `factory setup` wrote, which includes `Edit(/.factory/audit/drafts/**)` and `Bash(factory *)`.
+  - Permission mode dontAsk.
+  - The command line listed only `--allowedTools Read Glob Grep Skill`.
+  - Harness settings: `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` and `BASH_DEFAULT_TIMEOUT_MS=BASH_MAX_TIMEOUT_MS=2400000`.
+- **Result:** cost $2.59, wall 103 s, 64 turns.
+  - 13 chunks, 13 Agent calls and 13 of 13 chunk saves, all by subagents.
+  - The report is complete with 85 of 85 files read, 118 findings, 0 rejected and 0 unjudged. The git tree is clean and
+    there were 0 Edit attempts.
+- **1. Chunk subagents wrote their drafts without a denial under the Edit rule.**
+  - All 13 subagent Write calls to `/work/.factory/audit/drafts/comments.chunk-N.json` returned "File created
+    successfully", with no error.
+  - The subagent transcripts (`projects/-work/<session>/subagents/*.jsonl`) hold 162 Read, 44 Bash and 13 Write calls.
+    None has an error result.
+  - The result event's `permission_denials` has no subagent entry.
+  - Write was not on the command line. So the settings rule `Edit(/.factory/audit/drafts/**)` was enough for Write inside
+    subagents, or the skill's allowed-tools carried over to the subagents. This run cannot tell the two apart.
+  - Subagent `wc -l` on empty `__init__.py` files ran with no denial, though it is in no allow list.
+- **2. Agent was accepted with Agent only in the skill's allowed-tools.**
+  - The main transcript has 13 Agent calls. All 13 results are "Async agent launched successfully", with no error.
+  - `permission_denials` has no Agent entry.
+  - In H44d proper, where Agent was also on the command line, 79 main-agent Agent calls across 10 runs had 0 errors and 0
+    Agent denials.
+- **Main-agent waiting:**
+  - The main agent called `audit save` 5 times before all chunks were stored. All 5 were refused ("15 of 85 in-scope files
+    are not in covered"). It then checked with Glob and ListAgents, and the 6th save went through.
+  - Its one permission denial was a piped command, `factory audit next comments | head | grep`.
+  - `sleep 1; factory audit next comments --chunk 99` ran this time; the kernel refused chunk 99.
+  - No run hit the 10-minute background-wait cap, here or in H44d.
+- **Spend:** H44d $23.58 plus the follow-up $2.59 is $26.17, under the $30 cap.
