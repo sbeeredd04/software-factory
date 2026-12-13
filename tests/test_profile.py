@@ -192,3 +192,24 @@ def test_verify_reports_a_fresh_recipe_and_runs_the_backstop(tmp_path):
     assert data is not None and "error" not in data, raw
     assert data["recipe"]["reproved"] is False
     assert data["recipe"]["backstop"] == {"status": "proven", "broken_by": []}
+
+
+MOCHA_SPEC = """
+> express@5.3.0 test
+> mocha --require test/support/env --reporter spec --check-leaks test/ test/acceptance/
+
+
+  app
+    ✔ should inherit from event emitter
+    ✔ should be callable
+
+
+  1238 passing (3s)
+  3 pending
+
+"""
+
+
+def test_mocha_counts_its_spec_summary_lines_after_other_output():
+    assert profile.count_tests("mocha", MOCHA_SPEC, 0) == 1241
+    assert profile.judge("test", "mocha", {"result": "pass", "code": 0, "output": MOCHA_SPEC})["status"] == "proven"

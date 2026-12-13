@@ -70,7 +70,7 @@ def count_tests(runner: str, output: str, code: int | None) -> int | None:
         found = re.findall(r"Tests\s+.*\((\d+)\)", output)
         return int(found[-1]) if found else None
     if runner == "mocha":
-        return _sum(r"^\s*(\d+) (?:passing|failing|pending)", output) if re.search(r"\d+ passing", output) else None
+        return _sum(r"(?m)^\s*(\d+) (?:passing|failing|pending)", output) if re.search(r"\d+ passing", output) else None
     if runner == "go":
         packages = re.findall(r"^(ok  |FAIL|\?   )\t", output, re.M)
         if packages and all(p.startswith("?") for p in packages):

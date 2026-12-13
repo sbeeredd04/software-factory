@@ -63,6 +63,10 @@ number covers the marketplace and every plugin in it.
 The new commands, skills and the AD-14 amendment in `docs/ARCHITECTURE.md` are pending
 director sign-off.
 
+### Fixed
+- The mocha test count reads its summary lines anywhere in the output (`re.M`), so a mocha
+  `npm test` that passes is no longer marked broken for zero tests (H45).
+
 ## [1.0.0] - 2026-12-13
 
 First release of the Software Factory plugin marketplace.
