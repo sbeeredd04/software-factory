@@ -1,0 +1,114 @@
+"""Chunked audits: each chunk draft is checked and stored on its own; the final save assembles them.
+
+Also covers a save that rejects bad items and keeps the rest, and a short quote that is a whole comment.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from conftest import run_cli
+from dynrepos import covered, make_repo
+from factory_cli import audit_cite
+from test_audit_judge import BARE, CODE, LIB, REPO, TODO, candidates, kept, save
+
+DROPS = [{"ids": [TODO, BARE], "reason": "out of scope here"},
+         {"id": CODE, "reason": "import order", "quote": "must load after the path hook"}]
+
+
+@pytest.fixture
+def repo(tmp_path) -> Path:
+    return make_repo(tmp_path / "chunks", REPO)
+
+
+def chunk(root: Path, n: int, draft: dict) -> tuple[int, dict]:
+    path = root / ".factory" / "audit" / "drafts" / f"comments.chunk-{n}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"kind": "comments", **draft}))
+    code, data, _ = run_cli(root, "audit", "save", "comments", "--chunk", str(n))
+    return code, data
+
+
+def test_next_names_a_chunk_its_files_candidates_and_draft(repo):
+    code, data, _ = run_cli(repo, "audit", "next", "comments", "--chunk", "1")
+    assert (code, data["files"], data["chunk_draft"]) == (0, LIB, ".factory/audit/drafts/comments.chunk-1.json")
+    assert {c["id"] for c in data["candidates"]} == {TODO, BARE, CODE}
+
+
+def test_a_chunk_save_stores_the_chunk_and_names_what_is_left(repo):
+    code, data = chunk(repo, 1, {"findings": [], "dropped": DROPS[:1], "covered": covered(repo, ["lib/a.py"])})
+    assert (code, data["uncovered"], data["unjudged"]["ids"]) == (0, ["lib/b.py"], [CODE])
+    assert (repo / ".factory/audit/chunks/comments.1.json").is_file()
+    assert run_cli(repo, "audit", "next", "comments")[1]["chunk"] == 1
+
+
+def test_a_chunk_save_with_a_false_covered_entry_is_refused(repo):
+    code, data = chunk(repo, 1, {"findings": [], "covered": [{"path": "lib/a.py", "lines": 99, "last": "X = 1"}]})
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+
+
+def test_chunks_are_merged_by_the_final_save_and_then_cleared(repo):
+    assert chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})[0] == 0
+    assert run_cli(repo, "audit", "next", "comments")[1]["chunk"] == 2
+    assert chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})[0] == 0
+    code, data, raw = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["complete"], data["candidates"]["dropped"], data["candidates"]["drops_refused"]) == (0, True, 1, 2), raw
+    assert not list((repo / ".factory/audit/chunks").glob("*")) and not list((repo / ".factory/audit/drafts").glob("*"))
+
+
+def test_a_repeat_chunk_save_replaces_the_chunk(repo):
+    chunk(repo, 1, {"findings": [], "covered": covered(repo, ["lib/a.py"])})
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    chunk(repo, 2, {"findings": [], "covered": covered(repo, ["web/c.js"])})
+    code, data, _ = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["candidates"]["dropped"], data["candidates"]["unjudged"], data["rejected"]["count"]) == (0, 1, 0, 0)
+
+
+def test_assembly_with_a_chunk_missing_is_refused_unless_partial(repo):
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    code, data, _ = run_cli(repo, "audit", "save", "comments")
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "Chunks not fully read: 2" in data["error"]["message"]
+    code, data, _ = run_cli(repo, "audit", "save", "comments", "--partial", "out of budget")
+    assert (code, data["complete"], data["uncovered"]["files"]) == (0, False, ["web/c.js"])
+
+
+def test_a_stored_chunk_goes_stale_when_its_files_change(repo):
+    chunk(repo, 1, {"findings": [], "dropped": DROPS, "covered": covered(repo, LIB)})
+    (repo / "lib/d.py").write_text("Y = 2\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "more"], cwd=repo, check=True)
+    code, data, _ = run_cli(repo, "audit", "save", "comments")
+    assert code == 1 and "stored chunks 1 are stale" in data["error"]["message"]
+
+
+def test_one_bad_quote_is_rejected_and_the_other_findings_save(repo):
+    found = candidates(repo)
+    good = {**kept(found[TODO]), "rule": "stale_comment", "candidate": TODO}
+    bad = {"path": "lib/a.py", "line": 3, "quote": "handle the empty case", "rule": "stale_comment",
+           "confidence": "high", "summary": "s"}
+    code, data = save(repo, "comments", {"findings": [good, bad], "dropped": DROPS[1:] + [{"id": BARE, "reason": "r",
+                                         "quote": "x"}], "covered": covered(repo, ["lib/a.py", "lib/b.py", "web/c.js"])})
+    assert (code, data["findings"], data["rejected"]["count"]) == (0, 2, 1)
+    assert "on line 2" in data["rejected"]["items"][0]["why"]
+    assert run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]["rejected"] == 1
+
+
+def test_a_kept_candidate_whose_finding_is_rejected_stays_a_finding(repo):
+    found = candidates(repo)
+    wrong = {**kept(found[TODO]), "quote": "a quote that is not there"}
+    code, data = save(repo, "comments", {"findings": [wrong], "dropped": DROPS[1:] + [{"id": BARE, "reason": "r"}],
+                                         "covered": covered(repo, ["lib/a.py", "lib/b.py", "web/c.js"])})
+    report = json.loads((repo / ".factory/audit/comments.json").read_text())
+    restored = [f for f in report["findings"] if f.get("id") == TODO]
+    assert code == 0 and restored and "does not contain" in restored[0]["finding_rejected"]
+
+
+@pytest.mark.parametrize("quote, holds", [("# exit", True), ("exit", True), ("exi", False), ("(1)", False)])
+def test_a_short_quote_holds_when_it_is_the_whole_comment(tmp_path, quote, holds):
+    root = make_repo(tmp_path / "short", {"run.py": "import sys\nsys.exit(1)  # exit\n"})
+    cite = {"path": "run.py", "line": 2, "quote": quote}
+    assert (audit_cite.problem(root, "comments", cite, {}) is None) == holds

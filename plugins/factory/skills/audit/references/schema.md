@@ -1,7 +1,10 @@
 # Saved audit JSON
 
 Write this JSON with the Write tool to `.factory/audit/drafts/<kind>.json` (`collect` creates the
-folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
+folder), then run `factory audit save <kind>`. A chunk agent writes the same shape to
+`.factory/audit/drafts/<kind>.chunk-<n>.json` and runs `factory audit save <kind> --chunk <n>`;
+the final `save` merges every saved chunk. Always Write the whole file; never Edit it and never
+write it from the shell.
 
 ```json
 {
@@ -23,8 +26,8 @@ folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind
 ```
 
 - `dropped` lists every candidate you do not keep, by `id` (or `ids` for several), each with
-  a one-line `reason`. `save` refuses a report where a candidate from `collect` is neither a
-  finding nor dropped. A `todo_no_ticket`, `bare_suppression` or `code_only_suppression` drop
+  a one-line `reason`. A candidate from `collect` that is neither a finding nor dropped is
+  listed in `rejected` as not judged, and the report is incomplete. A `todo_no_ticket`, `bare_suppression` or `code_only_suppression` drop
   also needs `quote`: reason text copied from within 2 lines of the candidate (8 characters or
   more, or an issue reference: `#12`, `owner/repo#12`, `ENG-4` or a link; a TODO needs one;
   an issue reference is also a reason for a suppression). A quote that is only the
@@ -34,16 +37,20 @@ folder), then run `factory audit save <kind> --draft .factory/audit/drafts/<kind
 - `covered` (hybrid kinds) lists the files you read in full, each as `{path, lines, last}`:
   `lines` is the file's line count and `last` its last non-empty line (or 8+ characters of
   it). `save` refuses the report when either does not match the file. `save` refuses in-scope files
-  missing from it unless run with `--partial "<reason>"`, which saves the report marked
+  (or whole chunks) missing from it unless run with `--partial "<reason>"`, which saves the report marked
   incomplete with those files as `uncovered` and "N of M files read". `--partial` is refused
-  when `covered` holds none of the in-scope files: it is for stopping part way, not for skipping.
+  unless at least one whole chunk is covered: it is for stopping part way, not for skipping.
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
-  it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one space. `save`
-  refuses a quote that is not on that line. Findings from `collect` carry it already.
+  it (8 characters or more, the whole line, or the line's whole comment such as `# exit`),
+  copied exactly; whitespace runs count as one space. Findings from `collect` carry it already.
   Harness findings cite line 0 and never quote.
 - `confidence` is `high`, `medium`, `low` or `doubt`.
 - `contradiction` and `duplicate_rule` need `cites` with at least two entries.
 - `fix` is optional advice in one line. It is not applied.
+- A finding that does not hold (a quote not on its line, a line past the end, a missing path,
+  a contradiction with one cite) is not saved: `save` lists it under `rejected` with why and
+  saves the rest. A kept candidate whose finding is rejected is saved from the kernel's own
+  record, marked `finding_rejected`. Fix the rejected items and save again.
 - `save` adds the commit, the time and the sha256 of every cited file. `factory audit show`
   marks the file stale when one of them changes.

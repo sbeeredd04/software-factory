@@ -6,9 +6,14 @@ kind reads the recipe that `factory profile prove` wrote) and writes only the em
 how the skill judges: `facts` (setup, harness) from the facts; `judge` (deadcode) every candidate
 one by one; `hybrid` (instructions, comments, docs) every candidate plus a read of the files in
 `scope`, chunked by directory, for the `read_for` classes no rule can find; `audit next KIND`
-names the next chunk the draft has not covered. `audit save KIND --draft F` refuses a citation
-that does not hold (audit_cite), a report that leaves a candidate unjudged and, unless
-`--partial REASON` is given, a hybrid report with in-scope files not covered. It stores the report
+names the next chunk neither the draft nor a stored chunk covers, and `--chunk N` names chunk N.
+`audit save KIND --chunk N` checks and stores one chunk draft (audit_chunks), so each chunk can be
+read by its own agent. `audit save KIND [--draft F]` merges the stored chunks with the draft. It
+keeps the findings that hold and lists the rest in `rejected` with why: a citation that does not
+hold (audit_report, audit_cite) or a candidate left unjudged. It refuses the whole save only for a
+draft of the wrong shape, covered entries that do not match their files (audit_verify) and, unless
+`--partial REASON` is given after at least one whole chunk was read, in-scope files not covered.
+The setup and harness kinds come from audit_setup. It stores the report
 at `.factory/audit/<kind>.json` with the commit and the sha256 of every file a finding cites.
 Saved reports are not tracked: the folder carries its own `.gitignore`. `audit show` lists saved
 reports, marks one stale when a cited file changed and incomplete when it was saved partial.
@@ -19,14 +24,12 @@ files.
 from __future__ import annotations
 
 import argparse
-import json
-import re
 import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    audit_cite, audit_comments, audit_dead, audit_guide, audit_harness, audit_refs, audit_scope, audit_verify, config, facts,
-    profile,
+    audit_chunks, audit_cite, audit_comments, audit_dead, audit_guide, audit_refs, audit_report, audit_scope, audit_setup,
+    audit_verify, config, facts,
 )
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, shown, write_json
 
@@ -39,8 +42,6 @@ READ_FOR = {
     "instructions": ["removed_symbol", "wrong_fact", "contradiction"],
 }
 SHOWN = 20
-CONFIDENCE = ("high", "medium", "low", "doubt")
-TWO_CITES = ("contradiction", "duplicate_rule")
 AUDIT_DIR = "audit"
 DRAFTS = "drafts"
 
@@ -56,83 +57,6 @@ def _head(project: Path) -> str | None:
     return out.stdout.strip() or None if out.returncode == 0 else None
 
 
-def _finding(path: str, line: int, rule: str, confidence: str, summary: str) -> dict:
-    return {"path": path, "line": line, "rule": rule, "confidence": confidence, "summary": summary}
-
-
-def _symlinks(project: Path) -> list[dict]:
-    out = subprocess.run(["git", "-C", str(project), "ls-files", "-s"], capture_output=True, text=True, check=False).stdout
-    found = []
-    for row in out.splitlines():
-        if row.startswith("120000 "):
-            rel = row.split("\t", 1)[1]
-            target = (project / rel).readlink() if (project / rel).is_symlink() else None
-            if target is not None and not target.is_absolute():
-                found.append(_finding(rel, 0, "relative_symlink", "low", f"{rel} -> {target} may break in a copy or worktree"))
-    return found
-
-
-def _setup(ctx: Context, files: list[str]) -> dict:
-    project = ctx.project
-    cands = facts.candidates(project, files)
-    steps = facts.ci_steps(project, files)
-    recipe = profile.summary(ctx)
-    findings = []
-    pkg = facts.package_json(project) or {}
-    script = (pkg.get("scripts") or {}).get("test") if isinstance(pkg.get("scripts"), dict) else None
-    if isinstance(script, str) and facts.NPM_DEFAULT_TEST in script:
-        raw = facts.read_text(project / "package.json") or ""
-        findings.append(_finding("package.json", facts.line_of(raw, '"test"'), "missing_test_script", "high",
-                                 "the test script is the npm placeholder that always fails"))
-    if not any(c["kind"] == "test" for c in cands):
-        findings.append(_finding(".", 0, "no_test_command", "high", "no test command was found in the repo's files"))
-    local = {c["command"] for c in cands if not c["source"].startswith(".github/")}
-    for step in steps:
-        if facts.recognised(step["command"]) and local and step["command"] not in local and re.search(r"test", step["command"]):
-            findings.append(_finding(step["file"], step["line"], "ci_local_mismatch", "medium",
-                                     f"CI runs {step['command']!r}; local candidates are {sorted(local)}"))
-    if (project / ".gitmodules").is_file():
-        findings.append(_finding(".gitmodules", 1, "submodules", "medium", "a fresh worktree needs git submodule update"))
-    for rel in files:
-        if Path(rel).name in ("Makefile", "tox.ini", "pytest.ini", ".env.example") or rel.startswith(".github/workflows/"):
-            for number, line in enumerate((facts.read_text(project / rel) or "").splitlines(), 1):
-                if "PYTHONPATH" in line:
-                    findings.append(_finding(rel, number, "pythonpath", "medium", "tests depend on a PYTHONPATH set here"))
-    findings += _symlinks(project)
-    try:
-        checks = config.load(ctx).get("checks", {})
-    except FactoryError:
-        checks = {}
-    if cands and not checks.get("test"):
-        first = next((c for c in cands if c["kind"] == "test"), cands[0])
-        path, _, line = first["source"].rpartition(":")
-        findings.append(_finding(path, int(line or 0), "checks_unset", "medium",
-                                 f"no test command is recorded; {first['command']!r} is a candidate"))
-    for command in recipe.get("commands", []):
-        if command.get("status") == "broken":
-            findings.append(_finding(profile.RECIPE, 0, "recipe_broken", "high", f"{command['command']}: {command.get('note')}"))
-        elif command.get("note") == "base is red":
-            findings.append(_finding(profile.RECIPE, 0, "base_red", "high", f"{command['command']} fails on HEAD"))
-    return {"commands": cands, "ci_steps": steps, "recipe": recipe, "findings": findings}
-
-
-def _harness(ctx: Context) -> dict:
-    facts_ = audit_harness.collect(ctx)
-    findings = []
-    settings = audit_harness.SETTINGS
-    if facts_["settings"]["problem"]:
-        findings.append(_finding(settings, 0, "settings_unreadable", "high", f"settings {facts_['settings']['problem']}"))
-    for command in facts_["permissions"]["check_commands_not_allowed"]:
-        findings.append(_finding(settings, 0, "check_not_allowed", "high", f"{command!r} will prompt: no allow rule covers it"))
-    if facts_["permissions"]["denies_factory"]:
-        findings.append(_finding(settings, 0, "denies_factory", "high", "a deny rule names factory"))
-    if facts_["local_settings"]["tracked"]:
-        findings.append(_finding(audit_harness.LOCAL, 0, "local_settings_tracked", "high", "local settings are committed"))
-    for name in facts_["plugin_name_collisions"]:
-        findings.append(_finding(settings, 0, "plugin_collision", "medium", f"two enabled plugins are named {name}"))
-    return {"harness": facts_, "findings": findings}
-
-
 def code_is_reason(ctx: Context) -> bool:
     try:
         return config.lookup(config.load(ctx), "audit.code_is_reason") is True
@@ -140,15 +64,14 @@ def code_is_reason(ctx: Context) -> bool:
         return False
 
 
-def candidate_id(item: dict) -> str:
-    return f"{item.get('rule')}:{item.get('path')}:{item.get('line')}"
+candidate_id = audit_report.candidate_id
 
 
 def _body(ctx: Context, kind: str, files: list[str]) -> dict:
     if kind == "setup":
-        return _setup(ctx, files)
+        return audit_setup.setup(ctx, files)
     if kind == "harness":
-        return _harness(ctx)
+        return audit_setup.harness(ctx)
     if kind in ("instructions", "docs"):
         return audit_refs.collect(ctx.project, files, instruction=kind == "instructions")
     if kind == "comments":
@@ -187,43 +110,6 @@ def collect(ctx: Context, kind: str) -> dict:
     return {**out, **body}
 
 
-def _check_cite(cite: object, where: str) -> dict:
-    if not isinstance(cite, dict) or not isinstance(cite.get("path"), str) or not cite["path"].strip():
-        raise FactoryError("invalid_report", f"{where} needs a path")
-    if Path(cite["path"]).is_absolute() or ".." in Path(cite["path"]).parts:
-        raise FactoryError("invalid_report", f"{where} path must be relative to the project")
-    if not isinstance(cite.get("line"), int) or isinstance(cite.get("line"), bool) or cite["line"] < 0:
-        raise FactoryError("invalid_report", f"{where} needs an integer line (0 for the whole file)")
-    return cite
-
-
-def validate(kind: str, doc: object, project: Path | None = None) -> list[dict]:
-    if not isinstance(doc, dict) or not isinstance(doc.get("findings"), list):
-        raise FactoryError("invalid_report", "the report must be a JSON object with a findings list")
-    if doc.get("kind", kind) != kind:
-        raise FactoryError("invalid_report", f"the report is for {doc.get('kind')!r}, not {kind!r}")
-    findings = []
-    for index, item in enumerate(doc["findings"], 1):
-        where = f"finding {index}"
-        if not isinstance(item, dict) or not isinstance(item.get("rule"), str) or not isinstance(item.get("summary"), str):
-            raise FactoryError("invalid_report", f"{where} needs rule and summary")
-        if item.get("confidence") not in CONFIDENCE:
-            raise FactoryError("invalid_report", f"{where} confidence must be one of {', '.join(CONFIDENCE)}")
-        _check_cite(item, where)
-        cites = item.get("cites", [])
-        if not isinstance(cites, list):
-            raise FactoryError("invalid_report", f"{where} cites must be a list")
-        if item["rule"] in TWO_CITES and len(cites) < 2:
-            raise FactoryError("invalid_report", f"{where} ({item['rule']}) needs two citations in cites")
-        for cite in cites:
-            _check_cite(cite, where)
-        findings.append({**item, "id": str(item.get("id") or f"{kind}-{index}")})
-    problems = audit_cite.check(project, kind, findings) if project is not None else []
-    if problems:
-        raise FactoryError("invalid_report", "citations that do not hold: " + "; ".join(problems))
-    return findings
-
-
 def _covered(doc: dict) -> list[str]:
     """The paths of the draft's covered entries, for `audit next`."""
     covered = doc.get("covered", [])
@@ -236,49 +122,74 @@ def _chunks(ctx: Context, kind: str, files: list[str]) -> tuple[list[list[str]],
     return [chunk["files"] for chunk in scope["chunks"]], scope.get("skipped_large", [])
 
 
-def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], partial: str | None) -> tuple[dict, list[dict]]:
-    """Refuse a report that leaves a kernel candidate unjudged or, unless partial, an in-scope file unread.
+def _unjudged(cands: list[dict], findings: list[dict], rejected: list[dict],
+              reasons: dict) -> tuple[list[dict], list[dict]]:
+    """Candidates no valid finding or drop covers: kept from the kernel's record when the model's
+    finding for it was rejected (marked finding_rejected), else returned as unjudged."""
+    kept = {f.get("candidate") or candidate_id(f) for f in findings}
+    lost = {r.get("candidate") or candidate_id(r): r["why"] for r in rejected if isinstance(r.get("rule"), str)}
+    restored, unjudged, seen = [], [], set()
+    for item in cands:
+        cid = candidate_id(item)
+        if cid in seen or cid in kept or cid in reasons:
+            continue
+        seen.add(cid)
+        fields = {**audit_verify.candidate_fields(item), "id": cid}
+        if cid in lost:
+            restored.append({**fields, "candidate": cid, "finding_rejected": lost[cid]})
+        else:
+            unjudged.append({**fields, "why": "not judged: keep it as a finding or drop it with a reason"})
+    return restored, unjudged
 
-    Also returns the candidates whose drop did not hold, which stay findings."""
+
+def _coverage(ctx: Context, kind: str, doc: dict, files: list[str], partial: str | None, stale: list[int]) -> dict:
+    """Refuse covered entries that do not match their files and, unless partial, unread in-scope files."""
+    problems = audit_verify.covered_problems(ctx.project, doc.get("covered", []))
+    if problems:
+        more = f" and {len(problems) - SHOWN} more" if len(problems) > SHOWN else ""
+        raise FactoryError("invalid_report", f"covered entries that do not match their files: "
+                                             f"{'; '.join(problems[:SHOWN])}{more}")
+    covered = set(_covered(doc))
+    chunks, too_large = _chunks(ctx, kind, files)
+    in_scope = [rel for chunk in chunks for rel in chunk]
+    uncovered = [rel for rel in in_scope if rel not in covered]
+    open_chunks = [n for n, chunk in enumerate(chunks, 1) if any(rel not in covered for rel in chunk)]
+    if uncovered and not partial:
+        more = f" and {len(uncovered) - SHOWN} more" if len(uncovered) > SHOWN else ""
+        old = f"; stored chunks {', '.join(map(str, stale))} are stale (the files changed), save them again" if stale else ""
+        raise FactoryError("invalid_report", f"{len(uncovered)} of {len(in_scope)} in-scope files are not in covered: "
+                                             f"{', '.join(uncovered[:SHOWN])}{more}. Chunks not fully read: "
+                                             f"{', '.join(map(str, open_chunks[:SHOWN]))}{old}. Read them (factory audit "
+                                             f"next {kind} --chunk N, then save --chunk N) or save with --partial \"<reason>\"")
+    if uncovered and len(open_chunks) == len(chunks):
+        raise FactoryError("invalid_report", f"--partial needs at least one whole chunk read: none of the {len(chunks)} "
+                                             f"chunks is fully covered. Read a chunk (factory audit next {kind}); "
+                                             f"--partial is for stopping part way, never instead of reading")
+    out = {"coverage": {"files": len(in_scope), "covered": len(in_scope) - len(uncovered), "uncovered": uncovered,
+                        "skipped_large": too_large}}
+    if uncovered:
+        out["partial"] = partial
+    return out
+
+
+def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict], rejected: list[dict], partial: str | None,
+            stale: list[int]) -> tuple[dict, list[dict], list[dict]]:
+    """Counts, the findings the kernel adds (restored and refused-drop candidates) and more rejected items."""
     files = facts.git_files(ctx.project)
-    body = _body(ctx, kind, files)
-    ids = [candidate_id(item) for item in body["findings"]]
-    kept = {item.get("candidate") or candidate_id(item) for item in findings}
-    dropped = audit_verify.dropped(doc)
-    missing = [i for i in dict.fromkeys(ids) if i not in kept and i not in dropped]
-    if missing:
-        more = f" and {len(missing) - SHOWN} more" if len(missing) > SHOWN else ""
-        raise FactoryError("invalid_report", f"{len(missing)} candidates are not judged (keep each as a finding or "
-                                             f"list it in dropped with a reason): {', '.join(missing[:SHOWN])}{more}")
-    audit_cite.attach_quotes(ctx.project, body["findings"])
-    refused = audit_verify.refused_drops(ctx.project, body["findings"], ids, kept, dropped)
-    judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept) + len(refused),
-              "dropped": len(set(ids) & set(dropped)) - len(refused), "drops_refused": len(refused)}
+    cands = _body(ctx, kind, files)["findings"]
+    audit_cite.attach_quotes(ctx.project, cands)
+    ids = [candidate_id(item) for item in cands]
+    reasons, bad_drops = audit_verify.dropped(doc)
+    restored, unjudged = _unjudged(cands, findings, rejected, reasons)
+    kept = {f.get("candidate") or candidate_id(f) for f in findings}
+    refused = audit_verify.refused_drops(ctx.project, cands, ids, kept, reasons)
+    judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept) + len(restored) + len(refused),
+              "dropped": len(set(ids) & set(reasons)) - len(refused), "drops_refused": len(refused),
+              "unjudged": len(unjudged)}
     if MODES[kind] == "hybrid":
-        problems = audit_verify.covered_problems(ctx.project, doc.get("covered", []))
-        if problems:
-            more = f" and {len(problems) - SHOWN} more" if len(problems) > SHOWN else ""
-            raise FactoryError("invalid_report", f"covered entries that do not match their files: "
-                                                 f"{'; '.join(problems[:SHOWN])}{more}")
-        covered = set(_covered(doc))
-        chunks, too_large = _chunks(ctx, kind, files)
-        in_scope = [rel for chunk in chunks for rel in chunk]
-        uncovered = [rel for rel in in_scope if rel not in covered]
-        if uncovered and not partial:
-            more = f" and {len(uncovered) - SHOWN} more" if len(uncovered) > SHOWN else ""
-            raise FactoryError("invalid_report", f"{len(uncovered)} of {len(in_scope)} in-scope files are not in covered: "
-                                                 f"{', '.join(uncovered[:SHOWN])}{more}. Read them (factory audit next "
-                                                 f"{kind} gives the next chunk) or save with --partial \"<reason>\"")
-        if uncovered and len(uncovered) == len(in_scope):
-            raise FactoryError("invalid_report", f"--partial needs files read first: covered has none of the {len(in_scope)} "
-                                                 f"in-scope files. Run factory audit next {kind} and read its files; --partial "
-                                                 f"is for stopping part way, never instead of reading")
-        judged["coverage"] = {"files": len(in_scope), "covered": len(in_scope) - len(uncovered), "uncovered": uncovered,
-                              "skipped_large": too_large}
-        judged["complete"] = not uncovered
-        if uncovered:
-            judged["partial"] = partial
-    return judged, refused
+        judged.update(_coverage(ctx, kind, doc, files, partial, stale))
+    judged["complete"] = not unjudged and not judged.get("coverage", {}).get("uncovered")
+    return judged, restored + refused, bad_drops + unjudged
 
 
 def _cited(findings: list[dict]) -> list[str]:
@@ -287,58 +198,91 @@ def _cited(findings: list[dict]) -> list[str]:
     return sorted(paths)
 
 
-def save(ctx: Context, kind: str, source: Path, partial: str | None = None) -> dict:
+def _source(ctx: Context, kind: str, source: Path | None, chunked: bool) -> Path | None:
+    if source is not None:
+        return source if source.is_absolute() else ctx.project / source
+    if draft_path(ctx, kind).is_file():
+        return draft_path(ctx, kind)
+    if chunked:
+        return None
+    raise FactoryError("invalid_report", f"give --draft .factory/audit/drafts/{kind}.json, or save chunks with --chunk N first")
+
+
+def save(ctx: Context, kind: str, source: Path | None, partial: str | None = None) -> dict:
     _kind(kind)
-    source = source if source.is_absolute() else ctx.project / source
     if partial is not None and not partial.strip():
         raise FactoryError("invalid_report", "--partial needs a reason")
-    try:
-        doc = json.loads(source.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
-    findings = validate(kind, doc, ctx.project)
-    judged, refused = _judged(ctx, kind, doc, findings, partial) if MODES[kind] != "facts" else ({}, [])
-    findings = findings + refused
-    folder = _folder(ctx)
-    report = {"schema": 1, "kind": kind, "commit": _head(ctx.project), "saved_at": now(),
-              "findings": findings, "notes": doc.get("notes", ""), **judged,
-              "inputs": facts.hashes(ctx.project, _cited(findings))}
-    path = folder / f"{kind}.json"
-    write_json(path, report)
+    commit = _head(ctx.project)
+    states, stale = ({}, [])
+    if MODES[kind] == "hybrid":
+        states, stale = audit_chunks.load(ctx, kind, _chunks(ctx, kind, facts.git_files(ctx.project))[0], commit)
+    path = _source(ctx, kind, source, bool(states or stale))
+    doc = audit_chunks.read_doc(path, kind) if path else {"kind": kind, "findings": [], "dropped": [], "covered": []}
+    doc = audit_chunks.merged(doc, states)
+    findings, rejected = audit_report.validate(kind, doc, ctx.project)
+    judged, added, more = _judged(ctx, kind, doc, findings, rejected, partial, stale) if MODES[kind] != "facts" else ({}, [], [])
+    findings, rejected = findings + added, rejected + more
+    report = {"schema": 1, "kind": kind, "commit": commit, "saved_at": now(), "findings": findings,
+              "notes": doc.get("notes", ""), **judged, "rejected": rejected, "inputs": facts.hashes(ctx.project, _cited(findings))}
+    if MODES[kind] == "hybrid":
+        report["chunks"] = {"stored": sorted(states), "stale": stale}
+    target = _folder(ctx) / f"{kind}.json"
+    write_json(target, report)
     draft_path(ctx, kind).unlink(missing_ok=True)  # the next audit of this kind starts from chunk 1
-    out = {"path": shown(ctx, path), "kind": kind, "findings": len(findings)}
+    audit_chunks.clear(ctx, kind)
+    out = {"path": shown(ctx, target), "kind": kind, "findings": len(findings),
+           "rejected": {"count": len(rejected), "items": rejected[:SHOWN]}}
     if judged:
-        out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped", "drops_refused")}
+        out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped", "drops_refused", "unjudged")}
+        out["complete"] = judged["complete"]
+        refused = [f for f in added if "drop_refused" in f]
         if refused:
             out["drops_refused"] = [{"id": f["id"], "why": f["drop_refused"]} for f in refused[:SHOWN]]
     if "coverage" in judged:
         uncovered = judged["coverage"]["uncovered"]
         out["uncovered"] = {"count": len(uncovered), "files": uncovered[:SHOWN]}
-        out["complete"] = judged["complete"]
         out["skipped_large"] = judged["coverage"]["skipped_large"]
     return out
 
 
-def next_chunk(ctx: Context, kind: str, draft: Path | None) -> dict:
-    """The first scope chunk with files the draft's covered list lacks; done when there is none."""
+def _chunk_candidates(ctx: Context, kind: str, files: list[str]) -> list[dict]:
+    cands = _body(ctx, kind, facts.git_files(ctx.project))["findings"]
+    audit_cite.attach_quotes(ctx.project, cands)
+    return [{"id": candidate_id(c), **audit_verify.candidate_fields(c)} for c in cands if c.get("path") in files]
+
+
+def save_chunk(ctx: Context, kind: str, n: int, source: Path | None) -> dict:
+    _kind(kind)
+    if MODES[kind] != "hybrid":
+        raise FactoryError("no_scope", f"audit kind {kind} has no chunks; save it with --draft")
+    chunks, _ = _chunks(ctx, kind, facts.git_files(ctx.project))
+    files = chunks[n - 1] if 1 <= n <= len(chunks) else []
+    return audit_chunks.save_chunk(ctx, kind, n, source, chunks, _chunk_candidates(ctx, kind, files), _head(ctx.project))
+
+
+def next_chunk(ctx: Context, kind: str, draft: Path | None, chunk: int | None = None) -> dict:
+    """The first scope chunk with files neither the draft nor a stored chunk covers, or chunk N;
+    done when there is none. Gives the chunk's files, its candidates and its chunk draft path."""
     _kind(kind)
     if MODES[kind] != "hybrid":
         raise FactoryError("no_scope", f"audit kind {kind} has no files to read; judge its candidates")
     source = draft_path(ctx, kind) if draft is None else draft if draft.is_absolute() else ctx.project / draft
-    covered: set[str] = set()
-    if source.is_file():
-        try:
-            doc = json.loads(source.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
-        covered = set(_covered(doc if isinstance(doc, dict) else {}))
     chunks, too_large = _chunks(ctx, kind, facts.git_files(ctx.project))
-    left = [(n, [rel for rel in chunk if rel not in covered]) for n, chunk in enumerate(chunks, 1)]
+    states, _ = audit_chunks.load(ctx, kind, chunks, _head(ctx.project))
+    doc = audit_chunks.read_doc(source, kind) if source.is_file() else {"covered": []}
+    covered = set(_covered(audit_chunks.merged(doc, states)))
+    left = [(n, [rel for rel in files if rel not in covered]) for n, files in enumerate(chunks, 1)]
     left = [(n, files) for n, files in left if files]
     out = {"kind": kind, "draft": shown(ctx, source), "chunks": len(chunks), "chunks_left": len(left),
-           "uncovered": sum(len(files) for _, files in left), "done": not left, "skipped_large": too_large}
-    if left:
-        out["chunk"], out["files"] = left[0]
+           "chunks_open": [n for n, _ in left], "uncovered": sum(len(files) for _, files in left), "done": not left,
+           "skipped_large": too_large}
+    if chunk is not None and not 1 <= chunk <= len(chunks):
+        raise FactoryError("invalid_chunk", f"chunk must be 1 to {len(chunks)}; got {chunk}")
+    pick = (chunk, chunks[chunk - 1]) if chunk is not None else left[0] if left else None
+    if pick:
+        out["chunk"], out["files"] = pick
+        out["chunk_draft"] = shown(ctx, audit_chunks.chunk_draft(ctx, kind, pick[0]))
+        out["candidates"] = _chunk_candidates(ctx, kind, pick[1])
     return out
 
 
@@ -359,12 +303,22 @@ def show(ctx: Context, kind: str | None) -> dict:
                 reports[name]["uncovered"] = len(coverage.get("uncovered", []))
                 reports[name]["read"] = f"{coverage.get('covered', 0)} of {coverage.get('files', 0)} files read"
                 reports[name]["skipped_large"] = len(doc["coverage"].get("skipped_large", []))
+            if doc.get("rejected"):
+                reports[name]["rejected"] = len(doc["rejected"])
             if doc.get("complete") is False:
                 reports[name]["incomplete"] = True
                 reports[name]["partial"] = doc.get("partial")
         except (FactoryError, AttributeError, TypeError) as exc:
             reports[name] = {"error": str(exc)}
     return {"reports": reports}
+
+
+def _save_command(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.chunk is not None:
+        if args.partial is not None:
+            raise FactoryError("invalid_report", "--partial applies to the final save, not to a chunk")
+        return save_chunk(ctx, args.kind, args.chunk, None)
+    return save(ctx, args.kind, args.draft or args.file, args.partial)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -376,18 +330,20 @@ def register(sub: argparse._SubParsersAction) -> None:
     collect_cmd.set_defaults(func=lambda args, ctx: collect(ctx, args.kind))
     save_cmd = audit_sub.add_parser("save", help="validate a judged report and store it under .factory/audit/")
     save_cmd.add_argument("kind", metavar="KIND", help="the audit kind the report is for")
-    source = save_cmd.add_mutually_exclusive_group(required=True)
+    source = save_cmd.add_mutually_exclusive_group()
     source.add_argument("--draft", type=Path, metavar="F", help="the judged draft, .factory/audit/drafts/KIND.json")
     source.add_argument("--file", type=Path, metavar="F", help=argparse.SUPPRESS)  # older name for --draft
+    source.add_argument("--chunk", type=int, metavar="N", help="check and store chunk N from drafts/KIND.chunk-N.json")
     save_cmd.add_argument("--partial", metavar="REASON", help="save a hybrid report with in-scope files unread")
-    save_cmd.set_defaults(func=lambda args, ctx: save(ctx, args.kind, args.draft or args.file, args.partial))
+    save_cmd.set_defaults(func=_save_command)
     guide_cmd = audit_sub.add_parser("guide", help="print the judging rules for one kind, or apply")
     guide_cmd.add_argument("kind", metavar="KIND", help="an audit kind, or apply")
     guide_cmd.set_defaults(func=lambda args, ctx: audit_guide.guide(ctx, args.kind, KINDS, MODES.get(args.kind)))
     next_cmd = audit_sub.add_parser("next", help="the next scope chunk the draft has not covered")
     next_cmd.add_argument("kind", metavar="KIND", help="instructions, comments or docs")
     next_cmd.add_argument("--draft", type=Path, metavar="F", help="default .factory/audit/drafts/KIND.json")
-    next_cmd.set_defaults(func=lambda args, ctx: next_chunk(ctx, args.kind, args.draft))
+    next_cmd.add_argument("--chunk", type=int, metavar="N", help="chunk N, whether or not it is covered")
+    next_cmd.set_defaults(func=lambda args, ctx: next_chunk(ctx, args.kind, args.draft, args.chunk))
     show_cmd = audit_sub.add_parser("show", help="saved reports, with stale ones marked")
     show_cmd.add_argument("kind", nargs="?", metavar="KIND", help="one kind; default every kind")
     show_cmd.set_defaults(func=lambda args, ctx: show(ctx, args.kind))

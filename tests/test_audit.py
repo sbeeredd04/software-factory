@@ -79,9 +79,14 @@ def test_collect_and_save_work_in_an_empty_directory_that_is_not_a_repo(tmp_path
     assert (root / ".factory/audit/comments.json").is_file()
 
 
-def test_save_refuses_a_finding_that_skips_its_citation(saved_repo, tmp_path):
+def test_save_rejects_a_finding_that_skips_its_citation(saved_repo, tmp_path):
     item = {"rule": "base_red", "confidence": "high", "summary": "s", "run": "python3 -m pytest -q"}
     code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": [item]})
+    assert (code, data["findings"], data["rejected"]["items"][0]["why"]) == (0, 0, "the finding needs a path")
+
+
+def test_save_refuses_a_draft_without_a_findings_list(saved_repo, tmp_path):
+    code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": {}})
     assert (code, data["error"]["code"]) == (1, "invalid_report")
 
 
@@ -126,22 +131,26 @@ def finding(**extra) -> dict:
             **extra}
 
 
-def test_save_refuses_a_finding_without_a_line(saved_repo, tmp_path):
+def rejected_why(data: dict) -> str:
+    return data["rejected"]["items"][0]["why"]
+
+
+def test_save_rejects_a_finding_without_a_line(saved_repo, tmp_path):
     item = finding()
     del item["line"]
-    code, data, _ = save(saved_repo, tmp_path, "docs", {"findings": [item]})
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+    code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": [item]})
+    assert code == 0 and "integer line" in rejected_why(data)
 
 
-def test_save_refuses_a_contradiction_without_two_citations(saved_repo, tmp_path):
+def test_save_rejects_a_contradiction_without_two_citations(saved_repo, tmp_path):
     item = finding(rule="contradiction", cites=[{"path": "README.md", "line": 1}])
-    code, data, _ = save(saved_repo, tmp_path, "instructions", {"findings": [item]})
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+    code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": [item]})
+    assert code == 0 and "two citations" in rejected_why(data)
 
 
-def test_save_refuses_a_path_outside_the_project(saved_repo, tmp_path):
-    code, data, _ = save(saved_repo, tmp_path, "docs", {"findings": [finding(path="../x.md")]})
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+def test_save_rejects_a_path_outside_the_project(saved_repo, tmp_path):
+    code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": [finding(path="../x.md")]})
+    assert code == 0 and "relative to the project" in rejected_why(data)
 
 
 def test_a_saved_report_is_ignored_by_git_and_goes_stale_when_its_file_changes(saved_repo, tmp_path):

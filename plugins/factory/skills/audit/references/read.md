@@ -11,23 +11,27 @@ definitions). `hybrid` kinds also give `scope` (the files to read, in directory 
 1. Take the candidates one at a time. Open the cited line and the code it depends on, then
    keep it as a finding or list its `id` in `dropped` with a one-line reason. TODO and suppression drops also
    need `quote`, the reason text from within 2 lines (an issue reference such as `#123` or `ENG-4` counts for both; a TODO needs one). Every candidate
-   gets one of the two; `audit save` refuses a report that leaves one out.
+   gets one of the two; `audit save` lists one left out under `rejected` and marks the report
+   incomplete.
 2. A kept candidate keeps its `path`, `line`, `rule` and `quote`; to change its rule or
    line, add `"candidate": "<id>"` so the kernel can match it.
 
 ## How to read (hybrid)
 
-1. Run `factory audit next <kind>` for the next chunk's `files`. Read every file in it in full,
-   from the first line to the last. Do not sample, skim or stop early. Then Write the draft
-   with those files added to `covered` as `{path, lines, last}` (the line count and the last
-   non-empty line, which `save` checks against the file), and run `next` again until it says `done`. `save`
+1. Run `factory audit next <kind>` (or `--chunk <n>` for your chunk) for the chunk's `files`
+   and `candidates`. Read every file in it in full, from the first line to the last. Do not
+   sample, skim or stop early. Then Write the draft (a chunk agent writes `chunk_draft`) with
+   those files added to `covered` as `{path, lines, last}` (the line count and the last
+   non-empty line, which `save` checks against the file), and save it (`save <kind> --chunk <n>`
+   for a chunk). `save`
    refuses in-scope files missing from `covered` unless you pass `--partial "<reason>"`,
    which is only for stopping part way after reading chunks, never instead of reading.
    Files in `scope.skipped_large` are over 1 MB; name them in `notes` instead of reading them.
 2. Look for the classes in `read_for`. Judge each problem against the file you just read and
    the code it talks about. Open the other files a problem depends on before you decide.
 3. Never edit, create, move or delete a project file, and never run the project's commands.
-   Use one `factory` command per Bash call, and Read and Write; no pipelines, loops or heredocs.
+   Use one `factory` command per Bash call, and Read and Write; no Edit, pipelines, loops or
+   heredocs.
 
 Precision matters as much as recall. Many lines look like problems and are not. Report a
 finding only when you can say, from what you read, why it is a problem. When unsure, leave it
@@ -35,8 +39,9 @@ out.
 
 Every finding cites `path` and the 1-based `line` of the problem itself (the comment line,
 the stale link, the definition line) as the Read tool shows it, and `quote`: the text of that
-line, or a distinctive part of it, copied exactly. `audit save` refuses a finding whose line
-does not hold the quote; when it does, re-read the file and fix the line or drop the finding.
+line, or a distinctive part of it, copied exactly. `audit save` rejects a finding whose line
+does not hold the quote and lists it with why; re-read the file and fix the line or drop the
+finding.
 Never guess a line.
 
 ## Before you call a name stale or dead
