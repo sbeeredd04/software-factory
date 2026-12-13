@@ -90,3 +90,35 @@ def test_the_lazy_reprove_carries_the_break_record_forward(tmp_path):
     recipe = profile.ensure_fresh(ctx)
     assert recipe is not None
     assert profile.load(ctx)["commands"][0]["break"]["seen_failing"] is True
+
+
+def test_a_break_patch_that_misses_a_command_keeps_its_earlier_proof(tmp_path):
+    root = make_repo(tmp_path / "keep", {**PYTHON_PYTEST, "notes.txt": "a\n"})
+    assert run_cli(root, "profile", "prove")[0] == 0
+    (root / "notes.txt").write_text("b\n")
+    patch = subprocess.run(["git", "diff"], cwd=root, capture_output=True, text=True, check=True).stdout
+    subprocess.run(["git", "checkout", "--", "notes.txt"], cwd=root, check=True)
+    (tmp_path / "notes.patch").write_text(patch)
+    code, data, raw = run_cli(root, "profile", "prove", "--break", str(tmp_path / "notes.patch"))
+    assert code == 0, raw
+    assert data["recipe"]["commands"][0]["break"]["how"] == "mutant"
+
+
+def test_verify_lists_configured_checks_never_seen_failing(cli, project):
+    from test_lean import DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
+    setup_committed(cli, project)
+    for rel, text in WEAK.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    assert cli(project, "config", "set-checks", "--test", "python3 -m pytest -q")[0] == 0
+    assert cli(project, "repair")[0] == 0  # set-checks adds the command to the permission profile
+    commit(project)
+    assert cli(project, "profile", "prove")[0] == 0
+    code, data, _ = begin(cli, project)
+    assert code == 0, data
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", TICKET)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "60")
+    assert code == 0 and data["unproven_checks"] == ["python3 -m pytest -q"], data
+    assert "Unproven checks" in data["brief"]

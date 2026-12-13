@@ -178,7 +178,7 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
     logs = ctx.state / LOG_DIR
     _ignore_profile(ctx)
     commands = []
-    earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or []) if not plant}
+    earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
     with Scratch(ctx.project) as tree:
         head = _git(ctx.project, "rev-parse", "HEAD").strip()
         for index, item in enumerate(planned, 1):
@@ -190,8 +190,8 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
             atomic_write(log, outcome.get("output") or outcome.get("detail") or "")
             judged = judge(item["kind"], runner, outcome)
             commands.append({
-                "break": _break(tree, files, item, runner, outcome, judged, limit, env, patch) if plant
-                else earlier.get(item["command"]),
+                "break": _kept(_break(tree, files, item, runner, outcome, judged, limit, env, patch), earlier.get(item["command"]))
+                if plant else earlier.get(item["command"]),
                 "kind": item["kind"], "command": item["command"], "runner": runner,
                 "source": item.get("source") or "given", "seconds": seconds, "log": shown(ctx, log),
                 "detail": clip(outcome.get("detail", "")),
@@ -211,6 +211,11 @@ def _break(tree: Path, files: list[str], item: dict, runner: str, outcome: dict,
                 "detail": "the untouched run is not proven"}
     return planted.seen_failing(tree, files, item["kind"], runner, item["command"], outcome, limit, env,
                                 lambda run: count_tests(runner, run.get("output", ""), run.get("code")), patch)
+
+
+def _kept(found: dict, before: dict | None) -> dict:
+    """A break that did not fail this command keeps an earlier proof (a lint-only patch, say)."""
+    return before if not found.get("seen_failing") and isinstance(before, dict) and before.get("seen_failing") else found
 
 
 def _configured_checks(ctx: Context) -> set[str]:
