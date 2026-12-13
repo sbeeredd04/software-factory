@@ -126,6 +126,7 @@ Dependency rules:
   tickets/<id>/           # BMad output_folder: ticket.md, examples/, examples.lock
   runs/<id>.json          # run records, tracked
   runs/<id>.lock          # claim locks, ignored
+  features.json           # feature map (AD-17); kernel-owned, written only by factory feature
   cache/                  # ignored
 ```
 
@@ -259,7 +260,7 @@ Dependency rules:
   - **Factory hooks:**
     - They never return `ask` or `allow`. They deny or stay silent.
     - `factory guard` denies only the destructive cases that text rules miss: a push or commit on the default branch, `git -C ... push --force`, and `rm -rf` targets that resolve outside the repo and the temp directory. It also enforces the AD-7 freeze.
-    - Two denials need no config, so a missing or broken `overrides.toml` cannot switch them off: any force push (a force option, `--force-with-lease`, `--force-if-includes` or a `+refspec`), and direct changes to kernel-owned state (run records and claim locks, `intent/log.jsonl`, `INTENT.md`, `installed.json`) and to frozen examples, through file tools or Bash.
+    - Two denials need no config, so a missing or broken `overrides.toml` cannot switch them off: any force push (a force option, `--force-with-lease`, `--force-if-includes` or a `+refspec`), and direct changes to kernel-owned state (run records and claim locks, `intent/log.jsonl`, `INTENT.md`, `installed.json`, `features.json`) and to frozen examples, through file tools or Bash.
     - `[guard].destructive` holds the project's own extra regex rules and ships empty.
     - Every deny reason tells the agent what to do instead, for example "work on a branch" or "remove only paths inside the repo".
   - **Prompts:** no factory skill, reason or prompt tells the agent to ask the developer to run a command.
@@ -336,6 +337,18 @@ Dependency rules:
   - **Improve:** later runs read lessons through INTENT.md; `factory:improve` proposes at most three promotions of repeated lessons, each approved by the developer.
   - **Optional modules:** a core skill may name a module skill only as "when installed" (for example `factory-design:unslop`); the core never depends on one.
 
+### AD-17: Feature map
+
+Status: pending director sign-off. Proposal: [feature-map.md](../research/factory-v2/lab/proposals/feature-map.md).
+
+- **Binds:** R5, R9.
+- **Prevents:** a change that breaks an older feature through shared files or data going unchecked, and parallel lanes colliding on the same files or data.
+- **Rule:**
+  - **Kernel state:** `.factory/features.json` (`schema: 1`) lists each feature with `status` (pending, in_progress, blocked, verified, shipped, regressed), `tests` (shell commands), `files` (paths, directories or globs), `reads` and `writes` (data names), `lane`, an optional `ticket`, and a status `history`. Only `factory feature` writes it; a status move outside the allowed transitions is refused (`invalid_transition`).
+  - **Verify rule:** the features whose `files` match the change's files (diff from `base_sha` without rename detection, plus untracked, minus `.factory/`), plus every feature that reads or writes data those features write or data whose path the change touches. The tests of those in verified, shipped or regressed run as `feature <id>` evidence; a test red on the change is run again on the fair base (AD-9) with the base's own test files, and red there too is `inconclusive`. Selected features that are not run are recorded as `skipped`. These items never count as discrimination. With no map, verify is unchanged.
+  - **Verify reports and does not write map status.** Marking a feature `regressed` is a `factory feature update`.
+  - **Parallel safety:** `factory feature parallel` lists pending features that share no file or data name with in-progress work, and a deterministic mutually conflict-free group of them.
+
 ## Kernel CLI
 
 <!-- check:cli -->
@@ -365,10 +378,16 @@ Dependency rules:
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
 | `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
-| `verify ID --session S [--timeout N] [--whole-suite]` | block; lock, fail-on-base on the fair base, every other shipped ticket's examples (T1), change and related tests (whole suite only when asked), lint; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
+| `verify ID --session S [--timeout N] [--whole-suite]` | block; lock, fail-on-base on the fair base, every other shipped ticket's examples (T1), the tests of every mapped feature whose files or data the change touches (AD-17), change and related tests (whole suite only when asked), lint; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
 | `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 | `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
+
+| `feature add ID --title T [--status S] [--lane L] [--ticket T] [--test CMD]... [--file P]... [--reads D]... [--writes D]...` | add one feature; refuse an existing id | `feature`, `path` |
+| `feature update ID [--status S] [--title T] [--lane L] [--ticket T] [--test CMD]... [--file P]... [--reads D]... [--writes D]...` | checked transition; a list option given replaces that list | `feature`, `path` |
+| `feature show [ID]` | read one or all | `feature` / `features{}`, `counts{}` |
+| `feature affected [--base SHA] [--file P]...` | the verify selection for a change, without running it | `changed[]`, `touched[]`, `data[]`, `selected[]`, `skipped[]`, `tests[]` |
+| `feature parallel` | which pending features can run beside each other and beside the work in progress | `pending[]`, `busy[]`, `conflicts[]`, `free[]`, `group[]` |
 
 <!-- /check:cli -->
 

@@ -34,7 +34,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, failing_units, fair_base, regress, runs, tickets, tier, verify_scope,
+    config, example_files, failing_units, fair_base, feature_select, regress, runs, tickets, tier,
+    verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.common import Context, FactoryError
@@ -641,7 +642,7 @@ def _needs_discrimination(evidence: list[dict]) -> bool:
         return False
     return not any(
         item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
-        and not item["check"].startswith(regress.PREFIX)
+        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX))
         for item in evidence
     )
 
@@ -732,6 +733,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         for item in examples
     )
     evidence.extend(_regression(ctx, ticket, example_timeout))
+    evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout))
     evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
     head_runs: dict[str, dict] = {}
     evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))

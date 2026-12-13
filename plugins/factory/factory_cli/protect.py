@@ -21,9 +21,9 @@ FROZEN_REASON = (
 KERNEL_REASON = (
     "{path} is factory kernel state. Change it only through factory commands: "
     "factory run for run records, factory intent append and factory intent render for intent, "
-    "factory setup or factory repair for installed.json. Do not write, move or delete it directly."
+    "factory setup or factory repair for installed.json, factory feature for features.json. Do not write, move or delete it directly."
 )
-KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md")
+KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json")
 KERNEL_DIRS = ("", "runs", "intent")  # "" is .factory itself
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
