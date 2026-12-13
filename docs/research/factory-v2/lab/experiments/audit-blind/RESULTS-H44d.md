@@ -183,7 +183,7 @@ archive of 1bf7dd7.
 - **2. Agent was accepted with Agent only in the skill's allowed-tools.**
   - The main transcript has 13 Agent calls. All 13 results are "Async agent launched successfully", with no error.
   - `permission_denials` has no Agent entry.
-  - In H44d proper, where Agent was also on the command line, 79 main-agent Agent calls across 10 runs had 0 errors and 0
+  - In H44d proper, where Agent was also on the command line, 80 main-agent Agent calls across 10 runs had 0 errors and 0
     Agent denials.
 - **Main-agent waiting:**
   - The main agent called `audit save` 5 times before all chunks were stored. All 5 were refused ("15 of 85 in-scope files
