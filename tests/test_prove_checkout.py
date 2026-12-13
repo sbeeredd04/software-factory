@@ -53,6 +53,18 @@ def test_a_src_layout_with_an_ignored_generated_file_is_proven_in_the_checkout(t
     assert not fair_base.journal_dir(ctx_for(root)).exists()
 
 
+def test_setup_and_an_editable_install_leave_the_checkout_clean_enough_to_prove_in_place(tmp_path):
+    root = src_layout(tmp_path / "setup")
+    assert run_cli(root, "setup")[0] == 0  # leaves .claude/settings.json untracked
+    (root / ".venv" / "bin").mkdir(parents=True)
+    (root / ".venv" / "bin" / "python").write_text("")
+    (root / "src" / "pkg.egg-info").mkdir()
+    (root / "src" / "pkg.egg-info" / "PKG-INFO").write_text("Name: pkg\n")
+    code, data, raw = run_cli(root, "profile", "prove", "--test", PYTEST)
+    assert code == 0, raw
+    assert data["recipe"]["proven_in"] == "checkout" and data["recipe"]["commands"][0]["break"]["seen_failing"], data
+
+
 def test_a_restored_mutant_is_newer_than_its_build(tmp_path):
     root = src_layout(tmp_path / "mtime")
     calc = root / "src" / "pkg" / "calc.py"

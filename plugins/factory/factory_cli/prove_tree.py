@@ -57,11 +57,21 @@ class Scratch:
             subprocess.run(["git", "-C", str(self.project), "worktree", "prune"], capture_output=True, check=False)
 
 
+_FOOTPRINT = (".factory", ".claude")  # what factory setup itself writes
+
+
+def _footprint(path: str) -> bool:
+    """Setup's own files, dependency folders and install or cache output: never part of the change."""
+    parts = path.split("/")
+    return (parts[0] in _FOOTPRINT or parts[0] in DEP_DIRS
+            or any(part == "__pycache__" or part.endswith(".egg-info") for part in parts[:-1]))
+
+
 def _clean(project: Path) -> bool:
-    """The checkout holds HEAD: no tracked edit and no untracked file outside .factory/."""
+    """The checkout holds HEAD: no edit or untracked file outside setup's footprint and install output."""
     try:
         _git(project, "rev-parse", "--verify", "HEAD")
-        return not fair_base.changed_paths(project, "HEAD")
+        return all(_footprint(path) for path in fair_base.changed_paths(project, "HEAD"))
     except FactoryError:
         return False
 

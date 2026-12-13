@@ -81,6 +81,9 @@ director sign-off.
 - The fair base's restore stamps each restored file with the current time. It used to put
   back the old mtime, so cargo or make could keep a build of the reverted base or a planted
   mutant (H45 follow-up).
+- `factory profile prove` still proves in the checkout after `factory setup` and an editable
+  install: their `.claude/`, `.factory/`, `.venv` and `*.egg-info` output does not count as a
+  change (H45 follow-up).
 
 ## [1.0.0] - 2026-12-13
 
