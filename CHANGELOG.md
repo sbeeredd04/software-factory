@@ -54,7 +54,8 @@ number covers the marketplace and every plugin in it.
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).
 
-The new commands, skills and the AD-14 amendment in `docs/ARCHITECTURE.md` are pending
+The audit commands, the `factory:audit` skill and its docs were approved 2026-12-13. The other
+new commands, `factory:help` and the AD-14 amendment in `docs/ARCHITECTURE.md` are pending
 director sign-off.
 
 ## [1.0.0] - 2026-12-13

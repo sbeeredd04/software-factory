@@ -7,6 +7,7 @@ description: >-
   "audit my setup", "check my CLAUDE.md", "find stale docs", "find dead code", "noise
   comments" or factory:help routes an audit here. Not for fixing one known bug (use factory:start).
 allowed-tools: Bash(factory *), Read, Glob, Grep, Write, Agent
+disallowed-tools: Edit
 ---
 
 # Audit
@@ -22,7 +23,7 @@ plugin folder: `factory audit guide` prints every rule you need.
 The draft is written only with the Write tool. Earlier runs wrote it with a shell heredoc
 (`cat > ... <<EOF`); that is not allowed, and the guard may block it. Save only with
 `factory audit save` (step 6, or `--chunk N` for a chunk draft). To change a draft,
-Write the whole file again each time; never use Edit on it (Edit is not allowed and is denied).
+Write the whole file again each time; never use Edit on it (the skill disallows Edit).
 
 ## Steps
 

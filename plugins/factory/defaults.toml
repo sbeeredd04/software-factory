@@ -38,7 +38,7 @@ whole_suite = false
 [permissions]
 allow = [
   "Bash(date -u +%Y%m%dT%H%M%SZ)",
-  "Bash(factory *)",
+  "Bash(factory *)", "Write",
   "Bash(git status *)", "Bash(git status)", "Bash(git diff *)", "Bash(git diff)",
   "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)", "Bash(git switch *)",
   "Bash(git checkout -b *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git fetch *)",
