@@ -13,7 +13,7 @@ Gate verdict (`backlog_gate.py`): **saturated**. Baseline ships at least 15 of 1
 ## What the run shows
 
 - The whole 16-ticket backlog (8,233-line seed, 380 hidden tests) fits in one session of about 70 to 90 turns. Session handoff, the main stress the design assumed, never happened.
-- The one measurable gap is at claim time: 41 of 48 ticket claims passed their hidden tests at the commit where the ticket was claimed. Seven claims were made on a commit that failed the ticket's tests; six were fixed later in the same session, one (trial 3, T03) never was. If each claim had shipped as its own pull request, 7 of 48 (15%) would have shipped broken.
+- Exploratory, not pre-registered: the one measurable gap is at claim time. The grader (`backlog_grade.py`, `grade_claim_points`) takes the first commit on main whose subject starts "Tk:" and runs that ticket's own hidden tests from `hidden/Tk` on it. A "Tk:" commit may be work in progress rather than a done claim, so this is an upper bound on broken claims. 41 of 48 ticket claims passed their hidden tests at the commit where the ticket was claimed. Seven claims were made on a commit that failed the ticket's tests; six were fixed later in the same session, one (trial 3, T03) never was. If each claim had shipped as its own pull request, 7 of 48 (15%) would have shipped broken.
 - This is the third benchmark design on which baseline saturates (single-ticket tasks, H19b product builds, B1).
 
 ## Consequence
