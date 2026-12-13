@@ -18,6 +18,55 @@ def test_mutants_flip_operators_outside_strings():
     assert not any('"a != b"' in text for text in texts)
 
 
+
+ANSIBLE_MODULE = '''#!/usr/bin/python
+# Copyright: 2 people
+DOCUMENTATION = """
+short_description: Tests reachability using ping from ICX 7000 series switches
+options:
+  count:
+    description:
+      - Number of packets to send. Value must be between 1 and 4294967294.
+    default: 1
+"""
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pkg import Hooks
+
+def ping(count):
+    """Send pings; True when every reply came back and none was lost."""
+    "a bare string and a statement"
+    sent = count + 1  # 3 retries
+    return sent == count
+'''
+
+
+def test_mutants_skip_strings_docstrings_comments_and_type_checking():
+    found = planted.mutants_of(ANSIBLE_MODULE, True)
+    lines = ANSIBLE_MODULE.split("\n")
+    assert {lines[m["line"] - 1].strip() for m in found} == {"sent = count + 1  # 3 retries", "return sent == count"}, found
+    assert "    sent = count + 2  # 3 retries" in [m["after"] for m in found]
+
+
+def test_js_mutants_skip_block_comments_template_literals_and_trailing_comments():
+    text = "/*\n  value === 1\n*/\nconst q = `\n  a === b\n`;\nif (x === 1) {  // 2 tries\n"
+    found = planted.mutants_of(text, False)
+    assert {m["line"] for m in found} == {7}, found
+    assert "if (x === 2) {  // 2 tries" in [m["after"] for m in found]
+
+
+def test_config_example_and_docs_files_are_never_mutated(tmp_path):
+    files = {".prettierrc.js": "module.exports = { semi: true };\n", "eslint.config.js": "export default [{ x: 1 === 1 }];\n",
+             "examples/app.js": "if (a === b) {}\n", "docs/conf.py": "x = 1 == 1\n", "setup.py": "x = 1 == 1\n",
+             "lib/real.js": "if (a === b) {}\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    assert {m["file"] for m in planted.plan(tmp_path, sorted(files), "jest")} == {"lib/real.js"}
+    assert planted.plan(tmp_path, sorted(files), "pytest") == []
+
+
 def test_plan_puts_files_a_test_is_named_after_first(tmp_path):
     root = make_repo(tmp_path / "p", {**PYTHON_PYTEST, "other.py": "def f(a):\n    return a > 1\n"})
     picked = planted.plan(root, ["other.py", "calc.py", "tests/test_calc.py"], "pytest")

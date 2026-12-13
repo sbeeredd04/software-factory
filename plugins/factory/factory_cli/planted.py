@@ -13,14 +13,18 @@ kernel applies it with `git apply`, runs the command and reverses it. Mutants ca
 lint rule fire, so a lint command with no break is never seen failing.
 
 The mutator is H41's (relational, logical, boolean, negated condition, Python return, integer),
-on lines of non-test source files in the runner's language. Files that a test file is named
+on executable lines of non-test source files in the runner's language: never inside a string,
+docstring, comment or `if TYPE_CHECKING:` block, and never in config, example, docs or benchmark
+files (H45 found every surviving JS mutant in such files). Files that a test file is named
 after come first; candidates are taken one per file in turn, at most K, and the first kill stops.
 """
 
 from __future__ import annotations
 
+import io
 import re
 import subprocess
+import tokenize
 from pathlib import Path
 
 from factory_cli import fair_base, failing_units
@@ -31,7 +35,15 @@ LANGS = {
     "pytest": (".py",), "unittest": (".py",), "go": (".go",), "cargo": (".rs",),
     **{name: (".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx") for name in ("jest", "vitest", "mocha", "node-test", "npm-script")},
 }
-_SKIP_PARTS = {"testdata", "fixtures", "vendor", "node_modules", "dist", "build", ".factory"}
+_SKIP_PARTS = {"testdata", "fixtures", "vendor", "node_modules", "dist", "build", ".factory",
+               "examples", "example", "docs", "doc", "benchmarks", "benchmark", "bench"}
+# Config and tooling files: a dotfile (.prettierrc.js), *.config.js, karma.conf.js, *rc.js and the
+# build or docs scripts a test suite does not run.
+_CONFIG_NAME = re.compile(r"\A(?:\..*|.*\.(?:config|conf)\.[cm]?[jt]s|.*rc\.[cm]?js|setup\.py|noxfile\.py|"
+                          r"fabfile\.py|conf\.py|manage\.py|build\.rs|[Gg]runtfile\.js|[Gg]ulpfile\.js)\Z")
+_TYPE_CHECKING = re.compile(r"(\s*)(?:el)?if\s+(?:typing\.|t\.)?TYPE_CHECKING\s*:")
+_FSTRING = (getattr(tokenize, "FSTRING_START", None), getattr(tokenize, "FSTRING_END", None))
+_LAYOUT = {tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING}
 _SKIP_LINE = re.compile(r"\s*(?:#|//|/\*|\*|import |package |from \S+ import |def |class |func |fn |use |export \{)")
 _INT = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 _INVALID = re.compile(r"\[build failed\]|\[setup failed\]|SyntaxError|ERROR collecting|errors? during collection|"
@@ -118,26 +130,123 @@ def _integer(line: str, py: bool) -> str | None:
     return None if match is None else line[:match.start()] + str(int(match.group(1)) + 1) + line[match.end():]
 
 
+def _python_layout(text: str) -> tuple[set[int], dict[int, int]] | None:
+    """(rows that hold no executable code, {row: column a comment starts}); None if it does not tokenize.
+
+    A row inside a multi-line string (a docstring, or an assigned block such as an Ansible module's DOCUMENTATION)
+    or holding a bare string statement is not code; a comment is cut off before an operator runs.
+    """
+    try:
+        tokens = [t for t in tokenize.generate_tokens(io.StringIO(text).readline) if t.type != tokenize.ENCODING]
+    except (tokenize.TokenError, SyntaxError):
+        return None
+    skip: set[int] = set()
+    cut: dict[int, int] = {}
+    opened: list[int] = []
+    for index, token in enumerate(tokens):
+        row, end = token.start[0], token.end[0]
+        if token.type == tokenize.COMMENT:
+            cut[row] = token.start[1]
+        elif token.type == _FSTRING[0]:
+            opened.append(row)
+        elif token.type == _FSTRING[1] and opened:
+            start = opened.pop()
+            if end > start:
+                skip.update(range(start, end + 1))
+        elif token.type == tokenize.STRING:
+            before = next((t for t in reversed(tokens[:index]) if t.type not in (tokenize.NL, tokenize.COMMENT)), None)
+            after = next((t for t in tokens[index + 1:] if t.type != tokenize.COMMENT), None)
+            alone = (before is None or before.type in _LAYOUT) and (after is None or after.type in (tokenize.NEWLINE, tokenize.ENDMARKER))
+            if end > row or alone:
+                skip.update(range(row, end + 1))
+    return skip, cut
+
+
+def _c_layout(text: str, rust: bool) -> tuple[set[int], dict[int, int]]:
+    """The same for // and /* */ comments and `raw` strings (JS template literals, Go raw strings)."""
+    skip: set[int] = set()
+    cut: dict[int, int] = {}
+    state = None
+    for row, line in enumerate(text.split("\n"), 1):
+        if state:
+            skip.add(row)
+        i, quote = 0, None
+        while i < len(line):
+            char, two = line[i], line[i:i + 2]
+            if state == "block":
+                state, i = (None, i + 2) if two == "*/" else (state, i + 1)
+            elif state == "raw":
+                state, i = (None, i + 1) if char == "`" else (state, i + (2 if char == "\\" else 1))
+            elif quote:
+                quote, i = (None, i + 1) if char == quote else (quote, i + (2 if char == "\\" else 1))
+            elif two == "//":
+                cut[row] = i
+                break
+            elif two == "/*":
+                state, i = "block", i + 2
+            elif char == "`" and not rust:
+                state, i = "raw", i + 1
+            else:
+                quote = char if char == '"' or (char == "'" and not rust) else None
+                i += 1
+        if state:
+            skip.add(row)
+    return skip, cut
+
+
+def _guarded(lines: list[str]) -> set[int]:
+    """Rows of an `if TYPE_CHECKING:` block: imports for the type checker, never run by a test."""
+    skip, indent = set(), None
+    for row, line in enumerate(lines, 1):
+        if indent is not None:
+            if not line.strip() or len(line) - len(line.lstrip()) > indent:
+                skip.add(row)
+                continue
+            indent = None
+        match = _TYPE_CHECKING.match(line)
+        if match:
+            skip.add(row)
+            indent = len(match.group(1))
+    return skip
+
+
 OPERATORS = (("relational", _relational), ("logical", _logical), ("boolean", _boolean),
              ("negate", _negate), ("return", _return), ("integer", _integer))
 
 
-def mutants_of(text: str, py: bool) -> list[dict]:
-    """Every (line, operator) mutant of one file's text, in line order."""
+def mutants_of(text: str, py: bool, rust: bool = False) -> list[dict]:
+    """Every (line, operator) mutant of one file's executable code, in line order.
+
+    Strings, docstrings, comments and TYPE_CHECKING blocks are not code: their rows are skipped
+    and a trailing comment is cut off before an operator runs, then put back.
+    """
+    lines = text.split("\n")
+    layout = _python_layout(text) if py else _c_layout(text, rust)
+    if layout is None:
+        return []
+    skip, cut = layout
+    if py:
+        skip = skip | _guarded(lines)
     found = []
-    for number, line in enumerate(text.split("\n"), 1):
-        if not line.strip() or _SKIP_LINE.match(line):
+    for number, line in enumerate(lines, 1):
+        if number in skip or not line.strip() or _SKIP_LINE.match(line):
+            continue
+        end = cut.get(number, len(line))
+        code = line[:end].rstrip()
+        tail = line[len(code):]
+        if not code.strip():
             continue
         for name, operator in OPERATORS:
-            after = operator(line, py)
-            if after is not None and after != line:
-                found.append({"line": number, "operator": name, "before": line, "after": after})
+            after = operator(code, py)
+            if after is not None and after != code:
+                found.append({"line": number, "operator": name, "before": line, "after": after + tail})
     return found
 
 
 def _source(path: str, exts: tuple[str, ...]) -> bool:
     parts = Path(path).parts
-    return path.endswith(exts) and not fair_base.testish(path) and not _SKIP_PARTS & set(parts[:-1])
+    return (path.endswith(exts) and not fair_base.testish(path) and not _SKIP_PARTS & set(parts[:-1])
+            and not _CONFIG_NAME.match(parts[-1]))
 
 
 def _stem(name: str) -> str:
@@ -162,7 +271,7 @@ def plan(tree: Path, files: list[str], runner: str, k: int = K) -> list[dict]:
             text = (tree / path).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        found = mutants_of(text, path.endswith(".py"))
+        found = mutants_of(text, path.endswith(".py"), path.endswith(".rs"))
         if found:
             queues.append([{**m, "file": path} for m in found])
     picked: list[dict] = []
