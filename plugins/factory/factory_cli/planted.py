@@ -37,10 +37,10 @@ LANGS = {
 }
 _SKIP_PARTS = {"testdata", "fixtures", "vendor", "node_modules", "dist", "build", ".factory",
                "examples", "example", "docs", "doc", "benchmarks", "benchmark", "bench"}
-# Config and tooling files: a dotfile (.prettierrc.js), *.config.js, karma.conf.js, *rc.js and the
-# build or docs scripts a test suite does not run.
-_CONFIG_NAME = re.compile(r"\A(?:\..*|.*\.(?:config|conf)\.[cm]?[jt]s|.*rc\.[cm]?js|setup\.py|noxfile\.py|"
-                          r"fabfile\.py|conf\.py|manage\.py|build\.rs|[Gg]runtfile\.js|[Gg]ulpfile\.js)\Z")
+# Config and tooling files: a dotfile (.prettierrc.js), *.config.js, karma.conf.js and the build
+# scripts a test suite does not run.
+_CONFIG_NAME = re.compile(r"\A(?:\..*|.*\.(?:config|conf)\.[cm]?[jt]s|setup\.py|noxfile\.py|"
+                          r"fabfile\.py|manage\.py|build\.rs|[Gg]runtfile\.js|[Gg]ulpfile\.js)\Z")
 _SKIP_LINE = re.compile(r"\s*(?:#|//|/\*|\*|import |package |from \S+ import |def |class |func |fn |use |export \{)")
 _INT = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 _INVALID = re.compile(r"\[build failed\]|\[setup failed\]|SyntaxError|ERROR collecting|errors? during collection|"
