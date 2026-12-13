@@ -31,7 +31,8 @@ def _repo(ctx: Context) -> dict:
         "languages": facts.languages(files),
         "package_managers": facts.package_managers(files),
         "candidates": facts.candidates(ctx.project, files),
-        "ci": {"files": sorted({s["file"] for s in steps}), "steps": len(steps)},
+        "ci": {"files": sorted({s["file"] for s in steps}), "steps": len(steps),
+               "commands": [{**s, "recognised": facts.recognised(s["command"])} for s in steps]},
         "instructions": [
             {"path": name, "bytes": (ctx.project / name).stat().st_size}
             for name in INSTRUCTION_FILES if (ctx.project / name).is_file()

@@ -15,8 +15,9 @@ number covers the marketplace and every plugin in it.
   never values) and factory state. Runs no project command.
 - `factory profile prove` and `profile show`: run candidate test and lint commands in a
   scratch worktree of HEAD, leaving the checkout untouched, and write
-  `.factory/profile/recipe.toml` with the sha256 of each command's input files. Exit 126 or
-  127, zero tests counted or a missing script marks a command broken. `factory begin` and
+  `.factory/profile/recipe.toml` (ignored by git) with the sha256 of each command's input
+  files at HEAD. Exit 126 or 127, zero tests counted or a missing script marks a command
+  broken. Only recognised runner calls or recorded checks are run. `factory begin` and
   `factory verify` re-prove a stale recipe and report it; with no recipe they are unchanged.
 - `factory audit collect`, `audit save` and `audit show`: six read-only audit kinds (setup,
   harness, instructions, comments, docs, deadcode). Saved reports live in `.factory/audit/`,

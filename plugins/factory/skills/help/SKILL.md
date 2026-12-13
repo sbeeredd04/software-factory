@@ -4,8 +4,8 @@ description: >-
   Reads the project with factory diagnose, answers a plain ask about the factory or the repo,
   and routes it to the right factory skill; hands build work to factory:start word for word.
   Use when the director says "help", "factory help", "what can the factory do here", "where do
-  I start", "is this repo ready", "check my setup", "get me started" or asks something without
-  naming a skill. Not for building (use factory:start) or for an audit by name (use factory:audit).
+  I start", "is this repo ready", "check my setup" or "get me started". Not for building
+  (use factory:start) or for an audit by name (use factory:audit).
 allowed-tools: Bash(factory *), Read, Glob, Grep
 ---
 

@@ -35,8 +35,8 @@ A report is a file the director reads; the repo stays as it was.
 ## Rules
 
 - Read-only. Never edit, delete or move a project file, and never run the project's
-  commands. The `setup` kind reads the recipe; to refresh it, the director runs
-  `factory profile prove` through factory:help.
+  commands. The `setup` kind reads the recipe; to refresh it, route to factory:help, which
+  asks before it runs `factory profile prove`.
 - `harness`: name keys, rule counts and server names only. Never copy a value from
   settings, env, MCP config or a hook command into the report or the chat.
 - Never narrow a risk class, a protected path or a permission rule in a finding's advice

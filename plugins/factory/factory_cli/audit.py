@@ -151,8 +151,7 @@ def validate(kind: str, doc: object) -> list[dict]:
             raise FactoryError("invalid_report", f"{where} needs rule and summary")
         if item.get("confidence") not in CONFIDENCE:
             raise FactoryError("invalid_report", f"{where} confidence must be one of {', '.join(CONFIDENCE)}")
-        if not item.get("run"):
-            _check_cite(item, where)
+        _check_cite(item, where)
         if item["rule"] in TWO_CITES:
             cites = item.get("cites")
             if not isinstance(cites, list) or len(cites) < 2:

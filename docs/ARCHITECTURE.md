@@ -129,7 +129,7 @@ Dependency rules:
   runs/<id>.json          # run records, tracked
   runs/<id>.lock          # claim locks, ignored
   features.json           # feature map (AD-17); kernel-owned, written only by factory feature
-  profile/recipe.toml     # pending director sign-off: proven test and lint commands with input sha256; kernel-owned, written only by factory profile prove
+  profile/recipe.toml     # pending director sign-off: proven test and lint commands with the sha256 of their inputs at HEAD; kernel-owned, written only by factory profile prove; ignored by default (profile/.gitignore holds *), logs in profile/logs/
   audit/<kind>.json       # pending director sign-off: saved audit reports; ignored by default (audit/.gitignore holds *)
   cache/                  # ignored
 ```
@@ -309,7 +309,7 @@ Dependency rules:
     - to `factory:loop` when it has one.
   - Events and modules enter through the same skill.
   - **Amendment, pending director sign-off:** `factory:help` sits in front of `factory:start` for plain asks. It reads `factory diagnose`, answers from facts, routes audits to `factory:audit` and setup to `factory:setup`, and hands every build ask to `factory:start` word for word, so build work still has one entry. It asks once before it runs a project command (`factory profile prove`) and never in unattended mode. `factory:audit` only reports; an applied finding becomes a ticket through `factory:start`.
-  - **Recipe, pending director sign-off:** when `.factory/profile/recipe.toml` exists, `factory begin` and `factory verify` re-prove it when an input file's sha256 changed, before any base window, and report it under `recipe`. Verify marks it broken when a recorded test command exits 126 or 127 or counts zero tests. With no recipe both commands are unchanged. Proving never records checks; `factory config set-checks` stays the director's step.
+  - **Recipe, pending director sign-off:** when `.factory/profile/recipe.toml` exists, `factory begin` and `factory verify` re-prove it when an input file's sha256 at HEAD changed (prove runs HEAD, so uncommitted edits wait for their commit), before any base window, and report it under `recipe`. Verify marks it broken when a recorded test command, run whole, exits 126 or 127 or counts zero tests; a broken recipe is not re-proved until an input changes. `profile prove` runs only recognised runner calls (no shell syntax) or commands already recorded with `factory config set-checks`. With no recipe both commands are unchanged. Proving never records checks; `factory config set-checks` stays the director's step.
 
 ### AD-15: First modules
 

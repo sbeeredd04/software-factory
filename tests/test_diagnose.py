@@ -39,7 +39,7 @@ def test_node_repo_names_npm_and_the_test_script(tmp_path):
     code, data, raw = run_cli(root, "diagnose")
     assert code == 0, raw
     assert snapshot(root) == before
-    assert data["repo"]["package_managers"] == []  # lock files only; this repo has none
+    assert data["repo"]["package_managers"] == [{"manager": "npm", "file": "package.json", "lockfile": False}]
     assert data["repo"]["languages"] == {"javascript": 2}
     test = next(c for c in data["repo"]["candidates"] if c["kind"] == "test")
     assert (test["command"], test["runner"], test["source"]) == ("npm test", "node-test", "package.json:5")
@@ -51,7 +51,8 @@ def test_diagnose_reports_ci_steps_and_instruction_files(tmp_path):
     root = make_repo(tmp_path / "ci", files)
     code, data, raw = run_cli(root, "diagnose")
     assert code == 0, raw
-    assert data["repo"]["ci"]["steps"] == 1
+    assert data["repo"]["ci"]["commands"] == [
+        {"file": ".github/workflows/ci.yml", "line": 4, "command": "python3 -m pytest -q", "recognised": True}]
     assert [doc["path"] for doc in data["repo"]["instructions"]] == ["CLAUDE.md"]
 
 

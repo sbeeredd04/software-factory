@@ -68,6 +68,22 @@ def test_collect_writes_nothing(tmp_path):
     assert status == ""
 
 
+def test_collect_and_save_work_in_an_empty_directory_that_is_not_a_repo(tmp_path):
+    root = tmp_path / "empty"
+    root.mkdir()
+    code, data, raw = run_cli(root, "audit", "collect", "comments")
+    assert (code, data["findings"]) == (0, []), raw
+    code, data, raw = save(root, tmp_path, "comments", {"kind": "comments", "findings": []})
+    assert code == 0, raw
+    assert (root / ".factory/audit/comments.json").is_file()
+
+
+def test_save_refuses_a_finding_that_skips_its_citation(saved_repo, tmp_path):
+    item = {"rule": "base_red", "confidence": "high", "summary": "s", "run": "python3 -m pytest -q"}
+    code, data, _ = save(saved_repo, tmp_path, "setup", {"findings": [item]})
+    assert (code, data["error"]["code"]) == (1, "invalid_report")
+
+
 def test_an_unknown_kind_is_refused(tmp_path):
     root = make_repo(tmp_path / "k", PYTHON_PYTEST)
     code, data, _ = run_cli(root, "audit", "collect", "everything")

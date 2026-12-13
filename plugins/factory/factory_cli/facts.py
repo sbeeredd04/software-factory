@@ -86,8 +86,21 @@ def languages(files: list[str]) -> dict[str, int]:
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
+MANIFESTS = {"package.json": "npm", "pyproject.toml": "pip", "setup.py": "pip"}
+
+
 def package_managers(files: list[str]) -> list[dict]:
-    return [{"manager": LOCKFILES[name], "file": name} for name in files if name in LOCKFILES]
+    """Root lock files; a root manifest with no lock file of its ecosystem names the default manager."""
+    found = [{"manager": LOCKFILES[name], "file": name, "lockfile": True} for name in files if name in LOCKFILES]
+    node = {"npm", "yarn", "pnpm", "bun"}
+    python = {"poetry", "uv", "pipenv", "pip"}
+    have = {item["manager"] for item in found}
+    for name, manager in MANIFESTS.items():
+        family = node if manager == "npm" else python
+        if name in files and not have & family:
+            found.append({"manager": manager, "file": name, "lockfile": False})
+            have.add(manager)
+    return found
 
 
 def _candidate(kind: str, command: str, runner: str, source: str, inputs: list[str]) -> dict:
@@ -298,12 +311,21 @@ def inputs_for(root: Path, command: str, files: list[str] | None = None) -> list
     return sorted(set(names))
 
 
-def hashes(root: Path, paths: list[str]) -> list[dict]:
-    return [{"path": path, "sha256": sha256(root / path)} for path in sorted(set(paths))]
+def committed_sha256(root: Path, rel: str, rev: str = "HEAD") -> str:
+    """sha256 of the file as committed at rev; "absent" when rev does not hold it."""
+    proc = subprocess.run(["git", "-C", str(root), "show", f"{rev}:{rel}"], capture_output=True, check=False)
+    return hashlib.sha256(proc.stdout).hexdigest() if proc.returncode == 0 else "absent"
 
 
-def changed(root: Path, recorded: list[dict]) -> list[str]:
-    return [item["path"] for item in recorded if sha256(root / item["path"]) != item.get("sha256")]
+def hashes(root: Path, paths: list[str], committed: bool = False) -> list[dict]:
+    """Working-tree hashes, or with committed=True the hashes at HEAD (what a scratch worktree runs)."""
+    digest = (lambda p: committed_sha256(root, p)) if committed else (lambda p: sha256(root / p))
+    return [{"path": path, "sha256": digest(path)} for path in sorted(set(paths))]
+
+
+def changed(root: Path, recorded: list[dict], committed: bool = False) -> list[str]:
+    now_ = {item["path"]: item["sha256"] for item in hashes(root, [i["path"] for i in recorded], committed)}
+    return [item["path"] for item in recorded if now_.get(item["path"]) != item.get("sha256")]
 
 
 def read_toml(path: Path) -> dict | None:

@@ -31,7 +31,8 @@ from factory_cli.common import Context, FactoryError, atomic_write, now, shown
 from factory_cli.verify_shell import clip, run_shell
 
 RECIPE = "profile/recipe.toml"
-LOG_DIR = "cache/profile"
+PROFILE_DIR = "profile"
+LOG_DIR = "profile/logs"
 DEFAULT_TIMEOUT = 300
 DEP_DIRS = ("node_modules", ".venv", "venv")
 _COLLECT = re.compile(
@@ -135,10 +136,11 @@ class Scratch:
         return self.tree
 
     def __exit__(self, *exc: object) -> None:
-        subprocess.run(["git", "-C", str(self.project), "worktree", "remove", "--force", str(self.tree)],
-                       capture_output=True, check=False)
+        removed = subprocess.run(["git", "-C", str(self.project), "worktree", "remove", "--force", str(self.tree)],
+                                 capture_output=True, check=False)
         shutil.rmtree(self.holder, ignore_errors=True)
-        subprocess.run(["git", "-C", str(self.project), "worktree", "prune"], capture_output=True, check=False)
+        if removed.returncode != 0:  # only then is our entry left behind; prune drops it
+            subprocess.run(["git", "-C", str(self.project), "worktree", "prune"], capture_output=True, check=False)
 
 
 def _timeout(ctx: Context, override: int | None) -> int:
@@ -157,12 +159,20 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None) -> dict
     """Run each planned {kind, command, source?} in one scratch worktree; write and return the recipe."""
     if not planned:
         raise FactoryError("no_candidates", "no test or lint command was given or found; pass --test or --lint")
+    configured = _configured_checks(ctx)
     for item in planned:
         override_checks.check_command(item["command"])
+        if not facts.recognised(item["command"]) and item["command"] not in configured:
+            raise FactoryError(
+                "unrecognised_command",
+                f"{item['command']!r} is not a recognised test or lint runner call and not a recorded check; "
+                "record it with factory config set-checks first, or give the runner call itself",
+            )
     limit = _timeout(ctx, timeout)
     files = facts.git_files(ctx.project)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     logs = ctx.state / LOG_DIR
+    _ignore_profile(ctx)
     commands = []
     with Scratch(ctx.project) as tree:
         head = _git(ctx.project, "rev-parse", "HEAD").strip()
@@ -177,12 +187,36 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None) -> dict
                 "kind": item["kind"], "command": item["command"], "runner": runner,
                 "source": item.get("source") or "given", "seconds": seconds, "log": shown(ctx, log),
                 "detail": clip(outcome.get("detail", "")),
-                "inputs": facts.hashes(ctx.project, facts.inputs_for(ctx.project, item["command"], files)),
+                "inputs": facts.hashes(ctx.project, _inputs(ctx, item, files), committed=True),
                 **judge(item["kind"], runner, outcome),
             })
     recipe = {"schema": 1, "status": overall(commands), "proven_at": head, "proven_on": now(), "commands": commands}
     write_recipe(ctx, recipe)
     return recipe
+
+
+def _configured_checks(ctx: Context) -> set[str]:
+    try:
+        checks = config.load(ctx).get("checks", {})
+    except FactoryError:
+        return set()
+    return {c for key in ("test", "lint") for c in checks.get(key, []) if isinstance(c, str)}
+
+
+def _inputs(ctx: Context, item: dict, files: list[str]) -> list[str]:
+    """The runner's config files, plus the file the candidate was found in."""
+    names = facts.inputs_for(ctx.project, item["command"], files)
+    source = str(item.get("source") or "").rpartition(":")[0]
+    if source and source in files:
+        names.append(source)
+    return names
+
+
+def _ignore_profile(ctx: Context) -> None:
+    """The recipe and its logs are local evidence, not tracked (pending director sign-off)."""
+    marker = ctx.state / PROFILE_DIR / ".gitignore"
+    if not marker.is_file():
+        atomic_write(marker, "*\n")
 
 
 def overall(commands: list[dict]) -> str:
@@ -242,7 +276,8 @@ def summary(ctx: Context) -> dict:
     recipe = load(ctx)
     if recipe is None:
         return {"status": "missing", "stale": False, "changed": [], "commands": []}
-    changed = sorted({p for c in recipe.get("commands", []) for p in facts.changed(ctx.project, c.get("inputs", []))})
+    changed = sorted({p for c in recipe.get("commands", [])
+                      for p in facts.changed(ctx.project, c.get("inputs", []), committed=True)})
     return {
         "status": recipe.get("status", "broken"), "stale": bool(changed), "changed": changed,
         "proven_at": recipe.get("proven_at"), "note": recipe.get("note", ""),
@@ -257,7 +292,7 @@ def ensure_fresh(ctx: Context) -> dict | None:
         state = summary(ctx)
         if state["status"] == "missing":
             return None
-        if not state["stale"] and state["status"] != "broken":
+        if not state["stale"]:  # a broken recipe waits for a changed input or a new prove
             return {"status": state["status"], "reproved": False, "changed": []}
         planned = [{"kind": c["kind"], "command": c["command"], "source": c.get("source")}
                    for c in (load(ctx) or {}).get("commands", []) if c.get("command")]
@@ -276,8 +311,8 @@ def backstop(ctx: Context, outcomes: dict[str, dict]) -> dict | None:
         reasons = []
         recorded = {c.get("command") for c in recipe.get("commands", []) if c.get("kind") == "test"}
         for command, outcome in outcomes.items():
-            if command not in recorded:
-                continue  # a narrowed run may select zero tests on purpose
+            if command not in recorded or outcome.get("result") == "error" or outcome.get("code") is None:
+                continue  # a narrowed run may select zero tests on purpose; a timeout proves nothing
             runner = facts.runner_of(command, ctx.project)
             if outcome.get("code") in (126, 127):
                 reasons.append(f"{command}: exit {outcome['code']}")
