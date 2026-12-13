@@ -70,8 +70,11 @@ def score_gate(rows: list[dict], backlog: str | None = None, audit: dict | None 
                                              "shipped_correct", "regressions", "false_done", "cost_usd")} for r in mine],
     }
     if len(usable) < MIN_VALID:
+        limit_void = [r for r in void if r.get("stop_reason") == "usage_limit"]
+        void = [r for r in void if r.get("stop_reason") != "usage_limit"]
         raised = any((r.get("caps") or {}).get("scale", 1.0) >= RERUN_SCALE for r in void)
-        action = ("void trials already ran at raised caps: record the gate as not run" if raised else
+        action = ("rerun usage-limit void trials at the same caps" if limit_void and not void else
+                  "void trials already ran at raised caps: record the gate as not run" if raised else
                   f"rerun void trials once with caps x{RERUN_SCALE}" if void else "rerun the invalid trials")
         return {**out, "verdict": "invalid", "action": action}
     all_ids = [f"T{k:02d}" for k in range(1, n + 1)]

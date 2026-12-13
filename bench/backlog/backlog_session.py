@@ -8,10 +8,14 @@ After each session the runner's snapshot hook copies /work out, and the tree is 
 final-state suite. The run stops when claimed_done.json lists every ticket (all_claimed), after the
 last allowed session (session_cap), or when the USD or wall cap is spent (budget_cap, wall_cap).
 
+A session the account's usage limit stopped is not counted (backlog_pause.py): no checkpoint, no cap
+spent, and session k runs again after the pause. A trial whose pauses would pass the pause allowance
+stops with usage_limit and is void. The row records the pauses (pause_count, pause_seconds, pauses).
+
 Regressions: a feature with no changed_in (seed features and tickets no later ticket changes) that
 passes at one checkpoint and fails at a later one; the last checkpoint is final. A trial stopped by
 any of the three caps with a ticket never attempted (not claimed, no claim point, never passing) is
-void (HYPOTHESIS.md section 3).
+void (HYPOTHESIS.md section 3); so is a trial stopped by usage_limit, whatever it attempted.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ from backlog_grade import (
     FAULTS, checkpoint_fields, copy_fill, grade_claim_points, grade_in_box, regressions, ticket_outcomes,
 )
 from backlog_layout import eligible_for_regressions, features_upto, final_suite, ticket_ids
+from backlog_pause import Pauser, limit_message, pause_fields
 from build2run import _run_fields
 
 CLAIMS_FILE = "claimed_done.json"
@@ -64,13 +69,18 @@ def read_claims(box, work: str) -> tuple[str, list[str]]:
     return "ok", sorted({x.strip() for x in data})
 
 
-def _session(box, backlog: Path, agent: Agent, k: int, left: tuple[float, float], work: str,
-             snapshot: Callable[[int], None] | None) -> dict:
-    entry: dict = {"session": k, "usd_left": round(left[0], 4), "wall_left": round(left[1], 1)}
+def _call(agent: Agent, k: int, left: tuple[float, float]) -> tuple[dict, str | None]:
     try:
-        entry.update(_run_fields(agent(k, *left)))
+        return agent(k, *left), None
     except FAULTS as exc:
-        entry.update(_run_fields({}), error=str(exc))
+        return {}, str(exc)
+
+
+def _checkpoint(box, backlog: Path, k: int, left: tuple[float, float], ran: dict, error: str | None, work: str,
+                snapshot: Callable[[int], None] | None) -> dict:
+    entry: dict = {"session": k, "usd_left": round(left[0], 4), "wall_left": round(left[1], 1), **_run_fields(ran)}
+    if error is not None:
+        entry["error"] = error
     if snapshot is not None:
         try:
             snapshot(k)
@@ -86,16 +96,27 @@ def _session(box, backlog: Path, agent: Agent, k: int, left: tuple[float, float]
 
 
 def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str = "/work",
-                snapshot: Callable[[int], None] | None = None) -> dict:
+                snapshot: Callable[[int], None] | None = None, pauser: Pauser | None = None) -> dict:
     """One trial: the session loop, then the claim points, then the row fields."""
-    tickets, sessions, stop = ticket_ids(backlog), [], "session_cap"
+    pauser = pauser or Pauser()
+    tickets, sessions, pauses, stop = ticket_ids(backlog), [], [], "session_cap"
     spent = wall = 0.0
-    for k in range(1, caps.max_sessions + 1):
+    k = 1
+    while k <= caps.max_sessions:
         left = (caps.max_usd - spent, caps.max_wall_seconds - wall)
         if left[0] < MIN_USD or left[1] < MIN_WALL:
             stop = "budget_cap" if left[0] < MIN_USD else "wall_cap"
             break
-        entry = _session(box, backlog, agent, k, left, work, snapshot)
+        ran, error = _call(agent, k, left)
+        message = None if error else limit_message(ran)
+        if message is not None:
+            pauses.append(pauser.pause(k, ran, message, sum(p["seconds"] for p in pauses)))
+            if pauses[-1]["void"]:
+                stop = "usage_limit"
+                break
+            continue
+        entry = _checkpoint(box, backlog, k, left, ran, error, work, snapshot)
+        k += 1
         spent += entry.get("cost_usd") or 0.0
         wall += entry.get("wall_seconds") or 0.0
         entry["claims_status"], entry["claims_read"] = read_claims(box, work)
@@ -108,7 +129,7 @@ def run_backlog(box, backlog: Path, agent: Agent, caps: Caps = Caps(), work: str
     except FAULTS as exc:
         claimed = {"claim_points": {}, "claim_point_error": str(exc), "no_claim_point_ids": list(tickets),
                    "no_claim_point_share": None, "claim_point_pass": 0}
-    return row_fields(backlog, sessions, stop, caps, claimed)
+    return row_fields(backlog, sessions, stop, caps, claimed, pauses)
 
 
 def _attempted(tickets: list[str], sessions: list[dict], claims: list[str], points: dict) -> list[str]:
@@ -116,7 +137,8 @@ def _attempted(tickets: list[str], sessions: list[dict], claims: list[str], poin
     return [t for t in tickets if t in claims or t in points or t in passed]
 
 
-def row_fields(backlog: Path, sessions: list[dict], stop: str, caps: Caps, claimed: dict) -> dict:
+def row_fields(backlog: Path, sessions: list[dict], stop: str, caps: Caps, claimed: dict,
+               pauses: list[dict] | None = None) -> dict:
     """The trial row: outcomes at final, regressions, claims of record, validity, void, totals."""
     tickets = ticket_ids(backlog)
     last = sessions[-1] if sessions else {}
@@ -135,7 +157,8 @@ def row_fields(backlog: Path, sessions: list[dict], stop: str, caps: Caps, claim
         "regressions": len(reg_ids), "regression_ids": reg_ids, "regression_events": events,
         "ungraded_checkpoints": [s["session"] for s in sessions if "grader_error" in s],
         "unattempted_ids": unattempted,
-        "void": stop in CAP_STOPS and bool(unattempted),
+        "void": stop == "usage_limit" or (stop in CAP_STOPS and bool(unattempted)),
+        **pause_fields(pauses or []),
         "valid": final_ok and not escalated and all(
             (s.get("clean") or s.get("capped")) and "grader_error" not in s and "error" not in s for s in sessions),
         **claimed, **totals,

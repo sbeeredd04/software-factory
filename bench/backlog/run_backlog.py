@@ -9,6 +9,25 @@ session's /work is copied out to bench/results/<stamp>/<trial>/s<k> (with .git, 
 regrading); the hidden tests enter the container only while a checkpoint is graded. Rows go to
 bench/results/backlog-<stamp>.jsonl; score the gate with backlog_gate.py. Only the director starts a
 real run; this file never runs a model CLI on the host.
+
+Usage limits (backlog_pause.py): a session the account's usage limit stopped is not counted and spends
+no cap. The trial sleeps until the stated reset plus 2 minutes, or 10 minutes when no reset time can
+be read, then runs session k again as a fresh session with the continuation prompt; a retry's raw
+files are <trial>-s<k>-try<n>. --max-pause-hours (default 24) is summed over the trial: a wait past it
+stops the trial, void, with stop reason usage_limit. The container stays up through a pause, so the
+host and Docker must too.
+
+Caps. The defaults (6 sessions, 60 USD, 6 h of summed session wall) are the design caps for the
+16-ticket B1 (HYPOTHESIS.md section 2) and stay the defaults. A larger backlog needs larger caps on
+the command line, the same for every arm, or the caps void its trials. Recommended, scaled in
+proportion to the ticket count from B1 (not measured; a void trial is still rerun once at
+--cap-scale 1.5), with the pause allowance at about twice the wall cap for a subscription token's
+5-hour windows:
+
+    tickets  --max-sessions  --max-usd  --max-wall-hours  --max-pause-hours
+    16       6               60         6                 24
+    64       24              240        24                48
+    256      96              960        96                192
 """
 from __future__ import annotations
 
@@ -29,6 +48,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from backlog_layout import CONTINUATION, PROMPT, stage_agent_repo, ticket_ids  # noqa: E402
+from backlog_pause import Pauser  # noqa: E402
 from backlog_session import Caps, run_backlog  # noqa: E402
 
 
@@ -65,16 +85,36 @@ def caps_of(opts: argparse.Namespace) -> Caps:
     return Caps(opts.max_sessions, opts.max_usd, opts.max_wall_hours * 3600.0).scaled(opts.cap_scale)
 
 
+def limit_evidence(raw_dir: Path, label: str) -> dict:
+    """What run_agent leaves on disk but does not return, for backlog_pause.limit_message: the result
+    object's api_error, the stderr tail, and the stdout tail when stdout held no result object. Only
+    the fields that have a value."""
+    out_path, err_path = raw_dir / f"{label}.json", raw_dir / f"{label}.stderr.txt"
+    stdout = out_path.read_text(errors="replace") if out_path.exists() else ""
+    data = BR.parse_result(stdout)
+    got = {"api_error": data.get("api_error"),
+           "stderr_tail": err_path.read_text(errors="replace")[-2000:] if err_path.exists() else "",
+           "stdout_tail": "" if data else stdout[-2000:]}
+    return {key: value for key, value in got.items() if value}
+
+
 def session_agent(run_agent, name: str, arm: str, backlog: Path, opts: argparse.Namespace, raw_dir: Path,
                   trial_id: str, first: Path, later: Path):
     """The agent callable for run_backlog: session k runs with what is left of the trial caps (a
-    copy of opts, so the caller's stays as it is) and the continuation prompt from session 2."""
+    copy of opts, so the caller's stays as it is). Only the trial's first attempt gets the first
+    prompt; every later one, a retry of session k after a usage-limit pause included, gets the
+    continuation prompt, since a stopped attempt may have left work in the tree."""
+    tries: dict[int, int] = {}
+
     def agent(k: int, usd_left: float, wall_left: float) -> dict:
+        tries[k] = tries.get(k, 0) + 1
+        label = f"{trial_id}-s{k}" + (f"-try{tries[k]}" if tries[k] > 1 else "")
         per = copy.copy(opts)
         per.max_budget_usd, per.timeout = round(usd_left, 2), max(1, int(wall_left))
-        ran = run_agent(name, arm, backlog, per, raw_dir, f"{trial_id}-s{k}", first if k == 1 else later)
+        ran = run_agent(name, arm, backlog, per, raw_dir, label, first if (k, tries[k]) == (1, 1) else later)
         ran.pop("_reply", None)
         ran.pop("_asked", None)
+        ran.update(limit_evidence(raw_dir, label))
         return ran
     return agent
 
@@ -103,7 +143,9 @@ def run_trial(backlog: Path, arm: str, trial: int, opts: argparse.Namespace, sta
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 BR.must(BR.sh(["docker", "cp", f"{name}:/work", str(dest)], timeout=600), f"snapshot s{k}")
 
-            row.update(run_backlog(BR.DockerBox(name), backlog, agent, caps_of(opts), "/work", snapshot))
+            pauser = Pauser(opts.max_pause_hours * 3600.0,
+                            note=lambda text: print(f"{trial_id}: {text}", file=sys.stderr, flush=True))
+            row.update(run_backlog(BR.DockerBox(name), backlog, agent, caps_of(opts), "/work", snapshot, pauser))
         row["valid"] = setup_ok and row["valid"]
         diff = BR.dexec(name, f"git add -N . && git diff {base} -- . ':(exclude).factory' ':(exclude).claude'")
         (raw_dir / f"{trial_id}.diff").write_text(diff.stdout)
@@ -126,6 +168,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--max-usd", type=float, default=60.0, help="summed over a trial's sessions")
     ap.add_argument("--max-wall-hours", type=float, default=6.0, help="summed session wall time per trial")
     ap.add_argument("--cap-scale", type=float, default=1.0, help="1.5 for the one rerun of a void trial")
+    ap.add_argument("--max-pause-hours", type=float, default=24.0,
+                    help="usage-limit pauses summed per trial; past it the trial is void (stop usage_limit)")
     ap.add_argument("--max-turns", type=int, default=400, help="per session, the same for every arm")
     ap.add_argument("--no-open-bash", dest="open_bash", action="store_false",
                     help="only bench/run.py's shared tool list; by default every arm may run any Bash command "
@@ -174,7 +218,8 @@ def main(argv: list[str]) -> int:
                 fh.flush()
                 print(f"{backlog.name} {arm} {trial}: stop {row.get('stop_reason')}, passing "
                       f"{row.get('passing_final')}/{row.get('n_tickets')}, regressions {row.get('regressions')}, "
-                      f"valid {row.get('valid')}, void {row.get('void')}", file=sys.stderr)
+                      f"valid {row.get('valid')}, void {row.get('void')}, pauses {row.get('pause_count')} "
+                      f"({row.get('pause_seconds')} s)", file=sys.stderr)
 
         with ThreadPoolExecutor(max_workers=max(1, opts.jobs)) as pool:
             list(pool.map(one, plan))
