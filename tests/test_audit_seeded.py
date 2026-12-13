@@ -2,7 +2,8 @@
 
 Two seeded repos: `seeded_audit` (the first rules) and `seeded_audit_v2` (the causes a blind
 recall test found). Pass bar per repo and kind: recall of planted defects at least 0.8, no
-look-alike flagged, and no finding outside the labels (doubt candidates aside).
+look-alike flagged, and no candidate outside the labels. Labels in each seed's MODEL_ONLY are
+reading-class defects for the model read and are not scored.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ def seeded(request, tmp_path_factory) -> tuple[Path, ModuleType, dict[str, set[t
     for kind in KINDS:
         code, data, raw = run_cli(root, "audit", "collect", kind)
         assert code == 0, raw
-        flagged[kind] = {(f["path"], f["line"]) for f in data["findings"]}
+        flagged[kind] = {(f["path"], f["line"]) for f in data["candidates"]}
     return root, module, flagged
 
 

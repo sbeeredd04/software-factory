@@ -19,6 +19,11 @@ high_lines = 600
 # Seconds `factory profile prove` allows each candidate command in its scratch worktree.
 timeout_seconds = 300
 
+[audit]
+# Whether an error code alone (`# noqa: E402`, `# type: ignore[attr-defined]`) counts as the
+# reason for a lint or type suppression. false reports such lines as code_only_suppression.
+code_is_reason = false
+
 [checks]
 # Commands the project uses to test and lint; setup allows exactly these.
 test = []

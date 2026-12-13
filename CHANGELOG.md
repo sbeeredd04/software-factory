@@ -21,10 +21,15 @@ number covers the marketplace and every plugin in it.
   `factory verify` re-prove a stale recipe and report it; with no recipe they are unchanged.
 - `factory audit collect`, `audit save` and `audit show`: six read-only audit kinds (setup,
   harness, instructions, comments, docs, deadcode). Saved reports live in `.factory/audit/`,
-  which git ignores by default. For instructions, comments, docs and deadcode the skill reads
-  every file in scope (`collect` gives the files in directory chunks) and treats the pattern
-  rules' findings as hints. `audit save` refuses a citation whose file is missing, whose line
-  is out of range, or whose line does not hold the finding's `quote`.
+  which git ignores by default. For instructions, comments, docs and deadcode the pattern rules
+  list every candidate of the classes they can enumerate (paths, links, commands, CLI flags,
+  TODOs, suppressions, unused definitions) and the skill must keep or drop each one with a
+  reason; for instructions, comments and docs it also reads every file in scope (`collect`
+  gives the files in directory chunks) for the classes only a read finds. `audit save`
+  refuses an unjudged candidate and a citation whose file is missing, whose line is out of
+  range, or whose line does not hold the finding's `quote`, and records the in-scope files no
+  pass covered. `[audit] code_is_reason` (default false) decides whether an error code alone,
+  as in `noqa: E402`, counts as a suppression's reason.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

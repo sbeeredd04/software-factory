@@ -2,8 +2,9 @@
 
 Each planted defect and each look-alike is a (kind, path, needle) label: the needle is text on
 the line the finding must cite. Labels are written here, beside the repo text, and the test
-scores the collectors against them. The detector and the seeds share an author, so this
-measures the rules as written, not their reach on real repos.
+scores the kernel candidates against them; MODEL_ONLY labels are left to the model read. The
+detector and the seeds share an author, so this measures the rules as written, not their reach
+on real repos.
 """
 
 from __future__ import annotations
@@ -127,10 +128,7 @@ FILES = {
 
 PLANTED = [
     ("comments", "app/core.py", "import os  # noqa"),
-    ("comments", "app/core.py", "# increment the result"),
     ("comments", "app/core.py", "# TODO: handle negative values"),
-    ("comments", "app/core.py", "# return the result"),
-    ("comments", "web/util.js", "// increment count"),
     ("comments", "web/util.js", "// TODO fix this later"),
     ("comments", "web/util.js", "// eslint-disable-next-line\n"),
     ("docs", "README.md", "docs/guide.md"),
@@ -138,11 +136,18 @@ PLANTED = [
     ("docs", "README.md", "make deploy"),
     ("docs", "README.md", "app/old_module.py"),
     ("docs", "README.md", "#setup-steps"),
-    ("docs", "README.md", "compute_grand_total"),
     ("deadcode", "app/core.py", "def _unused_helper"),
     ("deadcode", "app/core.py", "def orphan_public"),
     ("deadcode", "web/util.js", "function deadThing"),
     ("deadcode", "package.json", '"left-pad"'),
+]
+
+# Reading-class defects: the kernel leaves these to the model read, so they are not scored here.
+MODEL_ONLY = [
+    ("comments", "app/core.py", "# increment the result"),
+    ("comments", "app/core.py", "# return the result"),
+    ("comments", "web/util.js", "// increment count"),
+    ("docs", "README.md", "compute_grand_total"),
 ]
 
 LOOK_ALIKES = [

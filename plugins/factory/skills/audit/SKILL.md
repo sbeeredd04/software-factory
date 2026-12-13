@@ -19,21 +19,25 @@ A report is a file the director reads; the repo stays as it was.
 1. **Pick the kind.** From the ask, or from factory:help. Kinds: `setup`, `harness`,
    `instructions`, `comments`, `docs`, `deadcode`. Several kinds run one after another.
 2. **Collect.** Run `factory audit collect <kind>`. It is read-only and runs no project
-   command. `mode` says how to judge:
-   - `facts` (`setup`, `harness`): judge the findings with `references/kinds.md`. Open each
-     cited line; keep, drop or reword. Drop a finding you cannot confirm from the file.
-   - `read` (`instructions`, `comments`, `docs`, `deadcode`): the findings are hints.
-3. **Read** (`read` mode). Follow `references/read.md`: read every file in `scope`, chunk by
-   chunk, in full; find the problems from the files; then use the hints as a cross-check.
-   Every finding cites a line and quotes it. `read.md` says when a finding is `doubt`.
+   command. It lists `candidates`, each with an `id`; `mode` says what else to do:
+   - `facts` (`setup`, `harness`): judge the candidates with `references/kinds.md`. Open
+     each cited line; keep, drop or reword. Drop one you cannot confirm from the file.
+   - `judge` (`deadcode`): judge every candidate one by one; you may add findings.
+   - `hybrid` (`instructions`, `comments`, `docs`): judge every candidate one by one, and
+     read the files in `scope` for the problems in `read_for`, which no rule finds.
+3. **Judge and read.** Follow `references/read.md`. Open each candidate's line and keep it as a
+   finding or drop it with a one-line reason; none may be skipped. In `hybrid` mode read every
+   chunk of `scope` in full and list the files you read in `covered`. Every finding cites a
+   line and quotes it.
 4. **Save.** Write the judged report as JSON to `.factory/cache/audit-<kind>.draft.json` in
    the shape `references/schema.md` gives, then run
    `factory audit save <kind> --file .factory/cache/audit-<kind>.draft.json`. The kernel
-   refuses a finding without a file and line, a line that does not hold its `quote`, and a
-   contradiction without two citations. On a refusal, re-read the file and fix or drop the
-   finding; never guess a line.
+   refuses a report that leaves a candidate unjudged, a finding without a file and line, a
+   line that does not hold its `quote`, and a contradiction without two citations. On a
+   refusal, re-read the file and fix or drop the finding; never guess a line. `save` returns
+   the in-scope files no pass covered under `uncovered`.
 5. **Report.** Per kind: the count by confidence, then the high findings as
-   `path:line rule summary`. Point to `.factory/audit/<kind>.json` for the rest.
+   `path:line rule summary`, then the uncovered files, if any. Point to `.factory/audit/<kind>.json` for the rest.
 6. **Apply only when asked.** Read `references/apply.md`. Unattended runs stop at step 5.
 
 ## Rules

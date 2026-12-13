@@ -1,10 +1,12 @@
 """`factory audit`: collect facts for a read-only audit, and save the judged report.
 
-`audit collect KIND` reads the repo and prints findings; it writes nothing and runs no project
-command (the setup kind reads the recipe that `factory profile prove` wrote). For the read kinds
-(instructions, comments, docs, deadcode) it also prints the `scope`: the files the model reads,
-chunked by directory; its findings are hints for that reading. Setup and harness are judged from
-the facts. `audit save KIND --file F` refuses a citation that does not hold (audit_cite) and stores the report at
+`audit collect KIND` reads the repo and prints candidates; it writes nothing and runs no project
+command (the setup kind reads the recipe that `factory profile prove` wrote). The mode says how
+the skill judges: `facts` (setup, harness) from the facts; `judge` (deadcode) every candidate
+one by one; `hybrid` (instructions, comments, docs) every candidate plus a read of the files in
+`scope`, chunked by directory, for the `read_for` classes no rule can find. `audit save KIND
+--file F` refuses a citation that does not hold (audit_cite) and, for judge and hybrid kinds, a
+report that leaves a candidate unjudged; it records the in-scope files no pass covered, and stores the report at
 `.factory/audit/<kind>.json` with the commit and the sha256 of every file a finding cites. Saved
 reports are not tracked: the folder carries its own `.gitignore`. `audit show` lists saved reports
 and marks one stale when a cited file changed. Nothing here changes the project's own files.
@@ -22,7 +24,14 @@ from factory_cli import audit_cite, audit_comments, audit_dead, audit_harness, a
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, shown, write_json
 
 KINDS = ("setup", "harness", "instructions", "comments", "docs", "deadcode")
-READ_KINDS = ("instructions", "comments", "docs", "deadcode")
+MODES = {"setup": "facts", "harness": "facts", "deadcode": "judge", "instructions": "hybrid", "comments": "hybrid",
+         "docs": "hybrid"}
+READ_FOR = {
+    "comments": ["restates_code", "commented_code", "stale_comment"],
+    "docs": ["removed_symbol", "unknown_prop", "wrong_fact"],
+    "instructions": ["removed_symbol", "wrong_fact", "contradiction"],
+}
+SHOWN = 20
 CONFIDENCE = ("high", "medium", "low", "doubt")
 TWO_CITES = ("contradiction", "duplicate_rule")
 AUDIT_DIR = "audit"
@@ -96,7 +105,7 @@ def _setup(ctx: Context, files: list[str]) -> dict:
             findings.append(_finding(profile.RECIPE, 0, "recipe_broken", "high", f"{command['command']}: {command.get('note')}"))
         elif command.get("note") == "base is red":
             findings.append(_finding(profile.RECIPE, 0, "base_red", "high", f"{command['command']} fails on HEAD"))
-    return {"candidates": cands, "ci_steps": steps, "recipe": recipe, "findings": findings}
+    return {"commands": cands, "ci_steps": steps, "recipe": recipe, "findings": findings}
 
 
 def _harness(ctx: Context) -> dict:
@@ -116,25 +125,43 @@ def _harness(ctx: Context) -> dict:
     return {"harness": facts_, "findings": findings}
 
 
+def code_is_reason(ctx: Context) -> bool:
+    try:
+        return config.lookup(config.load(ctx), "audit.code_is_reason") is True
+    except FactoryError:
+        return False
+
+
+def candidate_id(item: dict) -> str:
+    return f"{item.get('rule')}:{item.get('path')}:{item.get('line')}"
+
+
+def _body(ctx: Context, kind: str, files: list[str]) -> dict:
+    if kind == "setup":
+        return _setup(ctx, files)
+    if kind == "harness":
+        return _harness(ctx)
+    if kind in ("instructions", "docs"):
+        return audit_refs.collect(ctx.project, files, instruction=kind == "instructions")
+    if kind == "comments":
+        return {"findings": audit_comments.collect(ctx.project, files, code_is_reason(ctx))}
+    return audit_dead.collect(ctx.project, files)
+
+
 def collect(ctx: Context, kind: str) -> dict:
     _kind(kind)
     files = facts.git_files(ctx.project)
-    if kind == "setup":
-        body = _setup(ctx, files)
-    elif kind == "harness":
-        body = _harness(ctx)
-    elif kind in ("instructions", "docs"):
-        body = audit_refs.collect(ctx.project, files, instruction=kind == "instructions")
-    elif kind == "comments":
-        body = {"findings": audit_comments.collect(ctx.project, files)}
-    else:
-        body = audit_dead.collect(ctx.project, files)
+    body = _body(ctx, kind, files)
+    candidates = body.pop("findings")
     if kind != "harness":
-        audit_cite.attach_quotes(ctx.project, body["findings"])
-    if kind in READ_KINDS:
-        return {"kind": kind, "commit": _head(ctx.project), "mode": "read", "scope": audit_scope.scope(ctx.project, kind, files),
-                **body}
-    return {"kind": kind, "commit": _head(ctx.project), "mode": "facts", **body}
+        audit_cite.attach_quotes(ctx.project, candidates)
+    for item in candidates:
+        item["id"] = candidate_id(item)
+    out = {"kind": kind, "commit": _head(ctx.project), "mode": MODES[kind], "candidates": candidates}
+    if MODES[kind] == "hybrid":
+        out["read_for"] = READ_FOR[kind]
+        out["scope"] = audit_scope.scope(ctx.project, kind, files)
+    return {**out, **body}
 
 
 def _check_cite(cite: object, where: str) -> dict:
@@ -174,6 +201,46 @@ def validate(kind: str, doc: object, project: Path | None = None) -> list[dict]:
     return findings
 
 
+def _dropped(doc: dict) -> dict[str, str]:
+    """Candidate id -> reason, from `dropped` entries ({"id" or "ids", "reason"})."""
+    dropped = doc.get("dropped", [])
+    if not isinstance(dropped, list):
+        raise FactoryError("invalid_report", "dropped must be a list")
+    reasons = {}
+    for index, item in enumerate(dropped, 1):
+        item = item if isinstance(item, dict) else {}
+        ids = [item["id"]] if "id" in item else item.get("ids")
+        reason = item.get("reason")
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids) or not isinstance(reason, str) or not reason.strip():
+            raise FactoryError("invalid_report", f"dropped {index} needs id (or ids) and a reason")
+        reasons.update({i: reason for i in ids})
+    return reasons
+
+
+def _judged(ctx: Context, kind: str, doc: dict, findings: list[dict]) -> dict:
+    """Refuse a report that leaves a kernel candidate unjudged; count kept and dropped."""
+    files = facts.git_files(ctx.project)
+    body = _body(ctx, kind, files)
+    ids = [candidate_id(item) for item in body["findings"]]
+    kept = {item.get("candidate") or candidate_id(item) for item in findings}
+    dropped = _dropped(doc)
+    missing = [i for i in dict.fromkeys(ids) if i not in kept and i not in dropped]
+    if missing:
+        more = f" and {len(missing) - SHOWN} more" if len(missing) > SHOWN else ""
+        raise FactoryError("invalid_report", f"{len(missing)} candidates are not judged (keep each as a finding or "
+                                             f"list it in dropped with a reason): {', '.join(missing[:SHOWN])}{more}")
+    judged = {"candidates": len(set(ids)), "kept": len(set(ids) & kept), "dropped": len(set(ids) & set(dropped))}
+    if MODES[kind] == "hybrid":
+        covered = doc.get("covered", [])
+        if not isinstance(covered, list) or not all(isinstance(p, str) for p in covered):
+            raise FactoryError("invalid_report", "covered must be a list of the files read in full")
+        scope = audit_scope.scope(ctx.project, kind, files) or {"chunks": []}
+        in_scope = [rel for chunk in scope["chunks"] for rel in chunk["files"]]
+        judged["coverage"] = {"files": len(in_scope), "covered": len(set(in_scope) & set(covered)),
+                              "uncovered": [rel for rel in in_scope if rel not in set(covered)]}
+    return judged
+
+
 def _cited(findings: list[dict]) -> list[str]:
     paths = {f["path"] for f in findings if isinstance(f.get("path"), str) and f["path"] != "."}
     paths |= {c["path"] for f in findings for c in f.get("cites", []) if isinstance(c, dict)}
@@ -187,15 +254,22 @@ def save(ctx: Context, kind: str, source: Path) -> dict:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FactoryError("invalid_report", f"{source} is not readable JSON: {exc}") from exc
     findings = validate(kind, doc, ctx.project)
+    judged = _judged(ctx, kind, doc, findings) if MODES[kind] != "facts" else {}
     folder = ctx.state / AUDIT_DIR
     if not (folder / ".gitignore").is_file():
         atomic_write(folder / ".gitignore", "*\n")
     report = {"schema": 1, "kind": kind, "commit": _head(ctx.project), "saved_at": now(),
-              "findings": findings, "notes": doc.get("notes", ""),
+              "findings": findings, "notes": doc.get("notes", ""), **judged,
               "inputs": facts.hashes(ctx.project, _cited(findings))}
     path = folder / f"{kind}.json"
     write_json(path, report)
-    return {"path": shown(ctx, path), "kind": kind, "findings": len(findings)}
+    out = {"path": shown(ctx, path), "kind": kind, "findings": len(findings)}
+    if judged:
+        out["candidates"] = {k: judged[k] for k in ("candidates", "kept", "dropped")}
+    if "coverage" in judged:
+        uncovered = judged["coverage"]["uncovered"]
+        out["uncovered"] = {"count": len(uncovered), "files": uncovered[:SHOWN]}
+    return out
 
 
 def show(ctx: Context, kind: str | None) -> dict:
@@ -210,6 +284,8 @@ def show(ctx: Context, kind: str | None) -> dict:
             changed = facts.changed(ctx.project, doc.get("inputs", []))
             reports[name] = {"saved_at": doc.get("saved_at"), "commit": doc.get("commit"),
                              "findings": len(doc.get("findings", [])), "stale": bool(changed), "changed": changed}
+            if isinstance(doc.get("coverage"), dict):
+                reports[name]["uncovered"] = len(doc["coverage"].get("uncovered", []))
         except (FactoryError, AttributeError, TypeError) as exc:
             reports[name] = {"error": str(exc)}
     return {"reports": reports}

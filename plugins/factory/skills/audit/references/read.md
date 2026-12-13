@@ -1,20 +1,28 @@
-# Reading a repo for one kind
+# Judging candidates and reading a repo
 
-For `instructions`, `comments`, `docs` and `deadcode` the audit is a careful read of the files,
-not a review of a candidate list. `factory audit collect <kind>` gives `scope` (the files to
-read, in directory chunks) and `findings` (hints from pattern rules).
+For `instructions`, `comments`, `docs` and `deadcode`, `factory audit collect <kind>` gives
+`candidates`: every line a rule matched, each with an `id`. The rules cover the classes a
+pattern can enumerate in full (paths, links, commands, CLI flags, TODOs, suppressions, unused
+definitions). `hybrid` kinds also give `scope` (the files to read, in directory chunks) and
+`read_for`: the problems no rule finds, which only a read can.
 
-## How to read
+## How to judge
+
+1. Take the candidates one at a time. Open the cited line and the code it depends on, then
+   keep it as a finding or list its `id` in `dropped` with a one-line reason. Every candidate
+   gets one of the two; `audit save` refuses a report that leaves one out.
+2. A kept candidate keeps its `path`, `line`, `rule` and `quote`; to change its rule or
+   line, add `"candidate": "<id>"` so the kernel can match it.
+
+## How to read (hybrid)
 
 1. Take the chunks in `scope.chunks` one at a time. Read every file in a chunk in full, from the
-   first line to the last. Do not sample, skim or stop early. Files in `scope.skipped_large`
-   are over 1 MB; name them in `notes` instead of reading them.
-2. Judge each problem against the file you just read and the code it talks about. Open the
-   other files a problem depends on before you decide.
-3. Only then compare with the hints. A hint you confirm from the file stays; a hint you
-   cannot confirm goes. The hints miss paraphrases, stale facts and dynamic uses, so a
-   finding needs no hint.
-4. Never edit, create, move or delete a project file, and never run the project's commands.
+   first line to the last. Do not sample, skim or stop early. Add each file you read to
+   `covered`; `save` reports the in-scope files missing from it. Files in
+   `scope.skipped_large` are over 1 MB; name them in `notes` instead of reading them.
+2. Look for the classes in `read_for`. Judge each problem against the file you just read and
+   the code it talks about. Open the other files a problem depends on before you decide.
+3. Never edit, create, move or delete a project file, and never run the project's commands.
 
 Precision matters as much as recall. Many lines look like problems and are not. Report a
 finding only when you can say, from what you read, why it is a problem. When unsure, leave it
@@ -26,14 +34,31 @@ line, or a distinctive part of it, copied exactly. `audit save` refuses a findin
 does not hold the quote; when it does, re-read the file and fix the line or drop the finding.
 Never guess a line.
 
+## Before you call a name stale or dead
+
+- Check the tool config first: `tox.ini` and `tox.toml` env names, `pyproject.toml` tables and
+  scripts, `setup.cfg`, `package.json` scripts, `Makefile` targets, CI workflow steps. A name
+  defined there is not stale.
+- Names in `__all__`, in a package's public re-exports or in a back-compat re-export are alive
+  unless the director says otherwise.
+
 ## comments
 
 Scope: every source file (tests included); Markdown is out of scope.
 
+Candidates (every one is listed; judge each):
+
 - `todo_no_ticket`: a TODO, FIXME, XXX or HACK comment with no ticket id, issue link or owner.
 - `bare_suppression`: a lint or type suppression (noqa, type: ignore, pylint: disable,
-  eslint-disable, @ts-ignore, @ts-expect-error, nolint and the like) with no reason on the
-  same line or the line above.
+  eslint-disable, @ts-ignore, @ts-expect-error, nolint and the like) with no code and no reason
+  on the same line or the line above.
+- `code_only_suppression`: a suppression that names an error code (`noqa: E402`,
+  `type: ignore[attr-defined]`) but gives no reason. The project setting
+  `audit.code_is_reason` (default false) decides whether a code alone is enough; when it is
+  true these are not listed.
+
+Read for (no rule lists these):
+
 - `commented_code`: comment lines that are disabled code rather than prose. One finding per
   contiguous block, cited at its first line.
 - `restates_code`: a comment that only says what the next line or the code it sits on already
@@ -46,7 +71,8 @@ Never findings: licence headers; docstrings and JSDoc that document an API; usag
 tool directives that are not suppressions (shebangs, encoding lines, "use strict",
 type-checker pragmas that enable checks); comments that give a reason, a constraint, a
 warning or a link; a suppression whose reason is given; a commented-out block that says why
-it is kept; section headings that organise a long file.
+it is kept; section headings that organise a long file. A reason in the comment next to a
+line is not a restatement of it.
 
 ## docs and instructions
 
@@ -59,6 +85,10 @@ Read the source code they describe so you can check every claim.
   matches no heading in its target.
 - `dead_command`: a command (npm run X, make X, python -m X, a script path) that the repository
   does not provide.
+Candidates: `stale_path`, `dead_link`, `dead_anchor`, `dead_command`, `unknown_subcommand`,
+`unknown_flag`, and for `instructions` `stale_import` and `duplicate_rule`. Read for:
+`removed_symbol` and `wrong_fact`, plus `unknown_prop` in `docs` and `contradiction` in `instructions`.
+
 - `removed_symbol`: a function, class, method, export, option key, config field, environment
   variable or endpoint the text names that the code no longer has.
 - `unknown_subcommand` / `unknown_flag`: the repository's own CLI shown with a subcommand or
@@ -76,7 +106,9 @@ output, not a command; style or wording opinions; missing documentation.
 
 ## deadcode
 
-Scope: every source file and every package manifest, tests included as users of code.
+No scope: the rules are the candidate list. Judge each candidate one by one; add a finding
+the rules missed only when you came across it while judging. This is not a free read.
+Tests count as users of code.
 
 - `unreferenced`: a function, class, method, constant or component defined but used nowhere in
   the repository. Comments, docs and export lists alone do not count as a use.

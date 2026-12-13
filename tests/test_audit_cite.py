@@ -23,8 +23,12 @@ def repo(tmp_path) -> Path:
 
 
 def save(root: Path, kind: str, findings: list[dict]) -> tuple[int, dict]:
+    """Save findings; every kernel candidate not among them is dropped, so only citations are tested."""
+    candidates = run_cli(root, "audit", "collect", kind)[1].get("candidates", [])
+    kept = {f"{f.get('rule')}:{f.get('path')}:{f.get('line')}" for f in findings}
+    dropped = [{"id": c["id"], "reason": "not the subject of this test"} for c in candidates if c["id"] not in kept]
     draft = root.parent / f"{kind}.draft.json"
-    draft.write_text(json.dumps({"kind": kind, "findings": findings}))
+    draft.write_text(json.dumps({"kind": kind, "findings": findings, "dropped": dropped}))
     code, data, _ = run_cli(root, "audit", "save", kind, "--file", str(draft))
     return code, data
 
@@ -94,9 +98,9 @@ def test_a_harness_finding_that_quotes_a_line_is_refused(repo):
 
 def test_collect_findings_carry_quotes_and_save_as_they_are(repo):
     code, data, raw = run_cli(repo, "audit", "collect", "docs")
-    assert code == 0 and data["mode"] == "read", raw
-    assert data["findings"] and all(f["quote"] for f in data["findings"])
-    assert save(repo, "docs", data["findings"])[0] == 0
+    assert code == 0 and data["mode"] == "hybrid", raw
+    assert data["candidates"] and all(f["quote"] for f in data["candidates"])
+    assert save(repo, "docs", data["candidates"])[0] == 0
 
 
 def test_collect_scope_lists_the_files_to_read(repo):
@@ -121,7 +125,7 @@ def test_a_directory_over_the_budget_is_split_and_every_file_kept(tmp_path, monk
 
 @pytest.mark.parametrize("rel, kind, expected", [
     ("CHANGELOG.md", "docs", False), ("CLAUDE.md", "docs", False), ("CLAUDE.md", "instructions", True),
-    ("node_modules/x/index.js", "comments", False), ("package.json", "deadcode", True), ("app.min.js", "comments", False),
+    ("node_modules/x/index.js", "comments", False), ("app.min.js", "comments", False), ("lib/a.py", "comments", True),
 ])
 def test_scope_by_kind(rel, kind, expected):
     assert audit_scope.in_scope(kind, rel) is expected

@@ -1,10 +1,11 @@
 """Second seeded-defect repo: the causes the first blind recall test missed, with new examples.
 
 Same label format as `seeded_audit`: (kind, path, needle), the needle being text on the line the
-finding must cite. Covers commented-out code, paraphrased restatements, JSX block comments,
-suppressions with the reason above, CLI subcommands, flags and component props in docs, code
-names without parens, paths under a missing top directory, Python methods, CommonJS export
-lists, names that appear only in comments, and run-time lookups across files.
+finding must cite. Covers JSX block comments, suppressions with the reason above, error-code-only
+suppressions, CLI subcommands and flags in docs, paths under a missing top directory, Python
+methods, CommonJS export lists, names that appear only in comments, and run-time lookups across
+files. Reading-class labels (commented-out code, paraphrased restatements, code names without
+parens, component props) sit in MODEL_ONLY: they are for the model read, not the kernel.
 """
 
 from __future__ import annotations
@@ -188,24 +189,13 @@ FILES = {
 
 PLANTED = [
     ("comments", "ledger/book.py", "import random  # type: ignore"),
-    ("comments", "ledger/book.py", "# walk through the entries"),
-    ("comments", "ledger/book.py", "# decode the stored amount"),
-    ("comments", "ledger/book.py", "# report = build_report(book)"),
-    ("comments", "web/index.js", "// el.textContent = legacyRound(cents);"),
-    ("comments", "web/index.js", "// format the cents for display"),
-    ("comments", "web/index.js", "/* await refreshBadge(el); */"),
+    ("comments", "ledger/book.py", "import decimal  # type: ignore[import-untyped]"),
     ("comments", "web/Pill.tsx", "TODO swap for the design token"),
     ("comments", "web/Pill.tsx", "eslint-disable-next-line react/no-danger"),
     ("docs", "README.md", "ledger archive"),
     ("docs", "README.md", "--force"),
     ("docs", "README.md", "--quiet"),
-    ("docs", "README.md", "reconcile_all"),
-    ("docs", "README.md", "books.merge_books"),
-    ("docs", "README.md", "ledgerRowFilter"),
     ("docs", "README.md", "tools/load_fixtures.py"),
-    ("docs", "README.md", "| `size`"),
-    ("docs", "README.md", "`glow` prop"),
-    ("docs", "README.md", "  blink"),
     ("docs", "README.md", "--notify"),
     ("deadcode", "ledger/book.py", "def _reconcile"),
     ("deadcode", "ledger/book.py", "def to_ledger_csv"),
@@ -215,9 +205,25 @@ PLANTED = [
     ("deadcode", "web/shout.js", "function shout"),
 ]
 
+# Reading-class defects (restatements, commented-out code, removed symbols, component props):
+# the kernel leaves these to the model read, so they are not scored here.
+MODEL_ONLY = [
+    ("comments", "ledger/book.py", "# walk through the entries"),
+    ("comments", "ledger/book.py", "# decode the stored amount"),
+    ("comments", "ledger/book.py", "# report = build_report(book)"),
+    ("comments", "web/index.js", "// el.textContent = legacyRound(cents);"),
+    ("comments", "web/index.js", "// format the cents for display"),
+    ("comments", "web/index.js", "/* await refreshBadge(el); */"),
+    ("docs", "README.md", "reconcile_all"),
+    ("docs", "README.md", "books.merge_books"),
+    ("docs", "README.md", "ledgerRowFilter"),
+    ("docs", "README.md", "| `size`"),
+    ("docs", "README.md", "`glow` prop"),
+    ("docs", "README.md", "  blink"),
+]
+
 LOOK_ALIKES = [
     ("comments", "ledger/book.py", "# Copyright 2025"),
-    ("comments", "ledger/book.py", "import decimal  # type: ignore[import-untyped]"),
     ("comments", "ledger/book.py", "import fractions  # type: ignore"),
     ("comments", "ledger/book.py", "# amounts are stored in cents"),
     ("comments", "ledger/book.py", "#     summarise(Book([]))"),

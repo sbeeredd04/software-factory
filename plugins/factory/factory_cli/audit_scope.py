@@ -17,7 +17,6 @@ SKIP_PARTS = {"node_modules", "dist", "build", "vendor", ".git", "__pycache__", 
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Pipfile.lock", "Cargo.lock"}
 SOURCE = audit_refs.SOURCE | {".css", ".scss", ".vue", ".svelte", ".bash", ".zsh"}
 DOCS = {".md", ".mdx", ".rst", ".txt", ".adoc"}
-MANIFESTS = {"package.json", "pyproject.toml", "setup.py", "setup.cfg", "Cargo.toml", "go.mod", "Gemfile"}
 
 
 def _instruction(rel: str) -> bool:
@@ -36,8 +35,6 @@ def in_scope(kind: str, rel: str) -> bool:
     if kind == "docs":
         return path.suffix in DOCS and not _instruction(rel) and not path.name.upper().startswith("CHANGELOG") \
             and not path.name.startswith("requirements")
-    if kind == "deadcode":
-        return path.suffix in SOURCE or path.name in MANIFESTS or path.name.startswith("requirements")
     return False
 
 
@@ -64,8 +61,8 @@ def _chunks(entries: list[tuple[str, int]], depth: int) -> list[dict]:
 
 
 def scope(project: Path, kind: str, files: list[str]) -> dict | None:
-    """In-scope files for a model-read kind, chunked by directory; None for fact-only kinds."""
-    if kind not in ("instructions", "comments", "docs", "deadcode"):
+    """In-scope files for a hybrid kind, chunked by directory; None for the other kinds."""
+    if kind not in ("instructions", "comments", "docs"):
         return None
     entries, skipped = [], []
     for rel in files:

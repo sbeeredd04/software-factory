@@ -14,57 +14,13 @@ def _rules(rel: str, text: str) -> dict[int, str]:
     return {f["line"]: f["rule"] for f in audit_comments.scan_file(rel, text, set())}
 
 
-@pytest.mark.parametrize("rel, text, line", [
-    ("a.py", "x = 1\n# cache.flush(key)\nreturn x\n", 2),
-    ("a.py", "x = 1\n# for job in jobs:\n#     job.cancel()\ny = 2\n", 2),
-    ("a.js", "let a = 1;\n// queue.drain();\na += 1;\n", 2),
-    ("a.ts", "let a = 1;\n// let retries = 3\na += 1;\n", 2),
-    ("a.ts", "let a = 1;\n/*\nfunction stale(b) {\n  return b;\n}\n*/\na += 1;\n", 2),
-    ("a.jsx", "const v = (\n  <div>\n    {/* <Spinner size={2} /> */}\n  </div>\n);\n", 3),
-])
-def test_commented_out_code_is_found(rel, text, line):
-    assert _rules(rel, text).get(line) == "commented_code"
-
-
-@pytest.mark.parametrize("rel, text", [
-    ("a.py", "x = 1\n# Note: the queue is drained by the worker (see run.py)\ny = 2\n"),
-    ("a.py", "x = 1\n# Usage:\n#     tool.run(path)\ny = 2\n"),
-    ("a.js", "/**\n * fetchAll(ids) returns rows.\n */\nfunction fetchAll(ids) { return ids; }\n"),
-    ("a.py", "# Copyright 2026 Someone. Licensed under the MIT licence.\nx = 1\n"),
-])
-def test_prose_examples_and_headers_are_not_code(rel, text):
-    assert "commented_code" not in _rules(rel, text).values()
-
-
 def test_jsx_block_comment_todo_is_scanned():
     text = "const v = (\n  <ul>\n    {/* TODO paginate */}\n  </ul>\n);\n"
     assert _rules("a.tsx", text) == {3: "todo_no_ticket"}
 
 
-@pytest.mark.parametrize("comment, code", [
-    ("go over the invoices", "for invoice in invoices:"),
-    ("turn the body into json", "body = json.dumps(form)"),
-    ("sort the scores", "ranked = sorted(scores)"),
-    ("return 410", "return 410"),
-    ("triple the weight", "weight = weight * 3"),
-    ("log the request", "logger.info(request)"),
-])
-def test_short_paraphrase_restates_code(comment, code):
-    assert audit_comments.restates(comment, code)
-
-
-@pytest.mark.parametrize("comment, code", [
-    ("sort by age so the oldest ticket is served first", "queue.sort(key=age)"),
-    ("parse lazily: the file can be 2 GB", "rows = parse(stream)"),
-    ("return early because the cache is cold", "return None"),
-    ("loop until the broker acknowledges", "while not acked:"),
-])
-def test_why_comments_are_kept(comment, code):
-    assert not audit_comments.restates(comment, code)
-
-
-def test_docstrings_are_not_comments():
-    text = 'def f(rows):\n    """Loop over the rows."""\n    for row in rows:\n        pass\n'
+def test_docstrings_and_strings_are_not_comments():
+    text = 'def f(rows):\n    """TODO: loop over the rows."""\n    marker = "# noqa"\n    return rows\n'
     assert _rules("a.py", text) == {}
 
 
@@ -77,8 +33,38 @@ def test_reasoned_suppressions_are_kept(rel, text):
     assert "bare_suppression" not in _rules(rel, text).values()
 
 
-def test_bare_suppression_still_found():
-    assert _rules("a.py", "x = 1\nimport client  # type: ignore\n") == {2: "bare_suppression"}
+@pytest.mark.parametrize("rel, text", [
+    ("a.py", "import client  # type: ignore\n"),
+    ("a.py", "token = read()  # nosec\n"),
+    ("a.py", "value = load()  # pyright: ignore\n"),
+    ("a.ts", "// @ts-nocheck\nexport const a = 1;\n"),
+    ("a.go", "x := f() //nolint\n"),
+])
+def test_bare_suppressions_are_found(rel, text):
+    assert _rules(rel, text) == {1: "bare_suppression"}
+
+
+@pytest.mark.parametrize("rel, text", [
+    ("a.py", "import late  # noqa: E402\n"),
+    ("a.py", "def f(a, b, c, d, e, g):  # pylint: disable=too-many-arguments\n    return a\n"),
+    ("a.py", "x = obj.extra  # type: ignore[attr-defined]\n"),
+    ("a.js", "// eslint-disable-next-line no-console\nconsole.log(1);\n"),
+])
+def test_an_error_code_alone_is_its_own_rule(rel, text):
+    assert _rules(rel, text) == {1: "code_only_suppression"}
+
+
+def test_a_repo_can_count_an_error_code_as_a_reason():
+    found = audit_comments.scan_file("a.py", "import late  # noqa: E402\n", set(), code_is_reason=True)
+    assert found == []
+
+
+@pytest.mark.parametrize("text", [
+    "import late  # noqa: E402 -- the plugin path is set by conftest first\n",
+    "// eslint-disable-next-line no-console -- the CLI prints by design\nconsole.log(1);\n",
+])
+def test_a_code_with_a_reason_is_kept(text):
+    assert _rules("a.js" if text.startswith("//") else "a.py", text) == {}
 
 
 DOCS_REPO = {
@@ -114,16 +100,13 @@ def docs_findings(tmp_path_factory) -> dict[int, str]:
     return {f["line"]: f["rule"] for f in found}
 
 
-@pytest.mark.parametrize("line, rule", [
-    (4, "unknown_subcommand"), (5, "unknown_flag"), (7, "removed_symbol"), (8, "removed_symbol"),
-    (9, "stale_path"), (10, "unknown_prop"),
-])
+@pytest.mark.parametrize("line, rule", [(4, "unknown_subcommand"), (5, "unknown_flag"), (9, "stale_path")])
 def test_doc_claims_checked_against_code(docs_findings, line, rule):
     assert docs_findings.get(line) == rule
 
 
-@pytest.mark.parametrize("line", [11, 12, 13])
-def test_bare_name_without_code_context_is_not_a_removed_symbol(docs_findings, line):
+@pytest.mark.parametrize("line", [7, 8, 10, 11, 12, 13])
+def test_symbols_and_props_are_left_to_the_model(docs_findings, line):
     assert line not in docs_findings
 
 
@@ -218,10 +201,6 @@ def test_flag_of_a_script_run_by_path_is_checked(gaps):
 
 def test_aligned_file_listing_is_not_a_command(gaps):
     assert 7 not in gaps["docs"]
-
-
-def test_props_typed_without_destructuring_are_checked(gaps):
-    assert gaps["docs"].get(5) == "unknown_prop"
 
 
 def test_unused_method_of_an_exception_class_is_dead(gaps):

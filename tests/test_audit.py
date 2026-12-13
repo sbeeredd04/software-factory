@@ -51,10 +51,10 @@ def test_harness_names_keys_and_never_values(tmp_path):
     code, data, _ = run_cli(root, "audit", "collect", "harness")
     assert data["harness"]["env_keys"] == ["API_TOKEN"]
     assert data["harness"]["mcp"]["servers"] == ["tracker"]
-    rules = {f["rule"] for f in data["findings"]}
+    rules = {f["rule"] for f in data["candidates"]}
     assert {"denies_factory", "local_settings_tracked"} <= rules
     draft = tmp_path / "harness.json"
-    draft.write_text(json.dumps({"kind": "harness", "findings": data["findings"]}))
+    draft.write_text(json.dumps({"kind": "harness", "findings": data["candidates"]}))
     assert run_cli(root, "audit", "save", "harness", "--file", str(draft))[0] == 0
     assert TOKEN not in (root / ".factory/audit/harness.json").read_text()
 
@@ -72,7 +72,7 @@ def test_collect_and_save_work_in_an_empty_directory_that_is_not_a_repo(tmp_path
     root = tmp_path / "empty"
     root.mkdir()
     code, data, raw = run_cli(root, "audit", "collect", "comments")
-    assert (code, data["findings"]) == (0, []), raw
+    assert (code, data["candidates"]) == (0, []), raw
     code, data, raw = save(root, tmp_path, "comments", {"kind": "comments", "findings": []})
     assert code == 0, raw
     assert (root / ".factory/audit/comments.json").is_file()
@@ -101,7 +101,7 @@ def test_instructions_find_stale_refs_and_cite_duplicates_twice(tmp_path):
     code, data, raw = run_cli(root, "audit", "collect", "instructions")
     assert code == 0, raw
     by_rule = {}
-    for finding in data["findings"]:
+    for finding in data["candidates"]:
         by_rule.setdefault(finding["rule"], []).append(finding)
     assert {(f["path"], f["line"]) for f in by_rule["dead_command"]} == {("CLAUDE.md", 4)}
     assert {(f["path"], f["line"]) for f in by_rule["stale_path"]} == {("CLAUDE.md", 5)}
@@ -164,5 +164,5 @@ def test_setup_kind_flags_the_npm_placeholder_test_script(tmp_path):
     root = make_repo(tmp_path / "npm", {"package.json": package, "index.js": "module.exports = 1;\n"})
     code, data, raw = run_cli(root, "audit", "collect", "setup")
     assert code == 0, raw
-    rules = {(f["rule"], f["path"], f["line"]) for f in data["findings"]}
+    rules = {(f["rule"], f["path"], f["line"]) for f in data["candidates"]}
     assert ("missing_test_script", "package.json", 4) in rules
