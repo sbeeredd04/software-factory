@@ -68,15 +68,20 @@ def claude_cli(name: str, args: str, dry_run: bool, timeout: float = 300) -> sub
     return dexec(name, f"claude {args}", timeout=timeout)
 
 
-def factory_setup(name: str, dry_run: bool) -> dict:
-    """Install the plugins from this checkout and run the kernel's setup. Not measured."""
+def copy_factory_src(name: str) -> None:
     must(dexec(name, f"mkdir -p {FACTORY_SRC}", user="root"), "mkdir factory src")
     for part in (".claude-plugin", "plugins"):
         must(sh(["docker", "cp", str(FACTORY_ROOT / part), f"{name}:{FACTORY_SRC}/{part}"]), f"copy {part}")
     must(dexec(name, f"chmod -R a+rX {FACTORY_SRC}", user="root"), "chmod factory src")
+
+
+def factory_setup(name: str, dry_run: bool, check: str = "python3 -m pytest -q") -> dict:
+    """Install the plugins from this checkout and run the kernel's setup. Not measured. check is the
+    project's test command the kernel runs (the website bench passes ./test)."""
+    copy_factory_src(name)
     kernel = f"python3 {FACTORY_SRC}/plugins/factory/bin/factory --project /work"
     must(dexec(name, f"{kernel} setup"), "factory setup")
-    must(dexec(name, f"{kernel} config set-checks --test 'python3 -m pytest -q'"), "factory set-checks")
+    must(dexec(name, f"{kernel} config set-checks --test {shlex.quote(check)}"), "factory set-checks")
     must(dexec(name, f"{kernel} setup"), "factory setup after set-checks")  # allows the test command
     if SEED_PRINCIPLE:
         must(dexec(name, f"{kernel} intent append --type principle --source developer "
@@ -98,8 +103,7 @@ def factory_setup(name: str, dry_run: bool) -> dict:
     return info
 
 
-def pstack_setup(name: str) -> dict:
-    """Install pstack at its pinned commit, project scope, with every role on the session model."""
+def copy_pstack_src(name: str) -> None:
     staged = PSTACK.stage_pstack()
     try:
         must(dexec(name, f"mkdir -p {PSTACK.PSTACK_SRC}", user="root"), "mkdir pstack src")
@@ -108,6 +112,11 @@ def pstack_setup(name: str) -> dict:
     finally:
         subprocess.run(["rm", "-rf", str(staged)], check=False)
     must(dexec(name, f"chmod -R a+rX {PSTACK.PSTACK_SRC}", user="root"), "chmod pstack src")
+
+
+def pstack_setup(name: str) -> dict:
+    """Install pstack at its pinned commit, project scope, with every role on the session model."""
+    copy_pstack_src(name)
     rule = shlex.quote(PSTACK.PSTACK_RULE)
     must(dexec(name, f'mkdir -p "$HOME/.claude/rules" && printf %s {rule} > "$HOME/.claude/rules/pstack-models.md"'), "pstack rule")
     must(claude_cli(name, f"plugin marketplace add {PSTACK.PSTACK_SRC}", False), "pstack marketplace add")
@@ -118,9 +127,7 @@ def pstack_setup(name: str) -> dict:
             "plugins_ok": f"pstack@{PSTACK.PSTACK_MARKETPLACE}" in listed.stdout}
 
 
-def pocock_setup(name: str) -> dict:
-    """Install Matt Pocock's skills at their pinned commit, project scope, from the repo's own
-    marketplace. /setup-matt-pocock-skills is interactive and is not run."""
+def copy_pocock_src(name: str) -> None:
     staged = POCOCK.stage_pocock()
     try:
         must(dexec(name, f"mkdir -p {POCOCK.POCOCK_SRC}", user="root"), "mkdir pocock src")
@@ -128,6 +135,12 @@ def pocock_setup(name: str) -> dict:
     finally:
         subprocess.run(["rm", "-rf", str(staged)], check=False)
     must(dexec(name, f"chmod -R a+rX {POCOCK.POCOCK_SRC}", user="root"), "chmod pocock src")
+
+
+def pocock_setup(name: str) -> dict:
+    """Install Matt Pocock's skills at their pinned commit, project scope, from the repo's own
+    marketplace. /setup-matt-pocock-skills is interactive and is not run."""
+    copy_pocock_src(name)
     plugin = f"{POCOCK.POCOCK_PLUGIN}@{POCOCK.POCOCK_MARKETPLACE}"
     must(claude_cli(name, f"plugin marketplace add {POCOCK.POCOCK_SRC}", False), "pocock marketplace add")
     must(claude_cli(name, f"plugin install {plugin} --scope project", False), "install pocock")
@@ -145,15 +158,42 @@ def arm_prompt(arm: str, body: str) -> str:
     return f"{ENTRIES[arm]} {body}" if ENTRIES[arm] else body
 
 
-def arm_setup(name: str, arm: str) -> dict | None:
+def arm_setup(name: str, arm: str, factory_check: str | None = None) -> dict | None:
     """Install an arm's plugins in the container; None for the baseline. Not measured."""
     if arm == "factory":
-        return factory_setup(name, dry_run=False)
+        return factory_setup(name, dry_run=False) if factory_check is None else factory_setup(
+            name, dry_run=False, check=factory_check)
     if arm == "pstack":
         return pstack_setup(name)
     if arm == "pocock":
         return pocock_setup(name)
     return None
+
+
+def arm_restore(name: str, arm: str, fresh_home: bool) -> dict | None:
+    """An arm on a new container whose /work already holds its project-scope setup: copy the arm's
+    sources back to /opt and, when $HOME is new, register the marketplace and install the plugins
+    again. Never commits and never touches /work's git history. None for the baseline."""
+    if arm == "baseline":
+        return None
+    copy = {"factory": copy_factory_src, "pstack": copy_pstack_src, "pocock": copy_pocock_src}[arm]
+    copy(name)
+    if not fresh_home:
+        return {"restored": arm, "reinstalled": False}
+    if arm == "factory":
+        src, plugins = FACTORY_SRC, [f"{m}@{MARKETPLACE}" for m in MODULES]
+    elif arm == "pstack":
+        src, plugins = PSTACK.PSTACK_SRC, [f"pstack@{PSTACK.PSTACK_MARKETPLACE}"]
+        rule = shlex.quote(PSTACK.PSTACK_RULE)
+        must(dexec(name, f'mkdir -p "$HOME/.claude/rules" && printf %s {rule} > "$HOME/.claude/rules/pstack-models.md"'),
+             "pstack rule")
+    else:
+        src, plugins = POCOCK.POCOCK_SRC, [f"{POCOCK.POCOCK_PLUGIN}@{POCOCK.POCOCK_MARKETPLACE}"]
+    must(claude_cli(name, f"plugin marketplace add {src}", False), f"{arm} marketplace add")
+    for plugin in plugins:
+        must(claude_cli(name, f"plugin install {plugin} --scope project", False), f"install {plugin}")
+    listed = claude_cli(name, "plugin list --json", False)
+    return {"restored": arm, "reinstalled": True, "plugins_ok": all(p in listed.stdout for p in plugins)}
 
 
 def _preflight(label: str, commit: str, stage) -> str | None:
