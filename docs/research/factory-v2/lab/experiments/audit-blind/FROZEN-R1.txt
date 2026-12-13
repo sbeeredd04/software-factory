@@ -1,0 +1,22 @@
+# FROZEN before running any detector (step 3). Seeds and labels must not change after this point.
+# Frozen at: 2026-12-13T13:02:59.677Z
+
+## sha256 of label files (labels/)
+26a69d9c558ccab9df9c5a1998c2b4523a9509ff80a35670980b8e89e8415fe1  js-notes.labels.json
+0a19508334be8ca2e43e02162c66b27fd96c9c9e2c005fadde80800c64848aa8  py-inventory.labels.json
+4b012bb0c025835f543f7eb3421693cf941bcdfdcbb9903d64a7b89dcff9af72  py-jobq.labels.json
+d93b4e847a65abe030ccd6fac184589f81f9b19734407cef4e2dced8ba6418fd  ts-dash.labels.json
+## repo HEAD commits
+py-inventory c2f70a09197800db749273469aa8c49a5cf117aa
+py-jobq 51772c7e600e50991e467e7133526c3b99b5b0c1
+js-notes fa4ba34b34371e57c969bf9ac4d0a34cebe1bc60
+ts-dash 08b41f2d5025fc65bf3c8a8359634068affb4883
+## Pre-registered scoring rules
+1. Candidates come only from `factory audit collect <kind>` (kernel candidate stage, no model judging), run at each repo's frozen HEAD.
+2. A candidate matches a label only when the kinds agree and the file paths agree.
+3. Line labels: a candidate matches when |candidate.line - label.line| <= 2. Each candidate credits at most one label: an exact-line label wins; otherwise the nearest label within 2 lines; ties go to the defect label being NOT preferred (i.e. ties broken toward the lower line number), applied identically to defects and look-alikes.
+4. If a candidate names a token (symbol/path/command), the token must appear on the matched label's line for docs labels; when it does not, try the next-nearest label.
+5. File-scope labels (scope=file, deadcode modules): any deadcode candidate in that file counts as a hit for that label.
+6. Recall per kind = defects matched / defects. Look-alike flag rate = look-alikes matched / look-alikes. Candidates matching no label are counted separately as "unlabelled candidates" and do not count as look-alike flags.
+7. Deadcode: report recall both from findings[] alone and from findings[] + doubt[].
+8. Bar: pooled recall >= 0.8 per kind (comments, docs, deadcode) across all four repos. Per-language cells are reported with their n.
