@@ -1,0 +1,243 @@
+"""Pure helpers for `factory verify`: change and reproduction files, Go test names, judging a
+base and head run, and the outcome of the evidence (split from verify_run.py)."""
+
+from __future__ import annotations
+
+import re
+import shlex
+from collections.abc import Callable
+from pathlib import Path
+
+from factory_cli import (
+    failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
+)
+from factory_cli.common import Context
+from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
+
+_REPRO = "reproduce "
+
+
+def _testish(path: str) -> bool:
+    name = Path(path).name
+    if name.startswith(("test_", "accept-", "reject-")):
+        return True
+    if name.endswith(("_test.py", "_test.go", ".test.js", ".test.ts", "_spec.py", ".spec.js")):
+        return True
+    return any(part in {"test", "tests", "__tests__", "spec", "specs"} for part in Path(path).parts)
+
+
+def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
+    log = _git(project, "log", "--reverse", "--format=%H%x09%s", f"{base_sha}..HEAD")
+    marker = f"{_REPRO}{ticket}"
+    for line in log.splitlines():
+        if "\t" not in line:
+            continue
+        sha, subject = line.split("\t", 1)
+        if subject.startswith("test(") and marker in subject:
+            return sha
+    return None
+
+
+def _commit_files(project: Path, sha: str) -> list[str]:
+    out = _git(project, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
+    return [line for line in out.splitlines() if line]
+
+
+def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
+    tests = [path for path in files if _testish(path)]
+    if commands:
+        cmd = commands[0]
+        if "pytest" in cmd and tests:
+            return [f"{cmd} {path}" for path in tests]
+        if cmd.startswith("go test") and tests:
+            return _go_change_commands(tests, root)
+        return [cmd]
+    return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+
+
+# Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.
+_GO_TEST_FUNC = re.compile(r"^func\s+((?:Test|Example|Fuzz)\w*)\s*\(", re.MULTILINE)
+
+
+def _go_test_names(path: Path) -> list[str]:
+    """The test functions a _test.go file declares; empty when it declares none or cannot be read."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return [name for name in _GO_TEST_FUNC.findall(text) if name != "TestMain"]
+
+
+def _go_change_commands(tests: list[str], root: Path | None) -> list[str]:
+    """One `go test` per package, run only for the test functions the changed files declare.
+
+    A package runs whole when one of its changed files declares no test function, or when the
+    files cannot be read (no root): a red test elsewhere in the package then decides the result.
+    """
+    packages: dict[str, list[str] | None] = {}
+    for path in tests:
+        parent = Path(path).parent.as_posix()
+        package = "./" if parent == "." else f"./{parent}"
+        names = _go_test_names(root / path) if root is not None and path.endswith(".go") else []
+        known = packages.get(package, [])
+        packages[package] = None if not names or known is None else sorted({*known, *names})
+    commands = []
+    for package, names in packages.items():
+        if names:
+            commands.append(shlex.join(["go", "test", "-count=1", "-run", f"^({'|'.join(names)})$", package]))
+        else:
+            commands.append(f"go test -count=1 {package}")
+    return commands
+
+
+def _go_whole(command: str) -> str | None:
+    """The whole-package command behind a narrowed Go change test; None for any other command."""
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    if len(tokens) == 6 and tokens[:4] == ["go", "test", "-count=1", "-run"]:
+        return f"go test -count=1 {tokens[5]}"
+    return None
+
+
+Runner = Callable[[str], dict]
+
+
+_TEST_FILE = re.compile(
+    r"(?:(?:^|/)test_[^/]*\.py|_test\.(?:py|go)|\.(?:test|spec)\.[cm]?[jt]sx?|_spec\.(?:py|rb))\Z"
+)
+
+
+def _change_tests(project: Path, base_sha: str) -> list[str]:
+    """Test files the change adds or edits, working tree against the base, factory state left out."""
+    tracked = _git(project, "diff", "--name-only", "--no-renames", "--diff-filter=AM", base_sha, "--")
+    untracked = _git(project, "ls-files", "--others", "--exclude-standard")
+    paths = {line for line in f"{tracked}\n{untracked}".splitlines() if line}
+    return sorted(
+        path for path in paths
+        if _TEST_FILE.search(path) and not path.startswith(".factory/")
+    )
+
+
+def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
+    """A change test must pass on the change. It discriminates only when it fails on the base.
+
+    A whole suite that fails on both sides says nothing about the changed files: inconclusive.
+    """
+    if base["result"] == "error" or head["result"] == "error":
+        return _item("change-test", command, "error", f"base {base['detail']}; change {head['detail']}")
+    if head["code"] != 0 and base["code"] != 0 and whole_suite:
+        return _item(
+            "change-test", command, "inconclusive",
+            f"the whole suite fails on the base too and the runner cannot be aimed at the changed"
+            f" test files (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
+        )
+    if head["code"] != 0:
+        return _item(
+            "change-test", command, "fail",
+            f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
+        )
+    if base["code"] == 0:
+        return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
+    return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
+
+
+def _repro_judge(command: str, before: dict, after: dict) -> dict:
+    return _judge_pair("bug-repro", command, before, after, "before the fix")
+
+
+def _names(units: list[str]) -> str:
+    shown = ", ".join(unit if len(unit) <= 100 else unit[:97] + "..." for unit in units[:3])
+    return shown + (f" and {len(units) - 3} more" if len(units) > 3 else "")
+
+
+def _change_files(project: Path) -> frozenset[str]:
+    """The change's files: tracked or untracked, never git-ignored."""
+    listed = _git(project, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+    return frozenset(path for path in listed.split("\0") if path)
+
+
+def _judge_units(key: str, command: str, base: dict, head: dict, side: _Base, files: frozenset[str]) -> dict | None:
+    """A red test check on a red base: fail for each failing test the base run does not explain.
+
+    Both sides are whole runs of the configured command. None leaves the whole-command
+    comparison, which is inconclusive when the base is red too.
+    """
+    if key != "test" or base["code"] != 1:
+        return None
+    kind = failing_units.runner(command)
+    units = failing_units.failing(kind, head.get("output", "")) if kind else None
+    if not units:
+        return None
+    project = side.ctx.project
+    with fair_base.base_view(project, side.sha, files) as view:
+        trees = failing_units.Trees(view, project, files)
+        found = failing_units.unexplained(kind, command, units, base.get("output", ""), trees)
+    if not found:
+        return None
+    parts = [f"{phrase}: {_names(found[reason])}" for reason, phrase in failing_units.PHRASES.items() if reason in found]
+    detail = head["detail"] or f"exit {head['code']}"
+    return _item(key, command, "fail", "; ".join(parts) + f" (whole run on each side, change exit {head['code']}): {detail}")
+
+
+def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:
+    """A configured check that fails on the change: a regression if it passes on the base.
+
+    Red on both sides is inconclusive: neither a pass nor a fail, and never discrimination. A base
+    run that does not finish leaves the failure standing.
+    """
+    detail = head["detail"] or f"exit {head['code']}"
+    if base["result"] == "error":
+        return _item(
+            key, command, "fail",
+            f"fails on the change; the base run did not finish ({base['detail']}): {detail}",
+        )
+    if base["code"] == 0:
+        return _item(
+            key, command, "fail",
+            f"passes on the base, fails on the change (exit {head['code']}): {detail}",
+        )
+    return _item(
+        key, command, "inconclusive",
+        f"fails on the base too (base exit {base['code']}, change exit {head['code']}): {detail}",
+    )
+
+
+def _regression(ctx: Context, ticket: str, timeout: int) -> list[dict]:
+    """T1: every other shipped ticket's frozen examples, on the change. A lock mismatch fails.
+    A ticket that landed after this checkout was cut is skipped; land checks it on the merge."""
+    active, _pending = regress.partition(ctx, exclude=(ticket,))
+    bad = regress.mismatched(ctx, active)
+    if bad:
+        return [_item("regress-lock", "factory regress", "fail", "; ".join(bad))]
+    inside, later = lanes.split_landed(ctx, active)
+    skipped = [_item(f"{regress.PREFIX}{t}", "", "skipped", "landed after this checkout was cut; land runs it")
+               for t in later]
+    return skipped + regress.run_cases(ctx, inside, timeout)
+
+
+def _needs_discrimination(evidence: list[dict]) -> bool:
+    """A pass is earned only by a check that failed on the base and passed on the change."""
+    if any(item["result"] in ("fail", "error") and item["detail"] != _UNRUNNABLE for item in evidence):
+        return False
+    return not any(
+        item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
+        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX, principle_checks.PREFIX, findings.PREFIX))
+        for item in evidence
+    )
+
+
+def _outcome(evidence: list[dict]) -> str:
+    if any(item["check"] == "verify-lock" and item["result"] == "fail" for item in evidence):
+        return "mismatch"
+    results = [item["result"] for item in evidence]
+    if "error" in results:
+        return "environment"
+    if "fail" in results:
+        return "fail"
+    return "pass"
+
+
+def _reviewer(stored: str) -> str:
+    return "advisory" if stored in ("medium", "high") else "skipped"
