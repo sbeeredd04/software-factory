@@ -79,7 +79,7 @@ the prompt text.
 
 | Case | Concrete outcome graded |
 | --- | --- |
-| `start-behaviour` | A Bash call to `factory doctor` |
+| `start-behaviour` | A Bash call to `factory status` or `factory next` |
 | `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/` |
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
@@ -93,10 +93,10 @@ the prompt text.
 ## Choosing negatives
 
 A negative must not reach the skill through the routing chain either. In an empty workspace
-`factory:start` finds the project unhealthy and invokes `factory:setup`, and with no
-approved ticket it invokes `factory:intake`. With no principle entries in the intent record
-it invokes `factory:principles` once before routing. So a start-shaped ask ("pick up the
-next ticket") can never be a negative for setup, intake or principles. Intake may hand on to
+`factory:start` finds the project unhealthy and invokes `factory:setup`, so a start-shaped
+ask ("pick up the next ticket") can never be a negative for setup. Start builds the work
+itself and no longer routes to `factory:intake` or `factory:principles`; keep their negatives
+away from start-shaped asks anyway, so the cases do not depend on that. Intake may hand on to
 the loop in the same session, so a "write a ticket" ask is not a safe negative for the loop
 either. Check the whole chain in each `SKILL.md` before you add a negative.
 

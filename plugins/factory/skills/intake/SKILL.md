@@ -2,10 +2,9 @@
 name: intake
 description: >-
   Turns a developer's ask into an approved factory ticket with frozen acceptance examples
-  under .factory/tickets/. Use when factory:start routes an ask that has no approved ticket,
-  or the developer says "make a ticket for", "write the spec for", "intake this" or "turn
-  this into a ticket". Not for building or verifying an approved ticket (factory:loop), and
-  not for recording project principles (factory:principles).
+  under .factory/tickets/. Use when the developer says "make a ticket for", "write the spec
+  for", "intake this" or "turn this into a ticket". Not for building or verifying an approved
+  ticket (factory:loop), and not for recording project principles (factory:principles).
 allowed-tools: Bash(factory *) Bash(date -u +%Y%m%dT%H%M%SZ) Bash(git rev-parse *) Bash(git fetch *) Bash(git branch *) Bash(git status *) Read Write Edit Glob Grep Skill
 ---
 

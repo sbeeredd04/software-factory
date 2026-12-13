@@ -1,51 +1,59 @@
 ---
 name: start
 description: >-
-  Single entry to the factory. It sends a work ask to factory begin, which picks the
-  lane and opens the run, or answers a status question. Use when the developer says
-  "start", "factory", "build this", "work on ticket X", "pick up the next ticket",
-  "what's next", "what's running" or "factory status", or when an event or a module hands
-  in work. Not for setting up or repairing the factory alone (use factory:setup).
-allowed-tools: Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Glob
+  Single entry to the factory: asks only product calls no run can settle, decides the rest,
+  sweeps the ask's consequences, builds, and ends through factory verify; or answers a status
+  question. Use when the developer says "start", "factory", "build this", "work on ticket X",
+  "pick up the next ticket", "what's next", "what's running" or "factory status", or when an
+  event or a module hands in work. Not for setting up or repairing alone (use factory:setup).
+allowed-tools: >-
+  Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Grep, Glob, Write, Edit, Agent, Bash(git status *),
+  Bash(git diff *), Bash(git log *), Bash(git show *), Bash(git switch *), Bash(git add *), Bash(git commit *)
 ---
 
 # Start
 
-You are the only way into the factory (SPINE AD-14). You route. You do not edit project code.
+You take an ask to a verified change. The kernel holds the run record, the verify gate and the
+seal; everything between them is yours. Keep the ask word for word, however long. A status
+question: run `factory status`, follow `references/status.md`, stop. An ask to improve the
+factory or run a retro: invoke `factory:improve` with the verbatim ask and session id, stop.
+Change `.factory/` only through `factory` commands. If a command is denied, report what was blocked.
 
-## Keep the ask
+**1. Open the run.** Session: `${CLAUDE_SESSION_ID}` when replaced with an id, else mint
+`factory-<UTC timestamp>` once from `date -u +%Y%m%dT%H%M%SZ`. Ticket: the id the ask names, else
+a slug (lowercase, digits, hyphens, at most 40); `references/route.md` covers the next, a parked
+and a finished ticket. Run `factory begin <id> --session <session> --ask <verbatim ask> --lane fast`.
+On `unhealthy`, invoke `factory:setup`, then begin once more; still unhealthy, stop and report.
+Setup files not yet committed (`.claude/settings.json`, `.factory/`) count as protected changes
+and park verify, so commit them alone first (`chore(factory): set up`). A phase other than
+`build`: report the question from `factory run show <id>` and stop.
 
-Copy the developer's ask word for word. A long ask, or one that says "your task is to
-implement...", is still an ask to route.
+**2. Ask once, decide the rest.** Read the ask, docs and code. Product calls no run, test or file
+can settle (what users see, a policy, a conflict between ask, docs and code) go into one message,
+each question with the default you would take. Decide every other choice and list it as
+"Assumed: <choice>, because <evidence>". When begin returned `unattended: true`, ask nothing:
+take your defaults and mark them "Assumed (product call)". Never ask about the factory itself.
 
-## Session and ticket
+**3. Sweep the consequences (required, before the first edit).** Find the existing functions that
+read or write the records the ask changes (Grep for the record and its fields). For each, settle
+whether the new rule or state must also hold there; change it or say why not, and report it as
+"also: <function>, <decision>". A contract the repo states (docs, types, tests) beats your reading.
 
-One session id for the conversation. Use `${CLAUDE_SESSION_ID}` when it was replaced with
-an id. Otherwise mint `factory-<UTC timestamp>` once from `date -u +%Y%m%dT%H%M%SZ` and
-reuse it. Use the ticket id the ask names. If it names none, make a slug: lowercase
-letters, digits and hyphens, at most 40 characters. State both in one line.
+**4. Build** as you judge best: plan or not, split across agents or not. Optional resources:
+- Verification recipe, how to start the real app and drive a feature: use the project's; write
+  one as you prove it when the change shows only in a running app.
+- Feature map, features and their tests: when the change touches shared code, run the tests of
+  every feature it can reach, not only the new one.
+- Principles: `factory intent show` lists recorded product values, which settle product calls
+  without asking. With none, say once that "set up principles" records some.
+- Audits: one `factory:reviewer` on a risky diff; `factory-design` skills on a large refactor.
 
-## Steps
-
-1. **Status only.** If the ask only wants to know where things stand, run `factory status`,
-   read `references/status.md`, answer, and stop. Do not begin a run.
-2. **Improve.** If the ask is to improve the factory, a retro, or what runs have taught us,
-   invoke `factory:improve` with the verbatim ask and the session id, and stop.
-3. **Begin.** One command, and not doctor, status, intent, run or tier before it:
-   `factory begin <id> --session <session> --ask <verbatim ask>`
-4. **Unhealthy.** If begin returns `unhealthy`, invoke `factory:setup`. When setup reports
-   the project healthy, run begin once more. If it is still unhealthy, stop and report.
-5. **No principles.** If `principles` is 0 and `unattended` is false, invoke
-   `factory:principles` once, then continue with the same run. When `unattended` is true,
-   skip this and say the project has no principles yet.
-6. **Hand off.** Invoke `factory:loop` with the ticket id, the verbatim ask, the session
-   id, and the `lane` and `phase` begin returned. `approval_required: true` means a person
-   decides before build. The kernel does not proceed on a timeout.
-7. **Report the route** in one line: the lane, the phase, and why.
-
-## Rules
-
-- Read factory state through `factory` commands or by listing ticket folders. Never write
-  under `.factory/`.
-- Run commands yourself. If one is denied, report what was blocked, as one question.
-- Ask the developer at most one question, and only when the ask names more than one ticket.
+**5. End only through factory verify.** Add or edit a test in the project's style that fails on
+the base and passes on the change (run by setup's test command, else `python3 <file>`); without
+one verify fails with `discriminate`. On begin's branch, read `git diff --cached` for secrets,
+`git add <paths>` (never `.factory/`), commit, run `factory verify <id> --session <session>`, read all its JSON.
+Pass: `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
+id to integrate. Fail in phase `build`: fix what the evidence names, commit, verify again; never
+weaken a test. Anything else: report the question from `factory run show <id>`, then
+`factory run release <id> --session <session>`. Only verify's verdict makes the work done.
+Report the verdict, branch, assumptions, "also:" lines, inconclusive checks and what is open.

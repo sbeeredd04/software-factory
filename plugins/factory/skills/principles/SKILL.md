@@ -4,8 +4,7 @@ description: >-
   Captures, approves and changes a project's principles with the developer and records them
   in the factory intent record. Use when the developer says "set up principles", "what are
   our principles", "add a principle", "change this principle", "retire this principle" or
-  "our rule is ...", or when factory:start finds no principle entries in the intent record.
-  Not for writing a ticket or a spec (factory:intake), and not for one-off preferences that
+  "our rule is ...". Not for writing a ticket or a spec (factory:intake), and not for one-off preferences that
   bind a single change.
 allowed-tools: Bash(factory *) Read Glob Grep
 ---
@@ -25,7 +24,7 @@ the old one.
 
 Run `factory status`. When it shows `unattended: true`, no developer is there to approve. Record
 nothing, say in your report that principle capture was skipped because the run is
-unattended, and hand back to factory:start with the original ask.
+unattended, and stop.
 
 ## Steps
 
@@ -53,5 +52,4 @@ unattended, and hand back to factory:start with the original ask.
 ## Report
 
 End with the entry ids you added, the ids they supersede, any conflict still pending with its
-question, and the new intent version. When factory:start sent you here before other work,
-hand back to it with the developer's original ask.
+question, and the new intent version.

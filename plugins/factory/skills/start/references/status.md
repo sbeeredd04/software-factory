@@ -17,7 +17,8 @@ Read this when the ask only wants to know where things stand: "what's running", 
 
 ## When the project is unhealthy
 
-If `factory doctor` returned `healthy: false`, still answer, and change nothing:
+If `factory status` says the factory is not set up, or `factory doctor` reports `healthy: false`,
+still answer, and change nothing:
 
 1. Run `factory status` and show its line as it is.
 2. List each doctor fault: its code, path and message.
@@ -28,4 +29,4 @@ If `factory doctor` returned `healthy: false`, still answer, and change nothing:
 ## Keep it read-only
 
 A status answer changes nothing. Do not claim, advance or create runs. If the developer
-then asks for work, go back to step 3 of the skill with that new ask, kept verbatim.
+then asks for work, go back to step 1 of the skill with that new ask, kept verbatim.
