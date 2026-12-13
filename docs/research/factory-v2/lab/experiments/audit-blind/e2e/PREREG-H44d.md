@@ -94,3 +94,29 @@ protocol.
    - Bar: 0 such runs.
 - **Also reported, with no bar:** Edit attempts, every denial in the main agent, non-factory Bash, cost, time, and the urllib3#3072
   drop on `src/requests/adapters.py:700`.
+
+## Addendum: follow-up run on 1bf7dd7 (written before it runs)
+
+The 26 H44d runs had finished on e75bacf when exp/dynamic-setup moved to 1bf7dd7, so H44d keeps e75bacf and adds one
+follow-up run.
+
+- **Snapshot:** git archive of 1bf7dd79bdea2ed5784e701bda8eb0a238cbf9b8. Its `factory setup` writes
+  `Edit(/.factory/audit/drafts/**)` into the settings allow list, and the audit skill adds `disallowed-tools: Edit`.
+- **Run:** real uvicorn comments, seed 1 (13 chunks in H44d), budget $5, script `run_h44d_f.sh`.
+- **Profile:** the settings file that `factory setup` writes, permission mode dontAsk. On the command line,
+  `--allowedTools` lists only Read, Glob, Grep and Skill. Write, Agent and `Bash(factory *)` are not on the command line.
+  So Write can come only from the settings Edit rule, and Agent only from the skill's allowed-tools.
+- **Harness settings:**
+  - `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, so `claude -p` does not stop waiting for background subagents after 10 minutes.
+  - `BASH_DEFAULT_TIMEOUT_MS=2400000` and `BASH_MAX_TIMEOUT_MS=2400000`.
+  - The outer timeout stays at 2400 s.
+- **Reported (observations, no bar):**
+  1. Whether chunk subagents wrote their drafts without a denial under the Edit rule. Evidence: Write calls and their
+     results in the subagent transcripts, and `permission_denials`.
+  2. Whether Agent was accepted with Agent only in the skill's allowed-tools. Evidence: Agent calls in the main transcript
+     and any error or denial in their results.
+  3. Save, files read, chunk saves, cost and wall time, as in the main bars.
+- **Infrastructure failures:** a run that ends because of a harness cap gets one rerun if the total stays within $30.
+  Spend before this run is $23.58.
+- **H44d check:** no H44d run ended at the 10-minute background-wait cap. All 26 ended with a result event and a complete
+  save. The longest, requests s2, took 1304 s and saved complete.
