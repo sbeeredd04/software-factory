@@ -75,6 +75,14 @@ def bind(project: Path, base: str, head: str | None = None) -> dict:
     return {"patch_id": out[0] if out else None, "diff_sha256": hashlib.sha256(text).hexdigest(), "head": commit}
 
 
+def of_verdict(project: Path, base: str) -> dict | None:
+    """The binding a verdict records; None when git cannot diff the base, which land refuses."""
+    try:
+        return bind(project, base)
+    except FactoryError:
+        return None
+
+
 def check(project: Path, record: dict, head: str | None = None) -> dict:
     """Refuse unless the patch at head (or the working tree) is the one the latest pass verified."""
     history = record.get("history") or []

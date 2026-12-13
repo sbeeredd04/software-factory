@@ -279,14 +279,6 @@ def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:
         _move(record, "parked", "verdict", detail, question)
 
 
-def _binding(ctx: Context, record: dict) -> dict | None:
-    """The patch this verdict covers (binding.py); None when git cannot diff the base, which land refuses."""
-    try:
-        return binding.bind(ctx.project, str(record["base_sha"]))
-    except FactoryError:
-        return None
-
-
 def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str) -> dict:
     """Record a verify result and apply the budget."""
     with _open_record(ctx, ticket) as record:
@@ -294,7 +286,7 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
         if record["phase"] != "verify":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
-                  "binding": _binding(ctx, record)}
+                  "binding": binding.of_verdict(ctx.project, str(record["base_sha"]))}
         if ctx.lane:
             detail["lane"] = True
         _apply_verdict(record, outcome, detail)
