@@ -108,7 +108,7 @@ def collect(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     dead, doubt = [], []
     for rel, text in texts.items():
         in_dynamic = any(rel.startswith(d) or (rel + "/").startswith(d) for d in dynamic_dirs)
-        named = Path(rel).name in entries or re.search(rf"(?<![\w-]){re.escape(Path(rel).stem)}(?![\w-])", entries)
+        named = re.search(rf"(?<![\w.-]){re.escape(Path(rel).name)}\b|{re.escape(rel)}|{re.escape(str(Path(rel).with_suffix('')))}(?![\w-])", entries)
         is_entry = bool(ENTRY.search(rel) or named)
         if EXPORTS.search(text) and rel not in imported and not is_entry:
             item = {"path": rel, "line": 1, "rule": "unreferenced_module"}

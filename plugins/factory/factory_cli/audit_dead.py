@@ -25,6 +25,8 @@ from pathlib import Path
 from factory_cli import audit_dead_js, facts
 
 PACKAGING = ("pyproject.toml", "setup.cfg", "setup.py")
+LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Pipfile.lock", "bun.lockb"}
+PLAIN_BASES = {"object", "ABC", "Protocol", "Generic", "NamedTuple", "TypedDict", "Enum", "IntEnum", "StrEnum"}
 PLAIN_DECORATORS = {"staticmethod", "classmethod", "property", "cached_property", "abstractmethod", "override"}
 HOOKS = re.compile(r"\A(?:visit_|generic_visit\Z|do_[A-Z]|setUp|tearDown|test)")
 
@@ -150,7 +152,8 @@ def _definitions(tree: ast.Module, local_classes: set[str]) -> list[tuple[ast.AS
         if not isinstance(node, ast.ClassDef) or node.name.startswith("Test"):
             continue
         bases = [_decorator_name(b) for b in node.bases]
-        foreign = [b for b in bases if b not in local_classes and b not in ("object", "")]
+        foreign = [b for b in bases if b not in local_classes and b not in PLAIN_BASES and b
+                   and not b.endswith(("Error", "Exception"))]
         for item in node.body:
             if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not HOOKS.match(item.name):
                 found.append((item, f"may override a method of {foreign[0]}" if foreign else None))
@@ -238,7 +241,7 @@ def _npm_deps(project: Path, files: list[str]) -> list[dict]:
 
 def collect(project: Path, files: list[str]) -> dict:
     other = "\n".join(facts.read_text(project / f) or "" for f in files
-                      if Path(f).suffix not in (".py", ".md") and Path(f).suffix not in audit_dead_js.JS
+                      if Path(f).suffix not in (".py", ".md") and Path(f).name not in LOCKFILES and Path(f).suffix not in audit_dead_js.JS
                       and not f.startswith(".factory/") and (project / f).is_file()
                       and (project / f).stat().st_size < 1_000_000)
     py_dead, py_doubt = _python(project, files, other)

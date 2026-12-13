@@ -171,3 +171,49 @@ def test_used_code_not_flagged(dead, where):
 
 def test_prefixed_lookup_from_another_file_is_doubt(dead):
     assert ("svc/jobs.py", 12) in dead["doubt"] and ("svc/jobs.py", 12) not in dead["dead"]
+
+
+GAPS_REPO = {
+    "tool.py": (
+        "import argparse\n\nPRESETS = {\"sort\": 1}\n\n\n"
+        "def build():\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--limit\")\n    return p\n"
+    ),
+    "errors.py": "class QuotaError(Exception):\n    def explain(self):\n        return 'over quota'\n",
+    "web/Card.tsx": (
+        "type CardProps = { title: string; dense?: boolean };\n\n"
+        "export function Card(props: CardProps) {\n  return props.title;\n}\n"
+    ),
+    "package.json": '{\n  "name": "g",\n  "version": "1.0.0",\n  "scripts": {\n    "format": "prettier ."\n  }\n}\n',
+    "web/format.js": "function tidy(s) {\n  return s;\n}\n\nmodule.exports = { tidy };\n",
+    "README.md": (
+        "# Gaps\n\n"
+        "Run `python tool.py --sort`.\n"
+        "Run `python tool.py --limit 3`.\n"
+        "Render `<Card title=\"a\" glossy />`.\n"
+    ),
+}
+
+
+@pytest.fixture(scope="module")
+def gaps(tmp_path_factory) -> dict:
+    root = make_repo(tmp_path_factory.mktemp("gaps") / "repo", GAPS_REPO)
+    files = facts.git_files(root)
+    docs = {f["line"]: f["rule"] for f in audit_refs.collect(root, files, instruction=False)["findings"]}
+    out = audit_dead.collect(root, files)
+    return {"docs": docs, "dead": {(f["path"], f["line"]) for f in out["findings"]}}
+
+
+def test_flag_of_a_script_run_by_path_is_checked(gaps):
+    assert gaps["docs"].get(3) == "unknown_flag" and 4 not in gaps["docs"]
+
+
+def test_props_typed_without_destructuring_are_checked(gaps):
+    assert gaps["docs"].get(5) == "unknown_prop"
+
+
+def test_unused_method_of_an_exception_class_is_dead(gaps):
+    assert ("errors.py", 2) in gaps["dead"]
+
+
+def test_a_script_name_does_not_make_a_module_an_entry(gaps):
+    assert ("web/format.js", 1) in gaps["dead"]

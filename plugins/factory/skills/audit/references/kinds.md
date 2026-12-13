@@ -23,7 +23,8 @@ fact is about the whole file. Values never appear.
 Facts: stale references in CLAUDE.md, AGENTS.md and `.claude/` skills, commands and agents;
 the rule lines; `duplicate_rule` pairs; `always_loaded_bytes`.
 Rules: `stale_path`, `dead_command`, `dead_link`, `dead_anchor`, `removed_symbol`,
-`stale_import`, `duplicate_rule`, `contradiction`.
+`stale_import`, `duplicate_rule`, `contradiction`, and the CLI and prop rules listed under
+`docs`.
 Judge: a `contradiction` is yours to find from the rule lines: two rules that cannot both be
 followed. It needs `cites` with both file and line. Two rules that say the same thing are a
 `duplicate_rule`, not a contradiction.

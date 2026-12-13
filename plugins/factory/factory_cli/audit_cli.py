@@ -23,7 +23,8 @@ from factory_cli import facts
 
 CODE = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".rb", ".sh"}
 FLAG_LITERAL = re.compile(r"(?<![\w-])--([a-z0-9][\w-]*)")
-QUOTED = re.compile(r"[\"'`]([a-z][\w-]*)[\"'`]")
+QUOTED = re.compile(r"\b(?:option|options|add_argument|addOption|flag|boolean|string|number|alias|dest)\s*[(=]\s*[\"'`]([a-z][\w-]*)[\"'`]|"
+                    r"^\s*[\"']?([a-z][\w-]*)[\"']?\s*:\s*\{[^}\n]*\b(?:type|alias|describe|default|boolean)\b", re.M)
 SUBCOMMAND = [re.compile(p) for p in (
     r"add_parser\(\s*[\"']([\w-]+)[\"']",
     r"\.command\(\s*[\"'`]([\w-]+)",
@@ -34,7 +35,7 @@ SUBCOMMAND = [re.compile(p) for p in (
 )]
 DECORATED_COMMAND = re.compile(r"@\w+\.command\(\s*\)\s*\n(?:\s*@.*\n)*\s*(?:async\s+)?def\s+(\w+)")
 COMPONENT = re.compile(r"(?:function\s+([A-Z]\w*)\s*(?:<[^>]*>)?\s*\(|(?:const|let)\s+([A-Z]\w*)\s*(?::[^=]+)?=\s*"
-                       r"(?:React\.)?(?:memo\(|forwardRef\()?\s*(?:function\s*\w*)?\s*\()\s*(\{[^)]*?\})?\s*(?::\s*([A-Z]\w*))?")
+                       r"(?:React\.)?(?:memo\(|forwardRef\()?\s*(?:function\s*\w*)?\s*\()\s*(\{[^)]*?\})?\s*(?:\w+\s*)?(?::\s*([A-Z]\w*))?")
 TYPE_BODY = re.compile(r"(?:interface\s+(\w+)(?:<[^>]*>)?(?:\s+extends\s+[^{]+)?\s*|type\s+(\w+)(?:<[^>]*>)?\s*=\s*)\{")
 SKIP_PROPS = {"key", "ref", "children", "className", "style", "id"}
 OUTPUT_DIRS = ("dist/", "build/", "out/", "coverage/", "node_modules/", "target/", ".venv/", "venv/")
@@ -77,6 +78,7 @@ class Surface:
         self.quoted: set[str] = set()
         self.subcommands: set[str] = set()
         self.props: dict[str, set[str] | None] = {}
+        self.scripts: set[str] = set()
 
     @classmethod
     def build(cls, project: Path, files: list[str]) -> "Surface":
@@ -89,7 +91,8 @@ class Surface:
                 continue
             text = facts.read_text(project / rel) or ""
             surface.flags |= set(FLAG_LITERAL.findall(text))
-            surface.quoted |= set(QUOTED.findall(text))
+            surface.quoted |= {a or b for a, b in QUOTED.findall(text)}
+            surface.scripts.add(rel)
             for pattern in SUBCOMMAND:
                 surface.subcommands |= set(pattern.findall(text))
             surface.subcommands |= {n.replace("_", "-") for n in DECORATED_COMMAND.findall(text)}
@@ -115,6 +118,7 @@ class Surface:
     def _clis(self, project: Path) -> None:
         scripts = facts.read_toml(project / "pyproject.toml") or {}
         self.clis |= set(((scripts.get("project") or {}).get("scripts") or {}).keys())
+        self.clis |= set((((scripts.get("tool") or {}).get("poetry") or {}).get("scripts") or {}).keys())
         setup = facts.read_text(project / "setup.py") or ""
         self.clis |= set(re.findall(r"[\"']([\w-]+)\s*=\s*[\w.]+:\w+", setup))
         doc = facts.package_json(project) or {}
@@ -131,7 +135,7 @@ class Surface:
 
     def command_problems(self, words: list[str]) -> list[tuple[str, str, str]]:
         """(rule, confidence, summary) for an invocation of one of this repo's CLIs."""
-        if not words or words[0] not in self.clis:
+        if not words or (words[0] not in self.clis and words[0].removeprefix("./") not in self.scripts):
             return []
         found = []
         rest = words[1:]
@@ -152,6 +156,8 @@ def invocation(command: str) -> list[str]:
         words = words[1:]
     if len(words) >= 3 and words[0] in ("python", "python3") and words[1] == "-m":
         words = [words[2].replace("_", "-")] + words[3:]
+    elif len(words) >= 2 and words[0] in ("python", "python3", "node", "bash", "sh", "deno", "bun", "tsx", "ts-node"):
+        words = words[1:]
     return words
 
 

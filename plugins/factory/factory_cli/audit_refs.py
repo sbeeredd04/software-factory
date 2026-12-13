@@ -260,7 +260,8 @@ def scan_doc(repo: Repo, doc: str, instruction: bool) -> list[dict]:
         for token in TICK.findall(line):
             token = token.strip()
             if re.fullmatch(r"--[a-z0-9][\w-]*(?:=\S*)?", token):
-                if names_cli and surface.flags and not surface.known_flag(token):
+                other_tool = re.search(r"\b(?:git|pytest|npm|pnpm|yarn|pip|docker|cargo|node|python3?|make|uv|poetry)\b", line)
+                if names_cli and surface.flags and not other_tool and not surface.known_flag(token):
                     add("unknown_flag", "medium", f"{token} is declared nowhere in the source")
             elif " " in token and not CALL.match(token):
                 problem = _command_problem(repo, doc, token)
