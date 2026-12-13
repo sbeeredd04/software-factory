@@ -57,8 +57,9 @@ Dependency rules:
   - The core plugin is `factory`.
   - Its skills are addressed as `factory:<skill>`. Short names:
     <!-- check:skills plugins/factory/skills -->
-    `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`.
+    `start`, `setup`, `intake`, `loop`, `principles`, `stack`, `improve`, `help`, `audit`.
     <!-- /check:skills -->
+    `help` and `audit` are pending director sign-off (AD-14).
   - Module plugins are named `factory-<module>`.
   - Renaming after release changes plugin names only.
 
@@ -97,6 +98,7 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
+    - Pending director sign-off: three read-mostly areas, `diagnose` (repo, harness and factory facts; writes nothing), `profile` (`profile prove` runs candidate commands in a scratch worktree of HEAD and writes `.factory/profile/recipe.toml`) and `audit` (`audit collect` reads; `audit save` writes `.factory/audit/<kind>.json`). Their helpers register no command: `facts`, `audit_harness`, `audit_comments`, `audit_refs`, `audit_dead`.
     - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`), `lanes` (frozen examples placed in a lane for a run, and which landed tickets a checkout already holds) and `trailers` (the record-only `Factory-Verify` and `Factory-Feature` lines; approved by the director, 2026-12-13).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
@@ -127,6 +129,8 @@ Dependency rules:
   runs/<id>.json          # run records, tracked
   runs/<id>.lock          # claim locks, ignored
   features.json           # feature map (AD-17); kernel-owned, written only by factory feature
+  profile/recipe.toml     # pending director sign-off: proven test and lint commands with input sha256; kernel-owned, written only by factory profile prove
+  audit/<kind>.json       # pending director sign-off: saved audit reports; ignored by default (audit/.gitignore holds *)
   cache/                  # ignored
 ```
 
@@ -304,6 +308,8 @@ Dependency rules:
     - to `factory:intake` when the ask has no approved ticket (BMad v7: Sofia writes the ticket into `.factory/tickets/`, then `factory freeze` locks it; the run cannot leave intake for plan until the lock verifies, AD-8);
     - to `factory:loop` when it has one.
   - Events and modules enter through the same skill.
+  - **Amendment, pending director sign-off:** `factory:help` sits in front of `factory:start` for plain asks. It reads `factory diagnose`, answers from facts, routes audits to `factory:audit` and setup to `factory:setup`, and hands every build ask to `factory:start` word for word, so build work still has one entry. It asks once before it runs a project command (`factory profile prove`) and never in unattended mode. `factory:audit` only reports; an applied finding becomes a ticket through `factory:start`.
+  - **Recipe, pending director sign-off:** when `.factory/profile/recipe.toml` exists, `factory begin` and `factory verify` re-prove it when an input file's sha256 changed, before any base window, and report it under `recipe`. Verify marks it broken when a recorded test command exits 126 or 127 or counts zero tests. With no recipe both commands are unchanged. Proving never records checks; `factory config set-checks` stays the director's step.
 
 ### AD-15: First modules
 
@@ -392,6 +398,12 @@ Status: approved by the director, 2026-12-13.
 | `feature show [ID]` | read one or all | `feature` / `features{}`, `counts{}` |
 | `feature affected [--base SHA] [--file P]...` | the verify selection for a change, without running it | `changed[]`, `touched[]`, `data[]`, `selected[]`, `skipped[]`, `tests[]` |
 | `feature parallel` | which pending features can run beside each other and beside the work in progress | `pending[]`, `busy[]`, `conflicts[]`, `free[]`, `group[]` |
+| `diagnose` | read-only repo, harness and factory facts; runs no project command (pending director sign-off) | `repo`, `harness`, `factory`, `recipe`, `audits` |
+| `profile prove [--test CMD]... [--lint CMD]... [--timeout N]` | run candidates in a scratch worktree of HEAD; write the recipe (pending director sign-off) | `path`, `recipe{status, commands[]}` |
+| `profile show` | the recipe and whether an input changed | `status`, `stale`, `changed[]`, `commands[]` |
+| `audit collect KIND` | candidate findings for setup, harness, instructions, comments, docs or deadcode; writes nothing (pending director sign-off) | `kind`, `commit`, `findings[]` |
+| `audit save KIND --file F` | validate a judged report and store it under `.factory/audit/` | `path`, `kind`, `findings` |
+| `audit show [KIND]` | saved reports, stale when a cited file changed | `reports{}` |
 
 <!-- /check:cli -->
 
@@ -479,6 +491,7 @@ plugins/factory/
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
   factory_cli/{claims,settings,shell,protect,override_checks,lanes,trailers}.py   # helpers, no commands
+  factory_cli/{diagnose,profile,audit}.py, {facts,audit_harness,audit_comments,audit_refs,audit_dead}.py   # pending director sign-off
   skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md

@@ -35,7 +35,9 @@ in the skill's review notes instead of assuming.
 
 - A skill does one thing a developer can name in a sentence.
 - If the description needs "and" to join two unrelated jobs, split the skill.
-- Routing between skills belongs to `factory:start` (AD-14), not to each skill.
+- Routing between skills belongs to `factory:start` (AD-14), not to each skill. Pending director
+  sign-off: `factory:help` also routes plain asks, and hands every build ask to `factory:start`
+  unchanged (AD-14 amendment).
 
 ### 2. Frontmatter
 

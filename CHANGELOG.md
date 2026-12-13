@@ -8,6 +8,26 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+### Added
+
+- `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
+  and CI commands found with their source lines), harness state (key names and counts only,
+  never values) and factory state. Runs no project command.
+- `factory profile prove` and `profile show`: run candidate test and lint commands in a
+  scratch worktree of HEAD, leaving the checkout untouched, and write
+  `.factory/profile/recipe.toml` with the sha256 of each command's input files. Exit 126 or
+  127, zero tests counted or a missing script marks a command broken. `factory begin` and
+  `factory verify` re-prove a stale recipe and report it; with no recipe they are unchanged.
+- `factory audit collect`, `audit save` and `audit show`: six read-only audit kinds (setup,
+  harness, instructions, comments, docs, deadcode). Saved reports live in `.factory/audit/`,
+  which git ignores by default.
+- Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
+  project command) and `factory:audit` (judge, save, and turn picked findings into tickets
+  through `factory:start`; unattended runs only report).
+
+The new commands, skills and the AD-14 amendment in `docs/ARCHITECTURE.md` are pending
+director sign-off.
+
 ## [1.0.0] - 2026-12-13
 
 First release of the Software Factory plugin marketplace.
