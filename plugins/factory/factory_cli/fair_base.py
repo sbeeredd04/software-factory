@@ -8,8 +8,9 @@ temporarily put back to their content at a commit, and then restored.
 Before the tree is touched, every path about to be reverted is copied, bytes and mode, into a
 journal under the checkout's own .factory/cache/base-revert/ (git-ignored by setup; a lane keeps
 its own even though it shares the main checkout's state), with a manifest written last.
-The restore runs in a finally block. SIGTERM and SIGHUP raise inside the window, so they
-restore too. SIGKILL cannot be caught: the journal stays on disk, and the next `factory verify`
+The restore runs in a finally block and stamps each restored file with the current time, so a
+build tool that compares mtimes (cargo, make) rebuilds it rather than keep a build of the window's
+content. SIGTERM and SIGHUP raise inside the window, so they restore too. SIGKILL cannot be caught: the journal stays on disk, and the next `factory verify`
 or `factory repair` restores it. A journal is never written over: that would record the
 reverted tree as the change.
 
@@ -156,6 +157,8 @@ def _restore(project: Path, folder: Path, manifest: dict) -> None:
         _remove(target)
         if entry["existed"]:
             _copy(files / entry["path"], target)
+            if not target.is_symlink():  # newer than any build of the window's content (cargo, make)
+                os.utime(target)
     for made in sorted(manifest.get("made_dirs", []), key=len, reverse=True):
         try:
             (project / made).rmdir()

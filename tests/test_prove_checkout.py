@@ -53,6 +53,14 @@ def test_a_src_layout_with_an_ignored_generated_file_is_proven_in_the_checkout(t
     assert not fair_base.journal_dir(ctx_for(root)).exists()
 
 
+def test_a_restored_mutant_is_newer_than_its_build(tmp_path):
+    root = src_layout(tmp_path / "mtime")
+    calc = root / "src" / "pkg" / "calc.py"
+    os.utime(calc, (1_000_000, 1_000_000))
+    assert run_cli(root, "profile", "prove", "--test", PYTEST)[0] == 0
+    assert calc.stat().st_mtime > 1_000_000 and calc.read_text() == CALC
+
+
 def test_a_dirty_checkout_is_proven_in_a_scratch_worktree_and_left_alone(tmp_path):
     root = src_layout(tmp_path / "dirty")
     (root / "notes.txt").write_text("draft\n")

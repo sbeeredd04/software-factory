@@ -78,6 +78,9 @@ director sign-off.
   mutant or break patch is written inside the fair base's journal and restored on exit, on a
   signal, or by the next prove, verify or repair. A dirty checkout is still proven in a scratch
   worktree; the recipe's `proven_in` says which (H45).
+- The fair base's restore stamps each restored file with the current time. It used to put
+  back the old mtime, so cargo or make could keep a build of the reverted base or a planted
+  mutant (H45 follow-up).
 
 ## [1.0.0] - 2026-12-13
 

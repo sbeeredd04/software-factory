@@ -200,6 +200,20 @@ def test_the_base_side_does_not_read_the_change_bytecode(project: Path):
     assert (plain, fair) == ("2", "1")
 
 
+def test_a_restored_file_is_newer_than_anything_built_inside_the_window(project: Path):
+    """cargo and make rebuild by mtime: a restore that put back the old mtime would keep the window's build."""
+    (project / "mod.py").write_text("V = 1\n")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "base")
+    base = git(project, "rev-parse", "HEAD")
+    (project / "mod.py").write_text("V = 2\n")
+    os.utime(project / "mod.py", (1_000_000, 1_000_000))
+    with fair_base.reverted(ctx_for(project), TICKET, base, ["mod.py"]):
+        built = time.time()
+    assert (project / "mod.py").read_text() == "V = 2\n"
+    assert (project / "mod.py").stat().st_mtime >= built - 1
+
+
 SLOW_BASE_TEST = "import time\nimport app\n\nif app.VALUE == 1:\n    time.sleep(60)\nassert app.VALUE == 2\n"
 
 
