@@ -55,6 +55,8 @@ def test_a_whitespace_edit_patch_id_ignores_is_still_refused(cli, project: Path)
     commit(lane)
     code, data = land(cli, lane, "t1")
     assert code == 1 and data["error"]["code"] == "patch_changed", data
+    message = data["error"]["message"]
+    assert "same patch-id" in message and "verified diff sha256" in message, message
 
 
 def test_a_pass_with_no_binding_is_refused(cli, project: Path):

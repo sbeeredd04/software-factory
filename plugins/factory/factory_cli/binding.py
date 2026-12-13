@@ -94,7 +94,14 @@ def check(project: Path, record: dict, head: str | None = None) -> dict:
                            f"run factory verify {ticket} again")
     now = bind(project, str(record["base_sha"]), head)
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
-        raise FactoryError("patch_changed", f"the patch changed after verify passed (verified patch-id "
-                           f"{str(bound.get('patch_id'))[:12]}, now {str(now['patch_id'])[:12]}); "
+        raise FactoryError("patch_changed", f"the patch changed after verify passed ({_difference(bound, now)}); "
                            f"run factory verify {ticket} on the change as it is now")
     return now
+
+
+def _difference(bound: dict, now: dict) -> str:
+    """What differs: the patch-id, or only the exact diff when patch-id ignores the edit (whitespace)."""
+    if bound.get("patch_id") != now["patch_id"]:
+        return f"verified patch-id {str(bound.get('patch_id'))[:12]}, now {str(now['patch_id'])[:12]}"
+    return (f"same patch-id {str(now['patch_id'])[:12]}, but the exact diff differs, as a whitespace edit does: "
+            f"verified diff sha256 {str(bound.get('diff_sha256'))[:12]}, now {now['diff_sha256'][:12]}")
