@@ -69,6 +69,8 @@ director sign-off.
   `npm test` that passes is no longer marked broken for zero tests (H45).
 - A land refused because only the exact diff changed (a whitespace edit `git patch-id` ignores)
   names the old and new diff sha256 instead of two identical patch-ids (H45).
+- A planted mutant that crashes pytest at import (a conftest that fails to import, a circular
+  import) is invalid, not a kill; a pytest kill needs exit 1 (H45).
 
 ## [1.0.0] - 2026-12-13
 

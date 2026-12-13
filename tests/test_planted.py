@@ -33,6 +33,22 @@ def test_kill_classes():
     assert planted.kill("pytest", green, {"result": "fail", "code": 127, "output": ""}, 2) == "invalid"
 
 
+def test_an_import_crash_at_collection_is_invalid_not_a_kill():
+    green = {"result": "pass", "code": 0, "output": ""}
+    conftest = "ImportError while loading conftest '/w/tests/conftest.py'.\ntests/conftest.py:3: in <module>"
+    circular = ("E   ImportError: cannot import name 'Hooks' from partially initialized module 'pkg.hooks' "
+                "(most likely due to a circular import)\n1 failed in 0.1s")
+    assert planted.kill("pytest", green, {"result": "fail", "code": 4, "output": conftest}, None) == "invalid"
+    assert planted.kill("pytest", green, {"result": "fail", "code": 1, "output": circular}, 1) == "invalid"
+    assert planted.kill("go", green, {"result": "fail", "code": 1, "output": "import cycle not allowed\ncircular import"}, 1) == "invalid"
+
+
+def test_a_pytest_kill_needs_exit_1():
+    green = {"result": "pass", "code": 0, "output": ""}
+    for code in (2, 3, 4, 5):
+        assert planted.kill("pytest", green, {"result": "fail", "code": code, "output": "1 failed"}, 1) == "invalid"
+
+
 def test_prove_sees_a_good_test_fail_on_a_mutant(tmp_path):
     root = make_repo(tmp_path / "good", PYTHON_PYTEST)
     code, data, raw = run_cli(root, "profile", "prove")

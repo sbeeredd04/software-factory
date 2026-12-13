@@ -3,7 +3,9 @@
 `factory profile prove` runs each test command on the untouched scratch worktree, then on small
 reversible mutations of the code the tests should cover, one at a time, each undone before the
 next. A test command is seen failing when, on a mutant, the tests ran and failed (H41's kill).
-A build or collection error, exit 126 or 127, zero tests and a timeout are invalid, never kills.
+A build or collection error, exit 126 or 127, zero tests and a timeout are invalid, never kills;
+so is an import crash at collection (a conftest that fails to import, a circular import) and,
+for pytest, any exit but 1.
 On a red base (pytest, go) a kill needs a failing test the untouched run did not have.
 
 A lint command, or a test command given `--break PATCH`, is proven on that patch instead: the
@@ -33,7 +35,11 @@ _SKIP_PARTS = {"testdata", "fixtures", "vendor", "node_modules", "dist", "build"
 _SKIP_LINE = re.compile(r"\s*(?:#|//|/\*|\*|import |package |from \S+ import |def |class |func |fn |use |export \{)")
 _INT = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
 _INVALID = re.compile(r"\[build failed\]|\[setup failed\]|SyntaxError|ERROR collecting|errors? during collection|"
-                      r"ImportError while importing|error\[E\d+\]|could not compile", re.I)
+                      r"ImportError while importing|ImportError while loading conftest|partially initiali[sz]ed module|"
+                      r"circular import|INTERNALERROR|error\[E\d+\]|could not compile", re.I)
+# pytest's exit codes: 1 is "tests failed"; 2-6 are interrupted, internal, usage (a conftest that
+# fails to import), no tests, too many warnings. None of those is a test failing on the mutant.
+_PYTEST_FAILED = 1
 
 
 def _in_string(line: str, idx: int) -> bool:
@@ -184,6 +190,8 @@ def kill(runner: str, untouched: dict, broken: dict, counted: int | None) -> str
         return "invalid"
     if code == 0:
         return "survived"
+    if runner == "pytest" and code != _PYTEST_FAILED:
+        return "invalid"
     if untouched.get("code") == 0:
         return "killed"
     before = _failing(runner, untouched.get("output", "") or "")
