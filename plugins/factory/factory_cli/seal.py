@@ -1,7 +1,9 @@
 """`factory seal`: one call after verify passes.
 
-It records the report. When the project has no git remote it moves the run to done
-and releases the claim. It does not push, it does not open a pull request, and it
+It records the report. In a lane (pending director sign-off) done means landed: seal hands the
+run to `factory land` (land.py), which merges it into the integration branch, checks the merged
+tree and only then marks it done. Otherwise, when the project has no git remote, it moves the
+run to done and releases the claim. It does not push, it does not open a pull request, and it
 does not call `factory next`. A remote leaves the run in integrate for that one step.
 """
 
@@ -10,7 +12,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import runs
+from factory_cli import land, runs, trailers
 from factory_cli.common import Context, FactoryError
 
 
@@ -28,11 +30,13 @@ def _has_remote(ctx: Context) -> bool:
     return bool(proc.stdout.strip())
 
 
-def _report(record: dict, remote: bool) -> dict:
+def _report(record: dict, remote: bool, lane: bool = False) -> dict:
     summary = (
         f"Verified {record['ticket']} at tier {record.get('tier', 'low')}."
     )
-    if remote:
+    if lane:
+        summary += " Worked in a lane, so it lands on the integration branch before done."
+    elif remote:
         summary += " A remote exists, so integrate is still open."
     else:
         summary += " No remote, so no pull request and no next ticket."
@@ -57,7 +61,15 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             f"run '{ticket}' is in {record['phase']}; factory seal runs after verify passes (phase integrate)",
         )
     remote = _has_remote(ctx)
+    if runs.lane_run(ctx, record):
+        report = _report(record, remote, lane=True)
+        landing = land.land(ctx, ticket, session, report=report)
+        return {
+            "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
+            "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
+        }
     report = _report(record, remote)
+    report["trailers"] = trailers.lines(ctx, record)
     runs.log_event(ctx, ticket, session, "report", report)
     phase = "integrate"
     if not remote:
@@ -86,7 +98,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add `seal ID --session S`."""
     parser = sub.add_parser(
         "seal",
-        help="record the report; with no remote, finish without integrate, push or next",
+        help="record the report; in a lane, land it; with no remote, finish without integrate, push or next",
     )
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")

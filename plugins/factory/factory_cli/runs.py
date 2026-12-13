@@ -30,7 +30,7 @@ TRANSITIONS: dict[str, tuple[str, ...]] = {
     "plan": ("build", "parked"),
     "build": ("verify", "parked"),
     "verify": ("integrate", "build", "parked"),
-    "integrate": ("report", "ground"),
+    "integrate": ("report", "ground", "build", "parked"),
     "report": ("done",),
     "parked": ("ground", "closed"),
     "done": (),
@@ -172,6 +172,24 @@ def approved(record: dict) -> bool:
                for e in history[raised + 1:])
 
 
+def _last_pass(history: list) -> int:
+    return max((i for i, e in enumerate(history)
+                if e.get("event") == "verdict" and _detail(e).get("verdict") == "pass"), default=-1)
+
+
+def lane_run(ctx: Context, record: dict) -> bool:
+    """True when this call comes from a lane or the latest pass was verified in one (AD-4)."""
+    history = record.get("history") or []
+    last = _last_pass(history)
+    return ctx.lane or (last >= 0 and bool(_detail(history[last]).get("lane")))
+
+
+def landed(record: dict) -> bool:
+    """True when a `landed` event (factory land) follows the latest pass verdict."""
+    history = record.get("history") or []
+    return any(e.get("event") == "landed" for e in history[_last_pass(history) + 1:])
+
+
 def _frozen(ctx: Context, ticket: str) -> bool:
     try:
         return bool(tickets.verify(ctx, ticket)["ok"])
@@ -185,6 +203,9 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
+    if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record):
+        raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
+                           f"landed: run `factory land {ticket} --session <session>` in the lane")
     if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):
         raise FactoryError("approval_required", f"run '{ticket}' is tier high, so the developer approves the plan first: "
                            f"run `factory run advance {ticket} parked --session <session> --question \"<what to approve>\"`, "
@@ -265,7 +286,19 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
         if record["phase"] != "verify":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify"}
+        if ctx.lane:
+            detail["lane"] = True
         _apply_verdict(record, outcome, detail)
+        return _save(ctx, record)
+
+
+def land_failed(ctx: Context, ticket: str, session: str, outcome: str, detail: dict) -> dict:
+    """The merged tree failed its checks (factory land): leave integrate as a failed verify would."""
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session)
+        if record["phase"] != "integrate" or outcome == "pass":
+            raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}; a failed land leaves integrate")
+        _apply_verdict(record, outcome, {"verdict": outcome, "from": "integrate", **detail})
         return _save(ctx, record)
 
 

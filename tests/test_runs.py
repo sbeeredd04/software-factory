@@ -20,7 +20,7 @@ EXPECTED: dict[str, set[str]] = {
     "plan": {"build", "parked"},
     "build": {"verify", "parked"},
     "verify": {"integrate", "build", "parked"},
-    "integrate": {"report", "ground"},
+    "integrate": {"report", "ground", "build", "parked"},
     "report": {"done"},
     "parked": {"ground", "closed"},
     "done": set(),

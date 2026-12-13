@@ -98,7 +98,7 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
-    - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`) and `lanes` (frozen examples placed in a lane for a run).
+    - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`), `lanes` (frozen examples placed in a lane for a run, and which landed tickets a checkout already holds) and `trailers` (the record-only `Factory-Verify` and `Factory-Feature` lines; pending director sign-off).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
     - Skills run `factory <command>` and grant `allowed-tools: Bash(factory *)`.
@@ -199,7 +199,7 @@ Dependency rules:
 | plan | build, parked | ok / new scope or tier high (question set) |
 | build | verify, parked | change ready / blocked, or the diff touches a protected path (question set) |
 | verify | integrate, build, parked | pass / fail with budget left (attempts +1) / budget spent, environment, mismatch (question set) |
-| integrate | report, ground | verified and PR open / conflict or base moved |
+| integrate | report, ground, build, parked | verified and PR open, or landed (lane) / conflict or base moved / merged tree failed its checks with budget left (attempts +1; lane) / land conflict, or budget spent (question set; lane). The lane moves are pending director sign-off |
 | report | done | report written |
 | parked | ground, closed | answered / rejected |
 
@@ -212,6 +212,8 @@ Dependency rules:
   - intake -> plan needs the ticket's examples frozen and matching `examples.lock` (`not_frozen`).
   - plan -> build at tier `high` needs an answered park (`parked -> ground` with `--answer`) logged after the latest event that raised the tier to high (`approval_required`). An answer given before the raise does not count.
   - verify is left only through `factory run verdict` (`verdict_required`).
+  - integrate -> report for a run verified in a lane, or advanced from one, needs a `landed` event after the latest pass verdict (`not_landed`). Pending director sign-off.
+- **Landing (pending director sign-off):** in a lane, done means landed. `factory land` (and `factory seal`, which calls it in a lane) merges the lane's committed head with `--no-ff --no-commit` in the worktree that has `run.integration_branch` checked out, then runs every `done` ticket's frozen examples and the run's own (T1) and the tests of every mapped feature the merge touches (AD-17, a red one rerun on the tip) on the merged tree. All green: the merge commit is made with the `Factory-Verify` and `Factory-Feature` trailer lines (record only), a `landed` event names it, and the run moves through report to done before the land lock is released. A conflict aborts the merge and parks the run with the conflicting files; a red check aborts it and leaves integrate as a failed verify would. One lock under `.factory/cache/` serializes lands, and a journal lets the next land abort a merge a killed land left behind. In a checkout's verify, a done ticket that landed after the checkout was cut is skipped from T1 (land checks it on the merge).
 - **Resuming:** only `parked -> ground` accepts `--answer TEXT` (what the developer decided; blank is `invalid_answer`) and `--max-attempts N` (a new verify budget: attempts reset to 0, and the old budget and attempts are logged). Anywhere else they are refused (`resume_only`).
 
 ### AD-9: Independent verify
@@ -382,7 +384,8 @@ Status: pending director sign-off. Proposal: [feature-map.md](../research/factor
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
 | `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
 | `verify ID --session S [--timeout N] [--whole-suite]` | block; lock, fail-on-base on the fair base, every other shipped ticket's examples (T1), the tests of every mapped feature whose files or data the change touches (AD-17), change and related tests (whole suite only when asked), lint; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
-| `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
+| `seal ID --session S` | record the report; in a lane, land it (pending director sign-off); with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report`, `land` |
+| `land ID --session S [--timeout N]` | merge a verified lane into the integration branch, check the merged tree, then mark the run done (pending director sign-off) | `landed`, `phase`, `into`, `merge`, `tip_before`, `lane_head`, `conflicts[]`, `question`, `recovered`, `trailers[]`, `evidence[]` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 | `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
 | `feature add ID --title T [--status S] [--lane L] [--ticket T] [--test CMD]... [--file P]... [--reads D]... [--writes D]...` | add one feature; refuse an existing id | `feature`, `path` |
@@ -433,6 +436,16 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `wrong_phase` | `verify` was not called from build, or `seal` was not called from integrate |
 | `invalid_timeout` | `--timeout` is not a positive number of seconds |
 | `lane_copy_differs` | a lane's own copy of a frozen example differs from the shared one (pending director sign-off) |
+| `not_landed` | integrate -> report for a lane run with no `landed` event after its pass (pending director sign-off) |
+| `no_integration_checkout` | `land`: no worktree has the integration branch checked out (pending director sign-off) |
+| `not_a_lane` | `land` was called in the checkout that holds the integration branch (pending director sign-off) |
+| `wrong_branch` | `land`: the lane is not on the run's branch (pending director sign-off) |
+| `lane_dirty` | `land`: the lane has uncommitted changes outside `.factory/` (pending director sign-off) |
+| `nothing_to_land` | `land`: the lane has no commit past the run's base (pending director sign-off) |
+| `integration_dirty` | `land`: the integration checkout has uncommitted or staged changes outside `.factory/` (pending director sign-off) |
+| `merge_in_progress` | `land`: the integration checkout holds a merge that land did not start (pending director sign-off) |
+| `merge_refused` | `land`: git refused the merge without a conflict (pending director sign-off) |
+| `commit_failed` | `land`: the merge commit failed; the merge was aborted (pending director sign-off) |
 
 ## Consistency Conventions
 
@@ -466,7 +479,7 @@ plugins/factory/
   defaults.toml
   bin/factory
   factory_cli/{__init__,cli,project,config,setup,modules,intent,tickets,runs,next,tier,guard,context}.py
-  factory_cli/{claims,settings,shell,protect,override_checks}.py   # helpers, no commands
+  factory_cli/{claims,settings,shell,protect,override_checks,lanes,trailers}.py   # helpers, no commands
   skills/<name>/SKILL.md + references/   # names are AD-2
   references/principles.md
   agents/verifier.md, agents/reviewer.md
