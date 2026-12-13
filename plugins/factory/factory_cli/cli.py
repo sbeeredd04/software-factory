@@ -12,7 +12,7 @@ import importlib
 import sys
 
 from factory_cli.common import (
-    MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project,
+    MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project, state_home,
 )
 
 AREA_NAMES = (
@@ -88,7 +88,8 @@ def main(argv: list[str]) -> int:
     if handler is None:
         parser.error("a command is required")
     try:
-        ctx = Context(project=resolve_project(args.project), plugin_root=plugin_root())
+        project = resolve_project(args.project)
+        ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project))
         result = handler(args, ctx)
     except FactoryError as exc:
         sys.stdout.write(dumps({"error": {"code": exc.code, "message": exc.message}}))

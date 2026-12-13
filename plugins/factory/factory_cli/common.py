@@ -38,14 +38,67 @@ class FactoryError(Exception):
 
 @dataclass(frozen=True)
 class Context:
-    """Resolved locations for one CLI call."""
+    """Resolved locations for one CLI call.
+
+    project is the checkout the command works in: git runs there, and tests and examples run
+    there. home is the checkout whose .factory/ holds the live state (runs, claims, tickets,
+    features, intent, config). It is the main worktree when project is a linked worktree (a
+    lane), so every lane reads and writes one set of runs; otherwise it is project itself.
+    """
 
     project: Path
     plugin_root: Path
+    home: Path | None = None
 
     @property
     def state(self) -> Path:
+        return (self.home or self.project) / STATE_DIR
+
+    @property
+    def local_state(self) -> Path:
+        """This checkout's own .factory/, for what must not be shared (the base-revert journal)."""
         return self.project / STATE_DIR
+
+    @property
+    def lane(self) -> bool:
+        """True when the state lives in another checkout's .factory/."""
+        return self.home is not None and self.home.resolve() != self.project.resolve()
+
+
+def _git_out(project: Path, *args: str) -> str | None:
+    try:
+        out = subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out.stdout
+
+
+def state_home(project: Path) -> Path:
+    """The checkout whose .factory/ holds live state for project.
+
+    A linked worktree (its git dir differs from the common dir) shares the main worktree's
+    state, which `git worktree list --porcelain` lists first, when that worktree has a
+    .factory/. Anything else (the main worktree, a bare repository's worktree, no git, a main
+    worktree with no .factory/) keeps its own.
+    """
+    dirs = _git_out(project, "rev-parse", "--git-dir", "--git-common-dir")
+    lines = (dirs or "").splitlines()
+    if len(lines) != 2 or (project / lines[0]).resolve() == (project / lines[1]).resolve():
+        return project
+    listing = _git_out(project, "worktree", "list", "--porcelain") or ""
+    first = listing.split("\n\n", 1)[0].splitlines()
+    if not first or not first[0].startswith("worktree ") or "bare" in first[1:]:
+        return project
+    main = Path(first[0][len("worktree "):]).resolve()
+    return main if (main / STATE_DIR).is_dir() else project
+
+
+def shown(ctx: Context, path: Path) -> str:
+    """path relative to the project when inside it, else absolute (shared state in a lane)."""
+    try:
+        return path.relative_to(ctx.project).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def plugin_root() -> Path:

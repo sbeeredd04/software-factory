@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from factory_cli import runs, tickets
+from factory_cli import lanes, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 ACTIVE_PHASE = "done"
@@ -57,15 +57,16 @@ def run_cases(ctx: Context, active: list[str], timeout: int) -> list[dict]:
     from factory_cli import verify_run  # verify_run imports this module
 
     evidence = []
-    for ticket in active:
-        for path in _case_files(ctx, ticket):
-            name = f"{PREFIX}{ticket}/{path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()}"
-            command = verify_run.example_command(ctx, path)
-            if command is None:
-                evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
-                continue
-            outcome = verify_run.run_example(path, command, ctx.project, timeout)
-            evidence.append(verify_run.item(name, command, outcome["result"], outcome["detail"]))
+    with lanes.mirrored(ctx, active):
+        for ticket in active:
+            for path in _case_files(ctx, ticket):
+                name = f"{PREFIX}{ticket}/{path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()}"
+                command = verify_run.example_command(ctx, path)
+                if command is None:
+                    evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
+                    continue
+                outcome = verify_run.run_example(path, command, ctx.project, timeout)
+                evidence.append(verify_run.item(name, command, outcome["result"], outcome["detail"]))
     return evidence
 
 

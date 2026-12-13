@@ -6,7 +6,8 @@ into the live checkout. So the base side runs here, in the project, with the cha
 temporarily put back to their content at a commit, and then restored.
 
 Before the tree is touched, every path about to be reverted is copied, bytes and mode, into a
-journal under .factory/cache/base-revert/ (git-ignored by setup), with a manifest written last.
+journal under the checkout's own .factory/cache/base-revert/ (git-ignored by setup; a lane keeps
+its own even though it shares the main checkout's state), with a manifest written last.
 The restore runs in a finally block. SIGTERM and SIGHUP raise inside the window, so they
 restore too. SIGKILL cannot be caught: the journal stays on disk, and the next `factory verify`
 or `factory repair` restores it. A journal is never written over: that would record the
@@ -86,7 +87,8 @@ def plan(project: Path, sha: str, keep_tests: bool) -> list[str]:
 
 
 def journal_dir(ctx: Context) -> Path:
-    return ctx.state / JOURNAL
+    """Per checkout, never shared: each lane reverts and restores only its own tree."""
+    return ctx.local_state / JOURNAL
 
 
 def _entry(sha: str, path: str, project: Path) -> tuple[str, str] | None:

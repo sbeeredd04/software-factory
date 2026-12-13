@@ -47,23 +47,29 @@ def _ticket_frozen(ctx: Context, ticket: str) -> bool:
 
 
 def _frozen_tickets(ctx: Context, path: Path) -> list[str]:
-    """Tickets whose frozen files path is, is inside, or contains (within tickets/)."""
-    root = tickets.tickets_root(ctx).resolve(strict=False)
-    if path == root:
-        return sorted(d.name for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
-    if path.parent == root:
-        return [path.name]
+    """Tickets whose frozen files path is, is inside, or contains (within tickets/).
+
+    In a lane both the shared tickets folder and the lane's own copy count."""
+    for root in (r.resolve(strict=False) for r in tickets.roots(ctx)):
+        if path == root:
+            return sorted(d.name for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
+        if path.parent == root:
+            return [path.name]
     ticket = tickets.frozen_ticket_for(ctx, path)
     return [ticket] if ticket else []
 
 
 def _kernel(ctx: Context, path: Path) -> bool:
-    try:
-        rel = path.relative_to(ctx.state.resolve(strict=False)).as_posix()
-    except ValueError:
-        return False
-    rel = "" if rel == "." else rel
-    return rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", *(f"{f}/" for f in KERNEL_FILES)))
+    """Kernel state in the shared .factory/ or, in a lane, in the lane's own copy."""
+    for root in {ctx.state, ctx.local_state}:
+        try:
+            rel = path.relative_to(root.resolve(strict=False)).as_posix()
+        except ValueError:
+            continue
+        rel = "" if rel == "." else rel
+        if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", *(f"{f}/" for f in KERNEL_FILES))):
+            return True
+    return False
 
 
 def protected_block(ctx: Context, path: Path) -> str | None:

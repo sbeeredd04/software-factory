@@ -14,7 +14,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from factory_cli.common import Context, FactoryError, atomic_write
+from factory_cli.common import Context, FactoryError, atomic_write, shown
 from factory_cli.settings import broad_rules
 
 KEYS = ("test", "lint")
@@ -115,4 +115,4 @@ def set_checks(ctx: Context, path: Path, test: list[str] | None, lint: list[str]
         mode = path.stat().st_mode & 0o777 if path.is_file() else 0o644
         atomic_write(path, new_text)
         os.chmod(path, mode)
-    return {"path": str(path.relative_to(ctx.project)), "checks": want, "changed": changed}
+    return {"path": shown(ctx, path), "checks": want, "changed": changed}

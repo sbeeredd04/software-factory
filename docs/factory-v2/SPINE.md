@@ -98,13 +98,14 @@ Dependency rules:
     - It is on the Bash tool's PATH while the plugin is enabled.
     - Its code lives in the package `plugins/factory/factory_cli/`.
     - The package has one module per area (`project`, `config`, `setup`, `modules`, `intent`, `tickets`, `runs`, `tier`, `guard`, `context`) and a thin dispatcher, `cli.py`.
-    - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths) and `override_checks` (the `[checks]` splice behind `config set-checks`).
+    - Helper modules hold what several areas share and register no command: `claims` (claim locks and the per-record write lock), `settings` (the `.claude/settings.json` merge), `shell` (command parsing for the guard), `protect` (kernel-owned and frozen paths), `override_checks` (the `[checks]` splice behind `config set-checks`) and `lanes` (frozen examples placed in a lane for a run).
     - It uses the Python stdlib only, version 3.11 or later.
   - **Who calls it and how:**
     - Skills run `factory <command>` and grant `allowed-tools: Bash(factory *)`.
     - Hooks run `"${CLAUDE_PLUGIN_ROOT}/bin/factory"`.
     - Tests run the file directly.
   - **Project root:** `--project DIR`, else `CLAUDE_PROJECT_DIR`, else the git top level of the cwd.
+  - **State root (pending director sign-off):** when the project is a linked git worktree (a lane: its git dir differs from the common dir) and the main worktree, listed first by `git worktree list --porcelain`, has a `.factory/`, every command reads and writes live state (runs, claims, tickets, features, intent, config, installed.json) in the main worktree's `.factory/`. Git, tests and examples still run in the lane. The base-revert journal (AD-9) stays in the lane's own `.factory/cache/`, so each lane reverts and restores only its own tree. A frozen example's run line names `.factory/tickets/<id>/...` relative to the checkout, so verify and regress place the shared, hashed bytes at that path in the lane for the run and remove them after; a lane copy that differs is refused (`lane_copy_differs`). The guard protects kernel files and frozen examples in both the shared `.factory/` and the lane's copy. Anything else keeps its own `.factory/`.
   - **Writes are atomic:** write a temp file in the same directory, then rename it.
   - **Output and exit codes:** every command prints one JSON object on stdout.
     - Exit 0: ok.
@@ -130,6 +131,7 @@ Dependency rules:
   cache/                  # ignored
 ```
 
+- **Lanes (pending director sign-off):** a lane worktree's own tracked `.factory/` is a copy from when its branch was cut; the kernel neither reads nor writes it (AD-4, state root). Run records, tickets and intent for lane work are written in the main worktree and committed there, not on the lane branch.
 - **Defaults:** they ship in `plugins/factory/defaults.toml`.
 - **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key.
 - **Unknown keys:** doctor reports an unknown key in overrides. It is never dropped.
@@ -186,6 +188,7 @@ Dependency rules:
     - A claim creates `runs/<id>.lock` with an exclusive create.
     - An expired lease can be taken over, and the takeover is logged.
     - Another session's writes to a claimed record are refused.
+    - Claims hold across worktrees (pending director sign-off): every lane uses the main worktree's `runs/` (AD-4, state root), so the exclusive create and the per-record write lock serialize lanes as they do sessions.
   - **Phase changes:** only `factory run advance` changes the phase, and it allows only these transitions:
 
 | From | To | When |
@@ -382,7 +385,6 @@ Status: pending director sign-off. Proposal: [feature-map.md](../research/factor
 | `seal ID --session S` | record the report; with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report` |
 | `stop` | Stop hook: block while background_tasks is non-empty | `decision`, `reason`, or no output |
 | `regress [--exclude ID]... [--timeout N]` | T1 regression set: lock-check then run every `done` ticket's frozen examples on the working tree; refuse on mismatch or any failure | `ok`, `active[]`, `pending[]`, `cases`, `skipped`, `evidence[]`, `note` |
-
 | `feature add ID --title T [--status S] [--lane L] [--ticket T] [--test CMD]... [--file P]... [--reads D]... [--writes D]...` | add one feature; refuse an existing id | `feature`, `path` |
 | `feature update ID [--status S] [--title T] [--lane L] [--ticket T] [--test CMD]... [--file P]... [--reads D]... [--writes D]...` | checked transition; a list option given replaces that list | `feature`, `path` |
 | `feature show [ID]` | read one or all | `feature` / `features{}`, `counts{}` |
@@ -430,6 +432,7 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `invalid_ask` | `begin --ask` is blank |
 | `wrong_phase` | `verify` was not called from build, or `seal` was not called from integrate |
 | `invalid_timeout` | `--timeout` is not a positive number of seconds |
+| `lane_copy_differs` | a lane's own copy of a frozen example differs from the shared one (pending director sign-off) |
 
 ## Consistency Conventions
 

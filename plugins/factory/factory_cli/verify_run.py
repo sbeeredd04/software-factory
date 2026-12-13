@@ -33,8 +33,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, failing_units, fair_base, feature_select, regress, runs, tickets, tier,
-    verify_scope,
+    config, example_files, failing_units, fair_base, feature_select, lanes, regress, runs, tickets,
+    tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell
@@ -99,6 +99,11 @@ class _Base:
         return any(line.endswith(".go") for line in out.splitlines())
 
 
+def _state_rel(ctx: Context, path: Path) -> str:
+    """A ticket file's path as the checkout sees it: .factory/tickets/... (a lane gets a mirror, lanes.py)."""
+    return path.relative_to(ctx.state.parent).as_posix()
+
+
 def _example_command(ctx: Context, path: Path) -> str | None:
     """The command named on the first `run:` comment line, or a direct run of a script."""
     lines = example_files.lines(path, tickets.NO_REJECT)
@@ -108,7 +113,7 @@ def _example_command(ctx: Context, path: Path) -> str | None:
         return example_files.directive(lines[0], "run")
     if path.suffix == ".md":
         return None
-    rel = path.relative_to(ctx.project).as_posix()
+    rel = _state_rel(ctx, path)
     if path.suffix == ".sh" or os.access(path, os.X_OK):
         return f"sh {rel}"
     if path.suffix == ".py":
@@ -176,13 +181,13 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
     ]
     runnable = [(path, _example_command(ctx, path)) for path in files]
     evidence = [
-        _item(path.relative_to(ctx.project).as_posix(), "", "fail", _UNRUNNABLE)
+        _item(_state_rel(ctx, path), "", "fail", _UNRUNNABLE)
         for path, command in runnable if command is None and _is_example(path)
     ]
     if not any(command for _path, command in runnable):
         return evidence
     for path, command in runnable:
-        rel = path.relative_to(ctx.project).as_posix()
+        rel = _state_rel(ctx, path)
         if command is None:
             if not _is_example(path):
                 evidence.append(_item(rel, "", "skipped", "no runnable command"))
@@ -671,7 +676,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
     base = _Base(ctx, ticket, base_sha)
     change_tests = _change_tests(ctx.project, base_sha)
-    examples = _frozen_examples(ctx, base, example_timeout)
+    with lanes.mirrored(ctx, [ticket]):
+        examples = _frozen_examples(ctx, base, example_timeout)
     evidence.extend(examples)
     test_commands = [
         cmd for cmd in config.load(ctx).get("checks", {}).get("test", [])

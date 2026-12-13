@@ -46,6 +46,12 @@ def tickets_root(ctx: Context) -> Path:
     return ctx.state / "tickets"
 
 
+def roots(ctx: Context) -> list[Path]:
+    """The shared tickets folder, and in a lane also the lane's own (committed) copy."""
+    shared = tickets_root(ctx)
+    return [shared, ctx.local_state / "tickets"] if ctx.lane else [shared]
+
+
 def ticket_dir(ctx: Context, ticket: str) -> Path:
     return tickets_root(ctx) / validate_id(ticket)
 
@@ -198,16 +204,17 @@ def frozen_ticket_for(ctx: Context, path: str | Path) -> str | None:
     candidate = Path(path).expanduser()
     if not candidate.is_absolute():
         candidate = ctx.project / candidate
-    root = tickets_root(ctx).resolve(strict=False)
-    try:
-        rel = candidate.resolve(strict=False).relative_to(root)
-    except ValueError:
+    for root in roots(ctx):
+        try:
+            rel = candidate.resolve(strict=False).relative_to(root.resolve(strict=False))
+        except ValueError:
+            continue
+        parts = rel.parts
+        if len(parts) < 2 or not _valid_id(parts[0]):
+            return None
+        if parts[1] == EXAMPLES or (len(parts) == 2 and parts[1] == LOCK_NAME):
+            return parts[0]
         return None
-    parts = rel.parts
-    if len(parts) < 2 or not _valid_id(parts[0]):
-        return None
-    if parts[1] == EXAMPLES or (len(parts) == 2 and parts[1] == LOCK_NAME):
-        return parts[0]
     return None
 
 

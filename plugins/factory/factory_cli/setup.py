@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 
 from factory_cli import config, fair_base, intent, modules, project, settings
-from factory_cli.common import MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, write_json
+from factory_cli.common import (
+    MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
+)
 from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
 
 INSTALLED_SCHEMA = 1
@@ -42,7 +44,7 @@ def _core_version(ctx: Context) -> str:
 
 
 def _rel(ctx: Context, path: Path) -> str:
-    return path.relative_to(ctx.project).as_posix()
+    return shown(ctx, path)
 
 
 def _ensure_state(ctx: Context) -> list[str]:
