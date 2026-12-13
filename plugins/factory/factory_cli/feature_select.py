@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from factory_cli import fair_base, features
+from factory_cli.verify_shell import item, run_shell
 from factory_cli.common import Context
 
 PREFIX = "feature "
@@ -60,8 +61,6 @@ def verify_evidence(ctx: Context, base: Any, timeout: int) -> list[dict]:
     """One item per selected test command. A red command runs again on the fair base with the
     base's own tests (verify_run._Base): red there too is inconclusive, otherwise fail. No map:
     no items, so verify is unchanged."""
-    from factory_cli import verify_run  # verify_run imports this module
-
     feats = features.load(ctx)
     if not feats:
         return []
@@ -69,15 +68,15 @@ def verify_evidence(ctx: Context, base: Any, timeout: int) -> list[dict]:
     evidence = []
     for skip in chosen["skipped"]:
         why = f"status {skip['status']}" if skip["tests"] else "no tests in the map"
-        evidence.append(verify_run.item(f"{PREFIX}{skip['feature']}", "", "skipped", f"selected, not run: {why}"))
+        evidence.append(item(f"{PREFIX}{skip['feature']}", "", "skipped", f"selected, not run: {why}"))
     for test in chosen["tests"]:
         check, command = f"{PREFIX}{test['feature']}", test["command"]
-        head = verify_run.run_shell(command, ctx.project, timeout)
+        head = run_shell(command, ctx.project, timeout)
         if head["result"] != "fail":
-            evidence.append(verify_run.item(check, command, head["result"], head["detail"]))
+            evidence.append(item(check, command, head["result"], head["detail"]))
             continue
         before = base.run(command, timeout, keep_tests=False)
-        evidence.append(verify_run.item(check, command, *judge_rerun(head, before)))
+        evidence.append(item(check, command, *judge_rerun(head, before)))
     return evidence
 
 

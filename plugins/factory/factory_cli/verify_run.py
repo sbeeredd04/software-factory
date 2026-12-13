@@ -27,7 +27,6 @@ import json
 import os
 import re
 import shlex
-import signal
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -38,12 +37,12 @@ from factory_cli import (
     verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
+from factory_cli.verify_shell import item, run_shell
 from factory_cli.common import Context, FactoryError
 
 # Frozen examples are small scripts. A minute is enough; a hang is environment,
 # not a backgrounded command. Project checks use checks.timeout_seconds (default 15 min).
 EXAMPLE_TIMEOUT = 60
-_HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
 _REPRO = "reproduce "
 FALLBACK = "scope fell back to the configured command (this runner cannot be aimed at files)"
 
@@ -63,12 +62,6 @@ def _timeout(ctx: Context, override: int | None) -> int:
     return value
 
 
-def _clip(text: str) -> str:
-    """At most 240 characters: the start, then the end, where runners name what failed."""
-    text = " ".join(_HOME.sub("/…", text or "").split())
-    return text if len(text) <= 240 else f"{text[:80]} ... {text[-155:]}"
-
-
 def _git(project: Path, *args: str) -> str:
     try:
         proc = subprocess.run(
@@ -81,46 +74,6 @@ def _git(project: Path, *args: str) -> str:
         detail = (exc.stderr or "").strip()
         raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail}") from exc
     return proc.stdout
-
-
-def _kill(proc: subprocess.Popen[str]) -> None:
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except OSError:
-        proc.kill()
-    try:
-        proc.communicate(timeout=5)
-    except subprocess.TimeoutExpired:
-        pass
-
-
-def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
-    """Run one command. Timeout and a missing shell are errors, not failures of the change."""
-    proc = subprocess.Popen(
-        command,
-        cwd=cwd,
-        shell=True,
-        executable="/bin/sh",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        errors="replace",
-        start_new_session=True,
-        env=env,
-    )
-    try:
-        out, err = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        _kill(proc)
-        return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
-    except BaseException:
-        _kill(proc)  # interrupted: the command's process group goes before the tree is restored
-        raise
-    code = proc.returncode
-    output = "\n".join(part for part in (out, err) if part)
-    if code == 0:
-        return {"result": "pass", "code": 0, "detail": _clip(err or out), "output": output}
-    return {"result": "fail", "code": code, "detail": _clip(err or out) or f"exit {code}", "output": output}
 
 
 class _Base:
@@ -167,11 +120,7 @@ def example_command(ctx: Context, path: Path) -> str | None:
     return _example_command(ctx, path)
 
 
-def _item(check: str, command: str, result: str, detail: str) -> dict:
-    return {"check": check, "command": command, "result": result, "detail": detail}
-
-
-item = _item
+_item = item
 
 
 def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[str, str] | None = None) -> dict:

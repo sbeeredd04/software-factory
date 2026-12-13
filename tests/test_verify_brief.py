@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from factory_cli.verify_brief import park_brief, verdict_brief
-from factory_cli.verify_run import _clip
+from factory_cli.verify_shell import clip as _clip
 
 RECORD = {"phase": "build", "tier": "low", "attempts": 1, "budget": {"max_attempts": 3}}
 
