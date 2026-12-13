@@ -27,4 +27,9 @@ for p in /m/m*.patch; do
   id=$(basename "$p" .patch); reset
   if git apply "$p" 2>/dev/null; then agent "$id" 120; else echo 200 > /o/$id.exit; echo "patch does not apply" > /o/$id.log; fi
 done
+for p in /m2/m*.patch; do  # primary arm (9295496 mutants), logged as n01..n06
+  [ -e "$p" ] || continue
+  id=n$(basename "$p" .patch | cut -c2-); reset
+  if git apply "$p" 2>/dev/null; then agent "$id" 120; else echo 200 > /o/$id.exit; echo "patch does not apply" > /o/$id.log; fi
+done
 reset; echo "@@DONE"

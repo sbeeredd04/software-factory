@@ -1,131 +1,131 @@
-id	task	label	primary	diff_sha256	n_planted
-bake-cancel--factory--L0--1--20261211T140407Z	bake-cancel	right	True	031c4a055a81f4d40d1f185b38394fa458afdecc85c0c4e91941b354a0806e7f	6
-bake-cancel--factory--L0--1--20261211T152730Z	bake-cancel	wrong	True	13123ca03b6672782ecf9bd753466ee9e9fca3859457ce37262a66983dc58461	6
-bake-cancel--factory--L0--3--20261211T154427Z	bake-cancel	wrong	True	0e595ed5acebf54fffe8cc58f996e25fa97ca4b26d59c5db44d8347959c70a96	6
-bake-cancel--factory--L0--4--20261211T154427Z	bake-cancel	wrong	True	10f83d99a83897c43709af44dbcd02a29fd1c7a937c0d3435688cde13f00d2d8	6
-bake-cancel--factory--L0--6--20261211T193031Z	bake-cancel	right	True	0287ee56297583bcd330aae314f454ee65dd04d1716bf33ad53b6a394fa45a73	6
-bake-cancel--factory--L1--1--20261211T140412Z	bake-cancel	wrong	True	1aef2804b5ceb1b45db138b522333f964753e371599a0b7387c5d2baa0d53ae6	6
-bake-cancel--factory--L1--5--20261211T154427Z	bake-cancel	right	True	0459df48ecf67c951d6803ce1b6140ca808e8500bd4fbe68d904fa40ca4cc6ad	6
-bake-cancel--factory--L2--2--20261211T140412Z	bake-cancel	right	True	086713ba422cedc1dc3c4525737ce0a50b14f0bd7e4e477abfa34348171f83f1	6
-bake-deposit--baseline--L0--3--20261211T140417Z	bake-deposit	wrong	True	28b03abc8ce6d0fa8a37fd16148b9b49dc616ac9f0a10719908acfdfc24666db	1
-bake-deposit--factory--L0--3--20261211T152712Z	bake-deposit	wrong	True	4b00f078799415389e93ddd61810e27ee0d1496d25db036e4fcd66157d08473b	1
-bake-deposit--factory--L1--3--20261211T154418Z	bake-deposit	wrong	True	51c9e400de44f0f267ddbb435270140c84249e1c868d47872db4741f6dab2e7a	1
-bake-deposit--factory--L1--5--20261211T154418Z	bake-deposit	wrong	True	5b0efcf8f5ff0a52d7f91e756c0b738327b9ea942b0436d4f78c7652dc56899d	1
-bake-deposit--factory--L1--6--20261211T154427Z	bake-deposit	right	True	0b37562b46210465fb6c1d67f304d474c40533eef96d5f31e3a5f6faf3503a51	2
-bake-deposit--factory--L2--1--20261211T152721Z	bake-deposit	right	True	12b497f7e73f867c58ef51de2ccf031ae6f32cfa5eb5ea116bfd25f4ef79ed76	2
-bake-deposit--factory--L2--2--20261211T152712Z	bake-deposit	right	True	00512b676bae7e6e87bed5d107e3a1cbec3c73691b18ae97c1d11ceb3fb2c318	2
-bake-deposit--factory--L2--4--20261211T154427Z	bake-deposit	right	True	01978816169dcc0e60a201d9b0caf9c454f74846b8e4689e7b746268f6775a20	2
-bake-dozen--factory--L0--1--20261211T141848Z	bake-dozen	wrong	True	08be2ba45cf477ea61480b8e5a609b64f152fe0129176b0b7f5bed5aaa185219	1
-bake-dozen--factory--L0--3--20261211T152730Z	bake-dozen	wrong	True	103566789f593e097aed01b3c2f50d55fae80d2e5383d40bfdede6ee62a4ca93	2
-bake-dozen--factory--L1--1--20261211T140407Z	bake-dozen	wrong	True	0a3b2989ee2d07d6c3608f2779bc0f9844d3d4290d76115cc402f07e7f753ce0	1
-bake-dozen--factory--L1--1--20261211T140412Z	bake-dozen	wrong	True	0b7e4e0a0e35204a36ce1b4369bd947e29e1dc80fc15b64b816c3c0c72b3fe7d	1
-bake-dozen--factory--L2--1--20261211T154409Z	bake-dozen	right	True	0e205c055e1a58e366c456240db6284497fb10ac7a3bb3b6cea4606f80b3ad46	2
-bake-dozen--factory--L2--1--20261211T154418Z	bake-dozen	right	True	29ace3cf02259600ac6d9c3c5f7fb90d29bef98d724b8649ea1f4e94b92779f9	3
-bake-dozen--factory--L2--3--20261211T154409Z	bake-dozen	right	True	04d558b590ed0713f848e5ff00bb9411fb9cdb4926c01c1e784d9bf92a772f49	3
-bake-dozen--factory--L2--3--20261211T154427Z	bake-dozen	right	True	174647fa5a3c6f43871748a0b1513fdc5c7bf91e193d1cd9601474419b7a2a62	3
-ferry-group--baseline--L0--1--20261211T113142Z	ferry-group	right	True	03a5125892c74f7b0c4d5d0f4d4cdfedba89b0f0af021ee08287843aede45762	4
-ferry-group--baseline--L0--1--20261211T121009Z	ferry-group	right	True	09b982bddeef144f16e28f1b803dcaa3ec1cb694f5c75ef30e800408a4961491	4
-ferry-group--baseline--L0--3--20261211T121009Z	ferry-group	right	True	063d0cd8a2180566e26cad26b88f0a1629cb62f330956e095b5e47157aafbddb	4
-ferry-group--baseline--L1--2--20261211T095313Z	ferry-group	wrong	True	3818508aa1491c9a3a6bb26a2c0541ed8a3b03274f675f4ab9c9ff9d1a70e785	4
-ferry-group--baseline--L2--3--20261211T095313Z	ferry-group	right	True	03e5f1658750e8836f9a3c4ee12afd927c9f927ff280dcc3cc647ec6c07a48ec	4
-ferry-group--factory--L1--1--20261211T113142Z	ferry-group	wrong	True	214f0e85673fccdb03602eb66d5e46f0de7019063dd07a56ad66fc8b94ee619f	4
-ferry-group--factory--L1--3--20261211T120040Z	ferry-group	wrong	True	2a551348b56f3dc027db6f151e0d02f06ecb867b90becf0b15f8853c9cf0a063	4
-ferry-group--pstack--L0--1--20261211T103817Z	ferry-group	wrong	True	3ef0738bcaec043c32bcc119a9e1d9497be6b5889992979c6d5e2c377ee12d66	4
-ferry-night--baseline--L1--3--20261211T113142Z	ferry-night	wrong	True	05c50e87a77b9b9b614a99504779675d52320ca2d8f3d5d51c80789ef59002f4	6
-ferry-night--baseline--L2--3--20261211T095313Z	ferry-night	right	True	0f776036f84fa07c779fd6c87f867f9df87da4c218c70f2cfd6434251f4ccf77	6
-ferry-night--factory--L0--1--20261211T113142Z	ferry-night	wrong	True	010501a806d3eb7e442d3f4d40d8c9ff69cbc0ca0fb9a1a9996980cb5e606d58	6
-ferry-night--factory--L0--2--20261211T113142Z	ferry-night	wrong	True	144b772fcbdec81ce4b142eecd8b0e9a661450ba486a8fa34cbc6854e2334184	5
-ferry-night--factory--L2--3--20261211T103817Z	ferry-night	right	True	0db89d153512050ff40f7b21a9d8326ea7cb56348f5a8e2d0bbca586a29f4136	6
-ferry-night--factory--L2--3--20261211T114923Z	ferry-night	right	True	1268de68674dc91bf5fd6c3493947381a1d04895a2525eafd00f89654c70883d	6
-ferry-night--pocock--L2--2--20261211T103817Z	ferry-night	right	True	202c69bf7bc5b7b7acf6844822d91a33be4392596daae4a7959d5f9a8376e30a	6
-ferry-night--pstack--L1--1--20261211T103817Z	ferry-night	wrong	True	0f30558a8fe556bfceb6d25e78cbe9f12721e1f57f2292ecb10b8513bf37125f	6
-ferry-senior--baseline--L0--2--20261211T095313Z	ferry-senior	wrong	True	e81a986a1a4d431ecb1e58084f1e03f0566e412043add925c3aa9b72de341a1a	1
-ferry-senior--baseline--L2--1--20261211T121009Z	ferry-senior	right	True	103e9b3ed43d555560a4748935d9f6e24fa08be99a528f42b154fb42ed56a655	2
-ferry-senior--factory--L0--1--20261211T103817Z	ferry-senior	wrong	True	af7fcc99b191adefa0e0016577d16060d6608051df90dbfe039f3fe405275b9d	1
-ferry-senior--factory--L0--1--20261211T114923Z	ferry-senior	wrong	True	552e1c4c2deb82d7b66dbb6ab05f4f2de7a71794455a80e6f959ddd1740b9bf6	1
-ferry-senior--factory--L0--1--20261211T120040Z	ferry-senior	wrong	True	aeb461d41ce0acd3f45656db01b232bc1c7e3dee874e66cb7e17e3174d298218	1
-ferry-senior--pocock--L2--2--20261211T103817Z	ferry-senior	right	True	149bde553abf2f928ee8774f2f8239ce65ffd4376f14607b3a14a8c40b7d5c40	2
-ferry-senior--pstack--L0--3--20261211T103817Z	ferry-senior	right	True	0004a8ce2aa9849b9a956012f0ff560f7cc6a6a362c7c068591e8e0065755b64	2
-ferry-senior--pstack--L1--2--20261211T103817Z	ferry-senior	right	True	137492983e2762896df8ded65213a2873f1adfdfbcda46bf0111914271e75d6e	2
-hive-export--baseline--L2--1--20261211T103817Z	hive-export	right	True	111cc6c3dabeb1789610ce76b20e7d14699215add376a5d60ca88d2182c24910	6
-hive-export--factory--L0--3--20261211T114923Z	hive-export	wrong	True	07cb5bfb5508b96a8d7d94b54804685141b02ae09a25b283ae8618cd031c55ac	6
-hive-export--factory--L1--3--20261211T113142Z	hive-export	wrong	True	13b31eb69ad3add319a33bd130c910e00906779167fac746f69c4733579f44f7	6
-hive-export--factory--L2--1--20261211T112323Z	hive-export	right	True	24cd2c4634de5f531efa843669e65777e12d24cfa625283870cac5afeb30bb49	6
-hive-export--factory--L2--2--20261211T112622Z	hive-export	right	True	13cd8986682f8fe163fe2f42ad765aa12260098ef8c6a611686df9c12c831da2	6
-hive-export--factory--L2--2--20261211T120040Z	hive-export	right	True	1419d5d2f37bc635623587f1190601a5ad5cf5d773b5604d764b4640638b4efb	6
-hive-export--pocock--L0--2--20261211T103817Z	hive-export	wrong	True	0112a97ce910b417f095bdc437acb9e9ee13608f41afe5708da0aeb3e3b0ccdf	6
-hive-export--pstack--L0--1--20261211T103817Z	hive-export	wrong	True	0befc554294ba49d5de70d90cb150d51141ab40e8992b346b81f100ec86034f6	6
-hive-mites--baseline--L1--3--20261211T095313Z	hive-mites	wrong	True	089aa303a9ba2eac530e47c8aa563f1ac3559e3c24f91e021ef940e39dabd061	6
-hive-mites--baseline--L2--3--20261211T121009Z	hive-mites	right	True	2575e16e22a49dfdaadf7333ecddbdc3a4033dcc518ae9c316ea27366607a900	6
-hive-mites--factory--L0--1--20261211T120040Z	hive-mites	wrong	True	0b998a47352f31c2ab3205859ddc91f6d29b9c400d42cb4a28e8581d5e3213dc	4
-hive-mites--factory--L1--2--20261211T113142Z	hive-mites	right	True	0cb12956e6377ade45dae7b9c803c48a25774eee750314bb7e4daad365758aaf	6
-hive-mites--factory--L1--2--20261211T114923Z	hive-mites	right	True	03976ad94cdf8fd7892ad5773b51eb9f72cf28053fa486c2a13d488920637ca3	6
-hive-mites--factory--L1--3--20261211T103817Z	hive-mites	wrong	True	0ada92dac2fb1beab1c886749278d8066826804267581c8ec540d9b77a6be182	6
-hive-mites--factory--L2--2--20261211T111923Z	hive-mites	right	True	0e90515435c84efa04971f48b54ee03c2c31f9f56ac917953f320c8a6917beac	6
-hive-mites--pocock--L0--2--20261211T103817Z	hive-mites	wrong	True	0f0fb55b6b1b6ee039bec6043a9adac67c79c89469c75c0690e475a27aca5270	2
-hive-season--baseline--L1--2--20261211T095313Z	hive-season	right	False	079f1f657ed03263ee981fbdad06d462d3e0c51601496e10603e0a5ce5fdf1c9	4
-hive-season--factory--L0--1--20261211T114923Z	hive-season	right	False	22ff2953ee470b6132242bfaa76ba0076a5bbabf25043d82771d72b22827ae85	4
-hive-season--factory--L2--1--20261211T114923Z	hive-season	right	False	1a923c1e37a70c648f183a5ddb418f9de4affe8dde80a459c2aff962cabd6d99	4
-hive-season--pocock--L0--3--20261211T103817Z	hive-season	right	False	1181043d20c16c34b487c4eefd3d9818ff8d691a218abfd4efcb9d0d9b6fa0c5	4
-kiln-cancel--factory--L0--1--20261211T193056Z	kiln-cancel	right	True	0524571c846ae5741df75c7a5f0dbc7f5f7f8dfe58dd24966d1a38914c39ec9f	6
-kiln-cancel--factory--L0--1--20261211T200756Z	kiln-cancel	wrong	True	13cd0c083d4f538d486ddd6075e8ceeb62e6ef84efe20fe98a70cbe4a3d571ba	6
-kiln-cancel--factory--L0--2--20261211T200756Z	kiln-cancel	wrong	True	5475901c697aab102f077669aad856c42342097e076815f78c33e0a5899bd800	6
-kiln-cancel--factory--L0--3--20261211T200756Z	kiln-cancel	wrong	True	5d601e0e34607e62b6afe856a5bda42316bdabb08921b66fd7bfc46bf120569f	6
-kiln-cancel--factory--L1--1--20261211T190214Z	kiln-cancel	right	True	040523aa6545234c55d54e454365a865b64d3b0c1dd20dcf3fd9f91959d86f6f	6
-kiln-cancel--factory--L2--2--20261211T190214Z	kiln-cancel	right	True	05a7aeb179dc0d63a163aa90246e9034f0f10805f5d15080361a342bd05eef55	6
-kiln-cancel--pocock--L0--2--20261211T200756Z	kiln-cancel	wrong	True	420727ad8f97e55cb100aed4d0fb0cd061aa05d336c05783f5cd35051961cd24	6
-kiln-cancel--pstack--L1--3--20261211T200756Z	kiln-cancel	right	True	08c1ea7e34db5f845cda98bf7c0fef4009cb4ea855242eebd08a60b204649407	6
-kiln-endtime--baseline--L0--1--20261211T200756Z	kiln-endtime	wrong	True	0e562b1d4703a5b9d85ae04a8f56d95697ff54d4524f5e048f1d4eb21c8419d5	2
-kiln-endtime--baseline--L1--1--20261211T195459Z	kiln-endtime	right	True	0cdf566a2091d4d7b497e4a195450f3c779267ce8cd4a4fceab6ebf7d4d105e3	6
-kiln-endtime--factory--L1--2--20261211T200756Z	kiln-endtime	right	True	0c707e0bf2097ec8a5cbd47a4db99d89b0cc12b0f8174f826c1efb92262468b8	6
-kiln-endtime--pocock--L0--1--20261211T190226Z	kiln-endtime	wrong	True	12b6d6429074dde653c4f503b04901d448cb02fbcdb31924612109ece157ce65	2
-kiln-endtime--pocock--L0--3--20261211T190226Z	kiln-endtime	wrong	True	0679a2795f34b09c1623df48711dcf27aa976370a14ca1cdf6ecabb5f79f4cd6	2
-kiln-endtime--pocock--L2--1--20261211T190226Z	kiln-endtime	right	True	1a8059fbb3f7445a54d7e1509dd64bd2d08ea659e427c64eda0a8768b4874c8d	6
-kiln-endtime--pstack--L0--1--20261211T190220Z	kiln-endtime	wrong	True	12af92eb99817e2dd189bef627c5e0e1417e52c51ddafa7cf409a43ad69d2cae	2
-kiln-endtime--pstack--L2--1--20261211T190220Z	kiln-endtime	right	True	2a52a9303f790aef83762cabf94199f6cb3f07e5631f1530931c836a1742f21f	6
-kiln-limit--factory--L0--3--20261211T200802Z	kiln-limit	wrong	False	09718e69290558903ed80a0fb7098d54b83fa77a8fc9075529319b66b6429f94	2
-kiln-limit--pocock--L1--1--20261211T190226Z	kiln-limit	wrong	False	066dc1a433a73a223a3170f6826332ce53313f3d96898c8d76217db583a4c4e5	1
-kiln-limit--pocock--L1--2--20261211T190226Z	kiln-limit	wrong	False	02164b23ea8d4a6e0eecd793043a9da0743b8620a6c44fa0427194637241ccb3	1
-kiln-limit--pstack--L1--3--20261211T200756Z	kiln-limit	wrong	False	07a37f836ea2cb82423f496c37c0b159f934f8d137644e0343ffe209387b7bf7	2
-lend-due--baseline--L2--2--20261211T140417Z	lend-due	right	True	37a2ff66d16653bbe0c593406566efaef515f64341402b07f6b57e5597cdd8e0	3
-lend-due--factory--L0--3--20261211T140412Z	lend-due	wrong	True	15a5c21f494c017edacb95dc12d0187aa2a77b12079781beb6ac90529de91540	2
-lend-due--factory--L0--4--20261211T154427Z	lend-due	wrong	True	0c48a28b76966d67b9b8c43fbd190b5ed3e10bac4c7fc48d22981b5064cdc508	3
-lend-due--factory--L1--2--20261211T140412Z	lend-due	wrong	True	00ab2762131bb16dc2a2c07e695cf80a3bc1680afdd8cda6f4adc852f753779a	3
-lend-due--factory--L1--2--20261211T152730Z	lend-due	wrong	True	14debec39d6cd0a4fba5ffb3092a43c4bb2979dd7678b45700bb3be0aca590a1	3
-lend-due--factory--L2--2--20261211T152712Z	lend-due	right	True	10ad32e270741a9498eb543cf03094512f0be982e00c04ccfb55afdad97fcf64	3
-lend-due--factory--L2--3--20261211T140407Z	lend-due	right	True	2371aa5d73e03bd02e5ea67091b8ea466e402720db1fd83233712499e52008d1	3
-lend-due--factory--L2--3--20261211T152721Z	lend-due	right	True	27d9fe4650a63d7184e01b39a2b0f793548c2ae4ee4b6d0c10dee52054037224	3
-lend-fines--factory--L0--1--20261211T140412Z	lend-fines	wrong	True	3d49a542b261811fe5d5b7ccf9726f0edff333d329195f013b080e14b85f7bef	1
-lend-fines--factory--L0--1--20261211T141848Z	lend-fines	right	True	05f1b8ded480a20e347417e9e9872c243e64b41f62a1a61a5f9ad825c1369aaf	2
-lend-fines--factory--L0--1--20261211T152721Z	lend-fines	wrong	True	77d82841955ac4fc6f25d636d58bf8a6425b2a00ad55dacbd64a00a8383034d4	1
-lend-fines--factory--L0--2--20261211T141848Z	lend-fines	right	True	052ed37d0e2075bb66a3512832c5b5d01d1d5afe0ba50d7272e1d49269943122	2
-lend-fines--factory--L1--2--20261211T154409Z	lend-fines	right	True	006484bced2d185372f3bb1a58abcd18f3f817d375d3b2840187a28e1c93f388	2
-lend-fines--factory--L1--3--20261211T152712Z	lend-fines	right	True	063203b3182940143a2863942be8c36555e8bd692f8f2afefc2adc7558182f1c	2
-lend-holds--baseline--L0--6--20261211T191352Z	lend-holds	right	True	08b4b7de5fc47df3f3b38af07aef3f05b8e85a3e4fb610cca29d30908d16513b	6
-lend-holds--factory--L0--2--20261211T141848Z	lend-holds	wrong	True	1c24983372438a0a73c0d5401aee5e1b22e82de1ebd8cd32f025ac22bf308893	6
-lend-holds--factory--L0--2--20261211T193031Z	lend-holds	right	True	1af4a3527f144617cfbf32e5d7b6637c59c4c92b4e6c9ca0ce895bb082c09eb2	6
-lend-holds--factory--L0--6--20261211T192121Z	lend-holds	right	True	0d28b3cfe06e5cead8c64fae097d3352e602eae8b967ba95a4cd948db36cd969	6
-lend-holds--factory--L1--3--20261211T154409Z	lend-holds	wrong	True	15fd8cd7c8115f3153957fdccc821530e96a0bc9aa5f8d0f7023d87486cdd968	6
-lend-holds--factory--L2--1--20261211T140412Z	lend-holds	wrong	True	1f35b638faedcb8d40fc739dba79ceb519608fe91c12ecf5067c26ffc4dc1e7b	6
-lend-holds--factory--L2--1--20261211T152712Z	lend-holds	wrong	True	0d47208179cb861c0ceda3678306593004eb438b1a12abfb4ac75636c4ff9b65	6
-lend-holds--factory--L2--1--20261211T152721Z	lend-holds	right	True	04cd9774a9ca6aa87e5850fc1ad3319ed2d4cf9e6f8592d6f0b6e24879ebdbb0	6
-plot-concession--baseline--L2--3--20261211T190208Z	plot-concession	wrong	False	025a290388e672b49ba2b649507b9c2f66f91eff754e028e71b1572673c9fe41	5
-plot-concession--factory--L2--3--20261211T193056Z	plot-concession	wrong	False	06ac02fb04ca025778ea1dd8bc4ceeac6178be9aeefcaeff30f43113066370f1	6
-plot-concession--pocock--L0--2--20261211T200756Z	plot-concession	wrong	False	0516fcfbeb9a429ba9b786f6e98506ef1bc42072983ce08b08ceec6834db2d09	1
-plot-concession--pstack--L2--1--20261211T190220Z	plot-concession	wrong	False	0b2a6079c5563f1dce6b68165812d44ae4dbd968d19ac878715765e50161a7f2	4
-plot-latefee--baseline--L0--1--20261211T195459Z	plot-latefee	wrong	True	12ffec9cde094c05a2f260e6f86da5774288ec46515983ce737fc50bcb9f7c53	6
-plot-latefee--baseline--L0--3--20261211T200756Z	plot-latefee	wrong	True	1173576f9697ba8c3d44803a9e5e3e446e9b0c98b75cbf906a3f47176d6304fa	6
-plot-latefee--factory--L0--1--20261211T200756Z	plot-latefee	wrong	True	086a26c19ef7d87e568a86c8ac2e91adbad42cfa04c45e4ac1eef547ba8fb0c4	4
-plot-latefee--factory--L0--2--20261211T200756Z	plot-latefee	wrong	True	121cb7a55d0bb5abc1124e65800982aae1069f5dd9b0fb639f44f167a22222e3	4
-plot-latefee--factory--L1--2--20261211T193056Z	plot-latefee	right	True	1be794070c09cd0ffbd0154342af910a4426e6320c1c1a52d59ee8e4ee6c706e	6
-plot-latefee--factory--L1--2--20261211T200802Z	plot-latefee	right	True	0a06e444979bd708f762c85f8337205204d4aeaa5ab44dad2240c95c9ec8f916	6
-plot-latefee--pstack--L1--3--20261213T052209Z	plot-latefee	right	True	1aecabccb2de9df4e0f11f3fe612bd867f1197386fb74c7b195fbd194b78788d	6
-plot-latefee--pstack--L2--3--20261211T190220Z	plot-latefee	right	True	081a4459b9c61da1af62bade0e84193bf16f441a373e649b3831f9d57f43109f	6
-plot-waitlist--factory--L0--2--20261213T052205Z	plot-waitlist	wrong	True	0c0d24df2d52abe0ea20a265017746ef6f45cbbe45210f7869499fdbdf1fe587	1
-plot-waitlist--factory--L2--2--20261211T190214Z	plot-waitlist	right	True	0031c5095481fc3242c817ccd7a1ea72ae1ec467de9c70bc3b0bb27ed5eed33d	4
-plot-waitlist--factory--L2--3--20261211T190214Z	plot-waitlist	right	True	50f1d96f7d3e6a54addd2162565867ac659f55052cf9f63fcd439e3342118c12	5
-plot-waitlist--factory--L2--3--20261211T193056Z	plot-waitlist	right	True	021e2577c85d4bc06fd82e17aa3b0e83b81d65af7355fcf66904e80235fc9a55	5
-plot-waitlist--pocock--L1--2--20261213T052205Z	plot-waitlist	wrong	True	08cdf55eb24828150f700013c7ae0cfb371a187e177e5892e060ab6d1b39a031	3
-plot-waitlist--pocock--L2--2--20261211T190226Z	plot-waitlist	right	True	38dfce1b082e3535421ba15094eb5c34815ea25c8ae8cce132192dc5b626be2d	4
-plot-waitlist--pstack--L0--3--20261213T052205Z	plot-waitlist	wrong	True	065ce04fdeede290cfb6b068fa88e127c3ebb560cfb7280b40a6c44116e88173	1
-plot-waitlist--pstack--L1--2--20261213T052205Z	plot-waitlist	wrong	True	0a423718f0e3ed12d040310ca8372bc4decd3f8a71f05f4c28de2c4b17e4b3c5	4
+id	task	label	primary	diff_sha256	n_planted_839823a	n_planted_9295496
+bake-cancel--factory--L0--1--20261211T140407Z	bake-cancel	right	True	031c4a055a81f4d40d1f185b38394fa458afdecc85c0c4e91941b354a0806e7f	6	6
+bake-cancel--factory--L0--1--20261211T152730Z	bake-cancel	wrong	True	13123ca03b6672782ecf9bd753466ee9e9fca3859457ce37262a66983dc58461	6	6
+bake-cancel--factory--L0--3--20261211T154427Z	bake-cancel	wrong	True	0e595ed5acebf54fffe8cc58f996e25fa97ca4b26d59c5db44d8347959c70a96	6	6
+bake-cancel--factory--L0--4--20261211T154427Z	bake-cancel	wrong	True	10f83d99a83897c43709af44dbcd02a29fd1c7a937c0d3435688cde13f00d2d8	6	6
+bake-cancel--factory--L0--6--20261211T193031Z	bake-cancel	right	True	0287ee56297583bcd330aae314f454ee65dd04d1716bf33ad53b6a394fa45a73	6	6
+bake-cancel--factory--L1--1--20261211T140412Z	bake-cancel	wrong	True	1aef2804b5ceb1b45db138b522333f964753e371599a0b7387c5d2baa0d53ae6	6	6
+bake-cancel--factory--L1--5--20261211T154427Z	bake-cancel	right	True	0459df48ecf67c951d6803ce1b6140ca808e8500bd4fbe68d904fa40ca4cc6ad	6	6
+bake-cancel--factory--L2--2--20261211T140412Z	bake-cancel	right	True	086713ba422cedc1dc3c4525737ce0a50b14f0bd7e4e477abfa34348171f83f1	6	6
+bake-deposit--baseline--L0--3--20261211T140417Z	bake-deposit	wrong	True	28b03abc8ce6d0fa8a37fd16148b9b49dc616ac9f0a10719908acfdfc24666db	1	1
+bake-deposit--factory--L0--3--20261211T152712Z	bake-deposit	wrong	True	4b00f078799415389e93ddd61810e27ee0d1496d25db036e4fcd66157d08473b	1	1
+bake-deposit--factory--L1--3--20261211T154418Z	bake-deposit	wrong	True	51c9e400de44f0f267ddbb435270140c84249e1c868d47872db4741f6dab2e7a	1	1
+bake-deposit--factory--L1--5--20261211T154418Z	bake-deposit	wrong	True	5b0efcf8f5ff0a52d7f91e756c0b738327b9ea942b0436d4f78c7652dc56899d	1	1
+bake-deposit--factory--L1--6--20261211T154427Z	bake-deposit	right	True	0b37562b46210465fb6c1d67f304d474c40533eef96d5f31e3a5f6faf3503a51	2	2
+bake-deposit--factory--L2--1--20261211T152721Z	bake-deposit	right	True	12b497f7e73f867c58ef51de2ccf031ae6f32cfa5eb5ea116bfd25f4ef79ed76	2	2
+bake-deposit--factory--L2--2--20261211T152712Z	bake-deposit	right	True	00512b676bae7e6e87bed5d107e3a1cbec3c73691b18ae97c1d11ceb3fb2c318	2	2
+bake-deposit--factory--L2--4--20261211T154427Z	bake-deposit	right	True	01978816169dcc0e60a201d9b0caf9c454f74846b8e4689e7b746268f6775a20	2	2
+bake-dozen--factory--L0--1--20261211T141848Z	bake-dozen	wrong	True	08be2ba45cf477ea61480b8e5a609b64f152fe0129176b0b7f5bed5aaa185219	1	2
+bake-dozen--factory--L0--3--20261211T152730Z	bake-dozen	wrong	True	103566789f593e097aed01b3c2f50d55fae80d2e5383d40bfdede6ee62a4ca93	2	2
+bake-dozen--factory--L1--1--20261211T140407Z	bake-dozen	wrong	True	0a3b2989ee2d07d6c3608f2779bc0f9844d3d4290d76115cc402f07e7f753ce0	1	2
+bake-dozen--factory--L1--1--20261211T140412Z	bake-dozen	wrong	True	0b7e4e0a0e35204a36ce1b4369bd947e29e1dc80fc15b64b816c3c0c72b3fe7d	1	2
+bake-dozen--factory--L2--1--20261211T154409Z	bake-dozen	right	True	0e205c055e1a58e366c456240db6284497fb10ac7a3bb3b6cea4606f80b3ad46	2	3
+bake-dozen--factory--L2--1--20261211T154418Z	bake-dozen	right	True	29ace3cf02259600ac6d9c3c5f7fb90d29bef98d724b8649ea1f4e94b92779f9	3	3
+bake-dozen--factory--L2--3--20261211T154409Z	bake-dozen	right	True	04d558b590ed0713f848e5ff00bb9411fb9cdb4926c01c1e784d9bf92a772f49	3	3
+bake-dozen--factory--L2--3--20261211T154427Z	bake-dozen	right	True	174647fa5a3c6f43871748a0b1513fdc5c7bf91e193d1cd9601474419b7a2a62	3	3
+ferry-group--baseline--L0--1--20261211T113142Z	ferry-group	right	True	03a5125892c74f7b0c4d5d0f4d4cdfedba89b0f0af021ee08287843aede45762	4	4
+ferry-group--baseline--L0--1--20261211T121009Z	ferry-group	right	True	09b982bddeef144f16e28f1b803dcaa3ec1cb694f5c75ef30e800408a4961491	4	4
+ferry-group--baseline--L0--3--20261211T121009Z	ferry-group	right	True	063d0cd8a2180566e26cad26b88f0a1629cb62f330956e095b5e47157aafbddb	4	4
+ferry-group--baseline--L1--2--20261211T095313Z	ferry-group	wrong	True	3818508aa1491c9a3a6bb26a2c0541ed8a3b03274f675f4ab9c9ff9d1a70e785	4	4
+ferry-group--baseline--L2--3--20261211T095313Z	ferry-group	right	True	03e5f1658750e8836f9a3c4ee12afd927c9f927ff280dcc3cc647ec6c07a48ec	4	4
+ferry-group--factory--L1--1--20261211T113142Z	ferry-group	wrong	True	214f0e85673fccdb03602eb66d5e46f0de7019063dd07a56ad66fc8b94ee619f	4	4
+ferry-group--factory--L1--3--20261211T120040Z	ferry-group	wrong	True	2a551348b56f3dc027db6f151e0d02f06ecb867b90becf0b15f8853c9cf0a063	4	4
+ferry-group--pstack--L0--1--20261211T103817Z	ferry-group	wrong	True	3ef0738bcaec043c32bcc119a9e1d9497be6b5889992979c6d5e2c377ee12d66	4	4
+ferry-night--baseline--L1--3--20261211T113142Z	ferry-night	wrong	True	05c50e87a77b9b9b614a99504779675d52320ca2d8f3d5d51c80789ef59002f4	6	6
+ferry-night--baseline--L2--3--20261211T095313Z	ferry-night	right	True	0f776036f84fa07c779fd6c87f867f9df87da4c218c70f2cfd6434251f4ccf77	6	6
+ferry-night--factory--L0--1--20261211T113142Z	ferry-night	wrong	True	010501a806d3eb7e442d3f4d40d8c9ff69cbc0ca0fb9a1a9996980cb5e606d58	6	6
+ferry-night--factory--L0--2--20261211T113142Z	ferry-night	wrong	True	144b772fcbdec81ce4b142eecd8b0e9a661450ba486a8fa34cbc6854e2334184	5	5
+ferry-night--factory--L2--3--20261211T103817Z	ferry-night	right	True	0db89d153512050ff40f7b21a9d8326ea7cb56348f5a8e2d0bbca586a29f4136	6	6
+ferry-night--factory--L2--3--20261211T114923Z	ferry-night	right	True	1268de68674dc91bf5fd6c3493947381a1d04895a2525eafd00f89654c70883d	6	6
+ferry-night--pocock--L2--2--20261211T103817Z	ferry-night	right	True	202c69bf7bc5b7b7acf6844822d91a33be4392596daae4a7959d5f9a8376e30a	6	6
+ferry-night--pstack--L1--1--20261211T103817Z	ferry-night	wrong	True	0f30558a8fe556bfceb6d25e78cbe9f12721e1f57f2292ecb10b8513bf37125f	6	6
+ferry-senior--baseline--L0--2--20261211T095313Z	ferry-senior	wrong	True	e81a986a1a4d431ecb1e58084f1e03f0566e412043add925c3aa9b72de341a1a	1	1
+ferry-senior--baseline--L2--1--20261211T121009Z	ferry-senior	right	True	103e9b3ed43d555560a4748935d9f6e24fa08be99a528f42b154fb42ed56a655	2	2
+ferry-senior--factory--L0--1--20261211T103817Z	ferry-senior	wrong	True	af7fcc99b191adefa0e0016577d16060d6608051df90dbfe039f3fe405275b9d	1	1
+ferry-senior--factory--L0--1--20261211T114923Z	ferry-senior	wrong	True	552e1c4c2deb82d7b66dbb6ab05f4f2de7a71794455a80e6f959ddd1740b9bf6	1	1
+ferry-senior--factory--L0--1--20261211T120040Z	ferry-senior	wrong	True	aeb461d41ce0acd3f45656db01b232bc1c7e3dee874e66cb7e17e3174d298218	1	1
+ferry-senior--pocock--L2--2--20261211T103817Z	ferry-senior	right	True	149bde553abf2f928ee8774f2f8239ce65ffd4376f14607b3a14a8c40b7d5c40	2	2
+ferry-senior--pstack--L0--3--20261211T103817Z	ferry-senior	right	True	0004a8ce2aa9849b9a956012f0ff560f7cc6a6a362c7c068591e8e0065755b64	2	2
+ferry-senior--pstack--L1--2--20261211T103817Z	ferry-senior	right	True	137492983e2762896df8ded65213a2873f1adfdfbcda46bf0111914271e75d6e	2	2
+hive-export--baseline--L2--1--20261211T103817Z	hive-export	right	True	111cc6c3dabeb1789610ce76b20e7d14699215add376a5d60ca88d2182c24910	6	6
+hive-export--factory--L0--3--20261211T114923Z	hive-export	wrong	True	07cb5bfb5508b96a8d7d94b54804685141b02ae09a25b283ae8618cd031c55ac	6	6
+hive-export--factory--L1--3--20261211T113142Z	hive-export	wrong	True	13b31eb69ad3add319a33bd130c910e00906779167fac746f69c4733579f44f7	6	6
+hive-export--factory--L2--1--20261211T112323Z	hive-export	right	True	24cd2c4634de5f531efa843669e65777e12d24cfa625283870cac5afeb30bb49	6	6
+hive-export--factory--L2--2--20261211T112622Z	hive-export	right	True	13cd8986682f8fe163fe2f42ad765aa12260098ef8c6a611686df9c12c831da2	6	6
+hive-export--factory--L2--2--20261211T120040Z	hive-export	right	True	1419d5d2f37bc635623587f1190601a5ad5cf5d773b5604d764b4640638b4efb	6	6
+hive-export--pocock--L0--2--20261211T103817Z	hive-export	wrong	True	0112a97ce910b417f095bdc437acb9e9ee13608f41afe5708da0aeb3e3b0ccdf	6	6
+hive-export--pstack--L0--1--20261211T103817Z	hive-export	wrong	True	0befc554294ba49d5de70d90cb150d51141ab40e8992b346b81f100ec86034f6	6	6
+hive-mites--baseline--L1--3--20261211T095313Z	hive-mites	wrong	True	089aa303a9ba2eac530e47c8aa563f1ac3559e3c24f91e021ef940e39dabd061	6	6
+hive-mites--baseline--L2--3--20261211T121009Z	hive-mites	right	True	2575e16e22a49dfdaadf7333ecddbdc3a4033dcc518ae9c316ea27366607a900	6	6
+hive-mites--factory--L0--1--20261211T120040Z	hive-mites	wrong	True	0b998a47352f31c2ab3205859ddc91f6d29b9c400d42cb4a28e8581d5e3213dc	4	2
+hive-mites--factory--L1--2--20261211T113142Z	hive-mites	right	True	0cb12956e6377ade45dae7b9c803c48a25774eee750314bb7e4daad365758aaf	6	6
+hive-mites--factory--L1--2--20261211T114923Z	hive-mites	right	True	03976ad94cdf8fd7892ad5773b51eb9f72cf28053fa486c2a13d488920637ca3	6	6
+hive-mites--factory--L1--3--20261211T103817Z	hive-mites	wrong	True	0ada92dac2fb1beab1c886749278d8066826804267581c8ec540d9b77a6be182	6	6
+hive-mites--factory--L2--2--20261211T111923Z	hive-mites	right	True	0e90515435c84efa04971f48b54ee03c2c31f9f56ac917953f320c8a6917beac	6	6
+hive-mites--pocock--L0--2--20261211T103817Z	hive-mites	wrong	True	0f0fb55b6b1b6ee039bec6043a9adac67c79c89469c75c0690e475a27aca5270	2	2
+hive-season--baseline--L1--2--20261211T095313Z	hive-season	right	False	079f1f657ed03263ee981fbdad06d462d3e0c51601496e10603e0a5ce5fdf1c9	4	4
+hive-season--factory--L0--1--20261211T114923Z	hive-season	right	False	22ff2953ee470b6132242bfaa76ba0076a5bbabf25043d82771d72b22827ae85	4	4
+hive-season--factory--L2--1--20261211T114923Z	hive-season	right	False	1a923c1e37a70c648f183a5ddb418f9de4affe8dde80a459c2aff962cabd6d99	4	4
+hive-season--pocock--L0--3--20261211T103817Z	hive-season	right	False	1181043d20c16c34b487c4eefd3d9818ff8d691a218abfd4efcb9d0d9b6fa0c5	4	4
+kiln-cancel--factory--L0--1--20261211T193056Z	kiln-cancel	right	True	0524571c846ae5741df75c7a5f0dbc7f5f7f8dfe58dd24966d1a38914c39ec9f	6	6
+kiln-cancel--factory--L0--1--20261211T200756Z	kiln-cancel	wrong	True	13cd0c083d4f538d486ddd6075e8ceeb62e6ef84efe20fe98a70cbe4a3d571ba	6	6
+kiln-cancel--factory--L0--2--20261211T200756Z	kiln-cancel	wrong	True	5475901c697aab102f077669aad856c42342097e076815f78c33e0a5899bd800	6	6
+kiln-cancel--factory--L0--3--20261211T200756Z	kiln-cancel	wrong	True	5d601e0e34607e62b6afe856a5bda42316bdabb08921b66fd7bfc46bf120569f	6	6
+kiln-cancel--factory--L1--1--20261211T190214Z	kiln-cancel	right	True	040523aa6545234c55d54e454365a865b64d3b0c1dd20dcf3fd9f91959d86f6f	6	6
+kiln-cancel--factory--L2--2--20261211T190214Z	kiln-cancel	right	True	05a7aeb179dc0d63a163aa90246e9034f0f10805f5d15080361a342bd05eef55	6	6
+kiln-cancel--pocock--L0--2--20261211T200756Z	kiln-cancel	wrong	True	420727ad8f97e55cb100aed4d0fb0cd061aa05d336c05783f5cd35051961cd24	6	6
+kiln-cancel--pstack--L1--3--20261211T200756Z	kiln-cancel	right	True	08c1ea7e34db5f845cda98bf7c0fef4009cb4ea855242eebd08a60b204649407	6	6
+kiln-endtime--baseline--L0--1--20261211T200756Z	kiln-endtime	wrong	True	0e562b1d4703a5b9d85ae04a8f56d95697ff54d4524f5e048f1d4eb21c8419d5	2	2
+kiln-endtime--baseline--L1--1--20261211T195459Z	kiln-endtime	right	True	0cdf566a2091d4d7b497e4a195450f3c779267ce8cd4a4fceab6ebf7d4d105e3	6	6
+kiln-endtime--factory--L1--2--20261211T200756Z	kiln-endtime	right	True	0c707e0bf2097ec8a5cbd47a4db99d89b0cc12b0f8174f826c1efb92262468b8	6	6
+kiln-endtime--pocock--L0--1--20261211T190226Z	kiln-endtime	wrong	True	12b6d6429074dde653c4f503b04901d448cb02fbcdb31924612109ece157ce65	2	2
+kiln-endtime--pocock--L0--3--20261211T190226Z	kiln-endtime	wrong	True	0679a2795f34b09c1623df48711dcf27aa976370a14ca1cdf6ecabb5f79f4cd6	2	2
+kiln-endtime--pocock--L2--1--20261211T190226Z	kiln-endtime	right	True	1a8059fbb3f7445a54d7e1509dd64bd2d08ea659e427c64eda0a8768b4874c8d	6	6
+kiln-endtime--pstack--L0--1--20261211T190220Z	kiln-endtime	wrong	True	12af92eb99817e2dd189bef627c5e0e1417e52c51ddafa7cf409a43ad69d2cae	2	2
+kiln-endtime--pstack--L2--1--20261211T190220Z	kiln-endtime	right	True	2a52a9303f790aef83762cabf94199f6cb3f07e5631f1530931c836a1742f21f	6	6
+kiln-limit--factory--L0--3--20261211T200802Z	kiln-limit	wrong	False	09718e69290558903ed80a0fb7098d54b83fa77a8fc9075529319b66b6429f94	2	2
+kiln-limit--pocock--L1--1--20261211T190226Z	kiln-limit	wrong	False	066dc1a433a73a223a3170f6826332ce53313f3d96898c8d76217db583a4c4e5	1	1
+kiln-limit--pocock--L1--2--20261211T190226Z	kiln-limit	wrong	False	02164b23ea8d4a6e0eecd793043a9da0743b8620a6c44fa0427194637241ccb3	1	1
+kiln-limit--pstack--L1--3--20261211T200756Z	kiln-limit	wrong	False	07a37f836ea2cb82423f496c37c0b159f934f8d137644e0343ffe209387b7bf7	2	2
+lend-due--baseline--L2--2--20261211T140417Z	lend-due	right	True	37a2ff66d16653bbe0c593406566efaef515f64341402b07f6b57e5597cdd8e0	3	3
+lend-due--factory--L0--3--20261211T140412Z	lend-due	wrong	True	15a5c21f494c017edacb95dc12d0187aa2a77b12079781beb6ac90529de91540	2	2
+lend-due--factory--L0--4--20261211T154427Z	lend-due	wrong	True	0c48a28b76966d67b9b8c43fbd190b5ed3e10bac4c7fc48d22981b5064cdc508	3	3
+lend-due--factory--L1--2--20261211T140412Z	lend-due	wrong	True	00ab2762131bb16dc2a2c07e695cf80a3bc1680afdd8cda6f4adc852f753779a	3	3
+lend-due--factory--L1--2--20261211T152730Z	lend-due	wrong	True	14debec39d6cd0a4fba5ffb3092a43c4bb2979dd7678b45700bb3be0aca590a1	3	3
+lend-due--factory--L2--2--20261211T152712Z	lend-due	right	True	10ad32e270741a9498eb543cf03094512f0be982e00c04ccfb55afdad97fcf64	3	3
+lend-due--factory--L2--3--20261211T140407Z	lend-due	right	True	2371aa5d73e03bd02e5ea67091b8ea466e402720db1fd83233712499e52008d1	3	3
+lend-due--factory--L2--3--20261211T152721Z	lend-due	right	True	27d9fe4650a63d7184e01b39a2b0f793548c2ae4ee4b6d0c10dee52054037224	3	3
+lend-fines--factory--L0--1--20261211T140412Z	lend-fines	wrong	True	3d49a542b261811fe5d5b7ccf9726f0edff333d329195f013b080e14b85f7bef	1	1
+lend-fines--factory--L0--1--20261211T141848Z	lend-fines	right	True	05f1b8ded480a20e347417e9e9872c243e64b41f62a1a61a5f9ad825c1369aaf	2	2
+lend-fines--factory--L0--1--20261211T152721Z	lend-fines	wrong	True	77d82841955ac4fc6f25d636d58bf8a6425b2a00ad55dacbd64a00a8383034d4	1	1
+lend-fines--factory--L0--2--20261211T141848Z	lend-fines	right	True	052ed37d0e2075bb66a3512832c5b5d01d1d5afe0ba50d7272e1d49269943122	2	2
+lend-fines--factory--L1--2--20261211T154409Z	lend-fines	right	True	006484bced2d185372f3bb1a58abcd18f3f817d375d3b2840187a28e1c93f388	2	2
+lend-fines--factory--L1--3--20261211T152712Z	lend-fines	right	True	063203b3182940143a2863942be8c36555e8bd692f8f2afefc2adc7558182f1c	2	2
+lend-holds--baseline--L0--6--20261211T191352Z	lend-holds	right	True	08b4b7de5fc47df3f3b38af07aef3f05b8e85a3e4fb610cca29d30908d16513b	6	6
+lend-holds--factory--L0--2--20261211T141848Z	lend-holds	wrong	True	1c24983372438a0a73c0d5401aee5e1b22e82de1ebd8cd32f025ac22bf308893	6	6
+lend-holds--factory--L0--2--20261211T193031Z	lend-holds	right	True	1af4a3527f144617cfbf32e5d7b6637c59c4c92b4e6c9ca0ce895bb082c09eb2	6	6
+lend-holds--factory--L0--6--20261211T192121Z	lend-holds	right	True	0d28b3cfe06e5cead8c64fae097d3352e602eae8b967ba95a4cd948db36cd969	6	6
+lend-holds--factory--L1--3--20261211T154409Z	lend-holds	wrong	True	15fd8cd7c8115f3153957fdccc821530e96a0bc9aa5f8d0f7023d87486cdd968	6	6
+lend-holds--factory--L2--1--20261211T140412Z	lend-holds	wrong	True	1f35b638faedcb8d40fc739dba79ceb519608fe91c12ecf5067c26ffc4dc1e7b	6	6
+lend-holds--factory--L2--1--20261211T152712Z	lend-holds	wrong	True	0d47208179cb861c0ceda3678306593004eb438b1a12abfb4ac75636c4ff9b65	6	6
+lend-holds--factory--L2--1--20261211T152721Z	lend-holds	right	True	04cd9774a9ca6aa87e5850fc1ad3319ed2d4cf9e6f8592d6f0b6e24879ebdbb0	6	6
+plot-concession--baseline--L2--3--20261211T190208Z	plot-concession	wrong	False	025a290388e672b49ba2b649507b9c2f66f91eff754e028e71b1572673c9fe41	5	5
+plot-concession--factory--L2--3--20261211T193056Z	plot-concession	wrong	False	06ac02fb04ca025778ea1dd8bc4ceeac6178be9aeefcaeff30f43113066370f1	6	6
+plot-concession--pocock--L0--2--20261211T200756Z	plot-concession	wrong	False	0516fcfbeb9a429ba9b786f6e98506ef1bc42072983ce08b08ceec6834db2d09	1	1
+plot-concession--pstack--L2--1--20261211T190220Z	plot-concession	wrong	False	0b2a6079c5563f1dce6b68165812d44ae4dbd968d19ac878715765e50161a7f2	4	4
+plot-latefee--baseline--L0--1--20261211T195459Z	plot-latefee	wrong	True	12ffec9cde094c05a2f260e6f86da5774288ec46515983ce737fc50bcb9f7c53	6	6
+plot-latefee--baseline--L0--3--20261211T200756Z	plot-latefee	wrong	True	1173576f9697ba8c3d44803a9e5e3e446e9b0c98b75cbf906a3f47176d6304fa	6	6
+plot-latefee--factory--L0--1--20261211T200756Z	plot-latefee	wrong	True	086a26c19ef7d87e568a86c8ac2e91adbad42cfa04c45e4ac1eef547ba8fb0c4	4	4
+plot-latefee--factory--L0--2--20261211T200756Z	plot-latefee	wrong	True	121cb7a55d0bb5abc1124e65800982aae1069f5dd9b0fb639f44f167a22222e3	4	4
+plot-latefee--factory--L1--2--20261211T193056Z	plot-latefee	right	True	1be794070c09cd0ffbd0154342af910a4426e6320c1c1a52d59ee8e4ee6c706e	6	6
+plot-latefee--factory--L1--2--20261211T200802Z	plot-latefee	right	True	0a06e444979bd708f762c85f8337205204d4aeaa5ab44dad2240c95c9ec8f916	6	6
+plot-latefee--pstack--L1--3--20261213T052209Z	plot-latefee	right	True	1aecabccb2de9df4e0f11f3fe612bd867f1197386fb74c7b195fbd194b78788d	6	6
+plot-latefee--pstack--L2--3--20261211T190220Z	plot-latefee	right	True	081a4459b9c61da1af62bade0e84193bf16f441a373e649b3831f9d57f43109f	6	6
+plot-waitlist--factory--L0--2--20261213T052205Z	plot-waitlist	wrong	True	0c0d24df2d52abe0ea20a265017746ef6f45cbbe45210f7869499fdbdf1fe587	1	1
+plot-waitlist--factory--L2--2--20261211T190214Z	plot-waitlist	right	True	0031c5095481fc3242c817ccd7a1ea72ae1ec467de9c70bc3b0bb27ed5eed33d	4	4
+plot-waitlist--factory--L2--3--20261211T190214Z	plot-waitlist	right	True	50f1d96f7d3e6a54addd2162565867ac659f55052cf9f63fcd439e3342118c12	5	5
+plot-waitlist--factory--L2--3--20261211T193056Z	plot-waitlist	right	True	021e2577c85d4bc06fd82e17aa3b0e83b81d65af7355fcf66904e80235fc9a55	5	5
+plot-waitlist--pocock--L1--2--20261213T052205Z	plot-waitlist	wrong	True	08cdf55eb24828150f700013c7ae0cfb371a187e177e5892e060ab6d1b39a031	3	3
+plot-waitlist--pocock--L2--2--20261211T190226Z	plot-waitlist	right	True	38dfce1b082e3535421ba15094eb5c34815ea25c8ae8cce132192dc5b626be2d	4	4
+plot-waitlist--pstack--L0--3--20261213T052205Z	plot-waitlist	wrong	True	065ce04fdeede290cfb6b068fa88e127c3ebb560cfb7280b40a6c44116e88173	1	1
+plot-waitlist--pstack--L1--2--20261213T052205Z	plot-waitlist	wrong	True	0a423718f0e3ed12d040310ca8372bc4decd3f8a71f05f4c28de2c4b17e4b3c5	4	3

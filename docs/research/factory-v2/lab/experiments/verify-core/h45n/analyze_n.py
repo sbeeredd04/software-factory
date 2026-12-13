@@ -1,7 +1,8 @@
-"""H45 natural set analysis. Usage: python3 analyze_n.py SCEN_DIR FACTORY_PLUGIN_DIR"""
+"""H45n natural set analysis. Usage: python3 analyze_n.py SCEN_DIR FACTORY_PLUGIN_DIR ARM
+ARM new: 9295496 mutants (m2, logged nNN) judged by 9295496's kill; old: 839823a mutants (m, mNN) by 839823a's kill."""
 import json, random, re, sys
 from pathlib import Path
-SC = Path(sys.argv[1]); sys.path.insert(0, sys.argv[2])
+SC = Path(sys.argv[1]); sys.path.insert(0, sys.argv[2]); ARM = sys.argv[3]
 from factory_cli import planted, profile  # 839823a
 CRASH = re.compile(r'ImportError while loading conftest|partially initialized module|ERROR collecting|Interrupted: \d+ errors? during collection')
 
@@ -28,14 +29,15 @@ for d in sorted(SC.iterdir()):
     if label_now != s['label']: excluded.append((s['id'], 'label_disagrees', s['label'])); continue
     fb = outcome(o, 'fairbase'); revert_flag = passed(fb)
     kinds, kinds_s = [], []
-    for k in range(1, len(s['planted']) + 1):
-        b = outcome(o, f'm{k:02d}')
+    plist, pre = (s['planted_new'], 'n') if ARM == 'new' else (s['planted'], 'm')
+    for k in range(1, len(plist) + 1):
+        b = outcome(o, f'{pre}{k:02d}')
         if b is None: kinds.append('missing'); kinds_s.append('missing'); continue
         v = planted.kill('pytest', h, b, profile.count_tests('pytest', b['output'], b['code'] or 0))
         kinds.append(v); kinds_s.append('invalid' if v == 'killed' and CRASH.search(b['output']) else v)
     seen, seen_s = 'killed' in kinds, 'killed' in kinds_s
     rows.append({'id': s['id'], 'task': s['task'], 'label': s['label'], 'primary': s['primary'], 'arm': s['id'].split('--')[1],
-                 'level': s['id'].split('--')[2], 'n_planted': len(s['planted']), 'all_invalid': bool(kinds) and all(k == 'invalid' for k in kinds),
+                 'level': s['id'].split('--')[2], 'n_planted': len(plist), 'plant_mode': s.get('plant_mode'), 'all_invalid': bool(kinds) and all(k == 'invalid' for k in kinds),
                  'REVERT_flag': revert_flag, 'PLANTED_flag': not seen, 'PLANTED_flag_sens': not seen_s, 'kinds': ','.join(kinds)})
 
 def rate(rs, key): return sum(r[key] for r in rs) / len(rs) if rs else float('nan')
@@ -69,7 +71,7 @@ for e in excluded: res['excluded'][e[1] + ('/' + e[2] if len(e) > 2 else '')] = 
 pr = res['primary']
 res['bar_met'] = pr['n_wrong'] >= 30 and pr['diff'] >= 0.15 and pr['diff_ci'][0] > 0 and pr['falseflag_PLANTED'] <= 0.20
 print(json.dumps(res, indent=1, default=str))
-with open(SC.parent / 'table_n.tsv', 'w') as f:
+with open(SC.parent / f'table_n_{ARM}.tsv', 'w') as f:
     keys = list(rows[0]) if rows else []
     f.write('\t'.join(keys) + '\n')
     for r in rows: f.write('\t'.join(str(r[k]) for k in keys) + '\n')

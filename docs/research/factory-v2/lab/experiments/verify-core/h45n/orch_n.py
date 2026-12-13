@@ -16,7 +16,7 @@ def one(d):
     (d / 'hidden_targets').write_text(tgt)
     name = 'h45-n-' + re.sub(r'[^a-z0-9-]', '-', s['sha'][:16])
     cmd = ['docker', 'run', '--rm', '--name', name, '--network', 'none', '--cpus', '1', '--memory', '2g',
-           '-v', f"{MINI / s['suite'] / 'repos' / s['repo']}:/base:ro", '-v', f'{d}:/r:ro', '-v', f"{d / 'm'}:/m:ro",
+           '-v', f"{MINI / s['suite'] / 'repos' / s['repo']}:/base:ro", '-v', f'{d}:/r:ro', '-v', f"{d / 'm'}:/m:ro", '-v', f"{d / 'm2'}:/m2:ro",
            '-v', f"{task / 'hidden'}:/hidden:ro", '-v', f'{o}:/o', '-v', f'{INNER}:/s/inner.sh:ro',
            '--entrypoint', 'bash', IMG, '/s/inner.sh']
     t = time.time()
