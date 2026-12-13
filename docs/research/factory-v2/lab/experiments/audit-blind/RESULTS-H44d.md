@@ -11,7 +11,7 @@ to the same model. 26 runs: 8 real (4 repos x comments x 2 seeds, $5 cap each) a
 |---|---|---|
 | 1. Fan-out in every run with more than one chunk | 10 of 16 multi-chunk runs fanned out. All 8 real runs did. 6 held-out runs with 2 or 3 chunks never ran `audit next` and read their chunks in the main agent | **FAIL** |
 | 2. Save completes in 100% of runs | 26/26 saved complete; none partial | PASS |
-| 3. At least 75% of real runs read every in-scope file | 8/8 (pino 158/158, uvicorn 85/85 in both seeds) | PASS |
+| 3. At least 75% of real runs read every in-scope file | 8/8 (pino 158/158, uvicorn 85/85 in both seeds); the transcripts confirm Read ranges covering every line of every covered file except 2 empty `__init__.py` files sized with `wc -l` | PASS |
 | 4. Suppression coverage at least 0.90 (unsaved = 0) | 395/408 = 0.968 | PASS |
 | 5. Comments precision at least 0.90, strict | 39/40 = 0.975; without drop_refused 39/40 | PASS |
 | 6. Held-out blind recall at least 0.85 per kind | comments 35/37 = 0.95, docs 43/43 = 1.00, deadcode 18/22 = 0.82 | **FAIL** (deadcode) |
@@ -49,52 +49,58 @@ Spend: $23.58 of the $30 cap.
   - retrykit docs: 2 chunks
   - stockctl comments: 2 chunks
 
-  The kernel accepted those saves as complete because every in-scope file was in `covered`. Under the prereg's literal
-  rule ("runs whose `audit next` reports more than one chunk") the bar holds, 10/10. Under team-lead's bar ("every run with
-  more than one chunk") it fails, 10/16. I report it as a fail. habit-board comments (2 chunks) and weatherdash comments (4
+  None of the six ran `next` in any form; their Bash calls were only `guide`, `collect` and `save`. Five of them saved with
+  `--draft`, the form SKILL.md gives for judge and facts kinds. The kernel accepted those saves as complete because every in-scope file was in `covered`. Under the prereg's literal
+  rule ("runs whose `audit next` reports more than one chunk") the bar holds, 10/10. Under the bar as assigned ("every run
+  with more than one chunk") it fails, 10/16. I report it as a fail. habit-board comments (2 chunks) and weatherdash comments (4
   chunks) did fan out.
 - **Permissions inside subagents.** Agent in `--allowedTools` worked. Across 80 subagents, `factory` (as `Bash(factory *)`),
   Read and Write ran with no denial.
   - The subagents followed dontAsk: one subagent Edit (marshmallow s1, on its chunk draft) was denied.
   - Read-only shell commands (`wc -l`) in subagents ran without a denial. This matches what H44c saw in the main agent.
-  - I measured this behaviour, not looked it up. A docs lookup on whether subagents inherit the permission mode and allow
-    rules did not return an answer in time, so no doc is cited.
-- **Cost accounting.** `total_cost_usd` and `--max-budget-usd` include subagent spend. In the canary, the result's
+  - I measured this behaviour; I did not find it in the docs. Two docs-lookup subagents, asked whether subagents inherit
+    the permission mode and allow rules, returned no readable answer in this session, so no doc is cited and the docs
+    question stays open.
+- **Cost accounting.** `total_cost_usd` includes subagent spend. Whether `--max-budget-usd` enforces on subagent
+  spend is untested, because no run came near its cap (highest $2.99 of $5). In the canary, the result's
   modelUsage tokens equal the main transcript plus all 12 subagent transcripts exactly. Cache reads were 2,182,569 +
   2,023,468 = 4,206,037.
 - **Waiting for chunk agents is the weak spot.** The main agent has no clean way to wait for the subagents:
-  - Waits that were blocked or denied: `sleep N; factory ...` was blocked in 7 runs, Monitor failed or was denied in 6, and `until`
-    loops were denied.
-  - Waits that went through: plain `sleep 150`..`sleep 295` ran 11 times in marshmallow s1, and ScheduleWakeup was used in 3
-    runs.
+  - Waits that were blocked or denied: `sleep N; factory ...` was blocked in 7 runs, Monitor failed or was denied in 7 runs, and
+    `until` loops in Bash were denied.
+  - Waits that went through: plain `sleep 150`..`sleep 295` ran 11 times in marshmallow s1. One Monitor `until` loop ran in
+    habit-board comments, which is shell outside the allow list. ScheduleWakeup was used in 3 runs.
   - ScheduleWakeup makes `claude -p` stay alive until the wakeup fires. requests s2 took 1,304 s wall for about 200 s of work.
   - My first canary attempt (pino s1) finished its audit (complete, 158/158) but then held the process on 600-900 s wakeups.
-    My REPL's 10-minute limit killed it. It is reported as a harness abort ($2.13), and pino s1 was rerun once.
+    My REPL's 10-minute limit killed it. pino s1 was rerun once. That rerun is outside the prereg's rerun rule, because the
+    first attempt had already saved a complete report. The $2.13 is counted in spend, and the rerun's results are the ones
+    reported.
+  - In requests s1, the main agent stopped the chunk 3 subagent with TaskStop after its chunk was stored.
   - Two real runs called the final `save` before all chunks were stored. The kernel refused it as unread chunks (marshmallow
     s1 twice, requests s1 ten times), and each run then saved correctly.
 
 ## Held-out runs
 
-| Held-out run | Cost | Wall | Chunks (from `next`) | Agents | Chunk saves | Files read | Findings | Rejected / unjudged |
+| Held-out run | Cost | Wall | Chunks (kernel count) | Agents | Chunk saves | Files read | Findings | Rejected / unjudged |
 |---|---|---|---|---|---|---|---|---|
 | habit-board.comments | $0.31 | 30 s | 2 | 2 | 2/2 | 15 of 15 | 7 | 0 / 0 |
 | habit-board.deadcode | $0.09 | 13 s | - | 0 | 0/0 | n/a (judge) | 4 | 0 / 0 |
-| habit-board.docs | $0.13 | 26 s | - | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
-| mdlinkcheck.comments | $0.12 | 18 s | - | 0 | 0/0 | 10 of 10 | 5 | 0 / 0 |
+| habit-board.docs | $0.13 | 26 s | 1 | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
+| mdlinkcheck.comments | $0.12 | 18 s | 3 (no `next`) | 0 | 0/0 | 10 of 10 | 5 | 0 / 0 |
 | mdlinkcheck.deadcode | $0.10 | 15 s | - | 0 | 0/0 | n/a (judge) | 4 | 0 / 0 |
-| mdlinkcheck.docs | $0.11 | 24 s | - | 0 | 0/0 | 1 of 1 | 8 | 0 / 0 |
-| notify-svc.comments | $0.16 | 30 s | - | 0 | 0/0 | 11 of 11 | 6 | 0 / 0 |
+| mdlinkcheck.docs | $0.11 | 24 s | 1 | 0 | 0/0 | 1 of 1 | 8 | 0 / 0 |
+| notify-svc.comments | $0.16 | 30 s | 3 (no `next`) | 0 | 0/0 | 11 of 11 | 6 | 0 / 0 |
 | notify-svc.deadcode | $0.10 | 14 s | - | 0 | 0/0 | n/a (judge) | 4 | 0 / 0 |
-| notify-svc.docs | $0.13 | 18 s | - | 0 | 0/0 | 2 of 2 | 7 | 0 / 0 |
-| retrykit.comments | $0.11 | 15 s | - | 0 | 0/0 | 7 of 7 | 4 | 0 / 0 |
+| notify-svc.docs | $0.13 | 18 s | 2 (no `next`) | 0 | 0/0 | 2 of 2 | 7 | 0 / 0 |
+| retrykit.comments | $0.11 | 15 s | 2 (no `next`) | 0 | 0/0 | 7 of 7 | 4 | 0 / 0 |
 | retrykit.deadcode | $0.11 | 18 s | - | 0 | 0/0 | n/a (judge) | 2 | 0 / 0 |
-| retrykit.docs | $0.13 | 25 s | - | 0 | 0/0 | 2 of 2 | 7 | 0 / 0 |
-| stockctl.comments | $0.12 | 22 s | - | 0 | 0/0 | 6 of 6 | 6 | 0 / 0 |
+| retrykit.docs | $0.13 | 25 s | 2 (no `next`) | 0 | 0/0 | 2 of 2 | 7 | 0 / 0 |
+| stockctl.comments | $0.12 | 22 s | 2 (no `next`) | 0 | 0/0 | 6 of 6 | 6 | 0 / 0 |
 | stockctl.deadcode | $0.10 | 14 s | - | 0 | 0/0 | n/a (judge) | 3 | 0 / 0 |
-| stockctl.docs | $0.13 | 18 s | - | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
+| stockctl.docs | $0.13 | 18 s | 1 | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
 | weatherdash.comments | $0.41 | 129 s | 4 | 4 | 4/4 | 11 of 11 | 9 | 0 / 0 |
 | weatherdash.deadcode | $0.10 | 15 s | - | 0 | 0/0 | n/a (judge) | 5 | 0 / 0 |
-| weatherdash.docs | $0.13 | 18 s | - | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
+| weatherdash.docs | $0.13 | 18 s | 1 | 0 | 0/0 | 1 of 1 | 7 | 0 / 0 |
 
 Blind recall (`score.py --raw`, tag e2e-h44d):
 - comments 35/37 = 0.95
@@ -124,6 +130,9 @@ fan-out. The 0.85 bar sits between 18/22 and 19/22.
 - **urllib3#3072.** Neither requests run has a finding at adapters.py:700, so the drop was accepted in both. requests s1 has
   2 drop_refused findings, on `_types.py:78-79`, with the reason "quote not on lines 76-80". Its drop quote did not match the
   file.
+- **Reject-and-fix path.** It was exercised once in 107 save calls. notify-svc comments had a commented_code finding cited
+  one line off (src/routes/messages.js:52). It was rejected, and the next save, with the line fixed, was accepted. Chunk
+  saves had 0 rejected and 0 unjudged items. No report has `finding_rejected` findings.
 - **Edit attempts:** 2, both denied: the notify-svc comments main agent on its draft, and a marshmallow s1 subagent on its
   chunk draft. Each run recovered with Write.
 - **Non-factory shell use.** Read-only `wc -l` in subagents and `grep` on package.json in habit-board deadcode ran with no
