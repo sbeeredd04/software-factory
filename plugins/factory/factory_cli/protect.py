@@ -25,14 +25,15 @@ KERNEL_REASON = (
     "factory setup or factory repair for installed.json, factory feature for features.json, "
     "factory profile prove for profile/recipe.toml, factory principle prove for profile/principle-checks.json "
     "and profile/breaks/, factory audit save for audit reports "
-    "(drafts go in .factory/audit/drafts/), factory preflight for cache/preflight.json and cache/smoke.json. "
+    "(drafts go in .factory/audit/drafts/), factory preflight and the other kernel commands for cache/, "
+    "factory queue for queue/. "
     "authority.toml holds the director's grants: only the director edits it, by hand. "
     "Do not write, move or delete it directly."
 )
 KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml",
-                "profile/principle-checks.json", "profile/breaks", "authority.toml", "cache/preflight.json",
-                "cache/smoke.json")
-KERNEL_DIRS = ("", "runs", "intent", "profile", "audit")  # "" is .factory itself
+                "profile/principle-checks.json", "profile/breaks", "authority.toml")
+KERNEL_DIRS = ("", "runs", "intent", "profile", "audit", "cache", "queue")  # "" is .factory itself
+KERNEL_TREES = ("runs/", "audit/", "cache/", "queue/")  # everything inside is kernel-written
 DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kernel
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
@@ -78,7 +79,7 @@ def _kernel(ctx: Context, path: Path) -> bool:
         rel = "" if rel == "." else rel
         if rel.startswith(DRAFTS):
             return False  # the audit skill writes its drafts here with a file tool
-        if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith(("runs/", "audit/", *(f"{f}/" for f in KERNEL_FILES))):
+        if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith((*KERNEL_TREES, *(f"{f}/" for f in KERNEL_FILES))):
             return True
     return False
 

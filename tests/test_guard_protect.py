@@ -130,6 +130,10 @@ def test_file_tools_denied_on_kernel_files(project, cli, target):
     "uniq /tmp/x .factory/installed.json",
     "awk 'BEGIN{print 1 > \".factory/installed.json\"}'",
     "awk -i inplace '{print}' .factory/installed.json",
+    "echo {} > .factory/cache/stop.json",
+    "mv .factory/cache /tmp/cache",
+    "echo {} > .factory/queue/state.json",
+    "rm -r .factory/queue",
 ])
 def test_bash_denied_on_kernel_files(project, cli, command):
     data, _ = bash(cli, project, command)
@@ -144,6 +148,12 @@ def test_bash_denied_on_kernel_files(project, cli, command):
 def test_kernel_reads_silent(project, cli, command):
     data, _ = bash(cli, project, command)
     assert data is None
+
+
+@pytest.mark.parametrize("path", [".factory/cache/preflight.json", ".factory/cache/stop.json", ".factory/queue/state.json"])
+def test_file_tools_denied_on_the_cache_and_queue_state(project, cli, path):
+    data, _ = run_guard(cli, project, event(project, "Write", file_path=path))
+    assert "factory kernel state" in assert_denied(data)
 
 
 @pytest.mark.parametrize("tool", ["Write", "Edit"])
