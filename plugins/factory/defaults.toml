@@ -27,6 +27,14 @@ irreversible = [
   "spend-over-cap", "secrets", "supersede", "high-tier",
 ]
 
+[autopilot]
+# Stop hook: block a turn that ends on a question while a claimed run below tier high is open,
+# and tell the agent to record an assumption and go on (decision D10 pending; default on).
+block_questions = true
+# factory preflight probes; "gh" and "docker" are opt-in.
+probes = ["git", "remote", "disk", "project"]
+min_free_gb = 2
+
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]
 medium_lines = 150
