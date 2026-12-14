@@ -121,6 +121,15 @@ def test_file_tools_denied_on_kernel_files(project, cli, target):
     "rm .factory/runs/*",
     "git checkout -- .factory/intent/INTENT.md",
     "dd if=/dev/null of=.factory/runs/T-1.json",
+    "cp -t .factory/runs /tmp/forged.json",
+    "cp --target-directory=.factory/runs /tmp/forged.json",
+    "install -t .factory/runs /tmp/forged.json",
+    "rsync --remove-source-files .factory/runs/T-1.json /tmp/x",
+    "sort -o .factory/runs/T-1.json /tmp/x",
+    "sort --output=.factory/installed.json /tmp/x",
+    "uniq /tmp/x .factory/installed.json",
+    "awk 'BEGIN{print 1 > \".factory/installed.json\"}'",
+    "awk -i inplace '{print}' .factory/installed.json",
 ])
 def test_bash_denied_on_kernel_files(project, cli, command):
     data, _ = bash(cli, project, command)
@@ -130,7 +139,7 @@ def test_bash_denied_on_kernel_files(project, cli, command):
 @pytest.mark.parametrize("command", [
     "cat .factory/runs/T-1.json", "git add .factory/runs/T-1.json .factory/intent/log.jsonl",
     "factory intent render", "jq .phase .factory/runs/T-1.json",
-    "awk '{print}' .factory/runs/T-1.json | sort",
+    "awk '{print}' .factory/runs/T-1.json | sort", "sort .factory/runs/T-1.json", "uniq .factory/installed.json",
 ])
 def test_kernel_reads_silent(project, cli, command):
     data, _ = bash(cli, project, command)

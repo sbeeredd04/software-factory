@@ -9,6 +9,7 @@ protected_block, and Bash commands through bash_block.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from factory_cli import runs, shell, tickets
@@ -36,11 +37,11 @@ DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kern
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
     "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "jq", "mkdir", "factory",
-    "pwd", "true", "realpath", "readlink", "basename", "dirname", "awk", "sort", "uniq", "cut", "tr",
+    "pwd", "true", "realpath", "readlink", "basename", "dirname", "cut", "tr",
 }
 GIT_READS = {"add", "commit", "diff", "status", "log", "show", "blame", "ls-files", "grep", "rev-parse", "fetch"}
 _FIND_WRITES = ("-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls")
-DEST_ONLY = {"cp", "rsync", "install"}
+_AWK_OUT = re.compile(r'>>?\s*"([^"]+)"')  # print > "file" inside an awk program
 
 
 def _ticket_frozen(ctx: Context, ticket: str) -> bool:
@@ -122,9 +123,33 @@ def _is_pytest(name: str, args: list[str]) -> bool:
     return name.startswith("python") and args[:2] == ["-m", "pytest"]
 
 
+def _sort_output(args: list[str]) -> list[str]:
+    """sort writes only its -o / --output file."""
+    found = []
+    for i, arg in enumerate(args):
+        if arg in ("-o", "--output") and i + 1 < len(args):
+            found.append(args[i + 1])
+        elif arg.startswith("--output="):
+            found.append(arg.split("=", 1)[1])
+        elif arg.startswith("-o") and len(arg) > 2:
+            found.append(arg[2:])
+    return found
+
+
+def _awk_writes(args: list[str]) -> list[str]:
+    """awk writes with -i inplace, print > "file" and system(); a heuristic, not a parser."""
+    if any(a.startswith("-i") for a in args):
+        return _operands(args)
+    found = [path for arg in args for path in _AWK_OUT.findall(arg)]
+    if any("system" in arg or "|" in arg for arg in args):
+        found += [word for arg in args for text in re.findall(r'"([^"]+)"', arg) for word in text.split()]
+    return found
+
+
 def touched(tokens: list[str]) -> list[str]:
-    """Operands a segment may write, move or delete. Read-only commands touch none;
-    cp, rsync and install touch only the destination; sed only with -i."""
+    """Operands a segment may write, move or delete. Read-only commands touch none; sed only
+    with -i; sort its -o file; uniq its second operand; awk what its program redirects to.
+    Every operand of anything else counts, so cp -t DIR and rsync --remove-source-files do."""
     words = _words(tokens)
     name = shell.command_name(words)
     args = words[1:]
@@ -137,8 +162,13 @@ def touched(tokens: list[str]) -> list[str]:
         return []
     if name == "sed" and not any(a.startswith(("-i", "--in-place")) for a in args):
         return []
-    operands = _operands(args)
-    return operands[-1:] if name in DEST_ONLY else operands
+    if name == "sort":
+        return _sort_output(args)
+    if name == "uniq":
+        return [a for a in args if not a.startswith("-")][1:2]
+    if name in ("awk", "gawk", "mawk", "nawk"):
+        return _awk_writes(args)
+    return _operands(args)
 
 
 def _path_for(token: str, cwd: Path | None) -> Path | None:
