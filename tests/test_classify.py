@@ -65,3 +65,12 @@ def test_an_existing_fix_and_a_near_match_stay_workable_with_a_note():
                                                                     "body": "Add --verbose to the cli."}]})
     assert (found["class"], found["outcome"]) == ("workable", "verify-existing")
     assert "possible duplicate of t0" in found["note"]
+
+
+def test_an_id_matches_only_as_a_whole_token():
+    one = {"id": "1", "title": "Fix the parser", "body": "The parser drops the year."}
+    assert verdict({"refs": ["release/1.2"]}, **one)["class"] == "workable"
+    assert "outcome" not in verdict({"log": "bump to 1.2.0\nrelease/1.2"}, **one)
+    assert verdict({"log": "fix(t1-fix): other work"}).get("outcome") is None
+    assert verdict({"log": "fix(t1): the flag"}).get("outcome") == "verify-existing"
+    assert verdict({"refs": ["fix/t1-old-attempt"]})["class"] == "duplicate"

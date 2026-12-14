@@ -45,7 +45,16 @@ def _words(item: dict) -> set[str]:
 
 
 def _id_in(ticket: str, text: str) -> bool:
-    return re.search(rf"(?<![A-Za-z0-9]){re.escape(ticket)}(?![A-Za-z0-9])", text) is not None
+    """The id as a whole token: letters, digits, _ and - continue a token, and so does a . or /
+    joined to more of it, so 1 is not found in release/1.2 or t1 in t1-fix."""
+    pattern = rf"(?<![\w./-]){re.escape(ticket)}(?![\w-]|[./]\w)"
+    return re.search(pattern, text) is not None
+
+
+def _ref_names(ticket: str, ref: str) -> bool:
+    """A branch ref names the ticket when one of its path parts is the id, or the id and then a
+    hyphenated description (fix/a1-old-attempt). Ticket a1 and a ticket a1-old share that branch."""
+    return any(part == ticket or part.startswith(f"{ticket}-") for part in ref.split("/"))
 
 
 def injection_hits(text: str) -> list[str]:
@@ -117,7 +126,7 @@ def classify(item: dict, cfg: dict, ctx_facts: dict) -> dict:
     ticket = item["id"]
     if ticket in ctx_facts.get("imported", set()):
         return {"class": "imported", "reason": "already imported"}
-    named = [ref for ref in ctx_facts.get("refs", []) if _id_in(ticket, ref)]
+    named = [ref for ref in ctx_facts.get("refs", []) if _ref_names(ticket, ref)]
     if named:
         return {"class": "duplicate", "reason": f"branch {named[0]} names it", "duplicate_of": named[0]}
     title = norm_title(item.get("title", ""))
