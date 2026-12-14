@@ -27,6 +27,15 @@ irreversible = [
   "spend-over-cap", "secrets", "supersede", "high-tier",
 ]
 
+[queue]
+# The ticket source for factory queue. Only "local" exists: one markdown file per ticket in dir.
+source = "local"
+dir = "backlog"
+# This repository's name for tickets that name one; empty means the project folder's name.
+repo = ""
+# Tickets with any of these labels are out of scope.
+exclude_labels = []
+
 [autopilot]
 # Stop hook: block a turn that ends on a question while a claimed run below tier high is open,
 # and tell the agent to record an assumption and go on (decision D10 pending; default on).
