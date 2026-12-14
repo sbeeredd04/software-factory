@@ -65,8 +65,20 @@ def deep_merge(base: dict, top: dict) -> dict:
 
 
 def load(ctx: Context) -> dict:
-    """Effective config for the project."""
-    return deep_merge(defaults(ctx), overrides(ctx))
+    """Effective config for the project.
+
+    run.integration_branch is the branch the guard protects and land merges into, so it comes
+    only from the director's .factory/authority.toml ([run] integration_branch) or the defaults,
+    never from overrides.toml, which the agent can reach (factory config set-checks)."""
+    base = defaults(ctx)
+    merged = deep_merge(base, overrides(ctx))
+    grants_file = ctx.state / "authority.toml"  # director.GRANTS_FILE; director imports this module
+    director_run = _read_toml(grants_file).get("run") if grants_file.is_file() else None
+    branch = (director_run or {}).get("integration_branch") if isinstance(director_run, dict) else None
+    if isinstance(merged.get("run"), dict):
+        merged["run"]["integration_branch"] = branch if isinstance(branch, str) and branch else (
+            base.get("run") or {}).get("integration_branch")
+    return merged
 
 
 def _unknown(base: dict, top: dict, prefix: str) -> list[str]:

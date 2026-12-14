@@ -138,7 +138,7 @@ Dependency rules:
 
 - **Lanes (approved by the director, 2026-12-13):** a lane worktree's own tracked `.factory/` is a copy from when its branch was cut; the kernel neither reads nor writes it (AD-4, state root). Run records, tickets and intent for lane work are written in the main worktree and committed there, not on the lane branch.
 - **Defaults:** they ship in `plugins/factory/defaults.toml`.
-- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key.
+- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key. One exception: `run.integration_branch`, the branch the guard protects and `land` merges into, comes only from the director's `.factory/authority.toml` (`[run] integration_branch`) or the defaults; a value in `overrides.toml` is ignored.
 - **Unknown keys:** doctor reports an unknown key in overrides. It is never dropped.
 - **Check commands:** `factory config set-checks [--test CMD]... [--lint CMD]...` atomically rewrites only the `[checks]` table of `overrides.toml`.
   - The `[checks]` block (its header line through its last key line) is rewritten whole, so comments and other keys inside it are dropped. Every other byte of the file stays as it was, comments and other tables included; the file and the table are created when missing. A commented `# [checks]` template block is left as it is.

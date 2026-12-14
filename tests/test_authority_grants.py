@@ -90,3 +90,13 @@ def test_unattended_a_command_may_not_touch_the_switch(cli, project):
     integration(cli, project)
     for command in ("FACTORY_UNATTENDED=0 factory land t1 --session s", "env -u FACTORY_UNATTENDED factory land t1"):
         assert "director's setting" in guard(cli, project, command, env=UNATTENDED)
+
+
+def test_the_integration_branch_comes_from_the_director_or_the_defaults(cli, project):
+    integration(cli, project)
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text() + '\n[run]\nintegration_branch = "elsewhere"\n')
+    assert cli(project, "config", "get", "run.integration_branch")[1]["value"] == "dev"
+    assert "only factory land" in guard(cli, project, "git merge factory/t1", env=UNATTENDED)
+    grant(project, '[run]\nintegration_branch = "main"\n')
+    assert cli(project, "config", "get", "run.integration_branch")[1]["value"] == "main"
