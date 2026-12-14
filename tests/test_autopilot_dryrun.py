@@ -17,7 +17,7 @@ from pathlib import Path
 from conftest import git
 from factory_cli import ask
 
-UNATTENDED = {"FACTORY_UNATTENDED": "1"}
+UNATTENDED = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "dry-run"}
 TIMEOUT = ("--timeout", "30")
 
 
@@ -58,6 +58,13 @@ def prepare(cli, project: Path, remote: Path) -> None:
     git(project, "commit", "-q", "-m", "factory setup")
     git(project, "switch", "-q", "-c", "dev")
     git(project, "push", "-q", "origin", "main", "dev")
+    director(project, "unattended = true\n")
+
+
+def director(project: Path, text: str) -> None:
+    """The director's own edit of .factory/authority.toml, outside the agent's session: the guard
+    denies the agent this file, and no factory command writes it."""
+    (project / ".factory" / "authority.toml").write_text(text, encoding="utf-8")
 
 
 def work(cli, project: Path, env: dict, ticket: str, name: str) -> Path:
@@ -115,13 +122,18 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
         assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
         assert cli(project, "queue", "status", expected, "merge-ready", env=env)[0] == 0
 
+    code, data, _ = cli(lanes["w1"], "run", "claim", "w1", "--session", "w1", env=env)
+    assert code == 0, data
+    stripped = {**env, "FACTORY_UNATTENDED": "0"}  # the agent cannot clear the director's switch
+    code, data, _ = cli(lanes["w1"], "land", "w1", "--session", "w1", *TIMEOUT, env=stripped)
+    assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
+
     nothing = cli(project, "next", env=env)[1]
     assert nothing["ticket"] is None and "merge-ready" in nothing["reason"]
     assert stop(cli, project, env) is None  # merge-ready work does not hold the turn
     assert "one.txt" not in git(project, "ls-tree", "--name-only", "dev")
 
-    overrides = project / ".factory" / "overrides.toml"
-    overrides.write_text(overrides.read_text() + "\n[authority]\nmerge_integration = true\n", encoding="utf-8")
+    director(project, "unattended = true\n[authority]\nmerge_integration = true\n")
     for ticket in ("w1", "w2"):
         assert cli(project, "next", env=env)[1]["ticket"] == ticket
         cli(lanes[ticket], "run", "claim", ticket, "--session", ticket, env=env)

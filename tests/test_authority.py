@@ -11,6 +11,11 @@ from test_land import finish, integration, record, start
 UNATTENDED = {"FACTORY_UNATTENDED": "1"}
 
 
+def grant(project: Path, text: str = "[authority]\nmerge_integration = true\n") -> None:
+    """The director's own edit of .factory/authority.toml, made outside the agent's session."""
+    (project / ".factory" / "authority.toml").write_text(text, encoding="utf-8")
+
+
 def test_the_default_table_keeps_merge_off_and_the_full_class_i_list(project, cli):
     code, data, _ = cli(project, "authority", "show")
     assert code == 0 and data["merge_integration"] is False, data
@@ -63,8 +68,7 @@ def test_with_the_grant_the_merge_ready_run_lands(cli, project: Path):
     lane = start(cli, project, "t1", "grep -qx new value.txt")
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     cli(lane, "land", "t1", "--session", "t1", env=UNATTENDED)
-    overrides = project / ".factory" / "overrides.toml"
-    overrides.write_text(overrides.read_text() + "\n[authority]\nmerge_integration = true\n")
+    grant(project)
     assert cli(project, "next", env=UNATTENDED)[1]["ticket"] == "t1"
     cli(lane, "run", "claim", "t1", "--session", "t1")
     code, data, _ = cli(lane, "land", "t1", "--session", "t1", env=UNATTENDED)

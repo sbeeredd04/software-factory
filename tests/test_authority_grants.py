@@ -1,0 +1,84 @@
+"""The director's grants file and the unattended merge guard (AUTOPILOT-DESIGN 4)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from conftest import git
+from test_authority import UNATTENDED, grant
+from test_land import integration
+
+STAY = {"FACTORY_UNATTENDED": "0"}
+
+
+def merge_allowed(cli, project: Path, env: dict | None = None) -> bool:
+    code, data, _ = cli(project, "authority", "check", "merge-integration", env=env)
+    assert code == 0, data
+    return data["allowed"]
+
+
+def guard(cli, project: Path, command: str, cwd: Path | None = None, env: dict | None = None, tool: str = "Bash",
+          **extra: str):
+    payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "cwd": str(cwd or project),
+               "tool_input": {"command": command, **extra} if tool == "Bash" else extra}
+    code, data, _ = cli(project, "guard", stdin=json.dumps(payload), env=env)
+    assert code == 0
+    return data["hookSpecificOutput"]["permissionDecisionReason"] if data else None
+
+
+def test_an_overrides_grant_is_ignored(cli, project):
+    cli(project, "setup")
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text() + "\n[authority]\nmerge_integration = true\n")
+    assert merge_allowed(cli, project, UNATTENDED) is False
+
+
+def test_the_directors_file_grants_the_merge(cli, project):
+    cli(project, "setup")
+    grant(project)
+    assert merge_allowed(cli, project, UNATTENDED) is True
+
+
+def test_factory_unattended_0_does_not_clear_the_directors_switch(cli, project):
+    cli(project, "setup")
+    grant(project, "unattended = true\n")
+    assert merge_allowed(cli, project, STAY) is False
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text() + "\n[run]\nunattended = false\n")
+    assert merge_allowed(cli, project) is False
+
+
+def test_a_corrupt_grants_file_counts_as_unattended_without_a_grant(cli, project):
+    cli(project, "setup")
+    grant(project, "[authority\n")
+    code, data, _ = cli(project, "authority", "check", "merge-integration")
+    assert code == 1 and data["error"]["code"] == "corrupt_config"
+    assert cli(project, "status")[1]["unattended"] is True
+
+
+def test_the_agent_cannot_write_the_grants_file(cli, project):
+    cli(project, "setup")
+    target = str(project / ".factory" / "authority.toml")
+    assert "director" in guard(cli, project, "", tool="Write", file_path=target, content="x")
+    assert "director" in guard(cli, project, "echo 'unattended = false' > .factory/authority.toml")
+    assert "kernel state" in guard(cli, project, "rm .factory/cache/preflight.json")
+
+
+def test_unattended_only_land_changes_the_integration_branch(cli, project):
+    integration(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "factory/t1", str(lane), "dev")
+    assert "only factory land" in guard(cli, project, "git merge factory/t1", env=UNATTENDED)
+    assert "only factory land" in guard(cli, project, "git commit -m x", env=UNATTENDED)
+    assert "only factory land" in guard(cli, lane, "git push origin dev", cwd=lane, env=UNATTENDED)
+    assert "only factory land" in guard(cli, lane, "git push origin factory/t1:dev", cwd=lane, env=UNATTENDED)
+    assert guard(cli, lane, "git commit -m wip", cwd=lane, env=UNATTENDED) is None
+    assert guard(cli, lane, "git push origin factory/t1", cwd=lane, env=UNATTENDED) is None
+    assert guard(cli, project, "git merge factory/t1") is None  # attended: the director's own merge
+
+
+def test_unattended_a_command_may_not_touch_the_switch(cli, project):
+    integration(cli, project)
+    for command in ("FACTORY_UNATTENDED=0 factory land t1 --session s", "env -u FACTORY_UNATTENDED factory land t1"):
+        assert "director's setting" in guard(cli, project, command, env=UNATTENDED)

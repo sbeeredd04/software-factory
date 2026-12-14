@@ -287,8 +287,15 @@ def test_bad_events_silent(project, cli, payload):
 def test_corrupt_config_stays_silent(project, cli):
     (project / ".factory").mkdir()
     (project / ".factory" / "overrides.toml").write_text("[guard\n")
-    data, raw = bash(cli, project, "git commit -m wip")
+    data, raw = bash(cli, project, "git status")
     assert data is None and raw == ""
+
+
+def test_corrupt_config_counts_as_unattended_and_denies_a_commit(project, cli):
+    (project / ".factory").mkdir()
+    (project / ".factory" / "overrides.toml").write_text("[guard\n")
+    data, _ = bash(cli, project, "git commit -m wip")
+    assert "only factory land" in data["hookSpecificOutput"]["permissionDecisionReason"]
 
 
 def test_never_outputs_allow_or_ask(project, cli):

@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 
-from factory_cli import config
+from factory_cli import config, director
 from factory_cli.common import Context, FactoryError, read_json
 
 INSTALLED_FILE = "installed.json"
@@ -81,14 +81,20 @@ def _format_counts(counts: dict[str, int]) -> str:
 
 
 def unattended(ctx: Context) -> bool:
-    """True when FACTORY_UNATTENDED=1 or config run.unattended is true; never raises."""
+    """True when any source says unattended; fails closed and never raises.
+
+    Sources: FACTORY_UNATTENDED=1, config run.unattended, and `unattended = true` in the
+    director's .factory/authority.toml. No source can clear another (FACTORY_UNATTENDED=0
+    does not), and an unreadable config or grants file counts as unattended.
+    """
     if os.environ.get("FACTORY_UNATTENDED") == "1":
         return True
     try:
         run = config.load(ctx).get("run")
+        granted = director.grants(ctx)
     except (FactoryError, OSError):
-        return False
-    return isinstance(run, dict) and run.get("unattended") is True
+        return True
+    return (isinstance(run, dict) and run.get("unattended") is True) or granted.get("unattended") is True
 
 
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:

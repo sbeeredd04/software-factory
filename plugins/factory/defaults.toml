@@ -7,11 +7,15 @@ lease_minutes = 60
 default_branch = "main"
 integration_branch = "dev"
 # Unattended mode: a question parks the run instead of waiting, and the loop takes no
-# capture detours. FACTORY_UNATTENDED=1 in the environment turns it on as well.
+# capture detours. FACTORY_UNATTENDED=1 in the environment, or unattended = true in the
+# director's .factory/authority.toml, turns it on as well; no source turns another off.
 unattended = false
 
 [authority]
 # Standing authority for unattended runs (factory_cli/authority.py). Grants and caps only.
+# These are the defaults: the director grants in .factory/authority.toml (kernel state the
+# agent cannot write); an [authority] table in overrides.toml is ignored, except that this
+# list is shown.
 # Land to the integration branch in unattended mode, only through factory land on a bound
 # verifier pass. Off until the director decides (D1): a verified run then stops at merge-ready.
 merge_integration = false
@@ -37,12 +41,14 @@ repo = ""
 exclude_labels = []
 
 [autopilot]
-# Stop hook: block a turn that ends on a question while a claimed run below tier high is open,
-# and tell the agent to record an assumption and go on (decision D10 pending; default on).
+# Stop hook, unattended only: block a turn that ends on a question unless every run the session
+# owns is high tier, and tell the agent to record an assumption and go on (D10 pending; default on).
 block_questions = true
-# factory preflight probes; "gh" and "docker" are opt-in.
+# factory preflight probes; "gh" and "docker" are opt-in. An empty list fails preflight.
 probes = ["git", "remote", "disk", "project"]
 min_free_gb = 2
+# An unattended claim or begin re-runs the probes when the last pass is older (capped at 240).
+preflight_max_age_minutes = 30
 
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]

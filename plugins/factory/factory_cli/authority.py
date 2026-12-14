@@ -6,7 +6,8 @@ the director decides). The class-I list is fixed here in the kernel. defaults.to
 [authority].irreversible so a reader sees it, but an override that drops an entry cannot shrink it:
 the kernel always uses the union and reports the dropped ids as `weakened`.
 
-[authority] holds only grants and caps. `merge_integration` is off by default (director decision
+Grants and caps are read from the defaults overlaid by the director's .factory/authority.toml
+(director.py), never from overrides.toml, which the agent can reach. [authority] holds only grants and caps. `merge_integration` is off by default (director decision
 D1 pending): in unattended mode `factory land` then refuses to merge, records `merge_ready` and
 leaves the run in integrate, merge-ready, for the director. Attended runs land as before.
 The keyword patterns below are a heuristic for ticket text; their recall is unmeasured.
@@ -17,7 +18,7 @@ from __future__ import annotations
 import argparse
 import re
 
-from factory_cli import config, project
+from factory_cli import config, director, project
 from factory_cli.common import Context, FactoryError
 
 _I = re.IGNORECASE
@@ -53,9 +54,12 @@ ACTIONS = ("push-feature", "open-pr", "merge-integration", "status-writeback", "
 
 def table(ctx: Context) -> dict:
     """The effective [authority] table, the class-I list always whole."""
-    raw = config.load(ctx).get("authority")
-    raw = raw if isinstance(raw, dict) else {}
-    listed = raw.get("irreversible") if isinstance(raw.get("irreversible"), list) else []
+    base = config.defaults(ctx).get("authority")
+    granted = director.grants(ctx).get("authority")
+    raw = {**(base if isinstance(base, dict) else {}), **(granted if isinstance(granted, dict) else {})}
+    shown = config.load(ctx).get("authority")
+    shown = shown if isinstance(shown, dict) else {}
+    listed = shown.get("irreversible") if isinstance(shown.get("irreversible"), list) else []
     return {
         "merge_integration": raw.get("merge_integration") is True,
         "push_feature_branches": raw.get("push_feature_branches", True) is True,
@@ -73,8 +77,15 @@ def irreversible_hits(text: str) -> list[str]:
 
 
 def merge_allowed(ctx: Context) -> bool:
-    """Land may merge: attended (director-approved land, 2026-12-13), or unattended with the grant."""
-    return not project.unattended(ctx) or table(ctx)["merge_integration"]
+    """Land may merge: attended (director-approved land, 2026-12-13), or unattended with the grant.
+
+    An unreadable grants file refuses: it can neither prove attended nor grant the merge."""
+    if not project.unattended(ctx):
+        return True
+    try:
+        return table(ctx)["merge_integration"]
+    except FactoryError:
+        return False
 
 
 def merge_ready(record: dict) -> bool:
