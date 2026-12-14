@@ -163,8 +163,8 @@ def begin(
     runs._check_ticket(ticket)
     if not session.strip():
         raise FactoryError("invalid_session", "--session must name the claiming session")
-    if not ask.strip():
-        raise FactoryError("invalid_ask", "--ask must carry the director's ask")
+    if not ask.strip() and not (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file():
+        raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
     report = setup.diagnose(ctx)
     if not report["healthy"]:
         codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
@@ -231,16 +231,17 @@ def begin(
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
     return begin(
-        ctx, args.ticket, args.session, args.ask, args.lane, args.branch, args.base_sha,
+        ctx, args.ticket, args.session, args.ask or "", args.lane, args.branch, args.base_sha,
     )
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `begin ID --session S --ask TEXT`."""
+    """Add `begin ID --session S [--ask TEXT]`. Without --ask the ticket's ticket.md is read from disk."""
     parser = sub.add_parser("begin", help="open a run on the lane the ask needs and advance to its first phase")
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")
-    parser.add_argument("--ask", required=True, help="the director's ask, used to choose the lane")
+    parser.add_argument("--ask", help="the director's ask, used to choose the lane; omit for a ticket that "
+                        "has ticket.md, whose text is read from disk and never passed on a command line")
     parser.add_argument("--lane", metavar="LANE", help="fast, full or high; omit to infer from the ask")
     parser.add_argument("--branch", help="run branch; default factory/<id> when on the default branch")
     parser.add_argument("--base-sha", help="base commit; default HEAD")

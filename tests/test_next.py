@@ -104,6 +104,26 @@ def test_a_begun_imported_ticket_is_not_offered_again(project, cli):
     assert data["ticket"] is None and "claimed by other live sessions" in data["reason"]
 
 
+def test_the_next_reason_never_carries_ticket_text(project, cli):
+    _imported(project, "t1")
+    reason = cli(project, "next")[1]["reason"]
+    assert "Do t1." not in reason and "--ask" not in reason
+
+
+def test_begin_reads_an_imported_ticket_from_disk_without_ask(project, cli):
+    _imported(project, "t1")
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    code, data, _ = cli(project, "begin", "t1", "--session", "s1", "--lane", "fast")
+    assert (code, data["phase"], data["created_ticket"]) == (0, "build", False), data
+
+
+def test_begin_without_ask_or_ticket_file_is_refused(project, cli):
+    cli(project, "setup")
+    code, data, _ = cli(project, "begin", "t9", "--session", "s1")
+    assert (code, data["error"]["code"]) == (1, "invalid_ask")
+
+
 def test_frozen_ticket_without_run(project, cli):
     freeze(project, cli, "T9")
     data = nxt(project, cli)

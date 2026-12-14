@@ -392,7 +392,7 @@ Status: approved by the director, 2026-12-13.
 | `guard` | PreToolUse hook: stdin event, stdout deny or nothing | `hookSpecificOutput` |
 | `status` / `status --hook` | one status line / the SessionStart hook shape; never fails | `line`, `unattended` / `hookSpecificOutput` |
 | `context-size --plugin-root DIR` | R6 measure | `start_bytes`, `status_bytes`, `full_bytes` |
-| `begin ID --session S --ask TEXT [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
+| `begin ID --session S [--ask TEXT] [--lane LANE] [--branch B] [--base-sha SHA]` | open the lane from the ask, or from the ticket's own `ticket.md` read from disk when `--ask` is omitted, create and claim the run, advance to its first phase | `lane`, `phase`, `session`, `ticket` |
 | `verify ID --session S [--timeout N] [--whole-suite]` | block; lock, fail-on-base on the fair base, every other shipped ticket's examples (T1), the tests of every mapped feature whose files or data the change touches (AD-17), change and related tests (whole suite only when asked), lint; write the verdict | `verdict`, `phase`, `tier`, `reviewer`, `evidence[]` |
 | `seal ID --session S` | record the report; in a lane, land it (approved by the director, 2026-12-13); with no remote, finish without integrate, push or next | `sealed`, `phase`, `remote`, `pushed`, `next`, `report`, `land` |
 | `land ID --session S [--timeout N]` | merge a verified lane into the integration branch, check the merged tree, then mark the run done (approved by the director, 2026-12-13) | `landed`, `phase`, `into`, `merge`, `tip_before`, `lane_head`, `conflicts[]`, `question`, `next_step`, `recovered`, `trailers[]`, `evidence[]` |

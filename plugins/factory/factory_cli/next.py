@@ -103,8 +103,9 @@ def pick(ctx: Context, session: str | None = None) -> dict:
     if imported:
         return {"ticket": imported[0],
                 "reason": (f"backlog ticket with no frozen examples and no run; start it with `factory begin "
-                           f"{imported[0]} --session <session> --lane fast --ask <its ticket.md text>`, then write "
-                           "and freeze its accept-* examples before the change")}
+                           f"{imported[0]} --session <session> --lane fast` (begin reads ticket.md itself; never "
+                           "put ticket text on a command line), then write and freeze its accept-* examples "
+                           "before the change")}
     return {"ticket": None, "reason": _none_reason(skipped)}
 
 
