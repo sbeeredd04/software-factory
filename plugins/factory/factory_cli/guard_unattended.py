@@ -12,6 +12,13 @@ branch -f/-M/-C/-D naming it, checkout -B and switch -C to it, and a fetch refsp
 destination is it. So is an `env` that drops variables (-i, -, -u, --unset) in front of factory,
 git, a shell or python, since that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
+
+Threat model. These rules read the Bash command string, so they are defence in depth, not a
+boundary: an agent that wants to can bypass them (a script file, another interpreter, an alias,
+git plumbing not listed here, a path the parser cannot resolve). They stop the honest mistake and
+the obvious shortcut. The hard merge gate is server-side branch protection on the integration
+branch that requires the verifier's status check, so that nothing but a verified merge can land
+there whatever runs on the machine; it belongs to stage 2 (AUTOPILOT-DESIGN).
 """
 
 from __future__ import annotations
