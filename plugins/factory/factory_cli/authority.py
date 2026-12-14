@@ -7,9 +7,13 @@ the director decides). The class-I list is fixed here in the kernel. defaults.to
 the kernel always uses the union and reports the dropped ids as `weakened`.
 
 Grants and caps are read from the defaults overlaid by the director's .factory/authority.toml
-(director.py), never from overrides.toml, which the agent can reach. [authority] holds only grants and caps. `merge_integration` is off by default (director decision
-D1 pending): in unattended mode `factory land` then refuses to merge, records `merge_ready` and
-leaves the run in integrate, merge-ready, for the director. Attended runs land as before.
+(director.py), never from overrides.toml, which the agent can reach; no factory command writes them.
+[authority] holds only grants and caps. Two grants are off by default. `merge_integration`
+(director decision D1, approved 2026-12-14): unattended, `factory land` merges a bound verifier
+pass into the integration branch, never main; without it land records `merge_ready` and leaves
+the run in integrate for the director. Attended runs land as before. `status_writeback` (D4,
+approved 2026-12-14): `factory queue` writes a status and one line to the run's own source
+ticket; without it the status stays in .factory/queue.
 The keyword patterns below are a heuristic for ticket text; their recall is unmeasured.
 """
 
@@ -63,7 +67,7 @@ def table(ctx: Context) -> dict:
     return {
         "merge_integration": raw.get("merge_integration") is True,
         "push_feature_branches": raw.get("push_feature_branches", True) is True,
-        "status_writeback": raw.get("status_writeback", True) is True,
+        "status_writeback": raw.get("status_writeback") is True,
         "spend_cap_run_usd": float(raw.get("spend_cap_run_usd", 0) or 0),
         "spend_cap_day_usd": float(raw.get("spend_cap_day_usd", 0) or 0),
         "irreversible": [{"id": ident, "what": what} for ident, what, _p in IRREVERSIBLE],
@@ -90,6 +94,14 @@ def merge_allowed(ctx: Context, claim: dict | None = None) -> bool:
         return False
 
 
+def writeback_allowed(ctx: Context) -> bool:
+    """queue may write to the source ticket: only with the grant; an unreadable grants file grants nothing."""
+    try:
+        return table(ctx)["status_writeback"]
+    except FactoryError:
+        return False
+
+
 def merge_ready(record: dict) -> bool:
     """True when the latest pass was refused a merge for lack of authority (a `merge_ready` event follows it)."""
     from factory_cli.runs import _last_pass  # runs imports modules that import this one
@@ -112,12 +124,12 @@ def check(ctx: Context, action: str, usd: float | None = None) -> dict:
         allowed = merge_allowed(ctx)
         return {"action": action, "class": "M", "allowed": allowed,
                 "reason": "only through factory land on a bound verifier pass" if allowed else
-                "authority.merge_integration is off (decision D1 pending): stop at merge-ready"}
+                "authority.merge_integration is not granted: stop at merge-ready"}
     if action == "status-writeback":
         allowed = grants["status_writeback"]
         return {"action": action, "class": "I", "allowed": allowed,
                 "reason": "status and one line on the run's own ticket, through factory queue status only"
-                if allowed else "authority.status_writeback is false"}
+                if allowed else "authority.status_writeback is not granted: status stays in .factory/queue"}
     if action == "spend":
         if usd is None or usd < 0:
             raise FactoryError("invalid_usd", "spend needs --usd, zero or more")

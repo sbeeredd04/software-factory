@@ -15,12 +15,13 @@ integration_branch = "dev"
 # agent cannot write); an [authority] table in overrides.toml is ignored, except that this
 # list is shown.
 # Land to the integration branch in unattended mode, only through factory land on a bound
-# verifier pass. Off until the director decides (D1): a verified run then stops at merge-ready.
+# verifier pass, never main (D1). Off unless the director grants it: a verified run then stops at merge-ready.
 merge_integration = false
 # Push the run's own feature branch and open its pull request.
 push_feature_branches = true
-# Write status and one line to the run's own ticket, through factory queue status only.
-status_writeback = true
+# Write status and one line to the run's own source ticket, through factory queue only (D4).
+# Off unless the director grants it: the status then stays in .factory/queue.
+status_writeback = false
 spend_cap_run_usd = 10.0
 spend_cap_day_usd = 50.0
 # The fixed class-I list. The director decides these; an override cannot shrink it.

@@ -119,11 +119,13 @@ def _import(ctx: Context, state: dict, item: dict, source: str) -> None:
 
 
 def _write_status(ctx: Context, state: dict, ticket: str, status: str, note: str | None) -> dict:
-    if not authority.table(ctx)["status_writeback"]:
-        raise FactoryError("not_authorized", "authority.status_writeback is false; status stays in .factory/queue")
-    queue_local.backend(ctx, _cfg(ctx)).set_status(ticket, status)
+    """Record the status in .factory/queue; write it to the source ticket only with the director's
+    authority.status_writeback grant (D4, default off)."""
+    granted = authority.writeback_allowed(ctx)
+    if granted:
+        queue_local.backend(ctx, _cfg(ctx)).set_status(ticket, status)
     entry = state["items"].setdefault(ticket, {"history": [], "links": []})
-    entry["status"] = status
+    entry["status"], entry["written_back"] = status, granted
     entry["history"].append({"at": now(), "event": "status", "status": status,
                              "note": ask.one_line(note)[:300] if note else None})
     return entry
@@ -186,7 +188,7 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
         entry.setdefault("links", []).append(args.url)
         entry["history"].append({"at": now(), "event": "linked", "url": args.url})
     write_json(_path(ctx), state)
-    return {"ticket": args.ticket, **{k: entry.get(k) for k in ("class", "status", "imported", "links")}}
+    return {"ticket": args.ticket, **{k: entry.get(k) for k in ("class", "status", "written_back", "imported", "links")}}
 
 
 def register(sub: argparse._SubParsersAction) -> None:

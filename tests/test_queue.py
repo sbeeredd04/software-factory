@@ -21,6 +21,12 @@ def state(project: Path) -> dict:
     return json.loads((project / ".factory" / "queue" / "state.json").read_text(encoding="utf-8"))
 
 
+def grant_writeback(project: Path) -> None:
+    """The director's own edit of .factory/authority.toml, made outside the agent's session."""
+    (project / ".factory").mkdir(exist_ok=True)
+    (project / ".factory" / "authority.toml").write_text("[authority]\nstatus_writeback = true\n", encoding="utf-8")
+
+
 def classes(data: dict) -> dict[str, str]:
     return {item["id"]: item["class"] for item in data["items"]}
 
@@ -30,6 +36,7 @@ def test_sync_imports_workable_and_writes_back_the_rest(project, cli):
     ticket(project, "a2", "Add a greeting", "Same thing again.")
     ticket(project, "a3", "Ship it", "Deploy the release to production.")
     ticket(project, "a4", "Other repo", "Fix the widget.", "repo: elsewhere\n")
+    grant_writeback(project)
     code, data, _ = cli(project, "queue", "sync")
     assert code == 0, data
     assert classes(data) == {"a1": "workable", "a2": "duplicate", "a3": "needs-human", "a4": "out of scope"}
@@ -59,6 +66,7 @@ def test_a_second_sync_pulls_nothing_and_a_status_write_is_not_a_change(project,
 
 def test_status_rewrites_only_the_status_line(project, cli):
     path = ticket(project, "a1", "Add x", "Body stays.", "priority: 2\n")
+    grant_writeback(project)
     cli(project, "queue", "sync")
     before = path.read_text(encoding="utf-8")
     code, data, _ = cli(project, "queue", "status", "a1", "pr open", "--note", "https://example.invalid/pr/1")
@@ -137,3 +145,25 @@ def test_the_title_is_quoted_with_the_untrusted_text(project, cli):
     heading, untrusted = text.split("## Source text (untrusted)")
     assert "Add x" not in heading and "# Ticket a1" in heading
     assert "> Title: Add x" in untrusted
+
+
+def test_write_back_is_off_until_the_director_grants_it(project, cli):
+    source = ticket(project, "a1", "Add x", "Do x.")
+    dup = ticket(project, "a2", "Add x", "Same again.")
+    code, data, _ = cli(project, "queue", "sync")
+    assert code == 0, data
+    assert "status: open" in dup.read_text(encoding="utf-8")
+    assert (state(project)["items"]["a2"]["status"], state(project)["items"]["a2"]["written_back"]) == ("duplicate", False)
+    code, data, _ = cli(project, "queue", "status", "a1", "pr open")
+    assert (code, data["status"], data["written_back"]) == (0, "pr open", False), data
+    assert "status: open" in source.read_text(encoding="utf-8")
+
+
+def test_an_override_cannot_grant_write_back(project, cli):
+    source = ticket(project, "a1", "Add x", "Do x.")
+    cli(project, "setup")
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text() + "\n[authority]\nstatus_writeback = true\n")
+    cli(project, "queue", "sync")
+    assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is False
+    assert "status: open" in source.read_text(encoding="utf-8")

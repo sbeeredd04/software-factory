@@ -9,6 +9,7 @@ the standing grants and the integration branch, nothing else; unattended mode is
     integration_branch = "dev"
     [authority]
     merge_integration = true
+    status_writeback = true
 
 overrides.toml stays project-owned and agent-reachable (factory config set-checks rewrites it),
 so grants are never read from it. Kept apart from config so a corrupt overrides.toml cannot

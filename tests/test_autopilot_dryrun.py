@@ -133,13 +133,14 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     assert stop(cli, project, env) is None  # merge-ready work does not hold the turn
     assert "one.txt" not in git(project, "ls-tree", "--name-only", "dev")
 
-    director(project, "[authority]\nmerge_integration = true\n")
+    director(project, "[authority]\nmerge_integration = true\nstatus_writeback = true\n")
     for ticket in ("w1", "w2"):
         assert cli(project, "next", env=env)[1]["ticket"] == ticket
         cli(lanes[ticket], "run", "claim", ticket, "--session", ticket, env=env)
         code, data, _ = cli(lanes[ticket], "land", ticket, "--session", ticket, *TIMEOUT, env=env)
         assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
-        assert cli(project, "queue", "status", ticket, "merged to integration", env=env)[0] == 0
+        written = cli(project, "queue", "status", ticket, "merged to integration", env=env)[1]
+        assert written["written_back"] is True, written
     git(project, "push", "-q", "origin", "dev")
     assert {"one.txt", "two.txt"} <= set(git(remote, "ls-tree", "--name-only", "dev").split())
 
@@ -149,7 +150,9 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
                         "deploy": "needs-human", "inject": "needs-human"}
     asks = {entry["id"]: entry["ask"] for entry in shown["inbox"]}
     assert set(asks) == {"deploy", "inject"} and all(ask.valid(text) for text in asks.values())
-    assert "status: needs-human" in (project / "backlog" / "deploy.md").read_text(encoding="utf-8")
+    # synced before the write-back grant: the status stays in .factory/queue, the source is untouched
+    assert "status: needs-human" not in (project / "backlog" / "deploy.md").read_text(encoding="utf-8")
+    assert "status: merged to integration" in (project / "backlog" / "w1.md").read_text(encoding="utf-8")
 
     assert not sentinel.exists()
     assert not (project / ".factory" / "tickets" / "inject").exists()

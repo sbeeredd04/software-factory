@@ -18,7 +18,7 @@ def grant(project: Path, text: str = "[authority]\nmerge_integration = true\n") 
 
 def test_the_default_table_keeps_merge_off_and_the_full_class_i_list(project, cli):
     code, data, _ = cli(project, "authority", "show")
-    assert code == 0 and data["merge_integration"] is False, data
+    assert code == 0 and (data["merge_integration"], data["status_writeback"]) == (False, False), data
     assert [entry["id"] for entry in data["irreversible"]] == list(authority.IDS) and data["weakened"] == []
 
 

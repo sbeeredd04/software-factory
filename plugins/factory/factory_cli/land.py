@@ -235,7 +235,7 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
 
 
 def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
-    """Unattended without the merge grant (D1 pending): record merge-ready, release, leave the run in integrate."""
+    """Unattended without the merge grant (D1 approved; the grant is the director's): record merge-ready, release, leave the run in integrate."""
     runs.log_event(ctx, ticket, session, "merge_ready", {"into": plan["into"], "lane_head": plan["head"],
                                                          "binding": plan["binding"]})
     runs.release(ctx, ticket, session)
