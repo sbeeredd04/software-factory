@@ -126,8 +126,11 @@ def _recover(ctx: Context, target: Path) -> str | None:
     return aborted
 
 
-def _require_clean(target: Path, into: str) -> None:
-    dirty = _dirty(target)
+def _require_clean(ctx: Context, target: Path, into: str) -> None:
+    queue_dir = str((config.load(ctx).get("queue") or {}).get("dir", "backlog")).strip("/") + "/"
+    # the local queue's status write-back edits only the status lines of the backlog; git merge still
+    # refuses on its own if a lane changes one of those files
+    dirty = [path for path in _dirty(target) if not path.strip('"').startswith(queue_dir)]
     staged = _git(target, "diff", "--cached", "--quiet", check=False).returncode != 0
     if dirty or staged:
         listed = ", ".join(dirty[:5]) or "staged changes"
@@ -183,7 +186,7 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
     target, head = plan["target"], plan["head"]
     if _ancestor(target, head, tip):
         return {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
-    _require_clean(target, plan["into"])
+    _require_clean(ctx, target, plan["into"])
     journal = ctx.state / "cache" / JOURNAL
     write_json(journal, {"schema": 1, "ticket": ticket, "lane_head": head, "into": plan["into"], "tip": tip})
     try:
