@@ -344,8 +344,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         configured = config.load(ctx).get("checks", {})
         commands = [c for key in ("test", "lint") for c in configured.get(key, []) if isinstance(c, str)]
         result["unproven_checks"] = planted.unproven(profile.load(ctx), commands)
-        if result["unproven_checks"]:  # a check never seen failing proves nothing (pending director sign-off)
-            result["brief"] += (f" Unproven checks (never seen failing on a planted break): "
+        if result["unproven_checks"]:  # advisory only: never changes the verdict, land or seal (H45n)
+            result["brief"] += (f" Advisory, not a gate: checks never seen failing on a planted break: "
                                 f"{', '.join(result['unproven_checks'])}.")
     return result
 

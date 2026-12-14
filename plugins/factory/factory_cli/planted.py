@@ -1,4 +1,7 @@
-"""Planted breaks: a check counts only after it has been seen failing (pending director sign-off).
+"""Planted breaks: whether each check was seen failing, an advisory signal (pending director sign-off).
+
+The result is recorded in the recipe and shown by verify, but it never refuses a verdict, land
+or seal: on 118 natural model patches it caught nothing the revert check missed (H45n).
 
 `factory profile prove` runs each test command on the untouched scratch worktree, then on small
 reversible mutations of the code the tests should cover, one at a time, each undone before the

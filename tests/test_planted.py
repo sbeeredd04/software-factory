@@ -1,4 +1,4 @@
-"""Checks proven by a planted break: a check never seen failing is recorded as unproven."""
+"""Planted breaks: a check never seen failing is recorded as unproven and reported as advisory."""
 
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def test_a_break_patch_that_misses_a_command_keeps_its_earlier_proof(tmp_path):
     assert data["recipe"]["commands"][0]["break"]["how"] == "mutant"
 
 
-def test_verify_lists_configured_checks_never_seen_failing(cli, project):
+def _verify_with_a_check_never_seen_failing(cli, project):
     from test_lean import DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
     setup_committed(cli, project)
     for rel, text in WEAK.items():
@@ -184,6 +184,21 @@ def test_verify_lists_configured_checks_never_seen_failing(cli, project):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
-    code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "60")
+    return cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "60")
+
+
+def test_verify_lists_configured_checks_never_seen_failing(cli, project):
+    code, data, _ = _verify_with_a_check_never_seen_failing(cli, project)
     assert code == 0 and data["unproven_checks"] == ["python3 -m pytest -q"], data
-    assert "Unproven checks" in data["brief"]
+    assert "Advisory" in data["brief"] and "python3 -m pytest -q" in data["brief"], data["brief"]
+
+
+def test_a_failed_planted_proof_blocks_neither_verify_nor_seal(cli, project):
+    """H45n: the planted break caught nothing the revert check missed, so it is advisory only."""
+    from test_lean import SESSION, TICKET
+    code, data, _ = _verify_with_a_check_never_seen_failing(cli, project)
+    assert code == 0 and data["verdict"] == "pass" and data["unproven_checks"], data
+    recorded = (project / ".factory" / "profile" / "recipe.toml").read_text(encoding="utf-8")
+    assert "seen_failing = false" in recorded, recorded
+    code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
+    assert code == 0 and data["phase"] == "done", data
