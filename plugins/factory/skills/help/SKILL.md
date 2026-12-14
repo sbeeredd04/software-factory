@@ -31,6 +31,7 @@ yourself.
 ## Running project commands
 
 - Diagnose runs nothing. `factory profile prove` runs the project's test and lint commands
+  on HEAD: in the checkout when it matches HEAD, with each planted break restored after, else
   in a scratch worktree. Before the first prove in a session, ask once: name the commands
   from `repo.candidates` and the timeout, and wait for a yes. A yes covers that one prove.
 - When `unattended` is true, never prove; report the candidates and stop.

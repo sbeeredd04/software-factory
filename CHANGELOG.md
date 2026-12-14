@@ -13,7 +13,8 @@ number covers the marketplace and every plugin in it.
 - Planted breaks (pending director sign-off): `factory profile prove` records, for each
   proven command, whether it was seen failing on a planted break (a reversible mutant of the
   source, or a `--break PATCH`). `factory verify` lists checks never seen failing as
-  `unproven_checks`.
+  `unproven_checks`, as advisory only: it never fails a verdict and never refuses `land` or
+  `seal` (H45n).
 - Principle checks (pending director sign-off): `factory principle prove ID --break PATCH`
   records a regex or command check for a principle, proven only when it passes on HEAD and
   fails on the patch. `factory verify` blocks a proven violation with file:line and lists

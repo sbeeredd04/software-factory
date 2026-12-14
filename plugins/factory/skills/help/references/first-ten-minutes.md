@@ -8,8 +8,9 @@ exchange they know what the repo is, whether its checks run, and the one next st
    - the test and lint candidates, each with its source file and line;
    - whether the factory is installed and healthy;
    - the harness: does a deny rule or a missing allow rule block factory or a check.
-2. **Ask once to prove.** "May I run <commands> in a scratch copy of HEAD to see whether they
-   work? Each gets <timeout> seconds; your checkout is not touched." Wait for the answer.
+2. **Ask once to prove.** "May I run <commands> on HEAD to see whether they work? Each gets
+   <timeout> seconds. When your checkout is clean they run in it, and every planted break is
+   restored after; otherwise they run in a scratch copy." Wait for the answer.
    Unattended: skip this step and say that the commands are unproven.
 3. **Prove.** On yes, run `factory profile prove` (add `--test` or `--lint` when the director
    named other commands). Read `recipe.commands`:
