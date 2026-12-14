@@ -7,32 +7,27 @@ Checked after the background-task rule of stop_hook.py. Block the stop while:
 2. a claimed run is unparked in build, verify or integrate (not merge-ready);
 3. unattended, and `factory next` returns a ticket, or the queue holds a new workable ticket.
 
-Block cap (documented in the hooks reference: after 8 consecutive continuations the platform
-overrides the block; the count resets on each tool call; CLAUDE_CODE_STOP_HOOK_BLOCK_CAP raises
-it). On a Stop with `stop_hook_active`, the hook blocks again only when the project changed since
-its last block (run records, queue state, HEAD, the working tree), so it never blocks on a
-condition that cannot resolve, and it stops one short of the cap itself. Untested against a live
-session; the cap tests of AUTOPILOT-DESIGN 3.3 run only in the isolated runner.
+Block cap (hooks reference: after 8 consecutive continuations the platform overrides the block,
+and the count resets each time Claude calls a tool). On a Stop with `stop_hook_active` the hook
+blocks again only when the project changed since its last block (run records, queue state, and
+HEAD and status of every worktree, lanes included), so it never blocks on a condition that cannot
+resolve, and a chain of blocks without tool calls cannot form: the platform cap stays a backstop
+and is never relied on. Untested against a live session; the cap tests of AUTOPILOT-DESIGN 3.3
+run only in the isolated runner.
 """
 
 from __future__ import annotations
 
 import hashlib
-import os
 import subprocess
+from pathlib import Path
 
 from factory_cli import authority, claims, config, next as next_mod, project, queue, runs
 from factory_cli.common import Context, read_json, write_json
 
 ACTIVE = ("build", "verify", "integrate")
 OPEN = ("ground", "intake", "plan", "build", "verify", "integrate")
-DEFAULT_CAP = 8
 _TRAIL = " \t*_`)\"'"
-
-
-def _cap() -> int:
-    raw = os.environ.get("CLAUDE_CODE_STOP_HOOK_BLOCK_CAP", "")
-    return int(raw) if raw.isdigit() and int(raw) > 0 else DEFAULT_CAP
 
 
 def ends_on_question(message: object) -> bool:
@@ -63,11 +58,11 @@ def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
     held = claimed(ctx)
-    if held and ends_on_question(event.get("last_assistant_message")):
+    if held and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
         if not low:
-            return None  # a high-tier run: the director is asked
-        if cfg.get("block_questions", True) is True:
+            return None  # every open run is high tier: the director is asked
+        else:
             ticket = low[0]["ticket"]
             return (f"Run {ticket} is open at tier {low[0].get('tier', 'low')}, so do not end the turn on a question. "
                     f"Pick the answer you would recommend, record it with `factory assume {ticket} --session "
@@ -89,29 +84,40 @@ def reason(ctx: Context, event: dict) -> str | None:
     return None
 
 
+def _worktrees(ctx: Context) -> list[Path]:
+    out = subprocess.run(["git", "-C", str(ctx.project), "worktree", "list", "--porcelain"],
+                         capture_output=True, text=True, check=False).stdout
+    found = [Path(line[len("worktree "):]) for line in out.splitlines() if line.startswith("worktree ")]
+    return found or [ctx.project]
+
+
+def _tree_state(digest: "hashlib._Hash", where: Path) -> None:
+    head = subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], capture_output=True, check=False)
+    status = subprocess.run(["git", "-C", str(where), "status", "--porcelain", "-z", "--untracked-files=all"],
+                            capture_output=True, check=False)
+    digest.update(f"{where}\n".encode() + head.stdout + status.stdout)
+    for entry in status.stdout.decode(errors="replace").split("\0"):
+        path = where / entry[3:]
+        if len(entry) > 3 and path.is_file():  # an edit to an already-changed file moves its size or mtime
+            stat = path.stat()
+            digest.update(f"{entry[3:]}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
+
+
 def fingerprint(ctx: Context) -> str:
-    """Changes when the agent did work: run records, queue state, HEAD or the working tree."""
+    """Changes when the agent did work: run records, queue state, or any worktree's HEAD or status."""
     digest = hashlib.sha256()
     for folder in (runs.runs_dir(ctx), ctx.state / "queue"):
         if folder.is_dir():
             for path in sorted(folder.glob("*.json")):
                 stat = path.stat()
                 digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
-    head = subprocess.run(["git", "-C", str(ctx.project), "rev-parse", "HEAD"], capture_output=True, check=False)
-    digest.update(head.stdout)
-    status = subprocess.run(["git", "-C", str(ctx.project), "status", "--porcelain", "-z", "--untracked-files=all"],
-                            capture_output=True, check=False)
-    digest.update(status.stdout)
-    for entry in status.stdout.decode(errors="replace").split("\0"):
-        path = ctx.project / entry[3:]
-        if len(entry) > 3 and path.is_file():  # an edit to an already-changed file moves its size or mtime
-            stat = path.stat()
-            digest.update(f"{entry[3:]}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
+    for where in _worktrees(ctx):
+        _tree_state(digest, where)
     return digest.hexdigest()
 
 
 def decide(ctx: Context, event: dict) -> str | None:
-    """reason() gated by stop_hook_active, progress since the last block, and the block cap."""
+    """reason() gated by stop_hook_active and progress since this session's last block."""
     why = reason(ctx, event)
     path = ctx.state / "cache" / "stop.json"
     store = read_json(path) if path.is_file() else {"schema": 1, "sessions": {}}
@@ -122,12 +128,8 @@ def decide(ctx: Context, event: dict) -> str | None:
         return None
     mark = fingerprint(ctx)
     previous = store["sessions"].get(session)
-    chained = bool(event.get("stop_hook_active")) and previous is not None
-    if chained and previous.get("fingerprint") == mark:
-        return None  # no progress since the last block: the condition will not resolve by blocking
-    count = previous["count"] + 1 if chained else 1
-    if count >= _cap():
-        return None
-    store["sessions"][session] = {"fingerprint": mark, "count": count}
+    if event.get("stop_hook_active") and previous is not None and previous.get("fingerprint") == mark:
+        return None  # no progress since the last block: blocking again would not resolve it
+    store["sessions"][session] = {"fingerprint": mark}
     write_json(path, store)
     return why

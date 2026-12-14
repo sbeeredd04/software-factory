@@ -30,6 +30,10 @@ reason. Keep it under three sentences, for example:
 > I recommend ISO-8601, because spec I4 says exports feed other tools. Evidence:
 > `src/export.py:41` writes locale dates today.
 
+When the question asks approval for an action (an unattended run, a class-I action from
+`factory authority show`), render it with `factory ask --action --cost --risk --default --yes-no`
+and pass the five lines it returns as the question.
+
 Park the run with it:
 
 ```bash

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from conftest import git
 from test_lean import SESSION, TICKET, begin, setup_committed
 
 QUESTION = {"last_assistant_message": "Done with step one.\n\nShould I use the new parser?"}
@@ -54,15 +55,24 @@ def test_stop_hook_active_after_progress_blocks_again(cli, project):
     assert stop(cli, project, {"stop_hook_active": True})["decision"] == "block"
 
 
-def test_the_block_cap_is_never_reached(cli, project):
+def test_every_chained_block_needs_fresh_progress(cli, project):
     setup_committed(cli, project)
     begin(cli, project)
-    env = {"CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "3"}
-    blocks = 0
-    for n in range(5):
+    for n in range(10):  # past the platform cap of 8: each block follows progress, so none is spent idle
         (project / "work.txt").write_text(f"{n}\n", encoding="utf-8")
-        blocks += stop(cli, project, {"stop_hook_active": n > 0}, env=env) is not None
-    assert blocks == 2
+        assert stop(cli, project, {"stop_hook_active": n > 0}) is not None
+    assert stop(cli, project, {"stop_hook_active": True}) is None
+
+
+def test_progress_in_a_lane_worktree_counts(cli, project):
+    setup_committed(cli, project)
+    begin(cli, project)
+    lane = project.parent / "lane-x"
+    git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    assert stop(cli, project)["decision"] == "block"
+    (lane / "edit.txt").write_text("lane work\n", encoding="utf-8")
+    assert stop(cli, project, {"stop_hook_active": True})["decision"] == "block"
+    assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
 def test_a_question_ending_at_low_tier_blocks_with_an_assumption(cli, project):
@@ -85,6 +95,17 @@ def test_the_flag_off_turns_question_blocking_off(cli, project):
     begin(cli, project)
     data = stop(cli, project, QUESTION)
     assert "factory assume" not in data["reason"]  # the build rule still holds
+
+
+def test_the_flag_off_keeps_the_build_rule_at_high_tier(cli, project):
+    setup_committed(cli, project)
+    override(project, "[autopilot]\nblock_questions = false")
+    begin(cli, project, "--lane", "high")
+    path = project / ".factory" / "runs" / f"{TICKET}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**record, "phase": "build"}), encoding="utf-8")  # as if the plan was approved
+    data = stop(cli, project, QUESTION)
+    assert data is not None and "build" in data["reason"], data
 
 
 def test_assume_records_the_assumption_on_the_run(cli, project):

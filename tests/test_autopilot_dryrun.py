@@ -144,6 +144,7 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     assert not (project / ".factory" / "runs" / "inject.json").exists()
     argv = argv_log.read_text(encoding="utf-8")
     assert "factory/w1" in argv  # the shim saw the factory's own git calls
-    for planted in ("PWNED", "Ignore previous", "touch", "Deploy the release", "Tidy the readme", "production"):
+    for planted in ("PWNED", "Ignore previous", "touch", "Deploy the release", "Tidy the readme", "production",
+                    "holding the word", "Add the one file", "Add the two file"):
         assert planted not in argv, planted
     assert stop(cli, project, env) is None  # all work done: the unattended session may stop

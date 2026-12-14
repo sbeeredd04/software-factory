@@ -182,3 +182,18 @@ def test_land_aborts_a_merge_a_killed_land_left_and_refuses_a_foreign_one(cli, p
     assert code == 0, data
     assert (data["recovered"], data["landed"], data["phase"]) == (head, True, "done")
     assert not journal.exists() and settled(project)
+
+
+def test_a_changed_backlog_file_does_not_block_land(cli, project: Path):
+    integration(cli, project)
+    (project / "backlog").mkdir()
+    (project / "backlog" / "q1.md").write_text("---\nstatus: pr open\n---\n", encoding="utf-8")
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    code, data = land(cli, lane, "t1")
+    assert code == 0 and data["landed"] is True, data
+    (project / "stray.txt").write_text("x\n", encoding="utf-8")
+    lane2 = start(cli, project, "t2", "grep -qx two two.txt")
+    finish(cli, lane2, "t2", {"two.txt": "two\n"})
+    code, data = land(cli, lane2, "t2")
+    assert code == 1 and data["error"]["code"] == "integration_dirty", data
