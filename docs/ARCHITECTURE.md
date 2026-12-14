@@ -189,7 +189,7 @@ Dependency rules:
   - endless retries;
   - an undefined loop.
 - **Rule:**
-  - **Record shape:** `runs/<id>.json` is `{"schema": 1, "ticket", "phase", "branch", "base_sha", "intent_version", "tier": "low|medium|high", "attempts", "budget": {"max_attempts"}, "question", "claim": {"session", "lease_until"}, "history": [{"at", "phase", "event", "detail"}]}`.
+  - **Record shape:** `runs/<id>.json` is `{"schema": 1, "ticket", "phase", "branch", "base_sha", "intent_version", "tier": "low|medium|high", "attempts", "budget": {"max_attempts"}, "question", "claim": {"session", "lease_until", "host_session", "unattended"} (the last two when set; only the lock holds the checkout path), "history": [{"at", "phase", "event", "detail"}]}`.
   - **Claims:**
     - A claim creates `runs/<id>.lock` with an exclusive create. The lock records the session, the lease, the Claude Code `host_session`, the `worktree` the claim was made from and, when made unattended, `unattended`.
     - An expired lease can be taken over, and the takeover is logged.

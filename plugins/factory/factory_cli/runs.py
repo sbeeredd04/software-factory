@@ -104,7 +104,7 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     with _open_record(ctx, ticket) as record:
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes, project.unattended(ctx),
                                            str(ctx.project.resolve()))
-        record["claim"] = new
+        record["claim"] = {key: value for key, value in new.items() if key != "worktree"}  # tracked: no paths
         _event(record, event, {"session": session, "previous": previous})
         _save(ctx, record)
     return {"claimed": True, "taken_over": event == "taken_over", "claim": new, "ticket": ticket}

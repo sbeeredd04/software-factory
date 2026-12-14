@@ -169,6 +169,12 @@ def test_lock_holds_session_and_lease(cli, project):
                     "worktree": str(project.resolve())}
 
 
+def test_the_tracked_record_carries_no_checkout_path(cli, project):
+    start(cli, project)
+    record = json.loads(record_file(project).read_text())
+    assert "worktree" not in record["claim"]
+
+
 def test_expired_lease_taken_over(cli, project):
     start(cli, project)
     code, data, _ = cli(project, "run", "claim", T, "--session", "session-b", env=LATER)
