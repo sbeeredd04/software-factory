@@ -2,7 +2,8 @@
 
 A claim is runs/<id>.lock holding {session, lease_until} and, when the claiming command ran
 inside a Claude Code session, host_session: that session's CLAUDE_CODE_SESSION_ID (the id the
-Stop hook receives as session_id), kept across renewals. It is created by linking a
+Stop hook receives as session_id), kept across renewals, and worktree: the checkout the claim
+was made from, since the session id changes on /clear and may on --continue. It is created by linking a
 fully written temp file into place, so the create is exclusive and no reader ever
 sees an empty lock. Every read-modify-write of a run record holds an flock on
 runs/.<id>.write.lock, which serializes claims, takeovers and record changes, so two
@@ -92,7 +93,7 @@ def check_session(folder: Path, ticket: str, session: str) -> None:
 
 
 def take(folder: Path, ticket: str, session: str, minutes: int,
-         unattended: bool = False) -> tuple[str, str | None, dict]:
+         unattended: bool = False, worktree: str | None = None) -> tuple[str, str | None, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
     An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
@@ -104,6 +105,9 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     renewing = existing is not None and existing.get("session") == session
     if unattended or (renewing and existing.get("unattended") is True):
         new["unattended"] = True
+    place = worktree or (existing.get("worktree") if renewing else None)
+    if place:
+        new["worktree"] = place  # the checkout that claimed: a later session id working there owns it
     host = os.environ.get("CLAUDE_CODE_SESSION_ID") or (
         existing.get("host_session") if existing is not None and existing.get("session") == session else None)
     if host:

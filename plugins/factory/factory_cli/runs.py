@@ -102,8 +102,8 @@ def _save(ctx: Context, record: dict) -> dict:
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
     with _open_record(ctx, ticket) as record:
-        event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
-                                           unattended=project.unattended(ctx))
+        event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes, project.unattended(ctx),
+                                           str(ctx.project.resolve()))
         record["claim"] = new
         _event(record, event, {"session": session, "previous": previous})
         _save(ctx, record)

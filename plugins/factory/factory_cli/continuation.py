@@ -9,8 +9,9 @@ session, so a person working beside an agent is never held by the agent's claims
    `factory assume` and goes on;
 2. while an owned run is unparked in build, verify or integrate (not merge-ready);
 3. unattended, when `factory next` returns a ticket or the queue holds a new workable ticket.
-The session id changes on /clear and may differ after --continue; a claim made before either
-then no longer holds the session.
+The session id changes on /clear and may differ after --continue, so a session working inside a
+claimed run's lane (the claim's worktree, or a worktree on the run's branch) also owns it; the
+main checkout never counts, so a person working there is not held.
 
 Block cap (hooks reference: after 8 consecutive continuations the platform overrides the block,
 and the count resets each time Claude calls a tool). On a Stop with `stop_hook_active` the hook
@@ -40,13 +41,37 @@ def ends_on_question(message: object) -> bool:
     return bool(lines) and lines[-1].rstrip(_TRAIL).endswith("?")
 
 
-def owned(ctx: Context, host: str) -> list[dict]:
-    """Open runs with a live claim made from the Claude Code session `host`."""
-    found = []
+def _main_checkout(ctx: Context) -> Path:
+    out = subprocess.run(["git", "-C", str(ctx.project), "worktree", "list", "--porcelain"],
+                         capture_output=True, text=True, check=False).stdout
+    first = out.splitlines()[0] if out else ""
+    return Path(first[len("worktree "):]).resolve() if first.startswith("worktree ") else ctx.project.resolve()
+
+
+def _inside(cwd: Path, places: list[Path], main: Path) -> bool:
+    """cwd is in one of places, the main checkout never counting (a person works there)."""
+    for place in (p.resolve() for p in places):
+        if place != main and (cwd == place or place in cwd.parents):
+            return True
+    return False
+
+
+def owned(ctx: Context, host: str, cwd: str | None = None) -> list[dict]:
+    """Open runs with a live claim this session owns: made from the Claude Code session `host`,
+    or, after /clear or --continue changed the id, the session works inside the run's lane."""
+    found, main = [], None
+    here = Path(cwd).resolve() if cwd else None
     for record in runs.list_runs(ctx):
         lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"])
-        if (host and record.get("phase") in OPEN and lock is not None and not claims.expired(lock)
-                and lock.get("host_session") == host):
+        if record.get("phase") not in OPEN or lock is None or claims.expired(lock):
+            continue
+        mine = bool(host) and lock.get("host_session") == host
+        if not mine and here is not None:
+            main = main or _main_checkout(ctx)
+            places = [Path(lock["worktree"])] if isinstance(lock.get("worktree"), str) else []
+            places += _worktrees(ctx, {str(record["branch"])}) if record.get("branch") else []
+            mine = _inside(here, places, main)
+        if mine:
             found.append(record)
     return found
 
@@ -62,7 +87,7 @@ def _queue_work(ctx: Context) -> str | None:
 def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
-    held = owned(ctx, str(event.get("session_id") or ""))
+    held = owned(ctx, str(event.get("session_id") or ""), event.get("cwd"))
     alone = project.unattended(ctx, str(event.get("session_id") or ""))
     if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
@@ -119,11 +144,11 @@ def _stat(digest: "hashlib._Hash", path: Path) -> None:
         digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
 
 
-def fingerprint(ctx: Context, host: str) -> str:
+def fingerprint(ctx: Context, host: str, cwd: str | None = None) -> str:
     """Changes when this session did work: its owned runs and their lanes; unattended, also the
     queue state and the main checkout."""
     digest = hashlib.sha256()
-    mine = owned(ctx, host)
+    mine = owned(ctx, host, cwd)
     for record in mine:
         _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
     trees = _worktrees(ctx, {str(r["branch"]) for r in mine if r.get("branch")})
@@ -146,7 +171,7 @@ def decide(ctx: Context, event: dict) -> str | None:
         if store["sessions"].pop(session, None) is not None:
             write_json(path, store)
         return None
-    mark = fingerprint(ctx, str(event.get("session_id") or ""))
+    mark = fingerprint(ctx, str(event.get("session_id") or ""), event.get("cwd"))
     previous = store["sessions"].get(session)
     if event.get("stop_hook_active") and previous is not None and previous.get("fingerprint") == mark:
         return None  # no progress since the last block: blocking again would not resolve it

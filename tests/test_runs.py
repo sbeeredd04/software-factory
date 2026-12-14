@@ -165,7 +165,8 @@ def test_double_claim_refused(cli, project):
 def test_lock_holds_session_and_lease(cli, project):
     start(cli, project)
     lock = json.loads((project / ".factory" / "runs" / f"{T}.lock").read_text())
-    assert lock == {"session": S, "lease_until": "2026-01-01T01:00:00Z"}
+    assert lock == {"session": S, "lease_until": "2026-01-01T01:00:00Z",
+                    "worktree": str(project.resolve())}
 
 
 def test_expired_lease_taken_over(cli, project):

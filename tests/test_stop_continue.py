@@ -179,3 +179,21 @@ def test_a_broken_state_file_allows_the_stop(cli, project):
     cache.mkdir(parents=True, exist_ok=True)
     (cache / "stop.json").write_text("{not json", encoding="utf-8")
     assert stop(cli, project) is None
+
+
+def test_a_new_session_id_inside_the_claimed_lane_still_owns_the_run(cli, project):
+    setup_committed(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    assert cli(lane, "begin", TICKET, "--session", SESSION, "--ask", ASK, env=OWNER)[0] == 0
+    lock = json.loads((project / ".factory" / "runs" / f"{TICKET}.lock").read_text(encoding="utf-8"))
+    assert Path(lock["worktree"]).resolve() == lane.resolve()
+    after_clear = {"cwd": str(lane / "sub")}
+    assert stop(cli, project, after_clear, host="cc-after-clear")["decision"] == "block"
+    assert stop(cli, project, {"cwd": str(project)}, host="cc-after-clear") is None
+
+
+def test_the_main_checkout_never_makes_a_session_an_owner(cli, project):
+    setup_committed(cli, project)
+    own(cli, project, host="cc-agent")
+    assert stop(cli, project, {"cwd": str(project)}, host="cc-person") is None
