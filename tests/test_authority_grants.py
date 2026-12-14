@@ -78,6 +78,14 @@ def test_unattended_only_land_changes_the_integration_branch(cli, project):
     assert guard(cli, project, "git merge factory/t1") is None  # attended: the director's own merge
 
 
+def test_unattended_a_merge_aimed_at_the_main_checkout_from_a_lane_is_denied(cli, project):
+    integration(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "factory/t1", str(lane), "dev")
+    for command in (f"git -C {project} merge factory/t1", f"cd {project} && git merge factory/t1"):
+        assert "only factory land" in guard(cli, lane, command, cwd=lane, env=UNATTENDED)
+
+
 def test_unattended_a_command_may_not_touch_the_switch(cli, project):
     integration(cli, project)
     for command in ("FACTORY_UNATTENDED=0 factory land t1 --session s", "env -u FACTORY_UNATTENDED factory land t1"):

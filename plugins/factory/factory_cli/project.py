@@ -2,7 +2,7 @@
 
 `status` must never fail hard: any error yields a "not set up" line. `status --hook`
 wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
-FACTORY_UNATTENDED=1 or config run.unattended is true.
+FACTORY_UNATTENDED=1, config run.unattended is true, or the director's authority.toml says so.
 """
 
 from __future__ import annotations
