@@ -10,6 +10,23 @@ integration_branch = "dev"
 # capture detours. FACTORY_UNATTENDED=1 in the environment turns it on as well.
 unattended = false
 
+[authority]
+# Standing authority for unattended runs (factory_cli/authority.py). Grants and caps only.
+# Land to the integration branch in unattended mode, only through factory land on a bound
+# verifier pass. Off until the director decides (D1): a verified run then stops at merge-ready.
+merge_integration = false
+# Push the run's own feature branch and open its pull request.
+push_feature_branches = true
+# Write status and one line to the run's own ticket, through factory queue status only.
+status_writeback = true
+spend_cap_run_usd = 10.0
+spend_cap_day_usd = 50.0
+# The fixed class-I list. The director decides these; an override cannot shrink it.
+irreversible = [
+  "protected-push", "force-push", "deploy", "delete-data", "external-message",
+  "spend-over-cap", "secrets", "supersede", "high-tier",
+]
+
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]
 medium_lines = 150

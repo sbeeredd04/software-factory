@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import claims, runs, tickets
+from factory_cli import authority, claims, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -70,7 +70,8 @@ def pick(ctx: Context, session: str | None = None) -> dict:
     """{ticket, reason}: the next workable ticket, or null with the reason."""
     records = runs.list_runs(ctx)
     done = {r["ticket"] for r in records if r.get("phase") == "done"}
-    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": []}
+    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": []}
+    merge_allowed = authority.merge_allowed(ctx)
 
     def workable(ticket: str) -> bool:
         blockers = _blockers(ctx, ticket, done)
@@ -85,6 +86,9 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
+            continue
+        if not merge_allowed and authority.merge_ready(record):
+            skipped["merge_ready"].append(record["ticket"])
             continue
         if _held_by_other(ctx, record["ticket"], session):
             skipped["held"].append(record["ticket"])
@@ -116,6 +120,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "held": "run(s) claimed by other live sessions",
         "blocked": "ticket(s) wait on unfinished tickets",
         "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
+        "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
     }
     for key, label in labels.items():
         if skipped[key]:

@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -212,6 +212,8 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     timeout = verify_run._timeout(ctx, timeout)
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
+    if not authority.merge_allowed(ctx):
+        return _merge_ready(ctx, ticket, session, plan)
     target = plan["target"]
     with file_lock(ctx.state / "cache" / LOCK):
         fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
@@ -226,6 +228,21 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
         "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
         "conflicts": result["conflicts"], "question": record.get("question"), "recovered": recovered,
         "trailers": plan["trailers"], "evidence": result["evidence"],
+    }
+
+
+def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
+    """Unattended without the merge grant (D1 pending): record merge-ready, release, leave the run in integrate."""
+    runs.log_event(ctx, ticket, session, "merge_ready", {"into": plan["into"], "lane_head": plan["head"],
+                                                         "binding": plan["binding"]})
+    runs.release(ctx, ticket, session)
+    return {
+        "next_step": (f"merge-ready: authority.merge_integration is off, so {ticket} waits in integrate for the "
+                      "director's merge; write its status back, then run factory next"),
+        "ticket": ticket, "session": session, "landed": False, "merge_ready": True, "phase": "integrate",
+        "into": plan["into"], "merge": None, "tip_before": _out(plan["target"], "rev-parse", "HEAD"),
+        "lane_head": plan["head"], "binding": plan["binding"], "conflicts": [], "question": None,
+        "recovered": None, "trailers": plan["trailers"], "evidence": [],
     }
 
 
