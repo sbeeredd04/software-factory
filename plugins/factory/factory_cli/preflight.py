@@ -7,8 +7,11 @@ checks.test command on the base (the integration branch tip, else HEAD) in a scr
 once per base sha; the result is cached in .factory/cache/smoke.json. No test command means the
 smoke is skipped, and says so.
 
-Unattended, `factory queue claim` refuses until the latest preflight passed, and re-runs the
-smoke when the base has moved. A red base refuses with a five-line ask. Not built yet: the
+Unattended, `factory queue claim` and `factory begin` refuse until the latest preflight passed
+within autopilot.preflight_max_age_minutes (capped at MAX_AGE_MINUTES): an older pass re-runs
+every probe first. A moved base is smoked again. run() records a failing result before it probes,
+so a crash leaves no older pass behind; an empty probe list fails. Both cache files are kernel
+state (protect.py), so the agent cannot write a pass. A red base refuses with a five-line ask. Not built yet: the
 self-repair list, connector sign-in probes and the end-to-end dry run as an enablement gate.
 """
 
@@ -21,11 +24,12 @@ import tempfile
 from pathlib import Path
 
 from factory_cli import ask, config, setup
-from factory_cli.common import Context, FactoryError, now, read_json, write_json
+from factory_cli.common import Context, FactoryError, now, parse_time, read_json, write_json
 from factory_cli.verify_shell import run_shell
 
 SCHEMA = 1
 PROBE_TIMEOUT = 30
+MAX_AGE_MINUTES = 240
 
 
 def _run(argv: list[str], cwd: Path) -> tuple[bool, str]:
@@ -123,22 +127,41 @@ def _red_ask(sha: str) -> str:
 
 def run(ctx: Context, timeout: int | None = None) -> dict:
     """Every configured probe, then the smoke on the base. Records the result; ok only when all pass."""
+    path = ctx.state / "cache" / "preflight.json"
+    write_json(path, {"schema": SCHEMA, "at": now(), "ok": False, "probes": [], "note": "preflight started and did not finish"})
     names = [str(n) for n in _cfg(ctx).get("probes") or []]
-    probes = [_probe(ctx, name) for name in names]
+    probes = [_probe(ctx, name) for name in names] or [{"name": "probes", "ok": False,
+                                                       "detail": "autopilot.probes is empty, so nothing was checked"}]
     sha = base_sha(ctx)
     checked = smoke(ctx, sha, timeout)
     ok = all(p["ok"] for p in probes) and checked["status"] != "fail"
     doc = {"schema": SCHEMA, "at": now(), "ok": ok, "base_sha": sha, "probes": probes, "smoke": checked}
     if checked["status"] == "fail":
         doc["ask"] = _red_ask(sha)
-    write_json(ctx.state / "cache" / "preflight.json", doc)
+    write_json(path, doc)
     return doc
+
+
+def _max_age(ctx: Context) -> float:
+    raw = _cfg(ctx).get("preflight_max_age_minutes", 30)
+    value = float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else 30.0
+    return min(max(value, 0.0), MAX_AGE_MINUTES)
+
+
+def _stale(ctx: Context, doc: dict) -> bool:
+    try:
+        age = (parse_time(now()) - parse_time(str(doc.get("at")))).total_seconds() / 60
+    except ValueError:
+        return True
+    return age < 0 or age > _max_age(ctx)
 
 
 def require(ctx: Context) -> dict:
     """Refuse unattended work until the latest preflight passed; smoke a moved base first."""
     path = ctx.state / "cache" / "preflight.json"
     doc = read_json(path) if path.is_file() else None
+    if doc and doc.get("ok") and _stale(ctx, doc):
+        doc = run(ctx)  # an old pass proves nothing about now: probe again
     if not doc or not doc.get("ok"):
         failed = [p["name"] for p in (doc or {}).get("probes", []) if not p["ok"]]
         detail = f"failed: {', '.join(failed) or 'smoke'}" if doc else "it has not run"

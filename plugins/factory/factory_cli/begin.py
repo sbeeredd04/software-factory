@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, intent, profile, project, runs, setup, tickets
+from factory_cli import config, intent, preflight, profile, project, runs, setup, tickets
 from factory_cli.common import Context, FactoryError, atomic_write
 
 LANES = ("fast", "full", "high")
@@ -165,6 +165,8 @@ def begin(
         raise FactoryError("invalid_session", "--session must name the claiming session")
     if not ask.strip() and not (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file():
         raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
+    if project.unattended(ctx):
+        preflight.require(ctx)  # unattended work starts only after a fresh, passing preflight
     report = setup.diagnose(ctx)
     if not report["healthy"]:
         codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
