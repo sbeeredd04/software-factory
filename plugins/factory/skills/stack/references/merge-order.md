@@ -9,7 +9,9 @@ Merge slice 1, then slice 2, and so on up to the top. Only the bottom open pull 
 targets the integration branch, so only it is ready to merge. Merging a higher one first
 would land it into the branch below, not into the integration branch.
 
-You do not merge pull requests. Merging belongs to the director or a merge module. When
+You do not merge pull requests, and nothing goes to `main`. The only merge you make is
+`factory land` into the integration branch, on a bound verifier pass with the director's
+grant; merging a stack's pull requests belongs to the director or a merge module. When
 asked for the order, give the Stack section's list, mark which pull request is next, and
 name any slice whose checks are failing or pending.
 

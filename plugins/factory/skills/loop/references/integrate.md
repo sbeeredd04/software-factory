@@ -68,7 +68,12 @@ pull request: `git ls-remote origin <branch>` shows whether the branch is there 
 which sha, and `gh pr list --head <branch> --state all --json number,url,state` shows
 whether the pull request exists. Retry only the part that did not happen.
 
-You do not merge. Merging belongs to the director or a module.
+You never merge a pull request yourself (no `gh pr merge`, no git merge or push into the
+integration branch), and nothing ever goes to `main`. The one merge you make is
+`factory land`, which seal runs in a lane: it merges into the integration branch only on a
+bound verifier pass and, unattended, only when the director granted `merge_integration` in
+`.factory/authority.toml`. Without the grant it records merge-ready and the run waits for
+the director.
 
 ## 5. Move on
 
