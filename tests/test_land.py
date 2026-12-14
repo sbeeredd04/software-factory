@@ -197,3 +197,18 @@ def test_a_changed_backlog_file_does_not_block_land(cli, project: Path):
     finish(cli, lane2, "t2", {"two.txt": "two\n"})
     code, data = land(cli, lane2, "t2")
     assert code == 1 and data["error"]["code"] == "integration_dirty", data
+
+
+def test_only_ticket_files_directly_in_the_queue_folder_are_exempt(cli, project: Path):
+    integration(cli, project)
+    nested = project / "backlog" / "notes"
+    nested.mkdir(parents=True)
+    (nested / "x.md").write_text("not a ticket file of the queue\n", encoding="utf-8")
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "integration_dirty", data
+    (nested / "x.md").unlink()
+    (project / "backlog" / "helper.txt").write_text("x\n", encoding="utf-8")
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "integration_dirty", data

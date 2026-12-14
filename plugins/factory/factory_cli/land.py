@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -127,10 +127,10 @@ def _recover(ctx: Context, target: Path) -> str | None:
 
 
 def _require_clean(ctx: Context, target: Path, into: str) -> None:
-    queue_dir = str((config.load(ctx).get("queue") or {}).get("dir", "backlog")).strip("/") + "/"
-    # the local queue's status write-back edits only the status lines of the backlog; git merge still
-    # refuses on its own if a lane changes one of those files
-    dirty = [path for path in _dirty(target) if not path.strip('"').startswith(queue_dir)]
+    queue_dir = str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
+    # the local queue's status write-back edits ticket files directly in the queue folder; only
+    # those are exempt, and git merge still refuses on its own if a lane changes one of them
+    dirty = [path for path in _dirty(target) if not queue_local.exempt(ctx, queue_dir, path)]
     staged = _git(target, "diff", "--cached", "--quiet", check=False).returncode != 0
     if dirty or staged:
         listed = ", ".join(dirty[:5]) or "staged changes"

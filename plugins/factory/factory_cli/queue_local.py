@@ -40,17 +40,44 @@ def _digest(text: str) -> str:
     return hashlib.sha256("\n".join(kept).encode("utf-8")).hexdigest()
 
 
+RESERVED = {"src", "tests", "test", "lib", "app", ".git", ".factory", ".claude"}
+
+
+def safe_dir(ctx: Context, folder: str) -> tuple[Path, str]:
+    """(absolute path, project-relative posix path) of the queue folder, or invalid_queue_dir.
+
+    The folder holds only tickets: land exempts its *.md files from the clean check, so it must
+    not be the project root, sit inside a source, test or state folder, or hold any .py file.
+    """
+    root = ctx.project.resolve()
+    path = (ctx.project / folder).resolve()
+    if path == root or root not in path.parents:
+        raise FactoryError("invalid_queue_dir", f"queue.dir {folder!r} must be a folder inside the project, not its root")
+    rel = path.relative_to(root)
+    if rel.parts[0] in RESERVED:
+        raise FactoryError("invalid_queue_dir", f"queue.dir {folder!r} lies in {rel.parts[0]}/, which holds code or state")
+    if path.is_dir() and next(path.rglob("*.py"), None) is not None:
+        raise FactoryError("invalid_queue_dir", f"queue.dir {folder!r} holds .py files; keep tickets in a folder of their own")
+    return path, rel.as_posix()
+
+
+def exempt(ctx: Context, folder: str, dirty: str) -> bool:
+    """True when a porcelain path is a ticket file directly in a valid queue folder."""
+    try:
+        _path, rel = safe_dir(ctx, folder)
+    except FactoryError:
+        return False
+    name = dirty.strip('"')
+    return " -> " not in name and name.endswith(".md") and Path(name).parent.as_posix() == rel
+
+
 class LocalBackend:
     """One folder of markdown tickets."""
 
     name = "local"
 
     def __init__(self, ctx: Context, folder: str) -> None:
-        root = ctx.project.resolve()
-        path = (ctx.project / folder).resolve()
-        if root not in (path, *path.parents):
-            raise FactoryError("invalid_queue_dir", f"queue.dir {folder!r} is outside the project")
-        self.folder = path
+        self.folder = safe_dir(ctx, folder)[0]
 
     def _files(self) -> list[Path]:
         if not self.folder.is_dir():
