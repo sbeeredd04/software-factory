@@ -1,19 +1,23 @@
 """Stop hook turn control (DE1, AUTOPILOT-DESIGN 5): when to continue a turn instead of stopping.
 
-Checked after the background-task rule of stop_hook.py. Block the stop while:
-1. the turn ends on a question and a claimed run below tier high is open (config
-   autopilot.block_questions, decision D10 pending, default on): the agent records an
-   assumption with `factory assume` and goes on;
-2. a claimed run is unparked in build, verify or integrate (not merge-ready);
-3. unattended, and `factory next` returns a ticket, or the queue holds a new workable ticket.
+Checked after the background-task rule of stop_hook.py. Only runs this session owns count: a claim
+records the claiming command's CLAUDE_CODE_SESSION_ID as host_session, and the Stop event's
+session_id must equal it. A claim with no host_session (made outside Claude Code) belongs to no
+session, so a person working beside an agent is never held by the agent's claims. Block the stop:
+1. unattended, when the turn ends on a question and autopilot.block_questions is on (D10 pending,
+   default on), unless every owned run is high tier: the agent records an assumption with
+   `factory assume` and goes on;
+2. while an owned run is unparked in build, verify or integrate (not merge-ready);
+3. unattended, when `factory next` returns a ticket or the queue holds a new workable ticket.
+The session id changes on /clear and may differ after --continue; a claim made before either
+then no longer holds the session.
 
 Block cap (hooks reference: after 8 consecutive continuations the platform overrides the block,
 and the count resets each time Claude calls a tool). On a Stop with `stop_hook_active` the hook
-blocks again only when the project changed since its last block (run records, queue state, and
-HEAD and status of every worktree, lanes included), so it never blocks on a condition that cannot
-resolve, and a chain of blocks without tool calls cannot form: the platform cap stays a backstop
-and is never relied on. Untested against a live session; the cap tests of AUTOPILOT-DESIGN 3.3
-run only in the isolated runner.
+blocks again only when this session's work changed since its last block (its owned run records
+and their lane worktrees; unattended, also the queue state and the main checkout), so it never
+blocks on a condition that cannot resolve and never relies on the platform cap. Untested against
+a live session; the cap tests of AUTOPILOT-DESIGN 3.3 run only in the isolated runner.
 """
 
 from __future__ import annotations
@@ -36,12 +40,13 @@ def ends_on_question(message: object) -> bool:
     return bool(lines) and lines[-1].rstrip(_TRAIL).endswith("?")
 
 
-def claimed(ctx: Context) -> list[dict]:
-    """Open runs with a live claim, any session: the Stop event's session id is not the factory's."""
+def owned(ctx: Context, host: str) -> list[dict]:
+    """Open runs with a live claim made from the Claude Code session `host`."""
     found = []
     for record in runs.list_runs(ctx):
         lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"])
-        if record.get("phase") in OPEN and lock is not None and not claims.expired(lock):
+        if (host and record.get("phase") in OPEN and lock is not None and not claims.expired(lock)
+                and lock.get("host_session") == host):
             found.append(record)
     return found
 
@@ -57,23 +62,23 @@ def _queue_work(ctx: Context) -> str | None:
 def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
-    held = claimed(ctx)
-    if held and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
+    held = owned(ctx, str(event.get("session_id") or ""))
+    alone = project.unattended(ctx)
+    if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
-        if not low:
-            return None  # every open run is high tier: the director is asked
-        else:
-            ticket = low[0]["ticket"]
-            return (f"Run {ticket} is open at tier {low[0].get('tier', 'low')}, so do not end the turn on a question. "
-                    f"Pick the answer you would recommend, record it with `factory assume {ticket} --session "
-                    "<session> --text \"<the assumption>\"`, list it in the report, and continue. Only a class-I "
-                    "action (factory authority show) is asked: park with a question rendered by factory ask.")
+        if held and not low:
+            return None  # every owned run is high tier: the director is asked
+        ticket = low[0]["ticket"] if low else "<id>"
+        return (f"Unattended, so do not end the turn on a question. Pick the answer you would recommend, record "
+                f"it with `factory assume {ticket} --session <session> --text \"<the assumption>\"`, list it in "
+                "the report, and continue. Only a class-I action (factory authority show) is asked: park with a "
+                "question rendered by factory ask.")
     active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]
     if active:
         run = active[0]
         return (f"Run {run['ticket']} is claimed and in {run['phase']}; continue it with the loop "
                 f"(factory run show {run['ticket']}), or park it with a five-line ask from factory ask.")
-    if not project.unattended(ctx):
+    if not alone:
         return None
     picked = next_mod.pick(ctx)
     if picked["ticket"]:
@@ -84,11 +89,16 @@ def reason(ctx: Context, event: dict) -> str | None:
     return None
 
 
-def _worktrees(ctx: Context) -> list[Path]:
+def _worktrees(ctx: Context, branches: set[str]) -> list[Path]:
+    """The worktrees that have one of branches checked out."""
     out = subprocess.run(["git", "-C", str(ctx.project), "worktree", "list", "--porcelain"],
                          capture_output=True, text=True, check=False).stdout
-    found = [Path(line[len("worktree "):]) for line in out.splitlines() if line.startswith("worktree ")]
-    return found or [ctx.project]
+    found = []
+    for block in out.split("\n\n"):
+        lines = block.splitlines()
+        if lines and lines[0].startswith("worktree ") and any(f"branch refs/heads/{b}" in lines for b in branches):
+            found.append(Path(lines[0][len("worktree "):]))
+    return found
 
 
 def _tree_state(digest: "hashlib._Hash", where: Path) -> None:
@@ -103,15 +113,25 @@ def _tree_state(digest: "hashlib._Hash", where: Path) -> None:
             digest.update(f"{entry[3:]}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
 
 
-def fingerprint(ctx: Context) -> str:
-    """Changes when the agent did work: run records, queue state, or any worktree's HEAD or status."""
+def _stat(digest: "hashlib._Hash", path: Path) -> None:
+    if path.is_file():
+        stat = path.stat()
+        digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
+
+
+def fingerprint(ctx: Context, host: str) -> str:
+    """Changes when this session did work: its owned runs and their lanes; unattended, also the
+    queue state and the main checkout."""
     digest = hashlib.sha256()
-    for folder in (runs.runs_dir(ctx), ctx.state / "queue"):
-        if folder.is_dir():
-            for path in sorted(folder.glob("*.json")):
-                stat = path.stat()
-                digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
-    for where in _worktrees(ctx):
+    mine = owned(ctx, host)
+    for record in mine:
+        _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
+    trees = _worktrees(ctx, {str(r["branch"]) for r in mine if r.get("branch")})
+    if project.unattended(ctx):
+        trees.append(ctx.project)
+        for path in sorted((ctx.state / "queue").glob("*.json")):
+            _stat(digest, path)
+    for where in sorted(set(trees)):
         _tree_state(digest, where)
     return digest.hexdigest()
 
@@ -126,7 +146,7 @@ def decide(ctx: Context, event: dict) -> str | None:
         if store["sessions"].pop(session, None) is not None:
             write_json(path, store)
         return None
-    mark = fingerprint(ctx)
+    mark = fingerprint(ctx, str(event.get("session_id") or ""))
     previous = store["sessions"].get(session)
     if event.get("stop_hook_active") and previous is not None and previous.get("fingerprint") == mark:
         return None  # no progress since the last block: blocking again would not resolve it

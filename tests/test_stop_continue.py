@@ -6,13 +6,24 @@ import json
 from pathlib import Path
 
 from conftest import git
-from test_lean import SESSION, TICKET, begin, setup_committed
+from test_lean import ASK, SESSION, TICKET, setup_committed
 
+HOST = "cc-1"
+OWNER = {"CLAUDE_CODE_SESSION_ID": HOST}
+ALONE = {"FACTORY_UNATTENDED": "1"}
 QUESTION = {"last_assistant_message": "Done with step one.\n\nShould I use the new parser?"}
 
 
-def stop(cli, project: Path, event: dict | None = None, env: dict | None = None):
-    code, data, _ = cli(project, "stop", stdin=json.dumps({"session_id": "cc-1", **(event or {})}), env=env)
+def stop(cli, project: Path, event: dict | None = None, env: dict | None = None, host: str = HOST):
+    code, data, _ = cli(project, "stop", stdin=json.dumps({"session_id": host, **(event or {})}), env=env)
+    assert code == 0, data
+    return data
+
+
+def own(cli, project: Path, *extra: str, host: str = HOST):
+    """begin from inside the Claude Code session `host`, so the claim records it."""
+    code, data, _ = cli(project, "begin", TICKET, "--session", SESSION, "--ask", ASK, *extra,
+                        env={"CLAUDE_CODE_SESSION_ID": host})
     assert code == 0, data
     return data
 
@@ -32,24 +43,47 @@ def test_an_unconfigured_project_allows_the_stop(cli, project):
     assert stop(cli, project, QUESTION) is None
 
 
-def test_a_claimed_build_run_blocks_and_names_the_run(cli, project):
+def test_the_claim_records_the_claude_code_session(cli, project):
     setup_committed(cli, project)
-    assert begin(cli, project)[0] == 0
+    own(cli, project)
+    lock = json.loads((project / ".factory" / "runs" / f"{TICKET}.lock").read_text(encoding="utf-8"))
+    assert lock["host_session"] == HOST
+    cli(project, "run", "claim", TICKET, "--session", SESSION)  # a renewal outside the session keeps it
+    lock = json.loads((project / ".factory" / "runs" / f"{TICKET}.lock").read_text(encoding="utf-8"))
+    assert lock["host_session"] == HOST
+
+
+def test_an_owned_build_run_blocks_and_names_the_run(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
     data = stop(cli, project)
     assert data["decision"] == "block"
     assert TICKET in data["reason"] and "build" in data["reason"]
 
 
+def test_another_sessions_live_claim_never_blocks_an_attended_session(cli, project):
+    setup_committed(cli, project)
+    own(cli, project, host="cc-agent")
+    assert stop(cli, project, host="cc-person") is None
+    assert stop(cli, project, QUESTION, host="cc-person") is None
+
+
+def test_a_claim_made_outside_claude_code_holds_no_session(cli, project):
+    setup_committed(cli, project)
+    assert cli(project, "begin", TICKET, "--session", SESSION, "--ask", ASK)[0] == 0
+    assert stop(cli, project) is None
+
+
 def test_stop_hook_active_without_progress_allows_the_stop(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     assert stop(cli, project)["decision"] == "block"
     assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
 def test_stop_hook_active_after_progress_blocks_again(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     assert stop(cli, project)["decision"] == "block"
     (project / "work.txt").write_text("progress\n", encoding="utf-8")
     assert stop(cli, project, {"stop_hook_active": True})["decision"] == "block"
@@ -57,60 +91,70 @@ def test_stop_hook_active_after_progress_blocks_again(cli, project):
 
 def test_every_chained_block_needs_fresh_progress(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     for n in range(10):  # past the platform cap of 8: each block follows progress, so none is spent idle
         (project / "work.txt").write_text(f"{n}\n", encoding="utf-8")
         assert stop(cli, project, {"stop_hook_active": n > 0}) is not None
     assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
-def test_progress_in_a_lane_worktree_counts(cli, project):
+def test_progress_in_the_owned_lane_counts_and_elsewhere_does_not(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
-    lane = project.parent / "lane-x"
+    lane = project.parent / "lane-t1"
     git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    code, _data, _ = cli(lane, "begin", TICKET, "--session", SESSION, "--ask", ASK, env=OWNER)
+    assert code == 0
     assert stop(cli, project)["decision"] == "block"
     (lane / "edit.txt").write_text("lane work\n", encoding="utf-8")
     assert stop(cli, project, {"stop_hook_active": True})["decision"] == "block"
+    (project / "someone-else.txt").write_text("not this session's work\n", encoding="utf-8")
     assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
-def test_a_question_ending_at_low_tier_blocks_with_an_assumption(cli, project):
+def test_an_attended_question_ending_does_not_block_on_the_question(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     data = stop(cli, project, QUESTION)
+    assert "factory assume" not in data["reason"]  # the owned build run still holds the turn
+    assert stop(cli, project, QUESTION, host="cc-person") is None
+
+
+def test_an_unattended_question_ending_at_low_tier_blocks_with_an_assumption(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    data = stop(cli, project, QUESTION, env=ALONE)
     assert data["decision"] == "block"
     assert "factory assume" in data["reason"]
 
 
-def test_a_question_ending_at_high_tier_allows_the_stop(cli, project):
+def test_an_unattended_question_ending_at_high_tier_allows_the_stop(cli, project):
     setup_committed(cli, project)
-    assert begin(cli, project, "--lane", "high")[1]["phase"] == "plan"
-    assert stop(cli, project, QUESTION) is None
+    assert own(cli, project, "--lane", "high")["phase"] == "plan"
+    assert stop(cli, project, QUESTION, env=ALONE) is None
 
 
 def test_the_flag_off_turns_question_blocking_off(cli, project):
     setup_committed(cli, project)
     override(project, "[autopilot]\nblock_questions = false")
-    begin(cli, project)
-    data = stop(cli, project, QUESTION)
+    own(cli, project)
+    data = stop(cli, project, QUESTION, env=ALONE)
     assert "factory assume" not in data["reason"]  # the build rule still holds
 
 
 def test_the_flag_off_keeps_the_build_rule_at_high_tier(cli, project):
     setup_committed(cli, project)
     override(project, "[autopilot]\nblock_questions = false")
-    begin(cli, project, "--lane", "high")
+    own(cli, project, "--lane", "high")
     path = project / ".factory" / "runs" / f"{TICKET}.json"
     record = json.loads(path.read_text(encoding="utf-8"))
     path.write_text(json.dumps({**record, "phase": "build"}), encoding="utf-8")  # as if the plan was approved
-    data = stop(cli, project, QUESTION)
+    data = stop(cli, project, QUESTION, env=ALONE)
     assert data is not None and "build" in data["reason"], data
 
 
 def test_assume_records_the_assumption_on_the_run(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     code, data, _ = cli(project, "assume", TICKET, "--session", SESSION, "--text", "Use the new parser.")
     assert code == 0, data
     assert data["assumptions"] == ["Use the new parser."]
@@ -123,15 +167,14 @@ def test_unattended_with_a_workable_backlog_ticket_blocks(cli, project):
     (project / "backlog").mkdir()
     (project / "backlog" / "b1.md").write_text("---\nid: b1\ntitle: Fix the date parser\n---\nIt drops the year.\n",
                                                encoding="utf-8")
-    env = {"FACTORY_UNATTENDED": "1"}
-    data = stop(cli, project, env=env)
+    data = stop(cli, project, env=ALONE)
     assert data["decision"] == "block" and "b1" in data["reason"]
     assert stop(cli, project) is None  # attended: open backlog does not hold the turn
 
 
 def test_a_broken_state_file_allows_the_stop(cli, project):
     setup_committed(cli, project)
-    begin(cli, project)
+    own(cli, project)
     cache = project / ".factory" / "cache"
     cache.mkdir(parents=True, exist_ok=True)
     (cache / "stop.json").write_text("{not json", encoding="utf-8")

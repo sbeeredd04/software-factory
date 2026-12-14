@@ -1,6 +1,8 @@
 """Claim locks and the per-record write lock for run records (ARCHITECTURE.md AD-8).
 
-A claim is runs/<id>.lock holding {session, lease_until}. It is created by linking a
+A claim is runs/<id>.lock holding {session, lease_until} and, when the claiming command ran
+inside a Claude Code session, host_session: that session's CLAUDE_CODE_SESSION_ID (the id the
+Stop hook receives as session_id), kept across renewals. It is created by linking a
 fully written temp file into place, so the create is exclusive and no reader ever
 sees an empty lock. Every read-modify-write of a run record holds an flock on
 runs/.<id>.write.lock, which serializes claims, takeovers and record changes, so two
@@ -94,8 +96,12 @@ def take(folder: Path, ticket: str, session: str, minutes: int) -> tuple[str, st
 
     Returns (event, previous session, new claim).
     """
-    new = {"session": session, "lease_until": lease_until(minutes)}
+    new: dict = {"session": session, "lease_until": lease_until(minutes)}
     existing = read_lock(folder, ticket)
+    host = os.environ.get("CLAUDE_CODE_SESSION_ID") or (
+        existing.get("host_session") if existing is not None and existing.get("session") == session else None)
+    if host:
+        new["host_session"] = host
     if existing is not None and existing.get("session") == session:
         atomic_write(lock_path(folder, ticket), dumps(new))
         return "renewed", None, new
