@@ -215,10 +215,10 @@ def destructive_block(rules: list[dict], tokens: list[str]) -> str | None:
     return None
 
 
-def bash_decision(ctx: Context, command: str, cwd: Path) -> str | None:
+def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None) -> str | None:
     steps = with_cwd(segments(command), cwd)
     reason = protect.bash_block(ctx, steps) or next(filter(None, (force_block(t, c) for t, c in steps)), None)
-    reason = reason or guard_unattended.block(ctx, steps)
+    reason = reason or guard_unattended.block(ctx, steps, host)
     if reason:
         return reason  # none needs config to deny, so a broken overrides.toml cannot switch them off
     effective = config.load(ctx)
@@ -246,7 +246,8 @@ def decide(ctx: Context, event: dict[str, Any]) -> str | None:
         return protect.protected_block(ctx, path) if path is not None else None
     if tool == "Bash":
         command = tool_input.get("command")
-        return bash_decision(ctx, command, cwd) if isinstance(command, str) else None
+        host = str(event.get("session_id") or "") or None  # a subagent's hooks carry the main session's id
+        return bash_decision(ctx, command, cwd, host) if isinstance(command, str) else None
     return None
 
 

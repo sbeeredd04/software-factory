@@ -58,7 +58,7 @@ def prepare(cli, project: Path, remote: Path) -> None:
     git(project, "commit", "-q", "-m", "factory setup")
     git(project, "switch", "-q", "-c", "dev")
     git(project, "push", "-q", "origin", "main", "dev")
-    director(project, "unattended = true\n")
+    assert cli(project, "autopilot", "mark", env=UNATTENDED)[0] == 0  # the launcher marks its session
 
 
 def director(project: Path, text: str) -> None:
@@ -124,7 +124,7 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
 
     code, data, _ = cli(lanes["w1"], "run", "claim", "w1", "--session", "w1", env=env)
     assert code == 0, data
-    stripped = {**env, "FACTORY_UNATTENDED": "0"}  # the agent cannot clear the director's switch
+    stripped = {**env, "FACTORY_UNATTENDED": "0", "CLAUDE_CODE_SESSION_ID": "elsewhere"}  # the claim stays unattended
     code, data, _ = cli(lanes["w1"], "land", "w1", "--session", "w1", *TIMEOUT, env=stripped)
     assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
 
@@ -133,7 +133,7 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     assert stop(cli, project, env) is None  # merge-ready work does not hold the turn
     assert "one.txt" not in git(project, "ls-tree", "--name-only", "dev")
 
-    director(project, "unattended = true\n[authority]\nmerge_integration = true\n")
+    director(project, "[authority]\nmerge_integration = true\n")
     for ticket in ("w1", "w2"):
         assert cli(project, "next", env=env)[1]["ticket"] == ticket
         cli(lanes[ticket], "run", "claim", ticket, "--session", ticket, env=env)

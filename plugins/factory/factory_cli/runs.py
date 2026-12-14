@@ -15,7 +15,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import binding, claims, config, intent, tickets
+from factory_cli import binding, claims, config, intent, project, tickets
 from factory_cli.common import Context, FactoryError, now, read_json, write_json
 
 SCHEMA = 1
@@ -102,7 +102,8 @@ def _save(ctx: Context, record: dict) -> dict:
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
     with _open_record(ctx, ticket) as record:
-        event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes)
+        event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
+                                           unattended=project.unattended(ctx))
         record["claim"] = new
         _event(record, event, {"session": session, "previous": previous})
         _save(ctx, record)

@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, claims, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -215,7 +215,7 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     timeout = verify_run._timeout(ctx, timeout)
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    if not authority.merge_allowed(ctx):
+    if not authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket)):
         return _merge_ready(ctx, ticket, session, plan)
     target = plan["target"]
     with file_lock(ctx.state / "cache" / LOCK):

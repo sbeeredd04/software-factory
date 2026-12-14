@@ -2,17 +2,20 @@
 
 `status` must never fail hard: any error yields a "not set up" line. `status --hook`
 wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
-FACTORY_UNATTENDED=1 or the director's authority.toml says so (never overrides.toml).
+FACTORY_UNATTENDED=1 or the session is marked by the autopilot launcher (autopilot.py).
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
+import select
+import sys
 from pathlib import Path
 
-from factory_cli import config, director
+from factory_cli import autopilot
 from factory_cli.common import Context, FactoryError, read_json
 
 INSTALLED_FILE = "installed.json"
@@ -80,21 +83,23 @@ def _format_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{p} {counts[p]}" for p in known + extra)
 
 
-def unattended(ctx: Context) -> bool:
-    """True when any source says unattended; fails closed and never raises.
+def unattended(ctx: Context, host: str | None = None) -> bool:
+    """True for an unattended session; fails closed and never raises.
 
-    Sources: FACTORY_UNATTENDED=1 and `unattended = true` in the director's
-    .factory/authority.toml. overrides.toml is not a source: the agent can reach it. No source
-    can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable grants file counts as
-    unattended.
+    Unattended is per Claude Code session (autopilot.py): FACTORY_UNATTENDED=1 in this
+    process, or the session `host` (default CLAUDE_CODE_SESSION_ID) is marked in
+    .factory/autopilot/sessions.json. overrides.toml and authority.toml are not sources. No
+    source can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable mark store
+    counts as unattended for every session.
     """
     if os.environ.get("FACTORY_UNATTENDED") == "1":
         return True
+    host = os.environ.get("CLAUDE_CODE_SESSION_ID", "") if host is None else host
     try:
-        granted = director.grants(ctx)
+        sessions = autopilot.marked(ctx)
     except (FactoryError, OSError):
         return True
-    return granted.get("unattended") is True
+    return bool(host) and host in sessions
 
 
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:
@@ -118,9 +123,9 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     return line
 
 
-def status(ctx: Context) -> dict:
+def status(ctx: Context, host: str | None = None) -> dict:
     """{line, unattended}; never raises: unreadable installed state yields the not-set-up line."""
-    mode = unattended(ctx)
+    mode = unattended(ctx, host)
     try:
         line = status_line(ctx, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
@@ -135,9 +140,25 @@ def hook_output(line: str) -> dict:
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}}
 
 
+def _hook_event() -> dict:
+    """The SessionStart event on stdin, or {} when none arrives within a second."""
+    try:
+        if sys.stdin.isatty() or not select.select([sys.stdin], [], [], 1.0)[0]:
+            return {}
+        event = json.loads(sys.stdin.read() or "{}")
+    except (OSError, ValueError):
+        return {}
+    return event if isinstance(event, dict) else {}
+
+
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
-    result = status(ctx)
-    return hook_output(result["line"]) if args.hook else result
+    if not args.hook:
+        return status(ctx)
+    host = str(_hook_event().get("session_id") or "") or None
+    if host and os.environ.get("FACTORY_UNATTENDED") == "1":
+        with contextlib.suppress(FactoryError, OSError):
+            autopilot.mark(ctx, host)  # the launched session, again after /clear or a resume
+    return hook_output(status(ctx, host)["line"])
 
 
 def register(sub: argparse._SubParsersAction) -> None:

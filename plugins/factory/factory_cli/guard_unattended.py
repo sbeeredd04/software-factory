@@ -27,7 +27,9 @@ MERGE_REASON = (
     "when the director granted merge_integration, and otherwise records merge-ready. Work on the "
     "run's own branch in its lane, then run factory land."
 )
-SWITCH_REASON = "Unattended mode is the director's setting: do not set or unset FACTORY_UNATTENDED in a command."
+SWITCH_REASON = ("Unattended mode is the director's setting: do not set or unset FACTORY_UNATTENDED or "
+                 "CLAUDE_CODE_SESSION_ID in a command.")
+SWITCHES = ("FACTORY_UNATTENDED", "CLAUDE_CODE_SESSION_ID")
 _UNKNOWN = "\0unknown"
 
 
@@ -54,13 +56,13 @@ def _push_names(args: list[str]) -> list[str] | None:
     return push_targets(args, None)
 
 
-def block(ctx: Context, steps: list[Step]) -> str | None:
-    """The deny reason for an unattended command that bypasses land, or None."""
-    if not project.unattended(ctx):
+def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | None:
+    """The deny reason for an unattended session's command that bypasses land, or None."""
+    if not project.unattended(ctx, host):
         return None
     into: str | None = None
     for tokens, cwd in steps:
-        if any("FACTORY_UNATTENDED" in token for token in tokens):
+        if any(switch in token for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
         parsed = git_args(tokens, cwd)
         if parsed is None or (parsed[0] not in CHANGES_BRANCH and parsed[0] != "push"):

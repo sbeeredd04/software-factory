@@ -63,7 +63,7 @@ def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
     held = owned(ctx, str(event.get("session_id") or ""))
-    alone = project.unattended(ctx)
+    alone = project.unattended(ctx, str(event.get("session_id") or ""))
     if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
         if held and not low:
@@ -127,7 +127,7 @@ def fingerprint(ctx: Context, host: str) -> str:
     for record in mine:
         _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
     trees = _worktrees(ctx, {str(r["branch"]) for r in mine if r.get("branch")})
-    if project.unattended(ctx):
+    if project.unattended(ctx, host):
         trees.append(ctx.project)
         for path in sorted((ctx.state / "queue").glob("*.json")):
             _stat(digest, path)

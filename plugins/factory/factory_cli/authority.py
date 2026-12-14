@@ -76,11 +76,13 @@ def irreversible_hits(text: str) -> list[str]:
     return [ident for ident, patterns in _COMPILED if any(p.search(text or "") for p in patterns)]
 
 
-def merge_allowed(ctx: Context) -> bool:
+def merge_allowed(ctx: Context, claim: dict | None = None) -> bool:
     """Land may merge: attended (director-approved land, 2026-12-13), or unattended with the grant.
 
-    An unreadable grants file refuses: it can neither prove attended nor grant the merge."""
-    if not project.unattended(ctx):
+    Unattended when this session is, or when the run's claim was made unattended (claims.take),
+    so a command run under another session id cannot turn the merge attended. An unreadable
+    grants file refuses the unattended merge."""
+    if not project.unattended(ctx) and not (claim or {}).get("unattended"):
         return True
     try:
         return table(ctx)["merge_integration"]

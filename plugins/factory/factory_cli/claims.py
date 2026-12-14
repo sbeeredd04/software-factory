@@ -91,13 +91,19 @@ def check_session(folder: Path, ticket: str, session: str) -> None:
         raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
 
 
-def take(folder: Path, ticket: str, session: str, minutes: int) -> tuple[str, str | None, dict]:
+def take(folder: Path, ticket: str, session: str, minutes: int,
+         unattended: bool = False) -> tuple[str, str | None, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
+    An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
+    a later command under another session id cannot turn the run attended.
     Returns (event, previous session, new claim).
     """
     new: dict = {"session": session, "lease_until": lease_until(minutes)}
     existing = read_lock(folder, ticket)
+    renewing = existing is not None and existing.get("session") == session
+    if unattended or (renewing and existing.get("unattended") is True):
+        new["unattended"] = True
     host = os.environ.get("CLAUDE_CODE_SESSION_ID") or (
         existing.get("host_session") if existing is not None and existing.get("session") == session else None)
     if host:

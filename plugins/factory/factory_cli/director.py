@@ -2,9 +2,11 @@
 
 Only the director writes it, by hand: protect.py lists it as kernel state, so the guard denies
 the agent's file tools and shell commands on it, and no factory command writes it. It holds
-the standing grants and the unattended switch:
+the standing grants and the integration branch, nothing else; unattended mode is per session
+(autopilot.py):
 
-    unattended = true
+    [run]
+    integration_branch = "dev"
     [authority]
     merge_integration = true
 

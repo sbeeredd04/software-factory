@@ -40,21 +40,17 @@ def test_the_directors_file_grants_the_merge(cli, project):
     assert merge_allowed(cli, project, UNATTENDED) is True
 
 
-def test_factory_unattended_0_does_not_clear_the_directors_switch(cli, project):
+def test_factory_unattended_0_does_not_clear_a_marked_session(cli, project):
     cli(project, "setup")
-    grant(project, "unattended = true\n")
-    assert merge_allowed(cli, project, STAY) is False
-    overrides = project / ".factory" / "overrides.toml"
-    overrides.write_text(overrides.read_text() + "\n[run]\nunattended = false\n")
-    assert merge_allowed(cli, project) is False
+    assert cli(project, "autopilot", "mark", env={"CLAUDE_CODE_SESSION_ID": "ap"})[0] == 0
+    assert merge_allowed(cli, project, {**STAY, "CLAUDE_CODE_SESSION_ID": "ap"}) is False
 
 
-def test_a_corrupt_grants_file_counts_as_unattended_without_a_grant(cli, project):
+def test_a_corrupt_grants_file_grants_nothing(cli, project):
     cli(project, "setup")
     grant(project, "[authority\n")
-    code, data, _ = cli(project, "authority", "check", "merge-integration")
+    code, data, _ = cli(project, "authority", "check", "merge-integration", env=UNATTENDED)
     assert code == 1 and data["error"]["code"] == "corrupt_config"
-    assert cli(project, "status")[1]["unattended"] is True
 
 
 def test_the_agent_cannot_write_the_grants_file(cli, project):
