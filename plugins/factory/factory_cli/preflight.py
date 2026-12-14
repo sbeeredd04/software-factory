@@ -74,7 +74,7 @@ def _probe(ctx: Context, name: str) -> dict:
 
 
 def base_sha(ctx: Context) -> str:
-    branch = str(config.load(ctx)["run"]["integration_branch"])
+    branch = config.integration_branch(ctx)
     for ref in (f"refs/heads/{branch}", "HEAD"):
         ok, out = _run(["git", "rev-parse", "--verify", "-q", ref], ctx.project)
         if ok:

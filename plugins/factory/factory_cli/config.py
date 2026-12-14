@@ -17,6 +17,7 @@ from factory_cli.common import Context, FactoryError
 
 DEFAULTS_FILE = "defaults.toml"
 OVERRIDES_FILE = "overrides.toml"
+GRANTS_FILE = "authority.toml"  # the director's file (director.py)
 
 
 def _read_toml(path: Path) -> dict:
@@ -69,16 +70,35 @@ def load(ctx: Context) -> dict:
 
     run.integration_branch is the branch the guard protects and land merges into, so it comes
     only from the director's .factory/authority.toml ([run] integration_branch) or the defaults,
-    never from overrides.toml, which the agent can reach (factory config set-checks)."""
+    never from overrides.toml, which the agent can reach (factory config set-checks).
+    An unreadable authority.toml leaves it None: no branch is safe to assume, so the guard treats
+    every branch as the integration branch and land refuses (integration_branch())."""
     base = defaults(ctx)
     merged = deep_merge(base, overrides(ctx))
-    grants_file = ctx.state / "authority.toml"  # director.GRANTS_FILE; director imports this module
-    director_run = _read_toml(grants_file).get("run") if grants_file.is_file() else None
-    branch = (director_run or {}).get("integration_branch") if isinstance(director_run, dict) else None
+    try:
+        director_run = director_table(ctx).get("run")
+        fallback = (base.get("run") or {}).get("integration_branch")
+    except FactoryError:
+        director_run, fallback = None, None
+    branch = director_run.get("integration_branch") if isinstance(director_run, dict) else None
     if isinstance(merged.get("run"), dict):
-        merged["run"]["integration_branch"] = branch if isinstance(branch, str) and branch else (
-            base.get("run") or {}).get("integration_branch")
+        merged["run"]["integration_branch"] = branch if isinstance(branch, str) and branch else fallback
     return merged
+
+
+def director_table(ctx: Context) -> dict:
+    """The director's .factory/authority.toml; {} when absent. A corrupt file raises corrupt_config."""
+    path = ctx.state / GRANTS_FILE
+    return _read_toml(path) if path.is_file() else {}
+
+
+def integration_branch(ctx: Context) -> str:
+    """run.integration_branch, refused when the director's file cannot be read."""
+    branch = load(ctx)["run"].get("integration_branch")
+    if not isinstance(branch, str) or not branch:
+        raise FactoryError("corrupt_grants", f".factory/{GRANTS_FILE} is unreadable, so the integration branch is "
+                           "unknown; park the run: the file is the director's to fix")
+    return branch
 
 
 def _unknown(base: dict, top: dict, prefix: str) -> list[str]:

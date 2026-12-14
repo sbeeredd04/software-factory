@@ -21,9 +21,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from factory_cli import config
-from factory_cli.common import Context
+from factory_cli.common import Context, FactoryError
 
-GRANTS_FILE = "authority.toml"
+GRANTS_FILE = config.GRANTS_FILE
 
 
 def path(ctx: Context) -> Path:
@@ -31,6 +31,17 @@ def path(ctx: Context) -> Path:
 
 
 def grants(ctx: Context) -> dict:
-    """The file's contents; {} when absent. A corrupt file raises FactoryError(corrupt_config)."""
-    file = path(ctx)
-    return config._read_toml(file) if file.is_file() else {}
+    """The file's contents; {} when absent or unreadable: a corrupt file grants nothing, makes every
+    session unattended (project.unattended) and is reported by doctor (corrupt_grants)."""
+    try:
+        return config.director_table(ctx)
+    except FactoryError:
+        return {}
+
+
+def readable(ctx: Context) -> bool:
+    try:
+        config.director_table(ctx)
+    except FactoryError:
+        return False
+    return True

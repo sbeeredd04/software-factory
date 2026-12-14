@@ -139,7 +139,7 @@ Dependency rules:
 
 - **Lanes (approved by the director, 2026-12-13):** a lane worktree's own tracked `.factory/` is a copy from when its branch was cut; the kernel neither reads nor writes it (AD-4, state root). Run records, tickets and intent for lane work are written in the main worktree and committed there, not on the lane branch.
 - **Defaults:** they ship in `plugins/factory/defaults.toml`.
-- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key. One exception: `run.integration_branch`, the branch the guard protects and `land` merges into, comes only from the director's `.factory/authority.toml` (`[run] integration_branch`) or the defaults; a value in `overrides.toml` is ignored.
+- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key. One exception: `run.integration_branch`, the branch the guard protects and `land` merges into, comes only from the director's `.factory/authority.toml` (`[run] integration_branch`) or the defaults; a value in `overrides.toml` is ignored. When `authority.toml` does not parse, the branch is unknown: the guard applies its unattended rules to every branch, and `land` and `preflight` refuse with `corrupt_grants`.
 - **Unknown keys:** doctor reports an unknown key in overrides. It is never dropped.
 - **Check commands:** `factory config set-checks [--test CMD]... [--lint CMD]...` atomically rewrites only the `[checks]` table of `overrides.toml`.
   - The `[checks]` block (its header line through its last key line) is rewritten whole, so comments and other keys inside it are dropped. Every other byte of the file stays as it was, comments and other tables included; the file and the table are created when missing. A commented `# [checks]` template block is left as it is.
@@ -288,7 +288,7 @@ Dependency rules:
     - `status_bytes` is the measured status line of the project plus its newline.
     - `start_bytes` counts skill frontmatter descriptions (and `when_to_use`) plus `status_bytes`.
     - `full_bytes` adds every SKILL.md and reference.
-  - **Unattended mode:** per Claude Code session, so a person's session in the same project keeps normal behaviour. A session is unattended when its process has `FACTORY_UNATTENDED=1` or its id is marked in `.factory/autopilot/sessions.json`. The launcher starts Claude Code with `FACTORY_UNATTENDED=1`, and `factory status --hook` marks the SessionStart event's `session_id`, again after `/clear`, a resume or a compaction; hooks inside a subagent carry the main session's id. `overrides.toml` and `authority.toml` are not sources. It fails closed: no source clears another, nothing removes a mark, and an unreadable mark store counts as unattended for every session. A claim made unattended stays so (`unattended` in the lock), and `land` reads it. `factory status` then prints `"unattended": true` (it always prints the key) and the line includes "Unattended: questions park the run; no capture detours." Skills read the flag: a question parks the run instead of waiting for an answer, and the loop takes no capture detours.
+  - **Unattended mode:** per Claude Code session, so a person's session in the same project keeps normal behaviour. A session is unattended when its process has `FACTORY_UNATTENDED=1` or its id is marked in `.factory/autopilot/sessions.json`. The launcher starts Claude Code with `FACTORY_UNATTENDED=1`, and `factory status --hook` marks the SessionStart event's `session_id`, again after `/clear`, a resume or a compaction; hooks inside a subagent carry the main session's id. `overrides.toml` and `authority.toml` are not sources. It fails closed: no source clears another, nothing removes a mark, and an unreadable mark store or `authority.toml` counts as unattended for every session. A claim made unattended stays so (`unattended` in the lock), and `land` reads it. `factory status` then prints `"unattended": true` (it always prints the key) and the line includes "Unattended: questions park the run; no capture detours." Skills read the flag: a question parks the run instead of waiting for an answer, and the loop takes no capture detours.
 
 ### AD-13: Skill craft and evals
 
@@ -437,6 +437,7 @@ Doctor fault codes:
 | `version_mismatch` | `installed.json` core_version differs from the plugin version |
 | `missing_dependency` | a declared dependency is not present |
 | `corrupt_config` | a config file does not parse |
+| `corrupt_grants` | the director's `authority.toml` does not parse: nothing is granted, every session is unattended and the integration branch is unknown until the director fixes it; never repaired |
 | `unknown_key` | overrides contain a key the defaults do not |
 | `python_version` | Python is older than 3.11 |
 | `unsafe_override` | overrides allow every Bash command or turn off a guard switch |
@@ -478,6 +479,7 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `lane_copy_differs` | a lane's own copy of a frozen example differs from the shared one (approved by the director, 2026-12-13) |
 | `not_landed` | integrate -> report for a lane run with no `landed` event after its pass (approved by the director, 2026-12-13) |
 | `no_integration_checkout` | `land`: no worktree has the integration branch checked out (approved by the director, 2026-12-13) |
+| `corrupt_grants` | `land`, `preflight`: the director's `authority.toml` does not parse, so the integration branch is unknown |
 | `not_a_lane` | `land` was called in the checkout that holds the integration branch (approved by the director, 2026-12-13) |
 | `wrong_branch` | `land`: the lane is not on the run's branch (approved by the director, 2026-12-13) |
 | `lane_dirty` | `land`: the lane has uncommitted changes outside `.factory/` (approved by the director, 2026-12-13) |

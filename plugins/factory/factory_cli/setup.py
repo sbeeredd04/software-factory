@@ -127,6 +127,17 @@ def _config_faults(ctx: Context) -> list[dict]:
             for key in unknown]
 
 
+def _director_faults(ctx: Context) -> list[dict]:
+    """The director's authority.toml: reported, never rewritten (only the director edits it)."""
+    try:
+        config.director_table(ctx)
+    except FactoryError as exc:
+        return [_fault("corrupt_grants", _rel(ctx, ctx.state / config.GRANTS_FILE),
+                       f"{exc.message}; until the director fixes it nothing is granted and every session is unattended",
+                       False)]
+    return []
+
+
 def _override_faults(ctx: Context) -> list[dict]:
     """Overrides that weaken the guard or open all of Bash: reported, never repaired."""
     try:
@@ -212,7 +223,7 @@ def _base_revert_faults(ctx: Context) -> list[dict]:
 
 def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     """Every fault at once, plus static user-level recommendations."""
-    faults = [*_missing_files(ctx), *_config_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
+    faults = [*_missing_files(ctx), *_config_faults(ctx), *_director_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
               *_settings_drift(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
     major, minor = _python_version()

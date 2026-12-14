@@ -50,7 +50,7 @@ def test_a_corrupt_grants_file_grants_nothing(cli, project):
     cli(project, "setup")
     grant(project, "[authority\n")
     code, data, _ = cli(project, "authority", "check", "merge-integration", env=UNATTENDED)
-    assert code == 1 and data["error"]["code"] == "corrupt_config"
+    assert code == 0 and data["allowed"] is False, data
 
 
 def test_the_agent_cannot_write_the_grants_file(cli, project):

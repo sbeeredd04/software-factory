@@ -60,7 +60,7 @@ def _branch(workdir: Path | None) -> str | None:
 
 def _integration(ctx: Context) -> str:
     try:
-        return str(config.load(ctx)["run"]["integration_branch"])
+        return config.integration_branch(ctx)
     except (FactoryError, OSError, KeyError, TypeError):
         return _UNKNOWN
 

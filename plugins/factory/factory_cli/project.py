@@ -15,7 +15,7 @@ import select
 import sys
 from pathlib import Path
 
-from factory_cli import autopilot
+from factory_cli import autopilot, config
 from factory_cli.common import Context, FactoryError, read_json
 
 INSTALLED_FILE = "installed.json"
@@ -89,11 +89,15 @@ def unattended(ctx: Context, host: str | None = None) -> bool:
     Unattended is per Claude Code session (autopilot.py): FACTORY_UNATTENDED=1 in this
     process, or the session `host` (default CLAUDE_CODE_SESSION_ID) is marked in
     .factory/autopilot/sessions.json. overrides.toml and authority.toml are not sources. No
-    source can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable mark store
-    counts as unattended for every session.
+    source can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable mark store or
+    grants file counts as unattended for every session.
     """
     if os.environ.get("FACTORY_UNATTENDED") == "1":
         return True
+    try:
+        config.director_table(ctx)
+    except (FactoryError, OSError):
+        return True  # an unreadable grants file: no grants, and every session unattended
     host = os.environ.get("CLAUDE_CODE_SESSION_ID", "") if host is None else host
     try:
         sessions = autopilot.marked(ctx)

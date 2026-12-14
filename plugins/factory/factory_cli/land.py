@@ -88,7 +88,7 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if record["phase"] != "integrate":
         raise FactoryError("wrong_phase",
                            f"run '{ticket}' is in {record['phase']}; factory land runs after verify passes (phase integrate)")
-    into = str(config.load(ctx)["run"]["integration_branch"])
+    into = config.integration_branch(ctx)
     target = integration_checkout(ctx, into)
     if target == ctx.project.resolve():
         raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
