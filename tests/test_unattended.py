@@ -35,11 +35,11 @@ def test_env_turns_it_on(project, cli):
     assert data["unattended"] is True and data["line"].endswith(SENTENCE)
 
 
-def test_config_turns_it_on(project, cli):
+def test_overrides_do_not_turn_it_on(project, cli):
     set_up(project)
     (project / ".factory" / "overrides.toml").write_text("[run]\nunattended = true\n")
     data = status(project, cli)
-    assert data["unattended"] is True and SENTENCE in data["line"]
+    assert data["unattended"] is False and SENTENCE not in data["line"]
 
 
 def test_not_set_up_still_reports_env(project, cli):
@@ -53,15 +53,10 @@ def test_hook_line_carries_the_sentence(project, cli):
     assert code == 0 and SENTENCE in data["hookSpecificOutput"]["additionalContext"]
 
 
-def test_config_get_default_is_false(project, cli):
-    code, data, _ = cli(project, "config", "get", "run.unattended")
-    assert (code, data["value"]) == (0, False)
-
-
-def test_doctor_does_not_flag_the_key(project, cli):
+def test_doctor_flags_the_ignored_key(project, cli):
     code, _, out = cli(project, "setup")
     assert code == 0, out
     overrides = project / ".factory" / "overrides.toml"
     overrides.write_text(overrides.read_text() + "\n[run]\nunattended = true\n")
     _, data, _ = cli(project, "doctor")
-    assert not [f for f in data["faults"] if f["code"] in ("unknown_key", "corrupt_config")]
+    assert [f for f in data["faults"] if f["code"] == "unknown_key" and "run.unattended" in f.get("detail", str(f))]

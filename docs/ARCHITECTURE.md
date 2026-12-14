@@ -286,7 +286,7 @@ Dependency rules:
     - `status_bytes` is the measured status line of the project plus its newline.
     - `start_bytes` counts skill frontmatter descriptions (and `when_to_use`) plus `status_bytes`.
     - `full_bytes` adds every SKILL.md and reference.
-  - **Unattended mode:** on when the environment has `FACTORY_UNATTENDED=1`, config `run.unattended` is true (default false, in `defaults.toml`), or the director's `.factory/authority.toml` says `unattended = true`. It fails closed: no source clears another, and an unreadable config or grants file counts as unattended. `factory status` then prints `"unattended": true` (it always prints the key) and the line includes "Unattended: questions park the run; no capture detours." Skills read the flag: a question parks the run instead of waiting for an answer, and the loop takes no capture detours.
+  - **Unattended mode:** on when the environment has `FACTORY_UNATTENDED=1` or the director's `.factory/authority.toml` says `unattended = true`; `overrides.toml` is not a source, since the agent can reach it. It fails closed: no source clears another, and an unreadable grants file counts as unattended. `factory status` then prints `"unattended": true` (it always prints the key) and the line includes "Unattended: questions park the run; no capture detours." Skills read the flag: a question parks the run instead of waiting for an answer, and the loop takes no capture detours.
 
 ### AD-13: Skill craft and evals
 

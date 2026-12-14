@@ -291,9 +291,9 @@ def test_corrupt_config_stays_silent(project, cli):
     assert data is None and raw == ""
 
 
-def test_corrupt_config_counts_as_unattended_and_denies_a_commit(project, cli):
+def test_a_corrupt_grants_file_counts_as_unattended_and_denies_a_commit(project, cli):
     (project / ".factory").mkdir()
-    (project / ".factory" / "overrides.toml").write_text("[guard\n")
+    (project / ".factory" / "authority.toml").write_text("[authority\n")
     data, _ = bash(cli, project, "git commit -m wip")
     assert "only factory land" in data["hookSpecificOutput"]["permissionDecisionReason"]
 

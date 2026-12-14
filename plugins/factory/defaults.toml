@@ -8,10 +8,6 @@ default_branch = "main"
 # The branch land merges into and the unattended guard protects. Set it in the director's
 # .factory/authority.toml ([run] integration_branch); a value in overrides.toml is ignored.
 integration_branch = "dev"
-# Unattended mode: a question parks the run instead of waiting, and the loop takes no
-# capture detours. FACTORY_UNATTENDED=1 in the environment, or unattended = true in the
-# director's .factory/authority.toml, turns it on as well; no source turns another off.
-unattended = false
 
 [authority]
 # Standing authority for unattended runs (factory_cli/authority.py). Grants and caps only.

@@ -2,7 +2,7 @@
 
 `status` must never fail hard: any error yields a "not set up" line. `status --hook`
 wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
-FACTORY_UNATTENDED=1, config run.unattended is true, or the director's authority.toml says so.
+FACTORY_UNATTENDED=1 or the director's authority.toml says so (never overrides.toml).
 """
 
 from __future__ import annotations
@@ -83,18 +83,18 @@ def _format_counts(counts: dict[str, int]) -> str:
 def unattended(ctx: Context) -> bool:
     """True when any source says unattended; fails closed and never raises.
 
-    Sources: FACTORY_UNATTENDED=1, config run.unattended, and `unattended = true` in the
-    director's .factory/authority.toml. No source can clear another (FACTORY_UNATTENDED=0
-    does not), and an unreadable config or grants file counts as unattended.
+    Sources: FACTORY_UNATTENDED=1 and `unattended = true` in the director's
+    .factory/authority.toml. overrides.toml is not a source: the agent can reach it. No source
+    can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable grants file counts as
+    unattended.
     """
     if os.environ.get("FACTORY_UNATTENDED") == "1":
         return True
     try:
-        run = config.load(ctx).get("run")
         granted = director.grants(ctx)
     except (FactoryError, OSError):
         return True
-    return (isinstance(run, dict) and run.get("unattended") is True) or granted.get("unattended") is True
+    return granted.get("unattended") is True
 
 
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:
