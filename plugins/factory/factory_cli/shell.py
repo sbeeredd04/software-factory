@@ -17,6 +17,7 @@ WRAPPERS = {"sudo", "command", "env", "nohup", "time", "exec", "builtin"}
 GLOB_CHARS = ("*", "?", "[")
 UNRESOLVABLE = ("$", "`", "{")
 _ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+WRAPPER_VALUE_OPTS = {"-u", "--unset", "-C", "--chdir", "-g", "--group", "--user"}  # env -u NAME, sudo -u USER
 _OPERATOR_CHARS = set("<>&|")
 _GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
 _VAR_RE = re.compile(r"\$(?:\{(HOME|PWD)\}|(HOME|PWD)(?![A-Za-z0-9_]))")
@@ -59,13 +60,14 @@ def is_operator(token: str) -> bool:
 
 def strip_prefix(tokens: list[str]) -> list[str]:
     """Drop leading VAR=value assignments and wrappers such as sudo or env."""
-    index = 0
+    index, wrapped = 0, False
     while index < len(tokens):
         token = tokens[index]
         if _ASSIGN_RE.match(token) or token in WRAPPERS:
             index += 1
-        elif index > 0 and tokens[index - 1] in WRAPPERS and token.startswith("-"):
-            index += 1
+            wrapped = wrapped or token in WRAPPERS
+        elif wrapped and token.startswith("-"):
+            index += 2 if token in WRAPPER_VALUE_OPTS else 1
         else:
             break
     return tokens[index:]

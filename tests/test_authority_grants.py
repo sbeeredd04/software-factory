@@ -96,3 +96,31 @@ def test_the_integration_branch_comes_from_the_director_or_the_defaults(cli, pro
     assert "only factory land" in guard(cli, project, "git merge factory/t1", env=UNATTENDED)
     grant(project, '[run]\nintegration_branch = "main"\n')
     assert cli(project, "config", "get", "run.integration_branch")[1]["value"] == "main"
+
+
+def test_unattended_ref_writes_on_the_integration_branch_are_denied(cli, project):
+    integration(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "factory/t1", str(lane), "dev")
+    for command in ("git update-ref refs/heads/dev HEAD", "git update-ref dev HEAD", "git branch -f dev factory/t1",
+                    "git branch -M factory/t1 dev", "git branch -D dev", "git fetch . factory/t1:dev",
+                    "git fetch origin +refs/heads/x:refs/heads/dev", "git checkout -B dev", "git switch -C dev"):
+        assert "only factory land" in (guard(cli, lane, command, cwd=lane, env=UNATTENDED) or ""), command
+    for command in ("git branch -f factory/t1 HEAD", "git fetch origin", "git fetch origin dev:refs/remotes/origin/dev",
+                    "git update-ref refs/heads/factory/t1 HEAD"):
+        assert guard(cli, lane, command, cwd=lane, env=UNATTENDED) is None, command
+
+
+def test_unattended_dropping_variables_for_factory_or_git_is_denied(cli, project):
+    integration(cli, project)
+    for command in ("env -i factory land t1 --session s", "env - git status", "env -u HOME factory land t1",
+                    "env -uHOME git merge factory/t1", "env --unset=PATH factory status",
+                    "env --ignore-environment bash -c 'factory land t1'"):
+        assert "drops variables" in (guard(cli, project, command, env=UNATTENDED) or ""), command
+    assert guard(cli, project, "env FOO=1 git status", env=UNATTENDED) is None
+    assert guard(cli, project, "env -u HOME git merge factory/t1") is None  # attended: not this rule
+
+
+def test_env_wrapper_options_do_not_hide_the_git_command(cli, project):
+    integration(cli, project)
+    assert "only factory land" in (guard(cli, project, "sudo -u root git merge factory/t1", env=UNATTENDED) or "")
