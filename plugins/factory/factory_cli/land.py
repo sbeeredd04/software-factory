@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, binding, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -156,8 +156,11 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
     conflicts = _out(target, "diff", "--name-only", "--diff-filter=U").splitlines()
     if merged.returncode != 0 or conflicts:
         _abort(target)
-        question = (f"Landing {ticket} on {plan['into']} conflicts in {', '.join(conflicts) or 'the merge'}. "
-                    f"Merge {plan['into']} into {plan['branch']} and resolve it, or rescope; then resume the run.")
+        question = ask.render(
+            f"merge {plan['into']} into {plan['branch']} and resolve the conflict in "
+            f"{', '.join(conflicts) or 'the merge'}, then land {ticket} again",
+            "none", f"{plan['into']} is untouched; the resolution is one more commit on {plan['branch']}",
+            f"{ticket} stays parked; other tickets go on", f"resolve the conflict, or rescope {ticket}?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
     tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)

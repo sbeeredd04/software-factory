@@ -12,15 +12,19 @@ decide and note in the run history.
 
 ## Shape
 
-One question, a recommendation and the evidence. Nothing else.
+Render the question with `factory ask`, which gives exactly these five lines, and pass its
+`text` as the `--question`. Put the evidence (file:line, command output, intent entry id, tier
+reasons) in the report, not in the question.
 
 ```text
-Question: <one decision the director can answer in a word or a line>
-Recommendation: <what you would do and why, in one or two lines>
-Evidence: <file:line, command output, intent entry id, tier reasons>
+Action and target: <one action, on one named thing>
+Cost and time cap: <USD, minutes, or "none">
+Risk and undo: <what can go wrong; how to reverse it, or "cannot be undone">
+Default if no answer: <what you do if no answer comes, and when>
+Yes or no: <one line the director answers>
 ```
 
-Never ask for more than one decision. Never ask the director to run a command; you run
+The default is your recommendation. Never ask for more than one decision. Never ask the director to run a command; you run
 commands yourself, and when one is denied you change approach or state what is blocked.
 
 ## Recording it
