@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, claims, land_approve, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -80,7 +80,7 @@ def integration_checkout(ctx: Context, into: str) -> Path:
                        f"no worktree has {into} checked out; switch the main checkout to {into}, then land again")
 
 
-def _prepare(ctx: Context, ticket: str, session: str) -> dict:
+def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dict:
     """Refuse before any merge unless the run is in integrate and the lane's change is committed."""
     record = runs.load(ctx, ticket)
     if record is None:
@@ -90,7 +90,7 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
         raise FactoryError("wrong_phase",
                            f"run '{ticket}' is in {record['phase']}; factory land runs after verify passes (phase integrate)")
     into = config.integration_branch(ctx)
-    target = integration_checkout(ctx, into)
+    target = integration_checkout(ctx, into) if local else None
     if target == ctx.project.resolve():
         raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
                            "that holds the run's branch")
@@ -217,7 +217,7 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:
     detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
               "already": bool(result.get("already")), "checks": len(result["evidence"]),
-              "approved": bool(plan.get("approved")), "external": bool(plan.get("external"))}
+              "approved": bool(plan.get("approved")), "external": bool(plan.get("external")), "pr": plan.get("pr")}
     runs.log_event(ctx, ticket, session, "landed", detail)
     runs.advance(ctx, ticket, "report", session, f"landed on {plan['into']}", None)
     runs.advance(ctx, ticket, "done", session, "landed", None)
@@ -287,11 +287,13 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str) -> str:
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
     if args.approve:
         return land_approve.handle(args, ctx)
+    if args.remote:
+        return remote.land(ctx, args.ticket, args.session)
     return land(ctx, args.ticket, args.session, args.timeout)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `land ID --session S [--timeout N]` and `land ID --approve`."""
+    """Add `land ID --session S [--remote] [--timeout N]` and `land ID --approve`."""
     parser = sub.add_parser(
         "land", allow_abbrev=False,
         help="merge a verified lane into the integration branch, check the merged tree, then mark the run done",
@@ -302,5 +304,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     who.add_argument("--approve", action="store_true",
                      help="the director's step: approve the merge of the lane head a run stopped at merge-ready "
                           "with; refused in an unattended session")
+    parser.add_argument("--remote", action="store_true",
+                        help="land through a pull request: push the lane, open the pull request, merge it only "
+                             "when factory/verify is green")
     parser.add_argument("--timeout", type=int, help="seconds for each feature test; default checks.timeout_seconds")
     parser.set_defaults(func=_handle)

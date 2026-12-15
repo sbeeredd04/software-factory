@@ -14,7 +14,10 @@ env -, env -u, env -S, exec -c, setpriv --reset-env, sudo, su, doas, runuser), w
 that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper chain in command
 position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
 npx and the like), which would run outside the session's mark. So is `factory land --approve`
-(any abbreviation; land's parser also accepts none), the director's approval of a merge. When
+(any abbreviation; land's parser also accepts none), the director's approval of a merge, and so
+is `factory remote protect`. So is `gh pr merge` and a `gh api` write to a merge, protection,
+ruleset, status or check-run path: unattended, a pull request merges only through factory land
+--remote, on a green factory/verify. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
 
 Threat model. These rules read the Bash command string, so they are defence in depth, not a
@@ -22,11 +25,13 @@ boundary: an agent that wants to can bypass them (a script file, another interpr
 git plumbing not listed here, a path the parser cannot resolve). They stop the honest mistake and
 the obvious shortcut. The hard merge gate is server-side branch protection on the integration
 branch that requires the verifier's status check, so that nothing but a verified merge can land
-there whatever runs on the machine; it belongs to stage 2 (AUTOPILOT-DESIGN).
+there whatever runs on the machine (remote.py, factory remote protect; which identities can
+still bypass it is in ARCHITECTURE.md).
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -50,6 +55,11 @@ AGENT_REASON = ("Unattended, do not start another agent CLI (claude, codex, curs
                 "outside this session's mark and guard. Do the work in this session, or use a subagent.")
 UNMARK_REASON = ("Unattended, no session may clear a session's unattended mark: the marks are the director's. "
                  "Carry on unattended.")
+GH_REASON = ("Unattended, only factory land merges, and only through it: do not merge a pull request with gh, "
+             "and do not change branch protection, rulesets, statuses or check runs. Run factory land ID --session S "
+             "--remote, which merges when factory/verify is green.")
+PROTECT_REASON = ("Unattended, no session may change the merge gate: branch protection is the director's. Carry on "
+                  "with factory next.")
 APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
                   "merge-ready and carry on with factory next.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
@@ -60,6 +70,8 @@ _AGENT_PACKAGES = ("claude-code", "@openai/codex", "cursor-agent")
 _PACKAGE_RUNNERS = {"npx", "bunx", "pnpx", "pnpm", "yarn", "npm", "bun"}
 _BRANCH_FORCE = {"-f", "--force", "-M", "-C", "-D", "-d", "--delete", "-m", "--move", "-c", "--copy"}
 _UNKNOWN = "\0unknown"
+_GATE_PATH = re.compile(r"/(protection|rulesets|statuses|check-runs|merges?)(/|$|\b)")
+_GH_WRITES = ("-f", "-F", "--field", "--raw-field", "--input")
 
 
 def _branch(workdir: Path | None) -> str | None:
@@ -129,6 +141,24 @@ def _starts_agent(tokens: list[str]) -> bool:
         any(package in word for package in _AGENT_PACKAGES) or word in _AGENTS for word in words[1:])
 
 
+def _gh_gate(tokens: list[str]) -> bool:
+    """gh pr merge, or a gh api write to a merge, protection, ruleset, status or check-run path."""
+    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    if not words or Path(words[0]).name != "gh":
+        return False
+    if words[1:3] == ["pr", "merge"]:
+        return True
+    if words[1:2] != ["api"] or not any(_GATE_PATH.search(word) for word in words[2:]):
+        return False
+    for i, word in enumerate(words[2:], start=2):
+        method = word.split("=", 1)[1] if word.startswith("--method=") else (
+            word[2:] if word.startswith("-X") and len(word) > 2 else
+            (words[i + 1] if word in ("-X", "--method") and i + 1 < len(words) else None))
+        if (method and method.upper() != "GET") or word in _GH_WRITES or word.startswith(("-f", "-F", "--field=", "--raw-field=", "--input=")):
+            return True
+    return False
+
+
 def _names(ref: str) -> str:
     ref = ref.lstrip("+")
     return ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
@@ -169,6 +199,10 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return UNMARK_REASON
         if "land" in tokens and any(t.startswith("--approve") for t in tokens):
             return APPROVE_REASON
+        if any(tokens[i:i + 2] == ["remote", "protect"] for i in range(len(tokens) - 1)):
+            return PROTECT_REASON
+        if _gh_gate(tokens):
+            return GH_REASON
         if _clears_env(tokens):
             return ENV_REASON
         parsed = git_args(tokens, cwd)

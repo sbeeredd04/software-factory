@@ -1,0 +1,199 @@
+"""Landing through the remote: push the lane, open a pull request, merge only on a green factory/verify.
+
+`factory land ID --session S --remote` takes the same lane and the same bound verdict as a local
+land (land.py), and the same authority: without the merge grant, unattended, it pushes the lane,
+opens the pull request and stops at merge-ready. With it, it reads the required check
+factory/verify on the pull request: pending waits in integrate, a failure anywhere sends the run
+back to build as a failed verify would, and green merges with --match-head-commit at the bound
+lane head. A lane that lacks the remote integration tip goes back to build without spending an
+attempt: the gate checks the lane head, so the head must already hold what it merges into. Land never force-pushes and never passes --admin; a merge the server refuses is
+reported as merge_blocked and the run stays in integrate.
+
+`factory remote protect` is the director's step: it sets branch protection on the integration
+branch that requires factory/verify from the GitHub Actions app (app id 15368), strict, applied to
+administrators, with force pushes and deletion off. It is refused in an unattended process and
+denied by the guard in a marked session. Which identities can still bypass the gate, and what the
+scratch repository showed, is in ARCHITECTURE.md (Remote land gate).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from factory_cli import authority, claims, config, land_approve, project, runs
+from factory_cli.common import Context, FactoryError
+
+REMOTE = "origin"
+CHECK = "factory/verify"
+ACTIONS_APP_ID = 15368  # the GitHub Actions app; a status from any other identity does not satisfy the pin
+
+
+def _gh(where: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(["gh", *args], cwd=where, input=stdin, capture_output=True, text=True,
+                              stdin=None if stdin is not None else subprocess.DEVNULL)
+    except FileNotFoundError as exc:
+        raise FactoryError("gh_missing", "gh (the GitHub CLI) is not installed or not on PATH") from exc
+
+
+def _said(proc: subprocess.CompletedProcess) -> str:
+    return (proc.stderr + proc.stdout).strip()
+
+
+def _git(where: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
+
+
+def _push(lane: Path, branch: str) -> None:
+    """Push the lane's branch, never forced: a remote branch the lane does not contain is refused."""
+    proc = _git(lane, "push", "-q", REMOTE, f"HEAD:refs/heads/{branch}")
+    if proc.returncode != 0:
+        raise FactoryError("push_refused", f"git push {REMOTE} {branch} was refused (land never forces a push): "
+                           f"{_said(proc)}")
+
+
+def _pull_request(lane: Path, ticket: str, plan: dict) -> int:
+    """The open pull request from the run's branch into the integration branch, opened when missing."""
+    listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "open",
+                 "--json", "number")
+    try:
+        found = json.loads(listed.stdout or "[]") if listed.returncode == 0 else []
+    except json.JSONDecodeError:
+        found = []
+    if found:
+        return int(found[0]["number"])
+    subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
+    made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
+               "--title", f"{ticket}: {subject}", "--body", "\n".join(plan["trailers"]))
+    number = re.search(r"/pull/(\d+)", made.stdout)
+    if made.returncode != 0 or not number:
+        raise FactoryError("gh_failed", f"gh pr create failed: {_said(made)}")
+    return int(number.group(1))
+
+
+def check_state(lane: Path, pr: int) -> str:
+    """pass, fail or pending for every factory/verify entry on the pull request; fail wins."""
+    proc = _gh(lane, "pr", "checks", str(pr), "--json", "name,bucket")
+    try:
+        entries = json.loads(proc.stdout or "[]")
+    except json.JSONDecodeError:
+        entries = []  # gh says "no checks reported" in plain text
+    buckets = {entry.get("bucket") for entry in entries if isinstance(entry, dict) and entry.get("name") == CHECK}
+    if buckets & {"fail", "cancel"}:
+        return "fail"
+    return "pass" if buckets == {"pass"} else "pending"
+
+
+def _remote_tip(lane: Path, into: str) -> str | None:
+    out = _git(lane, "ls-remote", REMOTE, f"refs/heads/{into}").stdout.split()
+    return out[0] if out else None
+
+
+def _held_remotely(lane: Path, head: str, into: str) -> bool:
+    _git(lane, "fetch", "-q", REMOTE, into)
+    return _git(lane, "merge-base", "--is-ancestor", head, "FETCH_HEAD").returncode == 0
+
+
+def _contains(lane: Path, tip: str | None, head: str) -> bool:
+    """The lane head holds the remote integration tip, so merging it changes nothing the gate did not check."""
+    return tip is None or _git(lane, "merge-base", "--is-ancestor", tip, head).returncode == 0
+
+
+def _merge(lane: Path, pr: int, head: str) -> str | None:
+    merged = _gh(lane, "pr", "merge", str(pr), "--merge", "--match-head-commit", head)
+    if merged.returncode != 0:
+        raise FactoryError("merge_blocked", f"the server refused to merge pull request {pr}: {_said(merged)}; "
+                           "land does not bypass branch protection, so the run stays in integrate")
+    view = _gh(lane, "pr", "view", str(pr), "--json", "state,mergeCommit")
+    try:
+        return (json.loads(view.stdout).get("mergeCommit") or {}).get("oid")
+    except (json.JSONDecodeError, AttributeError):
+        return None
+
+
+def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -> dict:
+    return {"ticket": ticket, "session": session, "phase": phase, "into": plan["into"], "lane_head": plan["head"],
+            "binding": plan["binding"], "pr": plan["pr"], "remote": REMOTE, "landed": False, "merge_ready": False,
+            "merge": None, "check": None, "trailers": plan["trailers"], **extra}
+
+
+def land(ctx: Context, ticket: str, session: str) -> dict:
+    """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
+    from factory_cli import land as local  # land imports this module for --remote
+    ticket = runs._check_ticket(ticket)
+    plan = local._prepare(ctx, ticket, session, local=False)
+    lane, head, into = ctx.project, plan["head"], plan["into"]
+    _push(lane, plan["branch"])
+    plan["pr"] = _pull_request(lane, ticket, plan)
+    tip = _remote_tip(lane, into)
+    external = _held_remotely(lane, head, into) or land_approve.contained(ctx, head, into)
+    approved = land_approve.approved(ctx, ticket, head)
+    allowed = authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))
+    if not (approved or external or allowed):
+        runs.log_event(ctx, ticket, session, "merge_ready", {"into": into, "lane_head": head,
+                                                             "binding": plan["binding"], "pr": plan["pr"]})
+        runs.release(ctx, ticket, session)
+        return _result(plan, ticket, session, "integrate", merge_ready=True, next_step=(
+            f"merge-ready: authority.merge_integration is off, so pull request {plan['pr']} waits for the "
+            "director's merge; write the run's status back, then run factory next"))
+    plan.update(approved=approved, external=external)
+    if not external and not _contains(lane, tip, head):
+        runs.advance(ctx, ticket, "build", session, f"{into} moved on {REMOTE}; the lane must contain it", None)
+        return _result(plan, ticket, session, "build", check="behind", next_step=(
+            f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as it will merge: in "
+            f"the lane run git fetch {REMOTE} {into} and git merge {REMOTE}/{into}, resolve, commit, then "
+            f"factory verify {ticket} --session {session}"))
+    state = "pass" if external else check_state(lane, plan["pr"])
+    if state == "pending":
+        return _result(plan, ticket, session, "integrate", check=state, next_step=(
+            f"{CHECK} has not passed on pull request {plan['pr']} yet; when it finishes, run "
+            f"factory land {ticket} --session {session} --remote again"))
+    if state == "fail":
+        runs.land_failed(ctx, ticket, session, "fail", {"into": into, "pr": plan["pr"], "check": CHECK})
+        phase = (runs.load(ctx, ticket) or {}).get("phase")
+        return _result(plan, ticket, session, phase, check=state, next_step=(
+            f"{CHECK} failed on pull request {plan['pr']}: read its log with gh pr checks {plan['pr']}, fix the "
+            f"lane, commit, then factory verify {ticket} --session {session}"))
+    merge = tip if external else _merge(lane, plan["pr"], head)
+    _held_remotely(lane, head, into)
+    local._mark_landed(ctx, ticket, session, plan, tip or "", {"merge": merge, "evidence": [], "already": external})
+    return _result(plan, ticket, session, "done", landed=True, merge=merge, check=state,
+                   next_step="landed; run factory next")
+
+
+def _protection(into: str) -> dict:
+    return {"required_status_checks": {"strict": True, "checks": [{"context": CHECK, "app_id": ACTIONS_APP_ID}]},
+            "enforce_admins": True, "required_pull_request_reviews": None, "restrictions": None,
+            "allow_force_pushes": False, "allow_deletions": False}
+
+
+def protect(ctx: Context, branch: str | None) -> dict:
+    """The director's step: require factory/verify from the Actions app on the integration branch."""
+    if project.unattended(ctx):
+        raise FactoryError("protect_refused", "an unattended session cannot change branch protection; the gate "
+                           "is the director's, set from a shell that is not an autopilot session")
+    into = branch or config.integration_branch(ctx)
+    proc = _gh(ctx.project, "api", "-X", "PUT", f"repos/{{owner}}/{{repo}}/branches/{into}/protection",
+               "--input", "-", stdin=json.dumps(_protection(into)))
+    if proc.returncode != 0:
+        said = _said(proc)
+        code = "protection_unavailable" if "Upgrade to GitHub Pro" in said else "gh_failed"
+        raise FactoryError(code, f"setting branch protection on {into} failed: {said}")
+    return {"branch": into, "check": CHECK, "app_id": ACTIONS_APP_ID, "enforce_admins": True,
+            "hard_only_if": ["the agent's token has no admin on the repository",
+                             "the agent's token cannot write workflow files (no workflow scope or permission)",
+                             "the default branch, whose workflows run on pull_request_target, is protected too"]}
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `remote protect [--branch B]`."""
+    parser = sub.add_parser("remote", help="the server-side merge gate for landing through pull requests")
+    inner = parser.add_subparsers(dest="remote_command", required=True)
+    prot = inner.add_parser("protect", help="the director's step: require factory/verify from the GitHub Actions "
+                            "app on the integration branch; refused in an unattended session")
+    prot.add_argument("--branch", help="branch to protect; default run.integration_branch")
+    prot.set_defaults(func=lambda args, ctx: protect(ctx, args.branch))
