@@ -4,10 +4,11 @@ The Stop hook charges each ended turn. Hook inputs carry no cost (hooks referenc
 so the USD figure is an estimate: the assistant usage in the session transcript, and in its
 subagents' transcripts (<session>/subagents/*.jsonl, each with its own offset), since the last read, each message id counted once, priced at list price (PRICES). The transcript format is not
 documented and the file may lag the last message at Stop, which is then charged at the next
-Stop. An unknown model is priced at the highest rate. Offsets are pruned a whole session at a time (_prune):
-a session no Stop charged in KEEP_DAYS goes, and past KEEP_FILES settled sessions go, oldest first; the
-charging session and the week's unsettled sessions stay. Each keeps the last IDS message ids; settle drops a
-session's ids and keeps its offsets, so a later Stop does not charge the session again. Turns and USD go to the UTC day and, split
+Stop. An unknown model is priced at the highest rate. Offsets are kept one entry per session (_groups),
+each file by its name with its offset and a hash of its last message id; they are pruned a whole session at a
+time (_prune): a session no Stop charged in KEEP_DAYS goes, and past KEEP_FILES settled sessions go, oldest
+first; the charging session and the week's unsettled sessions stay. Settle drops a session's ids and keeps
+its offsets, so a later Stop does not charge the session again. Turns and USD go to the UTC day and, split
 evenly, to the runs the session owns (continuation.owned).
 
 Caps are the director's, in [authority] (spend_cap_run_usd, spend_cap_day_usd, turn_cap_run,
@@ -23,6 +24,7 @@ The documented figure is itself a client-side estimate, but not a transcript par
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from datetime import timedelta
 from pathlib import Path
@@ -33,7 +35,7 @@ from factory_cli.common import Context, FactoryError, file_lock, now, parse_time
 LEDGER = ("autopilot", "fuel.json")
 KEEP_DAYS = 7  # a session no Stop charged for this long loses its offsets
 KEEP_FILES = 2000  # past this many other offsets, settled sessions lose theirs, oldest first
-IDS = 4  # message ids kept per transcript
+IDS = 1  # message ids kept per transcript (a short hash of each)
 # USD per million tokens: input, 5m cache write, 1h cache write, cache read, output.
 # platform.claude.com/docs/en/about-claude/pricing, read 2026-12-14.
 PRICES = {
@@ -86,7 +88,7 @@ def _read(path: Path, seen: dict) -> float:
         message = item.get("message") if isinstance(item, dict) and item.get("type") == "assistant" else None
         if not isinstance(message, dict) or not isinstance(message.get("usage"), dict):
             continue
-        mid = str(message.get("id") or "")
+        mid = _short(str(message.get("id") or ""))
         if mid and mid in ids:
             continue
         ids.add(mid)
@@ -94,6 +96,16 @@ def _read(path: Path, seen: dict) -> float:
         usd += cost(str(message.get("model") or ""), message["usage"])
     seen["ids"] = order[-IDS:]  # a message's lines are adjacent: only the latest can go on past this read
     return usd
+
+
+def _short(mid: str) -> str:
+    """A message id as kept in the ledger: 10 hex digits of its SHA-1, enough to tell adjacent messages apart."""
+    return hashlib.sha1(mid.encode()).hexdigest()[:10] if mid else ""
+
+
+def _name(main: Path, log: Path) -> str:
+    """A transcript's key in its session's entry: "." for the session transcript, else the subagent file name."""
+    return "." if log == main else log.name
 
 
 def _transcripts(main: Path) -> list[Path]:
@@ -136,16 +148,18 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         transcript = event.get("transcript_path")
         session = str(event.get("session_id") or "")
         if isinstance(transcript, str) and transcript:
-            seen = data.setdefault("transcripts", {})
-            mine = []
-            for log in _transcripts(Path(transcript)):
-                offset = seen.pop(str(log), {})  # put back last: the order is the read order
-                offset.update(session=session, at=now())
-                usd += _read(log, offset)
-                seen[str(log)] = offset
-                mine.append(str(log))
-            _prune(seen, mine, session, {sid for sid, entry in data.get("sessions", {}).items()
-                                         if isinstance(entry, dict) and entry.get("estimate") is False})
+            groups, main = _groups(data), Path(transcript)
+            owner = session or transcript
+            group = _take(groups, owner, transcript)
+            for log in _transcripts(main):
+                offset, _, last = str(group["files"].get(_name(main, log)) or "0").partition(":")
+                seen = {"offset": int(offset) if offset.isdigit() else 0, "ids": [last] if last else []}
+                usd += _read(log, seen)
+                group["files"][_name(main, log)] = f"{seen['offset']}:{seen['ids'][-1] if seen['ids'] else ''}"
+            group["at"] = now()
+            groups[owner] = group  # put back last: the order is the charge order
+            _prune(groups, owner, {sid for sid, entry in data.get("sessions", {}).items()
+                                   if isinstance(entry, dict) and entry.get("estimate") is False})
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
@@ -153,37 +167,47 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         write_json(path, data)
 
 
-def _prune(seen: dict, mine: list[str], session: str, settled_ids: set[str]) -> None:
+def _groups(data: dict) -> dict:
+    """The offsets, one entry per session: {"main": transcript path, "at": last charge, "files": {name:
+    "offset:last id hash"}}. An entry in another shape (an older ledger) is dropped: its files are charged again."""
+    groups = data.setdefault("transcripts", {})
+    for key in [key for key, group in groups.items() if not (isinstance(group, dict) and isinstance(group.get("files"), dict))]:
+        groups.pop(key)
+    return groups
+
+
+def _take(groups: dict, owner: str, transcript: str) -> dict:
+    """This session's entry, with the offsets another session id kept for the same transcript (a resume)."""
+    group = groups.pop(owner, None) or {"main": transcript, "files": {}}
+    for key in [key for key, other in groups.items() if other.get("main") == transcript]:
+        group["files"] = {**groups.pop(key)["files"], **group["files"]}
+    group["main"] = transcript
+    return group
+
+
+def _prune(groups: dict, owner: str, settled_ids: set[str]) -> None:
     """Drop offsets a whole session at a time: a session no Stop charged in KEEP_DAYS, then, while more than
     KEEP_FILES other offsets are kept, settled sessions, oldest first. The charging session and the
     unsettled sessions of the week are never dropped, so no running session is charged again. A dropped
     file read again (a session resumed later) is charged again from its start: an overcharge, so a cap
     binds early, never late."""
     cutoff = parse_time(now()) - timedelta(days=KEEP_DAYS)
-    groups: dict[str, list[str]] = {}
-    for key, entry in seen.items():
-        owner = str(entry.get("session") or key)
-        if key not in mine and owner != session:
-            groups.setdefault(owner, []).append(key)
 
-    def last(keys: list[str]) -> float:
+    def last(key: str) -> float:
         try:
-            return max(parse_time(str(seen[key].get("at"))).timestamp() for key in keys)
+            return parse_time(str(groups[key].get("at"))).timestamp()
         except ValueError:
             return 0.0
-    for owner, keys in list(groups.items()):
-        if last(keys) < cutoff.timestamp():
-            for key in groups.pop(owner):
-                seen.pop(key)
-    count = sum(len(keys) for keys in groups.values())
-    settled = [keys for owner, keys in groups.items()
-               if owner in settled_ids or all(seen[key].get("settled") for key in keys)]
-    for keys in sorted(settled, key=last):
+    others = [key for key in groups if key != owner]
+    for key in [key for key in others if last(key) < cutoff.timestamp()]:
+        groups.pop(key)
+    others = [key for key in groups if key != owner]
+    count = sum(len(groups[key]["files"]) for key in others)
+    settled = [key for key in others if key in settled_ids or groups[key].get("settled")]
+    for key in sorted(settled, key=last):
         if count <= KEEP_FILES:
             break
-        for key in keys:
-            seen.pop(key)
-        count -= len(keys)
+        count -= len(groups.pop(key)["files"])
 
 
 def _note_session(data: dict, session: str, usd: float, tickets: list[str]) -> None:
@@ -224,11 +248,10 @@ def settle(ctx: Context, session: str, actual: float, ticket: str | None = None)
                  delta * (share / estimated if estimated > 0 else 1 / len(shares)))
         sessions[session] = {"usd": round(actual, 6), "estimate": False, "day": entry.get("day") or today(),
                              "runs": shares}
-        offsets = data.setdefault("transcripts", {})
-        for seen in offsets.values():
-            if seen.get("session") == session:
-                seen.pop("ids", None)  # settled: keep the offset, so a later Stop cannot charge it all again
-                seen["settled"] = True  # and drop it first when the ledger is over KEEP_FILES
+        group = _groups(data).get(session)
+        if group:  # settled: keep the offsets, so a later Stop cannot charge it all again; drop it first past KEEP_FILES
+            group["files"] = {name: str(kept).partition(":")[0] for name, kept in group["files"].items()}
+            group["settled"] = True
         write_json(path, data)
     return True
 

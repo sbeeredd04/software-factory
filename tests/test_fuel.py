@@ -166,9 +166,10 @@ def test_offsets_expire_after_a_week_and_settle_drops_ids(project, tmp_path, mon
     new = session(tmp_path, "new")
     fuel.charge(ctx, {"session_id": "new", "transcript_path": str(new)}, [])
     kept = fuel.ledger(ctx)["transcripts"]
-    assert str(old) not in kept and str(new) in kept, list(kept)
+    assert list(kept) == ["new"], list(kept)
     assert fuel.settle(ctx, "new", 1.0)
-    assert set(fuel.ledger(ctx)["transcripts"][str(new)]) == {"offset", "session", "at", "settled"}
+    group = fuel.ledger(ctx)["transcripts"]["new"]
+    assert group["settled"] is True and ":" not in group["files"]["."], group
 
 
 def test_unsettled_sessions_of_the_week_are_kept_over_the_file_cap(project, tmp_path, monkeypatch):
@@ -202,7 +203,7 @@ def test_over_the_file_cap_settled_sessions_go_first_and_whole(project, tmp_path
         fuel.charge(ctx, {"session_id": name, "transcript_path": str(session(tmp_path, name, 2))}, [])
         if name == "s":
             fuel.settle(ctx, "s", 1.0)
-    sessions = {seen["session"] for seen in fuel.ledger(ctx)["transcripts"].values()}
+    sessions = set(fuel.ledger(ctx)["transcripts"])
     assert sessions == {"u", "c"}, sessions
 
 
@@ -220,8 +221,34 @@ def test_a_settled_session_that_stops_again_is_still_dropped_first(project, tmp_
     fuel.charge(ctx, {"session_id": "s", "transcript_path": str(late)}, [])
     monkeypatch.setenv("FACTORY_NOW", "2026-12-14T12:00:00Z")
     fuel.charge(ctx, {"session_id": "c", "transcript_path": str(session(tmp_path, "c", 2))}, [])
-    sessions = {seen["session"] for seen in fuel.ledger(ctx)["transcripts"].values()}
+    sessions = set(fuel.ledger(ctx)["transcripts"])
     assert sessions == {"u", "c"}, sessions
+
+
+def test_a_transcript_resumed_under_another_session_id_is_not_charged_again(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    main = session(tmp_path, "a", 2)
+    fuel.charge(ctx, {"session_id": "a", "transcript_path": str(main)}, [])
+    fuel.charge(ctx, {"session_id": "a2", "transcript_path": str(main)}, [])
+    assert fuel.ledger(ctx)["days"]["2026-12-14"]["usd"] == 3 * 24.0
+
+
+def test_a_week_of_sessions_with_many_subagents_keeps_the_ledger_small(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    for n in range(15):
+        main = tmp_path / f"{n:02d}-0123456789abcdef0123456789abcdef.jsonl"
+        main.write_text(json.dumps(entry(f"msg_main{n}")) + "\n", encoding="utf-8")
+        folder = main.with_suffix("") / "subagents"
+        folder.mkdir(parents=True)
+        for k in range(150):
+            lines = [json.dumps(entry(f"msg_01{n:03d}{k:04d}{j:04d}abcdefghijklmnopqr")) for j in range(5)]
+            (folder / f"agent-a{k:016x}.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        fuel.charge(ctx, {"session_id": f"0123456789abcdef-{n:02d}", "transcript_path": str(main)}, [])
+    assert ctx.state.joinpath(*fuel.LEDGER).stat().st_size < 200_000
 
 
 def test_one_session_with_many_subagents_keeps_a_small_ledger(project, tmp_path, monkeypatch):
