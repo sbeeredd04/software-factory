@@ -71,7 +71,6 @@ def pick(ctx: Context, session: str | None = None) -> dict:
     records = runs.list_runs(ctx)
     done = {r["ticket"] for r in records if r.get("phase") == "done"}
     skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": []}
-    merge_allowed = authority.merge_allowed(ctx)
 
     def workable(ticket: str) -> bool:
         blockers = _blockers(ctx, ticket, done)
@@ -87,7 +86,7 @@ def pick(ctx: Context, session: str | None = None) -> dict:
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
             continue
-        if not merge_allowed and authority.merge_ready(record):
+        if authority.merge_ready(record) and not authority.merge_allowed(ctx, record):
             skipped["merge_ready"].append(record["ticket"])
             continue
         if _held_by_other(ctx, record["ticket"], session):

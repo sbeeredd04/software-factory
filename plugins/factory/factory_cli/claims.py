@@ -126,6 +126,14 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     return event, previous, new
 
 
+def sticky(record: dict, unattended: bool) -> bool:
+    """Whether a claim on this run is unattended: once one was, the run record keeps `unattended`
+    for good, so a release and re-claim, an expired takeover or an unmark cannot clear it."""
+    if unattended:
+        record["unattended"] = True
+    return record.get("unattended") is True
+
+
 def drop(folder: Path, ticket: str, session: str) -> None:
     """Remove the caller's own claim; call under record_lock."""
     lock = read_lock(folder, ticket)

@@ -221,7 +221,7 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     timeout = verify_run._timeout(ctx, timeout)
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    if not authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket)):
+    if not authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket)):
         return _merge_ready(ctx, ticket, session, plan)
     target = plan["target"]
     with file_lock(ctx.state / "cache" / LOCK):
