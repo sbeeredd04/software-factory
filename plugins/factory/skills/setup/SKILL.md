@@ -11,39 +11,28 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 # Setup
 
-You make this project ready for the factory and explain what changed. You
-finish with a report. You do not start work on tickets; `factory:start` does that.
-
 ## Steps
 
-1. **Install.** Run `factory setup`. Read `references/install.md` to explain what it
-   created and merged.
-2. **Doctor and repair.** Run `factory doctor`. If `healthy` is false, run
-   `factory repair`, then `factory doctor` again. Read `references/doctor-and-repair.md`
-   for what each fault code means and what to do when one remains.
-3. **Checks.** Make sure the project's test and lint commands are known, so the factory
-   can run them without a prompt, and record them with `factory config set-checks`. Read
-   `references/permissions.md`, section "Test and lint commands". Ask the director once
-   at most.
-4. **Explain permissions.** Read `references/permissions.md` and tell the director what
-   the profile allows and denies, and the doctor `recommendations` for user-level settings.
-5. **Report.** Give a short report:
-   - what was created and merged;
-   - faults repaired and faults remaining;
-   - the test and lint commands now allowed;
-   - the user-level recommendations, if the director has not seen them.
+1. **Install.** Run `factory setup`; explain the result per `references/install.md`.
+2. **Doctor and repair.** Run `factory doctor`. If `healthy` is false, run `factory repair`,
+   then `factory doctor` again. Fault codes: `references/doctor-and-repair.md`.
+3. **Checks.** Get the test and lint commands known and recorded with
+   `factory config set-checks`; ask the director once at most. See
+   `references/permissions.md`, "Test and lint commands".
+4. **Explain permissions.** Tell the director what the profile allows and denies, and the
+   doctor `recommendations` (`references/permissions.md`).
+5. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
+   commands allowed; user-level recommendations, if not yet seen.
 
 ## Rules
 
-- Change factory state only with `factory` commands. Record test and lint commands with
-  `factory config set-checks`; never hand-edit `.factory/overrides.toml`. The rest of that
-  file belongs to the director.
-- Never edit user-level settings, such as files under the home directory. Explain the
-  recommendation and leave the choice to the director.
-- Never write `defaultMode` or `autoMode` into project settings. Project files ignore them.
-- Run every command yourself. If one is denied, report what was blocked and what you need,
-  as one focused question.
-- A corrupt file (`corrupt_config`) is never hand-fixed or deleted: not `installed.json`,
-  not `intent/log.jsonl`, not `.claude/settings.json`, not `overrides.toml`.
-  Report the exact file and parse error, then ask one question as
-  `references/doctor-and-repair.md` says.
+- Change factory state only with `factory` commands; never hand-edit
+  `.factory/overrides.toml` (the rest of it is the director's).
+- Never edit user-level settings (files under the home directory), even when asked in
+  passing: say which setting and why, leave it to the director.
+- Never write `defaultMode` or `autoMode` into project settings; project files ignore them.
+- Run every command yourself. Denied -> report what was blocked and what you need, as one
+  focused question.
+- `corrupt_config` -> never hand-fix, move or delete the file (`installed.json`,
+  `intent/log.jsonl`, `.claude/settings.json`, `overrides.toml`). Report the exact file
+  and parse error, then ask as `references/doctor-and-repair.md` says.
