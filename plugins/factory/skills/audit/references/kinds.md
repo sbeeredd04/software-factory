@@ -34,30 +34,16 @@ followed. It needs `cites` with both file and line. Two rules that say the same 
 
 ## comments
 
-Candidates: every `todo_no_ticket` (a TODO, FIXME, XXX or HACK with no ticket or link), every
-`bare_suppression` (noqa, type: ignore, eslint-disable and the like with no code and no reason
-on the line or the line above) and every `code_only_suppression` (an error code but no reason;
-listed unless `audit.code_is_reason` is true). Read for: `restates_code`, `commented_code`,
-`stale_comment`. Licence headers, docstrings, JSDoc, examples, tool directives and comments
-that give a reason are never findings. Judge: a commented-out block kept on purpose says why
-next to it; a reason in the adjacent comment is not a restatement.
+Candidates and read-for classes are listed with the reading rules below.
 
 ## docs
 
-Candidates: the same reference rules as `instructions`, over every other tracked Markdown file
-(CHANGELOG is skipped), plus `unknown_subcommand` and `unknown_flag` (the repo's own CLI invoked
-with a subcommand or flag the source never declares). Read for: `removed_symbol`,
-`unknown_prop`, `wrong_fact`. Judge: a path in an example or a placeholder is not stale; a
-name defined in tool config (tox env, pyproject, package.json scripts) is not stale. Commands
-in fenced blocks are checked; prose in them is not.
+The same reference rules as `instructions`, over every other tracked Markdown file, plus the
+CLI rules; the full list is with the reading rules below.
 
 ## deadcode
 
-Candidates: `unreferenced` (a Python function, class or method, or a JavaScript function or class,
-named nowhere else in the repo; comments and export lists do not count as uses),
-`unreferenced_module` (a JavaScript file that exports code no file imports) and
-`unused_dependency` (a dependency of any package.json that no file under it imports).
-`doubt` lists names reached by string, decorator, base-class override or a run-time lookup
-anywhere in the repo: make one a finding only when you can show it is unreachable; report
-the rest with confidence `doubt`. Entry points named in
-packaging files, names in `__all__` and public or back-compat re-exports are never dead.
+Candidates cover Python functions, classes and methods, JavaScript functions, classes and
+modules, and package.json dependencies. `doubt` lists names reached by string, decorator,
+base-class override or a run-time lookup: make one a finding only when you can show it is
+unreachable; report the rest with confidence `doubt`.

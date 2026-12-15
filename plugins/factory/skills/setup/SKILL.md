@@ -11,7 +11,7 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 # Setup
 
-You make this project ready for the factory and explain what changed (R2, R3, R15). You
+You make this project ready for the factory and explain what changed. You
 finish with a report. You do not start work on tickets; `factory:start` does that.
 
 ## Steps

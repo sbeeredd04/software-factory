@@ -124,5 +124,5 @@ Tests count as users of code.
 Never findings: entry points named in package manifests, bin fields, scripts, HTML script tags
 or framework conventions; public API that the package exports for outside users (the
 main/exports entry and what it re-exports); test functions; names reached by string lookup,
-decorators, registries, base-class overrides or reflection. When a name might be reached
-dynamically and you cannot prove it unreachable, report it with confidence `doubt`.
+decorators, registries, base-class overrides or reflection, unless you can show them
+unreachable; report those with confidence `doubt`.

@@ -3,7 +3,7 @@
 Read this when you write the files under `.factory/tickets/<id>/examples/`.
 
 The examples are the checks the change is judged by. Once frozen, the implementer cannot
-edit them (ARCHITECTURE.md AD-7), so write them now, before any code exists.
+edit them, so write them now, before any code exists.
 
 ## What to write
 
@@ -29,7 +29,7 @@ edit them (ARCHITECTURE.md AD-7), so write them now, before any code exists.
 
 ## Make each case runnable
 
-The verifier runs these cases in a fresh subagent without write access (ARCHITECTURE.md AD-9). A case
+The verifier runs these cases in a fresh subagent without write access. A case
 it cannot run is no check at all.
 
 - Prefer an executable check in the project's own test style: a test file, a shell script

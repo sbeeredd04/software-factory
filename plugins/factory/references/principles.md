@@ -1,9 +1,7 @@
 # Factory principles
 
-The factory's own principles, condensed from `docs/PRINCIPLES.md` in the factory
-repository. Cite them by number ("factory principle 7"). They ship with the plugin and are
-never copied into a project's intent record (ARCHITECTURE.md AD-6). A project's own principles are
-`type: principle` entries in its intent record.
+The factory's own principles. Cite them by number ("factory principle 7"); never copy them
+into a project's intent record, where a project's own principles are `type: principle` entries.
 
 1. **Intent is the reference.** Every check, review and decision traces back to what the
    director means: the spec, the prompts since, and the project's principles. When what was

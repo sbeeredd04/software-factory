@@ -14,8 +14,8 @@ request against it.
 
 ## 2. Commit the factory records
 
-The ticket, its frozen examples, the intent record and the run record are tracked
-(ARCHITECTURE.md AD-5), and the pull request must carry them. Intake leaves the ticket and intent
+The ticket, its frozen examples, the intent record and the run record are tracked,
+and the pull request must carry them. Intake leaves the ticket and intent
 uncommitted, and the kernel rewrites the run record on every `factory run` call, which
 leaves the tree dirty and blocks a rebase. Before you rebase or push, commit them together
 on the run's branch:

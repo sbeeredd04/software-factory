@@ -31,7 +31,7 @@ commands yourself, and when one is denied you change approach or state what is b
 
 ## Recording it
 
-Park only through a legal transition (ARCHITECTURE.md AD-8), always with `--question`:
+Park only through a legal transition, always with `--question`:
 
 - From `intake`, `plan` or `build`:
   `factory run advance <id> parked --session <session> --question "<the question>"`.

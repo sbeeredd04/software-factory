@@ -14,7 +14,7 @@ allowed-tools: Bash(factory *) Read Glob Grep
 Your job: keep the project's principles current, with the director's approval for each one.
 A project principle is a `type: principle` entry in the intent record. The factory's own
 principles ship in `../../references/principles.md` and are cited by number, never copied
-into the project (ARCHITECTURE.md AD-6).
+into the project.
 
 You record nothing the director has not approved. You change the intent record only through
 `factory intent` commands; the log is append-only, so a change is a new entry that supersedes

@@ -1,7 +1,7 @@
 # Intake through BMad
 
 Read this when BMad is installed in the project. BMad v7's product owner, Sofia (skill
-`bmad-agent-po`), writes the requirements; the factory then freezes them (ARCHITECTURE.md AD-14).
+`bmad-agent-po`), writes the requirements; the factory then freezes them.
 
 ## Is BMad installed?
 

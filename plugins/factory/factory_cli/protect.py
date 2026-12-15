@@ -19,16 +19,17 @@ FROZEN_REASON = (
     "Examples for ticket {ticket} are frozen. To change one, append an intent entry "
     "(factory intent append) and re-run intake for the ticket; do not edit {path} directly."
 )
-KERNEL_REASON = (
-    "{path} is factory kernel state. Change it only through factory commands: "
-    "factory run for run records, factory intent append and factory intent render for intent, "
-    "factory setup or factory repair for installed.json, factory feature for features.json, "
-    "factory profile prove for profile/recipe.toml, factory principle prove for profile/principle-checks.json "
-    "and profile/breaks/, factory audit save for audit reports "
-    "(drafts go in .factory/audit/drafts/), factory preflight and the other kernel commands for cache/, "
-    "factory queue for queue/, factory autopilot mark for autopilot/. "
-    "authority.toml holds the director's grants: only the director edits it, by hand. "
-    "Do not write, move or delete it directly."
+KERNEL_REASON = "{path} is factory kernel state. Change it only through {way}; do not write, move or delete it directly."
+# The command that owns each kernel path, longest prefix first; "" is .factory itself.
+KERNEL_WAYS = (
+    ("runs", "factory run"), ("intent", "factory intent append and factory intent render"),
+    ("installed.json", "factory setup or factory repair"), ("features.json", "factory feature"),
+    ("profile/recipe.toml", "factory profile prove"),
+    ("profile/principle-checks.json", "factory principle prove"), ("profile/breaks", "factory principle prove"),
+    ("audit", "factory audit save (drafts go in .factory/audit/drafts/)"),
+    ("cache", "the kernel commands that use it, such as factory preflight"), ("queue", "factory queue"),
+    ("autopilot", "factory autopilot mark"),
+    ("authority.toml", "the director, by hand: it holds the director's grants"),
 )
 KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml",
                 "profile/principle-checks.json", "profile/breaks", "authority.toml")
@@ -71,6 +72,19 @@ def _frozen_tickets(ctx: Context, path: Path) -> list[str]:
 
 def _kernel(ctx: Context, path: Path) -> bool:
     """Kernel state in the shared .factory/ or, in a lane, in the lane's own copy."""
+    return _kernel_rel(ctx, path) is not None
+
+
+def _way(rel: str) -> str:
+    """The factory command that owns a kernel path, for the deny reason."""
+    for prefix, way in KERNEL_WAYS:
+        if rel == prefix or rel.startswith(f"{prefix}/"):
+            return way
+    return "factory commands"
+
+
+def _kernel_rel(ctx: Context, path: Path) -> str | None:
+    """The path relative to .factory when it is kernel state, else None."""
     for root in {ctx.state, ctx.local_state}:
         try:
             rel = path.relative_to(root.resolve(strict=False)).as_posix()
@@ -78,17 +92,18 @@ def _kernel(ctx: Context, path: Path) -> bool:
             continue
         rel = "" if rel == "." else rel
         if rel.startswith(DRAFTS):
-            return False  # the audit skill writes its drafts here with a file tool
+            return None  # the audit skill writes its drafts here with a file tool
         if rel in KERNEL_DIRS or rel in KERNEL_FILES or rel.startswith((*KERNEL_TREES, *(f"{f}/" for f in KERNEL_FILES))):
-            return True
-    return False
+            return rel
+    return None
 
 
 def protected_block(ctx: Context, path: Path) -> str | None:
     """The deny reason when writing, moving or deleting path would change protected state."""
     resolved = path.resolve(strict=False)
-    if _kernel(ctx, resolved):
-        return KERNEL_REASON.format(path=path)
+    rel = _kernel_rel(ctx, resolved)
+    if rel is not None:
+        return KERNEL_REASON.format(path=path, way=_way(rel))
     for ticket in _frozen_tickets(ctx, resolved):
         if _ticket_frozen(ctx, ticket):
             return FROZEN_REASON.format(ticket=ticket, path=path)

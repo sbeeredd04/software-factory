@@ -26,4 +26,4 @@ Run `factory run show <id>`. An error with code `not_found` is normal: begin cre
   with the ticket id or PR number, whatever the phase.
 - **Frozen examples changed.** When verify returns `mismatch`, someone changed frozen
   examples. Report the mismatched paths and stop; changing an example after freeze takes a new
-  intent entry (ARCHITECTURE.md AD-7).
+  intent entry.
