@@ -4,8 +4,13 @@ A run claimed unattended without authority.merge_integration stops at merge-read
 stays in integrate. Two ways move it on, both checked by `factory next` and `factory land`:
 
 - `factory land ID --approve`, from the director's own shell, records a one-shot approval of the
-  lane head that stopped at merge-ready. It is refused in an unattended process and denied by the
-  guard in a marked session. The approval lives in .factory/autopilot/approvals.json, kernel
+  lane head that stopped at merge-ready. It is refused in an unattended process, without a
+  terminal on stdin, and while autopilot is active (active()); the guard denies it in a marked
+  session. An approval also counts only while autopilot is not active, so a marked session that
+  drops its session id cannot approve its own merge and land it: while autopilot runs, the
+  director approves by merging (the pull request on GitHub, or a merge commit locally), which
+  land records as landed externally. Neither check is a hard gate (a process can write kernel
+  state or open a pseudo-terminal); branch protection is (remote.py). The approval lives in .factory/autopilot/approvals.json, kernel
   state a lane cannot carry (land refuses it), holds only while the lane head is unchanged, and is
   cleared when the run lands.
 - Landed externally: the integration branch already contains the lane head (someone merged it
@@ -16,9 +21,10 @@ stays in integrate. Two ways move it on, both checked by `factory next` and `fac
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 
-from factory_cli import authority, project, runs
+from factory_cli import authority, autopilot, claims, project, runs
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 STORE = ("autopilot", "approvals.json")
@@ -36,9 +42,30 @@ def lane_head(record: dict) -> str | None:
     return None
 
 
+def active(ctx: Context, ignore: str | None = None) -> bool:
+    """Autopilot is active: this process is unattended, any session is marked (an unreadable store
+    counts), or another run holds an unexpired unattended claim. Never raises."""
+    if os.environ.get("FACTORY_UNATTENDED") == "1":
+        return True
+    try:
+        if autopilot.marked(ctx):
+            return True
+    except (FactoryError, OSError):
+        return True
+    folder = runs.runs_dir(ctx)
+    for path in sorted(folder.glob("*.lock")) if folder.is_dir() else []:
+        if path.name.startswith(".") or path.stem == ignore:
+            continue
+        lock = claims.read_lock(folder, path.stem) or {}
+        if lock.get("unattended") is True and not claims.expired(lock):
+            return True
+    return False
+
+
 def approved(ctx: Context, ticket: str, head: str | None) -> bool:
+    """The director approved this lane head, and autopilot is not active (the run's own claim aside)."""
     path = _path(ctx)
-    if not head or not path.is_file():
+    if not head or not path.is_file() or active(ctx, ignore=ticket):
         return False
     try:
         entry = read_json(path).get("approvals", {}).get(ticket)
@@ -77,6 +104,12 @@ def approve(ctx: Context, ticket: str) -> dict:
     if project.unattended(ctx):
         raise FactoryError("approve_refused", "an unattended session cannot approve a merge; approvals are the "
                            "director's, given from a shell that is not an autopilot session")
+    autopilot.require_terminal("approve_refused", "land --approve")
+    if active(ctx, ignore=ticket):
+        raise FactoryError("autopilot_active", "autopilot is active (a marked session, an unattended process or "
+                           "an unattended claim), so an approval would not count: merge the pull request on GitHub, "
+                           "or merge the lane with a merge commit, and land records it as landed externally; or "
+                           "stop autopilot and unmark its sessions (factory autopilot unmark ID) first")
     record = runs.load(ctx, ticket)
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'")

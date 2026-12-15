@@ -31,7 +31,7 @@ def fake_claude(tmp_path: Path, cost: float) -> tuple[dict, Path]:
 
 
 def tick(cli, project: Path, env: dict) -> dict:
-    code, data, _ = cli(project, "autopilot", "wake", env=env)
+    code, data, _ = cli(project, "autopilot", "wake", env=env, tty=True)
     assert code == 0, data
     return data
 

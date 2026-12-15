@@ -10,7 +10,9 @@ Each tick first reads finished results: a total_cost_usd with a session_id (the 
 --output-format json result) replaces that session's transcript estimate in the fuel ledger. CMD comes only from
 the command line of the schedule the director installs, never from a project file the agent can
 edit, because the waker runs it outside the guard. For the same reason the tick refuses
-(wake_refused) in an unattended process, and the guard denies it in a marked session.
+(wake_refused) in an unattended process and, inside Claude Code (CLAUDECODE or a claude ancestor),
+without a terminal on stdin, and the guard denies it in a marked session. The terminal check is
+defence in depth, not a hard gate; the launchd job and the loop have no terminal and no claude ancestor.
 
 `factory autopilot waker --print launchd|loop` prints that schedule: a launchd property list
 (StartInterval, see man launchd.plist) or a POSIX shell loop. It loads nothing. The default CMD is
@@ -35,8 +37,9 @@ import os
 import plistlib
 import shlex
 import subprocess
+from pathlib import Path
 
-from factory_cli import fuel
+from factory_cli import autopilot, fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
 
 BEAT = ("autopilot", "heartbeat.json")
@@ -187,12 +190,34 @@ def schedule(ctx: Context, fmt: str, interval: int, command: str | None, stale: 
     return {"format": fmt, "label": label, "interval": interval, "text": text, "loaded": False}
 
 
+def _under_claude() -> bool:
+    """A claude process is among this process's ancestors (ps; an unreadable table counts as yes)."""
+    pid = os.getppid()
+    for _ in range(64):
+        if pid <= 1:
+            return False
+        try:
+            proc = subprocess.run(["ps", "-o", "ppid=,comm=", "-p", str(pid)], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return True
+        parts = proc.stdout.split(None, 1)
+        if proc.returncode != 0 or len(parts) != 2 or not parts[0].isdigit():
+            return True
+        if Path(parts[1].strip()).name == "claude":
+            return True
+        pid = int(parts[0])
+    return True
+
+
 def _tick(args: argparse.Namespace, ctx: Context) -> dict:
     from factory_cli import project  # project imports this module for the SessionStart beat
 
     if project.unattended(ctx):
         raise FactoryError("wake_refused", "an unattended session cannot run the re-waker's tick: it launches a "
                            "command outside the guard; the schedule runs it from the director's environment")
+    if not autopilot.terminal() and (os.environ.get("CLAUDECODE") or _under_claude()):
+        raise FactoryError("wake_refused", "inside Claude Code the re-waker's tick needs a terminal on stdin: it is "
+                           "the director's, run by the schedule they installed (launchd or the loop) or from their shell")
     return wake(ctx, args.command, args.stale_minutes, args.max_per_day, args.max_turns)
 
 

@@ -40,7 +40,7 @@ def wait_for(path: Path) -> str:
 
 
 def wake(cli, project: Path, command: str, env: dict, *extra: str) -> dict:
-    code, data, _ = cli(project, "autopilot", "wake", "--command", command, *extra, env=env)
+    code, data, _ = cli(project, "autopilot", "wake", "--command", command, *extra, env=env, tty=True)
     assert code == 0, data
     return data
 
@@ -143,6 +143,29 @@ def test_an_unattended_process_cannot_run_the_tick(cli, project, tmp_path):
         assert code == 1 and data["error"]["code"] == "wake_refused", data
     time.sleep(0.5)
     assert not marker.exists()
+
+
+def test_inside_claude_code_the_tick_wants_a_terminal(cli, project, tmp_path):
+    with_work(cli, project)
+    command, marker = stub(tmp_path)
+    code, data, _ = cli(project, "autopilot", "wake", "--command", command, env={"CLAUDECODE": "1", **LATE}, stdin="")
+    assert code == 1 and data["error"]["code"] == "wake_refused", data
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
+def test_the_ancestor_walk_finds_claude_and_stops_at_init(monkeypatch):
+    from factory_cli import waker
+
+    def table(chain):
+        def run(args, **_kwargs):
+            return subprocess.CompletedProcess(args, 0, chain[int(args[-1])], "")
+        return run
+    monkeypatch.setattr(waker.os, "getppid", lambda: 30)
+    monkeypatch.setattr(waker.subprocess, "run", table({30: "20 /bin/zsh\n", 20: "1 /usr/bin/login\n"}))
+    assert waker._under_claude() is False
+    monkeypatch.setattr(waker.subprocess, "run", table({30: "20 /bin/zsh\n", 20: "10 claude\n"}))
+    assert waker._under_claude() is True
 
 
 def test_unattended_the_guard_denies_the_tick(cli, project):

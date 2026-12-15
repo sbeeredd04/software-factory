@@ -179,7 +179,7 @@ def test_remote_protect_pins_the_check_to_the_actions_app_and_enforces_admins(cl
     script = json.loads((tmp_path / "gh.json").read_text())
     script["api -X"] = ["{}", 0]
     (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
-    code, data, _ = cli(project, "remote", "protect", env=env)
+    code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
     assert code == 0 and data["branch"] == "dev", data
     [put] = [line for line in (tmp_path / "gh.log").read_text().splitlines() if '"PUT"' in line]
     body = json.loads(json.loads(put)["stdin"])
@@ -192,8 +192,16 @@ def test_remote_protect_reports_a_plan_that_refuses_protection(cli, project, tmp
     script = json.loads((tmp_path / "gh.json").read_text())
     script["api -X"] = ['{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}', 1]
     (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
-    code, data, _ = cli(project, "remote", "protect", env=env)
+    code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
     assert code == 1 and data["error"]["code"] == "protection_unavailable", data
+
+
+def test_no_protection_change_without_a_terminal(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    code, data, _ = cli(project, "remote", "protect", env=env, stdin="")
+    assert code == 1 and data["error"]["code"] == "protect_refused", data
+    log = tmp_path / "gh.log"
+    assert not log.is_file() or '"PUT"' not in log.read_text()
 
 
 def test_an_unattended_process_cannot_set_protection(cli, project, tmp_path):

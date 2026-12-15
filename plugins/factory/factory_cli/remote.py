@@ -25,7 +25,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import authority, claims, config, land_approve, pr_tend, project, runs, secret_paths
+from factory_cli import authority, autopilot, claims, config, land_approve, pr_tend, project, runs, secret_paths
 from factory_cli.common import Context, FactoryError
 
 REMOTE = "origin"
@@ -220,6 +220,7 @@ def protect(ctx: Context, branch: str | None) -> dict:
     if project.unattended(ctx):
         raise FactoryError("protect_refused", "an unattended session cannot change branch protection; the gate "
                            "is the director's, set from a shell that is not an autopilot session")
+    autopilot.require_terminal("protect_refused", "remote protect")
     into = branch or config.integration_branch(ctx)
     proc = _gh(ctx.project, "api", "-X", "PUT", f"repos/{{owner}}/{{repo}}/branches/{into}/protection",
                "--input", "-", stdin=json.dumps(_protection(into)))

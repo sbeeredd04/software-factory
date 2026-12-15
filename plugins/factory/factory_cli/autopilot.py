@@ -19,11 +19,27 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 STORE = Path("autopilot") / "sessions.json"
+
+
+def terminal() -> bool:
+    """stdin is a terminal: the director's own shell. Defence in depth, not a hard gate: a process can
+    open a pseudo-terminal for its child, so this only stops a plain call from an agent's Bash tool."""
+    try:
+        return sys.stdin is not None and sys.stdin.isatty()
+    except (ValueError, OSError):
+        return False
+
+
+def require_terminal(code: str, step: str) -> None:
+    if not terminal():
+        raise FactoryError(code, f"{step} is the director's step and needs a terminal on stdin; run it from "
+                           "your own shell, not from an agent's tool or a script")
 
 
 def store_path(ctx: Context) -> Path:
@@ -79,6 +95,7 @@ def _unmark(args: argparse.Namespace, ctx: Context) -> dict:
     if project.unattended(ctx):
         raise FactoryError("unmark_refused", "an unattended session cannot clear a mark; the marks are the "
                            "director's, cleared from a shell that is not an autopilot session")
+    require_terminal("unmark_refused", "autopilot unmark")
     return unmark(ctx, args.session)
 
 

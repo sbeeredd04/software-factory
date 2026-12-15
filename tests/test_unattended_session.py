@@ -90,9 +90,17 @@ def test_the_agent_cannot_forge_or_drop_its_mark(cli, project):
 def test_the_director_unmarks_a_session_from_their_own_shell(cli, project):
     cli(project, "setup")
     mark(cli, project)
-    code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT)
+    code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT, tty=True)
     assert code == 0 and data == {"session": AUTOPILOT, "removed": True}, data
     assert unattended(cli, project, AUTOPILOT) is False
+
+
+def test_no_unmark_without_a_terminal(cli, project):
+    cli(project, "setup")
+    mark(cli, project)
+    code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT, stdin="")
+    assert code == 1 and data["error"]["code"] == "unmark_refused", data
+    assert unattended(cli, project, AUTOPILOT) is True
 
 
 def test_an_unattended_process_cannot_unmark(cli, project):

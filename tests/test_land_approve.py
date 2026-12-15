@@ -1,13 +1,19 @@
 """A sticky unattended run at merge-ready leaves integrate by the director's approval or an external merge.
 
 `factory land ID --approve` is the director's one-shot approval of the lane head that stopped at
-merge-ready; it is refused in an unattended process and denied by the guard in a marked session.
-A lane head the integration branch already contains counts as landed externally.
+merge-ready; it is refused in an unattended process, without a terminal on stdin and while autopilot
+is active, and denied by the guard in a marked session. An approval counts only while autopilot is
+not active, so while it runs the director approves by merging. A lane head the integration branch
+already contains counts as landed externally.
 """
 
 from __future__ import annotations
 
-from conftest import git
+import os
+import subprocess
+import sys
+
+from conftest import CLI, git
 from test_authority import UNATTENDED
 from test_land import TIMEOUT, record
 from test_sticky_unattended import unattended_lane
@@ -21,19 +27,52 @@ def merge_ready(cli, project):
     return lane
 
 
-def test_an_approved_merge_ready_run_is_picked_again_and_lands(cli, project):
+def test_with_autopilot_off_the_director_approves_and_lands(cli, project):
     lane = merge_ready(cli, project)
     head = git(lane, "rev-parse", "HEAD")
-    code, data, _ = cli(project, "land", "t1", "--approve")
+    code, data, _ = cli(project, "land", "t1", "--approve", tty=True)
     assert code == 0 and (data["approved"], data["lane_head"]) == (True, head), data
-    nxt = cli(project, "next", env=UNATTENDED)[1]
-    assert nxt["ticket"] == "t1", nxt
-    assert cli(lane, "run", "claim", "t1", "--session", "t2", env=UNATTENDED)[0] == 0
-    code, data, _ = cli(lane, "land", "t1", "--session", "t2", *TIMEOUT, env=UNATTENDED)
+    assert cli(lane, "run", "claim", "t1", "--session", "t2")[0] == 0
+    code, data, _ = cli(lane, "land", "t1", "--session", "t2", *TIMEOUT)
     assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
     landed = [e for e in record(project, "t1")["history"] if e["event"] == "landed"][-1]
     assert landed["detail"]["approved"] is True, landed
     assert not (project / ".factory" / "autopilot" / "approvals.json").read_text().count("t1")
+
+
+def test_an_approval_does_not_count_while_autopilot_is_active(cli, project):
+    lane = merge_ready(cli, project)
+    assert cli(project, "land", "t1", "--approve", tty=True)[0] == 0
+    nxt = cli(project, "next", env=UNATTENDED)[1]
+    assert nxt["ticket"] is None and "merge-ready" in nxt["reason"], nxt
+    assert cli(lane, "run", "claim", "t1", "--session", "t2", env=UNATTENDED)[0] == 0
+    code, data, _ = cli(lane, "land", "t1", "--session", "t2", *TIMEOUT, env=UNATTENDED)
+    assert code == 0 and (data["landed"], data.get("merge_ready")) == (False, True), data
+
+
+def test_no_approval_while_a_session_is_marked(cli, project):
+    merge_ready(cli, project)
+    mark(cli, project)
+    code, data, _ = cli(project, "land", "t1", "--approve", tty=True)
+    assert code == 1 and data["error"]["code"] == "autopilot_active", data
+
+
+def test_no_approval_without_a_terminal(cli, project):
+    merge_ready(cli, project)
+    code, data, _ = cli(project, "land", "t1", "--approve", stdin="")
+    assert code == 1 and data["error"]["code"] == "approve_refused", data
+
+
+def test_a_marked_session_cannot_approve_by_dropping_its_id_through_a_variable(cli, project):
+    merge_ready(cli, project)
+    mark(cli, project)
+    env = {key: value for key, value in os.environ.items() if key != "FACTORY_UNATTENDED"}
+    env.update(CLAUDE_CODE_SESSION_ID=AUTOPILOT, FACTORY=f"{sys.executable} {CLI} --project {project}")
+    script = 'V=CLAUDE_CODE_SESSION; unset ${V}_ID; F=--approve; $FACTORY land t1 $F'
+    proc = subprocess.run(["/bin/sh", "-c", script], cwd=project, env=env, capture_output=True, text=True,
+                          stdin=subprocess.DEVNULL)
+    assert '"approved": true' not in proc.stdout, proc.stdout
+    assert not (project / ".factory" / "autopilot" / "approvals.json").is_file()
 
 
 def test_an_unattended_process_cannot_approve(cli, project):
@@ -44,14 +83,14 @@ def test_an_unattended_process_cannot_approve(cli, project):
 
 def test_only_a_merge_ready_run_can_be_approved(cli, project):
     lane = unattended_lane(cli, project)
-    code, data, _ = cli(project, "land", "t1", "--approve")
+    code, data, _ = cli(project, "land", "t1", "--approve", tty=True)
     assert code == 1 and data["error"]["code"] == "not_merge_ready", data
     assert lane.is_dir()
 
 
 def test_an_approval_holds_only_for_the_lane_head_it_named(cli, project):
     lane = merge_ready(cli, project)
-    assert cli(project, "land", "t1", "--approve")[0] == 0
+    assert cli(project, "land", "t1", "--approve", tty=True)[0] == 0
     approvals = project / ".factory" / "autopilot" / "approvals.json"
     approvals.write_text(approvals.read_text().replace(git(lane, "rev-parse", "HEAD"), "0" * 40), encoding="utf-8")
     nxt = cli(project, "next", env=UNATTENDED)[1]
