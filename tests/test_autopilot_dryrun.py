@@ -49,7 +49,8 @@ def git_shim(tmp: Path) -> tuple[dict, Path]:
 
 
 def fake_gh(tmp: Path) -> dict:
-    """A gh on PATH that opens pull request 7 and reports factory/verify green; it merges nothing."""
+    """A gh on PATH that opens pull request 7, reports factory/verify green and, once asked to merge, reads the
+    pull request back as MERGED (land marks a run landed only then); it changes no branch."""
     folder = tmp / "gh-bin"
     folder.mkdir()
     gh = folder / "gh"
@@ -57,7 +58,7 @@ def fake_gh(tmp: Path) -> dict:
     gh.chmod(0o755)
     opened = json.dumps({"state": "OPEN", "mergeStateStatus": "CLEAN", "latestReviews": [], "mergeCommit": None})
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": GREEN,
-              "pr merge": ["", 0], "pr view": [opened, 0], "pr view merged": [opened, 0]}
+              "pr merge": ["", 0], "pr view": [opened, 0], "pr view merged": [json.dumps({**json.loads(opened), "state": "MERGED"}), 0]}
     (tmp / "gh.json").write_text(json.dumps(script), encoding="utf-8")
     return {"FAKE_GH": str(tmp / "gh.json"), "FAKE_GH_LOG": str(tmp / "gh.log"), "GH_BIN": str(folder)}
 

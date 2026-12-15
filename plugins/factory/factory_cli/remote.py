@@ -248,7 +248,8 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
             "when it finishes, and factory next picks the run then"))
     merge = merged or tip
     if not external:
-        done, merge = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
+        done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
+        merge = oid or tip
         if not (done or _held_remotely(lane, head, into)):  # landed only on MERGED or the head on the remote
             return _wait(ctx, plan, ticket, session, "merge_queued", (
                 f"the server accepted the merge of pull request {plan['pr']} but has not merged it (a merge "
