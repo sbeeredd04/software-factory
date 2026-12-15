@@ -19,8 +19,8 @@ A lower pull request merged -> `references/merge-order.md` section 2 first.
 
 From the lowest open pull request whose base moved, for slice k with base `<base-k>`:
 
-1. `git status --short` clean; commit any `.factory/` change on the run's branch first, as
-   the loop's integrate step does.
+1. `git status --short` clean; commit intent changes on the run's branch first, as the loop's
+   integrate step does.
 2. `git switch <branch-k>`, then `git merge --ff-only origin/<branch-k>`.
 3. `git merge --no-edit origin/<base-k>`.
 4. Conflict -> `git merge --abort`, leave branches above k untouched, ask naming slice k, the
