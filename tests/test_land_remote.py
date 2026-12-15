@@ -46,7 +46,8 @@ def view(head: str, state: str = "OPEN", reviews: list | None = None, merge_stat
             "reviewDecision": "", "mergeCommit": {"oid": head} if state == "MERGED" else None}
 
 
-def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | None = None) -> tuple[Path, dict]:
+def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | None = None,
+                files: dict | None = None) -> tuple[Path, dict]:
     """A verified lane, origin a bare repository holding dev, and a fake gh scripted with checks."""
     integration(cli, project)
     bare = tmp_path / "origin.git"
@@ -54,7 +55,7 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     git(project, "remote", "add", "origin", str(bare))
     git(project, "push", "-q", "origin", "dev")
     lane = start(cli, project, "t1", "grep -qx new value.txt")
-    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    finish(cli, lane, "t1", {"value.txt": "new\n", **(files or {})})
     head = git(lane, "rev-parse", "HEAD")
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": checks,
               "pr merge": merge or ["", 0], "pr view": [json.dumps(view(head)), 0],
@@ -197,3 +198,12 @@ def test_an_unattended_process_cannot_set_protection(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     code, data, _ = cli(project, "remote", "protect", env={**env, **UNATTENDED})
     assert code == 1 and data["error"]["code"] == "protect_refused", data
+
+
+def test_a_lane_that_adds_a_secret_file_is_never_pushed(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN, files={".env": "TOKEN=not-a-real-token\n"})
+    code, data = remote_land(cli, lane, env)
+    assert code == 1 and data["error"]["code"] == "secret_in_lane", data
+    assert ".env" in data["error"]["message"]
+    assert calls(tmp_path) == []
+    assert "factory/t1" not in git(tmp_path / "origin.git", "branch", "--list")

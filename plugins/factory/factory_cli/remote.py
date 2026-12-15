@@ -6,7 +6,8 @@ opens the pull request and stops at merge-ready. With it, it reads the required 
 factory/verify on the pull request: pending waits in integrate, a failure anywhere sends the run
 back to build as a failed verify would, and green merges with --match-head-commit at the bound
 lane head. A lane that lacks the remote integration tip goes back to build without spending an
-attempt: the gate checks the lane head, so the head must already hold what it merges into. Land never force-pushes and never passes --admin; a merge the server refuses is
+attempt: the gate checks the lane head, so the head must already hold what it merges into. A lane whose
+commits add or change a secret file name (secret_paths) is refused (secret_in_lane) before the push. Land never force-pushes and never passes --admin; a merge the server refuses is
 reported as merge_blocked and the run stays in integrate.
 
 `factory remote protect` is the director's step: it sets branch protection on the integration
@@ -24,7 +25,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import authority, claims, config, land_approve, pr_tend, project, runs
+from factory_cli import authority, claims, config, land_approve, pr_tend, project, runs, secret_paths
 from factory_cli.common import Context, FactoryError
 
 REMOTE = "origin"
@@ -146,12 +147,24 @@ def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -
             "merge": None, "check": None, "trailers": plan["trailers"], **extra}
 
 
+def _refuse_secrets(lane: Path, into: str, head: str) -> None:
+    """Never push a lane whose commits add or change a secret file name (secret_paths)."""
+    proc = subprocess.run(["git", "-C", str(lane), "diff", "--name-only", "--no-renames", "--diff-filter=d",
+                           f"{into}...{head}"], capture_output=True, text=True, errors="replace")
+    hits = secret_paths.secrets_in(proc.stdout.splitlines())
+    if proc.returncode != 0 or hits:
+        raise FactoryError("secret_in_lane", (
+            f"the lane's commits carry secret files ({', '.join(hits[:5])}); remove them from the lane's history "
+            "and gitignore them before landing" if hits else f"could not list the lane's changes: {proc.stderr.strip()}"))
+
+
 def land(ctx: Context, ticket: str, session: str) -> dict:
     """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
     from factory_cli import land as local  # land imports this module for --remote
     ticket = runs._check_ticket(ticket)
     plan = local._prepare(ctx, ticket, session, local=False)
     lane, head, into = ctx.project, plan["head"], plan["into"]
+    _refuse_secrets(lane, into, head)
     _push(lane, plan["branch"])
     plan["pr"] = _pull_request(lane, ticket, plan)
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:

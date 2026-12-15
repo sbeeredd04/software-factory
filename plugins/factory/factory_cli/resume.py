@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_cli import authority, claims, continuation, project, runs
+from factory_cli import authority, claims, continuation, project, runs, secret_paths
 from factory_cli.common import Context, FactoryError
 
 
@@ -75,11 +75,17 @@ def _git(lane: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> dict:
-    """Commit the lane's edits outside .factory/ as a wip commit; never skips commit hooks."""
+    """Commit the lane's edits outside .factory/ as a wip commit; never skips commit hooks.
+    Secret file names (secret_paths) are unstaged first and logged, never committed."""
     ticket = record["ticket"]
     _git(lane, "add", "-A", "--", ".", ":(exclude).factory")
+    skipped = secret_paths.secrets_in(_git(lane, "diff", "--cached", "--name-only", "--no-renames").stdout.splitlines())
+    if skipped:
+        _git(lane, "reset", "-q", "--", *skipped)
+        if session:
+            runs.log_event(ctx, ticket, session, "checkpoint_skipped_secret", {"paths": skipped[:20]})
     if _git(lane, "diff", "--cached", "--quiet").returncode == 0:
-        return {"ticket": ticket, "committed": False, "commit": None}
+        return {"ticket": ticket, "committed": False, "commit": None, "skipped_secret": skipped}
     files = _git(lane, "diff", "--cached", "--name-only").stdout.split()
     done = _git(lane, "commit", "-q", "-m", f"wip({ticket}): checkpoint at {record['phase']}",
                 "-m", f"Factory-Resume: {note(ctx, record)}")
@@ -89,7 +95,7 @@ def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> d
     head = _git(lane, "rev-parse", "HEAD").stdout.strip()
     if session:
         runs.log_event(ctx, ticket, session, "checkpoint", {"commit": head, "phase": record["phase"], "files": files[:20]})
-    return {"ticket": ticket, "committed": True, "commit": head}
+    return {"ticket": ticket, "committed": True, "commit": head, "skipped_secret": skipped}
 
 
 def _claim_session(ctx: Context, ticket: str) -> str | None:
