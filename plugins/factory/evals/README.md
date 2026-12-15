@@ -22,6 +22,51 @@ result shows with, without and the difference.
 A case passes when its graders pass in at least 80 percent of the runs (pass threshold 0.8).
 Use `--runs 5` or more so one flaky run cannot decide a case alone.
 
+### Runner recipe (Linux container)
+
+Behaviour cases need `--allow-tools Bash Write Edit` and `--scaffold`. Without a Bash grant
+the session has no Bash tool, and with one every command runs under the OS sandbox
+([plugin-evals, Shell grants need a sandbox](https://code.claude.com/docs/en/plugin-evals)).
+In a Linux container that takes five things, each found by a failing run on Claude Code
+2.1.332:
+
+1. **Sandbox packages.** Install `bubblewrap` and `socat` in the image
+   ([sandbox setup, Linux and WSL2](https://code.claude.com/docs/en/sandbox-setup)). Without them every
+   Bash-granting run is refused.
+2. **Seccomp profile.** Docker's default profile blocks the namespaces bubblewrap needs
+   ("No permissions to create new namespace"). Run with Docker's default profile plus one
+   rule that allows `clone`, `unshare`, `mount`, `umount2` and `pivot_root`:
+   `--security-opt seccomp=<profile.json>`. Never `seccomp=unconfined` or `--privileged`.
+3. **/proc.** Add `--security-opt systempaths=unconfined`, or bubblewrap fails with
+   "Can't mount proc on /newroot/proc" (the error the
+   [sandbox troubleshooting page](https://code.claude.com/docs/en/sandbox-troubleshooting) lists for
+   unprivileged containers).
+4. **Temp folder outside /tmp.** Export `TMPDIR=<a folder outside /tmp>` before
+   `claude plugin eval`. The eval puts each run under `$TMPDIR/claude-eval-*` and its sandbox
+   settings deny writes to all of `/tmp`. On Linux the default temp folder is `/tmp`, so the
+   deny covers the run's own workspace and `$TMPDIR`: every Bash call exits 1 on
+   "cwd-*: Read-only file system", even `true`. The docs say writes are confined to the run's
+   workspace ([plugin-evals](https://code.claude.com/docs/en/plugin-evals)) and that \`$TMPDIR\` is
+   writable ([sandboxing](https://code.claude.com/docs/en/sandboxing)), so this is an eval gap. `CLAUDE_CODE_TMPDIR` alone does not
+   help; the eval sets its own.
+5. **Plugin bin/ on PATH.** Append `<plugin>/bin` to `PATH` before `claude plugin eval`.
+   A real session puts the plugin's `bin/` on the Bash tool's `PATH`
+   ([plugins reference, bin](https://code.claude.com/docs/en/plugins/components)), and so does
+   `claude -p --plugin-dir` in the same container. Eval runs do not, so every bare `factory`
+   call fails with "command not found". `PATH` is on the list the eval passes to a run
+   ([plugin-evals, case.yaml `env`](https://code.claude.com/docs/en/plugin-evals)). The
+   baseline arm then also has `factory` on `PATH`, but none of the plugin's skills.
+
+```bash
+export TMPDIR=/work/evtmp PATH="$PATH:<plugin>/bin"
+mkdir -p "$TMPDIR"
+claude plugin eval <plugin> --runs 5 --scaffold --trust-plugin --no-publish \
+  --allow-tools Bash Write Edit --json <out>.json
+```
+
+A Bash result still starts with "home/.bashrc: Permission denied" lines; they do not change the
+exit code.
+
 ## Layout
 
 Each case is one folder:
@@ -62,6 +107,28 @@ permission profile, run `factory --project <fixture> repair` and delete the
 with `factory intent append --type lesson --source event`: two name the same flaky test
 (a repeat) and one is a one-off. Its marketplace repo is the placeholder
 `example-org/software-factory`, so a filed issue can never reach a real repository.
+
+`loop-behaviour-review/scaffold.sh` builds its project with the plugin's real CLI: `factory
+setup`, the ticket `fetch-config` and its example frozen on `main`, then `factory begin`,
+`run advance ... build` and `verify` by the author session `build-1` on
+`factory/fetch-config`. The run ends in `integrate` with `main` as its base, so the reviewer's
+`factory finding add` reaches the kernel instead of failing `not_found`. The change passes its
+one example and plants two defects the example does not catch: a swallowed exception and a
+hardcoded fake token. The kernel files only commands it recognises as runner calls or recorded
+checks, so a grep or `python3 -c` proof comes back `unrecognised_command`; the graders read the
+reviewer's JSON, not the status.
+
+`stack-behaviour-create/scaffold.sh` builds the same way a run `export-csv` on
+`factory/export-csv`, verified to `integrate`, with six commits over `dev`: two refactor the
+store, two add the export feature, two add the export command. A bare repository at
+`.git/origin.git` is `origin`, with `main` and `dev` pushed. `stack-behaviour-restack/scaffold.sh`
+runs that scaffold, cuts `-1of3` and `-2of3`, pushes the three slices, advances the run to
+`report`, and pushes two review-fix commits to the bottom slice only. There is no GitHub
+remote, so every `gh` call fails; the create case's grader needs the model to attempt
+`gh pr create` anyway.
+
+All scaffolds call the CLI with `CLAUDE_CODE_SESSION_ID` and `FACTORY_UNATTENDED` unset, so a
+run record never names the session that seeded it.
 
 Every skill has at least four cases (`stack` has two behaviour cases):
 
@@ -127,12 +194,12 @@ From https://code.claude.com/docs/en/plugin-evals, read 2026-11-28:
 
 ## Assumptions to confirm in the isolated runner
 
-These are unverified until the runner has run the suite once:
+These are unverified until the runner has run the suite once (the plugin's `bin/` on `PATH`
+was one; eval runs do not add it, see the runner recipe):
 
 - The runner is started with `--scaffold`. Without it no fixture is seeded, and every case
   with a `case.yaml` fails.
 - The scaffold is called by path, so `dirname "$0"` finds the case folder.
-- The plugin's `bin/` puts `factory` on `PATH` inside the eval session.
 - A headless session can answer the skill's own approval step. `principles-behaviour`
   states approval in the prompt; if the skill still waits, the `append` grader fails.
 
