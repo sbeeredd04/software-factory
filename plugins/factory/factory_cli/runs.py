@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
+import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -107,10 +109,51 @@ def _save(ctx: Context, record: dict) -> dict:
 
 # ---- claims -----------------------------------------------------------------
 
+IDLE = ("parked", "done", "closed")  # a claim on such a run does no work in its checkout
+
+
+def lane_command(ctx: Context, ticket: str) -> str:
+    """The git command that gives ticket its own lane: a sibling of the main checkout, never inside one."""
+    home = (ctx.home or ctx.project).resolve()
+    place = home.parent / f"{home.name}.lanes" / ticket
+    record = load(ctx, ticket)
+    branch = (record or {}).get("branch") or f"factory/{ticket}"
+    known = subprocess.run(["git", "-C", str(home), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"],
+                           capture_output=True, text=True).returncode == 0
+    if known:
+        return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}"
+    cfg = config.load(ctx)["run"]
+    start = cfg.get("integration_branch") or cfg.get("default_branch") or "HEAD"
+    return (f"git -C {shlex.quote(str(home))} worktree add -b {shlex.quote(branch)} "
+            f"{shlex.quote(str(place))} {shlex.quote(start)}")
+
+
+def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
+    """Refuse a second Claude Code session in a checkout where another one's run is at work: both would
+    switch the one HEAD and commit on each other's branches (live test i6)."""
+    place = str(ctx.project.resolve())
+    for other, lock in claims.occupants(runs_dir(ctx), ticket, place):
+        if (load(ctx, other) or {}).get("phase") in IDLE:
+            continue
+        raise FactoryError("checkout_in_use", (
+            f"another Claude Code session holds run '{other}' in this checkout until {lock['lease_until']}; two "
+            f"sessions in one checkout switch each other's branches, so work '{ticket}' in its own lane: run "
+            f"`{lane_command(ctx, ticket)}`, cd into that lane, then run "
+            f"`factory begin {ticket} --session {session}` there"))
+
+
+@contextmanager
+def checkout(ctx: Context, ticket: str, session: str) -> Iterator[None]:
+    """Hold this checkout's claim lock and refuse it while another session's run works here."""
+    with claims.checkout_lock(runs_dir(ctx), str(ctx.project.resolve())):
+        _require_checkout(ctx, ticket, session)
+        yield
+
+
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
     _require_host(ctx)
-    with _open_record(ctx, ticket) as record:
+    with checkout(ctx, ticket, session), _open_record(ctx, ticket) as record:
         fuel.refuse_claim(ctx, record)
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
                                            claims.sticky(record, project.unattended(ctx)), str(ctx.project.resolve()),
