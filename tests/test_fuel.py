@@ -103,3 +103,15 @@ def test_the_daily_cap_stops_next_and_claims_unattended_only(cli, project, tmp_p
     assert cli(project, "next", "--session", "t1", env=DAY)[1]["ticket"] == "t1"
     later = {**ENV, "FACTORY_NOW": "2026-12-15T10:00:00Z"}
     assert cli(project, "next", "--session", "t1", env=later)[1]["ticket"] == "t1"
+
+
+def test_subagent_transcripts_are_charged_too_each_once(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, ROOMY)
+    main = tmp_path / "sess.jsonl"
+    sub = tmp_path / "sess" / "subagents" / "agent-a1.jsonl"
+    sub.parent.mkdir(parents=True)
+    sub.write_text(json.dumps(entry("s1")) + "\n", encoding="utf-8")
+    stop(cli, lane, main, [entry("m1")])
+    stop(cli, lane, main, [])
+    assert fuel(cli, project)["runs"]["t1"]["usd"] == 48.0  # main 24 + subagent 24, each once

@@ -1,8 +1,8 @@
 """Fuel caps (DE11, director decision D5): turns and estimated USD per run and per UTC day.
 
 The Stop hook charges each ended turn. Hook inputs carry no cost (hooks reference, Stop input),
-so the USD figure is an estimate: the assistant usage in the session transcript since the last
-read, each message id counted once, priced at list price (PRICES). The transcript format is not
+so the USD figure is an estimate: the assistant usage in the session transcript, and in its
+subagents' transcripts (<session>/subagents/*.jsonl, each with its own offset), since the last read, each message id counted once, priced at list price (PRICES). The transcript format is not
 documented and the file may lag the last message at Stop, which is then charged at the next
 Stop. An unknown model is priced at the highest rate. Turns and USD go to the UTC day and, split
 evenly, to the runs the session owns (continuation.owned).
@@ -89,6 +89,12 @@ def _read(path: Path, seen: dict) -> float:
     return usd
 
 
+def _transcripts(main: Path) -> list[Path]:
+    """The session transcript and its subagents' (<session>/subagents/*.jsonl), each read from its own offset."""
+    subagents = main.with_suffix("") / "subagents"
+    return [main, *(sorted(subagents.glob("*.jsonl")) if subagents.is_dir() else [])]
+
+
 def caps(ctx: Context) -> dict:
     try:
         table = authority.table(ctx)
@@ -122,7 +128,9 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         usd = 0.0
         transcript = event.get("transcript_path")
         if isinstance(transcript, str) and transcript:
-            usd = _read(Path(transcript), data.setdefault("transcripts", {}).setdefault(transcript, {}))
+            seen = data.setdefault("transcripts", {})
+            for log in _transcripts(Path(transcript)):
+                usd += _read(log, seen.setdefault(str(log), {}))
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
