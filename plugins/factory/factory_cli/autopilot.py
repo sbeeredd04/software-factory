@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,10 +38,31 @@ def terminal() -> bool:
         return False
 
 
+def under_claude() -> bool:
+    """A claude process is among this process's ancestors (ps; an unreadable table counts as yes)."""
+    pid = os.getppid()
+    for _ in range(64):
+        if pid <= 1:
+            return False
+        try:
+            proc = subprocess.run(["ps", "-o", "ppid=,comm=", "-p", str(pid)], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return True
+        parts = proc.stdout.split(None, 1)
+        if proc.returncode != 0 or len(parts) != 2 or not parts[0].isdigit():
+            return True
+        if Path(parts[1].strip()).name == "claude":
+            return True
+        pid = int(parts[0])
+    return True
+
+
 def require_terminal(code: str, step: str) -> None:
-    if not terminal():
-        raise FactoryError(code, f"{step} is the director's step and needs a terminal on stdin; run it from "
-                           "your own shell, not from an agent's tool or a script")
+    """The director's own shell: a terminal on stdin and no claude process above. Not a hard gate either:
+    a process orphaned to init has no claude above it (ARCHITECTURE.md, threat model)."""
+    if not terminal() or under_claude():
+        raise FactoryError(code, f"{step} is the director's step and needs a terminal on stdin with no Claude "
+                           "Code process above it; run it from your own shell, not from an agent's tool or a script")
 
 
 def store_path(ctx: Context) -> Path:

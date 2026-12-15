@@ -67,6 +67,12 @@ def test_another_runs_live_unattended_claim_keeps_autopilot_active(cli, project)
     assert code == 0 and data["approved"] is True, data
 
 
+def test_no_approval_from_below_a_claude_process_even_on_a_terminal(cli, project):
+    merge_ready(cli, project)
+    code, data, _ = cli(project, "land", "t1", "--approve", tty="claude")
+    assert code == 1 and data["error"]["code"] == "approve_refused", data
+
+
 def test_no_approval_without_a_terminal(cli, project):
     merge_ready(cli, project)
     code, data, _ = cli(project, "land", "t1", "--approve", stdin="")

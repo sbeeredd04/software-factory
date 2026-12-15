@@ -196,6 +196,12 @@ def test_remote_protect_reports_a_plan_that_refuses_protection(cli, project, tmp
     assert code == 1 and data["error"]["code"] == "protection_unavailable", data
 
 
+def test_no_protection_change_from_below_a_claude_process(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    code, data, _ = cli(project, "remote", "protect", env=env, tty="claude")
+    assert code == 1 and data["error"]["code"] == "protect_refused", data
+
+
 def test_no_protection_change_without_a_terminal(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     code, data, _ = cli(project, "remote", "protect", env=env, stdin="")

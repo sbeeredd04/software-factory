@@ -37,7 +37,6 @@ import os
 import plistlib
 import shlex
 import subprocess
-from pathlib import Path
 
 from factory_cli import autopilot, fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
@@ -191,22 +190,7 @@ def schedule(ctx: Context, fmt: str, interval: int, command: str | None, stale: 
 
 
 def _under_claude() -> bool:
-    """A claude process is among this process's ancestors (ps; an unreadable table counts as yes)."""
-    pid = os.getppid()
-    for _ in range(64):
-        if pid <= 1:
-            return False
-        try:
-            proc = subprocess.run(["ps", "-o", "ppid=,comm=", "-p", str(pid)], capture_output=True, text=True, timeout=5)
-        except (OSError, subprocess.SubprocessError):
-            return True
-        parts = proc.stdout.split(None, 1)
-        if proc.returncode != 0 or len(parts) != 2 or not parts[0].isdigit():
-            return True
-        if Path(parts[1].strip()).name == "claude":
-            return True
-        pid = int(parts[0])
-    return True
+    return autopilot.under_claude()
 
 
 def _tick(args: argparse.Namespace, ctx: Context) -> dict:

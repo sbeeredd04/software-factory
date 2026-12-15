@@ -95,6 +95,14 @@ def test_the_director_unmarks_a_session_from_their_own_shell(cli, project):
     assert unattended(cli, project, AUTOPILOT) is False
 
 
+def test_no_unmark_from_below_a_claude_process_even_on_a_terminal(cli, project):
+    cli(project, "setup")
+    mark(cli, project)
+    code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT, tty="claude")
+    assert code == 1 and data["error"]["code"] == "unmark_refused", data
+    assert unattended(cli, project, AUTOPILOT) is True
+
+
 def test_no_unmark_without_a_terminal(cli, project):
     cli(project, "setup")
     mark(cli, project)
