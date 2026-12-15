@@ -127,6 +127,13 @@ def test_an_unattended_question_ending_at_low_tier_blocks_with_an_assumption(cli
     assert "factory assume" in data["reason"]
 
 
+def test_the_unattended_question_reason_names_the_one_park_rule(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    reason = stop(cli, project, QUESTION, env=ALONE)["reason"]
+    assert "a high-tier run or a principle conflict" in reason and "narrowest reading" in reason
+
+
 def test_an_unattended_question_ending_at_high_tier_allows_the_stop(cli, project):
     setup_committed(cli, project)
     assert own(cli, project, "--lane", "high")["phase"] == "plan"
