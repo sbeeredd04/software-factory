@@ -7,19 +7,18 @@ then with one focused question, a recommendation and the evidence (factory princ
 
 ## Park when
 
-- The ask has two or more readings that lead to different accept cases, and neither the intent
-  record nor the code settles which one is meant.
+- A product call no run, test or file can settle: two readings that change what users see,
+  a policy, or a conflict between ask, docs and code.
 - The ask contradicts an active spec or project principle in `factory intent show`.
 - The ask conflicts with a factory principle in `../../../references/principles.md`. Name
   both principles; never pick one silently.
-- The ask needs scope the director has not approved, such as a new dependency, a schema
-  change or a change to a protected path.
+- The ask needs an irreversible action listed by `factory authority show`.
 
 ## Do not park when
 
-- A sensible default exists and choosing it changes no accept case. Choose it, and state it
-  in the ticket's Scope.
-- The code answers the question. Read it.
+- You can undo the choice inside the run (a default, a schema shape, a helper library).
+  Choose it, and state it in the ticket's Scope.
+- The code answers the question: read it. A run can settle it: prototype it.
 
 ## Write the question
 

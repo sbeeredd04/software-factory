@@ -1,7 +1,9 @@
 # Escalate
 
-Escalate only for one of four reasons. Anything else inside the approved ticket, you
-decide and note in the run history.
+First ask: can it be undone inside the run? Then decide it, record it with
+`factory assume <id> --session <session> --text "<choice>"`, and go on. `factory authority show`
+lists the actions that always stop (class I): a protected or force push, a deploy, deleted
+data, a message outside the run, spend over the cap, secrets. Beyond those, escalate only for:
 
 | Reason | Example |
 | --- | --- |

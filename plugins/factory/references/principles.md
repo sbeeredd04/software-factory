@@ -20,9 +20,10 @@ never copied into a project's intent record (ARCHITECTURE.md AD-6). A project's 
    "just in case".
 6. **Built for Claude Code.** Use Claude Code's own skills, hooks, subagents and plugins before
    building anything parallel. Every workaround should be removable once the platform covers it.
-7. **Autonomy with a clear way back.** Work unattended inside the approved scope. Come back only
-   for new scope, a principle conflict, an intent mismatch or real risk, and then bring one
-   focused question, a recommendation and the evidence.
+7. **Autonomy with a clear way back.** If you can undo it, do it and say what you chose. Stop
+   for an irreversible action (`factory authority show` lists them), new scope, a principle
+   conflict or an intent mismatch, and then bring one focused question, a recommendation and
+   the evidence.
 8. **The codebase stays legible.** A developer can always find what was built and why, from
    the intent record, decisions, evidence and the code. Code only an agent can follow is a
    defect.
