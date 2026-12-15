@@ -1,2 +1,3 @@
-runs/*.lock
+runs/
 cache/
+autopilot/
