@@ -3,9 +3,11 @@
 The unattended session's hooks beat: SessionStart (status --hook), Stop and every guarded Bash
 command write .factory/autopilot/heartbeat.json. `factory autopilot wake --command CMD` is one
 tick. It launches CMD only when the heartbeat and the last wake are both older than
---stale-minutes, `next` names a ticket, and fewer than --max-per-day wakes happened today (a
-crash loop stops there). CMD runs detached through /bin/sh in the project, with
-FACTORY_UNATTENDED=1, its output appended to .factory/autopilot/waker.log. CMD comes only from
+--stale-minutes, `next` names a ticket, fuel is left (fuel.py), and fewer than --max-per-day wakes
+happened today (a crash loop stops there). CMD runs detached through /bin/sh in the project, with
+FACTORY_UNATTENDED=1; its stdout goes to .factory/autopilot/results/, its stderr to waker.log.
+Each tick first reads finished results: a total_cost_usd with a session_id (the documented
+--output-format json result) replaces that session's transcript estimate in the fuel ledger. CMD comes only from
 the command line of the schedule the director installs, never from a project file the agent can
 edit, because the waker runs it outside the guard. For the same reason the tick refuses
 (wake_refused) in an unattended process, and the guard denies it in a marked session.
@@ -14,7 +16,11 @@ edit, because the waker runs it outside the guard. For the same reason the tick 
 (StartInterval, see man launchd.plist) or a POSIX shell loop. It loads nothing. The default CMD is
 `claude -p PROMPT --permission-mode auto --permission-prompts none`, the documented unattended form
 (code.claude.com/docs/en/headless): without a mode, -p starts in Manual mode and denies every call that
-needs approval; without --bare it loads the project's hooks as an interactive session would.
+needs approval; without --bare it loads the project's hooks as an interactive session would. It adds
+--output-format json, --max-turns (agentic turns, not the Stop-hook turns the fuel ledger counts, so
+a flag of its own) and --max-budget-usd set to the USD left before the run's or the day's cap
+(code.claude.com/docs/en/cli-reference; the budget is a client estimate and can overshoot, so the
+ledger's caps stay the hard stop for next and claim).
 A session that is alive but silent past --stale-minutes looks dead; a second session then works
 beside it, and claims keep the two off the same run.
 """
@@ -22,19 +28,23 @@ beside it, and claims keep the two off the same run.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
+import json
 import os
 import plistlib
 import shlex
 import subprocess
 
+from factory_cli import fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
 
 BEAT = ("autopilot", "heartbeat.json")
 WOKEN = ("autopilot", "waker.json")
 LOG = ("autopilot", "waker.log")
 PROMPT = "Continue the factory autopilot: run factory next, claim the ticket it names and work it to done."
-COMMAND = f"claude -p {shlex.quote(PROMPT)} --permission-mode auto --permission-prompts none"
+RESULTS = ("autopilot", "results")
+MAX_TURNS = 200
 STALE_MINUTES = 20
 MAX_PER_DAY = 24
 
@@ -61,43 +71,103 @@ def _minutes_since(stamp: str | None) -> float | None:
         return None
 
 
-def wake(ctx: Context, command: str, stale: int, cap: int) -> dict:
-    """One tick: launch command when the session is stale, work remains and the day's cap allows."""
+def default_command(budget: float | None, max_turns: int) -> str:
+    """claude -p in its documented unattended form, json result, turn limit and the fuel left as budget."""
+    command = (f"claude -p {shlex.quote(PROMPT)} --permission-mode auto --permission-prompts none "
+               f"--output-format json --max-turns {max_turns}")
+    return command + (f" --max-budget-usd {budget:.2f}" if budget is not None else "")
+
+
+def _alive(pid: object) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except (ProcessLookupError, ValueError, TypeError):
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _result(path) -> dict | None:
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+        data = json.loads(text.splitlines()[-1] if text else "null")
+    except (OSError, ValueError, IndexError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _settle(ctx: Context, state: dict) -> list[dict]:
+    """Charge each finished headless run's total_cost_usd in place of its session's estimate."""
+    keep, settled = [], []
+    for item in state.get("results") or []:
+        path = ctx.state.joinpath(*RESULTS, str(item.get("file")))
+        data = _result(path) if path.is_file() else None
+        cost, session = (data or {}).get("total_cost_usd"), (data or {}).get("session_id")
+        if isinstance(cost, (int, float)) and isinstance(session, str) and session:
+            fuel.settle(ctx, session, float(cost))
+            settled.append({"session": session, "usd": cost})
+        elif _alive(item.get("pid")):
+            keep.append(item)
+            continue
+        with contextlib.suppress(OSError):
+            path.unlink()
+    state["results"] = keep
+    return settled
+
+
+def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int = MAX_TURNS) -> dict:
+    """One tick: settle finished runs' costs; launch when the session is stale, work and fuel remain and the
+    day's wake cap allows."""
     from factory_cli import next as next_mod  # next imports modules that import this one
 
     lock = ctx.state.joinpath(*WOKEN).with_name(".waker.lock")
     lock.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(lock):
-        woken = _read(ctx, WOKEN).get("woken") or []
+        state = _read(ctx, WOKEN)
+        settled = _settle(ctx, state)
+        write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
+        woken = state.get("woken") or []
         ages = [age for age in (_minutes_since(_read(ctx, BEAT).get("at")), _minutes_since(woken[-1] if woken else None))
                 if age is not None]
         if ages and min(ages) < stale:
-            return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1)}
+            return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled}
         picked = next_mod.pick(ctx)
         if picked.get("ticket") is None:
-            return {"action": "none", "reason": f"no work: {picked.get('reason')}"}
+            return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled}
+        budget = fuel.remaining_usd(ctx, picked["ticket"])
+        if (budget is not None and budget <= 0) or fuel.run_over(ctx, picked["ticket"]) or fuel.day_over(ctx):
+            return {"action": "none", "reason": f"fuel spent for {picked['ticket']} or today (factory fuel show)",
+                    "settled": settled}
         today = now()[:10]
         if sum(1 for stamp in woken if str(stamp).startswith(today)) >= cap:
             return {"action": "none", "reason": f"wake cap reached: {cap} wakes today; the session keeps dying, "
-                    "so the waker stops until the next UTC day"}
-        pid = _launch(ctx, command)
-        write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:]})
-    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command}
+                    "so the waker stops until the next UTC day", "settled": settled}
+        command = command or default_command(budget, max_turns)
+        name = f"{now().replace(':', '')}-{len(woken)}.json"
+        pid = _launch(ctx, command, name)
+        results = [*(state.get("results") or []), {"file": name, "pid": pid}][-50:]
+        write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results})
+    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled}
 
 
-def _launch(ctx: Context, command: str) -> int:
+def _launch(ctx: Context, command: str, name: str) -> int:
     env = {key: value for key, value in os.environ.items() if key != "CLAUDE_CODE_SESSION_ID"}
     env["FACTORY_UNATTENDED"] = "1"
-    with open(ctx.state.joinpath(*LOG), "ab") as log:
+    out = ctx.state.joinpath(*RESULTS, name)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(ctx.state.joinpath(*LOG), "ab") as log, open(out, "wb") as result:
         proc = subprocess.Popen(["/bin/sh", "-c", command], cwd=ctx.project, env=env, stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                                stdout=result, stderr=log, start_new_session=True)
     return proc.pid
 
 
-def schedule(ctx: Context, fmt: str, interval: int, command: str, stale: int, cap: int) -> dict:
+def schedule(ctx: Context, fmt: str, interval: int, command: str | None, stale: int, cap: int,
+             max_turns: int = MAX_TURNS) -> dict:
     """The launchd job or shell loop that runs one tick every interval seconds; printed, never loaded."""
     tick = [str(ctx.plugin_root / "bin" / "factory"), "--project", str(ctx.project), "autopilot", "wake",
-            "--command", command, "--stale-minutes", str(stale), "--max-per-day", str(cap)]
+            *(["--command", command] if command else []), "--stale-minutes", str(stale), "--max-per-day", str(cap),
+            "--max-turns", str(max_turns)]
     label = "dev.factory.waker." + hashlib.sha256(str(ctx.project).encode()).hexdigest()[:12]
     log = str(ctx.state.joinpath(*LOG))
     if fmt == "launchd":
@@ -118,7 +188,7 @@ def _tick(args: argparse.Namespace, ctx: Context) -> dict:
     if project.unattended(ctx):
         raise FactoryError("wake_refused", "an unattended session cannot run the re-waker's tick: it launches a "
                            "command outside the guard; the schedule runs it from the director's environment")
-    return wake(ctx, args.command, args.stale_minutes, args.max_per_day)
+    return wake(ctx, args.command, args.stale_minutes, args.max_per_day, args.max_turns)
 
 
 def register(inner: argparse._SubParsersAction) -> None:
@@ -129,10 +199,11 @@ def register(inner: argparse._SubParsersAction) -> None:
     printer.add_argument("--print", dest="fmt", choices=("launchd", "loop"), required=True)
     printer.add_argument("--interval", type=int, default=600, help="seconds between ticks; default 600")
     for parser in (tick, printer):
-        parser.add_argument("--command", default=COMMAND, help="what to launch; default claude -p with the "
-                            "autopilot prompt")
+        parser.add_argument("--command", help="what to launch; default claude -p with the autopilot prompt, "
+                            "--output-format json, --max-turns and --max-budget-usd from the fuel left")
+        parser.add_argument("--max-turns", type=int, default=MAX_TURNS, help="--max-turns for the default command")
         parser.add_argument("--stale-minutes", type=int, default=STALE_MINUTES)
         parser.add_argument("--max-per-day", type=int, default=MAX_PER_DAY)
     tick.set_defaults(func=_tick)
     printer.set_defaults(func=lambda a, ctx: schedule(ctx, a.fmt, a.interval, a.command, a.stale_minutes,
-                                                      a.max_per_day))
+                                                      a.max_per_day, a.max_turns))

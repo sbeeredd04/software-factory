@@ -117,7 +117,8 @@ def test_the_loop_schedule_is_valid_shell(cli, project, tmp_path):
     integration(cli, project)
     code, data, _ = cli(project, "autopilot", "waker", "--print", "loop", "--interval", "300")
     assert code == 0, data
-    assert "sleep 300" in data["text"] and "autopilot wake" in data["text"] and "claude -p" in data["text"]
+    assert "sleep 300" in data["text"] and "autopilot wake" in data["text"] and "--max-turns 200" in data["text"]
+    assert "--command" not in data["text"]  # the default is built at each tick, with the fuel left as budget
     script = tmp_path / "loop.sh"
     script.write_text(data["text"], encoding="utf-8")
     assert subprocess.run(["sh", "-n", str(script)]).returncode == 0

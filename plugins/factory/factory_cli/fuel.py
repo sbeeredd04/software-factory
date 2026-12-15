@@ -11,7 +11,10 @@ Caps are the director's, in [authority] (spend_cap_run_usd, spend_cap_day_usd, t
 turn_cap_day; 0 is no cap). They bind unattended work: a run claimed unattended that reaches its
 cap is parked at Stop and refused a claim (fuel_exhausted); an unattended session that spent the
 day's cap may stop, and next offers it nothing until the next UTC day. The ledger is
-.factory/autopilot/fuel.json, kernel state.
+.factory/autopilot/fuel.json, kernel state. A headless run the re-waker launched reports
+total_cost_usd in its --output-format json result (code.claude.com/docs/en/headless); settle()
+puts that figure in place of the session's transcript estimate, once (sessions[id].estimate false).
+The documented figure is itself a client-side estimate, but not a transcript parse.
 """
 
 from __future__ import annotations
@@ -123,7 +126,58 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
+        _note_session(data, str(event.get("session_id") or ""), usd, tickets)
         write_json(path, data)
+
+
+def _note_session(data: dict, session: str, usd: float, tickets: list[str]) -> None:
+    """Keep what each session was charged, so a headless run's own cost can replace the estimate."""
+    if not session:
+        return
+    sessions = data.setdefault("sessions", {})
+    entry = sessions.setdefault(session, {"usd": 0.0, "estimate": True, "day": today(), "runs": {}})
+    if not entry.get("estimate", True):
+        return  # already settled from the run's result
+    entry["usd"] = round(entry["usd"] + usd, 6)
+    entry["day"] = today()
+    for ticket in tickets:
+        entry["runs"][ticket] = round(entry["runs"].get(ticket, 0.0) + usd / len(tickets), 6)
+    for old in list(sessions)[:-200]:
+        sessions.pop(old)
+
+
+def settle(ctx: Context, session: str, actual: float) -> bool:
+    """Replace a session's transcript estimate with the total_cost_usd its headless run reported.
+    The difference goes to the day of its last charge and to its runs in proportion; once only."""
+    path = ctx.state.joinpath(*LEDGER)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(path.parent / ".fuel.lock"):
+        data = ledger(ctx)
+        sessions = data.setdefault("sessions", {})
+        entry = sessions.get(session) or {"usd": 0.0, "estimate": True, "day": today(), "runs": {}}
+        if not entry.get("estimate", True):
+            return False
+        delta, estimated, shares = actual - entry["usd"], entry["usd"], entry.get("runs") or {}
+        days = data.setdefault("days", {})
+        _add(days, entry.get("day") or today(), 0, delta)
+        for ticket, share in shares.items():
+            _add(data.setdefault("runs", {}), ticket, 0,
+                 delta * (share / estimated if estimated > 0 else 1 / len(shares)))
+        sessions[session] = {"usd": round(actual, 6), "estimate": False, "day": entry.get("day") or today(),
+                             "runs": shares}
+        write_json(path, data)
+    return True
+
+
+def remaining_usd(ctx: Context, ticket: str | None) -> float | None:
+    """USD left before the first cap the run or the day would reach; None with no USD cap."""
+    limit, data = caps(ctx), ledger(ctx)
+    left = []
+    if limit["day_usd"] > 0:
+        left.append(limit["day_usd"] - data.get("days", {}).get(today(), {}).get("usd", 0.0))
+    if ticket and limit["run_usd"] > 0:
+        left.append(limit["run_usd"] - data.get("runs", {}).get(ticket, {}).get("usd", 0.0))
+    return min(left) if left else None
 
 
 def _over(spent: dict | None, usd_cap: float, turn_cap: int) -> bool:
@@ -183,7 +237,10 @@ def refuse_claim(ctx: Context, record: dict) -> None:
 def _show(args: argparse.Namespace, ctx: Context) -> dict:
     del args
     data = ledger(ctx)
-    return {"estimate": True, "caps": caps(ctx), "day": today(), "days": data.get("days", {}), "runs": data.get("runs", {})}
+    sessions = {sid: {"usd": entry["usd"], "estimate": entry.get("estimate", True)}
+                for sid, entry in data.get("sessions", {}).items()}
+    return {"estimate": True, "caps": caps(ctx), "day": today(), "days": data.get("days", {}), "runs": data.get("runs", {}),
+            "sessions": sessions}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
