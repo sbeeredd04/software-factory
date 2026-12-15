@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from factory_cli import ask
+from factory_cli.common import FactoryError
 
 ARGS = ("--action", "merge t1 into dev", "--cost", "none", "--risk", "a revert undoes it",
         "--default", "t1 stays parked", "--yes-no", "merge t1?")
@@ -26,3 +29,13 @@ def test_an_empty_value_is_refused(project, cli):
 
 def test_valid_rejects_the_old_question_shape():
     assert not ask.valid("Question: x\nRecommendation: y\nEvidence: z")
+
+
+def test_an_either_or_yes_no_line_is_refused():
+    with pytest.raises(FactoryError) as err:
+        ask.render("merge x", "none", "none", "wait", "resolve the conflict, or rescope t1?")
+    assert err.value.code == "invalid_ask"
+
+
+def test_or_not_is_still_one_question():
+    assert ask.render("merge x", "none", "none", "wait", "merge x now or not?").endswith("Yes or no: merge x now or not?")

@@ -27,6 +27,7 @@ FIELDS = (
 )
 MAX_VALUE = 400
 _SPACE = re.compile(r"\s+")
+_EITHER_OR = re.compile(r"\beither\b|\bor\b(?!\s+not\b)", re.IGNORECASE)  # two decisions in one yes-or-no line
 
 
 def one_line(value: str) -> str:
@@ -43,6 +44,9 @@ def render(action: str, cost: str, risk: str, default: str, yes_no: str) -> str:
         text = one_line(values[key] or "")
         if not text:
             raise FactoryError("invalid_ask", f"the ask needs a value for '{label}'")
+        if key == "yes_no" and _EITHER_OR.search(text):
+            raise FactoryError("invalid_ask", "the 'Yes or no' line offers a choice between options; ask one "
+                               "question a yes or a no answers, and put the alternative in the default")
         lines.append(f"{label}: {text}")
     return "\n".join(lines)
 

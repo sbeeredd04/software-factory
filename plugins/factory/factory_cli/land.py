@@ -184,7 +184,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             f"merge {plan['into']} into {plan['branch']} and resolve the conflict in "
             f"{', '.join(conflicts) or 'the merge'}, then land {ticket} again",
             "none", f"{plan['into']} is untouched; the resolution is one more commit on {plan['branch']}",
-            f"{ticket} stays parked; other tickets go on", f"resolve the conflict, or rescope {ticket}?")
+            f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
     tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
