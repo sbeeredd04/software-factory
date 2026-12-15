@@ -7,11 +7,14 @@ tick. It launches CMD only when the heartbeat and the last wake are both older t
 crash loop stops there). CMD runs detached through /bin/sh in the project, with
 FACTORY_UNATTENDED=1, its output appended to .factory/autopilot/waker.log. CMD comes only from
 the command line of the schedule the director installs, never from a project file the agent can
-edit, because the waker runs it outside the guard.
+edit, because the waker runs it outside the guard. For the same reason the tick refuses
+(wake_refused) in an unattended process, and the guard denies it in a marked session.
 
 `factory autopilot waker --print launchd|loop` prints that schedule: a launchd property list
 (StartInterval, see man launchd.plist) or a POSIX shell loop. It loads nothing. The default CMD is
-`claude -p PROMPT`, Claude Code's documented non-interactive mode (code.claude.com/docs/en/headless).
+`claude -p PROMPT --permission-mode auto --permission-prompts none`, the documented unattended form
+(code.claude.com/docs/en/headless): without a mode, -p starts in Manual mode and denies every call that
+needs approval; without --bare it loads the project's hooks as an interactive session would.
 A session that is alive but silent past --stale-minutes looks dead; a second session then works
 beside it, and claims keep the two off the same run.
 """
@@ -31,7 +34,7 @@ BEAT = ("autopilot", "heartbeat.json")
 WOKEN = ("autopilot", "waker.json")
 LOG = ("autopilot", "waker.log")
 PROMPT = "Continue the factory autopilot: run factory next, claim the ticket it names and work it to done."
-COMMAND = f"claude -p {shlex.quote(PROMPT)}"
+COMMAND = f"claude -p {shlex.quote(PROMPT)} --permission-mode auto --permission-prompts none"
 STALE_MINUTES = 20
 MAX_PER_DAY = 24
 
@@ -109,6 +112,15 @@ def schedule(ctx: Context, fmt: str, interval: int, command: str, stale: int, ca
     return {"format": fmt, "label": label, "interval": interval, "text": text, "loaded": False}
 
 
+def _tick(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import project  # project imports this module for the SessionStart beat
+
+    if project.unattended(ctx):
+        raise FactoryError("wake_refused", "an unattended session cannot run the re-waker's tick: it launches a "
+                           "command outside the guard; the schedule runs it from the director's environment")
+    return wake(ctx, args.command, args.stale_minutes, args.max_per_day)
+
+
 def register(inner: argparse._SubParsersAction) -> None:
     """Add `autopilot wake` and `autopilot waker --print launchd|loop` under autopilot."""
     tick = inner.add_parser("wake", help="one re-waker tick: relaunch the unattended session when its heartbeat "
@@ -121,6 +133,6 @@ def register(inner: argparse._SubParsersAction) -> None:
                             "autopilot prompt")
         parser.add_argument("--stale-minutes", type=int, default=STALE_MINUTES)
         parser.add_argument("--max-per-day", type=int, default=MAX_PER_DAY)
-    tick.set_defaults(func=lambda a, ctx: wake(ctx, a.command, a.stale_minutes, a.max_per_day))
+    tick.set_defaults(func=_tick)
     printer.set_defaults(func=lambda a, ctx: schedule(ctx, a.fmt, a.interval, a.command, a.stale_minutes,
                                                       a.max_per_day))

@@ -15,7 +15,7 @@ that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper 
 position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
 npx and the like), which would run outside the session's mark. So is `factory land --approve`
 (any abbreviation; land's parser also accepts none), the director's approval of a merge, and so
-is `factory remote protect`, and so is scheduling a job (launchctl, crontab), since the re-waker is
+is `factory remote protect`, and so are the re-waker's tick (`factory autopilot wake`) and scheduling a job (launchctl, crontab), since the re-waker is
 the director's. So is `gh pr merge` and a `gh api` write to a merge, protection,
 ruleset, status or check-run path: unattended, a pull request merges only through factory land
 --remote, on a green factory/verify. When
@@ -57,6 +57,8 @@ AGENT_REASON = ("Unattended, do not start another agent CLI (claude, codex, curs
                 "outside this session's mark and guard. Do the work in this session, or use a subagent.")
 UNMARK_REASON = ("Unattended, no session may clear a session's unattended mark: the marks are the director's. "
                  "Carry on unattended.")
+WAKE_REASON = ("Unattended, no session may run the re-waker's tick (factory autopilot wake): it launches a command "
+               "outside this guard, and the schedule is the director's. Carry on unattended.")
 GH_REASON = ("Unattended, only factory land merges, and only through it: do not merge a pull request with gh, "
              "and do not change branch protection, rulesets, statuses or check runs. Run factory land ID --session S "
              "--remote, which merges when factory/verify is green.")
@@ -204,6 +206,8 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return AGENT_REASON
         if any(tokens[i:i + 2] == ["autopilot", "unmark"] for i in range(len(tokens) - 1)):
             return UNMARK_REASON
+        if any(tokens[i:i + 2] == ["autopilot", "wake"] for i in range(len(tokens) - 1)):
+            return WAKE_REASON
         if "land" in tokens and any(t.startswith("--approve") for t in tokens):
             return APPROVE_REASON
         if any(tokens[i:i + 2] == ["remote", "protect"] for i in range(len(tokens) - 1)):

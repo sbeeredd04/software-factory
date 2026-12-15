@@ -129,3 +129,22 @@ def test_unattended_the_guard_denies_scheduling_itself(cli, project):
     for command in ("launchctl load ~/Library/LaunchAgents/x.plist", "launchctl bootstrap gui/501 x.plist",
                     "crontab job.txt"):
         assert guard(cli, project, command, AUTOPILOT), command
+
+
+def test_an_unattended_process_cannot_run_the_tick(cli, project, tmp_path):
+    with_work(cli, project)
+    mark(cli, project)
+    command, marker = stub(tmp_path)
+    for env in ({"CLAUDE_CODE_SESSION_ID": AUTOPILOT, **LATE}, {**UNATTENDED, **LATE}):
+        code, data, _ = cli(project, "autopilot", "wake", "--command", command, "--stale-minutes", "0", env=env)
+        assert code == 1 and data["error"]["code"] == "wake_refused", data
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
+def test_unattended_the_guard_denies_the_tick(cli, project):
+    integration(cli, project)
+    mark(cli, project)
+    for command in ("factory autopilot wake --command 'gh pr merge 1'",
+                    "sh -c 'plugins/factory/bin/factory autopilot wake --stale-minutes 0'"):
+        assert "wake" in (guard(cli, project, command, AUTOPILOT) or ""), command
