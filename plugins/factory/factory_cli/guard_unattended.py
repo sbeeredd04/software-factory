@@ -143,6 +143,8 @@ def _moves_ref(sub: str, args: list[str], into: str) -> bool:
             if arg in ("-B", "-C", "--force-create"):
                 return hits or args[i + 1] == into
         return False
+    if sub == "worktree" and args[:1] == ["add"]:
+        return any(arg in ("-B", "-b") and (hits or args[i + 1] == into) for i, arg in enumerate(args[:-1]))
     if sub == "fetch":
         return any(":" in a and (hits or _names(a.split(":", 1)[1]) == into) for a in plain[1:])
     return False

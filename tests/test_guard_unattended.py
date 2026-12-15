@@ -34,3 +34,11 @@ def test_a_nested_agent_cli_is_denied(cli, project):
     for command in ("cat .claude/settings.json", "ls .claude", "grep claude README.md", "git log --grep codex"):
         assert guard(cli, project, command, env=UNATTENDED) is None, command
     assert guard(cli, project, "claude -p hi") is None  # attended: not this rule
+
+
+def test_a_worktree_add_that_resets_the_integration_branch_is_denied(cli, project):
+    integration(cli, project)
+    for command in ("git worktree add -B dev ../x factory/t1", "git worktree add -f -b dev ../x HEAD",
+                    "git worktree add ../x -B dev"):
+        assert "only factory land" in (guard(cli, project, command, env=UNATTENDED) or ""), command
+    assert guard(cli, project, "git worktree add -b factory/t2 ../x dev", env=UNATTENDED) is None
