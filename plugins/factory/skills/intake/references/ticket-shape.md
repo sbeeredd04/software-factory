@@ -1,6 +1,6 @@
 # Ticket shape
 
-Also checks a ticket Sofia wrote. Everything must trace to the ask, the intent record or the
+Use this shape to write a ticket and to check one Sofia wrote. Everything must trace to the ask, the intent record or the
 code (factory principle 1).
 
 ```markdown
@@ -32,7 +32,10 @@ after: []
    When <the one action>
    Then <what is observable>
    Example: `examples/accept-<name>.<ext>`
-2. **<rejected behaviour>** ... Then <observable refusal>
+2. **<rejected behaviour>**
+   Given <state before>
+   When <the action that must be refused or fail>
+   Then <the observable refusal>
    Example: `examples/reject-<name>.<ext>`
 ```
 
