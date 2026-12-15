@@ -23,14 +23,15 @@ ruleset, status or check-run path: unattended, a pull request merges only throug
 --remote, on a green factory/verify. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
 
-Threat model. These rules read the Bash command string, so they are defence in depth, not a
-boundary (the kernel also refuses the director's steps without a terminal on stdin, and an
-approval while autopilot is active: land_approve.py): an agent that wants to can bypass them (a script file, another interpreter, an alias,
-git plumbing not listed here, a path the parser cannot resolve). They stop the honest mistake and
-the obvious shortcut. The hard merge gate is server-side branch protection on the integration
-branch that requires the verifier's status check, so that nothing but a verified merge can land
-there whatever runs on the machine (remote.py, factory remote protect; which identities can
-still bypass it is in ARCHITECTURE.md).
+Threat model. These rules read the Bash command string. They catch mistakes and the obvious
+shortcut; they are not a security boundary, and neither are the kernel's own refusals
+(land_approve.py, autopilot.require_terminal). No local check stops a determined agent running as
+the same user on the same host: it can use a script file, another interpreter, an alias, git
+plumbing not listed here or a path the parser cannot resolve, detach a child reparented to init,
+or write kernel files directly. So unattended landing is remote-only (land_approve.remote_only),
+and the hard merge gate is server-side branch protection on the integration branch requiring the
+verifier's status check, with an agent token that has no admin and no workflow permission
+(remote.py, factory remote protect; who can still bypass it is in ARCHITECTURE.md).
 """
 
 from __future__ import annotations
