@@ -17,7 +17,8 @@ reported as merge_blocked and the run stays in integrate.
 `factory remote protect` is the director's step: it sets branch protection on the integration
 branch that requires factory/verify from the GitHub Actions app (app id 15368), strict, applied to
 administrators, with force pushes and deletion off. Setting protection replaces all of it, so a
-branch already protected is refused (protection_exists) unless --replace is given. It is refused in an unattended process and
+branch already protected is refused (protection_exists) unless --replace is given; --replace keeps the
+branch's other required checks beside factory/verify, but not its required reviews or restrictions. It is refused in an unattended process and
 denied by the guard in a marked session. Which identities can still bypass the gate, and what the
 scratch repository showed, is in ARCHITECTURE.md (Remote land gate).
 """
@@ -257,21 +258,41 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
                    next_step="landed; run factory next")
 
 
-def _protection(into: str) -> dict:
-    return {"required_status_checks": {"strict": True, "checks": [{"context": CHECK, "app_id": ACTIONS_APP_ID}]},
+def _kept_checks(existing: dict | None) -> list[dict]:
+    """The required checks the branch already has, other than factory/verify, as the PUT body takes them. The GET
+    reports checks [{context, app_id}] (app_id null: any app) and the older contexts list; the PUT reads app_id
+    -1 as any app (REST docs: update branch protection)."""
+    rsc = (existing or {}).get("required_status_checks") or {}
+    found = [c for c in rsc.get("checks") or [] if isinstance(c, dict) and c.get("context")]
+    found += [{"context": name} for name in rsc.get("contexts") or [] if isinstance(name, str)]
+    kept: dict[str, dict] = {}
+    for check in found:
+        app = check.get("app_id")
+        if check["context"] != CHECK and check["context"] not in kept:
+            kept[check["context"]] = {"context": check["context"], "app_id": app if isinstance(app, int) else -1}
+    return list(kept.values())
+
+
+def _protection(into: str, existing: dict | None = None) -> dict:
+    checks = [{"context": CHECK, "app_id": ACTIONS_APP_ID}, *_kept_checks(existing)]
+    return {"required_status_checks": {"strict": True, "checks": checks},
             "enforce_admins": True, "required_pull_request_reviews": None, "restrictions": None,
             "allow_force_pushes": False, "allow_deletions": False}
 
 
-def _existing(ctx: Context, into: str) -> bool:
-    """Whether the branch is protected; a 404 (REST docs: get branch protection) means not. Any other
-    failure refuses, so an unreadable answer never leads to an overwrite."""
+def _existing(ctx: Context, into: str) -> dict | None:
+    """The branch's protection, or None when it has none; a 404 (REST docs: get branch protection) means none.
+    Any other failure refuses, so an unreadable answer never leads to an overwrite."""
     proc = _gh(ctx.project, "api", f"repos/{{owner}}/{{repo}}/branches/{into}/protection")
     if proc.returncode == 0:
-        return True
+        try:
+            data = json.loads(proc.stdout or "{}")
+        except json.JSONDecodeError as error:
+            raise FactoryError("gh_failed", f"reading the branch protection of {into} returned no JSON") from error
+        return data if isinstance(data, dict) else {}
     said = _said(proc)
     if "HTTP 404" in said:
-        return False
+        return None
     code = "protection_unavailable" if "Upgrade to GitHub Pro" in said else "gh_failed"
     raise FactoryError(code, f"reading the branch protection of {into} failed: {said}")
 
@@ -284,17 +305,18 @@ def protect(ctx: Context, branch: str | None, replace: bool = False) -> dict:
     autopilot.require_terminal("protect_refused", "remote protect")
     into = branch or config.integration_branch(ctx)
     existing = _existing(ctx, into)
-    if existing and not replace:
+    if existing is not None and not replace:
         raise FactoryError("protection_exists", f"{into} already has branch protection, and setting it replaces all of "
-                           "it (required reviews, other checks, restrictions); review it, then run factory remote "
-                           "protect --replace")
+                           "it (required reviews, restrictions; other required checks are kept); review it, then "
+                           "run factory remote protect --replace")
     proc = _gh(ctx.project, "api", "-X", "PUT", f"repos/{{owner}}/{{repo}}/branches/{into}/protection",
-               "--input", "-", stdin=json.dumps(_protection(into)))
+               "--input", "-", stdin=json.dumps(_protection(into, existing)))
     if proc.returncode != 0:
         said = _said(proc)
         code = "protection_unavailable" if "Upgrade to GitHub Pro" in said else "gh_failed"
         raise FactoryError(code, f"setting branch protection on {into} failed: {said}")
-    return {"branch": into, "check": CHECK, "app_id": ACTIONS_APP_ID, "enforce_admins": True, "replaced": existing,
+    return {"branch": into, "check": CHECK, "app_id": ACTIONS_APP_ID, "enforce_admins": True, "replaced": existing is not None,
+            "kept_checks": [c["context"] for c in _kept_checks(existing)],
             "hard_only_if": ["the agent's token has no admin on the repository",
                              "the agent's token cannot write workflow files (no workflow scope or permission)",
                              "the default branch, whose workflows run on pull_request_target, is protected too"]}

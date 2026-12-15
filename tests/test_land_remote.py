@@ -356,3 +356,20 @@ def test_a_pull_request_merged_at_an_older_head_does_not_land_the_new_head(cli, 
     assert any(args[:2] == ["pr", "create"] for args in calls(tmp_path)), calls(tmp_path)
     [merge] = merges(tmp_path)
     assert merge[merge.index("--match-head-commit") + 1] == head
+
+
+def test_remote_protect_replace_keeps_the_existing_required_checks(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    existing = {"required_status_checks": {"strict": False, "contexts": ["lint", "build", "factory/verify"],
+                                           "checks": [{"context": "lint", "app_id": 15368},
+                                                      {"context": "build", "app_id": None},
+                                                      {"context": "factory/verify", "app_id": None}]}}
+    script = json.loads((tmp_path / "gh.json").read_text())
+    script.update({"api -X": ["{}", 0], GET_PROTECTION: [json.dumps(existing), 0]})
+    (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    code, data, _ = cli(project, "remote", "protect", "--replace", env=env, tty=True)
+    assert code == 0 and data["kept_checks"] == ["lint", "build"], data
+    [put] = [line for line in (tmp_path / "gh.log").read_text().splitlines() if '"PUT"' in line]
+    assert json.loads(json.loads(put)["stdin"])["required_status_checks"] == {"strict": True, "checks": [
+        {"context": "factory/verify", "app_id": 15368}, {"context": "lint", "app_id": 15368},
+        {"context": "build", "app_id": -1}]}
