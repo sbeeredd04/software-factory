@@ -16,20 +16,19 @@ request against it.
 
 The ticket, its frozen examples, the intent record and the run record are tracked
 (ARCHITECTURE.md AD-5), and the pull request must carry them. Intake leaves the ticket and intent
-uncommitted, and the kernel rewrites the run record on every `factory run` call, which
-leaves the tree dirty and blocks a rebase. Before you rebase or push, commit them together
-on the run's branch:
+uncommitted. Before you rebase or push, commit them together on the run's branch (the run
+record under `.factory/runs/` is ignored by git and stays out of every commit):
 
 1. Run `factory intent render`, so `INTENT.md` matches the log, then
-   `git status --short .factory/tickets/<id> .factory/intent .factory/runs/<id>.json`.
+   `git status --short .factory/tickets/<id> .factory/intent`.
    Empty output means nothing to commit; go to section 3.
-2. `git add .factory/tickets/<id> .factory/intent/log.jsonl .factory/intent/INTENT.md .factory/runs/<id>.json`
+2. `git add .factory/tickets/<id> .factory/intent/log.jsonl .factory/intent/INTENT.md`
 3. Run `git diff --cached` and check it for secrets as `build.md` step 3 says; unstage
    with `git restore --staged <path>` and remove any you find.
-4. `git commit -m "chore(factory): record ticket and run <id>"`
+4. `git commit -m "chore(factory): record ticket <id>"`
 
-Never add `.factory/runs/<id>.lock`; it is ignored. The record changes again after this
-commit; the next integrate or the director's merge carries that.
+Never add anything under `.factory/runs/`: the run records and claims live only in the main
+checkout's `.factory/`, so they read the same whichever branch is checked out.
 
 ## 3. Rebase when the base moved
 

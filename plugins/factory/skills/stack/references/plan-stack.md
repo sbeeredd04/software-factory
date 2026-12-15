@@ -28,11 +28,10 @@ back to factory:loop's integrate step.
 
 ## 3. Check each slice on its own
 
-First run `git status --short`. The kernel rewrites tracked files under `.factory/`
-(the run record, the intent log), and a dirty tree can block a branch switch. If any are
-modified, commit them on the run's branch the way the loop's integrate step does:
-`git add .factory/runs/<id>.json` then `git commit -m "chore(factory): record run <id>"`.
-Never add `.factory/runs/<id>.lock`.
+First run `git status --short`. The kernel rewrites the intent log under `.factory/`, and
+a dirty tree can block a branch switch. If it is modified, commit it on the run's branch the
+way the loop's integrate step does. Never add anything under `.factory/runs/`: run records
+and claims are ignored by git and read the same on every branch.
 
 An older slice may hold an older copy of `.factory/`, or none. Run `factory` commands
 only while the run's branch is checked out.

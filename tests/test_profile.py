@@ -90,6 +90,7 @@ def test_begin_reproves_a_stale_recipe_and_is_unchanged_without_one(tmp_path):
     assert code == 0, raw
     assert "recipe" not in data
     assert run_cli(root, "profile", "prove")[0] == 0
+    subprocess.run(["git", "-C", str(root), "switch", "-q", "main"], check=True)  # t2 starts from the base, not t1
     with (root / "pyproject.toml").open("a") as handle:
         handle.write("# changed\n")
     commit(root)

@@ -49,11 +49,10 @@ backticks or `$`. Name the check, file or cause, not a feeling. An easy run gets
 - Phase `done`, `closed` or `parked`: nothing to advance.
 - `factory run release <id> --session <session>`. A `not_claimed` refusal here is fine;
   the claim is already gone.
-- Commit the records last, since release also writes the record, so the next ticket
-  starts from a clean tree: run
-  `git status --short .factory/intent .factory/runs/<id>.json`. If it lists anything,
-  `git add .factory/intent/log.jsonl .factory/intent/INTENT.md .factory/runs/<id>.json`
-  then `git commit -m "chore(factory): record run <id>"` on the run's branch (check with
+- Commit the intent last, so the next ticket starts from a clean tree: run
+  `git status --short .factory/intent`. If it lists anything,
+  `git add .factory/intent/log.jsonl .factory/intent/INTENT.md`
+  then `git commit -m "chore(factory): record intent for <id>"` on the run's branch (check with
   `git branch --show-current`; switch to it first if needed). If the branch was pushed
   before, `git push origin <branch>` (a plain push).
 
@@ -73,7 +72,5 @@ Run `factory next --session <session>`. It prints `{"ticket": <id or null>, "rea
 When you stop, list every ticket you touched in this conversation, one line each: the
 ticket, its phase now, "PR open" with the link and CI state, and the open question for
 any parked run.
-Keep that line per ticket as you go. Each run's record is committed on its own branch, so
-after a compaction rebuild the list from `git branch --list 'factory/*'` and
-`git show factory/<id>:.factory/runs/<id>.json`, keeping runs whose history has a
-`claimed` event with your session id.
+Keep that line per ticket as you go. After a compaction rebuild the list from
+`factory run list`, keeping runs whose history has a `claimed` event with your session id.

@@ -115,13 +115,31 @@ def _branch_exists(project: Path, name: str) -> bool:
     return _git(project, "show-ref", "--verify", "--quiet", f"refs/heads/{name}").returncode == 0
 
 
+def _other_runs_branch(ctx: Context, ticket: str, branch: str | None) -> bool:
+    """True when branch is the branch of another ticket's run (the fast lane left it checked out)."""
+    return bool(branch) and any(r.get("branch") == branch and r.get("ticket") != ticket for r in runs.list_runs(ctx))
+
+
+def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
+    """HEAD, or the integration branch's tip when HEAD is another run's branch, so no run is cut from another."""
+    if requested or not _other_runs_branch(ctx, ticket, _current_branch(ctx.project)):
+        return _head(ctx.project)
+    cfg = config.load(ctx)["run"]
+    for name in (cfg.get("integration_branch"), cfg.get("default_branch")):
+        sha = _git(ctx.project, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}^{{commit}}").stdout.strip()
+        if name and _SHA.fullmatch(sha):
+            return sha
+    raise FactoryError("invalid_base", "HEAD is another run's branch and no integration branch exists; pass --base-sha")
+
+
 def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
-    """Use the current feature branch, or cut factory/<id> off the default branch."""
+    """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch."""
     cfg = config.load(ctx)["run"]
     current = _current_branch(ctx.project)
     if requested:
         branch = requested
-    elif current and current not in (cfg.get("default_branch"), cfg.get("integration_branch")):
+    elif (current and current not in (cfg.get("default_branch"), cfg.get("integration_branch"))
+          and not _other_runs_branch(ctx, ticket, current)):
         branch = current
     else:
         branch = f"factory/{ticket}"
@@ -174,14 +192,13 @@ def begin(
             "unhealthy",
             f"project is not healthy ({codes}); run factory:setup, then factory begin again",
         )
-    recipe = profile.ensure_fresh(ctx)  # lazy re-prove when an input changed; None without a recipe
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None
     if created_ticket:
         _write_ticket(ctx, ticket, ask, chosen)
     if base_sha is None:
-        base_sha = _head(ctx.project)
+        base_sha = _default_base(ctx, ticket, branch)
     elif not _SHA.fullmatch(base_sha):
         raise FactoryError("invalid_base", "--base-sha must be a hex commit")
     existing = runs.load(ctx, ticket)
@@ -196,6 +213,7 @@ def begin(
         created_run = False
         if _current_branch(ctx.project) != use_branch and _branch_exists(ctx.project, use_branch):
             _git_ok(ctx.project, "switch", use_branch)
+    recipe = profile.ensure_fresh(ctx)  # on the run's branch: lazy re-prove when an input changed; None without one
     if chosen == "high" and record.get("tier") != "high":
         record = runs.save_tier(
             ctx, ticket, "high", ["lane high: a person approves before build"],

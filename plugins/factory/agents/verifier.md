@@ -22,7 +22,7 @@ is git-ignored, so the branch stays unchanged.
 
 1. **Branch.** Run `git branch --show-current` and `git status --short`. If you are not on
    the given branch, or the tree has uncommitted changes outside `.factory/`, stop with
-   verdict `environment` and say which. The kernel updates `.factory/runs/` during a run,
+   verdict `environment` and say which. The kernel updates `.factory/` during a run,
    so changes there are expected.
 2. **Lock.** Run `factory verify-lock <id>`. If `ok` is false, or the command is refused,
    the verdict is `mismatch`; put the `mismatches` in the evidence.

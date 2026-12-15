@@ -18,7 +18,7 @@ from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SET
 INSTALLED_SCHEMA = 1
 DEFAULT_REPO = "sbeeredd04/software-factory"
 DIRS = ("intent", "tickets", "runs", "cache")
-GITIGNORE = "runs/*.lock\ncache/\nautopilot/\n"
+GITIGNORE = "runs/\ncache/\nautopilot/\n"
 OVERRIDES_TEMPLATE = """\
 # Project overrides for the Software Factory (ARCHITECTURE.md AD-5).
 # This file belongs to the project. Setup creates it once and never rewrites it.
