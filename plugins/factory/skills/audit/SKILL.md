@@ -33,8 +33,8 @@ only with Write, the whole file each time; never Edit it (denied).
    finding or drop it with a one-line reason (TODO and suppression drops need a `quote`: see
    the guide). In `hybrid`, run `factory audit next <kind>`, read its `files` in full, Write
    the whole draft with them added to `covered` and the findings so far; repeat until `done`.
-5. **Save.** Run exactly `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`.
-   On a refusal, fix the draft and save again; never guess a line. `--partial "<reason>"` is
+5. **Save.** Write the final draft with Write, then run exactly
+   `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. On a refusal, fix the draft and save again; never guess a line. `--partial "<reason>"` is
    only for stopping part way after chunks from `audit next` (context or budget), never to
    skip reading; the report is marked incomplete with "N of M files read".
 6. **Report.** Per kind: the count by confidence, the high findings as
