@@ -1,0 +1,105 @@
+"""Fuel caps (DE11, D5): turns and estimated USD per run and per UTC day, charged at Stop.
+
+Hook inputs carry no cost (hooks reference, Stop input), so the Stop hook reads the session
+transcript's assistant usage since its last read and prices it at list price: an estimate.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from test_authority import UNATTENDED, grant
+from test_land import integration, record, start
+
+HOST = "h-1"
+DAY = {"FACTORY_NOW": "2026-12-14T10:00:00Z"}
+ROOMY = "[authority]\nspend_cap_run_usd = 1000.0\nspend_cap_day_usd = 1000.0\n"
+ENV = {**UNATTENDED, **DAY, "CLAUDE_CODE_SESSION_ID": HOST}
+
+
+def entry(mid: str, model: str = "claude-opus-5-5", out: int = 1_000_000, cached: int = 0) -> dict:
+    usage = {"input_tokens": 1_000_000, "output_tokens": out, "cache_read_input_tokens": cached,
+             "cache_creation_input_tokens": 0}
+    return {"type": "assistant", "message": {"id": mid, "model": model, "usage": usage}}
+
+
+def claimed(cli, project: Path) -> Path:
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    code, data, _ = cli(lane, "run", "claim", "t1", "--session", "t1", env=ENV)
+    assert code == 0, data
+    return lane
+
+
+def stop(cli, lane: Path, transcript: Path, lines: list[dict]) -> dict | None:
+    with transcript.open("a", encoding="utf-8") as handle:
+        handle.writelines(json.dumps(line) + "\n" for line in lines)
+    event = {"session_id": HOST, "cwd": str(lane), "transcript_path": str(transcript), "stop_hook_active": False}
+    code, data, _ = cli(lane, "stop", stdin=json.dumps(event), env=ENV)
+    assert code == 0, data
+    return data
+
+
+def fuel(cli, project: Path) -> dict:
+    code, data, _ = cli(project, "fuel", "show", env=DAY)
+    assert code == 0, data
+    return data
+
+
+def test_stop_charges_each_message_once_at_list_price(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, ROOMY)
+    log = tmp_path / "t.jsonl"
+    stop(cli, lane, log, [entry("m1"), entry("m1"), {"type": "user", "message": {"content": "hi"}}])
+    stop(cli, lane, log, [entry("m2", "claude-sonnet-5-5")])
+    stop(cli, lane, log, [])
+    data = fuel(cli, project)
+    assert data["runs"]["t1"] == {"turns": 3, "usd": 36.0}, data  # opus 4+20, sonnet 2+10
+    assert data["days"]["2026-12-14"] == {"turns": 3, "usd": 36.0}, data
+    assert data["estimate"] is True and data["caps"]["run_usd"] == 1000.0, data
+
+
+def test_the_default_caps_are_ten_and_fifty_usd(cli, project):
+    caps = fuel(cli, project)["caps"]
+    assert (caps["run_usd"], caps["day_usd"]) == (10.0, 50.0), caps
+
+
+def test_an_unknown_model_is_priced_at_the_highest_rate(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, ROOMY)
+    stop(cli, lane, tmp_path / "t.jsonl", [entry("m1", "some-new-model")])
+    assert fuel(cli, project)["runs"]["t1"]["usd"] == 48.0  # fable 5.2: 8 + 40
+
+
+def test_a_run_over_its_usd_cap_parks_and_cannot_be_claimed(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    stop(cli, lane, tmp_path / "t.jsonl", [entry("m1")])
+    rec = record(project, "t1")
+    assert rec["phase"] == "parked" and "fuel" in (rec["question"] or "").lower(), rec
+    assert cli(lane, "run", "release", "t1", "--session", "t1", env=ENV)[0] == 0
+    code, data, _ = cli(lane, "run", "claim", "t1", "--session", "t1", env=ENV)
+    assert code == 1 and data["error"]["code"] == "fuel_exhausted", data
+
+
+def test_the_turn_cap_parks_a_run_too(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, "[authority]\nturn_cap_run = 2\n")
+    stop(cli, lane, tmp_path / "t.jsonl", [])
+    assert record(project, "t1")["phase"] != "parked"
+    stop(cli, lane, tmp_path / "t.jsonl", [])
+    assert record(project, "t1")["phase"] == "parked"
+
+
+def test_the_daily_cap_stops_next_and_claims_unattended_only(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, "[authority]\nspend_cap_run_usd = 1000.0\nspend_cap_day_usd = 5.0\n")
+    stop(cli, lane, tmp_path / "t.jsonl", [entry("m1", "claude-haiku-5-5", out=0)])
+    assert stop(cli, lane, tmp_path / "t.jsonl", [entry("m2")]) is None  # over the day: the stop is allowed
+    nxt = cli(project, "next", env=ENV)[1]
+    assert nxt["ticket"] is None and "fuel" in nxt["reason"], nxt
+    code, data, _ = cli(lane, "run", "claim", "t1", "--session", "t1", env=ENV)
+    assert code == 1 and data["error"]["code"] == "fuel_exhausted", data
+    assert cli(project, "next", "--session", "t1", env=DAY)[1]["ticket"] == "t1"
+    later = {**ENV, "FACTORY_NOW": "2026-12-15T10:00:00Z"}
+    assert cli(project, "next", "--session", "t1", env=later)[1]["ticket"] == "t1"

@@ -1,0 +1,193 @@
+"""Fuel caps (DE11, director decision D5): turns and estimated USD per run and per UTC day.
+
+The Stop hook charges each ended turn. Hook inputs carry no cost (hooks reference, Stop input),
+so the USD figure is an estimate: the assistant usage in the session transcript since the last
+read, each message id counted once, priced at list price (PRICES). The transcript format is not
+documented and the file may lag the last message at Stop, which is then charged at the next
+Stop. An unknown model is priced at the highest rate. Turns and USD go to the UTC day and, split
+evenly, to the runs the session owns (continuation.owned).
+
+Caps are the director's, in [authority] (spend_cap_run_usd, spend_cap_day_usd, turn_cap_run,
+turn_cap_day; 0 is no cap). They bind unattended work: a run claimed unattended that reaches its
+cap is parked at Stop and refused a claim (fuel_exhausted); an unattended session that spent the
+day's cap may stop, and next offers it nothing until the next UTC day. The ledger is
+.factory/autopilot/fuel.json, kernel state.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from factory_cli import authority, project
+from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
+
+LEDGER = ("autopilot", "fuel.json")
+# USD per million tokens: input, 5m cache write, 1h cache write, cache read, output.
+# platform.claude.com/docs/en/about-claude/pricing, read 2026-12-14.
+PRICES = {
+    "claude-fable-5-2": (8.0, 10.0, 16.0, 0.20, 40.0),
+    "claude-opus-5-5": (4.0, 5.0, 8.0, 0.20, 20.0),
+    "claude-sonnet-5-5": (2.0, 2.5, 4.0, 0.10, 10.0),
+    "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50),
+    "claude-opus-5": (5.0, 6.25, 10.0, 0.50, 25.0),
+    "claude-sonnet-5": (2.0, 2.5, 4.0, 0.20, 10.0),
+}
+HAIKU_LONG = (0.50, 0.625, 1.0, 0.05, 2.50)  # prompts over 100,000 tokens
+HIGHEST = "claude-fable-5-2"
+
+
+def _rates(model: str, prompt: int) -> tuple[float, ...]:
+    name = next((key for key in sorted(PRICES, key=len, reverse=True) if model.startswith(key)), HIGHEST)
+    return HAIKU_LONG if name == "claude-haiku-5-5" and prompt > 100_000 else PRICES[name]
+
+
+def cost(model: str, usage: dict) -> float:
+    def count(key: str, where: dict = usage) -> int:
+        value = where.get(key)
+        return value if isinstance(value, int) and value > 0 else 0
+    split = usage.get("cache_creation") if isinstance(usage.get("cache_creation"), dict) else {}
+    hour = count("ephemeral_1h_input_tokens", split)
+    five = max(count("cache_creation_input_tokens") - hour, 0)
+    tokens = (count("input_tokens"), five, hour, count("cache_read_input_tokens"), count("output_tokens"))
+    rates = _rates(model, tokens[0] + five + hour + tokens[3])
+    return sum(n * r for n, r in zip(tokens, rates)) / 1_000_000
+
+
+def _read(path: Path, seen: dict) -> float:
+    """USD of the complete transcript lines past seen['offset']; each message id charged once."""
+    try:
+        with path.open("rb") as handle:
+            handle.seek(int(seen.get("offset", 0)))
+            chunk = handle.read()
+    except OSError:
+        return 0.0
+    chunk = chunk[: chunk.rfind(b"\n") + 1]
+    seen["offset"] = int(seen.get("offset", 0)) + len(chunk)
+    order = list(seen.get("ids", []))
+    ids = set(order)
+    usd = 0.0
+    for line in chunk.decode(errors="replace").splitlines():
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        message = item.get("message") if isinstance(item, dict) and item.get("type") == "assistant" else None
+        if not isinstance(message, dict) or not isinstance(message.get("usage"), dict):
+            continue
+        mid = str(message.get("id") or "")
+        if mid and mid in ids:
+            continue
+        ids.add(mid)
+        order.append(mid)
+        usd += cost(str(message.get("model") or ""), message["usage"])
+    seen["ids"] = order[-200:]  # a message's lines are adjacent; the latest ids are enough
+    return usd
+
+
+def caps(ctx: Context) -> dict:
+    try:
+        table = authority.table(ctx)
+    except FactoryError:
+        table = {}
+    return {"run_usd": float(table.get("spend_cap_run_usd", 0)), "day_usd": float(table.get("spend_cap_day_usd", 0)),
+            "run_turns": int(table.get("turn_cap_run", 0)), "day_turns": int(table.get("turn_cap_day", 0))}
+
+
+def ledger(ctx: Context) -> dict:
+    path = ctx.state.joinpath(*LEDGER)
+    return read_json(path) if path.is_file() else {"schema": 1, "transcripts": {}, "runs": {}, "days": {}}
+
+
+def today() -> str:
+    return now()[:10]
+
+
+def _add(table: dict, key: str, turns: int, usd: float) -> None:
+    spent = table.setdefault(key, {"turns": 0, "usd": 0.0})
+    spent["turns"] += turns
+    spent["usd"] = round(spent["usd"] + usd, 6)
+
+
+def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
+    """One ended turn: the day and each owned run get a turn and their share of the new USD."""
+    path = ctx.state.joinpath(*LEDGER)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(path.parent / ".fuel.lock"):
+        data = ledger(ctx)
+        usd = 0.0
+        transcript = event.get("transcript_path")
+        if isinstance(transcript, str) and transcript:
+            usd = _read(Path(transcript), data.setdefault("transcripts", {}).setdefault(transcript, {}))
+        _add(data.setdefault("days", {}), today(), 1, usd)
+        for ticket in tickets:
+            _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
+        write_json(path, data)
+
+
+def _over(spent: dict | None, usd_cap: float, turn_cap: int) -> bool:
+    spent = spent or {}
+    return (usd_cap > 0 and spent.get("usd", 0) >= usd_cap) or (turn_cap > 0 and spent.get("turns", 0) >= turn_cap)
+
+
+def run_over(ctx: Context, ticket: str) -> bool:
+    limit = caps(ctx)
+    return _over(ledger(ctx).get("runs", {}).get(ticket), limit["run_usd"], limit["run_turns"])
+
+
+def day_over(ctx: Context) -> bool:
+    limit = caps(ctx)
+    return _over(ledger(ctx).get("days", {}).get(today()), limit["day_usd"], limit["day_turns"])
+
+
+def binds(ctx: Context, record: dict | None = None, host: str | None = None) -> bool:
+    """Caps bind unattended work: this session, or a run claimed unattended."""
+    return project.unattended(ctx, host) or bool((record or {}).get("unattended"))
+
+
+def at_stop(ctx: Context, event: dict) -> bool:
+    """Charge the turn, park owned runs over their cap; True when an unattended day is spent (allow the stop)."""
+    from factory_cli import ask, claims, continuation, runs  # they import modules that import this one
+
+    if not ctx.state.is_dir():
+        return False
+    host = str(event.get("session_id") or "")
+    held = continuation.owned(ctx, host, event.get("cwd"))
+    charge(ctx, event, [record["ticket"] for record in held])
+    for record in held:
+        ticket = record["ticket"]
+        lock = claims.read_lock(runs.runs_dir(ctx), ticket) or {}
+        if not (binds(ctx, record, host) and run_over(ctx, ticket) and lock.get("session")):
+            continue
+        question = ask.render(f"raise the fuel cap for run {ticket}, or rescope it",
+                              "more model spend on this run (factory fuel show)", "none: the lane keeps its work",
+                              f"{ticket} stays parked; other tickets go on", f"raise the cap for {ticket}?")
+        try:
+            runs.advance(ctx, ticket, "parked", str(lock["session"]), "fuel cap reached", question)
+        except FactoryError:
+            continue  # in verify, or already moved: the claim refusal still holds it
+    return project.unattended(ctx, host) and day_over(ctx)
+
+
+def refuse_claim(ctx: Context, record: dict) -> None:
+    if not binds(ctx, record):
+        return
+    if run_over(ctx, record["ticket"]):
+        raise FactoryError("fuel_exhausted", f"run '{record['ticket']}' has spent its fuel cap "
+                           "(factory fuel show); it stays parked")
+    if day_over(ctx):
+        raise FactoryError("fuel_exhausted", "today's fuel cap is spent (factory fuel show); no claim until the next UTC day")
+
+
+def _show(args: argparse.Namespace, ctx: Context) -> dict:
+    del args
+    data = ledger(ctx)
+    return {"estimate": True, "caps": caps(ctx), "day": today(), "days": data.get("days", {}), "runs": data.get("runs", {})}
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `fuel show`."""
+    parser = sub.add_parser("fuel", help="fuel caps: turns and estimated USD per run and per UTC day")
+    inner = parser.add_subparsers(dest="fuel_command", required=True)
+    inner.add_parser("show", help="print the caps and the spend so far").set_defaults(func=_show)

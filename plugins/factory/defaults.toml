@@ -24,6 +24,9 @@ push_feature_branches = true
 status_writeback = false
 spend_cap_run_usd = 10.0
 spend_cap_day_usd = 50.0
+# Fuel caps (factory fuel, D5): USD is estimated from transcript tokens at list price; 0 is no cap.
+turn_cap_run = 200
+turn_cap_day = 1000
 # The fixed class-I list. The director decides these; an override cannot shrink it.
 irreversible = [
   "protected-push", "force-push", "deploy", "delete-data", "external-message",

@@ -70,6 +70,8 @@ def table(ctx: Context) -> dict:
         "status_writeback": raw.get("status_writeback") is True,
         "spend_cap_run_usd": float(raw.get("spend_cap_run_usd", 0) or 0),
         "spend_cap_day_usd": float(raw.get("spend_cap_day_usd", 0) or 0),
+        "turn_cap_run": int(raw.get("turn_cap_run", 0) or 0),
+        "turn_cap_day": int(raw.get("turn_cap_day", 0) or 0),
         "irreversible": [{"id": ident, "what": what} for ident, what, _p in IRREVERSIBLE],
         "weakened": [ident for ident in IDS if ident not in listed],
     }

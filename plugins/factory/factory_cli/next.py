@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import authority, claims, config, land_approve, runs, tickets
+from factory_cli import authority, claims, config, fuel, land_approve, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -68,9 +68,12 @@ def _blockers(ctx: Context, ticket: str, done: set[str]) -> list[str] | None:
 
 def pick(ctx: Context, session: str | None = None) -> dict:
     """{ticket, reason}: the next workable ticket, or null with the reason."""
+    if fuel.binds(ctx) and fuel.day_over(ctx):
+        return {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
+                "work resumes the next UTC day"}
     records = runs.list_runs(ctx)
     done = {r["ticket"] for r in records if r.get("phase") == "done"}
-    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": []}
+    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": []}
 
     def workable(ticket: str) -> bool:
         blockers = _blockers(ctx, ticket, done)
@@ -90,6 +93,9 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         if (authority.merge_ready(record) and not authority.merge_allowed(ctx, record)
                 and not land_approve.cleared(ctx, record, into)):
             skipped["merge_ready"].append(record["ticket"])
+            continue
+        if fuel.binds(ctx, record) and fuel.run_over(ctx, record["ticket"]):
+            skipped["fuel"].append(record["ticket"])
             continue
         if _held_by_other(ctx, record["ticket"], session):
             skipped["held"].append(record["ticket"])
@@ -122,6 +128,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "blocked": "ticket(s) wait on unfinished tickets",
         "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
+        "fuel": "run(s) spent their fuel cap (factory fuel show)",
     }
     for key, label in labels.items():
         if skipped[key]:

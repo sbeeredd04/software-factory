@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from factory_cli import continuation, stop_hook
+from factory_cli import continuation, fuel, stop_hook
 from factory_cli.common import Context, FactoryError
 
 
@@ -21,7 +21,12 @@ def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
         stop_hook.log_fired(True)
         return stop_hook.block_body()
     try:
-        why = continuation.decide(ctx, event)
+        spent = fuel.at_stop(ctx, event)
+    except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
+        sys.stderr.write(f"factory stop: fuel accounting failed: {exc}\n")
+        spent = False
+    try:
+        why = None if spent else continuation.decide(ctx, event)
     except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
         sys.stderr.write(f"factory stop: turn control failed, allowing the stop: {exc}\n")
         why = None
