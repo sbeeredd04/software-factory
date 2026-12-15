@@ -8,7 +8,7 @@ from conftest import git
 from factory_cli import authority
 from test_land import finish, integration, record, start
 
-UNATTENDED = {"FACTORY_UNATTENDED": "1"}
+UNATTENDED = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "alone"}
 
 
 def grant(project: Path, text: str = "[authority]\nmerge_integration = true\n") -> None:

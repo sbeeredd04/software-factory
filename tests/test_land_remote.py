@@ -63,7 +63,8 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     head = git(lane, "rev-parse", "HEAD")
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": checks,
               "pr merge": merge or ["", 0], "pr view": [json.dumps(view(head)), 0],
-              "pr view merged": [json.dumps(view(head, state="MERGED")), 0]}
+              "pr view merged": [json.dumps(view(head, state="MERGED")), 0],
+              "api graphql": [json.dumps({"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": []}}}}}), 0]}
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake = bin_dir / "gh"
@@ -372,4 +373,7 @@ def test_remote_protect_replace_keeps_the_existing_required_checks(cli, project,
     [put] = [line for line in (tmp_path / "gh.log").read_text().splitlines() if '"PUT"' in line]
     assert json.loads(json.loads(put)["stdin"])["required_status_checks"] == {"strict": True, "checks": [
         {"context": "factory/verify", "app_id": 15368}, {"context": "lint", "app_id": 15368},
-        {"context": "build", "app_id": -1}]}
+        {"context": "build"}]}
+    body = json.loads(json.loads(put)["stdin"])
+    assert all(check.get("app_id") != -1 for check in body["required_status_checks"]["checks"]), body
+    assert "app_id" not in body["required_status_checks"]["checks"][2], body  # null on GET: omitted, never -1

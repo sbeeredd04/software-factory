@@ -90,3 +90,17 @@ def test_the_stop_reason_fills_in_the_session_id(project, monkeypatch, tmp_path)
     ctx = Context(project=project, plugin_root=tmp_path)
     why = continuation.decide(ctx, {"session_id": "abc-123"})
     assert why == "run factory next --session abc-123 and work it."
+
+
+def test_an_unattended_process_without_a_session_id_is_refused(cli, project):
+    code, data, _ = cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", "abc123")
+    assert code == 0, data
+    code, data = claim(cli, project, "s1", {"FACTORY_UNATTENDED": "1"})
+    assert code == 1 and data["error"]["code"] == "no_session", data
+    assert not (project / ".factory" / "runs" / f"{T}.lock").exists()
+
+
+def test_an_unattended_process_without_a_session_id_cannot_write_a_claimed_run(cli, project):
+    created(cli, project)
+    code, data, _ = cli(project, "run", "release", T, "--session", "s1", env={"FACTORY_UNATTENDED": "1"})
+    assert code == 1 and data["error"]["code"] == "no_session", data
