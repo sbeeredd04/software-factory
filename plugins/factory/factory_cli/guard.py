@@ -19,7 +19,7 @@ from typing import Any
 from factory_cli import config, guard_unattended, protect
 from factory_cli.common import Context, FactoryError
 from factory_cli.shell import (  # noqa: F401  re-exported for callers and tests
-    Step, absolute, command_name, expand, git_args, glob_child, is_operator, resolvable, segments,
+    Step, absolute, command_name, expand, git_args, glob_child, is_operator, nested, resolvable, segments,
     strip_prefix, tokenize, with_cwd,
 )
 
@@ -216,7 +216,7 @@ def destructive_block(rules: list[dict], tokens: list[str]) -> str | None:
 
 
 def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None) -> str | None:
-    steps = with_cwd(segments(command), cwd)
+    steps = nested(with_cwd(segments(command), cwd))
     reason = protect.bash_block(ctx, steps) or next(filter(None, (force_block(t, c) for t, c in steps)), None)
     reason = reason or guard_unattended.block(ctx, steps, host)
     if reason:

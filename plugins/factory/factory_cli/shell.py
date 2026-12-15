@@ -85,7 +85,7 @@ def absolute(token: str, cwd: Path | None) -> Path | None:
     return cwd / path if cwd is not None else None
 
 
-def with_cwd(parts: list[list[str]], cwd: Path) -> list[Step]:
+def with_cwd(parts: list[list[str]], cwd: Path | None) -> list[Step]:
     """Pair each segment with the cwd it runs in, following literal cd and pushd.
 
     A cd to an expanded target ($VAR, `...`, cd -) makes the cwd unknown (None).
@@ -104,6 +104,45 @@ def with_cwd(parts: list[list[str]], cwd: Path) -> list[Step]:
         else:
             current = absolute(target, current)
     return steps
+
+
+SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+_XARGS_VALUE_OPTS = {"-I", "-n", "-P", "-L", "-d", "-E", "-s", "-a", "-J", "-R", "-S"}
+NEST_DEPTH = 4
+
+
+def _inner(tokens: list[str]) -> str | list[str] | None:
+    """The body of `bash -c BODY` (a string) or the command xargs runs (tokens), else None."""
+    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    name = command_name(words)
+    if name in SHELLS:
+        flagged = False
+        for word in words[1:]:
+            if word.startswith("-") and not word.startswith("--"):
+                flagged = flagged or "c" in word[1:]
+            elif flagged:
+                return word
+        return None
+    if name == "xargs":
+        index = 1
+        while index < len(words) and words[index].startswith("-"):
+            index += 2 if words[index] in _XARGS_VALUE_OPTS else 1
+        return words[index:] or None
+    return None
+
+
+def nested(steps: list[Step], depth: int = NEST_DEPTH) -> list[Step]:
+    """steps plus, recursively, the steps of every shell -c body and xargs command they run, so
+    the guard's rules see `bash -c 'git merge x'` as the merge it is."""
+    found: list[Step] = []
+    for tokens, cwd in steps:
+        found.append((tokens, cwd))
+        inner = _inner(tokens) if depth > 0 else None
+        if isinstance(inner, str):
+            found += nested(with_cwd(segments(inner), cwd), depth - 1)
+        elif inner:
+            found += nested([(inner, cwd)], depth - 1)
+    return found
 
 
 def git_args(tokens: list[str], cwd: Path | None) -> tuple[str, list[str], Path | None] | None:

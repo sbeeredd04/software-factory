@@ -42,3 +42,21 @@ def test_a_worktree_add_that_resets_the_integration_branch_is_denied(cli, projec
                     "git worktree add ../x -B dev"):
         assert "only factory land" in (guard(cli, project, command, env=UNATTENDED) or ""), command
     assert guard(cli, project, "git worktree add -b factory/t2 ../x dev", env=UNATTENDED) is None
+
+
+def test_a_shell_c_body_and_an_xargs_command_get_the_same_rules(cli, project):
+    integration(cli, project)
+    merge = "only factory land"
+    for command, words in (("bash -c 'git merge factory/t1'", merge), ("sh -lc \"cd . && git merge factory/t1\"", merge),
+                           ("zsh -c 'bash -c \"git merge factory/t1\"'", merge), ("bash -c 'env -i ls'", "environment"),
+                           ("bash -c 'claude -p x'", "agent"), ("xargs claude", "agent"),
+                           ("echo t1 | xargs -I{} git merge factory/{}", merge), ("xargs -n1 bash -c 'codex exec x'", "agent")):
+        assert words in (guard(cli, project, command, env=UNATTENDED) or ""), command
+    for command in ("bash -c 'ls -la'", "sh -c 'git status'", "xargs grep -l claude", "bash script.sh"):
+        assert guard(cli, project, command, env=UNATTENDED) is None, command
+
+
+def test_a_shell_c_body_gets_the_attended_rules_too(cli, project):
+    integration(cli, project)
+    assert "kernel" in (guard(cli, project, "bash -c 'echo {} > .factory/authority.toml'") or "")
+    assert guard(cli, project, "sh -c 'git push --force origin feat'") is not None
