@@ -50,8 +50,9 @@ Read for:
 
 Never findings: licence headers; docstrings and JSDoc that document an API; usage examples;
 tool directives that are not suppressions (shebangs, encoding lines, "use strict", pragmas
-that enable checks); comments that give a reason, a constraint, a warning or a link; a commented-out block that says why it is kept; section
-headings in a long file.
+that enable checks); comments that give a reason, a constraint, a warning or a link; a
+suppression whose reason is given; a commented-out block that says why it is kept; section
+headings in a long file. A reason in the adjacent comment is not a restatement.
 
 ## docs and instructions
 
