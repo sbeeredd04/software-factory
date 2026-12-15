@@ -17,7 +17,8 @@ stays in integrate. Two ways move it on, both checked by `factory next` and `fac
   state a lane cannot carry (land refuses it), holds only while the lane head is unchanged, and is
   cleared when the run lands.
 - Landed externally: the integration branch already contains the lane head (someone merged it
-  with a merge commit). Land then marks the run landed without merging. A squash or rebase merge
+  with a merge commit). Land then marks the run landed without merging. For a remote-only run in
+  a project with a remote only the remote's branch counts (cleared(), remote.land). A squash or rebase merge
   does not contain the lane head, so it is not recognised.
 """
 
@@ -108,9 +109,15 @@ def contained(ctx: Context, head: str | None, into: str) -> bool:
 
 
 def cleared(ctx: Context, record: dict, into: str) -> bool:
-    """A merge-ready run may go on: approved for its lane head, or landed externally."""
-    head = lane_head(record)
-    return approved(ctx, record["ticket"], head) or contained(ctx, head, into)
+    """A merge-ready run may go on now. A remote-only run with a remote goes on with the grant or an
+    approval, and the server decides (a pull request merged on GitHub is tended by pr_tend); with no
+    remote only the director's merge commit moves it, grant or not. Any other run: the grant, an
+    approval, or a lane head the integration branch holds."""
+    ticket, head = record["ticket"], lane_head(record)
+    allowed = authority.merge_allowed(ctx, record)
+    if remote_only(ctx, ticket):
+        return (allowed or approved(ctx, ticket, head)) if has_remote(ctx) else contained(ctx, head, into)
+    return allowed or approved(ctx, ticket, head) or contained(ctx, head, into)
 
 
 def _update(ctx: Context, change) -> None:
@@ -131,8 +138,8 @@ def approve(ctx: Context, ticket: str) -> dict:
     autopilot.require_terminal("approve_refused", "land --approve")
     if active(ctx, ignore=ticket):
         raise FactoryError("autopilot_active", "autopilot is active (a marked session, an unattended process or "
-                           "an unattended claim), so an approval would not count: merge the pull request on GitHub, "
-                           "or merge the lane with a merge commit, and land records it as landed externally; or "
+                           "an unattended claim), so an approval would not count: merge the pull request on GitHub "
+                           "(with no remote, the lane with a merge commit), and land records it as landed externally; or "
                            "stop autopilot and unmark its sessions (factory autopilot unmark ID) first")
     record = runs.load(ctx, ticket)
     if record is None:

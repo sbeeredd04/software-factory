@@ -100,8 +100,7 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         if tend and not _held_by_other(ctx, record["ticket"], session):
             tended.append((record, tend))
             continue
-        if (authority.merge_ready(record) and not authority.merge_allowed(ctx, record)
-                and not (into and land_approve.cleared(ctx, record, into))):
+        if authority.merge_ready(record) and not (into and land_approve.cleared(ctx, record, into)):
             skipped["merge_ready"].append(record["ticket"])
             continue
         if fuel.binds(ctx, record) and fuel.run_over(ctx, record["ticket"]):

@@ -241,11 +241,12 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             "mismatch as its question"))
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
-    external = land_approve.contained(ctx, plan["head"], plan["into"])
-    remote_only = not external and land_approve.remote_only(ctx, ticket)
-    if remote_only and land_approve.has_remote(ctx):
+    remote_only = land_approve.remote_only(ctx, ticket)
+    if remote_only and land_approve.has_remote(ctx):  # a local merge of the lane does not count either
         raise FactoryError("remote_required", f"run '{ticket}' is unattended, or autopilot has a marked session, "
                            f"so it lands only through a pull request: factory land {ticket} --session {session} --remote")
+    external = land_approve.contained(ctx, plan["head"], plan["into"])
+    remote_only = remote_only and not external
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
     approved = land_approve.approved(ctx, ticket, plan["head"])

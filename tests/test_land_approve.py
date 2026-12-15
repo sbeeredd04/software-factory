@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 from conftest import CLI, git
-from test_authority import UNATTENDED
+from test_authority import UNATTENDED, grant
 from test_land import TIMEOUT, record
 from test_land_remote import GREEN, merges, remote_land, remote_lane
 from test_sticky_unattended import unattended_lane
@@ -65,6 +65,24 @@ def test_an_approved_run_still_lands_only_through_the_pull_request(cli, project,
     code, data, _ = cli(lane, "land", "t1", "--session", "t2", *TIMEOUT)
     assert code == 1 and data["error"]["code"] == "remote_required", data
     assert git(project, "rev-parse", "dev") == tip
+
+
+def test_with_no_remote_the_grant_does_not_offer_a_remote_only_run_again(cli, project):
+    merge_ready(cli, project)
+    grant(project)
+    nxt = cli(project, "next", env=UNATTENDED)[1]
+    assert nxt["ticket"] is None and "merge-ready" in nxt["reason"], nxt
+
+
+def test_with_a_remote_a_local_merge_of_the_lane_does_not_land_it(cli, project, tmp_path):
+    lane, _env = remote_ready(cli, project, tmp_path)
+    git(project, "merge", "-q", "--no-ff", "-m", "director merge", "factory/t1")
+    nxt = cli(project, "next", env=UNATTENDED)[1]
+    assert nxt["ticket"] is None and "merge-ready" in nxt["reason"], nxt
+    assert cli(lane, "run", "claim", "t1", "--session", "t2")[0] == 0
+    code, data, _ = cli(lane, "land", "t1", "--session", "t2", *TIMEOUT)
+    assert code == 1 and data["error"]["code"] == "remote_required", data
+    assert record(project, "t1")["phase"] == "integrate"
 
 
 def test_with_no_remote_an_unattended_run_cannot_be_approved(cli, project):
