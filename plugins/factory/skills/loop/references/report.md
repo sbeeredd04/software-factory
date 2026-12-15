@@ -1,7 +1,7 @@
 # Report
 
 Seal returned `done`: it recorded the report; say `report.summary` in one line and go to the
-next ticket (loop step 6, Next ticket). Read on only for an open PR or a parked run.
+next ticket (loop step 6, Continue). Read on only for an open PR or a parked run.
 
 ## 1. Report
 
