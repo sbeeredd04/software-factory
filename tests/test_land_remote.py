@@ -37,6 +37,8 @@ sys.exit(code)
 GREEN = [json.dumps([{"name": "factory/verify", "bucket": "pass"}]), 0]
 PENDING = [json.dumps([{"name": "factory/verify", "bucket": "pending"}]), 8]
 RED = [json.dumps([{"name": "factory/verify", "bucket": "fail"}, {"name": "factory/verify", "bucket": "pass"}]), 1]
+GET_PROTECTION = "api repos/{owner}/{repo}/branches/dev/protection"
+UNPROTECTED = ["gh: Branch not protected (HTTP 404)\n", 1]  # REST docs: 404 Resource not found
 REFUSED = ["X Pull request #7 is not mergeable: the base branch policy prohibits the merge.\n", 1]
 
 
@@ -203,10 +205,10 @@ def test_unattended_the_guard_denies_gh_merges_and_gate_edits(cli, project):
 def test_remote_protect_pins_the_check_to_the_actions_app_and_enforces_admins(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     script = json.loads((tmp_path / "gh.json").read_text())
-    script["api -X"] = ["{}", 0]
+    script.update({"api -X": ["{}", 0], GET_PROTECTION: UNPROTECTED})
     (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
     code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
-    assert code == 0 and data["branch"] == "dev", data
+    assert code == 0 and (data["branch"], data["replaced"]) == ("dev", False), data
     [put] = [line for line in (tmp_path / "gh.log").read_text().splitlines() if '"PUT"' in line]
     body = json.loads(json.loads(put)["stdin"])
     assert body["required_status_checks"] == {"strict": True, "checks": [{"context": "factory/verify", "app_id": 15368}]}
@@ -217,9 +219,32 @@ def test_remote_protect_reports_a_plan_that_refuses_protection(cli, project, tmp
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     script = json.loads((tmp_path / "gh.json").read_text())
     script["api -X"] = ['{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}', 1]
+    script[GET_PROTECTION] = UNPROTECTED
     (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
     code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
     assert code == 1 and data["error"]["code"] == "protection_unavailable", data
+
+
+def test_remote_protect_does_not_overwrite_existing_protection_without_replace(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    script = json.loads((tmp_path / "gh.json").read_text())
+    script.update({"api -X": ["{}", 0], GET_PROTECTION: ['{"required_status_checks": null}', 0]})
+    (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
+    assert code == 1 and data["error"]["code"] == "protection_exists", data
+    assert '"PUT"' not in (tmp_path / "gh.log").read_text()
+    code, data, _ = cli(project, "remote", "protect", "--replace", env=env, tty=True)
+    assert code == 0 and data["replaced"] is True, data
+
+
+def test_remote_protect_refuses_when_it_cannot_read_the_protection(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    script = json.loads((tmp_path / "gh.json").read_text())
+    script.update({"api -X": ["{}", 0], GET_PROTECTION: ["gh: Bad credentials (HTTP 401)\n", 1]})
+    (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
+    assert code == 1 and data["error"]["code"] == "gh_failed", data
+    assert '"PUT"' not in (tmp_path / "gh.log").read_text()
 
 
 def test_no_protection_change_from_below_a_claude_process(cli, project, tmp_path):

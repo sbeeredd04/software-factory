@@ -12,7 +12,8 @@ reported as merge_blocked and the run stays in integrate.
 
 `factory remote protect` is the director's step: it sets branch protection on the integration
 branch that requires factory/verify from the GitHub Actions app (app id 15368), strict, applied to
-administrators, with force pushes and deletion off. It is refused in an unattended process and
+administrators, with force pushes and deletion off. Setting protection replaces all of it, so a
+branch already protected is refused (protection_exists) unless --replace is given. It is refused in an unattended process and
 denied by the guard in a marked session. Which identities can still bypass the gate, and what the
 scratch repository showed, is in ARCHITECTURE.md (Remote land gate).
 """
@@ -216,20 +217,37 @@ def _protection(into: str) -> dict:
             "allow_force_pushes": False, "allow_deletions": False}
 
 
-def protect(ctx: Context, branch: str | None) -> dict:
+def _existing(ctx: Context, into: str) -> bool:
+    """Whether the branch is protected; a 404 (REST docs: get branch protection) means not. Any other
+    failure refuses, so an unreadable answer never leads to an overwrite."""
+    proc = _gh(ctx.project, "api", f"repos/{{owner}}/{{repo}}/branches/{into}/protection")
+    if proc.returncode == 0:
+        return True
+    said = _said(proc)
+    if "HTTP 404" in said:
+        return False
+    raise FactoryError("gh_failed", f"reading the branch protection of {into} failed: {said}")
+
+
+def protect(ctx: Context, branch: str | None, replace: bool = False) -> dict:
     """The director's step: require factory/verify from the Actions app on the integration branch."""
     if project.unattended(ctx):
         raise FactoryError("protect_refused", "an unattended session cannot change branch protection; the gate "
                            "is the director's, set from a shell that is not an autopilot session")
     autopilot.require_terminal("protect_refused", "remote protect")
     into = branch or config.integration_branch(ctx)
+    existing = _existing(ctx, into)
+    if existing and not replace:
+        raise FactoryError("protection_exists", f"{into} already has branch protection, and setting it replaces all of "
+                           "it (required reviews, other checks, restrictions); review it, then run factory remote "
+                           "protect --replace")
     proc = _gh(ctx.project, "api", "-X", "PUT", f"repos/{{owner}}/{{repo}}/branches/{into}/protection",
                "--input", "-", stdin=json.dumps(_protection(into)))
     if proc.returncode != 0:
         said = _said(proc)
         code = "protection_unavailable" if "Upgrade to GitHub Pro" in said else "gh_failed"
         raise FactoryError(code, f"setting branch protection on {into} failed: {said}")
-    return {"branch": into, "check": CHECK, "app_id": ACTIONS_APP_ID, "enforce_admins": True,
+    return {"branch": into, "check": CHECK, "app_id": ACTIONS_APP_ID, "enforce_admins": True, "replaced": existing,
             "hard_only_if": ["the agent's token has no admin on the repository",
                              "the agent's token cannot write workflow files (no workflow scope or permission)",
                              "the default branch, whose workflows run on pull_request_target, is protected too"]}
@@ -242,4 +260,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     prot = inner.add_parser("protect", help="the director's step: require factory/verify from the GitHub Actions "
                             "app on the integration branch; refused in an unattended session")
     prot.add_argument("--branch", help="branch to protect; default run.integration_branch")
-    prot.set_defaults(func=lambda args, ctx: protect(ctx, args.branch))
+    prot.add_argument("--replace", action="store_true",
+                      help="replace protection the branch already has; without it, existing protection is refused")
+    prot.set_defaults(func=lambda args, ctx: protect(ctx, args.branch, args.replace))
