@@ -24,7 +24,7 @@ fixed through the loop or answered with a reason.
   becomes part of the fix below.
 - Decline: it asks for new scope, breaks an active principle, or is wrong about the code.
   Reply with the reason in one or two lines:
-  `gh pr comment <n> --body "<what you checked and why you are not changing it>"`.
+  `gh pr comment <n> --body-file - <<'FACTORY_REPLY'`, the reply, then `FACTORY_REPLY`.
 - A comment you cannot settle alone (new scope the reviewer insists on) is an escalation:
   one question to the director (`escalate.md`).
 

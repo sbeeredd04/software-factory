@@ -58,5 +58,6 @@ named nowhere else in the repo; comments and export lists do not count as uses),
 `unreferenced_module` (a JavaScript file that exports code no file imports) and
 `unused_dependency` (a dependency of any package.json that no file under it imports).
 `doubt` lists names reached by string, decorator, base-class override or a run-time lookup
-anywhere in the repo: keep one only when you can show it is unreachable. Entry points named in
+anywhere in the repo: make one a finding only when you can show it is unreachable; report
+the rest with confidence `doubt`. Entry points named in
 packaging files, names in `__all__` and public or back-compat re-exports are never dead.

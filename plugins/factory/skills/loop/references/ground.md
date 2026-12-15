@@ -45,8 +45,8 @@ Create and claim before any `factory run advance`; advance refuses a run you do 
 
 - `claimed: true`: you hold the run. If `taken_over` is true, say once that you took over
   an expired claim, and check the branch for half-done work before you continue.
-- `claimed_by_other`: another session holds the ticket. Report that and stop. Do not
-  touch the branch.
+- `claimed_by_other`: another session holds the ticket. Do not touch its branch; run
+  `factory next --session <session>` and take the ticket it names.
 
 ## 4. Check the ticket is approved
 
@@ -93,8 +93,6 @@ it, that is an intent mismatch: escalate (`escalate.md`).
 
 ## Base moved or branch already pushed
 
-When integrate sent the run back here because the base moved, keep the record's branch.
-Rebase it in integrate, not here. If integrate reported that the branch is already pushed
-and a rebase would need a force push, which the permission profile denies, escalate with
-that evidence instead of looping: advance to plan, then park from plan with the question
-whether to open a fresh branch for the ticket.
+When integrate sent the run back here because the base moved, keep the record's branch;
+integrate rebases it, or merges the base in once it is pushed. On a conflict, escalate with
+the conflicting files instead of looping: advance to plan, then park from plan.

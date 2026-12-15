@@ -10,7 +10,7 @@ an attempt.
 
 | Field | What to do |
 | --- | --- |
-| `verdict` `pass`, phase `integrate` | `factory seal <id> --session <session>`. Read `report.md` only if seal says a remote is still open. |
+| `verdict` `pass`, phase `integrate` | `factory seal <id> --session <session>`. Read `integrate.md` only if seal leaves the run in `integrate` with a remote. |
 | `verdict` `fail`, phase `build` | Fix what the evidence names and commit. Do not edit a frozen example. Verify again. |
 | `inconclusive` not empty | Those checks failed on the base too, so they neither pass nor fail the change. Name each one in the report. |
 | `verdict` `mismatch` or `environment`, or phase `parked` | Report the question from `factory run show <id>`. Release the claim: `factory run release <id> --session <session>`. |

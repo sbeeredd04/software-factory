@@ -39,10 +39,12 @@ commit; the next integrate or the director's merge carries that.
     Ground leads to plan and build, and the change is verified again on the new base.
   - Conflict: `git rebase --abort`, then
     `factory run advance <id> ground --session <session> --detail "conflict with <integration_branch>: <files>"`.
-- Already pushed: a rebase would need a force push, which the permission profile denies.
-  Do not force. Run
-  `factory run advance <id> ground --session <session> --detail "base moved after push; rebase needs force"`.
-  Ground escalates this case.
+- Already pushed: never rebase or force. Merge the base in, as land does:
+  `git merge --no-edit origin/<integration_branch>`.
+  - Clean: `git push origin <branch>` (a plain push), then
+    `factory run advance <id> ground --session <session> --detail "base moved; merged in"`, so
+    the change is verified again on the new base.
+  - Conflict: `git merge --abort`, then advance to ground as for a rebase conflict.
 
 ## 4. Push and open or update the pull request
 
@@ -53,8 +55,9 @@ Only when the base did not move. When the change is too large to review in one g
 1. `git push -u origin <branch>`. Never push to the default or integration branch.
    If the push is rejected, read the reason, and go to ground as in step 3.
 2. Look for an open pull request: `gh pr list --head <branch> --state open --json number,url`.
-3. None: `gh pr create --base <integration_branch> --head <branch> --title "<type>(<scope>): <ticket title>" --body "<body>"`.
-   One exists: `gh pr edit <number> --body "<body>"`.
+3. None: `gh pr create --base <integration_branch> --head <branch> --title "<type>(<scope>): <ticket title>" --body-file - <<'FACTORY_PR_BODY'`,
+   the body, then a line `FACTORY_PR_BODY`. One exists: `gh pr edit <number> --body-file -` the
+   same way. Never pass a body in double quotes: backticks and `$` there run as commands.
 4. The body states the ticket id, the intent version, the tier, the verdict evidence in
    short, and what the change does. No secrets, no home paths. End it with the two lines of
    seal's `report.trailers` (`Factory-Verify`, `Factory-Feature`), as they are.

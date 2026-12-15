@@ -72,6 +72,21 @@ says `reviewer` is `advisory`.
    Stop only when it returns `ticket: null`, or names a ticket you already handled whose
    phase has not changed; then give the final report.
 
+## References
+
+Read one only when its trigger holds.
+
+- `references/plan.md`: phase `plan` (full or high lane).
+- `references/examples.md`: writing an `accept-` or `reject-` example.
+- `references/build.md`: a `kind: bug` or `kind: spike` ticket, or a retry after a fail.
+- `references/verify.md`: a verify field the steps above do not cover.
+- `references/integrate.md`: seal left the run in `integrate` with a remote.
+- `references/ground.md`: "resume X", "X is answered, carry on", a moved base, or a run
+  begin did not open.
+- `references/feedback.md`: "fix CI on X" or "address review comments on X".
+- `references/escalate.md`: before any park.
+- `references/report.md`: after `done` or a park, and for the final report.
+
 ## Rules
 
 - Every change to `.factory/` goes through a `factory` command. Read those files with Read.

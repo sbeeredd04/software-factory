@@ -17,9 +17,9 @@ the rest of this file only when a remote is still open or the run is parked.
 Four short sections, in this order, plain words:
 
 - **Done**: what changed, in one to three lines, with "PR open: <link>" and its CI state
-  (`passing`, `pending` or `failing`) from `gh pr checks <number>`. A run in `done` means
-  verified and PR open, not merged. Never call a change merged unless `gh pr view
-  <number> --json state` says `MERGED`.
+  (`passing`, `pending` or `failing`) from `gh pr checks <number>`. `done` means verified;
+  call it merged only when seal's or land's JSON says `landed: true` or `gh pr view
+  <number> --json state` says `MERGED`. A run you advanced from `report` has its PR open.
 - **Next**: the one thing that should happen next, and who does it (for example "review
   and merge the pull request", or "answer the question below").
 - **Blocked**: what is blocked and why, or "nothing".

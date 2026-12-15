@@ -50,5 +50,6 @@ It prints `{"error": {"code", "message"}}` and exits 1.
 
 After setup, these are meant to be committed with the project: `.factory/overrides.toml`,
 `.factory/installed.json`, `.factory/intent/`, `.factory/.gitignore` and
-`.claude/settings.json`. Mention this once. Do not commit them yourself unless the
-director asks.
+`.claude/settings.json`. Mention this once. Setup does not commit them; `factory:start`
+commits them alone (`chore(factory): set up`) before its first verify, since uncommitted
+setup files park verify.
