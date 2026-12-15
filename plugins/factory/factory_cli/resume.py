@@ -7,7 +7,10 @@ over. What remains is the lane's uncommitted work and the agent's sense of where
 - `factory checkpoint ID --session S`, in the run's lane, commits the lane's edits outside
   .factory/ as `wip(ID): checkpoint at PHASE` with a resume note, and logs a `checkpoint` event.
   Unattended, the Stop hook and the PreCompact hook (`checkpoint --hook`) do this for the runs
-  the session owns; attended sessions keep their edits as they are. Commit hooks run as usual.
+  the session owns, including the main checkout when the fast lane has it on the run's branch;
+  attended sessions keep their edits as they are. Commit hooks run as usual. A killed session
+  fires no hook, so the edits since its last Stop or PreCompact checkpoint (at most one turn) are
+  lost.
 - The SessionStart hook (`status --hook`) and `checkpoint --hook` add one resume note per open
   run the session works on (by its claim's host session, or by working inside the run's lane even
   after its claim expired): phase, branch, attempts, last verdict, claim state and the next command.
@@ -34,10 +37,13 @@ def mine(ctx: Context, host: str, cwd: str | None) -> list[tuple[dict, Path | No
         if record.get("phase") not in continuation.OPEN:
             continue
         lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"]) or {}
-        lanes = continuation._worktrees(ctx, {str(record.get("branch"))}) if record.get("branch") else []
-        lanes = [lane for lane in lanes if lane.resolve() != main]
+        checkouts = continuation._worktrees(ctx, {str(record.get("branch"))}) if record.get("branch") else []
+        lanes = [lane for lane in checkouts if lane.resolve() != main]
         inside = [lane for lane in lanes if here is not None and continuation._inside(here, [lane], main)]
-        if inside or (host and lock.get("host_session") == host):
+        owns = bool(host) and lock.get("host_session") == host
+        if owns and not lanes:  # the fast lane works in the main checkout, on the run's branch
+            lanes = [lane for lane in checkouts if lane.resolve() == main]
+        if inside or owns:
             found.append((record, (inside or lanes or [None])[0]))
     return found
 
