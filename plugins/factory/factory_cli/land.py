@@ -184,7 +184,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             f"merge {plan['into']} into {plan['branch']} and resolve the conflict in "
             f"{', '.join(conflicts) or 'the merge'}, then land {ticket} again",
             "none", f"{plan['into']} is untouched; the resolution is one more commit on {plan['branch']}",
-            f"{ticket} stays parked; other tickets go on", f"resolve the conflict, or rescope {ticket}?")
+            f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
     tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
@@ -281,7 +281,8 @@ def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
     runs.release(ctx, ticket, session)
     return {
         "next_step": (f"merge-ready: unattended landing is remote-only and this project has no remote, so {ticket} "
-                      "waits in integrate for the director's merge commit; write its status back, then run factory next"),
+                      f"waits in integrate for the director's merge commit; for a queue ticket run factory queue status {ticket} "
+                      f"merge-ready --session {session}, then factory next"),
         "ticket": ticket, "session": session, "landed": False, "merge_ready": True, "phase": "integrate",
         "into": plan["into"], "merge": None, "tip_before": _out(plan["target"], "rev-parse", "HEAD"),
         "lane_head": plan["head"], "binding": plan["binding"], "conflicts": [], "question": None,

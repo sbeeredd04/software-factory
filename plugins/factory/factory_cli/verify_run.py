@@ -366,7 +366,7 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
     return {
-        "brief": verdict_brief(ticket, session, outcome, record, evidence),
+        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored)),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored),
         "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,

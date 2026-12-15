@@ -26,3 +26,18 @@ def test_an_empty_value_is_refused(project, cli):
 
 def test_valid_rejects_the_old_question_shape():
     assert not ask.valid("Question: x\nRecommendation: y\nEvidence: z")
+
+
+def test_an_either_or_yes_no_line_is_refused(project, cli):
+    code, data, _ = cli(project, "ask", *ARGS[:-1], "resolve the conflict, or rescope t1?")
+    assert (code, data["error"]["code"]) == (1, "invalid_ask")
+
+
+def test_or_not_is_still_one_question(project, cli):
+    code, data, _ = cli(project, "ask", *ARGS[:-1], "merge x now or not?")
+    assert code == 0 and data["text"].endswith("Yes or no: merge x now or not?"), data
+
+
+def test_render_accepts_an_id_that_spells_or():
+    for ticket in ("OR-12", "color-or-size", "either-way"):
+        assert ask.valid(ask.render("land it", "none", "none", "wait", f"resolve and land {ticket} again?"))

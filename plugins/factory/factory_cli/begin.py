@@ -19,6 +19,11 @@ from factory_cli.common import Context, FactoryError, atomic_write
 LANES = ("fast", "full", "high")
 _LANE_LINE = re.compile(r"(?im)^[ \t]*lane[ \t]*:[ \t]*(fast|full|high)[ \t]*$")
 _SUBSYSTEM = re.compile(r"\bnew (?:subsystem|service|module)\b", re.IGNORECASE)
+# A bare ask that opens with a build verb and names no fix adds behaviour: a feature, so the full lane.
+_FEATURE = re.compile(r"^\W*(?:please\s+)?(?:add|build|implement|create|introduce)\b"
+                      r"(?!\s+(?:\w+\s+){0,2}?(?:tests?|comments?|docs?|logs?|logging)\b)", re.IGNORECASE)
+# A fix verb or "bug in": "error handling" or "a bug report form" is a feature, not a fix.
+_FIX = re.compile(r"\b(?:fix(?:e[sd]|ing)?|bug\s+in|broken|crash\w*|regression|typo)\b", re.IGNORECASE)
 _SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
 # First phase the agent works in. High stops on plan; the build gate does the rest.
 _TARGET = {"fast": "build", "full": "plan", "high": "plan"}
@@ -49,6 +54,8 @@ def infer_lane(
         return "full", f"ticket kind is {kind}"
     if _SUBSYSTEM.search(ask):
         return "full", "the ask adds a new subsystem"
+    if kind is None and _FEATURE.search(ask) and not _FIX.search(ask):
+        return "full", "the ask adds a feature"
     return "fast", "a specified fix"
 
 

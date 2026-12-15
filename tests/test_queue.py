@@ -197,3 +197,10 @@ def test_status_writes_back_only_for_a_run_this_session_claimed(project, cli):
     assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is False
     assert cli(project, "queue", "status", "a1", "pr open", "--session", "s1")[1]["written_back"] is True
     assert "status: pr open" in source.read_text(encoding="utf-8")
+
+
+def test_sync_parks_a_ticket_whose_id_spells_or(project, cli):
+    ticket(project, "OR-12", "Ship it", "Deploy the release to production.")
+    code, data, _ = cli(project, "queue", "sync")
+    assert code == 0, data
+    assert classes(data) == {"OR-12": "needs-human"}

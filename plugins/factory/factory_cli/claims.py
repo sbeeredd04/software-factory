@@ -102,7 +102,7 @@ def check_session(folder: Path, ticket: str, session: str, worktree: str | None 
     if lock is None:
         raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session ...` first")
     if lock.get("session") != session or foreign(lock, worktree, lane):
-        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket or wait for its lease to expire")
+        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket with factory next --session {session}")
     if expired(lock):
         raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
 

@@ -1,56 +1,44 @@
 # Plan the stack
 
-Goal: an ordered list of two to five slices, each ending at an existing commit on the
-run's branch, each reviewable alone.
+Goal: two to five slices, each ending at an existing commit on the run's branch, each
+reviewable alone.
 
 ## 1. Check that a stack is worth it
 
-1. Read the tier: `factory run show <id>` returns `tier`. Read the size with
-   `git diff --shortstat origin/<integration_branch>...<run-branch>`.
-2. Read the commits: `git log --reverse --oneline origin/<integration_branch>..<run-branch>`.
-3. Read the size per commit: `git show --stat --format=%h <sha>` for each commit.
+- Size: `git diff --shortstat origin/<integration_branch>...<run-branch>`; `tier` from
+  `factory run show <id>`.
+- Commits: `git log --reverse --oneline origin/<integration_branch>..<run-branch>`, then
+  `git show --stat --format=%h <sha>` for each.
 
-A stack helps when the change is large (a medium or high tier, or many changed lines) or touches
-separate areas a reviewer would read apart. Keep one pull request when the change has one
-or two commits, or when its parts only make sense together. In that case, stop and hand
-back to factory:loop's integrate step.
+Stack when the change is large (medium or high tier, many changed lines) or spans areas a
+reviewer reads apart. One or two commits, or parts that only make sense together -> keep one
+pull request and hand back to factory:loop's integrate step.
 
 ## 2. Group commits into slices
 
-- Slices follow commit order. Slice 1 holds the oldest commits, the top slice the newest.
-- Each slice ends at a commit. Its branch will point at that commit, so it contains every
-  commit below it.
-- Good boundaries: a refactor before the feature that uses it; a data or schema change
-  before the code that reads it; tests and docs with the code they cover.
-- Aim for slices a reviewer reads in one sitting, roughly under 400 changed lines each.
-- If one commit mixes two slices, do not split or rewrite it. Make it one slice, or stop
-  and ask with your recommendation.
+- Slices follow commit order, oldest first. Each slice's branch points at its last commit, so
+  it contains every commit below.
+- Good boundaries: a refactor before its feature; a schema change before its readers; tests
+  and docs with their code. Aim under 400 changed lines per slice.
+- One commit mixes two slices -> do not split or rewrite it; make it one slice, or stop and ask
+  (see SKILL.md, Stop and ask).
 
 ## 3. Check each slice on its own
 
-First run `git status --short`. The kernel rewrites the intent log under `.factory/`, and
-a dirty tree can block a branch switch. If it is modified, commit it on the run's branch the
-way the loop's integrate step does. Never add anything under `.factory/runs/`: run records
-and claims are ignored by git and read the same on every branch.
+`git status --short` first: a modified intent log can block a switch. Commit it on the run's
+branch as the loop's integrate step does. Never add anything under `.factory/runs/` (git-ignored). Run `factory` commands only with the run's branch
+checked out; an older slice may hold an older `.factory/`, or none.
 
-An older slice may hold an older copy of `.factory/`, or none. Run `factory` commands
-only while the run's branch is checked out.
+For each slice below the top, bottom up:
 
-Then, for each slice below the top, from the bottom up:
+1. `git switch --detach <slice-last-sha>` (branches come later, in create).
+2. Run every command listed by `factory config get checks.test` and
+   `factory config get checks.lint`.
+3. Fails alone -> a later commit fixes an earlier one; move the boundary up and check again.
+4. `git switch <run-branch>` when done.
 
-1. Check out the slice's last commit without making a branch yet:
-   `git switch --detach <slice-last-sha>`. Branches come later, in create, once the
-   boundaries and the count are final.
-2. Read the project's checks with `factory config get checks.test` and
-   `factory config get checks.lint`, and run each command it lists.
-3. A slice that fails alone means a later commit fixes an earlier one. Move the boundary
-   up so both sit in one slice, and check again.
-4. Switch back to the run's branch with `git switch <run-branch>` when done.
-
-The top slice is the run's branch itself; the verifier already passed it.
+Skip the top slice (the run's branch); the verifier passed it.
 
 ## 4. Write the plan down
 
-Write the plan as a short table in your reply: slice number, branch, last commit, one-line
-summary, changed lines. Then go to `references/create.md`. The plan is recorded in the
-pull request bodies once the stack exists.
+A table in your reply: slice, branch, last commit, summary, changed lines. Then go to `references/create.md`.

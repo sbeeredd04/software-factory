@@ -131,7 +131,8 @@ def _pick(ctx: Context, session: str | None) -> dict:
     if open_runs:
         best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
         return {"ticket": best["ticket"],
-                "reason": f"oldest workable run, in phase {best['phase']}; claim it and continue"}
+                "reason": f"oldest workable run, in phase {best['phase']}; claim it with factory run claim "
+                          f"{best['ticket']} --session {session or '<session>'} and continue"}
     have_run = {r["ticket"] for r in records}
     fresh = [t for t in _frozen_without_run(ctx, have_run) if workable(t)]
     if fresh:
@@ -141,7 +142,7 @@ def _pick(ctx: Context, session: str | None) -> dict:
     if imported:
         return {"ticket": imported[0],
                 "reason": (f"backlog ticket with no frozen examples and no run; start it with `factory begin "
-                           f"{imported[0]} --session <session> --lane fast` (begin reads ticket.md itself; never "
+                           f"{imported[0]} --session {session or '<session>'}` (begin reads ticket.md itself; never "
                            "put ticket text on a command line), then write and freeze its accept-* examples "
                            "before the change")}
     return {"ticket": None, "reason": _none_reason(skipped)}

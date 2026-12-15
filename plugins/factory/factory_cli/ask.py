@@ -27,6 +27,7 @@ FIELDS = (
 )
 MAX_VALUE = 400
 _SPACE = re.compile(r"\s+")
+_EITHER_OR = re.compile(r"\beither\b|\bor\b(?!\s+not\b)", re.IGNORECASE)  # two decisions in one yes-or-no line
 
 
 def one_line(value: str) -> str:
@@ -60,7 +61,11 @@ def valid(text: str) -> bool:
 
 
 def _handle(args: argparse.Namespace, ctx: object) -> dict:
+    """The agent's own asks only: a kernel-built line may carry an id such as OR-12, so render() does not check."""
     del ctx
+    if _EITHER_OR.search(one_line(args.yes_no or "")):
+        raise FactoryError("invalid_ask", "the 'Yes or no' line offers a choice between options; ask one "
+                           "question a yes or a no answers, and put the alternative in the default")
     return {"text": render(args.action, args.cost, args.risk, args.default, args.yes_no)}
 
 
