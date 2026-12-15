@@ -166,6 +166,8 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         if _alive(state.get("last_pid")):  # a long silent command is not a dead session
             return {"action": "none", "reason": "previous launch alive", "pid": state["last_pid"], "settled": settled}
         reaped = _reap(state.get("last_pid")) if state.get("last_pid") else False
+        if state.pop("last_pid", None) is not None:  # reap a dead launch's group once, never a reused pid's later
+            write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
         if ages and min(ages) < stale:
             return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled, "reaped": reaped}
         picked = next_mod.pick(ctx)

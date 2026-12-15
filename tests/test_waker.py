@@ -230,7 +230,7 @@ def test_a_dead_launchs_process_group_is_reaped_before_the_next_launch(cli, proj
     assert first["action"] == "launched", first
     orphan = int(wait_for(child).strip())
     os.kill(orphan, 0)  # the tool child outlives its parent
-    second = wake(cli, project, "true", {"FACTORY_NOW": "2026-01-01T03:00:00Z"})
+    second = wake(cli, project, "true", {"FACTORY_NOW": "2026-01-01T01:05:00Z"})  # fresh: reap, no launch
     for _ in range(50):
         try:
             os.kill(orphan, 0)
@@ -240,4 +240,6 @@ def test_a_dead_launchs_process_group_is_reaped_before_the_next_launch(cli, proj
     else:
         os.kill(orphan, signal.SIGKILL)
         raise AssertionError(f"the dead launch's child still runs: {second}")
-    assert second.get("reaped") is True, second
+    assert second.get("reaped") is True and second["action"] == "none", second
+    state = json.loads((project / ".factory" / "autopilot" / "waker.json").read_text(encoding="utf-8"))
+    assert "last_pid" not in state, state  # reaped once: a pid the system reuses later is never signalled
