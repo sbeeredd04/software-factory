@@ -247,3 +247,20 @@ def test_a_secret_under_a_non_ascii_path_is_refused(cli, project, tmp_path):
     code, data = remote_land(cli, lane, env)
     assert code == 1 and data["error"]["code"] == "secret_in_lane" and "clé.pem" in data["error"]["message"], data
     assert calls(tmp_path) == []
+
+
+def test_a_secret_added_in_a_merge_commit_is_refused(cli, project, tmp_path):
+    def evil_merge(lane: Path, bare: Path) -> None:
+        git(lane, "switch", "-q", "-c", "side")
+        (lane / "s.txt").write_text("s\n", encoding="utf-8")
+        git(lane, "add", "s.txt")
+        git(lane, "commit", "-qm", "side")
+        git(lane, "switch", "-q", "factory/t1")
+        git(lane, "merge", "-q", "--no-ff", "--no-commit", "side")
+        (lane / "prod.key").write_text("not a key\n", encoding="utf-8")
+        git(lane, "add", "prod.key")
+        git(lane, "commit", "-qm", "merge side")
+
+    lane, env = remote_lane(cli, project, tmp_path, GREEN, before_finish=evil_merge)
+    code, data = remote_land(cli, lane, env)
+    assert code == 1 and data["error"]["code"] == "secret_in_lane" and "prod.key" in data["error"]["message"], data
