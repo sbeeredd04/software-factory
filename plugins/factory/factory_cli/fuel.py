@@ -144,7 +144,8 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
                 usd += _read(log, offset)
                 seen[str(log)] = offset
                 mine.append(str(log))
-            _prune(seen, mine, session)
+            _prune(seen, mine, session, {sid for sid, entry in data.get("sessions", {}).items()
+                                         if isinstance(entry, dict) and entry.get("estimate") is False})
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
@@ -152,7 +153,7 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         write_json(path, data)
 
 
-def _prune(seen: dict, mine: list[str], session: str) -> None:
+def _prune(seen: dict, mine: list[str], session: str, settled_ids: set[str]) -> None:
     """Drop offsets a whole session at a time: a session no Stop charged in KEEP_DAYS, then, while more than
     KEEP_FILES other offsets are kept, settled sessions, oldest first. The charging session and the
     unsettled sessions of the week are never dropped, so no running session is charged again. A dropped
@@ -175,7 +176,8 @@ def _prune(seen: dict, mine: list[str], session: str) -> None:
             for key in groups.pop(owner):
                 seen.pop(key)
     count = sum(len(keys) for keys in groups.values())
-    settled = [keys for keys in groups.values() if all(seen[key].get("settled") for key in keys)]
+    settled = [keys for owner, keys in groups.items()
+               if owner in settled_ids or all(seen[key].get("settled") for key in keys)]
     for keys in sorted(settled, key=last):
         if count <= KEEP_FILES:
             break

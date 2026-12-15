@@ -206,6 +206,24 @@ def test_over_the_file_cap_settled_sessions_go_first_and_whole(project, tmp_path
     assert sessions == {"u", "c"}, sessions
 
 
+def test_a_settled_session_that_stops_again_is_still_dropped_first(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    monkeypatch.setattr(fuel, "KEEP_FILES", 4)
+    late = session(tmp_path, "s", 2)
+    for hour, name in (("10", "u"), ("11", "s")):
+        monkeypatch.setenv("FACTORY_NOW", f"2026-12-14T{hour}:00:00Z")
+        fuel.charge(ctx, {"session_id": name, "transcript_path": str(late if name == "s" else session(tmp_path, name, 2))}, [])
+    fuel.settle(ctx, "s", 1.0)
+    (tmp_path / "s" / "subagents" / "agent-9.jsonl").write_text(json.dumps(entry("s_sub9")) + "\n", encoding="utf-8")
+    fuel.charge(ctx, {"session_id": "s", "transcript_path": str(late)}, [])
+    monkeypatch.setenv("FACTORY_NOW", "2026-12-14T12:00:00Z")
+    fuel.charge(ctx, {"session_id": "c", "transcript_path": str(session(tmp_path, "c", 2))}, [])
+    sessions = {seen["session"] for seen in fuel.ledger(ctx)["transcripts"].values()}
+    assert sessions == {"u", "c"}, sessions
+
+
 def test_one_session_with_many_subagents_keeps_a_small_ledger(project, tmp_path, monkeypatch):
     from factory_cli import fuel
     from factory_cli.common import Context
