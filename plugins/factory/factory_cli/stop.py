@@ -1,8 +1,11 @@
-"""`factory stop`: the Stop hook. Blocks while background work runs, then decides turn control.
+"""`factory stop`: the Stop hook. Charges fuel, checkpoints, beats, then decides turn control.
 
-Claude may end a turn while a command it backgrounded is still running. The hook continues the
-turn until that list is empty (stop_hook.py). Then continuation.py decides whether open factory
-work should continue the turn (DE1). Any error there allows the stop.
+Every Stop first charges the turn's fuel, checkpoints an unattended lane and writes the re-waker's
+heartbeat, even while background work runs. Claude may end a turn while a command it backgrounded is
+still running; the hook continues the turn, naming those tasks (stop_hook.py), unless the turn is
+already one a Stop hook continued (stop_hook_active), so it never blocks the same wait twice in a row,
+or the fuel is spent. Then continuation.py decides whether open factory work should continue the turn
+(DE1). Any error there allows the stop.
 """
 
 from __future__ import annotations
@@ -17,9 +20,6 @@ from factory_cli.common import Context, FactoryError
 def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
     del args
     event = stop_hook._parse(sys.stdin.read())
-    if stop_hook.pending(event):
-        stop_hook.log_fired(True)
-        return stop_hook.block_body()
     try:
         spent = fuel.at_stop(ctx, event)
         resume.at_hook(ctx, event)  # unattended: the lane's edits survive a crash as a wip commit
@@ -29,6 +29,9 @@ def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
     except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
         sys.stderr.write(f"factory stop: fuel accounting failed: {exc}\n")
         spent = False
+    if not spent and stop_hook.pending(event) and not event.get("stop_hook_active"):
+        stop_hook.log_fired(True)
+        return {"decision": "block", "reason": _waiting_on(event)}
     try:
         why = None if spent else continuation.decide(ctx, event)
     except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
@@ -36,6 +39,19 @@ def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
         why = None
     stop_hook.log_fired(why is not None)
     return {"decision": "block", "reason": why} if why else None
+
+
+def _waiting_on(event: dict) -> str:
+    """The background-task block reason, naming up to five tasks."""
+    tasks = event.get("background_tasks", event.get("backgroundTasks"))
+    items = list(tasks.values()) if isinstance(tasks, dict) else tasks if isinstance(tasks, list) else []
+    names = [str(t.get("description") or t.get("command") or t.get("id") or "")[:80] if isinstance(t, dict)
+             else str(t)[:80] for t in items]
+    names = [n for n in names if n]
+    if not names:
+        return stop_hook.REASON
+    more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    return f"{stop_hook.REASON} Still running: {'; '.join(names[:5])}{more}."
 
 
 def register(sub: argparse._SubParsersAction) -> None:
