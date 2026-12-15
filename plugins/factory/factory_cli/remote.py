@@ -197,7 +197,8 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
         runs.release(ctx, ticket, session)
         return _result(plan, ticket, session, "integrate", merge_ready=True, next_step=(
             f"merge-ready: authority.merge_integration is off, so pull request {plan['pr']} waits for the "
-            "director's merge; write the run's status back, then run factory next"))
+            f"director's merge; for a queue ticket run factory queue status {ticket} merge-ready "
+            f"--session {session}, then factory next"))
     plan.update(approved=approved, external=external)
     state = "pass" if external else check_state(lane, plan["pr"])
     if state == "pending":

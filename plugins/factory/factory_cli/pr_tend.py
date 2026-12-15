@@ -82,7 +82,8 @@ def reason(ctx: Context, record: dict) -> str | None:
         return None
     if not isinstance(entry, dict) or entry.get("pr") != pr:
         return None
-    land = f"claim it and run factory land {record['ticket']} --session <session> --remote"
+    land = (f"claim it with factory run claim {record['ticket']} --session <session>, then run "
+            f"factory land {record['ticket']} --session <session> --remote")
     if entry.get("state") == "MERGED":
         return f"pr_merged: pull request {pr} was merged; {land} to mark it landed"
     if entry.get("check") == "fail":
