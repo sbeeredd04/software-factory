@@ -194,4 +194,5 @@ def decide(ctx: Context, event: dict) -> str | None:
         return None  # no progress since the last block: blocking again would not resolve it
     store["sessions"][session] = {"fingerprint": mark}
     write_json(path, store)
-    return why
+    host = str(event.get("session_id") or "")
+    return why.replace("<session>", host) if host else why

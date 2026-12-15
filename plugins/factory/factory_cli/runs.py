@@ -83,7 +83,7 @@ def _open_record(ctx: Context, ticket: str) -> Iterator[dict]:
 
 
 def _check_session(ctx: Context, ticket: str, session: str) -> None:
-    claims.check_session(runs_dir(ctx), ticket, session)
+    claims.check_session(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
 
 
 def _event(record: dict, event: str, detail: object = None) -> None:
@@ -104,7 +104,8 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     with _open_record(ctx, ticket) as record:
         fuel.refuse_claim(ctx, record)
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
-                                           claims.sticky(record, project.unattended(ctx)), str(ctx.project.resolve()))
+                                           claims.sticky(record, project.unattended(ctx)), str(ctx.project.resolve()),
+                                           ctx.lane)
         record["claim"] = {key: value for key, value in new.items() if key != "worktree"}  # tracked: no paths
         _event(record, event, {"session": session, "previous": previous})
         _save(ctx, record)
@@ -113,7 +114,7 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
 
 def release(ctx: Context, ticket: str, session: str) -> dict:
     with _open_record(ctx, ticket) as record:
-        claims.drop(runs_dir(ctx), ticket, session)
+        claims.drop(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
         record["claim"] = None
         _event(record, "released", {"session": session})
         _save(ctx, record)

@@ -174,7 +174,16 @@ def _status(args: argparse.Namespace, ctx: Context) -> dict:
 
         extra = resume.notes(ctx, host or "", event.get("cwd"))
         line = f"{line} {extra}" if extra else line
-    return hook_output(line)
+    return hook_output(with_session(line, host))
+
+
+def with_session(text: str, host: str | None) -> str:
+    """Name this session's id as the --session value, so the agent never invents a label: a claim
+    is checked against the Claude Code session that made it (claims.foreign)."""
+    if not host:
+        return text
+    return (f"{text.replace('<session>', host)} This session's id is {host}: "
+            f"pass --session {host} to every factory command.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
