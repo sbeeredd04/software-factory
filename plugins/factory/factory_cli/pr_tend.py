@@ -3,10 +3,12 @@
 `land --remote` logs the pull request it opens. `pr sync` asks gh for each such run's pull request
 (state, head, merge state, latest reviews) and its factory/verify check, and keeps the answer in
 .factory/autopilot/prs.json, kernel state the agent's tools cannot write. `next` reads that file,
-never the network: a run whose pull request is red (pr_red), has changes requested on its current
-head (pr_review), is behind or in conflict with its base (pr_behind), or was merged by someone
-else (pr_merged) is picked again, even at merge-ready, so `land --remote` can send it back to
-build or mark it landed. A review on an older head does not count: the lane already moved past it.
+never the network: a run whose pull request was merged (pr_merged), is behind or in conflict with its
+base (pr_behind), has changes requested or an unresolved, current review thread on its head
+(pr_review; threads come from gh api graphql), or is red (pr_red) is picked again, in that order, even
+at merge-ready, so `land --remote` can send it back to build or mark it landed. A run land released to
+wait (WAITS) is picked when its check turns green (pr_green). A review or thread on an older head does
+not count: the lane already moved past it.
 """
 
 from __future__ import annotations
@@ -20,6 +22,9 @@ from factory_cli.common import Context, FactoryError, file_lock, now, read_json,
 
 STORE = ("autopilot", "prs.json")
 _FIELDS = "state,headRefOid,mergeStateStatus,latestReviews,mergeCommit"
+_THREADS = ("query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr)"
+            "{reviewThreads(first:100){nodes{isResolved isOutdated comments(last:1){nodes{originalCommit{oid}}}}}}}}")
+WAITS = ("ci_pending", "check_rerun", "merge_queued")
 
 
 def pr_of(record: dict) -> int | None:
@@ -47,6 +52,27 @@ def review_on_head(data: dict) -> bool:
                and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
 
 
+def threads(where: Path, pr: int, head: str | None) -> int:
+    """Unresolved, current review threads whose latest comment was made on head (gh pr view has no threads)."""
+    proc = remote._gh(where, "api", "graphql", "-F", "owner={owner}", "-F", "name={repo}", "-F", f"pr={pr}",
+                      "-f", f"query={_THREADS}")
+    try:
+        nodes = json.loads(proc.stdout)["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"]
+        return sum(1 for n in nodes if not n.get("isResolved") and not n.get("isOutdated") and head
+                   and any((c.get("originalCommit") or {}).get("oid") == head for c in n["comments"]["nodes"]))
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return 0
+
+
+def waiting(record: dict) -> str | None:
+    """What a run in integrate waits on since its latest pass (land --remote released it), or None."""
+    if record.get("phase") != "integrate":
+        return None
+    history = record.get("history") or []
+    kinds = [e.get("event") for e in history[runs._last_pass(history) + 1:] if e.get("event") in WAITS]
+    return kinds[-1] if kinds else None
+
+
 def merged_oid(data: dict, head: str | None = None) -> str | None:
     """The merge commit of a merged pull request; with head, only when it was merged at that head."""
     if data.get("state") != "MERGED" or (head and data.get("headRefOid") != head):
@@ -58,7 +84,8 @@ def _status(where: Path, ticket: str, pr: int) -> dict:
     data = view(where, pr)
     return {"ticket": ticket, "pr": pr, "state": data.get("state") or "UNKNOWN",
             "check": remote.check_state(where, pr), "review": "changes_requested" if review_on_head(data) else None,
-            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY")}
+            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY"),
+            "threads": threads(where, pr, data.get("headRefOid"))}
 
 
 def sync(ctx: Context) -> dict:
@@ -85,12 +112,16 @@ def reason(ctx: Context, record: dict) -> str | None:
     land = f"claim it and run factory land {record['ticket']} --session <session> --remote"
     if entry.get("state") == "MERGED":
         return f"pr_merged: pull request {pr} was merged; {land} to mark it landed"
-    if entry.get("check") == "fail":
-        return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which sends it back to build"
-    if entry.get("review"):
-        return f"pr_review: changes were requested on pull request {pr}; {land}, which sends it back to build"
+    # blockers rank conflicts, then review, then CI: fixing a conflict reruns the check anyway
     if entry.get("behind"):
         return f"pr_behind: pull request {pr} is behind or in conflict with its base; {land}, which sends it back to build"
+    if entry.get("review") or entry.get("threads"):
+        return (f"pr_review: changes were requested or a review thread is open on pull request {pr}; {land}, "
+                "which sends it back to build")
+    if entry.get("check") == "fail":
+        return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which reruns it once or sends it back to build"
+    if entry.get("check") == "pass" and waiting(record) in ("ci_pending", "check_rerun"):
+        return f"pr_green: {remote.CHECK} passed on pull request {pr}; {land} to merge it"
     return None
 
 

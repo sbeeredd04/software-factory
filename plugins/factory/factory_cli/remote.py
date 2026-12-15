@@ -3,9 +3,13 @@
 `factory land ID --session S --remote` takes the same lane and the same bound verdict as a local
 land (land.py), and the same authority: without the merge grant, unattended, it pushes the lane,
 opens the pull request and stops at merge-ready. With it, it reads the required check
-factory/verify on the pull request: pending waits in integrate, a failure anywhere sends the run
-back to build as a failed verify would, and green merges with --match-head-commit at the bound
-lane head. A lane that lacks the remote integration tip goes back to build without spending an
+factory/verify on the pull request: pending releases the claim and waits in integrate (ci_pending;
+pr sync and next bring the run back when it finishes), a failure is rerun once on an unchanged head
+(check_rerun) and then sends the run back to build as a failed verify would, and green merges with
+--match-head-commit at the bound lane head. The run is landed only when the pull request then reads
+MERGED or the head is on the remote branch; a merge the server only accepted (a merge queue) is
+merge_queued and waits the same way. Blockers rank conflicts (behind), then review (changes requested or
+an unresolved thread on the head), then CI. A lane that lacks the remote integration tip goes back to build without spending an
 attempt: the gate checks the lane head, so the head must already hold what it merges into. A lane any of
 whose commits adds or changes a secret file name, even one removed later, (secret_paths) is refused (secret_in_lane) before the push. Land never force-pushes and never passes --admin; a merge the server refuses is
 reported as merge_blocked and the run stays in integrate.
@@ -82,14 +86,19 @@ def _pull_request(lane: Path, ticket: str, plan: dict) -> int:
     return int(number.group(1))
 
 
-def check_state(lane: Path, pr: int) -> str:
-    """pass, fail or pending for every factory/verify entry on the pull request; fail wins."""
-    proc = _gh(lane, "pr", "checks", str(pr), "--json", "name,bucket")
+def _checks(lane: Path, pr: int) -> list[dict]:
+    """The pull request's factory/verify entries (gh pr checks --json: name, bucket, link)."""
+    proc = _gh(lane, "pr", "checks", str(pr), "--json", "name,bucket,link")
     try:
         entries = json.loads(proc.stdout or "[]")
     except json.JSONDecodeError:
         entries = []  # gh says "no checks reported" in plain text
-    buckets = {entry.get("bucket") for entry in entries if isinstance(entry, dict) and entry.get("name") == CHECK}
+    return [e for e in entries if isinstance(e, dict) and e.get("name") == CHECK] if isinstance(entries, list) else []
+
+
+def check_state(lane: Path, pr: int) -> str:
+    """pass, fail or pending for every factory/verify entry on the pull request; fail wins."""
+    buckets = {entry.get("bucket") for entry in _checks(lane, pr)}
     if buckets & {"fail", "cancel"}:
         return "fail"
     return "pass" if buckets == {"pass"} else "pending"
@@ -110,39 +119,71 @@ def _contains(lane: Path, tip: str | None, head: str) -> bool:
     return tip is None or _git(lane, "merge-base", "--is-ancestor", tip, head).returncode == 0
 
 
-def _merge(lane: Path, pr: int, head: str) -> str | None:
+def _merge(lane: Path, pr: int, head: str) -> tuple[bool, str | None]:
+    """Ask the server to merge, then read back whether it did: a merge queue only queues the pull request,
+    so (merged, merge commit) comes from the pull request's state, never from the merge call's exit code."""
     merged = _gh(lane, "pr", "merge", str(pr), "--merge", "--match-head-commit", head)
     if merged.returncode != 0:
         raise FactoryError("merge_blocked", f"the server refused to merge pull request {pr}: {_said(merged)}; "
                            "land does not bypass branch protection, so the run stays in integrate")
     view = _gh(lane, "pr", "view", str(pr), "--json", "state,mergeCommit")
     try:
-        return (json.loads(view.stdout).get("mergeCommit") or {}).get("oid")
+        data = json.loads(view.stdout)
+        return data.get("state") == "MERGED", (data.get("mergeCommit") or {}).get("oid")
     except (json.JSONDecodeError, AttributeError):
-        return None
+        return False, None
+
+
+def _rerun(lane: Path, pr: int) -> bool:
+    """Rerun the failed jobs of each red factory/verify workflow run; True when the server took one."""
+    ids = {m.group(1) for e in _checks(lane, pr) if e.get("bucket") in ("fail", "cancel")
+           for m in [re.search(r"/actions/runs/(\d+)", str(e.get("link") or ""))] if m}
+    return any([_gh(lane, "run", "rerun", run_id, "--failed").returncode == 0 for run_id in sorted(ids)])
+
+
+def _since_pass(ctx: Context, ticket: str, event: str, head: str) -> bool:
+    from factory_cli.runs import _last_pass  # runs imports modules that import this one
+    history = (runs.load(ctx, ticket) or {}).get("history") or []
+    return any(e.get("event") == event and (e.get("detail") or {}).get("lane_head") == head
+               for e in history[_last_pass(history) + 1:])
 
 
 def _send_back(ctx: Context, plan: dict, ticket: str, session: str, seen: dict, tip: str | None) -> dict | None:
-    """Back to build for a red check (an attempt), changes requested on the head or a lane behind the
-    remote integration tip (no attempt), whatever the merge authority; None to go on."""
+    """Conflicts, then review, then CI, as the blockers rank: back to build for a lane behind the remote
+    integration tip or changes requested or an unresolved thread on the head (no attempt), or a red check
+    (an attempt) after one rerun on the unchanged head; None to go on."""
     lane, pr, into, verify = ctx.project, plan["pr"], plan["into"], f"factory verify {ticket} --session {session}"
-    if check_state(lane, pr) == "fail":
+    if not _contains(lane, tip, plan["head"]):
+        why, step = "behind", (f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as "
+                               f"it will merge: in the lane run git fetch {REMOTE} {into} and git merge "
+                               f"{REMOTE}/{into}, resolve, commit, then {verify}")
+    elif pr_tend.review_on_head(seen) or pr_tend.threads(lane, pr, plan["head"]):
+        why, step = "review", (f"changes were requested or a review thread is open on pull request {pr}: read "
+                               f"them with gh pr view {pr} --comments, address them in the lane, commit, then {verify}")
+    elif check_state(lane, pr) == "fail":
+        if not _since_pass(ctx, ticket, "check_rerun", plan["head"]) and _rerun(lane, pr):
+            return _wait(ctx, plan, ticket, session, "check_rerun", (
+                f"{CHECK} failed on pull request {pr}; it was rerun once on the unchanged head, and the claim is "
+                "released: factory pr sync sees the result, and factory next picks the run then"))
         runs.land_failed(ctx, ticket, session, "fail", {"into": into, "pr": pr, "check": CHECK})
         phase = (runs.load(ctx, ticket) or {}).get("phase")
         return _result(plan, ticket, session, phase, check="fail", next_step=(
             f"{CHECK} failed on pull request {pr}: read its log with gh pr checks {pr}, fix the lane, commit, "
             f"then {verify}"))
-    if pr_tend.review_on_head(seen):
-        why, step = "review", (f"changes were requested on pull request {pr}: read them with gh pr view {pr} "
-                               f"--comments, address them in the lane, commit, then {verify}")
-    elif not _contains(lane, tip, plan["head"]):
-        why, step = "behind", (f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as "
-                               f"it will merge: in the lane run git fetch {REMOTE} {into} and git merge "
-                               f"{REMOTE}/{into}, resolve, commit, then {verify}")
     else:
         return None
     runs.advance(ctx, ticket, "build", session, f"pull request {pr}: {why}", None)
     return _result(plan, ticket, session, "build", check=why, next_step=step)
+
+
+def _wait(ctx: Context, plan: dict, ticket: str, session: str, kind: str, why: str) -> dict:
+    """Log that the pull request waits on the server (kind: ci_pending, check_rerun, merge_queued) and release
+    the claim, so other work goes on; pr sync and next bring the run back when the server moves."""
+    runs.log_event(ctx, ticket, session, kind, {"pr": plan["pr"], "lane_head": plan["head"]})
+    runs.release(ctx, ticket, session)
+    return _result(plan, ticket, session, "integrate", check="pending" if kind == "ci_pending" else kind, next_step=(
+        f"{why}; to try it by hand, run factory run claim {ticket} --session {session}, then "
+        f"factory land {ticket} --session {session} --remote"))
 
 
 def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -> dict:
@@ -201,11 +242,16 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     plan.update(approved=approved, external=external)
     state = "pass" if external else check_state(lane, plan["pr"])
     if state == "pending":
-        return _result(plan, ticket, session, "integrate", check=state, next_step=(
-            f"{CHECK} has not passed on pull request {plan['pr']} yet; when it finishes, run "
-            f"factory land {ticket} --session {session} --remote again"))
-    merge = merged or (tip if external else _merge(lane, plan["pr"], head))
-    _held_remotely(lane, head, into)
+        return _wait(ctx, plan, ticket, session, "ci_pending", (
+            f"{CHECK} has not finished on pull request {plan['pr']}; the claim is released: factory pr sync sees "
+            "when it finishes, and factory next picks the run then"))
+    merge = merged or tip
+    if not external:
+        done, merge = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
+        if not (done or _held_remotely(lane, head, into)):  # landed only on MERGED or the head on the remote
+            return _wait(ctx, plan, ticket, session, "merge_queued", (
+                f"the server accepted the merge of pull request {plan['pr']} but has not merged it (a merge "
+                "queue); factory pr sync sees when it merges, and factory next picks the run then"))
     local._mark_landed(ctx, ticket, session, plan, tip or "", {"merge": merge, "evidence": [], "already": external})
     return _result(plan, ticket, session, "done", landed=True, merge=merge, check=state,
                    next_step="landed; run factory next")

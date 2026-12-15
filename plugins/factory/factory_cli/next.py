@@ -10,8 +10,9 @@ A ticket whose ticket.md lists `after: [ids]` is skipped, with or without a run,
 every listed id has a run in phase done; an unknown id counts as not done. A ticket
 with invalid frontmatter is skipped too. Otherwise ticket is null and the reason says
 why, naming parked runs, blocked tickets and invalid tickets. Before all of these, a run in integrate
-whose pull request `factory pr sync` found red, under review, behind or merged (pr_tend.py) is
-picked with that reason, even at merge-ready.
+whose pull request `factory pr sync` found merged, behind, under review (a review or an open thread on
+its head), red, or green after a wait (pr_tend.py) is picked with that reason, even at merge-ready. A run
+that land --remote released to wait on CI or a merge queue is skipped until then.
 """
 
 from __future__ import annotations
@@ -75,7 +76,8 @@ def pick(ctx: Context, session: str | None = None) -> dict:
                 "work resumes the next UTC day"}
     records = runs.list_runs(ctx)
     done = {r["ticket"] for r in records if r.get("phase") == "done"}
-    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": []}
+    skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": [],
+                                "waiting": []}
 
     def workable(ticket: str) -> bool:
         blockers = _blockers(ctx, ticket, done)
@@ -99,6 +101,9 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" else None
         if tend and not _held_by_other(ctx, record["ticket"], session):
             tended.append((record, tend))
+            continue
+        if pr_tend.waiting(record):
+            skipped["waiting"].append(record["ticket"])
             continue
         if authority.merge_ready(record) and not (into and land_approve.cleared(ctx, record, into)):
             skipped["merge_ready"].append(record["ticket"])
@@ -141,6 +146,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
         "fuel": "run(s) spent their fuel cap (factory fuel show)",
+        "waiting": "run(s) wait on their pull request's check or merge queue (factory pr sync)",
     }
     for key, label in labels.items():
         if skipped[key]:

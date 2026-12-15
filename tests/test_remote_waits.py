@@ -1,0 +1,115 @@
+"""land --remote waits on the server without holding the claim, and pr sync brings the run back.
+
+A merge the server accepted but did not do (a merge queue) is not landed until the pull request
+reads MERGED or the head is on the remote branch. A pending check releases the claim and next
+skips the run until pr sync sees the check finish. A red check on an unchanged head is rerun once
+before it costs an attempt. An unresolved review thread on the head counts as review, and the
+blockers rank conflicts, then review, then CI. gh is the fake from test_land_remote.
+"""
+
+from __future__ import annotations
+
+import json
+
+from conftest import git
+from test_land import record
+from test_land_remote import GREEN, PENDING, calls, merges, remote_land, remote_lane, view
+from test_pr_tend import script
+
+RED_RUN = [json.dumps([{"name": "factory/verify", "bucket": "fail",
+                        "link": "https://github.com/o/r/actions/runs/4242/job/1"}]), 1]
+
+
+def events(project) -> list[str]:
+    return [e["event"] for e in record(project, "t1")["history"]]
+
+
+def sync_next(cli, project, env) -> tuple[dict, dict]:
+    code, synced, _ = cli(project, "pr", "sync", env=env)
+    assert code == 0, synced
+    return synced, cli(project, "next", env=env)[1]
+
+
+def claim_and_land(cli, lane, env) -> dict:
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=env)[0] == 0
+    code, data = remote_land(cli, lane, env)
+    assert code == 0, data
+    return data
+
+
+def threads(*nodes: dict) -> list:
+    return [json.dumps({"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": list(nodes)}}}}}), 0]
+
+
+def thread(oid: str, resolved: bool = False, outdated: bool = False) -> dict:
+    return {"isResolved": resolved, "isOutdated": outdated, "comments": {"nodes": [{"originalCommit": {"oid": oid}}]}}
+
+
+def test_a_queued_merge_is_not_landed_until_the_pull_request_reads_merged(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    head = git(lane, "rev-parse", "HEAD")
+    script(tmp_path, **{"pr view merged": [json.dumps(view(head)), 0]})  # accepted, still OPEN
+    code, data = remote_land(cli, lane, env)
+    assert code == 0 and (data["landed"], data["phase"], data["check"]) == (False, "integrate", "merge_queued"), data
+    assert "landed" not in events(project) and record(project, "t1")["claim"] is None
+    assert claim_and_land(cli, lane, env)["check"] == "merge_queued"
+    assert len(merges(tmp_path)) == 1, "a queued merge is not asked for again"
+    script(tmp_path, **{"pr view merged": [json.dumps(view(head, state="MERGED")), 0],
+                        "pr view": [json.dumps(view(head, state="MERGED")), 0]})
+    _, nxt = sync_next(cli, project, env)
+    assert nxt["ticket"] == "t1" and nxt["reason"].startswith("pr_merged"), nxt
+    assert claim_and_land(cli, lane, env)["landed"] is True
+
+
+def test_a_pending_check_releases_the_claim_and_next_waits_for_a_green_sync(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    code, data = remote_land(cli, lane, env)
+    assert code == 0 and data["check"] == "pending" and data["phase"] == "integrate", data
+    assert record(project, "t1")["claim"] is None and "ci_pending" in events(project)
+    _, nxt = sync_next(cli, project, env)
+    assert nxt["ticket"] is None and "wait on their pull request" in nxt["reason"], nxt
+    script(tmp_path, **{"pr checks": GREEN})
+    _, nxt = sync_next(cli, project, env)
+    assert nxt["ticket"] == "t1" and nxt["reason"].startswith("pr_green"), nxt
+    assert claim_and_land(cli, lane, env)["landed"] is True
+
+
+def test_a_red_check_is_rerun_once_on_an_unchanged_head_before_it_costs_an_attempt(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, RED_RUN)
+    code, data = remote_land(cli, lane, env)
+    assert code == 0 and (data["phase"], data["check"]) == ("integrate", "check_rerun"), data
+    assert ["run", "rerun", "4242", "--failed"] in calls(tmp_path)
+    assert record(project, "t1")["attempts"] == 0 and record(project, "t1")["claim"] is None
+    data = claim_and_land(cli, lane, env)
+    assert (data["phase"], data["check"]) == ("build", "fail"), data
+    assert sum(args[:2] == ["run", "rerun"] for args in calls(tmp_path)) == 1
+
+
+def test_an_unresolved_thread_on_the_head_is_review(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+    remote_land(cli, lane, env)
+    script(tmp_path, **{"api graphql": threads(thread(head))})
+    synced, nxt = sync_next(cli, project, env)
+    assert synced["prs"][0]["threads"] == 1 and nxt["reason"].startswith("pr_review"), (synced, nxt)
+    data = claim_and_land(cli, lane, env)
+    assert (data["phase"], data["check"]) == ("build", "review"), data
+
+
+def test_resolved_outdated_or_older_threads_do_not_count(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+    remote_land(cli, lane, env)
+    script(tmp_path, **{"api graphql": threads(thread(head, resolved=True), thread(head, outdated=True),
+                                               thread("0" * 40))})
+    synced, _ = sync_next(cli, project, env)
+    assert synced["prs"][0]["threads"] == 0, synced
+
+
+def test_a_conflict_outranks_a_red_check(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+    remote_land(cli, lane, env)
+    script(tmp_path, **{"pr checks": RED_RUN, "pr view": [json.dumps(view(head, merge_state="DIRTY")), 0]})
+    _, nxt = sync_next(cli, project, env)
+    assert nxt["reason"].startswith("pr_behind"), nxt

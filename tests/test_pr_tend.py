@@ -43,7 +43,7 @@ def test_a_green_pull_request_at_merge_ready_stays_skipped(cli, project, tmp_pat
     _, env, _ = at_merge_ready(cli, project, tmp_path)
     synced, nxt = sync_then_next(cli, project, env)
     assert synced["prs"] == [{"ticket": "t1", "pr": 7, "state": "OPEN", "check": "pass", "review": None,
-                              "behind": False}], synced
+                              "behind": False, "threads": 0}], synced
     assert nxt["ticket"] is None and "merge-ready" in nxt["reason"], nxt
 
 
