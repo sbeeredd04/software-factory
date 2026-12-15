@@ -11,6 +11,9 @@ from factory_cli.begin import infer_lane
     "Add CSV export to the reports page.",
     "Implement a --dry-run flag for the sync command.",
     "please build an admin screen that lists users",
+    "Add error handling to the upload endpoint.",
+    "Add a bug report form to the settings page.",
+    "Create an error page for missing routes.",
 ])
 def test_a_bare_feature_ask_takes_the_full_lane(ask: str):
     assert infer_lane(ask, None, None) == ("full", "the ask adds a feature")
@@ -21,6 +24,9 @@ def test_a_bare_feature_ask_takes_the_full_lane(ask: str):
     "Make value.txt say new.",
     "Add a test that fails when the cache is empty.",
     "Add a null check to fix the crash in parse().",
+    "Add unit tests for the parser.",
+    "Add the missing test for empty input.",
+    "Add a guard for the bug in parse().",
 ])
 def test_a_fix_or_small_ask_stays_fast(ask: str):
     assert infer_lane(ask, None, None)[0] == "fast"
