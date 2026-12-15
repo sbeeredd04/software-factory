@@ -9,7 +9,9 @@ nothing here loads it. CMD is a stub that writes a file: no agent CLI runs in th
 from __future__ import annotations
 
 import json
+import os
 import plistlib
+import signal
 import subprocess
 import time
 from pathlib import Path
@@ -149,3 +151,14 @@ def test_unattended_the_guard_denies_the_tick(cli, project):
     for command in ("factory autopilot wake --command 'gh pr merge 1'",
                     "sh -c 'plugins/factory/bin/factory autopilot wake --stale-minutes 0'"):
         assert "wake" in (guard(cli, project, command, AUTOPILOT) or ""), command
+
+
+def test_no_second_launch_while_the_last_launched_session_lives(cli, project, tmp_path):
+    with_work(cli, project)
+    first = wake(cli, project, "sleep 30", LATE)
+    try:
+        assert first["action"] == "launched", first
+        second = wake(cli, project, "sleep 30", {"FACTORY_NOW": "2026-01-01T03:00:00Z"})
+        assert (second["action"], second["reason"]) == ("none", "previous launch alive"), second
+    finally:
+        os.killpg(first["pid"], signal.SIGKILL)

@@ -79,6 +79,8 @@ def default_command(budget: float | None, max_turns: int) -> str:
 
 
 def _alive(pid: object) -> bool:
+    if not pid:
+        return False
     try:
         os.kill(int(pid), 0)
     except (ProcessLookupError, ValueError, TypeError):
@@ -130,6 +132,8 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         woken = state.get("woken") or []
         ages = [age for age in (_minutes_since(_read(ctx, BEAT).get("at")), _minutes_since(woken[-1] if woken else None))
                 if age is not None]
+        if _alive(state.get("last_pid")):  # a long silent command is not a dead session
+            return {"action": "none", "reason": "previous launch alive", "pid": state["last_pid"], "settled": settled}
         if ages and min(ages) < stale:
             return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled}
         picked = next_mod.pick(ctx)
@@ -147,7 +151,8 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         name = f"{now().replace(':', '')}-{len(woken)}.json"
         pid = _launch(ctx, command, name)
         results = [*(state.get("results") or []), {"file": name, "pid": pid, "ticket": picked["ticket"]}][-50:]
-        write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results})
+        write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results,
+                                                 "last_pid": pid})
     return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled}
 
 
