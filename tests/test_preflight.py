@@ -7,7 +7,7 @@ from pathlib import Path
 
 from conftest import git
 
-UNATTENDED = {"FACTORY_UNATTENDED": "1"}
+UNATTENDED = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "alone"}
 
 
 def ready(project: Path, cli, test: str = "test -f README.md", probes: str = '["git", "disk", "project"]') -> None:

@@ -81,7 +81,8 @@ def create_lock(folder: Path, ticket: str, claim_doc: dict) -> bool:
     return True
 
 
-def _host() -> str | None:
+def host() -> str | None:
+    """This process's Claude Code session id, or None outside a session."""
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or None
 
 
@@ -90,8 +91,8 @@ def foreign(lock: dict, worktree: str | None = None, lane: bool = False) -> bool
     a host session and they differ. The session label alone never proves ownership: two sessions
     can pick the same --session text. The one exception is the claim's own lane (a linked worktree):
     /clear changes the host session id, the lane stays."""
-    host, theirs = _host(), lock.get("host_session")
-    if not host or not isinstance(theirs, str) or not theirs or theirs == host:
+    mine, theirs = host(), lock.get("host_session")
+    if not mine or not isinstance(theirs, str) or not theirs or theirs == mine:
         return False
     return not (lane and worktree is not None and lock.get("worktree") == worktree)
 
@@ -125,9 +126,9 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     place = worktree or (existing.get("worktree") if renewing else None)
     if place:
         new["worktree"] = place  # the checkout that claimed: a later session id working there owns it
-    host = _host() or (existing.get("host_session") if renewing else None)
-    if host:
-        new["host_session"] = host
+    current = host() or (existing.get("host_session") if renewing else None)
+    if current:
+        new["host_session"] = current
     if renewing:
         atomic_write(lock_path(folder, ticket), dumps(new))
         return "renewed", None, new

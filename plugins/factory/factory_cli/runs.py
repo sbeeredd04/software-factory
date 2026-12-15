@@ -82,7 +82,15 @@ def _open_record(ctx: Context, ticket: str) -> Iterator[dict]:
         yield _require(ctx, ticket)
 
 
+def _require_host(ctx: Context) -> None:
+    """Fail closed: an unattended process must name its Claude Code session, or no claim could tell it apart."""
+    if not claims.host() and project.unattended(ctx):
+        raise FactoryError("no_session", "an unattended run needs its Claude Code session id (CLAUDE_CODE_SESSION_ID) "
+                           "to claim or change a run; none was found, so the command is refused")
+
+
 def _check_session(ctx: Context, ticket: str, session: str) -> None:
+    _require_host(ctx)
     claims.check_session(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
 
 
@@ -101,6 +109,7 @@ def _save(ctx: Context, record: dict) -> dict:
 
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
+    _require_host(ctx)
     with _open_record(ctx, ticket) as record:
         fuel.refuse_claim(ctx, record)
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
@@ -113,6 +122,7 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
 
 
 def release(ctx: Context, ticket: str, session: str) -> dict:
+    _require_host(ctx)
     with _open_record(ctx, ticket) as record:
         claims.drop(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
         record["claim"] = None
