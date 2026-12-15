@@ -225,6 +225,17 @@ def test_remote_protect_reports_a_plan_that_refuses_protection(cli, project, tmp
     assert code == 1 and data["error"]["code"] == "protection_unavailable", data
 
 
+def test_remote_protect_reports_a_plan_that_refuses_reading_protection(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    script = json.loads((tmp_path / "gh.json").read_text())
+    script.update({"api -X": ["{}", 0], GET_PROTECTION: [
+        '{"message":"Upgrade to GitHub Pro or make this repository public to enable this feature."}\ngh: (HTTP 403)\n', 1]})
+    (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    code, data, _ = cli(project, "remote", "protect", env=env, tty=True)
+    assert code == 1 and data["error"]["code"] == "protection_unavailable", data
+    assert '"PUT"' not in (tmp_path / "gh.log").read_text()
+
+
 def test_remote_protect_does_not_overwrite_existing_protection_without_replace(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     script = json.loads((tmp_path / "gh.json").read_text())

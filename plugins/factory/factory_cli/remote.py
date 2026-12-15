@@ -226,7 +226,8 @@ def _existing(ctx: Context, into: str) -> bool:
     said = _said(proc)
     if "HTTP 404" in said:
         return False
-    raise FactoryError("gh_failed", f"reading the branch protection of {into} failed: {said}")
+    code = "protection_unavailable" if "Upgrade to GitHub Pro" in said else "gh_failed"
+    raise FactoryError(code, f"reading the branch protection of {into} failed: {said}")
 
 
 def protect(ctx: Context, branch: str | None, replace: bool = False) -> dict:
