@@ -13,7 +13,8 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 ## Steps
 
-1. **Install.** Run `factory setup`; explain the result per `references/install.md`.
+1. **Install.** Run `factory setup`; explain the result per `references/install.md`, and apply
+   any `pending_settings` as it says. Doctor fault `settings_pending` is the same step.
 2. **Doctor and repair.** Run `factory doctor`. If `healthy` is false, run `factory repair`,
    then `factory doctor` again. Fault codes: `references/doctor-and-repair.md`.
 3. **Checks.** Get the test and lint commands known and recorded with

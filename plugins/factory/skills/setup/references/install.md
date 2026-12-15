@@ -23,6 +23,9 @@ It prints `{"created": [...], "merged": {...}}`.
 - `merged.extraKnownMarketplaces`: the marketplace, so cloners find the plugin.
   `merged.enabledPlugins`: the plugin, enabled here.
 - All empty -> say "already set up".
+- `pending_settings`: the sandbox write-protects `.claude/settings.json`. Write `content` to
+  `path` with the Write tool (or add `merge` with Edit), then run `factory setup` again to
+  record it. Edit denied: give the director `next_step` as the one step.
 
 ## When it refuses
 

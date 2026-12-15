@@ -21,7 +21,8 @@ only with Write, the whole file each time; never Edit it (denied).
 
 1. **Pick the kind** from the ask or factory:help: `setup`, `harness`, `instructions`,
    `comments`, `docs`, `deadcode`. Several kinds run one after another.
-2. **Get the rules.** Run `factory audit guide <kind>` and follow its `guide` text.
+2. **Get the rules.** Run `factory audit guide <kind>` with the kind (for example
+   `factory audit guide docs`) and follow its `guide` text.
 3. **Collect.** `factory audit collect <kind>` gives `candidates`,
    each with an `id`, `draft` (`.factory/audit/drafts/<kind>.json`) and `mode`:
    - `facts` (`setup`, `harness`): open each cited line; keep, drop or reword. Drop what the
@@ -34,8 +35,8 @@ only with Write, the whole file each time; never Edit it (denied).
    the guide). In `hybrid`, run `factory audit next <kind>`, read its `files` in full, Write
    the whole draft with them added to `covered` and the findings so far; repeat until `done`.
 5. **Save.** Write the final draft with Write, then run exactly
-   `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. On a refusal, fix the draft and save again; never guess a line. `--partial "<reason>"` is
-   only for stopping part way after chunks from `audit next` (context or budget), never to
+   `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. On a refusal, fix
+   the draft and save again; never guess a line. `--partial "<reason>"` is only for stopping part way after chunks from `audit next` (context or budget), never to
    skip reading; the report is marked incomplete with "N of M files read".
 6. **Report.** Per kind: the count by confidence, the high findings as
    `path:line rule summary`, whether the report is incomplete and why, and any
