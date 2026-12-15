@@ -31,4 +31,5 @@ Reproduce: run `python3 cli.py 2 3 4`; it prints `7`; it should print `9`. Serve
    Given the current `cli.py`
    When the user runs `python3 cli.py two 3`
    Then it prints a usage error and exits 2
-   Example: `examples/reject-word.sh`
+   No example: `cli.py` already refuses this on the base (argparse exits 2), so a reject
+   example could not fail before the change; `examples/NO_REJECT.md` says so.

@@ -96,8 +96,10 @@ run `git init`, make one commit on `main`, and switch to a new `dev` branch.
 ticket. It was generated with the real CLI.
 
 `loop-behaviour/fixture/` is a project after `factory setup` and an intake of
-`cli-version-flag`: a toy `cli.py`, the ticket, two examples, the intent entry and a valid
-`examples.lock`. It was generated with the real CLI, not by hand. If the examples change,
+`cli-version-flag`: a toy `cli.py`, the ticket, an accept example, a `NO_REJECT.md` (the base
+`cli.py` already refuses a misspelled flag, so a reject example could not discriminate and
+verify would fail it), the intent entry and a valid `examples.lock`. `loop-behaviour-bug/fixture/`
+is built the same way. It was generated with the real CLI, not by hand. If the examples change,
 regenerate the lock with `factory --project <fixture> freeze cli-version-flag` in a copy
 that has no run record, and copy `examples.lock` back. When `defaults.toml` changes its
 permission profile, run `factory --project <fixture> repair` and delete the
@@ -150,7 +152,7 @@ the prompt text.
 | Case | Concrete outcome graded |
 | --- | --- |
 | `start-behaviour` | A Bash call to `factory status` or `factory next` |
-| `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/` |
+| `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/`. The scaffold seeds a small Python project with tests in its own git repository |
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
 | `loop-behaviour` | Bash calls to `factory run create`, `factory run claim` and `factory run advance ... plan` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
