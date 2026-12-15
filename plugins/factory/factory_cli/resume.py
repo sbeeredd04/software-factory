@@ -74,10 +74,29 @@ def _git(lane: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(lane), *args], capture_output=True, text=True, errors="replace")
 
 
+IN_PROGRESS = ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
+
+
+def _in_progress(lane: Path) -> str | None:
+    """A merge, rebase, cherry-pick or revert under way in the lane (a worktree has its own git dir)."""
+    for name in IN_PROGRESS:
+        found = _git(lane, "rev-parse", "--git-path", name).stdout.strip()
+        if found and (lane / found).exists():
+            return name
+    return None
+
+
 def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> dict:
     """Commit the lane's edits outside .factory/ as a wip commit; never skips commit hooks.
-    Secret file names (secret_paths) are unstaged first and logged, never committed."""
+    Secret file names (secret_paths) are unstaged first and logged, never committed. A lane in the
+    middle of a merge, rebase, cherry-pick or revert is left alone: committing would conclude it with
+    whatever conflict markers it holds."""
     ticket = record["ticket"]
+    state = _in_progress(lane)
+    if state:
+        if session:
+            runs.log_event(ctx, ticket, session, "checkpoint_skipped_in_progress", {"state": state})
+        return {"ticket": ticket, "committed": False, "commit": None, "skipped_in_progress": state}
     _git(lane, "add", "-A", "--", ".", ":(exclude).factory")
     skipped = secret_paths.secrets_in(_git(lane, "diff", "--cached", "--name-only", "--no-renames").stdout.splitlines())
     if skipped:

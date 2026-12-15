@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import signal
+import subprocess
 from pathlib import Path
 
 from conftest import git
@@ -104,3 +105,23 @@ def test_checkpoint_leaves_secret_files_out_of_the_commit_and_logs_them(cli, pro
     assert "?? .env" in git(lane, "status", "--porcelain")
     skipped = [e for e in record(project, "t1")["history"] if e["event"] == "checkpoint_skipped_secret"]
     assert skipped and sorted(skipped[-1]["detail"]["paths"]) == [".env", "keys/server.pem"], skipped
+
+
+def test_checkpoint_skips_a_lane_in_the_middle_of_a_merge(cli, project):
+    lane = lane_run(cli, project)
+    git(lane, "branch", "other")
+    (lane / "value.txt").write_text("lane\n", encoding="utf-8")
+    git(lane, "add", "value.txt")
+    git(lane, "commit", "-qm", "lane side")
+    git(lane, "switch", "-q", "other")
+    (lane / "value.txt").write_text("other\n", encoding="utf-8")
+    git(lane, "add", "value.txt")
+    git(lane, "commit", "-qm", "other side")
+    git(lane, "switch", "-q", "factory/t1")
+    head = git(lane, "rev-parse", "HEAD")
+    subprocess.run(["git", "merge", "other"], cwd=lane, capture_output=True)
+    code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
+    assert code == 0 and data["committed"] is False and data["skipped_in_progress"] == "MERGE_HEAD", data
+    assert git(lane, "rev-parse", "HEAD") == head
+    skipped = [e for e in record(project, "t1")["history"] if e["event"] == "checkpoint_skipped_in_progress"]
+    assert skipped and skipped[-1]["detail"]["state"] == "MERGE_HEAD", skipped
