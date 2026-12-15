@@ -13,7 +13,8 @@ Pick the first row that matches. Hand over the ask word for word; `factory:setup
 | Stale docs, broken links, README out of date | `factory:audit` kind `docs` |
 | Dead code, unused functions or dependencies | `factory:audit` kind `deadcode` |
 | Principles, values, "what does the factory care about" | `factory:principles` |
-| Stack, framework or library choice | `factory:stack` |
+| Split work into stacked pull requests, restack, merge order | `factory:stack` |
+| Framework or library choice | `factory:start` |
 | "What languages", "what test command", "is the factory installed" | answer from diagnose |
 
 ## Answering from diagnose
