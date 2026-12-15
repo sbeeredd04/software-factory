@@ -52,13 +52,14 @@ whether the new rule or state must also hold there; change it or say why not, an
   every feature it can reach, not only the new one.
 - Principles: `factory intent show` lists recorded product values, which settle product calls
   without asking. With none, say once that "set up principles" records some.
-- Audits: one `factory:reviewer` on a risky diff; `factory-design` skills on a large refactor.
+- Audits: `factory-design` skills on a large refactor.
 
 **5. End only through factory verify.** Add or edit a test in the project's style that fails on
 the base and passes on the change (run by setup's test command, else `python3 <file>`); without
 one verify fails with `discriminate`. On begin's branch, read `git diff --cached` for secrets,
 `git add <paths>` (never `.factory/`), commit, run `factory verify <id> --session <session>`, read all its JSON.
-Pass: `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
+Pass: when verify says `reviewer` is `advisory`, one `factory:reviewer` first (a `blocking`
+finding it files puts the run back in build); then `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
 id to integrate; in a lane seal lands it and its `land.next_step` says what follows. Fail in phase
 `build`: fix what the evidence names, commit, verify again; never
 weaken a test. Anything else: report the question from `factory run show <id>`, then

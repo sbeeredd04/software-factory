@@ -50,6 +50,12 @@ def test_a_pass_names_seal_and_no_failing_list():
     assert ("Next: factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
 
 
+def test_an_advisory_reviewer_is_named_before_seal():
+    brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "tier": "medium"}, [item("x", "pass")],
+                          "advisory")
+    assert "factory:reviewer" in brief and "factory finding add" in brief and "factory seal t1 --session s." in brief
+
+
 def test_a_budget_park_quotes_the_question_and_names_release():
     record = {**RECORD, "phase": "parked", "attempts": 4, "question": "Verify failed 4 times."}
     brief = verdict_brief("t1", "s", "fail", record, [item("x", "fail")])

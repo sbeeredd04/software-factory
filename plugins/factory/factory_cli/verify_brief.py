@@ -53,7 +53,10 @@ def _listed(items: list[str]) -> str:
     return "; ".join(shown)
 
 
-def _next(phase: str, ticket: str, session: str) -> str:
+def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped") -> str:
+    if phase == "integrate" and reviewer == "advisory":
+        return (f"Next: one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
+                f" sends the run back to build), then factory seal {ticket} --session {session}.")
     if phase == "integrate":
         return f"Next: factory seal {ticket} --session {session}."
     if phase == "build":
@@ -66,7 +69,9 @@ def _next(phase: str, ticket: str, session: str) -> str:
     return ""
 
 
-def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidence: list[dict]) -> str:
+def verdict_brief(
+    ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
+) -> str:
     """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
     phase = record["phase"]
     limit = record.get("budget", {}).get("max_attempts")
@@ -89,7 +94,7 @@ def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidenc
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
-    parts.extend(text for text in (_next(phase, ticket, session), AGAIN) if text)
+    parts.extend(text for text in (_next(phase, ticket, session, reviewer), AGAIN) if text)
     return " ".join(parts)
 
 

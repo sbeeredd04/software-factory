@@ -59,9 +59,9 @@ says `reviewer` is `advisory`.
    the verdict and the next step. `pass` goes to seal. `fail` with phase `build`: fix what the
    evidence names, commit, and verify again; verify only after a change. Do not weaken an
    example. `mismatch`, `environment` or phase `parked`: report the question from
-   `factory run show <id>` and release the claim. A reviewer runs only when
-   `reviewer` is `advisory`: one `factory:reviewer`, not in the background. Findings do
-   not change the verdict and do not block seal.
+   `factory run show <id>` and release the claim. When `reviewer` is
+   `advisory`, run one `factory:reviewer` before seal, not in the background; a finding it
+   files that comes back `blocking` puts the run back in build (`references/verify.md`).
 5. **Seal.** With no remote, seal ends at `done`; it does not push or integrate. In a lane
    seal lands the run (`land` in its JSON): `done` means merged into the integration branch,
    phase `build` means the merged tree failed a check (`git merge <integration branch>` in the

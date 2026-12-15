@@ -14,7 +14,7 @@ an attempt.
 | `verdict` `fail`, phase `build` | Fix what the evidence names and commit. Do not edit a frozen example. Verify again. |
 | `inconclusive` not empty | Those checks failed on the base too, so they neither pass nor fail the change. Name each one in the report. |
 | `verdict` `mismatch` or `environment`, or phase `parked` | Report the question from `factory run show <id>`. Release the claim: `factory run release <id> --session <session>`. |
-| `reviewer` `advisory` | One fresh `factory:reviewer`, not in the background. Put findings in the report. They do not change the verdict. |
+| `reviewer` `advisory` | Before seal, one fresh `factory:reviewer`, not in the background, given the ticket, branch, base sha and tier. A finding it files with `factory finding add` that comes back `blocking` moves the run to build: fix it as a failed verify. Report the rest. |
 | `reviewer` `skipped` | Do not dispatch a reviewer. |
 | `test` `skipped`, detail names `--whole-suite` | A pytest or `go test` suite did not run whole; only the change's tests and the tests related to it did. Add `--whole-suite` only when the ticket asks for a full run. |
 | detail starts "scope fell back to the configured command" | The runner (not pytest or `go test`) cannot be aimed at files, so its configured command ran whole. Read the result as usual. |
