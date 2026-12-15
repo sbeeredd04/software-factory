@@ -79,7 +79,9 @@ Ask for status at any time:
    ticket it touched.
 6. **Escalate only when needed.** A run parks with one question, a recommendation and the
    evidence when it hits a product call or a risky change (a protected path, a high tier).
-   Unattended sessions never wait: questions park the run and the loop moves on.
+   Unattended sessions never wait: they park only for a class-I action, a high-tier run or a
+   principle conflict; new scope, an intent mismatch or a spec contradiction is recorded on the
+   narrowest reading with `factory assume` and the run goes on.
 
 ## Commands
 
