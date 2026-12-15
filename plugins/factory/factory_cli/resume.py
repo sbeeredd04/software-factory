@@ -77,6 +77,12 @@ def _git(lane: Path, *args: str) -> subprocess.CompletedProcess:
 IN_PROGRESS = ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
 
 
+def _staged(lane: Path) -> list[str]:
+    """Staged paths, NUL-separated so no name is quoted or escaped (core.quotePath)."""
+    out = _git(lane, "diff", "--cached", "--name-only", "--no-renames", "-z").stdout
+    return [name for name in out.split("\0") if name]
+
+
 def _in_progress(lane: Path) -> str | None:
     """A merge, rebase, cherry-pick or revert under way in the lane (a worktree has its own git dir)."""
     for name in IN_PROGRESS:
@@ -98,14 +104,18 @@ def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> d
             runs.log_event(ctx, ticket, session, "checkpoint_skipped_in_progress", {"state": state})
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_in_progress": state}
     _git(lane, "add", "-A", "--", ".", ":(exclude).factory")
-    skipped = secret_paths.secrets_in(_git(lane, "diff", "--cached", "--name-only", "--no-renames").stdout.splitlines())
+    skipped = secret_paths.secrets_in(_staged(lane))
     if skipped:
-        _git(lane, "reset", "-q", "--", *skipped)
+        _git(lane, "--literal-pathspecs", "reset", "-q", "--", *skipped)
+        if secret_paths.secrets_in(_staged(lane)):  # fail closed: commit nothing
+            _git(lane, "reset", "-q")
+            return {"ticket": ticket, "committed": False, "commit": None, "skipped_secret": skipped,
+                    "error": "could not unstage the secret files; nothing was committed"}
         if session:
             runs.log_event(ctx, ticket, session, "checkpoint_skipped_secret", {"paths": skipped[:20]})
     if _git(lane, "diff", "--cached", "--quiet").returncode == 0:
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_secret": skipped}
-    files = _git(lane, "diff", "--cached", "--name-only").stdout.split()
+    files = _staged(lane)
     done = _git(lane, "commit", "-q", "-m", f"wip({ticket}): checkpoint at {record['phase']}",
                 "-m", f"Factory-Resume: {note(ctx, record)}")
     if done.returncode != 0:

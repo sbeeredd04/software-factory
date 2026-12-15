@@ -154,9 +154,10 @@ def _refuse_secrets(lane: Path, into: str, head: str) -> None:
     bases = [f"^{into}"]
     if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
         bases.append("^FETCH_HEAD")
-    proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames",
+    proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames", "-z",
                            "--diff-filter=AMR", head, *bases], capture_output=True, text=True, errors="replace")
-    hits = sorted(set(secret_paths.secrets_in([line for line in proc.stdout.splitlines() if line])))
+    names = [name.strip("\n") for name in proc.stdout.split("\0")]  # -z: no quoting of unusual names
+    hits = sorted(set(secret_paths.secrets_in([name for name in names if name])))
     if proc.returncode != 0 or hits:
         raise FactoryError("secret_in_lane", (
             f"the lane's commits carry secret files ({', '.join(hits[:5])}); remove them from the lane's history "

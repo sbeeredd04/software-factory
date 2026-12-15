@@ -240,3 +240,10 @@ def test_a_key_fixture_already_on_the_remote_integration_branch_does_not_block_l
     lane, env = remote_lane(cli, project, tmp_path, GREEN, before_finish=upstream_fixture)
     code, data = remote_land(cli, lane, env)
     assert code == 0 and data["landed"] is True, data
+
+
+def test_a_secret_under_a_non_ascii_path_is_refused(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN, files={"clé.pem": "not a key\n"})
+    code, data = remote_land(cli, lane, env)
+    assert code == 1 and data["error"]["code"] == "secret_in_lane" and "clé.pem" in data["error"]["message"], data
+    assert calls(tmp_path) == []

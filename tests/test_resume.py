@@ -125,3 +125,16 @@ def test_checkpoint_skips_a_lane_in_the_middle_of_a_merge(cli, project):
     assert git(lane, "rev-parse", "HEAD") == head
     skipped = [e for e in record(project, "t1")["history"] if e["event"] == "checkpoint_skipped_in_progress"]
     assert skipped and skipped[-1]["detail"]["state"] == "MERGE_HEAD", skipped
+
+
+def test_checkpoint_catches_a_secret_under_a_non_ascii_path(cli, project):
+    lane = lane_run(cli, project)
+    (lane / "value.txt").write_text("half\n", encoding="utf-8")
+    (lane / "café").mkdir()
+    (lane / "café" / ".env").write_text("TOKEN=not-a-real-token\n", encoding="utf-8")
+    (lane / "clé.pem").write_text("not a key\n", encoding="utf-8")
+    code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
+    assert code == 0 and sorted(data["skipped_secret"]) == ["café/.env", "clé.pem"], data
+    tree = subprocess.run(["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", "HEAD"], cwd=lane,
+                          capture_output=True, text=True).stdout.splitlines()
+    assert "café/.env" not in tree and "clé.pem" not in tree and "value.txt" in tree, tree
