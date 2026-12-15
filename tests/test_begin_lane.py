@@ -14,6 +14,8 @@ from factory_cli.begin import infer_lane
     "Add error handling to the upload endpoint.",
     "Add a bug report form to the settings page.",
     "Create an error page for missing routes.",
+    "Add a fixture loader for the test data.",
+    "Add rename support to the file panel.",
 ])
 def test_a_bare_feature_ask_takes_the_full_lane(ask: str):
     assert infer_lane(ask, None, None) == ("full", "the ask adds a feature")

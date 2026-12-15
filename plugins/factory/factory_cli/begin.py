@@ -23,7 +23,7 @@ _SUBSYSTEM = re.compile(r"\bnew (?:subsystem|service|module)\b", re.IGNORECASE)
 _FEATURE = re.compile(r"^\W*(?:please\s+)?(?:add|build|implement|create|introduce)\b"
                       r"(?!\s+(?:\w+\s+){0,2}?(?:tests?|comments?|docs?|logs?|logging)\b)", re.IGNORECASE)
 # A fix verb or "bug in": "error handling" or "a bug report form" is a feature, not a fix.
-_FIX = re.compile(r"\b(?:fix\w*|bug\s+in|broken|crash\w*|regression|typo|rename)\b", re.IGNORECASE)
+_FIX = re.compile(r"\b(?:fix(?:e[sd]|ing)?|bug\s+in|broken|crash\w*|regression|typo)\b", re.IGNORECASE)
 _SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
 # First phase the agent works in. High stops on plan; the build gate does the rest.
 _TARGET = {"fast": "build", "full": "plan", "high": "plan"}
