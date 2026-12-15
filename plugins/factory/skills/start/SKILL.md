@@ -32,13 +32,17 @@ and park verify, so commit them alone first (`chore(factory): set up`). Phase `p
 lane): invoke `factory:loop` with the ticket id and session, then step 6. Phase `parked`: report
 the question from `factory run show <id>` and go to step 6.
 
-**2. Ask once, decide the rest.** Read the ask, docs and code. Product calls no run, test or file
-can settle (what users see, a policy, a conflict between ask, docs and code) go into one message,
-each question with the default you would take. Decide every other choice and list it as
-"Assumed: <choice>, because <evidence>". When begin returned `unattended: true`, ask nothing:
-take your defaults, record each with `factory assume <id> --session <session> --text "<choice>"` and
-mark it "Assumed (product call)"; only an irreversible action listed by `factory authority show`
-parks, with one question from `factory ask`. Never ask about the factory itself.
+**2. Restate, then ask once.** First say in two lines the goal and the smallest change that
+meets it. Read the ask, docs and code. A fork you can settle by running something: prototype it
+instead of asking. Product calls nothing can settle (what users see, a policy, a conflict
+between ask, docs and code) go into one message, each with the default you would take; no
+product call, no message. Attended, wait for the reply before step 4, unless the director said
+"don't stop", "run until done" or "use your judgement": then take your defaults. Decide every
+other choice and list it as "Assumed: <choice>, because <evidence>". When begin returned
+`unattended: true`, ask nothing: take your defaults, record each with
+`factory assume <id> --session <session> --text "<choice>"` and mark it "Assumed (product call)";
+only an irreversible action listed by `factory authority show` parks, with one question from
+`factory ask`. Never ask about the factory itself.
 
 **3. Sweep the consequences (required, before the first edit).** Find the existing functions that
 read or write the records the ask changes (Grep for the record and its fields). For each, settle

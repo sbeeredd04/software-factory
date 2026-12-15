@@ -23,7 +23,7 @@ never copied into a project's intent record (ARCHITECTURE.md AD-6). A project's 
 7. **Autonomy with a clear way back.** If you can undo it, do it and say what you chose. Stop
    for an irreversible action (`factory authority show` lists them), new scope, a principle
    conflict or an intent mismatch, and then bring one focused question, a recommendation and
-   the evidence.
+   the evidence. When the evidence says the ask is wrong, say so plainly; candor over agreement.
 8. **The codebase stays legible.** A developer can always find what was built and why, from
    the intent record, decisions, evidence and the code. Code only an agent can follow is a
    defect.
