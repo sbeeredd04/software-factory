@@ -36,8 +36,8 @@ only with Write, the whole file each time; never Edit it (denied).
    the whole draft with them added to `covered` and the findings so far; repeat until `done`.
 5. **Save.** Write the final draft with Write, then run exactly
    `factory audit save <kind> --draft .factory/audit/drafts/<kind>.json`. On a refusal, fix
-   the draft and save again; never guess a line. `--partial "<reason>"` is only for stopping part way after chunks from `audit next` (context or budget), never to
-   skip reading; the report is marked incomplete with "N of M files read".
+   the draft and save again; never guess a line. `--partial "<reason>"` is only for stopping
+   part way after chunks from `audit next` (context or budget), never to skip reading; the report is marked incomplete with "N of M files read".
 6. **Report.** Per kind: the count by confidence, the high findings as
    `path:line rule summary`, whether the report is incomplete and why, and any
    `skipped_large` files (over 1 MB, not read). Point to `.factory/audit/<kind>.json`.
