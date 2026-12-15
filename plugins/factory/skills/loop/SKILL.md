@@ -34,10 +34,12 @@ Finish the ticket `factory begin` opened, with its session id. Change `.factory/
 3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one
    question (`references/escalate.md`); the kernel refuses build until a person answers.
 4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
-   - `pass`: `reviewer` `advisory`: first one `factory:reviewer`, not in the background (a
-     `blocking` finding it files returns the run to build). Then seal.
+   - `pass`: `reviewer` `advisory`: first one `factory:reviewer`, not in the background, given
+     the ticket id, branch, base sha and tier from `factory run show <id>` (a `blocking` finding
+     it files returns the run to build). Then seal.
    - `fail`, phase `build`: fix the named root cause, never with a guard, retry, swallowed
-     error, clamp or weaker example; commit, verify again (`references/build.md` section 2).
+     error, clamp or weaker example; commit, verify again, only after a change
+     (`references/build.md` section 2).
    - `mismatch`, `environment` or phase `parked`: report `factory run show <id>`'s question,
      release the claim.
    - Any other field: `references/verify.md`.

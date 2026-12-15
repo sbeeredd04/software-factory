@@ -56,11 +56,12 @@ records some), and `factory-design` skills on a large refactor.
 on the base and passes on the change (none: verify fails `discriminate`). On begin's branch:
 `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets (unstage with
 `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
-- Pass: if `reviewer` is `advisory`, one `factory:reviewer` first (a `blocking` finding it
-  files returns the run to build). Then `factory seal <id> --session <session>`; with a remote,
+- Pass: if `reviewer` is `advisory`, one `factory:reviewer` first, given the ticket id, branch,
+  base sha and tier from `factory run show <id>` (a `blocking` finding it files returns the run
+  to build). Then `factory seal <id> --session <session>`; with a remote,
   invoke `factory:loop` with the id to integrate; in a lane, follow `land.next_step`.
 - Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,
-  clamp or weaker test; commit, verify again. Two fails on one check: write down the premise
+  clamp or weaker test; commit, verify again, only after a change. Two fails on one check: write down the premise
   your fixes rest on and test it first.
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
