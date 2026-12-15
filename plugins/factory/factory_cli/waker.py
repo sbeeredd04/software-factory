@@ -23,6 +23,8 @@ needs approval; without --bare it loads the project's hooks as an interactive se
 a flag of its own) and --max-budget-usd set to the USD left before the run's or the day's cap
 (code.claude.com/docs/en/cli-reference; the budget is a client estimate and can overshoot, so the
 ledger's caps stay the hard stop for next and claim).
+Inside Claude Code (CLAUDECODE or a claude ancestor) or in an unattended process, a --stale-minutes below
+the default counts as the default, so a session cannot force a relaunch beside itself.
 A session that is alive but silent past --stale-minutes looks dead; a second session then works
 beside it, and claims keep the two off the same run.
 """
@@ -199,10 +201,12 @@ def _tick(args: argparse.Namespace, ctx: Context) -> dict:
     if project.unattended(ctx):
         raise FactoryError("wake_refused", "an unattended session cannot run the re-waker's tick: it launches a "
                            "command outside the guard; the schedule runs it from the director's environment")
-    if not autopilot.terminal() and (os.environ.get("CLAUDECODE") or _under_claude()):
+    inside = bool(os.environ.get("CLAUDECODE")) or os.environ.get("FACTORY_UNATTENDED") == "1" or _under_claude()
+    if not autopilot.terminal() and inside:
         raise FactoryError("wake_refused", "inside Claude Code the re-waker's tick needs a terminal on stdin: it is "
                            "the director's, run by the schedule they installed (launchd or the loop) or from their shell")
-    return wake(ctx, args.command, args.stale_minutes, args.max_per_day, args.max_turns)
+    stale = max(args.stale_minutes, STALE_MINUTES) if inside else args.stale_minutes  # no forced relaunch from inside
+    return wake(ctx, args.command, stale, args.max_per_day, args.max_turns)
 
 
 def register(inner: argparse._SubParsersAction) -> None:

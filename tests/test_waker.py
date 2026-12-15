@@ -66,6 +66,18 @@ def test_a_fresh_heartbeat_means_no_wake(cli, project, tmp_path):
     assert not marker.exists()
 
 
+def test_inside_claude_code_a_short_stale_window_is_ignored(cli, project, tmp_path):
+    with_work(cli, project)
+    command, marker = stub(tmp_path)
+    beat(cli, project, {"FACTORY_NOW": "2026-01-01T00:55:00Z"})
+    for tty, env in (("claude", {}), (True, {"CLAUDECODE": "1"})):
+        code, data, _ = cli(project, "autopilot", "wake", "--command", command, "--stale-minutes", "0", tty=tty,
+                            env={**LATE, **env})
+        assert code == 0 and (data["action"], data["reason"]) == ("none", "alive"), data
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
 def test_a_stale_heartbeat_with_work_launches_the_command_unattended_once(cli, project, tmp_path):
     with_work(cli, project)
     command, marker = stub(tmp_path)
