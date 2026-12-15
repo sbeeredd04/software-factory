@@ -105,6 +105,15 @@ def test_the_daily_cap_stops_next_and_claims_unattended_only(cli, project, tmp_p
     assert cli(project, "next", "--session", "t1", env=later)[1]["ticket"] == "t1"
 
 
+def test_a_message_split_across_two_stops_is_charged_once(cli, project, tmp_path):
+    lane = claimed(cli, project)
+    grant(project, ROOMY)
+    log = tmp_path / "t.jsonl"
+    stop(cli, lane, log, [entry(f"m{n}") for n in range(6)])
+    stop(cli, lane, log, [entry("m5"), entry("m6")])  # m5's second line lands after the first Stop
+    assert fuel(cli, project)["runs"]["t1"]["usd"] == 7 * 24.0
+
+
 def test_subagent_transcripts_are_charged_too_each_once(cli, project, tmp_path):
     lane = claimed(cli, project)
     grant(project, ROOMY)
