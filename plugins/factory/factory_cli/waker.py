@@ -27,7 +27,9 @@ Inside Claude Code (CLAUDECODE or a claude ancestor) or in an unattended process
 the default counts as the default, so a session cannot force a relaunch beside itself.
 CMD runs in its own process group (start_new_session). Once the launch's leader is gone, the next tick
 signals that group (SIGTERM, then SIGKILL; "reaped" in the result), so tool children the agent left
-behind stop writing before a new session starts.
+behind stop writing before a new session starts. The default CMD gets a minted --session-id; once that
+launch is gone the tick ends its session's live claims, so the relaunch takes the runs over at once.
+Before it picks, the tick syncs the ticket queue and the pull requests (a failure is reported, not fatal).
 A session that is alive but silent past --stale-minutes looks dead; a second session then works
 beside it, and claims keep the two off the same run.
 """

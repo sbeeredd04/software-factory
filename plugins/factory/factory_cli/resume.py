@@ -13,7 +13,9 @@ over. What remains is the lane's uncommitted work and the agent's sense of where
   lost.
 - The SessionStart hook (`status --hook`) and `checkpoint --hook` add one resume note per open
   run the session works on (by its claim's host session, or by working inside the run's lane even
-  after its claim expired): phase, branch, attempts, last verdict, claim state and the next command.
+  after its claim expired, and, unattended, any run whose unattended claim expired, as after a
+  waker relaunch): phase, branch, attempts, last verdict, claim state and the next command, with
+  the session's real id and --remote for a remote-only run in integrate.
 """
 
 from __future__ import annotations
