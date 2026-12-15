@@ -167,3 +167,15 @@ def test_an_override_cannot_grant_write_back(project, cli):
     cli(project, "queue", "sync")
     assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is False
     assert "status: open" in source.read_text(encoding="utf-8")
+
+
+def test_status_writes_only_to_an_imported_ticket(project, cli):
+    ticket(project, "a1", "Add x", "Do x.")
+    dup = ticket(project, "a2", "Add x", "Same again.")
+    grant_writeback(project)
+    cli(project, "queue", "sync")
+    before = dup.read_text(encoding="utf-8")
+    code, data, _ = cli(project, "queue", "status", "a2", "pr open")
+    assert code == 1 and data["error"]["code"] == "not_imported", data
+    assert dup.read_text(encoding="utf-8") == before
+    assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is True

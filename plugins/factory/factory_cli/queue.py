@@ -181,6 +181,9 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
             preflight.require(ctx)
         _write_status(ctx, state, args.ticket, "claimed", None)
     elif command == "status":
+        if not entry.get("imported"):
+            raise FactoryError("not_imported", f"ticket {args.ticket} is not imported; queue status writes only to "
+                               "the run's own imported ticket")
         _write_status(ctx, state, args.ticket, args.state, args.note)
     elif command == "link":
         if not args.url.startswith(("https://", "http://", "file://")) or any(c.isspace() for c in args.url):
