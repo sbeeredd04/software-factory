@@ -87,7 +87,7 @@ def test_an_imported_ticket_without_examples_is_offered_after_frozen_ones(projec
     _imported(project, "c-later", after="b-imported")
     code, data, _ = cli(project, "next")
     assert code == 0 and data["ticket"] == "b-imported", data
-    assert "factory begin b-imported" in data["reason"] and "--lane fast" in data["reason"]
+    assert "factory begin b-imported" in data["reason"] and "--lane" not in data["reason"]
     lock_dir = project / ".factory" / "tickets" / "a-frozen"
     lock_dir.mkdir(parents=True)
     (lock_dir / "examples.lock").write_text("{}", encoding="utf-8")

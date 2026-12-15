@@ -23,12 +23,14 @@ Change `.factory/` only through `factory` commands. If a command is denied, repo
 **1. Open the run.** Session: `${CLAUDE_SESSION_ID}` when replaced with an id, else mint
 `factory-<UTC timestamp>` once from `date -u +%Y%m%dT%H%M%SZ`. Ticket: the id the ask names, else
 a slug (lowercase, digits, hyphens, at most 40); `references/route.md` covers the next, a parked
-and a finished ticket. Run `factory begin <id> --session <session> --ask <verbatim ask> --lane fast`.
+and a finished ticket. Run `factory begin <id> --session <session> --ask <verbatim ask>`; add `--lane` only when the director
+names one, so begin picks fast, full or high from the ask and the ticket.
 On `unhealthy`, invoke `factory:setup`, then begin once more; still unhealthy, stop and report.
 On `claimed_by_other` or `exists`, another lane took the ticket: go to step 6.
 Setup files not yet committed (`.claude/settings.json`, `.factory/`) count as protected changes
-and park verify, so commit them alone first (`chore(factory): set up`). A phase other than
-`build`: report the question from `factory run show <id>` and go to step 6.
+and park verify, so commit them alone first (`chore(factory): set up`). Phase `plan` (full or high
+lane): invoke `factory:loop` with the ticket id and session, then step 6. Phase `parked`: report
+the question from `factory run show <id>` and go to step 6.
 
 **2. Ask once, decide the rest.** Read the ask, docs and code. Product calls no run, test or file
 can settle (what users see, a policy, a conflict between ask, docs and code) go into one message,
