@@ -35,6 +35,7 @@ Draft shape (`collect` creates the folder):
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
   it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one
-  space. Findings from `collect` carry it already.- `confidence` is `high`, `medium`, `low` or `doubt`.
+  space. Findings from `collect` carry it already.
+- `confidence` is `high`, `medium`, `low` or `doubt`.
 - `contradiction` and `duplicate_rule` need `cites` with at least two entries.
 - `fix` is optional one-line advice; it is not applied.

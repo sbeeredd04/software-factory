@@ -8,7 +8,8 @@ Runs only when the director picks findings in this session. Unattended runs neve
    a `docs` fix never share a ticket.
 3. **Hand over.** For each group, invoke `factory:start` with an ask that quotes the findings
    as `path:line rule summary`, names `.factory/audit/<kind>.json`, and says "fix only these
-   findings".4. **Tell the director** the tickets created, one line each. Do not edit the saved audit.
+   findings".
+4. **Tell the director** the tickets created, one line each. Do not edit the saved audit.
 
 Never apply a finding whose advice narrows a risk class, a protected path or a permission
 rule without the director's explicit approval for that finding.

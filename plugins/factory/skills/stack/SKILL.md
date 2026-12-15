@@ -24,7 +24,8 @@ allowed-tools: >-
 1. **Never rewrite a pushed branch.** Restack by merging the lower branch into the upper one,
    then a plain `git push`. No `git rebase` on a pushed branch, no `--force`, `-f` or `+`
    refspec, and no tool that pushes with `--force-with-lease`.
-2. **Split only at commits that already exist.**3. **The pull request bodies are the record.** Each holds a "Stack" section listing every pull
+2. **Split only at commits that already exist.**
+3. **The pull request bodies are the record.** Each holds a "Stack" section listing every pull
    request in order.
 
 Change `.factory/` only through `factory` commands. Change the run's phase only by the
