@@ -237,7 +237,7 @@ Dependency rules:
   - **Scope:** by default pytest and `go test` commands are aimed at the change's own tests and the tests related to the changed files (pytest: test files named for, or importing, a changed module; `go test`: the changed packages); their whole suite runs only with `--whole-suite` or `checks.whole_suite = true`. Any other runner (jest, cargo and the rest) cannot be aimed at files, so its configured command runs as before, and its evidence detail starts "scope fell back to the configured command". The related-test selection is a name and import heuristic, unverified as a regression net.
   - **Tier:** verify computes and reports the tier (AD-10). Size alone never parks the run; a diff that touches a protected path parks it for approval.
   - The verifier subagent is a second read a person can ask for. It is not the gate.
-  - **Review:** `factory:reviewer` is advisory and runs only when the stored tier is medium or high. A finding does not block and does not change the verdict.
+  - **Review:** `factory:reviewer` runs before seal only when the stored tier is medium or high. Its findings block only when filed through `factory finding add` and reproduced by the kernel (see Reproduced findings below).
 
 ### AD-10: Risk tier outside the change's reach
 
