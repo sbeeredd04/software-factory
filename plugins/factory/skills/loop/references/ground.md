@@ -2,7 +2,7 @@
 
 Runs at the start, after a conflict or moved base, and after a parked question is answered.
 If `factory begin` returned this ticket it already created, claimed and advanced the run: use
-its phase and skip to step 4.
+its phase and skip to step 6; a fast run without `examples.lock` counts as approved.
 
 ## 1. Read state
 
