@@ -14,8 +14,8 @@ request against it.
 
 ## 2. Commit the factory records
 
-The ticket, its frozen examples, the intent record and the run record are tracked
-(ARCHITECTURE.md AD-5), and the pull request must carry them. Intake leaves the ticket and intent
+The ticket, its frozen examples and the intent record are tracked (ARCHITECTURE.md AD-5),
+and the pull request must carry them. Intake leaves the ticket and intent
 uncommitted. Before you rebase or push, commit them together on the run's branch (the run
 record under `.factory/runs/` is ignored by git and stays out of every commit):
 

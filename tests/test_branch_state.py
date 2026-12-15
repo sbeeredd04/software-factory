@@ -41,3 +41,15 @@ def test_a_run_begun_on_another_runs_branch_gets_its_own_branch_from_the_integra
     assert record(project, "t2")["branch"] == "factory/t2"
     assert record(project, "t2")["base_sha"] == dev
     assert git(project, "rev-parse", "HEAD") == dev
+
+
+def test_setup_untracks_run_records_an_older_install_committed(cli, project):
+    integration(cli, project)
+    runs = project / ".factory" / "runs"
+    (runs / "t9.json").write_text("{}\n", encoding="utf-8")
+    git(project, "add", "-f", ".factory/runs/t9.json")
+    git(project, "commit", "-qm", "old install tracked a record")
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    assert git(project, "ls-files", ".factory/runs") == ""
+    assert (runs / "t9.json").is_file()

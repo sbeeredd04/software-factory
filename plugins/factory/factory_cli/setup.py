@@ -6,6 +6,7 @@ and uninstall are exact. It never writes user-level settings."""
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -63,7 +64,22 @@ def _ensure_state(ctx: Context) -> list[str]:
             atomic_write(path, text)
             created.append(_rel(ctx, path))
     _add_ignore_lines(ctx.state / ".gitignore")
+    _untrack_runs(ctx)
     return created
+
+
+def _untrack_runs(ctx: Context) -> None:
+    """Stage the removal of run records an older install tracked, so no branch switch changes them;
+    the files stay on disk."""
+    runs_dir = _rel(ctx, ctx.state / "runs")
+    try:
+        listed = subprocess.run(["git", "-C", str(ctx.project), "ls-files", "--", runs_dir],
+                                capture_output=True, text=True, check=False)
+        if listed.returncode == 0 and listed.stdout.strip():
+            subprocess.run(["git", "-C", str(ctx.project), "rm", "-r", "-q", "--cached", "--", runs_dir],
+                           capture_output=True, text=True, check=False)
+    except FileNotFoundError:
+        return  # no git: nothing is tracked
 
 
 def _add_ignore_lines(path: Path) -> None:
