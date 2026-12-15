@@ -54,12 +54,11 @@ branch. Never put `+` in a branch name.
 Ask one question, with your recommendation and evidence, when one commit mixes two
 slices, a restack merge conflicts (run `git merge --abort` first), a slice fails the checks
 alone, or a denied command leaves no other approach. Run every command yourself.
-Unattended: park only for a class-I action, a high-tier run or a principle conflict. Split a
-mixed commit yourself and record it with `factory assume <id> --session <session> --text "..."`;
-for a conflict, a failing slice or a denied command, leave the branches as they are, report it
-and stop. To park from `integrate`: advance to `ground`, then `plan`, then `parked` with one
-question from `factory ask` as `--question`. From `report` or `done`: do not park; report the
-question and stop.
+Unattended: split a mixed commit yourself and record it with `factory assume <id> --session
+<session> --text "..."`; anything else, leave the branches as they are, report it and stop.
+Park only for a class-I action, a high-tier run or a principle conflict, and only from
+`integrate` (advance to `ground`, `plan`, then `parked` with one `factory ask` question as
+`--question`). From `report` or `done`: do not park; report the question and stop.
 
 ## Hand back to the loop
 
