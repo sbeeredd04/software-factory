@@ -13,7 +13,8 @@ destination is it. So is any command under a wrapper that clears or resets the e
 env -, env -u, env -S, exec -c, setpriv --reset-env, sudo, su, doas, runuser), whatever follows, since
 that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper chain in command
 position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
-npx and the like), which would run outside the session's mark. When
+npx and the like), which would run outside the session's mark. So is `factory land --approve`
+(any abbreviation; land's parser also accepts none), the director's approval of a merge. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
 
 Threat model. These rules read the Bash command string, so they are defence in depth, not a
@@ -49,6 +50,8 @@ AGENT_REASON = ("Unattended, do not start another agent CLI (claude, codex, curs
                 "outside this session's mark and guard. Do the work in this session, or use a subagent.")
 UNMARK_REASON = ("Unattended, no session may clear a session's unattended mark: the marks are the director's. "
                  "Carry on unattended.")
+APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
+                  "merge-ready and carry on with factory next.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
 _PASS = {"command", "nohup", "time", "builtin", "nice", "timeout", "stdbuf"}
 _VALUED = {"-C", "--chdir", "-a", "-n", "--adjustment", "-s", "--signal", "-k", "--kill-after"}
@@ -164,6 +167,8 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return AGENT_REASON
         if any(tokens[i:i + 2] == ["autopilot", "unmark"] for i in range(len(tokens) - 1)):
             return UNMARK_REASON
+        if "land" in tokens and any(t.startswith("--approve") for t in tokens):
+            return APPROVE_REASON
         if _clears_env(tokens):
             return ENV_REASON
         parsed = git_args(tokens, cwd)

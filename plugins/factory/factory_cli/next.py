@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import authority, claims, runs, tickets
+from factory_cli import authority, claims, config, land_approve, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -81,12 +81,14 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         return blockers == []
 
     open_runs: list[dict] = []
+    into = config.integration_branch(ctx)
     for record in records:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
             continue
-        if authority.merge_ready(record) and not authority.merge_allowed(ctx, record):
+        if (authority.merge_ready(record) and not authority.merge_allowed(ctx, record)
+                and not land_approve.cleared(ctx, record, into)):
             skipped["merge_ready"].append(record["ticket"])
             continue
         if _held_by_other(ctx, record["ticket"], session):

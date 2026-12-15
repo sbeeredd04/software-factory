@@ -21,7 +21,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, claims, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, claims, land_approve, queue_local, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -216,11 +216,13 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
 
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:
     detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
-              "already": bool(result.get("already")), "checks": len(result["evidence"])}
+              "already": bool(result.get("already")), "checks": len(result["evidence"]),
+              "approved": bool(plan.get("approved")), "external": bool(plan.get("external"))}
     runs.log_event(ctx, ticket, session, "landed", detail)
     runs.advance(ctx, ticket, "report", session, f"landed on {plan['into']}", None)
     runs.advance(ctx, ticket, "done", session, "landed", None)
     runs.release(ctx, ticket, session)
+    land_approve.clear(ctx, ticket)
 
 
 def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None) -> dict:
@@ -236,8 +238,11 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     timeout = verify_run._timeout(ctx, timeout)
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    if not authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket)):
+    approved = land_approve.approved(ctx, ticket, plan["head"])
+    external = land_approve.contained(ctx, plan["head"], plan["into"])
+    if not (approved or external or authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))):
         return _merge_ready(ctx, ticket, session, plan)
+    plan.update(approved=approved, external=external)
     target = plan["target"]
     with file_lock(ctx.state / "cache" / LOCK):
         fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
@@ -280,16 +285,22 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str) -> str:
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.approve:
+        return land_approve.handle(args, ctx)
     return land(ctx, args.ticket, args.session, args.timeout)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `land ID --session S [--timeout N]`."""
+    """Add `land ID --session S [--timeout N]` and `land ID --approve`."""
     parser = sub.add_parser(
-        "land",
+        "land", allow_abbrev=False,
         help="merge a verified lane into the integration branch, check the merged tree, then mark the run done",
     )
     parser.add_argument("ticket", help="ticket id")
-    parser.add_argument("--session", required=True, help="the claiming session id")
+    who = parser.add_mutually_exclusive_group(required=True)
+    who.add_argument("--session", help="the claiming session id")
+    who.add_argument("--approve", action="store_true",
+                     help="the director's step: approve the merge of the lane head a run stopped at merge-ready "
+                          "with; refused in an unattended session")
     parser.add_argument("--timeout", type=int, help="seconds for each feature test; default checks.timeout_seconds")
     parser.set_defaults(func=_handle)
