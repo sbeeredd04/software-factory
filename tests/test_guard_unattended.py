@@ -60,3 +60,23 @@ def test_a_shell_c_body_gets_the_attended_rules_too(cli, project):
     integration(cli, project)
     assert "kernel" in (guard(cli, project, "bash -c 'echo {} > .factory/authority.toml'") or "")
     assert guard(cli, project, "sh -c 'git push --force origin feat'") is not None
+
+
+def test_a_pty_wrapper_in_command_position_is_denied(cli, project):
+    integration(cli, project)
+    for command in ("script -q /dev/null factory autopilot unmark ap-1", "/usr/bin/script -q /dev/null ls",
+                    "unbuffer make test", "expect run.exp", "socat - EXEC:ls,pty", "nohup script -q /dev/null x",
+                    "cd sub && script -q log ls"):
+        assert "terminal" in (guard(cli, project, command, env=UNATTENDED) or ""), command
+    for command in ("ls script", "cat scripts/check.sh", "bash scripts/check.sh", "grep expect README.md"):
+        assert guard(cli, project, command, env=UNATTENDED) is None, command
+    assert guard(cli, project, "script -q /dev/null ls") is None  # attended: not this rule
+
+
+def test_an_unset_or_export_of_a_computed_name_is_denied(cli, project):
+    integration(cli, project)
+    for command in ("V=CLAUDE_CODE_SESSION; unset ${V}_ID", "unset $(echo FACTORY_UNATTENDE)D", "unset $N",
+                    "export ${X}ED=0", "export -n $NAME", "env -u $V ls"):
+        assert guard(cli, project, command, env=UNATTENDED), command
+    for command in ("unset FOO", "export PATH=$PATH:/opt/bin", "export A=$B", "echo $HOME"):
+        assert guard(cli, project, command, env=UNATTENDED) is None, command

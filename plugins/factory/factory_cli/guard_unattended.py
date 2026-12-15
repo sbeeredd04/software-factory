@@ -5,7 +5,9 @@ cherry-pick, rebase, reset, revert or am in a checkout on that branch is denied,
 push that names it (or pushes the current branch while on it). `factory land` merges from
 the kernel, outside the guard, and only on a bound pass with the director's grant. A command
 that sets or unsets FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID is denied too: the guard runs in the session's
-environment, so it sees the switch the command tries to drop.
+environment, so it sees the switch the command tries to drop. So is an unset or export of a computed name
+($ in the name), and a terminal wrapper (script, unbuffer, expect, socat) in command position, which
+would hand a command the terminal the director's steps ask for.
 
 Ref writes that move the integration branch from anywhere are denied too: update-ref on it,
 branch -f/-M/-C/-D naming it, checkout -B and switch -C to it, and a fetch refspec whose
@@ -68,6 +70,11 @@ PROTECT_REASON = ("Unattended, no session may change the merge gate: branch prot
 SCHEDULE_REASON = ("Unattended, no session may schedule itself (launchctl, crontab): the re-waker is the "
                    "director's, installed from factory autopilot waker --print. Carry on with factory next.")
 _SCHEDULERS = {"launchctl", "crontab"}
+PTY_REASON = ("Unattended, no command may run under a terminal wrapper (script, unbuffer, expect, socat): it hands "
+              "the command the terminal the director's steps ask for. Run the command directly.")
+_PTY = {"script", "unbuffer", "expect", "socat"}
+COMPUTED_REASON = ("Unattended, do not unset or export a variable whose name is computed ($ in the name): it can "
+                   "drop the unattended switch past this guard. Name the variable literally.")
 APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
                   "merge-ready and carry on with factory next.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
@@ -149,6 +156,22 @@ def _starts_agent(tokens: list[str]) -> bool:
         any(package in word for package in _AGENT_PACKAGES) or word in _AGENTS for word in words[1:])
 
 
+def _command_word(tokens: list[str]) -> tuple[str, list[str]]:
+    """The command in command position past assignments and pass-through wrappers, and its arguments."""
+    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    while words and Path(words[0]).name in _PASS:
+        words = strip_prefix(words[1:])
+    return (Path(words[0]).name, words[1:]) if words else ("", [])
+
+
+def _computed_name(tokens: list[str]) -> bool:
+    """unset NAME or export NAME[=value] where NAME holds a $ (the value may)."""
+    name, args = _command_word(tokens)
+    if name == "unset":
+        return any("$" in arg for arg in args)
+    return name == "export" and any("$" in arg.split("=", 1)[0] for arg in args)
+
+
 def _gh_gate(tokens: list[str]) -> bool:
     """gh pr merge, or a gh api write to a merge, protection, ruleset, status or check-run path."""
     words = strip_prefix([t for t in tokens if not is_operator(t)])
@@ -203,6 +226,10 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
     for tokens, cwd in steps:
         if any(switch in token for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
+        if _computed_name(tokens):
+            return COMPUTED_REASON
+        if _command_word(tokens)[0] in _PTY:
+            return PTY_REASON
         if _starts_agent(tokens):
             return AGENT_REASON
         if any(tokens[i:i + 2] == ["autopilot", "unmark"] for i in range(len(tokens) - 1)):
