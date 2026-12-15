@@ -9,8 +9,9 @@ session_id here, again after /clear, a resume or a compaction, since each fires 
 The store is .factory/autopilot/sessions.json, kernel state the guard denies to the agent's
 tools and git ignores. Only the director clears a mark, from their own shell:
 `factory autopilot unmark ID` refuses in an unattended process, and the guard denies it in a
-marked session. A mark left alone outlives its session harmlessly because session ids are not
-reused. Unmarking does not make an unattended run attended again (claims.py keeps that per run). Hooks fired inside a subagent carry the main
+marked session. A mark left alone outlives its session, since session ids are not reused; it
+keeps autopilot active (land_approve.active), so `land --approve` stays refused until the
+director unmarks every autopilot session. Unmarking does not make an unattended run attended again (claims.py keeps that per run). Hooks fired inside a subagent carry the main
 session's session_id, so a subagent inherits the mark.
 """
 

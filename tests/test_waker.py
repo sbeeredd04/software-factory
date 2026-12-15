@@ -15,6 +15,7 @@ import signal
 import subprocess
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 from test_authority import UNATTENDED
 from test_land import integration, start
@@ -166,6 +167,28 @@ def test_the_ancestor_walk_finds_claude_and_stops_at_init(monkeypatch):
     assert waker._under_claude() is False
     monkeypatch.setattr(waker.subprocess, "run", table({30: "20 /bin/zsh\n", 20: "10 claude\n"}))
     assert waker._under_claude() is True
+
+
+def test_the_schedule_runs_the_tick_without_a_terminal_outside_claude_code(project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import autopilot, waker
+    from factory_cli.common import Context, FactoryError
+
+    for name in ("CLAUDECODE", "FACTORY_UNATTENDED", "CLAUDE_CODE_SESSION_ID"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(autopilot, "terminal", lambda: False)
+    monkeypatch.setattr(waker, "wake", lambda *_args, **_kw: {"action": "none", "reason": "reached"})
+    args = SimpleNamespace(command=None, stale_minutes=20, max_per_day=24, max_turns=200)
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    monkeypatch.setattr(waker, "_under_claude", lambda: False)
+    assert waker._tick(args, ctx)["reason"] == "reached"
+    monkeypatch.setattr(waker, "_under_claude", lambda: True)
+    try:
+        waker._tick(args, ctx)
+    except FactoryError as exc:
+        assert exc.code == "wake_refused"
+    else:
+        raise AssertionError("the tick ran under a claude ancestor without a terminal")
 
 
 def test_unattended_the_guard_denies_the_tick(cli, project):

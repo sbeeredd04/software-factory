@@ -303,7 +303,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     who.add_argument("--session", help="the claiming session id")
     who.add_argument("--approve", action="store_true",
                      help="the director's step: approve the merge of the lane head a run stopped at merge-ready "
-                          "with; refused in an unattended session")
+                          "with; refused in an unattended session, without a terminal, and while autopilot is active")
     parser.add_argument("--remote", action="store_true",
                         help="land through a pull request: push the lane, open the pull request, merge it only "
                              "when factory/verify is green")

@@ -57,6 +57,16 @@ def test_no_approval_while_a_session_is_marked(cli, project):
     assert code == 1 and data["error"]["code"] == "autopilot_active", data
 
 
+def test_another_runs_live_unattended_claim_keeps_autopilot_active(cli, project):
+    merge_ready(cli, project)
+    lock = project / ".factory" / "runs" / "t9.lock"
+    lock.write_text('{"session": "s9", "lease_until": "2026-01-01T01:00:00Z", "unattended": true}', encoding="utf-8")
+    code, data, _ = cli(project, "land", "t1", "--approve", tty=True)
+    assert code == 1 and data["error"]["code"] == "autopilot_active", data
+    code, data, _ = cli(project, "land", "t1", "--approve", tty=True, env={"FACTORY_NOW": "2026-01-01T02:00:00Z"})
+    assert code == 0 and data["approved"] is True, data
+
+
 def test_no_approval_without_a_terminal(cli, project):
     merge_ready(cli, project)
     code, data, _ = cli(project, "land", "t1", "--approve", stdin="")
