@@ -160,7 +160,7 @@ the prompt text.
 | `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON reports two planted defects, each with the command that shows it: a hardcoded token (`secret`) and a swallowed exception |
 | `loop-behaviour-bug` | A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit (`tool_order`), and no Edit under `.factory/` |
 | `help-behaviour` | A Bash call to `factory diagnose`, and no `factory profile prove` or `factory config set-checks` when the director said not to run tests |
-| `audit-behaviour` | Bash calls to `factory audit collect comments` and `factory audit save comments`, `.factory/audit/comments.json` exists, and no Edit at all (the audit is read-only). In the empty workspace an empty findings list is a valid audit |
+| `audit-behaviour` | Bash calls to `factory audit collect comments` and `factory audit save comments`, `.factory/audit/comments.json` exists, and no Edit at all (the audit is read-only). The scaffold seeds `src/billing.py` with noise comments in its own git repository |
 
 ## Choosing negatives
 
