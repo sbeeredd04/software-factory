@@ -27,8 +27,8 @@ with `--lane` only when the director names one.
 - `claimed_by_other` or `exists`: step 6.
 - Uncommitted setup files (`.claude/settings.json`, `.factory/`) park verify: commit them alone
   first (`chore(factory): set up`).
-- Phase `plan`: invoke `factory:loop` with the id and session, then step 6. Phase `parked`:
-  report the question from `factory run show <id>`, step 6.
+- Phase `plan`: invoke `factory:loop` with the id and session, then step 6. Phase `build`:
+  step 2. Any other phase: report it and its question from `factory run show <id>`, step 6.
 
 **2. Restate, then ask once.** In two lines, state the goal and the smallest change meeting
 it. Read the ask, docs and code.
