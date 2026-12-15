@@ -44,9 +44,6 @@ def render(action: str, cost: str, risk: str, default: str, yes_no: str) -> str:
         text = one_line(values[key] or "")
         if not text:
             raise FactoryError("invalid_ask", f"the ask needs a value for '{label}'")
-        if key == "yes_no" and _EITHER_OR.search(text):
-            raise FactoryError("invalid_ask", "the 'Yes or no' line offers a choice between options; ask one "
-                               "question a yes or a no answers, and put the alternative in the default")
         lines.append(f"{label}: {text}")
     return "\n".join(lines)
 
@@ -64,7 +61,11 @@ def valid(text: str) -> bool:
 
 
 def _handle(args: argparse.Namespace, ctx: object) -> dict:
+    """The agent's own asks only: a kernel-built line may carry an id such as OR-12, so render() does not check."""
     del ctx
+    if _EITHER_OR.search(one_line(args.yes_no or "")):
+        raise FactoryError("invalid_ask", "the 'Yes or no' line offers a choice between options; ask one "
+                           "question a yes or a no answers, and put the alternative in the default")
     return {"text": render(args.action, args.cost, args.risk, args.default, args.yes_no)}
 
 

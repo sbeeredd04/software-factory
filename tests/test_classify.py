@@ -74,3 +74,8 @@ def test_an_id_matches_only_as_a_whole_token():
     assert verdict({"log": "fix(t1-fix): other work"}).get("outcome") is None
     assert verdict({"log": "fix(t1): the flag"}).get("outcome") == "verify-existing"
     assert verdict({"refs": ["fix/t1-old-attempt"]})["class"] == "duplicate"
+
+
+def test_a_needs_human_ask_for_an_id_that_spells_or_still_renders():
+    found = verdict(id="OR-12", body="Deploy the release to production.")
+    assert found["class"] == "needs-human" and ask.valid(found["ask"])

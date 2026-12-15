@@ -108,6 +108,18 @@ def test_a_conflict_parks_the_lane_and_leaves_the_integration_branch_alone(cli, 
     assert settled(project)
 
 
+def test_a_conflict_on_a_ticket_whose_id_spells_or_still_parks(cli, project: Path):
+    integration(cli, project)
+    one = start(cli, project, "t1", "grep -qx one a.txt")
+    two = start(cli, project, "OR-12", "grep -qx two a.txt")
+    finish(cli, one, "t1", {"a.txt": "one\n"})
+    finish(cli, two, "OR-12", {"a.txt": "two\n"})
+    assert land(cli, one, "t1")[1]["phase"] == "done"
+    code, data = land(cli, two, "OR-12")
+    assert (code, data["landed"], data["phase"]) == (0, False, "parked"), data
+    assert settled(project)
+
+
 def test_a_break_only_the_merge_shows_sends_the_run_back_to_build(cli, project: Path):
     integration(cli, project)
     one = start(cli, project, "t1", "cmp -s a.txt b.txt")
