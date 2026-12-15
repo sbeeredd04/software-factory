@@ -4,8 +4,9 @@ The Stop hook charges each ended turn. Hook inputs carry no cost (hooks referenc
 so the USD figure is an estimate: the assistant usage in the session transcript, and in its
 subagents' transcripts (<session>/subagents/*.jsonl, each with its own offset), since the last read, each message id counted once, priced at list price (PRICES). The transcript format is not
 documented and the file may lag the last message at Stop, which is then charged at the next
-Stop. An unknown model is priced at the highest rate. Offsets are kept for the charging session and
-for files read in the last KEEP_DAYS, at most KEEP_FILES (_prune), with the last IDS message ids each; settle drops a
+Stop. An unknown model is priced at the highest rate. Offsets are pruned a whole session at a time (_prune):
+a session no Stop charged in KEEP_DAYS goes, and past KEEP_FILES settled sessions go, oldest first; the
+charging session and the week's unsettled sessions stay. Each keeps the last IDS message ids; settle drops a
 session's ids and keeps its offsets, so a later Stop does not charge the session again. Turns and USD go to the UTC day and, split
 evenly, to the runs the session owns (continuation.owned).
 
@@ -30,8 +31,8 @@ from factory_cli import authority, project
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
 
 LEDGER = ("autopilot", "fuel.json")
-KEEP_DAYS = 7  # a transcript no Stop read for this long loses its offset
-KEEP_FILES = 2000  # and at most this many offsets are kept besides the charging session's own
+KEEP_DAYS = 7  # a session no Stop charged for this long loses its offsets
+KEEP_FILES = 2000  # past this many other offsets, settled sessions lose theirs, oldest first
 IDS = 4  # message ids kept per transcript
 # USD per million tokens: input, 5m cache write, 1h cache write, cache read, output.
 # platform.claude.com/docs/en/about-claude/pricing, read 2026-12-14.
@@ -143,7 +144,7 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
                 usd += _read(log, offset)
                 seen[str(log)] = offset
                 mine.append(str(log))
-            _prune(seen, mine)
+            _prune(seen, mine, session)
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
@@ -151,21 +152,36 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         write_json(path, data)
 
 
-def _prune(seen: dict, mine: list[str]) -> None:
-    """Keep this session's offsets, and others read in the last KEEP_DAYS, at most KEEP_FILES of them,
-    the most recent first. A dropped file read again (a session resumed later) is charged again from
-    its start: an overcharge, so a cap binds early, never late."""
+def _prune(seen: dict, mine: list[str], session: str) -> None:
+    """Drop offsets a whole session at a time: a session no Stop charged in KEEP_DAYS, then, while more than
+    KEEP_FILES other offsets are kept, settled sessions, oldest first. The charging session and the
+    unsettled sessions of the week are never dropped, so no running session is charged again. A dropped
+    file read again (a session resumed later) is charged again from its start: an overcharge, so a cap
+    binds early, never late."""
     cutoff = parse_time(now()) - timedelta(days=KEEP_DAYS)
-    for key in [key for key in seen if key not in mine]:
+    groups: dict[str, list[str]] = {}
+    for key, entry in seen.items():
+        owner = str(entry.get("session") or key)
+        if key not in mine and owner != session:
+            groups.setdefault(owner, []).append(key)
+
+    def last(keys: list[str]) -> float:
         try:
-            old = parse_time(str(seen[key].get("at"))) < cutoff
+            return max(parse_time(str(seen[key].get("at"))).timestamp() for key in keys)
         except ValueError:
-            old = True
-        if old:
+            return 0.0
+    for owner, keys in list(groups.items()):
+        if last(keys) < cutoff.timestamp():
+            for key in groups.pop(owner):
+                seen.pop(key)
+    count = sum(len(keys) for keys in groups.values())
+    settled = [keys for keys in groups.values() if all(seen[key].get("settled") for key in keys)]
+    for keys in sorted(settled, key=last):
+        if count <= KEEP_FILES:
+            break
+        for key in keys:
             seen.pop(key)
-    others = [key for key in seen if key not in mine]
-    for key in others[: max(len(others) - KEEP_FILES, 0)]:
-        seen.pop(key)
+        count -= len(keys)
 
 
 def _note_session(data: dict, session: str, usd: float, tickets: list[str]) -> None:
@@ -210,6 +226,7 @@ def settle(ctx: Context, session: str, actual: float, ticket: str | None = None)
         for seen in offsets.values():
             if seen.get("session") == session:
                 seen.pop("ids", None)  # settled: keep the offset, so a later Stop cannot charge it all again
+                seen["settled"] = True  # and drop it first when the ledger is over KEEP_FILES
         write_json(path, data)
     return True
 

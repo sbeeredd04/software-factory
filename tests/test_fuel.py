@@ -168,18 +168,42 @@ def test_offsets_expire_after_a_week_and_settle_drops_ids(project, tmp_path, mon
     kept = fuel.ledger(ctx)["transcripts"]
     assert str(old) not in kept and str(new) in kept, list(kept)
     assert fuel.settle(ctx, "new", 1.0)
-    assert set(fuel.ledger(ctx)["transcripts"][str(new)]) == {"offset", "session", "at"}
+    assert set(fuel.ledger(ctx)["transcripts"][str(new)]) == {"offset", "session", "at", "settled"}
 
 
-def test_at_most_keep_files_other_offsets_are_kept(project, tmp_path, monkeypatch):
+def test_unsettled_sessions_of_the_week_are_kept_over_the_file_cap(project, tmp_path, monkeypatch):
     from factory_cli import fuel
 
     ctx = in_process(project, monkeypatch)
     monkeypatch.setattr(fuel, "KEEP_FILES", 5)
     for n in range(8):
         fuel.charge(ctx, {"session_id": f"s{n}", "transcript_path": str(session(tmp_path, f"s{n}"))}, [])
-    kept = fuel.ledger(ctx)["transcripts"]
-    assert len(kept) == 6 and str(tmp_path / "s0.jsonl") not in kept, list(kept)
+    assert len(fuel.ledger(ctx)["transcripts"]) == 8
+
+
+def test_a_session_over_the_file_cap_is_never_pruned_in_part(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    monkeypatch.setattr(fuel, "KEEP_FILES", 50)
+    busy, other = session(tmp_path, "a", 60), session(tmp_path, "b")
+    for name, main in (("a", busy), ("b", other), ("a", busy), ("b", other)):
+        fuel.charge(ctx, {"session_id": name, "transcript_path": str(main)}, [])
+    assert fuel.ledger(ctx)["days"]["2026-12-14"]["usd"] == 62 * 24.0  # each transcript's one message, once
+
+
+def test_over_the_file_cap_settled_sessions_go_first_and_whole(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    monkeypatch.setattr(fuel, "KEEP_FILES", 4)
+    for hour, name in (("10", "u"), ("11", "s"), ("12", "c")):
+        monkeypatch.setenv("FACTORY_NOW", f"2026-12-14T{hour}:00:00Z")
+        fuel.charge(ctx, {"session_id": name, "transcript_path": str(session(tmp_path, name, 2))}, [])
+        if name == "s":
+            fuel.settle(ctx, "s", 1.0)
+    sessions = {seen["session"] for seen in fuel.ledger(ctx)["transcripts"].values()}
+    assert sessions == {"u", "c"}, sessions
 
 
 def test_one_session_with_many_subagents_keeps_a_small_ledger(project, tmp_path, monkeypatch):
