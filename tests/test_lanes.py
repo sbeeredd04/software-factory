@@ -84,6 +84,12 @@ def test_a_run_begun_in_a_lane_is_seen_and_held_everywhere(cli, lanes, project: 
     assert code == 1 and data["error"]["code"] == "exists"
     code, data, _ = cli(lane_b, "run", "claim", TICKET, "--session", "lane-b")
     assert code == 1 and data["error"]["code"] == "claimed_by_other"
+    code, data, _ = cli(project, "run", "release", TICKET, "--session", SESSION)  # a write from the main checkout
+    assert code == 0, data
+    for where in (lane_a, lane_b):  # is what every lane reads
+        assert cli(where, "run", "show", TICKET)[1]["history"][-1]["event"] == "released"
+    assert cli(lane_b, "run", "claim", TICKET, "--session", "lane-b")[0] == 0  # and a lane's write is the main's
+    assert json.loads((project / ".factory" / "runs" / f"{TICKET}.lock").read_text())["session"] == "lane-b"
 
 
 def _spawn(where: Path, *args: str) -> subprocess.Popen:
