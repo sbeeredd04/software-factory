@@ -207,3 +207,17 @@ def test_a_lane_that_adds_a_secret_file_is_never_pushed(cli, project, tmp_path):
     assert ".env" in data["error"]["message"]
     assert calls(tmp_path) == []
     assert "factory/t1" not in git(tmp_path / "origin.git", "branch", "--list")
+
+
+def test_a_secret_committed_then_removed_is_still_refused(cli, project, tmp_path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    (lane / ".envrc").write_text("export TOKEN=not-a-real-token\n", encoding="utf-8")
+    git(lane, "add", ".envrc")
+    git(lane, "commit", "-q", "-m", "add envrc")
+    git(lane, "rm", "-q", ".envrc")
+    git(lane, "commit", "-q", "-m", "drop envrc")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", "--remote")
+    assert code == 1 and data["error"]["code"] == "secret_in_lane", data
+    assert ".envrc" in data["error"]["message"]

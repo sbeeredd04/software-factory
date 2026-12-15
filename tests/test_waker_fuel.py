@@ -88,3 +88,14 @@ def test_no_launch_once_the_days_fuel_is_spent(cli, project, tmp_path):
     assert data["action"] == "none" and data["reason"].startswith("fuel spent"), data
     time.sleep(0.3)
     assert not args.exists()
+
+
+def test_a_run_no_stop_hook_charged_still_pays_its_cost_to_its_ticket(cli, project, tmp_path):
+    claimed(cli, project)
+    grant(project, ROOMY)
+    path, _ = fake_claude(tmp_path, 3.0)
+    assert tick(cli, project, {**LATER, **path})["action"] == "launched"
+    settled(project)
+    tick(cli, project, {**LATER2, **path})
+    data = fuel(cli, project)
+    assert data["runs"]["t1"]["usd"] == 3.0 and data["days"]["2026-12-14"]["usd"] == 3.0, data

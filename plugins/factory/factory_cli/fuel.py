@@ -146,9 +146,10 @@ def _note_session(data: dict, session: str, usd: float, tickets: list[str]) -> N
         sessions.pop(old)
 
 
-def settle(ctx: Context, session: str, actual: float) -> bool:
+def settle(ctx: Context, session: str, actual: float, ticket: str | None = None) -> bool:
     """Replace a session's transcript estimate with the total_cost_usd its headless run reported.
-    The difference goes to the day of its last charge and to its runs in proportion; once only."""
+    The difference goes to the day of its last charge and to its runs in proportion; once only. A session
+    no Stop hook charged pays it all to ticket, the run it was launched for."""
     path = ctx.state.joinpath(*LEDGER)
     path.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(path.parent / ".fuel.lock"):
@@ -158,6 +159,8 @@ def settle(ctx: Context, session: str, actual: float) -> bool:
         if not entry.get("estimate", True):
             return False
         delta, estimated, shares = actual - entry["usd"], entry["usd"], entry.get("runs") or {}
+        if not shares and ticket:
+            shares = {ticket: 0.0}
         days = data.setdefault("days", {})
         _add(days, entry.get("day") or today(), 0, delta)
         for ticket, share in shares.items():

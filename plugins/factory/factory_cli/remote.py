@@ -6,8 +6,8 @@ opens the pull request and stops at merge-ready. With it, it reads the required 
 factory/verify on the pull request: pending waits in integrate, a failure anywhere sends the run
 back to build as a failed verify would, and green merges with --match-head-commit at the bound
 lane head. A lane that lacks the remote integration tip goes back to build without spending an
-attempt: the gate checks the lane head, so the head must already hold what it merges into. A lane whose
-commits add or change a secret file name (secret_paths) is refused (secret_in_lane) before the push. Land never force-pushes and never passes --admin; a merge the server refuses is
+attempt: the gate checks the lane head, so the head must already hold what it merges into. A lane any of
+whose commits adds or changes a secret file name, even one removed later, (secret_paths) is refused (secret_in_lane) before the push. Land never force-pushes and never passes --admin; a merge the server refuses is
 reported as merge_blocked and the run stays in integrate.
 
 `factory remote protect` is the director's step: it sets branch protection on the integration
@@ -148,10 +148,11 @@ def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -
 
 
 def _refuse_secrets(lane: Path, into: str, head: str) -> None:
-    """Never push a lane whose commits add or change a secret file name (secret_paths)."""
-    proc = subprocess.run(["git", "-C", str(lane), "diff", "--name-only", "--no-renames", "--diff-filter=d",
-                           f"{into}...{head}"], capture_output=True, text=True, errors="replace")
-    hits = secret_paths.secrets_in(proc.stdout.splitlines())
+    """Never push a lane any of whose commits adds or changes a secret file name (secret_paths), even
+    one a later commit removed: the push carries every commit."""
+    proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames",
+                           "--diff-filter=AMR", f"{into}..{head}"], capture_output=True, text=True, errors="replace")
+    hits = sorted(set(secret_paths.secrets_in([line for line in proc.stdout.splitlines() if line])))
     if proc.returncode != 0 or hits:
         raise FactoryError("secret_in_lane", (
             f"the lane's commits carry secret files ({', '.join(hits[:5])}); remove them from the lane's history "

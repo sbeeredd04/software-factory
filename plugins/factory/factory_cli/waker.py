@@ -105,7 +105,7 @@ def _settle(ctx: Context, state: dict) -> list[dict]:
         data = _result(path) if path.is_file() else None
         cost, session = (data or {}).get("total_cost_usd"), (data or {}).get("session_id")
         if isinstance(cost, (int, float)) and isinstance(session, str) and session:
-            fuel.settle(ctx, session, float(cost))
+            fuel.settle(ctx, session, float(cost), item.get("ticket"))
             settled.append({"session": session, "usd": cost})
         elif _alive(item.get("pid")):
             keep.append(item)
@@ -146,7 +146,7 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         command = command or default_command(budget, max_turns)
         name = f"{now().replace(':', '')}-{len(woken)}.json"
         pid = _launch(ctx, command, name)
-        results = [*(state.get("results") or []), {"file": name, "pid": pid}][-50:]
+        results = [*(state.get("results") or []), {"file": name, "pid": pid, "ticket": picked["ticket"]}][-50:]
         write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results})
     return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled}
 
