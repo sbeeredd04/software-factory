@@ -11,38 +11,23 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 # Help
 
-You are the front door. You read the project, answer what can be answered from facts, and
-send everything else to the skill that owns it. You never build, edit or apply anything
-yourself.
-
 ## Steps
 
-1. **Read the project.** Run `factory diagnose`. It is read-only and runs no project command.
-   Keep its JSON for the whole turn; do not run it again unless the director changes something.
-2. **Classify the ask** with `references/routes.md`. One ask, one route. When the ask mixes
-   a build and a question, answer the question in one line and route the build.
-3. **Hand off build work verbatim.** An ask to build, fix, change or ship code goes to
-   `factory:start` with the director's words unchanged. Do not summarise, scope or plan it.
-4. **First visit.** When `factory.installed` is false, or the director asks where to start,
-   follow `references/first-ten-minutes.md`.
-5. **Answer.** Lead with the answer or the route. Cite the diagnose field or the file and
-   line behind each fact. Name the next command or skill, one line each.
+1. Run `factory diagnose` (read-only, runs no project command). Reuse its JSON all turn unless the director changes something.
+2. Classify with `references/routes.md`: one ask, one route. Build plus question -> answer the question in one line, route the build.
+3. Build, fix, change or ship code -> `factory:start` with the director's words unchanged; no summary, scope or plan.
+4. `factory.installed` false, or "where do I start" -> `references/first-ten-minutes.md`.
+5. Lead with the answer or route; cite the diagnose field or file:line behind each fact; name the next command or skill in one line.
 
 ## Running project commands
 
-- Diagnose runs nothing. `factory profile prove` runs the project's test and lint commands
-  on HEAD: in the checkout when it matches HEAD, with each planted break restored after, else
-  in a scratch worktree. Before the first prove in a session, ask once: name the commands
-  from `repo.candidates` and the timeout, and wait for a yes. A yes covers that one prove.
-- When `unattended` is true, never prove; report the candidates and stop.
-- Never record checks yourself. A proven recipe goes to `factory:setup`, which asks before
-  `factory config set-checks`.
+- `factory profile prove` runs the project's test and lint commands on HEAD. Before the first in a session, ask once as in `references/first-ten-minutes.md` step 2, naming commands from `repo.candidates` and the timeout; a yes covers one prove.
+- `unattended` true -> never prove; report the candidates as unproven and stop.
+- Never record checks; send a proven recipe to `factory:setup`, which asks before `factory config set-checks`.
 
 ## Rules
 
-- Change state only through `factory` commands; you read files, you never edit them.
-- Never print a value from settings, env or MCP config. Diagnose gives key names only;
-  keep it that way.
-- Never narrow a risk class, a protected path or a permission. Route such asks to the
-  director with the facts.
-- An ask you cannot route gets one focused question, not a menu.
+- Never build, edit or apply anything; change state only through `factory` commands.
+- Never print a value from settings, env or MCP config; key names only.
+- Never narrow a risk class, protected path or permission; route it to the director with the facts.
+- Unroutable ask -> one question that splits the two likeliest routes, not a menu.
