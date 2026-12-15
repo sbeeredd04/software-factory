@@ -87,7 +87,10 @@ def pick(ctx: Context, session: str | None = None) -> dict:
 
     open_runs: list[dict] = []
     tended: list[tuple[dict, str]] = []
-    into = config.integration_branch(ctx)
+    try:
+        into = config.integration_branch(ctx)
+    except FactoryError:
+        into = None  # an unreadable authority.toml: no merge-ready run counts as cleared
     for record in records:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
@@ -98,7 +101,7 @@ def pick(ctx: Context, session: str | None = None) -> dict:
             tended.append((record, tend))
             continue
         if (authority.merge_ready(record) and not authority.merge_allowed(ctx, record)
-                and not land_approve.cleared(ctx, record, into)):
+                and not (into and land_approve.cleared(ctx, record, into))):
             skipped["merge_ready"].append(record["ticket"])
             continue
         if fuel.binds(ctx, record) and fuel.run_over(ctx, record["ticket"]):
