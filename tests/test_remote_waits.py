@@ -13,6 +13,7 @@ import json
 
 from conftest import git
 from test_land import record
+from test_authority import UNATTENDED, grant
 from test_land_remote import GREEN, PENDING, calls, merges, remote_land, remote_lane, view
 from test_pr_tend import script
 
@@ -113,3 +114,29 @@ def test_a_conflict_outranks_a_red_check(cli, project, tmp_path):
     script(tmp_path, **{"pr checks": RED_RUN, "pr view": [json.dumps(view(head, merge_state="DIRTY")), 0]})
     _, nxt = sync_next(cli, project, env)
     assert nxt["reason"].startswith("pr_behind"), nxt
+
+
+def test_a_rerun_that_turns_green_at_merge_ready_is_not_picked_again(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, RED_RUN)
+    unattended = {**env, **UNATTENDED}
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=unattended)[0] == 0
+    assert remote_land(cli, lane, env, UNATTENDED)[1]["check"] == "check_rerun"
+    script(tmp_path, **{"pr checks": GREEN})
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=unattended)[0] == 0
+    assert remote_land(cli, lane, env, UNATTENDED)[1]["merge_ready"] is True
+    _, nxt = sync_next(cli, project, unattended)
+    assert nxt["ticket"] is None and "merge-ready" in nxt["reason"], nxt
+    grant(project)
+    _, nxt = sync_next(cli, project, unattended)
+    assert nxt["ticket"] == "t1", nxt  # the director's grant clears it, and the wait no longer hides it
+
+
+def test_a_session_in_the_lane_may_stop_while_its_run_waits(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    grant(project)  # with the merge grant, land reads the check
+    host = {**env, **UNATTENDED, "CLAUDE_CODE_SESSION_ID": "cc-1"}
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=host)[0] == 0
+    assert remote_land(cli, lane, host)[1]["check"] == "pending"
+    event = {"session_id": "cc-1", "cwd": str(lane), "hook_event_name": "Stop", "stop_hook_active": False}
+    code, data, _ = cli(lane, "stop", stdin=json.dumps(event), env=host)
+    assert code == 0 and data is None, data

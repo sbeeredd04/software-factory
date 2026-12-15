@@ -69,8 +69,8 @@ def waiting(record: dict) -> str | None:
     if record.get("phase") != "integrate":
         return None
     history = record.get("history") or []
-    kinds = [e.get("event") for e in history[runs._last_pass(history) + 1:] if e.get("event") in WAITS]
-    return kinds[-1] if kinds else None
+    kinds = [e.get("event") for e in history[runs._last_pass(history) + 1:] if e.get("event") in (*WAITS, "merge_ready")]
+    return kinds[-1] if kinds and kinds[-1] != "merge_ready" else None  # merge-ready waits on the director instead
 
 
 def merged_oid(data: dict, head: str | None = None) -> str | None:

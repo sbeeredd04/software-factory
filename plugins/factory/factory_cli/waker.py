@@ -172,7 +172,8 @@ def _end_claims(ctx: Context, dead: str | None) -> list[str]:
 
 def _sync(ctx: Context) -> dict:
     """Pull the ticket queue and read the open pull requests before picking, so new tickets, merged or green
-    pull requests and review threads count; a failure is reported, never fatal: next still reads the last sync."""
+    pull requests and review threads count. A step that raises is reported, never fatal, and next reads the last
+    sync; a gh that fails without raising leaves those pull requests UNKNOWN until the next sync."""
     from factory_cli import pr_tend, queue  # both import modules that import this one
 
     synced = {}
