@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import ask, authority, classify, config, preflight, project, queue_local, tickets
+from factory_cli import ask, authority, classify, config, preflight, project, queue_local, runs, tickets
 from factory_cli.common import Context, FactoryError, atomic_write, now, read_json, write_json
 
 SCHEMA = 1
@@ -118,10 +118,18 @@ def _import(ctx: Context, state: dict, item: dict, source: str) -> None:
     entry["history"].append({"at": now(), "event": "imported"})
 
 
-def _write_status(ctx: Context, state: dict, ticket: str, status: str, note: str | None) -> dict:
+def _claimed_by(ctx: Context, ticket: str, session: str | None) -> bool:
+    """A run for the ticket exists and `session` claimed it at some point (claimed, renewed or took it over)."""
+    record = runs.load(ctx, ticket) if session else None
+    return any(event.get("event") in ("claimed", "renewed", "taken_over")
+               and (event.get("detail") or {}).get("session") == session for event in (record or {}).get("history", []))
+
+
+def _write_status(ctx: Context, state: dict, ticket: str, status: str, note: str | None, own: bool = True) -> dict:
     """Record the status in .factory/queue; write it to the source ticket only with the director's
-    authority.status_writeback grant (D4, default off)."""
-    granted = authority.writeback_allowed(ctx)
+    authority.status_writeback grant (D4, default off) and, for queue status, only for the ticket
+    of a run this session claimed (own)."""
+    granted = own and authority.writeback_allowed(ctx)
     if granted:
         queue_local.backend(ctx, _cfg(ctx)).set_status(ticket, status)
     entry = state["items"].setdefault(ticket, {"history": [], "links": []})
@@ -184,7 +192,7 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
         if not entry.get("imported"):
             raise FactoryError("not_imported", f"ticket {args.ticket} is not imported; queue status writes only to "
                                "the run's own imported ticket")
-        _write_status(ctx, state, args.ticket, args.state, args.note)
+        _write_status(ctx, state, args.ticket, args.state, args.note, _claimed_by(ctx, args.ticket, args.session))
     elif command == "link":
         if not args.url.startswith(("https://", "http://", "file://")) or any(c.isspace() for c in args.url):
             raise FactoryError("invalid_url", "--url must be one http(s) or file URL")
@@ -209,6 +217,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     status.add_argument("ticket")
     status.add_argument("state", choices=queue_local.STATES)
     status.add_argument("--note", help="one short line, with links")
+    status.add_argument("--session", help="the run session; written back only when it claimed this ticket's run")
     status.set_defaults(func=_cmd)
     link = qsub.add_parser("link", help="attach a pull request URL")
     link.add_argument("ticket")

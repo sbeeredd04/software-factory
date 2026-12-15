@@ -139,7 +139,7 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
         cli(lanes[ticket], "run", "claim", ticket, "--session", ticket, env=env)
         code, data, _ = cli(lanes[ticket], "land", ticket, "--session", ticket, *TIMEOUT, env=env)
         assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
-        written = cli(project, "queue", "status", ticket, "merged to integration", env=env)[1]
+        written = cli(project, "queue", "status", ticket, "merged to integration", "--session", ticket, env=env)[1]
         assert written["written_back"] is True, written
     git(project, "push", "-q", "origin", "dev")
     assert {"one.txt", "two.txt"} <= set(git(remote, "ls-tree", "--name-only", "dev").split())

@@ -178,4 +178,22 @@ def test_status_writes_only_to_an_imported_ticket(project, cli):
     code, data, _ = cli(project, "queue", "status", "a2", "pr open")
     assert code == 1 and data["error"]["code"] == "not_imported", data
     assert dup.read_text(encoding="utf-8") == before
-    assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is True
+    assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is False  # no run claimed it
+
+
+def test_status_writes_back_only_for_a_run_this_session_claimed(project, cli):
+    source = ticket(project, "a1", "Add x", "Do x.")
+    grant_writeback(project)
+    cli(project, "setup")
+    cli(project, "queue", "sync")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "setup")
+    code, data, _ = cli(project, "queue", "status", "a1", "pr open", "--session", "s1")
+    assert (code, data["written_back"]) == (0, False), data  # no run yet: recorded locally only
+    assert "status: open" in source.read_text(encoding="utf-8")
+    code, data, _ = cli(project, "begin", "a1", "--session", "s1", "--ask", "Do x.")
+    assert code == 0, data
+    assert cli(project, "queue", "status", "a1", "pr open", "--session", "s2")[1]["written_back"] is False
+    assert cli(project, "queue", "status", "a1", "pr open")[1]["written_back"] is False
+    assert cli(project, "queue", "status", "a1", "pr open", "--session", "s1")[1]["written_back"] is True
+    assert "status: pr open" in source.read_text(encoding="utf-8")
