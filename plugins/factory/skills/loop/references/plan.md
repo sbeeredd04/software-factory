@@ -1,65 +1,42 @@
 # Plan
 
-Goal: a plan sized to the risk, inside the approved ticket.
+A plan sized to the risk, inside the approved ticket.
 
-## 1. Read what binds the plan
+## 1. Read
 
-- The ticket: `.factory/tickets/<id>/ticket.md`.
-- Each frozen example in `.factory/tickets/<id>/examples/`. These are what verify judges.
-- Active `principle` entries from `factory intent show`.
-- The factory's own principles: `../../../references/principles.md` (plugin level). Cite
-  them; do not copy them.
-- The code the ticket touches. Read only what you need.
+The ticket (`.factory/tickets/<id>/ticket.md`), its frozen examples (what verify judges),
+active `principle` entries from `factory intent show`, the factory principles
+(`../../../references/principles.md`; cite, do not copy), and only the code the ticket touches.
 
-## 2. Do not tier an empty diff
+## 2. Tier
 
-The lane came from `factory begin`. Do not run `factory tier` here: the diff does not
-exist yet, and an empty diff is not a risk signal. `factory verify` computes the tier after the
-edit. A tier is raised, never lowered. You may run `factory run raise-tier` when the
-plan itself is high risk. You may not lower a tier.
+Do not run `factory tier`: there is no diff yet; verify computes the tier. A plan that is
+itself high risk may `factory run raise-tier`; a tier is never lowered.
 
-## 2a. Fix the invariants first for big changes
+High tier or a new subsystem (service, store, module, public interface): first write the few
+rules the parts must keep, with the `bmad-architecture` skill when installed, else three to
+five lines at the top of the plan.
 
-For a high tier, or a change that adds a new subsystem (a new service, store, module or
-public interface), use the `bmad-architecture` skill when it is installed to write down
-the few rules the parts must keep before you plan the steps. Keep its output short and
-cite it in the plan. When it is not installed, list those rules yourself in three to five
-lines at the top of the plan.
+## 3. Depth
 
-## 3. Write the plan at the tier's depth
-
-- **low**: two to five lines: files, the change, the checks that prove it.
-- **medium**: files, steps in order, the example each step serves, the checks to run,
-  and the risk you see. Keep it under twenty lines.
-- **high**: write the medium plan. Then read the history in `factory run show <id>`. An
-  `advanced` event with `from: parked` and an `answer`, after the latest `tier` event whose
-  `stored` became `high`, is the director's decision on the plan: follow it, adjust the
-  plan to it, and go on to step 4. Otherwise do not build: park with one question that
-  asks for approval of the plan and names the reason for the high tier (`escalate.md`
-  gives its shape):
+- **low**: two to five lines: files, change, the checks that prove it.
+- **medium**: files, ordered steps, the example each serves, checks, the risk. Under twenty lines.
+- **high**: the medium plan. In `factory run show <id>` history, an `advanced` event
+  `from: parked` with an `answer`, after the latest `tier` event whose `stored` became `high`,
+  is the director's decision: follow it and go to step 4. Otherwise park with one question
+  asking approval and naming the high-tier reason (`escalate.md`):
   `factory run advance <id> parked --session <session> --question "<one question>"`.
-  The kernel enforces this: step 5 is refused with `approval_required` until an answered
-  park comes after the latest raise to high. On that refusal, park as above.
 
-## 3a. Shape the plan by kind
+By `kind` (ticket front matter, default `feature`): `bug` starts with a failing reproduction
+test (`build.md` 2a); `spike` plans the question, options and how to judge them, and ends in
+one decision entry (`build.md` 2b); `refactor` keeps behaviour, existing tests are the check.
 
-Read `kind` from the ticket front matter (default `feature`).
+## 4. Scope
 
-- `bug`: step one of the plan is a test that reproduces the bug and fails on the current
-  code; the fix comes after it (`build.md`, section "Bug: reproduce first").
-- `spike`: the plan is the question, the options and how you will judge them. The
-  outcome is one decision entry, not code (`build.md`, section "Spike").
-- `refactor`: behaviour stays the same; the existing tests are the check.
-
-## 4. Check scope
-
-If the plan needs work the ticket does not ask for, that is new scope. Park with one
-question (see `escalate.md`) instead of building it. Small, necessary supporting changes
-inside the ticket's purpose are not new scope.
+Work the ticket does not ask for is new scope: park with one question (`escalate.md`). Small
+supporting changes inside its purpose are not.
 
 ## 5. Move on
 
-`factory run advance <id> build --session <session> --detail "<the plan, short>"`
-
-On `approval_required`, park as in step 3 (high) and go to `report.md`. The detail is
-stored in the run history, so the plan survives a crash.
+`factory run advance <id> build --session <session> --detail "<the plan, short>"`. On
+`approval_required`, park as in step 3 and go to `report.md`.
