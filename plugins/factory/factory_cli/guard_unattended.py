@@ -9,8 +9,11 @@ environment, so it sees the switch the command tries to drop.
 
 Ref writes that move the integration branch from anywhere are denied too: update-ref on it,
 branch -f/-M/-C/-D naming it, checkout -B and switch -C to it, and a fetch refspec whose
-destination is it. So is an `env` that drops variables (-i, -, -u, --unset) in front of factory,
-git, a shell or python, since that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID. When
+destination is it. So is any command under a wrapper that clears or resets the environment (env -i,
+env -, env -u, env -S, exec -c, setpriv --reset-env, sudo, su, doas, runuser), whatever follows, since
+that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper chain in command
+position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
+npx and the like), which would run outside the session's mark. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
 
 Threat model. These rules read the Bash command string, so they are defence in depth, not a
@@ -28,7 +31,7 @@ from pathlib import Path
 
 from factory_cli import config, project
 from factory_cli.common import Context, FactoryError
-from factory_cli.shell import Step, git_args, is_operator, strip_prefix
+from factory_cli.shell import _ASSIGN_RE, Step, git_args, is_operator, strip_prefix
 
 CHANGES_BRANCH = {"merge", "pull", "commit", "cherry-pick", "rebase", "reset", "revert", "am"}
 MERGE_REASON = (
@@ -39,10 +42,17 @@ MERGE_REASON = (
 SWITCH_REASON = ("Unattended mode is the director's setting: do not set or unset FACTORY_UNATTENDED or "
                  "CLAUDE_CODE_SESSION_ID in a command.")
 SWITCHES = ("FACTORY_UNATTENDED", "CLAUDE_CODE_SESSION_ID")
-ENV_REASON = ("Unattended, a command may not run factory, git, a shell or python under an env that drops variables "
-              "(env -i, env -, env -u, --unset): it would strip the unattended switch.")
-_DROPS = ("-i", "-", "--ignore-environment", "-u", "--unset")
-_RUNNERS = {"factory", "git", "sh", "bash", "zsh", "dash", "ksh"}
+ENV_REASON = ("Unattended, no command may run under a wrapper that clears or resets the environment (env -i, env -, "
+              "env -u, env -S, exec -c, sudo, su, doas, runuser): it would strip the unattended switch. Run the "
+              "command directly.")
+AGENT_REASON = ("Unattended, do not start another agent CLI (claude, codex, cursor-agent): a nested agent runs "
+                "outside this session's mark and guard. Do the work in this session, or use a subagent.")
+_RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
+_PASS = {"command", "nohup", "time", "builtin", "nice", "timeout", "stdbuf"}
+_VALUED = {"-C", "--chdir", "-a", "-n", "--adjustment", "-s", "--signal", "-k", "--kill-after"}
+_AGENTS = {"claude", "codex", "cursor-agent"}
+_AGENT_PACKAGES = ("claude-code", "@openai/codex", "cursor-agent")
+_PACKAGE_RUNNERS = {"npx", "bunx", "pnpx", "pnpm", "yarn", "npm", "bun"}
 _BRANCH_FORCE = {"-f", "--force", "-M", "-C", "-D", "-d", "--delete", "-m", "--move", "-c", "--copy"}
 _UNKNOWN = "\0unknown"
 
@@ -70,18 +80,48 @@ def _push_names(args: list[str]) -> list[str] | None:
     return push_targets(args, None)
 
 
-def _drops_env(tokens: list[str]) -> bool:
-    """An env wrapper that drops variables in front of factory, git, a shell or python."""
-    words = [t for t in tokens if not is_operator(t)]
-    starts = [i for i, w in enumerate(words) if Path(w).name == "env"]
-    for start in starts:
-        rest = words[start + 1:]
-        drops = any(w in _DROPS or w.startswith(("-u", "--unset=")) for w in rest if w.startswith("-") or w == "-")
-        target = strip_prefix(words[start:])
-        name = Path(target[0]).name if target else ""
-        if drops and (name in _RUNNERS or name.startswith("python")):
+def _clearing_option(wrapper: str, option: str) -> bool:
+    if wrapper == "env":
+        return option in ("-", "--ignore-environment") or option.startswith(("--unset", "--split-string")) or (
+            not option.startswith("--") and bool(set(option[1:]) & set("iuS")))
+    if wrapper == "exec":
+        return not option.startswith("--") and "c" in option[1:]
+    return option == "--reset-env"  # setpriv
+
+
+def _clears_env(tokens: list[str]) -> bool:
+    """The command runs under a wrapper that clears or resets the environment. Only the wrapper
+    chain in command position is read, so options of the command itself never count."""
+    words, index = [t for t in tokens if not is_operator(t)], 0
+    while index < len(words):
+        word, name = words[index], Path(words[index]).name
+        if _ASSIGN_RE.match(word):
+            index += 1
+            continue
+        if name in _RESETTERS:
             return True
+        if name not in ("env", "exec", "setpriv") and name not in _PASS:
+            return False
+        index += 1
+        while index < len(words) and words[index].startswith("-"):
+            if _clearing_option(name, words[index]):
+                return True
+            index += 2 if words[index] in _VALUED else 1
+        if name == "timeout" and index < len(words):
+            index += 1  # the duration
     return False
+
+
+def _starts_agent(tokens: list[str]) -> bool:
+    """The command in command position is an agent CLI, directly or through a package runner."""
+    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    while words and Path(words[0]).name in _PASS:
+        words = strip_prefix(words[1:])
+    name = Path(words[0]).name if words else ""
+    if name in _AGENTS:
+        return True
+    return name in _PACKAGE_RUNNERS and any(
+        any(package in word for package in _AGENT_PACKAGES) or word in _AGENTS for word in words[1:])
 
 
 def _names(ref: str) -> str:
@@ -116,7 +156,9 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
     for tokens, cwd in steps:
         if any(switch in token for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
-        if _drops_env(tokens):
+        if _starts_agent(tokens):
+            return AGENT_REASON
+        if _clears_env(tokens):
             return ENV_REASON
         parsed = git_args(tokens, cwd)
         if parsed is None:

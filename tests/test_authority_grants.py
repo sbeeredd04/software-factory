@@ -116,11 +116,12 @@ def test_unattended_dropping_variables_for_factory_or_git_is_denied(cli, project
     for command in ("env -i factory land t1 --session s", "env - git status", "env -u HOME factory land t1",
                     "env -uHOME git merge factory/t1", "env --unset=PATH factory status",
                     "env --ignore-environment bash -c 'factory land t1'"):
-        assert "drops variables" in (guard(cli, project, command, env=UNATTENDED) or ""), command
+        assert "environment" in (guard(cli, project, command, env=UNATTENDED) or ""), command
     assert guard(cli, project, "env FOO=1 git status", env=UNATTENDED) is None
     assert guard(cli, project, "env -u HOME git merge factory/t1") is None  # attended: not this rule
 
 
 def test_env_wrapper_options_do_not_hide_the_git_command(cli, project):
     integration(cli, project)
-    assert "only factory land" in (guard(cli, project, "sudo -u root git merge factory/t1", env=UNATTENDED) or "")
+    assert "only factory land" in (guard(cli, project, "env -C . git merge factory/t1", env=UNATTENDED) or "")
+    assert guard(cli, project, "sudo -u root git merge factory/t1", env=UNATTENDED) is not None  # sudo resets the env
