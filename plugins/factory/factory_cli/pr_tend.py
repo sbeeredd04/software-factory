@@ -1,0 +1,99 @@
+"""PR tending: `factory pr sync` reads the pull request of every run in integrate; `next` acts on it.
+
+`land --remote` logs the pull request it opens. `pr sync` asks gh for each such run's pull request
+(state, head, merge state, latest reviews) and its factory/verify check, and keeps the answer in
+.factory/autopilot/prs.json, kernel state the agent's tools cannot write. `next` reads that file,
+never the network: a run whose pull request is red (pr_red), has changes requested on its current
+head (pr_review), is behind or in conflict with its base (pr_behind), or was merged by someone
+else (pr_merged) is picked again, even at merge-ready, so `land --remote` can send it back to
+build or mark it landed. A review on an older head does not count: the lane already moved past it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from factory_cli import remote, runs
+from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
+
+STORE = ("autopilot", "prs.json")
+_FIELDS = "state,headRefOid,mergeStateStatus,latestReviews,mergeCommit"
+
+
+def pr_of(record: dict) -> int | None:
+    """The pull request the run's latest event names."""
+    for entry in reversed(record.get("history") or []):
+        number = (entry.get("detail") or {}).get("pr") if isinstance(entry.get("detail"), dict) else None
+        if isinstance(number, int):
+            return number
+    return None
+
+
+def view(where: Path, pr: int) -> dict:
+    proc = remote._gh(where, "pr", "view", str(pr), "--json", _FIELDS)
+    try:
+        data = json.loads(proc.stdout) if proc.returncode == 0 else {}
+    except json.JSONDecodeError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def review_on_head(data: dict) -> bool:
+    """Changes requested in a latest review made on the pull request's current head."""
+    head = data.get("headRefOid")
+    return any(isinstance(r, dict) and r.get("state") == "CHANGES_REQUESTED"
+               and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
+
+
+def merged_oid(data: dict) -> str | None:
+    return (data.get("mergeCommit") or {}).get("oid") if data.get("state") == "MERGED" else None
+
+
+def _status(where: Path, ticket: str, pr: int) -> dict:
+    data = view(where, pr)
+    return {"ticket": ticket, "pr": pr, "state": data.get("state") or "UNKNOWN",
+            "check": remote.check_state(where, pr), "review": "changes_requested" if review_on_head(data) else None,
+            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY")}
+
+
+def sync(ctx: Context) -> dict:
+    found = [(r["ticket"], pr_of(r)) for r in runs.list_runs(ctx) if r.get("phase") == "integrate"]
+    prs = [_status(ctx.project, ticket, pr) for ticket, pr in found if pr]
+    path = ctx.state.joinpath(*STORE)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(path.parent / ".prs.lock"):
+        write_json(path, {"schema": 1, "at": now(), "prs": {entry["ticket"]: entry for entry in prs}})
+    return {"prs": prs}
+
+
+def reason(ctx: Context, record: dict) -> str | None:
+    """Why next should pick this run for its pull request, or None."""
+    path, pr = ctx.state.joinpath(*STORE), pr_of(record)
+    if not pr or not path.is_file():
+        return None
+    try:
+        entry = read_json(path).get("prs", {}).get(record["ticket"])
+    except (FactoryError, OSError, AttributeError):
+        return None
+    if not isinstance(entry, dict) or entry.get("pr") != pr:
+        return None
+    land = f"claim it and run factory land {record['ticket']} --session <session> --remote"
+    if entry.get("state") == "MERGED":
+        return f"pr_merged: pull request {pr} was merged; {land} to mark it landed"
+    if entry.get("check") == "fail":
+        return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which sends it back to build"
+    if entry.get("review"):
+        return f"pr_review: changes were requested on pull request {pr}; {land}, which sends it back to build"
+    if entry.get("behind"):
+        return f"pr_behind: pull request {pr} is behind or in conflict with its base; {land}, which sends it back to build"
+    return None
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `pr sync`."""
+    parser = sub.add_parser("pr", help="tend the pull requests of runs landed with --remote")
+    inner = parser.add_subparsers(dest="pr_command", required=True)
+    inner.add_parser("sync", help="read each open run's pull request and its factory/verify check for next"
+                     ).set_defaults(func=lambda args, ctx: sync(ctx))

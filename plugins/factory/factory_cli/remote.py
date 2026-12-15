@@ -24,7 +24,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import authority, claims, config, land_approve, project, runs
+from factory_cli import authority, claims, config, land_approve, pr_tend, project, runs
 from factory_cli.common import Context, FactoryError
 
 REMOTE = "origin"
@@ -57,15 +57,17 @@ def _push(lane: Path, branch: str) -> None:
 
 
 def _pull_request(lane: Path, ticket: str, plan: dict) -> int:
-    """The open pull request from the run's branch into the integration branch, opened when missing."""
-    listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "open",
-                 "--json", "number")
+    """The open (else merged) pull request from the run's branch into the integration branch, opened when missing."""
+    listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "all",
+                 "--json", "number,state")
     try:
         found = json.loads(listed.stdout or "[]") if listed.returncode == 0 else []
     except json.JSONDecodeError:
         found = []
-    if found:
-        return int(found[0]["number"])
+    for wanted in ("OPEN", "MERGED"):  # a merged one means the lane landed; a closed one is not reused
+        for entry in found:
+            if isinstance(entry, dict) and entry.get("state") == wanted:
+                return int(entry["number"])
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
                "--title", f"{ticket}: {subject}", "--body", "\n".join(plan["trailers"]))
@@ -115,6 +117,29 @@ def _merge(lane: Path, pr: int, head: str) -> str | None:
         return None
 
 
+def _send_back(ctx: Context, plan: dict, ticket: str, session: str, seen: dict, tip: str | None) -> dict | None:
+    """Back to build for a red check (an attempt), changes requested on the head or a lane behind the
+    remote integration tip (no attempt), whatever the merge authority; None to go on."""
+    lane, pr, into, verify = ctx.project, plan["pr"], plan["into"], f"factory verify {ticket} --session {session}"
+    if check_state(lane, pr) == "fail":
+        runs.land_failed(ctx, ticket, session, "fail", {"into": into, "pr": pr, "check": CHECK})
+        phase = (runs.load(ctx, ticket) or {}).get("phase")
+        return _result(plan, ticket, session, phase, check="fail", next_step=(
+            f"{CHECK} failed on pull request {pr}: read its log with gh pr checks {pr}, fix the lane, commit, "
+            f"then {verify}"))
+    if pr_tend.review_on_head(seen):
+        why, step = "review", (f"changes were requested on pull request {pr}: read them with gh pr view {pr} "
+                               f"--comments, address them in the lane, commit, then {verify}")
+    elif not _contains(lane, tip, plan["head"]):
+        why, step = "behind", (f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as "
+                               f"it will merge: in the lane run git fetch {REMOTE} {into} and git merge "
+                               f"{REMOTE}/{into}, resolve, commit, then {verify}")
+    else:
+        return None
+    runs.advance(ctx, ticket, "build", session, f"pull request {pr}: {why}", None)
+    return _result(plan, ticket, session, "build", check=why, next_step=step)
+
+
 def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -> dict:
     return {"ticket": ticket, "session": session, "phase": phase, "into": plan["into"], "lane_head": plan["head"],
             "binding": plan["binding"], "pr": plan["pr"], "remote": REMOTE, "landed": False, "merge_ready": False,
@@ -129,8 +154,16 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     lane, head, into = ctx.project, plan["head"], plan["into"]
     _push(lane, plan["branch"])
     plan["pr"] = _pull_request(lane, ticket, plan)
+    if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:
+        runs.log_event(ctx, ticket, session, "pr_opened", {"pr": plan["pr"], "lane_head": head})
     tip = _remote_tip(lane, into)
-    external = _held_remotely(lane, head, into) or land_approve.contained(ctx, head, into)
+    seen = pr_tend.view(lane, plan["pr"])
+    merged = pr_tend.merged_oid(seen)
+    external = bool(merged) or _held_remotely(lane, head, into) or land_approve.contained(ctx, head, into)
+    if not external:
+        back = _send_back(ctx, plan, ticket, session, seen, tip)
+        if back:
+            return back
     approved = land_approve.approved(ctx, ticket, head)
     allowed = authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))
     if not (approved or external or allowed):
@@ -141,24 +174,12 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
             f"merge-ready: authority.merge_integration is off, so pull request {plan['pr']} waits for the "
             "director's merge; write the run's status back, then run factory next"))
     plan.update(approved=approved, external=external)
-    if not external and not _contains(lane, tip, head):
-        runs.advance(ctx, ticket, "build", session, f"{into} moved on {REMOTE}; the lane must contain it", None)
-        return _result(plan, ticket, session, "build", check="behind", next_step=(
-            f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as it will merge: in "
-            f"the lane run git fetch {REMOTE} {into} and git merge {REMOTE}/{into}, resolve, commit, then "
-            f"factory verify {ticket} --session {session}"))
     state = "pass" if external else check_state(lane, plan["pr"])
     if state == "pending":
         return _result(plan, ticket, session, "integrate", check=state, next_step=(
             f"{CHECK} has not passed on pull request {plan['pr']} yet; when it finishes, run "
             f"factory land {ticket} --session {session} --remote again"))
-    if state == "fail":
-        runs.land_failed(ctx, ticket, session, "fail", {"into": into, "pr": plan["pr"], "check": CHECK})
-        phase = (runs.load(ctx, ticket) or {}).get("phase")
-        return _result(plan, ticket, session, phase, check=state, next_step=(
-            f"{CHECK} failed on pull request {plan['pr']}: read its log with gh pr checks {plan['pr']}, fix the "
-            f"lane, commit, then factory verify {ticket} --session {session}"))
-    merge = tip if external else _merge(lane, plan["pr"], head)
+    merge = merged or (tip if external else _merge(lane, plan["pr"], head))
     _held_remotely(lane, head, into)
     local._mark_landed(ctx, ticket, session, plan, tip or "", {"merge": merge, "evidence": [], "already": external})
     return _result(plan, ticket, session, "done", landed=True, merge=merge, check=state,

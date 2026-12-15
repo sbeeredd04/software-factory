@@ -9,14 +9,16 @@ Workable, in this order:
 A ticket whose ticket.md lists `after: [ids]` is skipped, with or without a run, until
 every listed id has a run in phase done; an unknown id counts as not done. A ticket
 with invalid frontmatter is skipped too. Otherwise ticket is null and the reason says
-why, naming parked runs, blocked tickets and invalid tickets.
+why, naming parked runs, blocked tickets and invalid tickets. Before all of these, a run in integrate
+whose pull request `factory pr sync` found red, under review, behind or merged (pr_tend.py) is
+picked with that reason, even at merge-ready.
 """
 
 from __future__ import annotations
 
 import argparse
 
-from factory_cli import authority, claims, config, fuel, land_approve, runs, tickets
+from factory_cli import authority, claims, config, fuel, land_approve, pr_tend, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -84,11 +86,16 @@ def pick(ctx: Context, session: str | None = None) -> dict:
         return blockers == []
 
     open_runs: list[dict] = []
+    tended: list[tuple[dict, str]] = []
     into = config.integration_branch(ctx)
     for record in records:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
+            continue
+        tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" else None
+        if tend and not _held_by_other(ctx, record["ticket"], session):
+            tended.append((record, tend))
             continue
         if (authority.merge_ready(record) and not authority.merge_allowed(ctx, record)
                 and not land_approve.cleared(ctx, record, into)):
@@ -101,6 +108,9 @@ def pick(ctx: Context, session: str | None = None) -> dict:
             skipped["held"].append(record["ticket"])
         elif workable(record["ticket"]):
             open_runs.append(record)
+    if tended:
+        record, tend = min(tended, key=lambda pair: (_created_at(pair[0]), pair[0]["ticket"]))
+        return {"ticket": record["ticket"], "reason": tend}
     if open_runs:
         best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
         return {"ticket": best["ticket"],

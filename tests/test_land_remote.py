@@ -25,7 +25,12 @@ with open(os.environ["FAKE_GH_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps({{"args": args, "stdin": "" if sys.stdin.isatty() else sys.stdin.read()}}) + "\\n")
 script = json.load(open(os.environ["FAKE_GH"], encoding="utf-8"))
 key = " ".join(args[:2])
+if key == "pr view" and any('"merge"' in line for line in open(os.environ["FAKE_GH_LOG"], encoding="utf-8")):
+    key = "pr view merged"
 out, code = script.get(key, ["", 0])
+if key == "pr list" and "--state" in args and args[args.index("--state") + 1] != "all":
+    wanted = args[args.index("--state") + 1].upper()
+    out = json.dumps([entry for entry in json.loads(out) if entry.get("state", "OPEN") == wanted])
 sys.stdout.write(out)
 sys.exit(code)
 """
@@ -33,6 +38,12 @@ GREEN = [json.dumps([{"name": "factory/verify", "bucket": "pass"}]), 0]
 PENDING = [json.dumps([{"name": "factory/verify", "bucket": "pending"}]), 8]
 RED = [json.dumps([{"name": "factory/verify", "bucket": "fail"}, {"name": "factory/verify", "bucket": "pass"}]), 1]
 REFUSED = ["X Pull request #7 is not mergeable: the base branch policy prohibits the merge.\n", 1]
+
+
+def view(head: str, state: str = "OPEN", reviews: list | None = None, merge_state: str = "BLOCKED") -> dict:
+    """What gh pr view --json reports for the pull request."""
+    return {"state": state, "headRefOid": head, "mergeStateStatus": merge_state, "latestReviews": reviews or [],
+            "reviewDecision": "", "mergeCommit": {"oid": head} if state == "MERGED" else None}
 
 
 def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | None = None) -> tuple[Path, dict]:
@@ -46,7 +57,8 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     head = git(lane, "rev-parse", "HEAD")
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": checks,
-              "pr merge": merge or ["", 0], "pr view": [json.dumps({"state": "MERGED", "mergeCommit": {"oid": head}}), 0]}
+              "pr merge": merge or ["", 0], "pr view": [json.dumps(view(head)), 0],
+              "pr view merged": [json.dumps(view(head, state="MERGED")), 0]}
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake = bin_dir / "gh"
