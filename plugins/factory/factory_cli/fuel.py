@@ -5,7 +5,8 @@ so the USD figure is an estimate: the assistant usage in the session transcript,
 subagents' transcripts (<session>/subagents/*.jsonl, each with its own offset), since the last read, each message id counted once, priced at list price (PRICES). The transcript format is not
 documented and the file may lag the last message at Stop, which is then charged at the next
 Stop. An unknown model is priced at the highest rate. Offsets are kept for the charging session and
-the KEEP files read most recently, and dropped when a session settles (_prune, settle). Turns and USD go to the UTC day and, split
+the KEEP files read most recently (_prune), with the last IDS message ids each; settle drops a
+session's ids and keeps its offsets, so a later Stop does not charge the session again. Turns and USD go to the UTC day and, split
 evenly, to the runs the session owns (continuation.owned).
 
 Caps are the director's, in [authority] (spend_cap_run_usd, spend_cap_day_usd, turn_cap_run,
@@ -29,6 +30,7 @@ from factory_cli.common import Context, FactoryError, file_lock, now, read_json,
 
 LEDGER = ("autopilot", "fuel.json")
 KEEP = 50  # transcript offsets kept besides the charging session's own
+IDS = 4  # message ids kept per transcript
 # USD per million tokens: input, 5m cache write, 1h cache write, cache read, output.
 # platform.claude.com/docs/en/about-claude/pricing, read 2026-12-14.
 PRICES = {
@@ -87,7 +89,7 @@ def _read(path: Path, seen: dict) -> float:
         ids.add(mid)
         order.append(mid)
         usd += cost(str(message.get("model") or ""), message["usage"])
-    seen["ids"] = order[-200:]  # a message's lines are adjacent; the latest ids are enough
+    seen["ids"] = order[-IDS:]  # a message's lines are adjacent: only the latest can go on past this read
     return usd
 
 
@@ -194,8 +196,9 @@ def settle(ctx: Context, session: str, actual: float, ticket: str | None = None)
         sessions[session] = {"usd": round(actual, 6), "estimate": False, "day": entry.get("day") or today(),
                              "runs": shares}
         offsets = data.setdefault("transcripts", {})
-        for key in [key for key, seen in offsets.items() if seen.get("session") == session]:
-            offsets.pop(key)  # settled: its actual cost replaced the estimate, so no more reads count
+        for seen in offsets.values():
+            if seen.get("session") == session:
+                seen.pop("ids", None)  # settled: keep the offset, so a later Stop cannot charge it all again
         write_json(path, data)
     return True
 

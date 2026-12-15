@@ -134,4 +134,23 @@ def test_the_ledger_keeps_few_transcript_offsets(project, tmp_path, monkeypatch)
     last = str(tmp_path / f"s{fuel.KEEP + 9}.jsonl")
     assert last in kept
     assert fuel.settle(ctx, f"s{fuel.KEEP + 9}", 1.0)
-    assert last not in fuel.ledger(ctx)["transcripts"]
+    assert fuel.ledger(ctx)["transcripts"][last].keys() == {"offset", "session"}
+
+
+def test_one_session_with_many_subagents_keeps_a_small_ledger(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+    from factory_cli.common import Context
+
+    monkeypatch.setenv("FACTORY_NOW", DAY["FACTORY_NOW"])
+    ctx = Context(project=project, plugin_root=Path("."))
+    (project / ".factory").mkdir(exist_ok=True)
+    main = tmp_path / "big.jsonl"
+    main.write_text(json.dumps(entry("msg_main")) + "\n", encoding="utf-8")
+    folder = tmp_path / "big" / "subagents"
+    folder.mkdir(parents=True)
+    for n in range(150):
+        lines = [json.dumps(entry(f"msg_01{n:04d}{k:04d}abcdefghijklmnopqr")) for k in range(250)]
+        (folder / f"agent-{n}.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    fuel.charge(ctx, {"session_id": "big", "transcript_path": str(main)}, [])
+    size = ctx.state.joinpath(*fuel.LEDGER).stat().st_size
+    assert size < 100_000, size
