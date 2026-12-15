@@ -149,6 +149,21 @@ def _settle(ctx: Context, state: dict) -> list[dict]:
     return settled
 
 
+def _sync(ctx: Context) -> dict:
+    """Pull the ticket queue and read the open pull requests before picking, so new tickets, merged or green
+    pull requests and review threads count; a failure is reported, never fatal: next still reads the last sync."""
+    from factory_cli import pr_tend, queue  # both import modules that import this one
+
+    synced = {}
+    for name, step in (("queue", queue.sync), ("prs", pr_tend.sync)):
+        try:
+            step(ctx)
+            synced[name] = "ok"
+        except (FactoryError, OSError, subprocess.SubprocessError) as error:
+            synced[name] = f"failed: {getattr(error, 'code', type(error).__name__)}"
+    return synced
+
+
 def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int = MAX_TURNS) -> dict:
     """One tick: settle finished runs' costs; launch when the session is stale, work and fuel remain and the
     day's wake cap allows."""
@@ -170,9 +185,11 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
             write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
         if ages and min(ages) < stale:
             return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled, "reaped": reaped}
+        synced = _sync(ctx)
         picked = next_mod.pick(ctx)
         if picked.get("ticket") is None:
-            return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled, "reaped": reaped}
+            return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled, "reaped": reaped,
+                    "synced": synced}
         budget = fuel.remaining_usd(ctx, picked["ticket"])
         if (budget is not None and budget <= 0) or fuel.run_over(ctx, picked["ticket"]) or fuel.day_over(ctx):
             return {"action": "none", "reason": f"fuel spent for {picked['ticket']} or today (factory fuel show)",
