@@ -57,8 +57,7 @@ alone, or a denied command leaves no other approach. Run every command yourself.
 Unattended: split a mixed commit yourself and record it with `factory assume <id> --session
 <session> --text "..."`; anything else, leave the branches as they are, report it and stop.
 Park only for a class-I action, a high-tier run or a principle conflict, and only from
-`integrate` (advance to `ground`, `plan`, then `parked` with one `factory ask` question as
-`--question`). From `report` or `done`: do not park; report the question and stop.
+`integrate`, with `factory ask ... --ticket <id> --session <session>`. From `report` or `done`: do not park; report the question and stop.
 
 ## Hand back to the loop
 

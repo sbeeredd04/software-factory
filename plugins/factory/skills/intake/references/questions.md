@@ -26,12 +26,10 @@ Under three sentences: decision, options, recommendation with reason:
 > CSV export: ISO-8601 (`2026-01-02`) or the UI's locale format? I recommend ISO-8601, because
 > spec I4 says exports feed other tools. Evidence: `src/export.py:41` writes locale dates today.
 
-Approval for an action (an unattended run, a class-I action from `factory authority show`) ->
-render it with `factory ask --action --cost --risk --default --yes-no` and pass the five lines
-it returns as the question.
+Park with it in the five lines (the decision as action, your recommendation as default):
 
 ```bash
-factory run advance <id> parked --session <session> --question "<the question>"
+factory ask --action ... --cost ... --risk ... --default ... --yes-no ... --ticket <id> --session <session>
 factory run release <id> --session <session>
 ```
 

@@ -25,7 +25,7 @@ five lines at the top of the plan.
   `from: parked` with an `answer`, after the latest `tier` event whose `stored` became `high`,
   is the director's decision: follow it and go to step 4. Otherwise park with one question
   asking approval and naming the high-tier reason (`escalate.md`):
-  `factory run advance <id> parked --session <session> --question "<one question>"`.
+  `factory ask ... --ticket <id> --session <session>`.
 
 By `kind` (ticket front matter, default `feature`): `bug` starts with a failing reproduction
 test (`build.md` 2a); `spike` plans the question, options and how to judge them, and ends in

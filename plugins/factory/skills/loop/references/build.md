@@ -27,7 +27,7 @@ Any kind, when the last history event is a `verdict` `fail`: read its `evidence`
 3. Fix in later `fix(<scope>): ...` commits.
 
 Cannot make it fail: do not guess a fix. Park with one question naming what you tried and the
-missing detail: `factory run advance <id> parked --session <session> --question "<one question>"`.
+missing detail: `factory ask ... --ticket <id> --session <session>` (`escalate.md`).
 If the director agrees it is not a bug, ground closes the run with the evidence as `--detail`.
 
 ## 2b. Spike

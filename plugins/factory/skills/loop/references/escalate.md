@@ -14,7 +14,8 @@ an intent mismatch or a spec contradiction: record the narrowest reading with `f
 
 ## Shape
 
-Pass the `text` of `factory ask` as `--question`. Its five lines:
+Park with `factory ask --action --cost --risk --default --yes-no --ticket <id> --session <session>`:
+it parks the run with these five lines as its question.
 
 ```text
 Action and target: <one action, on one named thing>
@@ -30,10 +31,9 @@ command means change approach or say what is blocked.
 
 ## Recording it
 
-- From `intake`, `plan` or `build`: `factory run advance <id> parked --session <session>
-  --question "<the question>"`.
+- From `intake`, `plan`, `build` or `integrate`: the `factory ask --ticket` above.
 - From `verify`: the kernel parks and writes the question; add your recommendation to the report.
-- From `ground` or `integrate`: go to `plan` (integrate through `ground`), then park from `plan`.
+- From `ground`: advance to `plan` first.
 
 Release your claim, then follow `report.md`. The answer comes back through ground:
 `factory run advance <id> ground --session <session> --answer "<the decision>"`, or `closed`
