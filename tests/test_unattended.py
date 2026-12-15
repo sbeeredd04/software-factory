@@ -6,7 +6,8 @@ from pathlib import Path
 
 from factory_cli.common import dumps
 
-SENTENCE = "Unattended: questions park the run; no capture detours."
+SENTENCE = ("Unattended: decide what you can undo, record it with factory assume and continue; park only for "
+            "an irreversible class-I action (factory authority show) or a high-tier run.")
 
 
 def set_up(root: Path) -> None:

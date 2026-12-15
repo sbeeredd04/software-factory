@@ -38,7 +38,8 @@ pull request at slice k with base `<base-k>`:
 3. Merge the base in: `git merge --no-edit origin/<base-k>`.
 4. Conflict: run `git merge --abort` and stop. Ask one question naming slice k, the
    conflicting files (from the merge output) and your recommended resolution. Leave every
-   branch above k untouched.
+   branch above k untouched. Unattended: park the run with that question
+   (`../../loop/references/escalate.md`) instead of waiting.
 5. Clean: run the project's check commands you read in section 1. A failing check stops
    the restack here; report it with the slice number and do not push.
 6. Push: `git push origin <branch-k>`. A plain push works because the branch only gained

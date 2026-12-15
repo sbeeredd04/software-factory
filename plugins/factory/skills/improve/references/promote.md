@@ -11,7 +11,8 @@ Show each promotion in this shape, numbered, then ask one question.
    Why it helps: <one line>
 ```
 
-Question: "Apply which of these: 1, 2, 3, all or none?"
+Question: "Apply which of these: 1, 2, 3, all or none?" Unattended, apply none: list the
+proposals in the report and stop.
 
 Pick the lightest kind that stops the repeat:
 

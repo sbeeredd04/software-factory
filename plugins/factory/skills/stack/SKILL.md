@@ -70,6 +70,9 @@ force push.
 Ask one question, with your recommendation and the evidence, when one commit mixes two
 slices, a restack merge conflicts (run `git merge --abort` first), a slice fails the
 checks alone, or a denied command leaves no other approach. Run every command yourself.
+Unattended: split a mixed commit yourself and record it with `factory assume`; for the other
+cases park the run with one question from `factory ask` (advance to `ground`, then `plan`, then
+`parked` with `--question`).
 
 ## Hand back to the loop
 

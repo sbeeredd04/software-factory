@@ -23,7 +23,8 @@ TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
 READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
-UNATTENDED = "Unattended: questions park the run; no capture detours."
+UNATTENDED = ("Unattended: decide what you can undo, record it with factory assume and continue; park only for "
+              "an irreversible class-I action (factory authority show) or a high-tier run.")
 
 
 def installed_path(ctx: Context) -> Path:

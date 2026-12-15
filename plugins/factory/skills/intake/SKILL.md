@@ -62,8 +62,9 @@ with `claimed_by_other`.
    `factory run advance <id> parked --session <session> --question "<one question>"`.
    Then `factory run release <id> --session <session>`, so the session that gets the answer
    can claim the run. Report the question, your recommendation and the evidence, then stop.
-   Run `factory status`; when it shows `unattended: true`, never wait for an answer;
-   parking with the one question is the correct outcome there.
+   Unattended (`factory status` shows `unattended: true`): do not park on a reading. Take the
+   one the code and docs best support, record it with `factory assume` and state it in the
+   ticket's Scope. Park only for an irreversible action listed by `factory authority show`.
 
 5. **Write the ticket.** If BMad is installed in the project, read `references/bmad.md` and
    have Sofia write it. Otherwise read `references/ticket-shape.md` and write `ticket.md`

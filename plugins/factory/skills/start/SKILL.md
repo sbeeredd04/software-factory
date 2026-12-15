@@ -36,7 +36,9 @@ the question from `factory run show <id>` and go to step 6.
 can settle (what users see, a policy, a conflict between ask, docs and code) go into one message,
 each question with the default you would take. Decide every other choice and list it as
 "Assumed: <choice>, because <evidence>". When begin returned `unattended: true`, ask nothing:
-take your defaults and mark them "Assumed (product call)". Never ask about the factory itself.
+take your defaults, record each with `factory assume <id> --session <session> --text "<choice>"` and
+mark it "Assumed (product call)"; only an irreversible action listed by `factory authority show`
+parks, with one question from `factory ask`. Never ask about the factory itself.
 
 **3. Sweep the consequences (required, before the first edit).** Find the existing functions that
 read or write the records the ask changes (Grep for the record and its fields). For each, settle

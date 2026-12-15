@@ -15,7 +15,8 @@ exactly the commands listed in `[checks]`, so they run without a prompt.
 3. Look for the commands yourself first: CI workflows, the package manifest, a Makefile, or
    the contributing guide. Propose what you find.
 4. Ask the director once which commands the project uses to test and to lint, showing
-   your proposal. Accept "none" for either.
+   your proposal. Accept "none" for either. Unattended, do not ask: record only commands CI
+   already runs, report them as assumed, and leave a key unset when you found none.
 5. Record the answer with one command, each command exactly as the director gave it:
 
    ```bash
