@@ -1,0 +1,133 @@
+"""Crash durability (DE7, DE8, AUTOPILOT-DESIGN 5): checkpoints and resume notes.
+
+A session can die mid-phase (killed, crashed, compacted). The kernel's writes are atomic, so the
+run record is either the old or the new one, and a dead session's claim expires and can be taken
+over. What remains is the lane's uncommitted work and the agent's sense of where it was:
+
+- `factory checkpoint ID --session S`, in the run's lane, commits the lane's edits outside
+  .factory/ as `wip(ID): checkpoint at PHASE` with a resume note, and logs a `checkpoint` event.
+  Unattended, the Stop hook and the PreCompact hook (`checkpoint --hook`) do this for the runs
+  the session owns; attended sessions keep their edits as they are. Commit hooks run as usual.
+- The SessionStart hook (`status --hook`) and `checkpoint --hook` add one resume note per open
+  run the session works on (by its claim's host session, or by working inside the run's lane even
+  after its claim expired): phase, branch, attempts, last verdict, claim state and the next command.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from factory_cli import authority, claims, continuation, project, runs
+from factory_cli.common import Context, FactoryError
+
+
+def mine(ctx: Context, host: str, cwd: str | None) -> list[tuple[dict, Path | None]]:
+    """Open runs this session works on, each with its lane, live claim or not."""
+    here = Path(cwd).resolve() if cwd else None
+    main = continuation._main_checkout(ctx)
+    found = []
+    for record in runs.list_runs(ctx):
+        if record.get("phase") not in continuation.OPEN:
+            continue
+        lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"]) or {}
+        lanes = continuation._worktrees(ctx, {str(record.get("branch"))}) if record.get("branch") else []
+        lanes = [lane for lane in lanes if lane.resolve() != main]
+        inside = [lane for lane in lanes if here is not None and continuation._inside(here, [lane], main)]
+        if inside or (host and lock.get("host_session") == host):
+            found.append((record, (inside or lanes or [None])[0]))
+    return found
+
+
+def _last_verdict(record: dict) -> str:
+    for entry in reversed(record.get("history") or []):
+        if entry.get("event") == "verdict":
+            return str((entry.get("detail") or {}).get("verdict", "none"))
+    return "none"
+
+
+def note(ctx: Context, record: dict) -> str:
+    ticket, phase = record["ticket"], record["phase"]
+    lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+    live = lock is not None and not claims.expired(lock)
+    steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
+             "verify": f"factory verify {ticket} --session <session>",
+             "integrate": f"factory land {ticket} --session <session>"}
+    step = steps.get(phase, f"factory run show {ticket}, then go on with phase {phase}")
+    if phase == "integrate" and authority.merge_ready(record):
+        step = "it waits at merge-ready for merge authority; run factory next"
+    if not live:
+        step = f"factory run claim {ticket} --session <session> (it takes over the expired claim), then {step}"
+    return (f"Resume run {ticket}: phase {phase}, branch {record.get('branch')}, attempts {record.get('attempts', 0)}/"
+            f"{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
+            f"claim {'live' if live else 'expired'}; next: {step}.")
+
+
+def notes(ctx: Context, host: str, cwd: str | None) -> str:
+    return " ".join(note(ctx, record) for record, _lane in mine(ctx, host, cwd))
+
+
+def _git(lane: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(lane), *args], capture_output=True, text=True, errors="replace")
+
+
+def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> dict:
+    """Commit the lane's edits outside .factory/ as a wip commit; never skips commit hooks."""
+    ticket = record["ticket"]
+    _git(lane, "add", "-A", "--", ".", ":(exclude).factory")
+    if _git(lane, "diff", "--cached", "--quiet").returncode == 0:
+        return {"ticket": ticket, "committed": False, "commit": None}
+    files = _git(lane, "diff", "--cached", "--name-only").stdout.split()
+    done = _git(lane, "commit", "-q", "-m", f"wip({ticket}): checkpoint at {record['phase']}",
+                "-m", f"Factory-Resume: {note(ctx, record)}")
+    if done.returncode != 0:
+        _git(lane, "reset", "-q")
+        return {"ticket": ticket, "committed": False, "commit": None, "error": (done.stderr or done.stdout).strip()}
+    head = _git(lane, "rev-parse", "HEAD").stdout.strip()
+    if session:
+        runs.log_event(ctx, ticket, session, "checkpoint", {"commit": head, "phase": record["phase"], "files": files[:20]})
+    return {"ticket": ticket, "committed": True, "commit": head}
+
+
+def _claim_session(ctx: Context, ticket: str) -> str | None:
+    lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+    return str(lock["session"]) if lock and not claims.expired(lock) and lock.get("session") else None
+
+
+def at_hook(ctx: Context, event: dict) -> list[dict]:
+    """Unattended: checkpoint every run the session works on."""
+    host = str(event.get("session_id") or "")
+    if not ctx.state.is_dir() or not project.unattended(ctx, host):
+        return []
+    return [checkpoint(ctx, record, lane, _claim_session(ctx, record["ticket"]))
+            for record, lane in mine(ctx, host, event.get("cwd")) if lane is not None]
+
+
+def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.hook:
+        try:
+            event = json.loads(sys.stdin.read() or "{}")
+        except ValueError:
+            event = {}
+        event = event if isinstance(event, dict) else {}
+        made = at_hook(ctx, event)
+        return {"checkpoints": made, "resume": notes(ctx, str(event.get("session_id") or ""), event.get("cwd"))}
+    if not (args.ticket and args.session):
+        raise FactoryError("usage", "checkpoint needs ID --session S, or --hook")
+    runs._check_session(ctx, args.ticket, args.session)
+    record = runs.load(ctx, args.ticket)
+    if record is None or record.get("branch") != _git(ctx.project, "branch", "--show-current").stdout.strip():
+        raise FactoryError("wrong_branch", f"run factory checkpoint in the lane on run {args.ticket}'s branch")
+    return checkpoint(ctx, record, ctx.project, args.session)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `checkpoint ID --session S` and `checkpoint --hook`."""
+    parser = sub.add_parser("checkpoint", help="commit a run's lane edits as a wip commit with a resume note")
+    parser.add_argument("ticket", nargs="?", help="ticket id")
+    parser.add_argument("--session", help="the claiming session id")
+    parser.add_argument("--hook", action="store_true", help="PreCompact hook: checkpoint (unattended) and print resume notes")
+    parser.set_defaults(func=_handle)

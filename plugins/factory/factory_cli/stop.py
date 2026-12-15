@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from factory_cli import continuation, fuel, stop_hook
+from factory_cli import continuation, fuel, resume, stop_hook
 from factory_cli.common import Context, FactoryError
 
 
@@ -22,6 +22,7 @@ def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
         return stop_hook.block_body()
     try:
         spent = fuel.at_stop(ctx, event)
+        resume.at_hook(ctx, event)  # unattended: the lane's edits survive a crash as a wip commit
     except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
         sys.stderr.write(f"factory stop: fuel accounting failed: {exc}\n")
         spent = False

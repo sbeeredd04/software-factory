@@ -158,11 +158,18 @@ def _hook_event() -> dict:
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
     if not args.hook:
         return status(ctx)
-    host = str(_hook_event().get("session_id") or "") or None
+    event = _hook_event()
+    host = str(event.get("session_id") or "") or None
     if host and os.environ.get("FACTORY_UNATTENDED") == "1":
         with contextlib.suppress(FactoryError, OSError):
             autopilot.mark(ctx, host)  # the launched session, again after /clear or a resume
-    return hook_output(status(ctx, host)["line"])
+    line = status(ctx, host)["line"]
+    with contextlib.suppress(FactoryError, OSError, ValueError, KeyError, TypeError):
+        from factory_cli import resume  # resume imports modules that import this one
+
+        extra = resume.notes(ctx, host or "", event.get("cwd"))
+        line = f"{line} {extra}" if extra else line
+    return hook_output(line)
 
 
 def register(sub: argparse._SubParsersAction) -> None:

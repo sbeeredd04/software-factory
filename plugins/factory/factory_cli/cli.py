@@ -8,6 +8,7 @@ python_version answer instead of an ImportError (the areas need 3.11 for tomllib
 from __future__ import annotations
 
 import argparse
+import errno
 import importlib
 import sys
 
@@ -17,7 +18,7 @@ from factory_cli.common import (
 
 AREA_NAMES = (
     "project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier",
-    "guard", "context", "begin", "verify_run", "regress", "seal", "land", "stop", "fuel", "features",
+    "guard", "context", "begin", "verify_run", "regress", "seal", "land", "stop", "fuel", "resume", "features",
     "diagnose", "profile", "audit", "principle_checks", "findings", "ask", "authority", "queue", "preflight", "assume", "autopilot",
 )
 _INTERNAL = (OSError, KeyError, TypeError, ValueError)
@@ -94,6 +95,10 @@ def main(argv: list[str]) -> int:
         result = handler(args, ctx)
     except FactoryError as exc:
         sys.stdout.write(dumps({"error": {"code": exc.code, "message": exc.message}}))
+        return 1
+    except OSError as exc:
+        code = "disk_full" if exc.errno == errno.ENOSPC else "internal"
+        sys.stdout.write(dumps({"error": {"code": code, "message": f"{type(exc).__name__}: {exc}"}}))
         return 1
     except _INTERNAL as exc:
         sys.stdout.write(dumps({"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}}))

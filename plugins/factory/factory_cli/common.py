@@ -6,8 +6,10 @@ Every area module uses these so stored documents and CLI output share one shape
 
 from __future__ import annotations
 
+import errno
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -140,6 +142,16 @@ def dumps(doc: Any) -> str:
     return json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
+def _planted_fault(path: Path) -> None:
+    """FACTORY_FAULT=kill[:part] or enospc[:part]: a crash or a full disk before the rename (crash tests)."""
+    kind, _, part = os.environ.get("FACTORY_FAULT", "").partition(":")
+    if kind not in ("kill", "enospc") or part not in path.as_posix():
+        return
+    if kind == "kill":
+        os.kill(os.getpid(), signal.SIGKILL)
+    raise OSError(errno.ENOSPC, "No space left on device (planted)", str(path))
+
+
 def atomic_write(path: Path, text: str) -> None:
     """Write via a temp file in the same directory, then rename."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -147,6 +159,7 @@ def atomic_write(path: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
+        _planted_fault(path)
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)

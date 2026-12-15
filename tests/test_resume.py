@@ -1,0 +1,91 @@
+"""Crash durability (DE7, DE8): a killed process leaves a readable record, a lane's edits are
+checkpointed as a wip commit, and a new session is told where each of its runs stands.
+
+FACTORY_FAULT plants a fault in the kernel's atomic write: `kill` SIGKILLs the process after
+the temp file is written and before the rename, `enospc` raises a disk-full error there.
+"""
+
+from __future__ import annotations
+
+import json
+import signal
+from pathlib import Path
+
+from conftest import git
+from test_authority import UNATTENDED
+from test_land import integration, record, start
+
+LATER = {"FACTORY_NOW": "2099-01-01T00:00:00Z"}
+
+
+def lane_run(cli, project: Path) -> Path:
+    integration(cli, project)
+    return start(cli, project, "t1", "grep -qx new value.txt")
+
+
+def test_a_process_killed_mid_write_leaves_the_old_record_and_the_step_can_be_redone(cli, project):
+    lane = lane_run(cli, project)
+    before = record(project, "t1")
+    args = ("run", "advance", "t1", "parked", "--session", "t1", "--question", "q?")
+    code, _data, _ = cli(lane, *args, env={"FACTORY_FAULT": "kill:runs/"})
+    assert code == -signal.SIGKILL
+    assert record(project, "t1") == before
+    code, data, _ = cli(lane, *args)
+    assert code == 0 and data["phase"] == "parked", data
+
+
+def test_a_full_disk_fails_the_command_and_keeps_the_record(cli, project):
+    lane = lane_run(cli, project)
+    before = record(project, "t1")
+    code, data, _ = cli(lane, "run", "advance", "t1", "parked", "--session", "t1", "--question", "q?",
+                        env={"FACTORY_FAULT": "enospc:runs/"})
+    assert code == 1 and data["error"]["code"] == "disk_full", data
+    assert record(project, "t1") == before
+    assert not list((project / ".factory" / "runs").glob(".*.tmp"))
+
+
+def test_checkpoint_commits_the_lanes_edits_as_wip_and_logs_it(cli, project):
+    lane = lane_run(cli, project)
+    (lane / "value.txt").write_text("half\n", encoding="utf-8")
+    code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
+    assert code == 0 and data["committed"] is True, data
+    assert git(lane, "log", "-1", "--format=%s").startswith("wip(t1): checkpoint")
+    assert not [l for l in git(lane, "status", "--porcelain").splitlines() if ".factory/" not in l]
+    assert record(project, "t1")["history"][-1]["event"] == "checkpoint"
+    code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
+    assert code == 0 and data["committed"] is False, data
+
+
+def session_start(cli, lane: Path, env: dict | None = None) -> str:
+    event = {"session_id": "fresh", "cwd": str(lane), "hook_event_name": "SessionStart", "source": "resume"}
+    code, data, _ = cli(lane, "status", "--hook", stdin=json.dumps(event), env=env)
+    assert code == 0, data
+    return data["hookSpecificOutput"]["additionalContext"]
+
+
+def test_session_start_reinjects_the_run_a_lane_session_works_on(cli, project):
+    lane = lane_run(cli, project)
+    text = session_start(cli, lane)
+    phase = record(project, "t1")["phase"]
+    assert f"Resume run t1: phase {phase}, branch factory/t1" in text, text
+    assert "attempts 0/" in text and "next:" in text, text
+    late = session_start(cli, lane, env=LATER)
+    assert "claim expired" in late and "factory run claim t1" in late, late
+    assert "Resume run" not in session_start(cli, project)
+
+
+def precompact(cli, lane: Path, env: dict | None = None) -> tuple[int, dict]:
+    event = {"session_id": "s", "cwd": str(lane), "hook_event_name": "PreCompact", "trigger": "auto"}
+    code, data, _ = cli(lane, "checkpoint", "--hook", stdin=json.dumps(event), env=env)
+    return code, data
+
+
+def test_precompact_checkpoints_only_unattended_and_always_leaves_the_note(cli, project):
+    lane = lane_run(cli, project)
+    (lane / "value.txt").write_text("half\n", encoding="utf-8")
+    code, data = precompact(cli, lane)
+    assert code == 0 and data["checkpoints"] == [] and "Resume run t1" in data["resume"], data
+    head = git(lane, "rev-parse", "HEAD")
+    code, data = precompact(cli, lane, env=UNATTENDED)
+    assert code == 0 and data["checkpoints"][0]["committed"] is True, data
+    assert git(lane, "rev-parse", "HEAD") != head
