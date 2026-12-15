@@ -25,9 +25,8 @@ pull request and hand back to factory:loop's integrate step.
 
 ## 3. Check each slice on its own
 
-`git status --short` first: modified `.factory/` files can block a switch. Commit them on the run's branch as the loop's integrate step does:
-`git add .factory/runs/<id>.json` then `git commit -m "chore(factory): record run <id>"`.
-Never add `.factory/runs/<id>.lock`. Run `factory` commands only with the run's branch
+`git status --short` first: a modified intent log can block a switch. Commit it on the run's
+branch as the loop's integrate step does. Never add anything under `.factory/runs/` (git-ignored). Run `factory` commands only with the run's branch
 checked out; an older slice may hold an older `.factory/`, or none.
 
 For each slice below the top, bottom up:
