@@ -8,6 +8,10 @@ scope, a conflict with an active principle, an intent mismatch (a newer entry or
 example contradicts the ticket), or real risk (a protected path, a high tier, data loss, a
 security change).
 
+Unattended: park only for a class-I action, a high-tier run or a principle conflict. New scope,
+an intent mismatch or a spec contradiction: record the narrowest reading with `factory assume
+<id> --session <session> --text "..."` and continue.
+
 ## Shape
 
 Pass the `text` of `factory ask` as `--question`. Its five lines:

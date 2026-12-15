@@ -46,9 +46,10 @@ and state it. Never a second id (`claimed_by_other` later).
    Write examples only in phase `intake`.
 
 4. **Intent gap?** Read `references/questions.md`; park when it says.
-   Unattended (`factory status` shows `unattended: true`): decide what can be undone; take the
-   reading the code and docs best support, record it with `factory assume` and state it in
-   Scope. Park only for an irreversible class-I action listed by `factory authority show`.
+   Unattended (`factory status` shows `unattended: true`): park only for a class-I action
+   (`factory authority show`), a high-tier run or a principle conflict. Anything else (new
+   scope, an intent mismatch, a spec contradiction): record the narrowest reading with
+   `factory assume <id> --session <session> --text "..."`, state it in Scope and continue.
 
 5. **Write the ticket.** BMad installed -> `references/bmad.md` (Sofia writes it). Else write
    `ticket.md` per `references/ticket-shape.md`. Set `kind` (`feature`, `bug`, `refactor`,

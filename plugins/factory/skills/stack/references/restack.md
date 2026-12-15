@@ -24,7 +24,7 @@ From the lowest open pull request whose base moved, for slice k with base `<base
 2. `git switch <branch-k>`, then `git merge --ff-only origin/<branch-k>`.
 3. `git merge --no-edit origin/<base-k>`.
 4. Conflict -> `git merge --abort`, leave branches above k untouched, ask naming slice k, the
-   conflicting files and your fix. Unattended: park (`../../loop/references/escalate.md`).
+   conflicting files and your fix. Unattended: report it and stop (`../SKILL.md`, Stop and ask).
 5. Clean -> run the check commands. A failure stops here: report the slice, do not push.
 6. `git push origin <branch-k>`, then read `gh pr checks <number>` once.
 

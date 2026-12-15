@@ -38,8 +38,10 @@ it. Read the ask, docs and code.
   step 4, unless told "don't stop", "run until done" or "use your judgement".
 - Anything you can undo: decide it, listed as "Assumed: <choice>, because <evidence>".
 - `unattended: true` from begin: ask nothing; record each default with `factory assume <id>
-  --session <session> --text "<choice>"` as "Assumed (product call)". Only an irreversible
-  action listed by `factory authority show` parks, with one question from `factory ask`.
+  --session <session> --text "<choice>"` as "Assumed (product call)". Park, with one question
+  from `factory ask`, only for a class-I action (`factory authority show`), a high-tier run or a
+  principle conflict. New scope, an intent mismatch or a spec contradiction: record the narrowest
+  reading the same way and continue.
 - Never ask about the factory itself.
 
 **3. Sweep (before the first edit).** Grep for functions that read or write the records the

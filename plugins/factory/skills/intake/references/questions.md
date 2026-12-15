@@ -4,10 +4,14 @@
 
 - Getting a checkable accept case needs a scope-changing guess: a product call no run, test or
   file settles (two readings users would see differently, a policy, ask/docs/code conflict).
-- The ask contradicts an active spec or project principle in `factory intent show`.
-- The ask conflicts with a factory principle in `../../../references/principles.md`: name both;
-  never pick one silently.
-- The ask needs an irreversible action listed by `factory authority show`.
+- The ask contradicts an active spec in `factory intent show`.
+- The ask conflicts with a project principle in `factory intent show` or a factory principle in
+  `../../../references/principles.md`: name both; never pick one silently.
+- The ask needs a class-I action listed by `factory authority show`, or the run is high tier.
+
+Unattended: park only for the last two. For a scope-changing guess or a spec contradiction,
+record the narrowest reading with `factory assume <id> --session <session> --text "..."`, state
+it in Scope and continue.
 
 ## Do not park when
 
