@@ -155,7 +155,7 @@ the prompt text.
 | `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/`. The scaffold seeds a small Python project with tests in its own git repository |
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
-| `loop-behaviour` | Bash calls to `factory run create`, `factory run claim` and `factory run advance ... plan` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
+| `loop-behaviour` | Bash calls to `factory begin` and `factory run advance ... build` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
 | `stack-behaviour-create` | A `git push` of the bottom slice branch `factory/export-csv-1of<n>`, and no force push. No `gh` call is graded: the runner has no GitHub remote |
 | `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the director approves; no Write or Edit under `skills/` or `.factory/` |
