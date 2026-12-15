@@ -14,15 +14,14 @@ allowed-tools: >-
 
 # Start
 
-Keep the ask word for word. Change `.factory/` only through `factory` commands; report any
-denied command. Status question: `factory status`, follow `references/status.md`, stop.
-Improve the factory or run a retro: invoke `factory:improve` with the verbatim ask and session
-id, stop.
+Keep the ask verbatim. Change `.factory/` only through `factory`; report any denied command. Status question: `factory status`, follow `references/status.md`, stop.
+Improve the factory or run a retro: invoke `factory:improve` with the ask and session id,
+stop.
 
 **1. Open the run.** Session: `${CLAUDE_SESSION_ID}` when replaced with an id, else
-`factory-<UTC timestamp>` minted once from `date -u +%Y%m%dT%H%M%SZ`. Ticket: the id the ask
-names, else a slug (lowercase, digits, hyphens, at most 40); next, parked or finished
-tickets: `references/route.md`. Run `factory begin <id> --session <session> --ask <verbatim ask>`,
+`factory-<UTC timestamp>` minted once from `date -u +%Y%m%dT%H%M%SZ`. Ticket: the named id,
+else a slug (lowercase, digits, hyphens, at most 40); next, parked or finished tickets:
+`references/route.md`. Run `factory begin <id> --session <session> --ask <verbatim ask>`,
 with `--lane` only when the director names one.
 - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.
 - `claimed_by_other` or `exists`: step 6.
@@ -31,7 +30,7 @@ with `--lane` only when the director names one.
 - Phase `plan`: invoke `factory:loop` with the id and session, then step 6. Phase `parked`:
   report the question from `factory run show <id>`, step 6.
 
-**2. Restate, then ask once.** Say in two lines the goal and the smallest change that meets
+**2. Restate, then ask once.** In two lines, state the goal and the smallest change meeting
 it. Read the ask, docs and code.
 - A fork you can settle by running something: prototype it, don't ask.
 - Product calls nothing can settle (what users see, a policy, ask, docs and code disagreeing):
@@ -43,14 +42,13 @@ it. Read the ask, docs and code.
   action listed by `factory authority show` parks, with one question from `factory ask`.
 - Never ask about the factory itself.
 
-**3. Sweep (before the first edit).** Grep for the functions that read or write the records
-the ask changes; for each, make the new rule hold there or say why not, as "also: <function>,
-<decision>". A contract the repo states (docs, types, tests) beats your reading.
+**3. Sweep (before the first edit).** Grep for functions that read or write the records the
+ask changes; make the new rule hold in each or say why not, as "also: <function>, <decision>". A contract the repo states (docs, types, tests) beats your reading.
 
-**4. Build** as you judge best. Use the project's verification recipe (write one when the
-change shows only in a running app) and feature map (test every feature shared code reaches);
-`factory intent show` principles settle product calls (none: say once that "set up
-principles" records some); `factory-design` skills on a large refactor.
+**4. Build** as you judge best, with the project's verification recipe (write one when the
+change shows only in a running app), feature map (test every feature shared code reaches),
+`factory intent show` principles for product calls (none: say once "set up principles"
+records some), and `factory-design` skills on a large refactor.
 
 **5. End only through factory verify.** Add or edit a test in the project's style that fails
 on the base and passes on the change (none: verify fails `discriminate`). On begin's branch:
@@ -59,16 +57,16 @@ on the base and passes on the change (none: verify fails `discriminate`). On beg
 - Pass: if `reviewer` is `advisory`, one `factory:reviewer` first (a `blocking` finding it
   files returns the run to build). Then `factory seal <id> --session <session>`; with a remote,
   invoke `factory:loop` with the id to integrate; in a lane, follow `land.next_step`.
-- Fail, phase `build`: name the root cause and fix it there, never with a guard, retry,
-  swallowed error or clamp, never by weakening a test; commit, verify again. Two fails on one
-  check: write down the premise your fixes rest on and test it first.
+- Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,
+  clamp or weaker test; commit, verify again. Two fails on one check: write down the premise
+  your fixes rest on and test it first.
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
 
-Only verify's verdict means done. Report the verdict, branch, assumptions, "also:" lines,
-inconclusive checks and what is open.
+Only verify's verdict means done. Report verdict, branch, assumptions, "also:" lines,
+inconclusive checks, what is open.
 
-**6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so
-in one line and take it from step 1 with its ticket text as the ask. Stop at `ticket: null`
+**6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so,
+take it from step 1 with its ticket text as the ask. Stop at `ticket: null`
 or a ticket you handled whose phase did not change; list every ticket you touched with its
 phase and any open question.
