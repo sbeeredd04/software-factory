@@ -18,14 +18,14 @@ allowed-tools: >-
 
 # Loop
 
-Finish the ticket `factory begin` opened, with begin's session id. Change the run record only
-through `factory`; read `.factory/` with Read. Skip `factory doctor`, `status`, `intent show`,
-`tier`, `verify-lock` and `run verdict`: begin, verify and seal do that work.
+Finish the ticket `factory begin` opened, with its session id. Change `.factory/` only through
+`factory`. Skip `factory doctor`, `status`, `intent show`, `tier`, `verify-lock` and
+`run verdict`: begin, verify and seal run them.
 
 1. **Fast, phase `build`.** On begin's branch. Ask names behaviour (an input and what must
    happen): write and freeze an example first (`references/examples.md`); a rename, docs or
-   refactor: skip it and say so. Make the change with a test in the project's style that
-   fails without it; run it. `git add <paths>` (never `.factory/`), read `git diff --cached`
+   refactor: skip it, say so. Change it, with a test in the project's style that fails
+   without it. `git add <paths>` (never `.factory/`), read `git diff --cached`
    for secrets, `git commit -m "<type>(<scope>): <what>"`, `factory verify <id> --session
    <session>`. `kind: bug` (reproduction committed first), `kind: spike` or any retry:
    `references/build.md`.
@@ -33,31 +33,27 @@ through `factory`; read `.factory/` with Read. Skip `factory doctor`, `status`, 
    `factory run advance <id> build --session <session>`, step 1.
 3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one
    question (`references/escalate.md`); the kernel refuses build until a person answers.
-4. **Verify's JSON**, read whole, never through `head` or `tail`; `brief` has the verdict
-   and next step.
-   - `pass`: if `reviewer` is `advisory`, first one `factory:reviewer`, not in the
-     background; a finding it files that comes back `blocking` returns the run to build.
-     Then seal.
-   - `fail`, phase `build`: name the root cause and fix it there, never with a guard, retry,
-     swallowed error or clamp, never by weakening an example; commit, verify again
-     (`references/build.md` section 2).
-   - `mismatch`, `environment` or phase `parked`: report the question from
-     `factory run show <id>`, release the claim.
+4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
+   - `pass`: `reviewer` `advisory`: first one `factory:reviewer`, not in the background (a
+     `blocking` finding it files returns the run to build). Then seal.
+   - `fail`, phase `build`: fix the named root cause, never with a guard, retry, swallowed
+     error, clamp or weaker example; commit, verify again (`references/build.md` section 2).
+   - `mismatch`, `environment` or phase `parked`: report `factory run show <id>`'s question,
+     release the claim.
    - Any other field: `references/verify.md`.
-5. **Seal** (`factory seal <id> --session <session>`). No remote: `done`. In a lane, `land`
-   says: `done` is merged into the integration branch; phase `build` is a merged-tree failure
-   (`git merge <integration branch>` in the lane, fix, commit, verify); `parked` is a
-   conflict. With a remote it stays `integrate`: `references/integrate.md`.
+5. **Seal** (`factory seal <id> --session <session>`). In a lane, `land` `done` is merged;
+   phase `build` is a merged-tree failure (`git merge <integration branch>` in the lane, fix,
+   commit, verify); `parked` is a conflict. A remote leaves `integrate`:
+   `references/integrate.md`.
 6. **Continue.** Seal's `done`: say its `report.summary` in one line; an open PR or a park:
    `references/report.md`. Then run `factory next --session <session>` and work its ticket
    from step 1. Stop at `ticket: null` or a ticket you handled whose phase did not change,
    then list every ticket you touched: phase, PR link and CI state, open question.
 
-Other triggers: "resume X", "X is answered, carry on", a moved base or a run begin did not
-open: `references/ground.md`. "Fix CI on X", "address review comments on X":
+"Resume X", "X is answered, carry on", a moved base or a run begin did not open:
+`references/ground.md`. "Fix CI on X", "address review comments on X":
 `references/feedback.md`. Before any park: `references/escalate.md`.
 
-Rules: `lease_expired`: claim again, retry once. `claimed_by_other` or `exists`: `factory next
---session <session>`, take its ticket. `approval_required`: park, never retry build in a loop.
-On stopping, `factory run release <id> --session <session>` unless seal released it
-(`not_claimed` is fine).
+`lease_expired`: claim again, retry once. `claimed_by_other` or `exists`: `factory next
+--session <session>`, take its ticket. `approval_required`: park, never retry build. Stopping:
+`factory run release <id> --session <session>` (`not_claimed` is fine).
