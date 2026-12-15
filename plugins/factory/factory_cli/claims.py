@@ -13,6 +13,7 @@ or digit, so the dot-prefixed write lock never collides with a claim lock.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -157,6 +158,38 @@ def expire_host(folder: Path, host: str) -> list[str]:
                 atomic_write(lock_path(folder, ticket), dumps({**lock, "lease_until": EPOCH}))
                 ended.append(ticket)
     return ended
+
+
+_HELD: set[str] = set()
+
+
+@contextmanager
+def checkout_lock(folder: Path, worktree: str) -> Iterator[None]:
+    """Serialize claims made from one checkout, from the occupancy check through the claim.
+    Re-entrant in one process (begin holds it around run claim); always taken outside a record lock."""
+    path = folder / f".checkout-{hashlib.sha256(worktree.encode()).hexdigest()[:16]}.write.lock"
+    if str(path) in _HELD:
+        yield
+        return
+    with file_lock(path):
+        _HELD.add(str(path))
+        try:
+            yield
+        finally:
+            _HELD.discard(str(path))
+
+
+def occupants(folder: Path, ticket: str, worktree: str) -> list[tuple[str, dict]]:
+    """Other tickets' live claims made from this checkout by another Claude Code session."""
+    found: list[tuple[str, dict]] = []
+    for path in sorted(folder.glob("*.lock")) if folder.is_dir() else []:
+        other = path.name[: -len(".lock")]
+        if other.startswith(".") or other == ticket:
+            continue  # a write lock, or the ticket itself (renew and takeover have their own rules)
+        lock = read_lock(folder, other)
+        if lock and lock.get("worktree") == worktree and not expired(lock) and foreign(lock):
+            found.append((other, lock))
+    return found
 
 
 def sticky(record: dict, unattended: bool) -> bool:

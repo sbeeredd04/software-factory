@@ -112,7 +112,8 @@ def reason(ctx: Context, event: dict) -> str | None:
     if claimed or (active and alone):
         run = (claimed or active)[0]
         return (f"Run {run['ticket']} is claimed and in {run['phase']}; continue it with the loop "
-                f"(factory run show {run['ticket']}), or park it with a five-line ask from factory ask.")
+                f"(factory run show {run['ticket']}), or park it: `factory ask --ticket {run['ticket']} --session <session> "
+                "--action ... --cost ... --risk ... --default ... --yes-no ...` records the park.")
     if active:  # held only by working in the lane, and not marked: a person's session, at most once a turn
         if event.get("stop_hook_active"):
             return None

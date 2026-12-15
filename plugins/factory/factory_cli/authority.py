@@ -118,7 +118,7 @@ def check(ctx: Context, action: str, usd: float | None = None) -> dict:
     grants = table(ctx)
     if action in IDS:
         return {"action": action, "class": "I", "allowed": False,
-                "reason": "class I: the director decides; park with an ask rendered by factory ask"}
+                "reason": "class I: the director decides; park with factory ask --ticket <id> --session <session>"}
     if action in ("push-feature", "open-pr"):
         allowed = action == "open-pr" or grants["push_feature_branches"]
         return {"action": action, "class": "R", "allowed": allowed,
