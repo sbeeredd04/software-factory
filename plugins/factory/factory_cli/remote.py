@@ -149,9 +149,13 @@ def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -
 
 def _refuse_secrets(lane: Path, into: str, head: str) -> None:
     """Never push a lane any of whose commits adds or changes a secret file name (secret_paths), even
-    one a later commit removed: the push carries every commit."""
+    one a later commit removed: the push carries every commit. Commits the local or the remote
+    integration branch already holds are not the lane's, so an upstream key fixture blocks nothing."""
+    bases = [f"^{into}"]
+    if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
+        bases.append("^FETCH_HEAD")
     proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames",
-                           "--diff-filter=AMR", f"{into}..{head}"], capture_output=True, text=True, errors="replace")
+                           "--diff-filter=AMR", head, *bases], capture_output=True, text=True, errors="replace")
     hits = sorted(set(secret_paths.secrets_in([line for line in proc.stdout.splitlines() if line])))
     if proc.returncode != 0 or hits:
         raise FactoryError("secret_in_lane", (

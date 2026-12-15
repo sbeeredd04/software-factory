@@ -47,7 +47,7 @@ def view(head: str, state: str = "OPEN", reviews: list | None = None, merge_stat
 
 
 def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | None = None,
-                files: dict | None = None) -> tuple[Path, dict]:
+                files: dict | None = None, before_finish=None) -> tuple[Path, dict]:
     """A verified lane, origin a bare repository holding dev, and a fake gh scripted with checks."""
     integration(cli, project)
     bare = tmp_path / "origin.git"
@@ -55,6 +55,8 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     git(project, "remote", "add", "origin", str(bare))
     git(project, "push", "-q", "origin", "dev")
     lane = start(cli, project, "t1", "grep -qx new value.txt")
+    if before_finish:
+        before_finish(lane, bare)
     finish(cli, lane, "t1", {"value.txt": "new\n", **(files or {})})
     head = git(lane, "rev-parse", "HEAD")
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": checks,
@@ -221,3 +223,20 @@ def test_a_secret_committed_then_removed_is_still_refused(cli, project, tmp_path
     code, data, _ = cli(lane, "land", "t1", "--session", "t1", "--remote")
     assert code == 1 and data["error"]["code"] == "secret_in_lane", data
     assert ".envrc" in data["error"]["message"]
+
+
+def test_a_key_fixture_already_on_the_remote_integration_branch_does_not_block_landing(cli, project, tmp_path):
+    def upstream_fixture(lane: Path, bare: Path) -> None:
+        other = tmp_path / "other"
+        git(tmp_path, "clone", "-q", "-b", "dev", str(bare), str(other))
+        (other / "tests").mkdir(exist_ok=True)
+        (other / "tests" / "fixture.pem").write_text("not a key\n", encoding="utf-8")
+        git(other, "add", "tests/fixture.pem")
+        git(other, "-c", "user.name=o", "-c", "user.email=o@example.invalid", "commit", "-q", "-m", "fixture")
+        git(other, "push", "-q", "origin", "dev")
+        git(lane, "fetch", "-q", "origin", "dev")
+        git(lane, "-c", "user.name=o", "-c", "user.email=o@example.invalid", "merge", "-q", "--no-edit", "FETCH_HEAD")
+
+    lane, env = remote_lane(cli, project, tmp_path, GREEN, before_finish=upstream_fixture)
+    code, data = remote_land(cli, lane, env)
+    assert code == 0 and data["landed"] is True, data

@@ -95,11 +95,12 @@ def test_checkpoint_leaves_secret_files_out_of_the_commit_and_logs_them(cli, pro
     lane = lane_run(cli, project)
     (lane / "value.txt").write_text("half\n", encoding="utf-8")
     (lane / ".env").write_text("TOKEN=not-a-real-token\n", encoding="utf-8")
+    (lane / ".env.example").write_text("TOKEN=\n", encoding="utf-8")
     (lane / "keys").mkdir()
     (lane / "keys" / "server.pem").write_text("not a key\n", encoding="utf-8")
     code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
     assert code == 0 and data["committed"] is True and sorted(data["skipped_secret"]) == [".env", "keys/server.pem"], data
-    assert git(lane, "show", "--name-only", "--format=", "HEAD").split() == ["value.txt"]
+    assert git(lane, "show", "--name-only", "--format=", "HEAD").split() == [".env.example", "value.txt"]
     assert "?? .env" in git(lane, "status", "--porcelain")
     skipped = [e for e in record(project, "t1")["history"] if e["event"] == "checkpoint_skipped_secret"]
     assert skipped and sorted(skipped[-1]["detail"]["paths"]) == [".env", "keys/server.pem"], skipped
