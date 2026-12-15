@@ -25,6 +25,7 @@ from factory_cli import ask, authority, binding, claims, queue_local, config, fa
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
+KERNEL_STATE = (".factory/authority.toml", ".factory/autopilot/", ".factory/cache/", ".factory/queue/")
 LOCK = "land.lock"
 JOURNAL = "land.json"
 
@@ -104,10 +105,21 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
+    _refuse_kernel_state(ctx.project, into, head)
     bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
     return {"binding": bound, "into": into, "target": target, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
+
+
+def _refuse_kernel_state(lane: Path, into: str, head: str) -> None:
+    """Refuse a lane whose commits change the director's grants or kernel state the merge would carry."""
+    changed = _out(lane, "diff", "--name-only", "--no-renames", f"{into}...{head}").splitlines()
+    hits = [path for path in changed if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])]
+    if hits:
+        raise FactoryError("kernel_state_in_lane", (
+            f"the lane's commits change files that are the director's or the kernel's: {', '.join(hits[:5])}; "
+            "take those changes out of the lane's commits, then land again"))
 
 
 def _recover(ctx: Context, target: Path) -> str | None:
