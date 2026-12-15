@@ -220,3 +220,24 @@ def test_no_second_launch_while_the_last_launched_session_lives(cli, project, tm
         assert (second["action"], second["reason"]) == ("none", "previous launch alive"), second
     finally:
         os.killpg(first["pid"], signal.SIGKILL)
+
+
+def test_a_dead_launchs_process_group_is_reaped_before_the_next_launch(cli, project, tmp_path):
+    with_work(cli, project)
+    child = tmp_path / "child.pid"
+    command = f"sh -c 'sleep 300 & echo $! > {child}'"
+    first = wake(cli, project, command, LATE)
+    assert first["action"] == "launched", first
+    orphan = int(wait_for(child).strip())
+    os.kill(orphan, 0)  # the tool child outlives its parent
+    second = wake(cli, project, "true", {"FACTORY_NOW": "2026-01-01T03:00:00Z"})
+    for _ in range(50):
+        try:
+            os.kill(orphan, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    else:
+        os.kill(orphan, signal.SIGKILL)
+        raise AssertionError(f"the dead launch's child still runs: {second}")
+    assert second.get("reaped") is True, second

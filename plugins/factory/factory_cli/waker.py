@@ -25,6 +25,9 @@ a flag of its own) and --max-budget-usd set to the USD left before the run's or 
 ledger's caps stay the hard stop for next and claim).
 Inside Claude Code (CLAUDECODE or a claude ancestor) or in an unattended process, a --stale-minutes below
 the default counts as the default, so a session cannot force a relaunch beside itself.
+CMD runs in its own process group (start_new_session). Once the launch's leader is gone, the next tick
+signals that group (SIGTERM, then SIGKILL; "reaped" in the result), so tool children the agent left
+behind stop writing before a new session starts.
 A session that is alive but silent past --stale-minutes looks dead; a second session then works
 beside it, and claims keep the two off the same run.
 """
@@ -38,7 +41,9 @@ import json
 import os
 import plistlib
 import shlex
+import signal
 import subprocess
+import time
 
 from factory_cli import autopilot, fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
@@ -94,6 +99,28 @@ def _alive(pid: object) -> bool:
     return True
 
 
+def _reap(pid: object) -> bool:
+    """The launch's leader is gone; stop what its process group left behind. CMD runs in its own
+    session (start_new_session), so the group id is the leader's pid and holds the agent's tool
+    children, which would otherwise keep writing after the agent died. SIGTERM, then SIGKILL.
+    True when a group was still there. Called only after the leader is gone: a pid is not reused
+    while a process group with that id exists, so the group signalled is the launch's own."""
+    try:
+        group = int(pid)  # type: ignore[arg-type]
+        os.killpg(group, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError, ValueError, TypeError):
+        return False
+    for _ in range(20):
+        time.sleep(0.1)
+        try:
+            os.killpg(group, 0)
+        except (ProcessLookupError, PermissionError):
+            return True
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(group, signal.SIGKILL)
+    return True
+
+
 def _result(path) -> dict | None:
     try:
         text = path.read_text(encoding="utf-8").strip()
@@ -138,26 +165,27 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
                 if age is not None]
         if _alive(state.get("last_pid")):  # a long silent command is not a dead session
             return {"action": "none", "reason": "previous launch alive", "pid": state["last_pid"], "settled": settled}
+        reaped = _reap(state.get("last_pid")) if state.get("last_pid") else False
         if ages and min(ages) < stale:
-            return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled}
+            return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled, "reaped": reaped}
         picked = next_mod.pick(ctx)
         if picked.get("ticket") is None:
-            return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled}
+            return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled, "reaped": reaped}
         budget = fuel.remaining_usd(ctx, picked["ticket"])
         if (budget is not None and budget <= 0) or fuel.run_over(ctx, picked["ticket"]) or fuel.day_over(ctx):
             return {"action": "none", "reason": f"fuel spent for {picked['ticket']} or today (factory fuel show)",
-                    "settled": settled}
+                    "settled": settled, "reaped": reaped}
         today = now()[:10]
         if sum(1 for stamp in woken if str(stamp).startswith(today)) >= cap:
             return {"action": "none", "reason": f"wake cap reached: {cap} wakes today; the session keeps dying, "
-                    "so the waker stops until the next UTC day", "settled": settled}
+                    "so the waker stops until the next UTC day", "settled": settled, "reaped": reaped}
         command = command or default_command(budget, max_turns)
         name = f"{now().replace(':', '')}-{len(woken)}.json"
         pid = _launch(ctx, command, name)
         results = [*(state.get("results") or []), {"file": name, "pid": pid, "ticket": picked["ticket"]}][-50:]
         write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results,
                                                  "last_pid": pid})
-    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled}
+    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled, "reaped": reaped}
 
 
 def _launch(ctx: Context, command: str, name: str) -> int:
