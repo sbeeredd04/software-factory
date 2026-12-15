@@ -26,8 +26,11 @@ scratch repository showed, is in ARCHITECTURE.md (Remote land gate).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import re
+import signal
 import subprocess
 from pathlib import Path
 
@@ -37,14 +40,35 @@ from factory_cli.common import Context, FactoryError
 REMOTE = "origin"
 CHECK = "factory/verify"
 ACTIONS_APP_ID = 15368  # the GitHub Actions app; a status from any other identity does not satisfy the pin
+GH_TIMEOUT = 60.0  # seconds per gh call, so a hung gh cannot hold the waker lock; FACTORY_GH_TIMEOUT overrides
+
+
+def _gh_timeout() -> float:
+    try:
+        value = float(os.environ.get("FACTORY_GH_TIMEOUT", GH_TIMEOUT))
+    except ValueError:
+        return GH_TIMEOUT
+    return value if value > 0 else GH_TIMEOUT
 
 
 def _gh(where: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+    """Run gh with a timeout. gh runs in its own process group, so a timeout kills it and anything it started
+    (a child that kept the pipes open would otherwise hold the call); the timeout raises gh_timeout."""
+    argv, limit = ["gh", *args], _gh_timeout()
     try:
-        return subprocess.run(["gh", *args], cwd=where, input=stdin, capture_output=True, text=True,
-                              stdin=None if stdin is not None else subprocess.DEVNULL)
+        proc = subprocess.Popen(argv, cwd=where, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+                                start_new_session=True)
     except FileNotFoundError as exc:
         raise FactoryError("gh_missing", "gh (the GitHub CLI) is not installed or not on PATH") from exc
+    try:
+        out, err = proc.communicate(stdin, timeout=limit)
+    except subprocess.TimeoutExpired as exc:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise FactoryError("gh_timeout", f"gh {' '.join(args[:2])} did not finish within {limit:g} s") from exc
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
 
 
 def _said(proc: subprocess.CompletedProcess) -> str:

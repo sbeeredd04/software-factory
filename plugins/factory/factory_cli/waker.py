@@ -173,14 +173,16 @@ def _end_claims(ctx: Context, dead: str | None) -> list[str]:
 def _sync(ctx: Context) -> dict:
     """Pull the ticket queue and read the open pull requests before picking, so new tickets, merged or green
     pull requests and review threads count. A step that raises is reported, never fatal, and next reads the last
-    sync; a gh that fails without raising leaves those pull requests UNKNOWN until the next sync."""
+    sync; every gh call has a timeout (remote.GH_TIMEOUT), reported here as gh_timeout, so a hung gh cannot hold
+    the waker lock; a pull request gh failed to answer for keeps the last sync's entry (kept)."""
     from factory_cli import pr_tend, queue  # both import modules that import this one
 
     synced = {}
     for name, step in (("queue", queue.sync), ("prs", pr_tend.sync)):
         try:
-            step(ctx)
-            synced[name] = "ok"
+            done = step(ctx)
+            kept = done.get("kept") if isinstance(done, dict) else None
+            synced[name] = f"kept last for {', '.join(kept)}" if kept else "ok"
         except (FactoryError, OSError, subprocess.SubprocessError) as error:
             synced[name] = f"failed: {getattr(error, 'code', type(error).__name__)}"
     return synced

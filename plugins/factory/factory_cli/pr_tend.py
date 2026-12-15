@@ -37,12 +37,17 @@ def pr_of(record: dict) -> int | None:
 
 
 def view(where: Path, pr: int) -> dict:
+    return read(where, pr) or {}
+
+
+def read(where: Path, pr: int) -> dict | None:
+    """gh pr view's answer, or None when gh failed or answered no JSON object."""
     proc = remote._gh(where, "pr", "view", str(pr), "--json", _FIELDS)
     try:
-        data = json.loads(proc.stdout) if proc.returncode == 0 else {}
+        data = json.loads(proc.stdout) if proc.returncode == 0 else None
     except json.JSONDecodeError:
-        data = {}
-    return data if isinstance(data, dict) else {}
+        data = None
+    return data if isinstance(data, dict) else None
 
 
 def review_on_head(data: dict) -> bool:
@@ -52,8 +57,9 @@ def review_on_head(data: dict) -> bool:
                and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
 
 
-def threads(where: Path, pr: int, head: str | None) -> int:
-    """Unresolved, current review threads whose latest comment was made on head (gh pr view has no threads)."""
+def threads(where: Path, pr: int, head: str | None) -> int | None:
+    """Unresolved, current review threads whose latest comment was made on head (gh pr view has no threads);
+    None when gh failed or its answer has no thread list."""
     proc = remote._gh(where, "api", "graphql", "-F", "owner={owner}", "-F", "name={repo}", "-F", f"pr={pr}",
                       "-f", f"query={_THREADS}")
     try:
@@ -61,7 +67,7 @@ def threads(where: Path, pr: int, head: str | None) -> int:
         return sum(1 for n in nodes if not n.get("isResolved") and not n.get("isOutdated") and head
                    and any((c.get("originalCommit") or {}).get("oid") == head for c in n["comments"]["nodes"]))
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
-        return 0
+        return None
 
 
 def waiting(record: dict) -> str | None:
@@ -80,22 +86,39 @@ def merged_oid(data: dict, head: str | None = None) -> str | None:
     return (data.get("mergeCommit") or {}).get("oid")
 
 
-def _status(where: Path, ticket: str, pr: int) -> dict:
-    data = view(where, pr)
+def _status(where: Path, ticket: str, pr: int) -> dict | None:
+    """The pull request's entry, or None when gh failed to answer for it."""
+    data = read(where, pr)
+    count = threads(where, pr, data.get("headRefOid")) if data is not None else None
+    if data is None or count is None:
+        return None
     return {"ticket": ticket, "pr": pr, "state": data.get("state") or "UNKNOWN",
             "check": remote.check_state(where, pr), "review": "changes_requested" if review_on_head(data) else None,
-            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY"),
-            "threads": threads(where, pr, data.get("headRefOid"))}
+            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY"), "threads": count}
+
+
+def _last(path: Path) -> dict:
+    try:
+        last = read_json(path).get("prs", {}) if path.is_file() else {}
+    except (FactoryError, OSError, AttributeError):
+        return {}
+    return last if isinstance(last, dict) else {}
 
 
 def sync(ctx: Context) -> dict:
+    """Read each integrate run's pull request. A pull request gh failed to answer for (a non-zero exit or no
+    JSON) keeps the last sync's entry, listed in kept, rather than turning UNKNOWN; a gh_timeout raises."""
     found = [(r["ticket"], pr_of(r)) for r in runs.list_runs(ctx) if r.get("phase") == "integrate"]
-    prs = [_status(ctx.project, ticket, pr) for ticket, pr in found if pr]
+    fresh = {ticket: _status(ctx.project, ticket, pr) for ticket, pr in found if pr}
     path = ctx.state.joinpath(*STORE)
     path.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(path.parent / ".prs.lock"):
+        last = _last(path)
+        kept = sorted(t for t, entry in fresh.items() if entry is None)
+        prs = [entry or last.get(t) for t, entry in fresh.items()]
+        prs = [entry for entry in prs if isinstance(entry, dict)]
         write_json(path, {"schema": 1, "at": now(), "prs": {entry["ticket"]: entry for entry in prs}})
-    return {"prs": prs}
+    return {"prs": prs, "kept": kept}
 
 
 def reason(ctx: Context, record: dict) -> str | None:
