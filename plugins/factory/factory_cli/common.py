@@ -143,12 +143,15 @@ def dumps(doc: Any) -> str:
 
 
 def _planted_fault(path: Path) -> None:
-    """FACTORY_FAULT=kill[:part] or enospc[:part]: a crash or a full disk before the rename (crash tests)."""
+    """FACTORY_FAULT=kill[:part], enospc[:part] or ebusy[:part]: a crash, a full disk, or a write-protected
+    file such as a sandboxed .claude/settings.json, before the rename (crash and sandbox tests)."""
     kind, _, part = os.environ.get("FACTORY_FAULT", "").partition(":")
-    if kind not in ("kill", "enospc") or part not in path.as_posix():
+    if kind not in ("kill", "enospc", "ebusy") or part not in path.as_posix():
         return
     if kind == "kill":
         os.kill(os.getpid(), signal.SIGKILL)
+    if kind == "ebusy":
+        raise OSError(errno.EBUSY, "Device or resource busy (planted)", str(path))
     raise OSError(errno.ENOSPC, "No space left on device (planted)", str(path))
 
 

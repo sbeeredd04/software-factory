@@ -6,6 +6,8 @@ and uninstall are exact. It never writes user-level settings."""
 from __future__ import annotations
 
 import argparse
+import errno
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +19,7 @@ from factory_cli.common import (
 from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
 
 INSTALLED_SCHEMA = 1
+PROTECTED_ERRNOS = (errno.EBUSY, errno.EPERM, errno.EROFS, errno.EACCES)  # a write-protected settings file
 DEFAULT_REPO = "sbeeredd04/software-factory"
 DIRS = ("intent", "tickets", "runs", "cache")
 GITIGNORE = "runs/\ncache/\nautopilot/\n"
@@ -91,10 +94,13 @@ def _add_ignore_lines(path: Path) -> None:
         atomic_write(path, text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(missing) + "\n")
 
 
-def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict) -> bool:
-    """Write installed.json with base + added as settings_added; skip when unchanged."""
+def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict, pending: dict | None = None) -> bool:
+    """Write installed.json with base + added as settings_added, and the settings merge still to apply;
+    skip when unchanged."""
     doc = {"schema": INSTALLED_SCHEMA, "core_version": _core_version(ctx),
            "settings_added": settings.union(base, added)}
+    if pending:
+        doc["pending_settings"] = pending
     if previous == doc:
         return False
     write_json(project.installed_path(ctx), doc)
@@ -118,19 +124,48 @@ def _install(ctx: Context, repo: str) -> tuple[list[str], dict]:
         # The plugin entry is gone, so uninstall ran: start afresh, keeping only a .claude/ we made.
         base = {"created": [c for c in record.get("created", []) if c == f"{SETTINGS_DIR}/"
                             and (ctx.project / SETTINGS_DIR).is_dir()]}
+    pending_before = (previous or {}).get("pending_settings") or {}
+    if pending_before:  # applied by hand since: it is setup's, so uninstall removes it
+        base = settings.union(base, settings.still_present(pending_before.get("merge", {}),
+                                                          settings.read_settings(ctx)[0]))
     merged, raw, added = settings.plan_settings(ctx, want)
     created = _ensure_state(ctx)
+    pending = None
     if SETTINGS_REL in added["created"] or any(added[key] for key in ENTRY_KEYS):
-        settings.write_settings(ctx, merged, raw)
-    if _write_installed(ctx, added, previous, base) and previous is None:
+        try:
+            settings.write_settings(ctx, merged, raw)
+        except OSError as exc:
+            if exc.errno not in PROTECTED_ERRNOS:
+                raise
+            pending, added = _pending(ctx, merged, raw, added, exc), {"created": []}
+    if _write_installed(ctx, added, previous, base, pending) and previous is None:
         created.append(_rel(ctx, project.installed_path(ctx)))
     created.extend(path for path in added["created"] if path == SETTINGS_REL)
-    return created, added
+    return created, {**{key: [] if key in ("allow", "deny") else {} for key in ENTRY_KEYS}, **added,
+                     "pending": pending}
+
+
+def _pending(ctx: Context, merged: dict, raw: str, added: dict, exc: OSError) -> dict:
+    """The settings merge a write-protected settings file refused (the Claude Code sandbox protects
+    .claude settings files from Bash). Nothing goes around the protection: the agent applies it with
+    the Edit or Write tool, which asks through permission rules, or the director does."""
+    text = json.dumps(merged, indent=settings._indent_of(raw), ensure_ascii=False)
+    return {
+        "path": SETTINGS_REL, "errno": errno.errorcode.get(exc.errno or 0, str(exc.errno)),
+        "merge": added,
+        "content": text + ("\n" if not raw or raw.endswith("\n") else ""),
+        "next_step": (f"{SETTINGS_REL} is write-protected for shell commands (the Claude Code sandbox protects "
+                      ".claude settings files). Write 'content' to it with the Write tool, or add the 'merge' "
+                      "entries with the Edit tool, or ask the director to; then run factory setup again to record it."),
+    }
 
 
 def _cmd_setup(args: argparse.Namespace, ctx: Context) -> dict:
     created, added = _install(ctx, args.marketplace_repo)
-    return {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}}
+    result = {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}}
+    if added["pending"]:
+        result["pending_settings"] = added["pending"]
+    return result
 
 
 def _fault(code: str, path: str, message: str, repair: bool) -> dict:
@@ -207,6 +242,18 @@ def _installed_faults(ctx: Context) -> list[dict]:
     return faults
 
 
+def _pending_faults(ctx: Context) -> list[dict]:
+    """A settings merge setup could not write (a write-protected settings file) and nobody applied yet."""
+    try:
+        pending = (project.read_installed(ctx) or {}).get("pending_settings")
+    except FactoryError:
+        return []  # reported as corrupt_config
+    if not pending:
+        return []
+    return [_fault("settings_pending", SETTINGS_REL, f"setup could not write {SETTINGS_REL} ({pending.get('errno')}); "
+                   "apply installed.json pending_settings with the Edit or Write tool, then run factory setup", False)]
+
+
 def _settings_drift(ctx: Context) -> list[dict]:
     """Profile entries setup would add again: a removed allow or deny rule, or plugin enablement."""
     if project.installed_path(ctx).is_file() is False or not settings_path(ctx).is_file():
@@ -259,7 +306,7 @@ def _base_revert_faults(ctx: Context) -> list[dict]:
 def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     """Every fault at once, plus static user-level recommendations."""
     faults = [*_missing_files(ctx), *_config_faults(ctx), *_director_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
-              *_settings_drift(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
+              *_settings_drift(ctx), *_pending_faults(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
     major, minor = _python_version()
     if (major, minor) < MIN_PYTHON:
