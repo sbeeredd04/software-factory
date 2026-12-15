@@ -381,6 +381,8 @@ Status: approved by the director, 2026-12-13.
 
 ## Kernel CLI
 
+Every command accepts `--session`: one that takes no session ignores it, since agents pass their session id to every call.
+
 <!-- check:cli -->
 
 | Command | Effect | Output keys |

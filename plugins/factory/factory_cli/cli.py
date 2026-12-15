@@ -36,7 +36,19 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
     for name in AREA_NAMES:
         importlib.import_module(f"factory_cli.{name}").register(sub)
+    _accept_session(parser)
     return parser
+
+
+def _accept_session(parser: argparse.ArgumentParser) -> None:
+    """Give every leaf command a --session it ignores when it has none of its own: agents pass their
+    session id to every factory call, and an unrecognized argument would refuse a command that needs none."""
+    nested = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
+    for action in nested:
+        for child in dict.fromkeys(action.choices.values()):
+            _accept_session(child)
+    if not nested and "--session" not in parser._option_string_actions:
+        parser.add_argument("--session", dest="ignored_session", help=argparse.SUPPRESS)
 
 
 def _command(argv: list[str]) -> str | None:
