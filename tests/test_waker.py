@@ -1,0 +1,131 @@
+"""The re-waker: a heartbeat from the unattended session's hooks, and a tick that relaunches it.
+
+`factory autopilot wake --command CMD` launches CMD (detached, FACTORY_UNATTENDED=1, in the project)
+only when the heartbeat is stale, `next` has work, and today's wake cap is not spent.
+`factory autopilot waker --print launchd|loop` prints the schedule for the director to install;
+nothing here loads it. CMD is a stub that writes a file: no agent CLI runs in these tests.
+"""
+
+from __future__ import annotations
+
+import json
+import plistlib
+import subprocess
+import time
+from pathlib import Path
+
+from test_authority import UNATTENDED
+from test_land import integration, start
+from test_unattended_session import AUTOPILOT, guard, mark
+
+EARLY = {"FACTORY_NOW": "2026-01-01T00:00:00Z"}
+LATE = {"FACTORY_NOW": "2026-01-01T01:00:00Z"}
+
+
+def stub(tmp_path: Path) -> tuple[str, Path]:
+    marker = tmp_path / "woken.txt"
+    script = tmp_path / "stub.sh"
+    script.write_text(f'printf "%s %s\\n" "$FACTORY_UNATTENDED" "$PWD" >> "{marker}"\n', encoding="utf-8")
+    return f"sh {script}", marker
+
+
+def wait_for(path: Path) -> str:
+    for _ in range(50):
+        if path.is_file() and path.read_text():
+            return path.read_text()
+        time.sleep(0.1)
+    return ""
+
+
+def wake(cli, project: Path, command: str, env: dict, *extra: str) -> dict:
+    code, data, _ = cli(project, "autopilot", "wake", "--command", command, *extra, env=env)
+    assert code == 0, data
+    return data
+
+
+def with_work(cli, project: Path) -> None:
+    integration(cli, project)
+    start(cli, project, "t1", "true")
+
+
+def beat(cli, project: Path, env: dict) -> None:
+    payload = json.dumps({"hook_event_name": "SessionStart", "session_id": AUTOPILOT, "source": "startup"})
+    assert cli(project, "status", "--hook", stdin=payload, env={**UNATTENDED, **env})[0] == 0
+
+
+def test_a_fresh_heartbeat_means_no_wake(cli, project, tmp_path):
+    with_work(cli, project)
+    command, marker = stub(tmp_path)
+    beat(cli, project, EARLY)
+    data = wake(cli, project, command, {"FACTORY_NOW": "2026-01-01T00:05:00Z"})
+    assert (data["action"], data["reason"]) == ("none", "alive"), data
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
+def test_a_stale_heartbeat_with_work_launches_the_command_unattended_once(cli, project, tmp_path):
+    with_work(cli, project)
+    command, marker = stub(tmp_path)
+    beat(cli, project, EARLY)
+    data = wake(cli, project, command, LATE)
+    assert data["action"] == "launched" and data["ticket"] == "t1", data
+    assert wait_for(marker).split()[0] == "1"
+    again = wake(cli, project, command, {"FACTORY_NOW": "2026-01-01T01:01:00Z"})
+    assert (again["action"], again["reason"]) == ("none", "alive"), again
+
+
+def test_no_work_means_no_wake(cli, project, tmp_path):
+    integration(cli, project)
+    command, marker = stub(tmp_path)
+    data = wake(cli, project, command, LATE)
+    assert data["action"] == "none" and data["reason"].startswith("no work"), data
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
+def test_the_daily_wake_cap_stops_a_crash_loop(cli, project, tmp_path):
+    with_work(cli, project)
+    command, marker = stub(tmp_path)
+    assert wake(cli, project, command, LATE, "--max-per-day", "1", "--stale-minutes", "1")["action"] == "launched"
+    data = wake(cli, project, command, {"FACTORY_NOW": "2026-01-01T02:00:00Z"}, "--max-per-day", "1",
+                "--stale-minutes", "1")
+    assert data["action"] == "none" and data["reason"].startswith("wake cap"), data
+
+
+def test_the_stop_hook_beats_for_an_unattended_session(cli, project):
+    integration(cli, project)
+    mark(cli, project)
+    payload = json.dumps({"session_id": AUTOPILOT, "hook_event_name": "Stop", "stop_hook_active": False})
+    cli(project, "stop", stdin=payload, env=LATE)
+    beat_file = project / ".factory" / "autopilot" / "heartbeat.json"
+    assert json.loads(beat_file.read_text())["at"] == LATE["FACTORY_NOW"]
+
+
+def test_the_launchd_schedule_runs_the_tick_and_is_only_printed(cli, project, tmp_path):
+    integration(cli, project)
+    command, _ = stub(tmp_path)
+    code, data, _ = cli(project, "autopilot", "waker", "--print", "launchd", "--interval", "600", "--command", command)
+    assert code == 0, data
+    plist = plistlib.loads(data["text"].encode())
+    args = plist["ProgramArguments"]
+    assert plist["StartInterval"] == 600 and args[args.index("autopilot") + 1] == "wake", plist
+    assert args[args.index("--command") + 1] == command and str(project) in args
+    assert "PATH" in plist["EnvironmentVariables"] and data["loaded"] is False
+
+
+def test_the_loop_schedule_is_valid_shell(cli, project, tmp_path):
+    integration(cli, project)
+    code, data, _ = cli(project, "autopilot", "waker", "--print", "loop", "--interval", "300")
+    assert code == 0, data
+    assert "sleep 300" in data["text"] and "autopilot wake" in data["text"] and "claude -p" in data["text"]
+    script = tmp_path / "loop.sh"
+    script.write_text(data["text"], encoding="utf-8")
+    assert subprocess.run(["sh", "-n", str(script)]).returncode == 0
+
+
+def test_unattended_the_guard_denies_scheduling_itself(cli, project):
+    integration(cli, project)
+    mark(cli, project)
+    for command in ("launchctl load ~/Library/LaunchAgents/x.plist", "launchctl bootstrap gui/501 x.plist",
+                    "crontab job.txt"):
+        assert guard(cli, project, command, AUTOPILOT), command

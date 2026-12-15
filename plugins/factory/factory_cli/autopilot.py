@@ -87,7 +87,7 @@ def _mark(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `autopilot mark` and `autopilot unmark`."""
+    """Add `autopilot mark`, `autopilot unmark`, `autopilot wake` and `autopilot waker`."""
     parser = sub.add_parser("autopilot", help="per-session unattended mode for the autopilot launcher")
     inner = parser.add_subparsers(dest="autopilot_command", required=True)
     mark_p = inner.add_parser("mark", help="mark this Claude Code session (CLAUDE_CODE_SESSION_ID) as unattended")
@@ -96,3 +96,6 @@ def register(sub: argparse._SubParsersAction) -> None:
                                 "refused in an unattended session")
     unmark_p.add_argument("session", help="the Claude Code session id to unmark")
     unmark_p.set_defaults(func=_unmark)
+    from factory_cli import waker  # the re-waker's tick and schedule live beside the marks
+
+    waker.register(inner)

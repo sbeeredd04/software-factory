@@ -163,6 +163,11 @@ def _status(args: argparse.Namespace, ctx: Context) -> dict:
     if host and os.environ.get("FACTORY_UNATTENDED") == "1":
         with contextlib.suppress(FactoryError, OSError):
             autopilot.mark(ctx, host)  # the launched session, again after /clear or a resume
+    with contextlib.suppress(FactoryError, OSError):
+        if unattended(ctx, host):
+            from factory_cli import waker
+
+            waker.beat(ctx, host, "session_start")
     line = status(ctx, host)["line"]
     with contextlib.suppress(FactoryError, OSError, ValueError, KeyError, TypeError):
         from factory_cli import resume  # resume imports modules that import this one

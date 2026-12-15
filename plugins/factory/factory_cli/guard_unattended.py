@@ -15,7 +15,8 @@ that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper 
 position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
 npx and the like), which would run outside the session's mark. So is `factory land --approve`
 (any abbreviation; land's parser also accepts none), the director's approval of a merge, and so
-is `factory remote protect`. So is `gh pr merge` and a `gh api` write to a merge, protection,
+is `factory remote protect`, and so is scheduling a job (launchctl, crontab), since the re-waker is
+the director's. So is `gh pr merge` and a `gh api` write to a merge, protection,
 ruleset, status or check-run path: unattended, a pull request merges only through factory land
 --remote, on a green factory/verify. When
 the integration branch cannot be read, every rule here applies as if the checkout were on it.
@@ -31,11 +32,12 @@ still bypass it is in ARCHITECTURE.md).
 
 from __future__ import annotations
 
+import contextlib
 import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, project
+from factory_cli import config, project, waker
 from factory_cli.common import Context, FactoryError
 from factory_cli.shell import _ASSIGN_RE, Step, git_args, is_operator, strip_prefix
 
@@ -60,6 +62,9 @@ GH_REASON = ("Unattended, only factory land merges, and only through it: do not 
              "--remote, which merges when factory/verify is green.")
 PROTECT_REASON = ("Unattended, no session may change the merge gate: branch protection is the director's. Carry on "
                   "with factory next.")
+SCHEDULE_REASON = ("Unattended, no session may schedule itself (launchctl, crontab): the re-waker is the "
+                   "director's, installed from factory autopilot waker --print. Carry on with factory next.")
+_SCHEDULERS = {"launchctl", "crontab"}
 APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
                   "merge-ready and carry on with factory next.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
@@ -189,6 +194,8 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
     """The deny reason for an unattended session's command that bypasses land, or None."""
     if not project.unattended(ctx, host):
         return None
+    with contextlib.suppress(FactoryError, OSError):
+        waker.beat(ctx, host, "guard")
     into: str | None = None
     for tokens, cwd in steps:
         if any(switch in token for token in tokens for switch in SWITCHES):
@@ -203,6 +210,9 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return PROTECT_REASON
         if _gh_gate(tokens):
             return GH_REASON
+        words = strip_prefix([t for t in tokens if not is_operator(t)])
+        if words and Path(words[0]).name in _SCHEDULERS:
+            return SCHEDULE_REASON
         if _clears_env(tokens):
             return ENV_REASON
         parsed = git_args(tokens, cwd)
