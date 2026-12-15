@@ -39,6 +39,9 @@ STACKED = [
     [("git push -u origin " + RUN + "-1of3 " + RUN + "-2of3 " + RUN, "Push the slices")],
     [('git push -u origin "' + RUN + '-1of2"', "Push slice 1 of 2")],
     [("git branch " + RUN + "-1of3 c6b0206 &&\ngit push -u origin " + RUN + "-1of3", "Branch and push")],
+    [("R=" + RUN + "\ngit push -u origin $R-1of3", "Push slice 1 by variable")],
+    [("R=" + RUN + "\nfor b in $R-1of3 $R-2of3 $R; do git push -u origin $b 2>&1 | tail -2; done",
+      "Push the slices in a loop")],
 ]
 
 NOT_STACKED = [
