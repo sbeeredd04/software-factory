@@ -16,8 +16,9 @@ next land aborts a merge that a killed land left behind, and refuses one that la
 
 Unattended landing is remote-only (land_approve.remote_only): a local land of such a run merges
 nothing. With a remote it refuses (remote_required) so the merge goes through the pull request and
-branch protection (remote.py); with none it records merge-ready for the director's merge commit.
-A lane head the integration branch already holds still lands, as landed externally.
+branch protection (remote.py), and a local merge of the lane does not count; with none it records
+merge-ready, and only the director's merge commit then lands it, as landed externally. Any other run
+whose lane head the integration branch already holds lands as landed externally too.
 """
 
 from __future__ import annotations
