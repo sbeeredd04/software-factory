@@ -4,7 +4,8 @@ The Stop hook charges each ended turn. Hook inputs carry no cost (hooks referenc
 so the USD figure is an estimate: the assistant usage in the session transcript, and in its
 subagents' transcripts (<session>/subagents/*.jsonl, each with its own offset), since the last read, each message id counted once, priced at list price (PRICES). The transcript format is not
 documented and the file may lag the last message at Stop, which is then charged at the next
-Stop. An unknown model is priced at the highest rate. Turns and USD go to the UTC day and, split
+Stop. An unknown model is priced at the highest rate. Offsets are kept for the charging session and
+the KEEP files read most recently, and dropped when a session settles (_prune, settle). Turns and USD go to the UTC day and, split
 evenly, to the runs the session owns (continuation.owned).
 
 Caps are the director's, in [authority] (spend_cap_run_usd, spend_cap_day_usd, turn_cap_run,
@@ -27,6 +28,7 @@ from factory_cli import authority, project
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 LEDGER = ("autopilot", "fuel.json")
+KEEP = 50  # transcript offsets kept besides the charging session's own
 # USD per million tokens: input, 5m cache write, 1h cache write, cache read, output.
 # platform.claude.com/docs/en/about-claude/pricing, read 2026-12-14.
 PRICES = {
@@ -127,15 +129,30 @@ def charge(ctx: Context, event: dict, tickets: list[str]) -> None:
         data = ledger(ctx)
         usd = 0.0
         transcript = event.get("transcript_path")
+        session = str(event.get("session_id") or "")
         if isinstance(transcript, str) and transcript:
             seen = data.setdefault("transcripts", {})
+            mine = []
             for log in _transcripts(Path(transcript)):
-                usd += _read(log, seen.setdefault(str(log), {}))
+                offset = seen.pop(str(log), {})  # put back last: the order is the read order
+                offset["session"] = session
+                usd += _read(log, offset)
+                seen[str(log)] = offset
+                mine.append(str(log))
+            _prune(seen, mine)
         _add(data.setdefault("days", {}), today(), 1, usd)
         for ticket in tickets:
             _add(data.setdefault("runs", {}), ticket, 1, usd / len(tickets))
-        _note_session(data, str(event.get("session_id") or ""), usd, tickets)
+        _note_session(data, session, usd, tickets)
         write_json(path, data)
+
+
+def _prune(seen: dict, mine: list[str]) -> None:
+    """Keep this session's offsets and the KEEP read most recently. A dropped file read again is
+    charged again from its start: an overcharge, so a cap binds early, never late."""
+    others = [key for key in seen if key not in mine]
+    for key in others[: max(len(others) - KEEP, 0)]:
+        seen.pop(key)
 
 
 def _note_session(data: dict, session: str, usd: float, tickets: list[str]) -> None:
@@ -176,6 +193,9 @@ def settle(ctx: Context, session: str, actual: float, ticket: str | None = None)
                  delta * (share / estimated if estimated > 0 else 1 / len(shares)))
         sessions[session] = {"usd": round(actual, 6), "estimate": False, "day": entry.get("day") or today(),
                              "runs": shares}
+        offsets = data.setdefault("transcripts", {})
+        for key in [key for key, seen in offsets.items() if seen.get("session") == session]:
+            offsets.pop(key)  # settled: its actual cost replaced the estimate, so no more reads count
         write_json(path, data)
     return True
 

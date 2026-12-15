@@ -115,3 +115,23 @@ def test_subagent_transcripts_are_charged_too_each_once(cli, project, tmp_path):
     stop(cli, lane, main, [entry("m1")])
     stop(cli, lane, main, [])
     assert fuel(cli, project)["runs"]["t1"]["usd"] == 48.0  # main 24 + subagent 24, each once
+
+
+def test_the_ledger_keeps_few_transcript_offsets(project, tmp_path, monkeypatch):
+    """One entry per file read; settled sessions and all but the newest KEEP others are dropped."""
+    from factory_cli import fuel
+    from factory_cli.common import Context
+
+    monkeypatch.setenv("FACTORY_NOW", DAY["FACTORY_NOW"])
+    ctx = Context(project=project, plugin_root=Path("."))
+    (project / ".factory").mkdir(exist_ok=True)
+    for n in range(fuel.KEEP + 10):
+        log = tmp_path / f"s{n}.jsonl"
+        log.write_text(json.dumps(entry(f"m{n}")) + "\n", encoding="utf-8")
+        fuel.charge(ctx, {"session_id": f"s{n}", "transcript_path": str(log)}, [])
+    kept = fuel.ledger(ctx)["transcripts"]
+    assert len(kept) == fuel.KEEP + 1 and str(tmp_path / "s0.jsonl") not in kept, len(kept)
+    last = str(tmp_path / f"s{fuel.KEEP + 9}.jsonl")
+    assert last in kept
+    assert fuel.settle(ctx, f"s{fuel.KEEP + 9}", 1.0)
+    assert last not in fuel.ledger(ctx)["transcripts"]
