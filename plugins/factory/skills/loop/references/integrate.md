@@ -10,12 +10,12 @@ before: `git rev-parse --verify origin/<branch>` succeeds. Base moved:
 
 ## 2. Commit the factory records
 
-The PR carries the ticket, examples, intent and run record, and a dirty record blocks a rebase.
-`factory intent render`, then `git status --short .factory/tickets/<id> .factory/intent
-.factory/runs/<id>.json`. Anything listed: `git add .factory/tickets/<id>
-.factory/intent/log.jsonl .factory/intent/INTENT.md .factory/runs/<id>.json`, read
-`git diff --cached` for secrets (`build.md` step 3), `git commit -m "chore(factory): record
-ticket and run <id>"`. Never add `.factory/runs/<id>.lock`.
+The PR carries the ticket, examples and intent, and a dirty tree blocks a rebase.
+`factory intent render`, then `git status --short .factory/tickets/<id> .factory/intent`.
+Anything listed: `git add .factory/tickets/<id> .factory/intent/log.jsonl
+.factory/intent/INTENT.md`, read `git diff --cached` for secrets (`build.md` step 3),
+`git commit -m "chore(factory): record ticket <id>"`. Never add anything under
+`.factory/runs/`: run records and claims are git-ignored and live in the main checkout.
 
 ## 3. Base moved
 

@@ -26,14 +26,13 @@ check, file or cause.
 
 - Phase `report`: `factory run advance <id> done --session <session> --detail "<pr url>"`.
 - `factory run release <id> --session <session>` (`not_claimed` is fine).
-- Last, `git status --short .factory/intent .factory/runs/<id>.json`. Anything listed: on the
-  run's branch (`git branch --show-current`), `git add .factory/intent/log.jsonl
-  .factory/intent/INTENT.md .factory/runs/<id>.json`, read `git diff --cached`, `git commit -m
-  "chore(factory): record run <id>"`; a branch pushed before gets `git push origin <branch>`.
+- Last, `git status --short .factory/intent`. Anything listed: on the run's branch
+  (`git branch --show-current`), `git add .factory/intent/log.jsonl .factory/intent/INTENT.md`,
+  read `git diff --cached`, `git commit -m "chore(factory): record intent for <id>"`; a branch
+  pushed before gets `git push origin <branch>`.
 
 ## Final report
 
 One line per ticket touched: ticket, phase, "PR open" with link and CI state, a parked run's
-question. After a compaction rebuild it from `git branch --list 'factory/*'` and
-`git show factory/<id>:.factory/runs/<id>.json`, keeping runs with a `claimed` event for your
-session.
+question. After a compaction rebuild it from `factory run list`, keeping runs with a `claimed`
+event for your session.
