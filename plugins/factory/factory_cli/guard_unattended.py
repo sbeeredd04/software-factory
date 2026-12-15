@@ -47,6 +47,8 @@ ENV_REASON = ("Unattended, no command may run under a wrapper that clears or res
               "command directly.")
 AGENT_REASON = ("Unattended, do not start another agent CLI (claude, codex, cursor-agent): a nested agent runs "
                 "outside this session's mark and guard. Do the work in this session, or use a subagent.")
+UNMARK_REASON = ("Unattended, no session may clear a session's unattended mark: the marks are the director's. "
+                 "Carry on unattended.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
 _PASS = {"command", "nohup", "time", "builtin", "nice", "timeout", "stdbuf"}
 _VALUED = {"-C", "--chdir", "-a", "-n", "--adjustment", "-s", "--signal", "-k", "--kill-after"}
@@ -160,6 +162,8 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return SWITCH_REASON
         if _starts_agent(tokens):
             return AGENT_REASON
+        if any(tokens[i:i + 2] == ["autopilot", "unmark"] for i in range(len(tokens) - 1)):
+            return UNMARK_REASON
         if _clears_env(tokens):
             return ENV_REASON
         parsed = git_args(tokens, cwd)

@@ -7,8 +7,10 @@ session_id here, again after /clear, a resume or a compaction, since each fires 
 `factory autopilot mark` marks the calling session (CLAUDE_CODE_SESSION_ID) directly.
 
 The store is .factory/autopilot/sessions.json, kernel state the guard denies to the agent's
-tools. Marks are only ever added: no command clears one, and a mark outlives its session
-harmlessly because session ids are not reused. Hooks fired inside a subagent carry the main
+tools and git ignores. Only the director clears a mark, from their own shell:
+`factory autopilot unmark ID` refuses in an unattended process, and the guard denies it in a
+marked session. A mark left alone outlives its session harmlessly because session ids are not
+reused. Unmarking does not make an unattended run attended again (claims.py keeps that per run). Hooks fired inside a subagent carry the main
 session's session_id, so a subagent inherits the mark.
 """
 
@@ -57,13 +59,40 @@ def mark(ctx: Context, host: str) -> dict:
     return {"session": host, "unattended": True}
 
 
+def unmark(ctx: Context, host: str) -> dict:
+    """Remove host from the store. The caller has checked that this process is attended."""
+    path = store_path(ctx)
+    if not path.is_file():
+        return {"session": host, "removed": False}
+    marked(ctx)  # a corrupt store raises instead of being rewritten
+    with file_lock(path.parent / ".sessions.lock"):
+        data = read_json(path)
+        removed = data["sessions"].pop(host, None) is not None
+        if removed:
+            write_json(path, data)
+    return {"session": host, "removed": removed}
+
+
+def _unmark(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import project  # project reads the store through this module
+
+    if project.unattended(ctx):
+        raise FactoryError("unmark_refused", "an unattended session cannot clear a mark; the marks are the "
+                           "director's, cleared from a shell that is not an autopilot session")
+    return unmark(ctx, args.session)
+
+
 def _mark(args: argparse.Namespace, ctx: Context) -> dict:
     return mark(ctx, os.environ.get("CLAUDE_CODE_SESSION_ID", ""))
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `autopilot mark`."""
+    """Add `autopilot mark` and `autopilot unmark`."""
     parser = sub.add_parser("autopilot", help="per-session unattended mode for the autopilot launcher")
     inner = parser.add_subparsers(dest="autopilot_command", required=True)
     mark_p = inner.add_parser("mark", help="mark this Claude Code session (CLAUDE_CODE_SESSION_ID) as unattended")
     mark_p.set_defaults(func=_mark)
+    unmark_p = inner.add_parser("unmark", help="the director's step: clear a session's unattended mark; "
+                                "refused in an unattended session")
+    unmark_p.add_argument("session", help="the Claude Code session id to unmark")
+    unmark_p.set_defaults(func=_unmark)

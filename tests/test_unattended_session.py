@@ -85,3 +85,28 @@ def test_the_agent_cannot_forge_or_drop_its_mark(cli, project):
     assert "kernel state" in guard(cli, project, "echo {} > .factory/autopilot/sessions.json", HUMAN)
     for command in ("CLAUDE_CODE_SESSION_ID=x factory land t1 --session s", "unset CLAUDE_CODE_SESSION_ID"):
         assert "director's setting" in guard(cli, project, command, AUTOPILOT)
+
+
+def test_the_director_unmarks_a_session_from_their_own_shell(cli, project):
+    cli(project, "setup")
+    mark(cli, project)
+    code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT)
+    assert code == 0 and data == {"session": AUTOPILOT, "removed": True}, data
+    assert unattended(cli, project, AUTOPILOT) is False
+
+
+def test_an_unattended_process_cannot_unmark(cli, project):
+    cli(project, "setup")
+    mark(cli, project)
+    for env in ({"CLAUDE_CODE_SESSION_ID": AUTOPILOT}, {"FACTORY_UNATTENDED": "1"}):
+        code, data, _ = cli(project, "autopilot", "unmark", AUTOPILOT, env=env)
+        assert code == 1 and data["error"]["code"] == "unmark_refused", data
+    assert unattended(cli, project, AUTOPILOT) is True
+
+
+def test_the_guard_denies_unmark_in_a_marked_session(cli, project):
+    integration(cli, project)
+    mark(cli, project)
+    for command in ("factory autopilot unmark ap-1", "plugins/factory/bin/factory autopilot unmark person-1"):
+        assert "mark" in (guard(cli, project, command, AUTOPILOT) or ""), command
+    assert guard(cli, project, "factory autopilot unmark ap-1", HUMAN) is None
