@@ -92,6 +92,21 @@ def director_table(ctx: Context) -> dict:
     return _read_toml(path) if path.is_file() else {}
 
 
+def ignored_integration_branch(ctx: Context) -> str | None:
+    """The run.integration_branch overrides.toml sets, when authority.toml sets none and it differs from
+    the branch in effect: the project meant another branch than the one the guard and land use."""
+    run = overrides(ctx).get("run")
+    wanted = run.get("integration_branch") if isinstance(run, dict) else None
+    try:
+        director_run = director_table(ctx).get("run")
+    except FactoryError:
+        return None  # reported as corrupt_grants
+    if isinstance(director_run, dict) and director_run.get("integration_branch"):
+        return None
+    effective = load(ctx)["run"].get("integration_branch")
+    return wanted if isinstance(wanted, str) and wanted and wanted != effective else None
+
+
 def integration_branch(ctx: Context) -> str:
     """run.integration_branch, refused when the director's file cannot be read."""
     branch = load(ctx)["run"].get("integration_branch")

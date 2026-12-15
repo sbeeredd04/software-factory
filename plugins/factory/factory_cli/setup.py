@@ -135,6 +135,14 @@ def _director_faults(ctx: Context) -> list[dict]:
         return [_fault("corrupt_grants", _rel(ctx, ctx.state / config.GRANTS_FILE),
                        f"{exc.message}; until the director fixes it nothing is granted and every session is unattended",
                        False)]
+    try:
+        ignored = config.ignored_integration_branch(ctx)
+    except FactoryError:
+        return []  # reported as corrupt_config
+    if ignored:
+        return [_fault("ignored_override", _rel(ctx, config.overrides_path(ctx)),
+                       f"overrides set run.integration_branch = '{ignored}', which is ignored: the guard and land use "
+                       f"'{config.integration_branch(ctx)}'; only .factory/authority.toml [run] can set it", False)]
     return []
 
 

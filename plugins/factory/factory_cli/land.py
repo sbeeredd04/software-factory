@@ -211,6 +211,12 @@ def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, 
 def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None) -> dict:
     """Merge the lane, check the merged tree, and only then mark the run done."""
     ticket = runs._check_ticket(ticket)
+    ignored = config.ignored_integration_branch(ctx)
+    if ignored:
+        raise FactoryError("integration_branch_ignored", (
+            f"overrides.toml sets run.integration_branch = '{ignored}', but only the director's .factory/authority.toml "
+            f"sets it, so land would merge into '{config.integration_branch(ctx)}' instead; park the run with the "
+            "mismatch as its question"))
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
     if report is not None:

@@ -139,7 +139,7 @@ Dependency rules:
 
 - **Lanes (approved by the director, 2026-12-13):** a lane worktree's own tracked `.factory/` is a copy from when its branch was cut; the kernel neither reads nor writes it (AD-4, state root). Run records, tickets and intent for lane work are written in the main worktree and committed there, not on the lane branch.
 - **Defaults:** they ship in `plugins/factory/defaults.toml`.
-- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key. One exception: `run.integration_branch`, the branch the guard protects and `land` merges into, comes only from the director's `.factory/authority.toml` (`[run] integration_branch`) or the defaults; a value in `overrides.toml` is ignored. When `authority.toml` does not parse, the branch is unknown: the guard applies its unattended rules to every branch, and `land` and `preflight` refuse with `corrupt_grants`.
+- **Effective config:** the defaults overlaid by `overrides.toml`, deep-merged key by key. One exception: `run.integration_branch`, the branch the guard protects and `land` merges into, comes only from the director's `.factory/authority.toml` (`[run] integration_branch`) or the defaults; a value in `overrides.toml` is ignored, and when it differs and `authority.toml` sets none, doctor reports `ignored_override` and `land` refuses. When `authority.toml` does not parse, the branch is unknown: the guard applies its unattended rules to every branch, and `land` and `preflight` refuse with `corrupt_grants`.
 - **Unknown keys:** doctor reports an unknown key in overrides. It is never dropped.
 - **Check commands:** `factory config set-checks [--test CMD]... [--lint CMD]...` atomically rewrites only the `[checks]` table of `overrides.toml`.
   - The `[checks]` block (its header line through its last key line) is rewritten whole, so comments and other keys inside it are dropped. Every other byte of the file stays as it was, comments and other tables included; the file and the table are created when missing. A commented `# [checks]` template block is left as it is.
@@ -437,6 +437,7 @@ Doctor fault codes:
 | `version_mismatch` | `installed.json` core_version differs from the plugin version |
 | `missing_dependency` | a declared dependency is not present |
 | `corrupt_config` | a config file does not parse |
+| `ignored_override` | `overrides.toml` sets `run.integration_branch` and `authority.toml` does not; the guard and `land` use the director's or the default branch, so `land` refuses |
 | `corrupt_grants` | the director's `authority.toml` does not parse: nothing is granted, every session is unattended and the integration branch is unknown until the director fixes it; never repaired |
 | `unknown_key` | overrides contain a key the defaults do not |
 | `python_version` | Python is older than 3.11 |
@@ -480,6 +481,7 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `not_landed` | integrate -> report for a lane run with no `landed` event after its pass (approved by the director, 2026-12-13) |
 | `no_integration_checkout` | `land`: no worktree has the integration branch checked out (approved by the director, 2026-12-13) |
 | `corrupt_grants` | `land`, `preflight`: the director's `authority.toml` does not parse, so the integration branch is unknown |
+| `integration_branch_ignored` | `land`: `overrides.toml` names an integration branch that `authority.toml` does not, so land refuses rather than merge into the default |
 | `not_a_lane` | `land` was called in the checkout that holds the integration branch (approved by the director, 2026-12-13) |
 | `wrong_branch` | `land`: the lane is not on the run's branch (approved by the director, 2026-12-13) |
 | `lane_dirty` | `land`: the lane has uncommitted changes outside `.factory/` (approved by the director, 2026-12-13) |
