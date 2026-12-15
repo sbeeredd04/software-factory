@@ -48,17 +48,17 @@ says `reviewer` is `advisory`.
    fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
    (never `.factory/`) and `git commit -m "<type>(<scope>): <what>"`. Then
    `factory verify <id> --session <session>`; phase `integrate` goes to
-   `factory seal <id> --session <session>`. Read `references/build.md` only for a
-   `kind: bug` ticket (commit the reproduction first) or a `kind: spike`.
+   `factory seal <id> --session <session>`. Read `references/build.md` for a
+   `kind: bug` ticket (commit the reproduction first), a `kind: spike`, or any retry.
 2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
    then `factory run advance <id> build --session <session>`. Then step 1.
 3. **High, or `approval_required`.** Read `references/plan.md`. Do not build. Park with one
    question (`references/escalate.md`). The kernel refuses build until a person answers,
    and it does not proceed on a timeout.
 4. **Read verify's JSON** whole, never through `head` or `tail`; the first key, `brief`, has
-   the verdict and the next step. `pass` goes to seal. `fail` with phase `build`: fix what the
-   evidence names, commit, and verify again; verify only after a change. Do not weaken an
-   example. `mismatch`, `environment` or phase `parked`: report the question from
+   the verdict and the next step. `pass` goes to seal. `fail` with phase `build`: name the root
+   cause and fix it there, never masked by a guard, retry, swallowed error or clamp; commit,
+   and verify again (`references/build.md` section 2). Do not weaken an example. `mismatch`, `environment` or phase `parked`: report the question from
    `factory run show <id>` and release the claim. When `reviewer` is
    `advisory`, run one `factory:reviewer` before seal, not in the background; a finding it
    files that comes back `blocking` puts the run back in build (`references/verify.md`).
@@ -78,7 +78,7 @@ Read one only when its trigger holds.
 
 - `references/plan.md`: phase `plan` (full or high lane).
 - `references/examples.md`: writing an `accept-` or `reject-` example.
-- `references/build.md`: a `kind: bug` or `kind: spike` ticket, or a retry after a fail.
+- `references/build.md`: a `kind: bug` or `kind: spike` ticket, or any retry after a fail.
 - `references/verify.md`: a verify field the steps above do not cover.
 - `references/integrate.md`: seal left the run in `integrate` with a remote.
 - `references/ground.md`: "resume X", "X is answered, carry on", a moved base, or a run

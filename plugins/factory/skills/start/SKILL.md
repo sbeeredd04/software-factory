@@ -65,8 +65,9 @@ one verify fails with `discriminate`. On begin's branch, read `git diff --cached
 Pass: when verify says `reviewer` is `advisory`, one `factory:reviewer` first (a `blocking`
 finding it files puts the run back in build); then `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
 id to integrate; in a lane seal lands it and its `land.next_step` says what follows. Fail in phase
-`build`: fix what the evidence names, commit, verify again; never
-weaken a test. Anything else: report the question from `factory run show <id>`, then
+`build`: name the root cause and fix it there, never masked by a guard, retry, swallowed error
+or clamp; commit, verify again; never weaken a test. After two fails on one check, write down
+the premise your fixes rest on and test it before the next fix. Anything else: report the question from `factory run show <id>`, then
 `factory run release <id> --session <session>`. Only verify's verdict makes the work done.
 Report the verdict, branch, assumptions, "also:" lines, inconclusive checks and what is open.
 

@@ -12,9 +12,14 @@ Goal: the planned change on the run's branch, committed in small steps.
 
 ## 2. On a retry, start from the evidence
 
-If the last history event is a `verdict` with `fail`, read its `evidence` first. Fix what
-it names. Do not weaken a test or touch the frozen examples; the guard denies writes to
-them, and the verifier would report `mismatch`.
+This section applies to every kind. If the last history event is a `verdict` with `fail`,
+read its `evidence` first.
+
+- Name the root cause in one line, then fix it where it starts. Do not hide it with a guard,
+  a retry, a swallowed error or a clamped value.
+- Do not weaken a test or touch the frozen examples; the guard denies writes to them.
+- After two fails on the same check, stop fixing: write down the premise your fixes rest on
+  and run a command that tests it. Fix again only once it holds.
 
 If the run came back through ground only because integrate rebased the branch onto a moved
 base, and nothing needs to change, skip to step 4.
