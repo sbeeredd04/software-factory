@@ -18,7 +18,7 @@ held at most once per turn, told that an autopilot run owns the lane.
 Block cap (hooks reference: after 8 consecutive continuations the platform overrides the block,
 and the count resets each time Claude calls a tool). On a Stop with `stop_hook_active` the hook
 blocks again only when this session's work changed since its last block (its owned run records
-and their lane worktrees; unattended, also the queue state and the main checkout), so it never
+and their lane worktrees outside .factory/, so the hook's own cache write is no progress; unattended, also the queue state and the main checkout), so it never
 blocks on a condition that cannot resolve and never relies on the platform cap. Untested against
 a live session; the cap tests of AUTOPILOT-DESIGN 3.3 run only in the isolated runner.
 """
@@ -146,8 +146,9 @@ def _tree_state(digest: "hashlib._Hash", where: Path) -> None:
     head = subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], capture_output=True, check=False)
     status = subprocess.run(["git", "-C", str(where), "status", "--porcelain", "-z", "--untracked-files=all"],
                             capture_output=True, check=False)
-    digest.update(f"{where}\n".encode() + head.stdout + status.stdout)
-    for entry in status.stdout.decode(errors="replace").split("\0"):
+    entries = [e for e in status.stdout.decode(errors="replace").split("\0") if not e[3:].startswith(".factory/")]
+    digest.update(f"{where}\n".encode() + head.stdout + "\0".join(entries).encode())  # .factory/: not the work
+    for entry in entries:
         path = where / entry[3:]
         if len(entry) > 3 and path.is_file():  # an edit to an already-changed file moves its size or mtime
             stat = path.stat()

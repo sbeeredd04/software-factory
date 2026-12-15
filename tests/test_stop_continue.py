@@ -197,3 +197,13 @@ def test_the_main_checkout_never_makes_a_session_an_owner(cli, project):
     setup_committed(cli, project)
     own(cli, project, host="cc-agent")
     assert stop(cli, project, {"cwd": str(project)}, host="cc-person") is None
+
+
+def test_the_stop_hooks_own_state_write_is_not_progress(cli, project):
+    setup_committed(cli, project)
+    (project / ".factory" / ".gitignore").write_text("runs/*.lock\n", encoding="utf-8")  # cache/ not ignored
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "older ignore file")
+    own(cli, project)
+    assert stop(cli, project)["decision"] == "block"
+    assert stop(cli, project, {"stop_hook_active": True}) is None
