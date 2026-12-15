@@ -16,7 +16,8 @@ from __future__ import annotations
 import argparse
 import re
 
-from factory_cli.common import FactoryError
+from factory_cli import project
+from factory_cli.common import Context, FactoryError
 
 FIELDS = (
     ("action", "Action and target"),
@@ -64,6 +65,23 @@ def _handle(args: argparse.Namespace, ctx: object) -> dict:
     return {"text": render(args.action, args.cost, args.risk, args.default, args.yes_no)}
 
 
+def _record(args: argparse.Namespace, ctx: Context) -> dict:
+    """Render, then park the named run with the five lines as its question. Unattended, an ask that
+    parks nothing is refused: the rendered text alone reaches no one (live test, seeds 2 and 4)."""
+    shown = _handle(args, ctx)
+    if args.ticket:
+        from factory_cli import runs  # runs imports fuel, which imports this module
+        if not args.session:
+            raise FactoryError("invalid_ask", "--ticket needs --session, the session that holds the run's claim")
+        record = runs.advance(ctx, runs._check_ticket(args.ticket), "parked", args.session, "factory ask", shown["text"])
+        return {**shown, "parked": True, "ticket": record["ticket"], "phase": record["phase"]}
+    if project.unattended(ctx):
+        raise FactoryError("ask_not_recorded", (
+            "unattended, an ask that parks no run reaches no one; pass --ticket <id> --session <session> so "
+            "the run is parked with these five lines as its question"))
+    return {**shown, "parked": False}
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     """Add `ask --action --cost --risk --default --yes-no`."""
     parser = sub.add_parser("ask", help="render one ask in the 5-line format, for a park question or an approval")
@@ -72,4 +90,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--risk", required=True, help='what can go wrong and how to undo it, or "cannot be undone"')
     parser.add_argument("--default", required=True, help="what the agent does if no answer comes, and when")
     parser.add_argument("--yes-no", required=True, help="one line the director answers yes or no")
-    parser.set_defaults(func=_handle)
+    parser.add_argument("--ticket", help="park this run with the ask as its question (required unattended)")
+    parser.add_argument("--session", help="with --ticket: the session that holds the run's claim")
+    parser.set_defaults(func=_record)
