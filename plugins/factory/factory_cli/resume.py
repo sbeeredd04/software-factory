@@ -28,8 +28,10 @@ from factory_cli import authority, claims, continuation, project, runs, secret_p
 from factory_cli.common import Context, FactoryError
 
 
-def mine(ctx: Context, host: str, cwd: str | None) -> list[tuple[dict, Path | None]]:
-    """Open runs this session works on, each with its lane, live claim or not."""
+def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[tuple[dict, Path | None]]:
+    """Open runs this session works on, each with its lane, live claim or not. With adopt (an unattended
+    session's notes), also runs whose unattended claim expired: a session the waker relaunched has a new
+    host id, and the dead launch's claims are what it resumes."""
     here = Path(cwd).resolve() if cwd else None
     main = continuation._main_checkout(ctx)
     found = []
@@ -41,6 +43,7 @@ def mine(ctx: Context, host: str, cwd: str | None) -> list[tuple[dict, Path | No
         lanes = [lane for lane in checkouts if lane.resolve() != main]
         inside = [lane for lane in lanes if here is not None and continuation._inside(here, [lane], main)]
         owns = bool(host) and lock.get("host_session") == host
+        owns = owns or (adopt and lock.get("unattended") is True and claims.expired(lock))
         if owns and not lanes:  # the fast lane works in the main checkout, on the run's branch
             lanes = [lane for lane in checkouts if lane.resolve() == main]
         if inside or owns:
@@ -55,25 +58,31 @@ def _last_verdict(record: dict) -> str:
     return "none"
 
 
-def note(ctx: Context, record: dict) -> str:
+def note(ctx: Context, record: dict, host: str | None = None) -> str:
+    """One resume note; <session> becomes host when it is known."""
+    from factory_cli import land_approve  # land_approve imports modules that import this one
+
     ticket, phase = record["ticket"], record["phase"]
+    remote = " --remote" if land_approve.remote_only(ctx, ticket) else ""
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     live = lock is not None and not claims.expired(lock)
     steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
              "verify": f"factory verify {ticket} --session <session>",
-             "integrate": f"factory land {ticket} --session <session>"}
+             "integrate": f"factory land {ticket} --session <session>{remote}"}
     step = steps.get(phase, f"factory run show {ticket}, then go on with phase {phase}")
     if phase == "integrate" and authority.merge_ready(record):
         step = "it waits at merge-ready for merge authority; run factory next"
     if not live:
         step = f"factory run claim {ticket} --session <session> (it takes over the expired claim), then {step}"
-    return (f"Resume run {ticket}: phase {phase}, branch {record.get('branch')}, attempts {record.get('attempts', 0)}/"
+    text = (f"Resume run {ticket}: phase {phase}, branch {record.get('branch')}, attempts {record.get('attempts', 0)}/"
             f"{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
             f"claim {'live' if live else 'expired'}; next: {step}.")
+    return text.replace("<session>", host) if host else text
 
 
 def notes(ctx: Context, host: str, cwd: str | None) -> str:
-    return " ".join(note(ctx, record) for record, _lane in mine(ctx, host, cwd))
+    adopt = bool(host) and project.unattended(ctx, host)
+    return " ".join(note(ctx, record, host or None) for record, _lane in mine(ctx, host, cwd, adopt))
 
 
 def _git(lane: Path, *args: str) -> subprocess.CompletedProcess:

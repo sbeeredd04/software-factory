@@ -142,6 +142,22 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     return event, previous, new
 
 
+def expire_host(folder: Path, host: str) -> list[str]:
+    """End the lease of every live claim made from the Claude Code session host, a launch the waker saw die, so
+    the next session takes those runs over at once instead of waiting out the lease. Each under its record lock."""
+    ended: list[str] = []
+    for path in sorted(folder.glob("*.lock")) if host and folder.is_dir() else []:
+        ticket = path.name[: -len(".lock")]
+        if ticket.startswith("."):
+            continue  # a record's write lock
+        with record_lock(folder, ticket):
+            lock = read_lock(folder, ticket)
+            if lock and lock.get("host_session") == host and not expired(lock):
+                atomic_write(lock_path(folder, ticket), dumps({**lock, "lease_until": EPOCH}))
+                ended.append(ticket)
+    return ended
+
+
 def sticky(record: dict, unattended: bool) -> bool:
     """Whether a claim on this run is unattended: once one was, the run record keeps `unattended`
     for good, so a release and re-claim, an expired takeover or an unmark cannot clear it."""

@@ -43,7 +43,9 @@ import plistlib
 import shlex
 import signal
 import subprocess
+import sys
 import time
+import uuid
 
 from factory_cli import autopilot, fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
@@ -51,7 +53,8 @@ from factory_cli.common import Context, FactoryError, file_lock, now, parse_time
 BEAT = ("autopilot", "heartbeat.json")
 WOKEN = ("autopilot", "waker.json")
 LOG = ("autopilot", "waker.log")
-PROMPT = "Continue the factory autopilot: run factory next, claim the ticket it names and work it to done."
+PROMPT = ("Continue the factory autopilot: run factory next, claim the ticket it names and work it until it is "
+          "done or merge-ready.")
 RESULTS = ("autopilot", "results")
 MAX_TURNS = 200
 STALE_MINUTES = 20
@@ -80,10 +83,13 @@ def _minutes_since(stamp: str | None) -> float | None:
         return None
 
 
-def default_command(budget: float | None, max_turns: int) -> str:
-    """claude -p in its documented unattended form, json result, turn limit and the fuel left as budget."""
+def default_command(budget: float | None, max_turns: int, session: str | None = None) -> str:
+    """claude -p in its documented unattended form, json result, turn limit and the fuel left as budget. With
+    session, --session-id (a UUID, code.claude.com/docs/en/cli-reference) fixes the id the hooks receive and
+    the claims record as host_session, so the waker can tell this launch's claims apart once it dies."""
     command = (f"claude -p {shlex.quote(PROMPT)} --permission-mode auto --permission-prompts none "
                f"--output-format json --max-turns {max_turns}")
+    command += f" --session-id {shlex.quote(session)}" if session else ""
     return command + (f" --max-budget-usd {budget:.2f}" if budget is not None else "")
 
 
@@ -149,6 +155,19 @@ def _settle(ctx: Context, state: dict) -> list[dict]:
     return settled
 
 
+def _end_claims(ctx: Context, dead: str | None) -> list[str]:
+    """End the live claims of the dead launch's session; the relaunch takes those runs over (claims.expire_host)."""
+    from factory_cli import claims, runs  # runs imports modules that import this one
+
+    if not dead:
+        return []
+    try:
+        return claims.expire_host(runs.runs_dir(ctx), dead)
+    except (FactoryError, OSError) as error:
+        sys.stderr.write(f"factory waker: ending the dead launch's claims failed: {error}\n")
+        return []
+
+
 def _sync(ctx: Context) -> dict:
     """Pull the ticket queue and read the open pull requests before picking, so new tickets, merged or green
     pull requests and review threads count; a failure is reported, never fatal: next still reads the last sync."""
@@ -181,7 +200,9 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         if _alive(state.get("last_pid")):  # a long silent command is not a dead session
             return {"action": "none", "reason": "previous launch alive", "pid": state["last_pid"], "settled": settled}
         reaped = _reap(state.get("last_pid")) if state.get("last_pid") else False
-        if state.pop("last_pid", None) is not None:  # reap a dead launch's group once, never a reused pid's later
+        dead = state.pop("last_session", None)
+        ended = _end_claims(ctx, dead)
+        if state.pop("last_pid", None) is not None or dead:  # reap a dead launch's group once, never a reused pid's later
             write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
         if ages and min(ages) < stale:
             return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled, "reaped": reaped}
@@ -198,13 +219,15 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         if sum(1 for stamp in woken if str(stamp).startswith(today)) >= cap:
             return {"action": "none", "reason": f"wake cap reached: {cap} wakes today; the session keeps dying, "
                     "so the waker stops until the next UTC day", "settled": settled, "reaped": reaped}
-        command = command or default_command(budget, max_turns)
+        session = None if command else str(uuid.uuid4())  # a custom command's session id is its own
+        command = command or default_command(budget, max_turns, session)
         name = f"{now().replace(':', '')}-{len(woken)}.json"
         pid = _launch(ctx, command, name)
         results = [*(state.get("results") or []), {"file": name, "pid": pid, "ticket": picked["ticket"]}][-50:]
         write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, "woken": [*woken, now()][-50:], "results": results,
-                                                 "last_pid": pid})
-    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "command": command, "settled": settled, "reaped": reaped}
+                                                 "last_pid": pid, **({"last_session": session} if session else {})})
+    return {"action": "launched", "ticket": picked["ticket"], "pid": pid, "session": session, "command": command,
+            "settled": settled, "reaped": reaped, "claims_ended": ended}
 
 
 def _launch(ctx: Context, command: str, name: str) -> int:

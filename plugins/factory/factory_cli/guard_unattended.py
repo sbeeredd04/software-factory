@@ -54,6 +54,9 @@ MERGE_REASON = (
 SWITCH_REASON = ("Unattended mode is the director's setting: do not set or unset FACTORY_UNATTENDED or "
                  "CLAUDE_CODE_SESSION_ID in a command.")
 SWITCHES = ("FACTORY_UNATTENDED", "CLAUDE_CODE_SESSION_ID")
+# Reading the session id is how a command names its own session (--session "$CLAUDE_CODE_SESSION_ID"); only the
+# plain expansions count as reads: ${NAME:=x}, ${!NAME}, NAME=, export, unset, read and env NAME= stay denied.
+_SESSION_READ = re.compile(r"\$\{CLAUDE_CODE_SESSION_ID\}|\$CLAUDE_CODE_SESSION_ID(?![A-Za-z0-9_])")
 ENV_REASON = ("Unattended, no command may run under a wrapper that clears or resets the environment (env -i, env -, "
               "env -u, env -S, exec -c, sudo, su, doas, runuser): it would strip the unattended switch. Run the "
               "command directly.")
@@ -225,7 +228,7 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
         waker.beat(ctx, host, "guard")
     into: str | None = None
     for tokens, cwd in steps:
-        if any(switch in token for token in tokens for switch in SWITCHES):
+        if any(switch in _SESSION_READ.sub("", token) for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
         if _computed_name(tokens):
             return COMPUTED_REASON

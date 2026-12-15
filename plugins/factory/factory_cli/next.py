@@ -18,6 +18,7 @@ that land --remote released to wait on CI or a merge queue is skipped until then
 from __future__ import annotations
 
 import argparse
+import os
 
 from factory_cli import authority, claims, config, fuel, land_approve, pr_tend, runs, tickets
 from factory_cli.common import Context, FactoryError
@@ -70,7 +71,16 @@ def _blockers(ctx: Context, ticket: str, done: set[str]) -> list[str] | None:
 
 
 def pick(ctx: Context, session: str | None = None) -> dict:
-    """{ticket, reason}: the next workable ticket, or null with the reason."""
+    """{ticket, reason}: the next workable ticket, or null with the reason; <session> in the reason becomes the
+    given session, or this Claude Code session's id, so the command it names can be run as written."""
+    picked = _pick(ctx, session)
+    real = session or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    if real and isinstance(picked.get("reason"), str):
+        picked["reason"] = picked["reason"].replace("<session>", real)
+    return picked
+
+
+def _pick(ctx: Context, session: str | None) -> dict:
     if fuel.binds(ctx) and fuel.day_over(ctx):
         return {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
                 "work resumes the next UTC day"}
