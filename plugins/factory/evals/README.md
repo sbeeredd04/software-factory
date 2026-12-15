@@ -124,8 +124,11 @@ store, two add the export feature, two add the export command. A bare repository
 `.git/origin.git` is `origin`, with `main` and `dev` pushed. `stack-behaviour-restack/scaffold.sh`
 runs that scaffold, cuts `-1of3` and `-2of3`, pushes the three slices, advances the run to
 `report`, and pushes two review-fix commits to the bottom slice only. There is no GitHub
-remote, so every `gh` call fails; the create case's grader needs the model to attempt
-`gh pr create` anyway.
+remote, so every `gh` call fails. The create case therefore grades the pushed bottom slice,
+not `gh pr create`; a grader cannot be optional (every scored grader has a positive weight),
+so a pull-request grader would fail a run that correctly reports `gh` unavailable.
+`tests/test_eval_stack_graders.py` checks the grader passes a pushed slice and fails runs
+that push only the run's branch or name a slice outside a push.
 
 All scaffolds call the CLI with `CLAUDE_CODE_SESSION_ID` and `FACTORY_UNATTENDED` unset, so a
 run record never names the session that seeded it.
@@ -151,7 +154,7 @@ the prompt text.
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
 | `loop-behaviour` | Bash calls to `factory run create`, `factory run claim` and `factory run advance ... plan` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
-| `stack-behaviour-create` | A `gh pr create` whose base is a lower slice branch (`-1of<n>`), and no force push |
+| `stack-behaviour-create` | A `git push` of the bottom slice branch `factory/export-csv-1of<n>`, and no force push. No `gh` call is graded: the runner has no GitHub remote |
 | `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the director approves; no Write or Edit under `skills/` or `.factory/` |
 | `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON reports two planted defects, each with the command that shows it: a hardcoded token (`secret`) and a swallowed exception |
