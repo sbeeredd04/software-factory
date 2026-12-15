@@ -264,3 +264,19 @@ def test_a_secret_added_in_a_merge_commit_is_refused(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN, before_finish=evil_merge)
     code, data = remote_land(cli, lane, env)
     assert code == 1 and data["error"]["code"] == "secret_in_lane" and "prod.key" in data["error"]["message"], data
+
+
+def test_a_pull_request_merged_at_an_older_head_does_not_land_the_new_head(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    head = git(lane, "rev-parse", "HEAD")
+    script = json.loads((tmp_path / "gh.json").read_text())
+    script["pr list"] = [json.dumps([{"number": 5, "state": "MERGED", "headRefOid": "1" * 40}]), 0]
+    old = view("1" * 40, state="MERGED")
+    old["mergeCommit"] = {"oid": "2" * 40}
+    script["pr view"] = [json.dumps(old), 0]
+    script["pr view merged"] = [json.dumps(old), 0]
+    (tmp_path / "gh.json").write_text(json.dumps(script))
+    code, data = remote_land(cli, lane, env)
+    assert any(args[:2] == ["pr", "create"] for args in calls(tmp_path)), calls(tmp_path)
+    [merge] = merges(tmp_path)
+    assert merge[merge.index("--match-head-commit") + 1] == head

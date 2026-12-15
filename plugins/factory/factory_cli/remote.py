@@ -58,16 +58,19 @@ def _push(lane: Path, branch: str) -> None:
 
 
 def _pull_request(lane: Path, ticket: str, plan: dict) -> int:
-    """The open (else merged) pull request from the run's branch into the integration branch, opened when missing."""
+    """The open pull request from the run's branch into the integration branch, else the one merged at the
+    lane head, else a new one: a pull request merged at an older head does not hold this head."""
     listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "all",
-                 "--json", "number,state")
+                 "--json", "number,state,headRefOid")
     try:
         found = json.loads(listed.stdout or "[]") if listed.returncode == 0 else []
     except json.JSONDecodeError:
         found = []
-    for wanted in ("OPEN", "MERGED"):  # a merged one means the lane landed; a closed one is not reused
+    for wanted in ("OPEN", "MERGED"):  # a closed one is not reused
         for entry in found:
-            if isinstance(entry, dict) and entry.get("state") == wanted:
+            if not isinstance(entry, dict) or entry.get("state") != wanted:
+                continue
+            if wanted == "OPEN" or entry.get("headRefOid") == plan["head"]:  # merged at this head: landed
                 return int(entry["number"])
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
@@ -178,7 +181,7 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
         runs.log_event(ctx, ticket, session, "pr_opened", {"pr": plan["pr"], "lane_head": head})
     tip = _remote_tip(lane, into)
     seen = pr_tend.view(lane, plan["pr"])
-    merged = pr_tend.merged_oid(seen)
+    merged = pr_tend.merged_oid(seen, head)  # merged at an older head lands nothing of this one
     external = bool(merged) or _held_remotely(lane, head, into) or land_approve.contained(ctx, head, into)
     if not external:
         back = _send_back(ctx, plan, ticket, session, seen, tip)

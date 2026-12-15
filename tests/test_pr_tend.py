@@ -86,7 +86,7 @@ def test_a_pull_request_behind_its_base_is_pr_behind(cli, project, tmp_path):
 
 def test_a_merged_pull_request_is_found_again_rather_than_opened_anew(cli, project, tmp_path):
     lane, env, head = at_merge_ready(cli, project, tmp_path)
-    script(tmp_path, **{"pr list": [json.dumps([{"number": 7, "state": "MERGED"}]), 0],
+    script(tmp_path, **{"pr list": [json.dumps([{"number": 7, "state": "MERGED", "headRefOid": head}]), 0],
                         "pr create": ["GraphQL: No commits between dev and factory/t1\n", 1],
                         "pr view": [json.dumps(view(head, state="MERGED")), 0]})
     assert cli(lane, "run", "claim", "t1", "--session", "t2", env=UNATTENDED)[0] == 0

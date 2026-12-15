@@ -47,8 +47,11 @@ def review_on_head(data: dict) -> bool:
                and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
 
 
-def merged_oid(data: dict) -> str | None:
-    return (data.get("mergeCommit") or {}).get("oid") if data.get("state") == "MERGED" else None
+def merged_oid(data: dict, head: str | None = None) -> str | None:
+    """The merge commit of a merged pull request; with head, only when it was merged at that head."""
+    if data.get("state") != "MERGED" or (head and data.get("headRefOid") != head):
+        return None
+    return (data.get("mergeCommit") or {}).get("oid")
 
 
 def _status(where: Path, ticket: str, pr: int) -> dict:
