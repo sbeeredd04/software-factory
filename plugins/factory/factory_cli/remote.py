@@ -261,8 +261,8 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
 
 def _kept_checks(existing: dict | None) -> list[dict]:
     """The required checks the branch already has, other than factory/verify, as the PUT body takes them. The GET
-    reports checks [{context, app_id}] (app_id null: any app) and the older contexts list; the PUT reads app_id
-    -1 as any app (REST docs: update branch protection)."""
+    reports checks [{context, app_id}] and the older contexts list. An integer app_id is copied as is; a null one is
+    left out of the entry, so GitHub keeps it as it was set (never -1, which would accept the check from any app)."""
     rsc = (existing or {}).get("required_status_checks") or {}
     found = [c for c in rsc.get("checks") or [] if isinstance(c, dict) and c.get("context")]
     found += [{"context": name} for name in rsc.get("contexts") or [] if isinstance(name, str)]
@@ -270,7 +270,7 @@ def _kept_checks(existing: dict | None) -> list[dict]:
     for check in found:
         app = check.get("app_id")
         if check["context"] != CHECK and check["context"] not in kept:
-            kept[check["context"]] = {"context": check["context"], "app_id": app if isinstance(app, int) else -1}
+            kept[check["context"]] = {"context": check["context"], **({"app_id": app} if isinstance(app, int) else {})}
     return list(kept.values())
 
 

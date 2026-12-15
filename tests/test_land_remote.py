@@ -372,4 +372,4 @@ def test_remote_protect_replace_keeps_the_existing_required_checks(cli, project,
     [put] = [line for line in (tmp_path / "gh.log").read_text().splitlines() if '"PUT"' in line]
     assert json.loads(json.loads(put)["stdin"])["required_status_checks"] == {"strict": True, "checks": [
         {"context": "factory/verify", "app_id": 15368}, {"context": "lint", "app_id": 15368},
-        {"context": "build", "app_id": -1}]}
+        {"context": "build"}]}
