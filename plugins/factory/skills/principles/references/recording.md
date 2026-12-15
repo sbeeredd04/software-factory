@@ -1,51 +1,29 @@
 # Recording principles
 
-Read this in step 5, after the director has approved.
-
-Every change is one `factory intent append` call. The log is append-only: you never edit or
-delete a line. The command prints the new entry's `id` and the new `version`; note both.
-
-## Add an approved principle
+Each change is one `factory intent append`; the log is append-only, never edit or delete a
+line. Note the printed `id` and `version`. Use `--source developer` because the director
+approved it, even when you proposed it.
 
 ```bash
+# add
 factory intent append --type principle --source developer --text "<the principle, one sentence>"
-```
-
-Use `--source developer` because the director approved it, even when you proposed it.
-
-## Change a principle
-
-Append the new wording and supersede the old entry:
-
-```bash
+# change
 factory intent append --type principle --source developer --supersedes I4 --text "<new wording>"
-```
-
-The old entry stays in the log and drops out of the active list.
-
-## Retire a principle
-
-Append a note that says why, superseding the principle:
-
-```bash
+# retire
 factory intent append --type note --source developer --supersedes I4 --text "Retired principle I4: <reason>."
 ```
 
-## Resolve a pending entry
-
-A pending entry is resolved by an active entry that supersedes it. To keep the candidate,
-append it without `--pending` and with `--supersedes I<pending id>`. To drop it, append a
-`decision` entry that says so and supersedes it.
+Resolve a pending entry by superseding it: to keep the candidate, append it without
+`--pending` and with `--supersedes I<pending id>`; to drop it, append a `decision` entry
+saying so that supersedes it.
 
 ## Refusals
 
-- `unknown_id`: the id in `--supersedes` is not in the log. Run `factory intent show` and use
-  an id from it.
-- `invalid_text`: the text is empty. Write the principle as one sentence.
-- `corrupt_json`: the log has a bad line. Stop and report the line number from the message;
-  do not edit the log.
+- `unknown_id`: take the id from `factory intent show`.
+- `invalid_text`: write the principle as one sentence.
+- `corrupt_json`: stop and report the line number; do not edit the log.
 
 ## Finish
 
-Run `factory intent render`, then `factory intent show`, and check that the active principles
-are what the director approved.
+Run `factory intent render`, then `factory intent show`; check the active principles match
+what the director approved.

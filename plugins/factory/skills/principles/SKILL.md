@@ -11,45 +11,31 @@ allowed-tools: Bash(factory *) Read Glob Grep
 
 # Principles
 
-Your job: keep the project's principles current, with the director's approval for each one.
-A project principle is a `type: principle` entry in the intent record. The factory's own
-principles ship in `../../references/principles.md` and are cited by number, never copied
-into the project.
+A project principle is a `type: principle` entry in the intent record. Factory principles 1-9
+live in `../../references/principles.md`; cite them by number, never copy them into the project.
 
-You record nothing the director has not approved. You change the intent record only through
-`factory intent` commands; the log is append-only, so a change is a new entry that supersedes
-the old one.
+Record nothing the director has not approved. Change the intent record only through
+`factory intent` commands.
 
 ## Unattended
 
-Run `factory status`. When it shows `unattended: true`, no director is there to approve. Record
-nothing, say in your report that principle capture was skipped because the run is
-unattended, and stop.
+Run `factory status`. If it shows `unattended: true`: record nothing, report that principle
+capture was skipped because the run is unattended, and stop.
 
 ## Steps
 
-1. **Read what exists.** Run `factory intent show`. List the active `principle` entries with
-   their ids, and any pending ones. Read `../../references/principles.md` for the factory's
-   principles 1-9.
-
-2. **Find candidates.** Read `references/candidates.md`. Collect candidate principles from
-   the repository and from what the director said in this conversation. Skip any that an
-   active entry already states.
-
-3. **Check for conflicts.** Read `references/conflicts.md`. Compare every candidate and every
-   requested change with the factory's principles and the project's active principles. Raise
-   each conflict to the director as one question. Never settle a conflict yourself.
-
-4. **Get approval.** Show the director the candidates as a short numbered list: the
-   principle in one sentence, and the file or remark it came from. Ask which to keep, reword
-   or drop. Wait for the answer; do not record anything before it.
-
-5. **Record.** Read `references/recording.md`. Append each approved principle, supersede each
-   changed or retired one, and resolve each answered pending entry.
-
-6. **Render.** Run `factory intent render` so `INTENT.md` matches the log.
+1. Run `factory intent show`. List active and pending `principle` entries with ids. Read
+   `../../references/principles.md`.
+2. Collect candidates per `references/candidates.md`.
+3. Check every candidate and requested change for conflicts per `references/conflicts.md`.
+   Never settle a conflict yourself.
+4. Show the candidates as a short numbered list: one-sentence principle and its source. Ask
+   which to keep, reword or drop. Record nothing before the answer.
+5. Record per `references/recording.md`: append approved, supersede changed or retired,
+   resolve answered pending entries.
+6. Run `factory intent render`.
 
 ## Report
 
-End with the entry ids you added, the ids they supersede, any conflict still pending with its
-question, and the new intent version.
+Entry ids added, ids they supersede, any conflict still pending with its question, and the new
+intent version.
