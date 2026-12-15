@@ -126,24 +126,60 @@ def test_subagent_transcripts_are_charged_too_each_once(cli, project, tmp_path):
     assert fuel(cli, project)["runs"]["t1"]["usd"] == 48.0  # main 24 + subagent 24, each once
 
 
-def test_the_ledger_keeps_few_transcript_offsets(project, tmp_path, monkeypatch):
-    """One entry per file read; settled sessions and all but the newest KEEP others are dropped."""
-    from factory_cli import fuel
+def session(tmp_path: Path, name: str, subagents: int = 0) -> Path:
+    main = tmp_path / f"{name}.jsonl"
+    main.write_text(json.dumps(entry(f"{name}_main")) + "\n", encoding="utf-8")
+    folder = tmp_path / name / "subagents"
+    folder.mkdir(parents=True)
+    for n in range(subagents):
+        (folder / f"agent-{n}.jsonl").write_text(json.dumps(entry(f"{name}_sub{n}")) + "\n", encoding="utf-8")
+    return main
+
+
+def in_process(project: Path, monkeypatch):
     from factory_cli.common import Context
 
     monkeypatch.setenv("FACTORY_NOW", DAY["FACTORY_NOW"])
-    ctx = Context(project=project, plugin_root=Path("."))
     (project / ".factory").mkdir(exist_ok=True)
-    for n in range(fuel.KEEP + 10):
-        log = tmp_path / f"s{n}.jsonl"
-        log.write_text(json.dumps(entry(f"m{n}")) + "\n", encoding="utf-8")
-        fuel.charge(ctx, {"session_id": f"s{n}", "transcript_path": str(log)}, [])
+    return Context(project=project, plugin_root=Path("."))
+
+
+def test_another_session_stopping_does_not_cost_a_busy_session_its_offsets(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    busy, other = session(tmp_path, "a", 60), session(tmp_path, "b")
+    fuel.charge(ctx, {"session_id": "a", "transcript_path": str(busy)}, [])
+    fuel.charge(ctx, {"session_id": "b", "transcript_path": str(other)}, [])
+    spent = fuel.ledger(ctx)["days"]["2026-12-14"]["usd"]
+    fuel.charge(ctx, {"session_id": "a", "transcript_path": str(busy)}, [])
+    assert fuel.ledger(ctx)["days"]["2026-12-14"]["usd"] == spent
+
+
+def test_offsets_expire_after_a_week_and_settle_drops_ids(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    old = session(tmp_path, "old")
+    fuel.charge(ctx, {"session_id": "old", "transcript_path": str(old)}, [])
+    monkeypatch.setenv("FACTORY_NOW", "2026-12-22T10:00:00Z")
+    new = session(tmp_path, "new")
+    fuel.charge(ctx, {"session_id": "new", "transcript_path": str(new)}, [])
     kept = fuel.ledger(ctx)["transcripts"]
-    assert len(kept) == fuel.KEEP + 1 and str(tmp_path / "s0.jsonl") not in kept, len(kept)
-    last = str(tmp_path / f"s{fuel.KEEP + 9}.jsonl")
-    assert last in kept
-    assert fuel.settle(ctx, f"s{fuel.KEEP + 9}", 1.0)
-    assert fuel.ledger(ctx)["transcripts"][last].keys() == {"offset", "session"}
+    assert str(old) not in kept and str(new) in kept, list(kept)
+    assert fuel.settle(ctx, "new", 1.0)
+    assert set(fuel.ledger(ctx)["transcripts"][str(new)]) == {"offset", "session", "at"}
+
+
+def test_at_most_keep_files_other_offsets_are_kept(project, tmp_path, monkeypatch):
+    from factory_cli import fuel
+
+    ctx = in_process(project, monkeypatch)
+    monkeypatch.setattr(fuel, "KEEP_FILES", 5)
+    for n in range(8):
+        fuel.charge(ctx, {"session_id": f"s{n}", "transcript_path": str(session(tmp_path, f"s{n}"))}, [])
+    kept = fuel.ledger(ctx)["transcripts"]
+    assert len(kept) == 6 and str(tmp_path / "s0.jsonl") not in kept, list(kept)
 
 
 def test_one_session_with_many_subagents_keeps_a_small_ledger(project, tmp_path, monkeypatch):
