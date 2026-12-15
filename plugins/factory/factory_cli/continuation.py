@@ -11,7 +11,9 @@ session, so a person working beside an agent is never held by the agent's claims
 3. unattended, when `factory next` returns a ticket or the queue holds a new workable ticket.
 The session id changes on /clear and may differ after --continue, so a session working inside a
 claimed run's lane (the claim's worktree, or a worktree on the run's branch) also owns it; the
-main checkout never counts, so a person working there is not held.
+main checkout never counts, so a person working there is not held. A session that owns a run
+only that way and is not marked unattended (a person's, or an attended agent's after /clear) is
+held at most once per turn, told that an autopilot run owns the lane.
 
 Block cap (hooks reference: after 8 consecutive continuations the platform overrides the block,
 and the count resets each time Claude calls a tool). On a Stop with `stop_hook_active` the hook
@@ -76,6 +78,11 @@ def owned(ctx: Context, host: str, cwd: str | None = None) -> list[dict]:
     return found
 
 
+def _host_owns(ctx: Context, record: dict, host: str) -> bool:
+    lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"]) or {}
+    return bool(host) and lock.get("host_session") == host
+
+
 def _queue_work(ctx: Context) -> str | None:
     folder = ctx.project / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
     if not folder.is_dir():
@@ -99,10 +106,19 @@ def reason(ctx: Context, event: dict) -> str | None:
                 "the report, and continue. Only a class-I action (factory authority show) is asked: park with a "
                 "question rendered by factory ask.")
     active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]
-    if active:
-        run = active[0]
+    host = str(event.get("session_id") or "")
+    claimed = [r for r in active if _host_owns(ctx, r, host)]
+    if claimed or (active and alone):
+        run = (claimed or active)[0]
         return (f"Run {run['ticket']} is claimed and in {run['phase']}; continue it with the loop "
                 f"(factory run show {run['ticket']}), or park it with a five-line ask from factory ask.")
+    if active:  # held only by working in the lane, and not marked: a person's session, at most once a turn
+        if event.get("stop_hook_active"):
+            return None
+        run = active[0]
+        return (f"An autopilot run owns this lane: run {run['ticket']} is in {run['phase']}. If this session is "
+                f"that run's agent, pick it up with factory run show {run['ticket']}; if not, stop here and "
+                "leave the lane to it.")
     if not alone:
         return None
     picked = next_mod.pick(ctx)
