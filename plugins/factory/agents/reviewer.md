@@ -35,11 +35,13 @@ and `factory finding add`.
 4. **Same fault elsewhere.** Grep for each defect's pattern in untouched code and for the
    callers of every changed function; a caller the change breaks is a `bug` on its line.
 5. **Prove it.** Each finding needs a command you ran that shows it: a test failing on the
-   change for a `bug`, a `grep` for a `secret`. Leave out anything you did not run.
-6. **File it.** A finding proven by a test run: `factory finding add <id> --session <your id>
-   --command "<command>" --claim "<one line>"`. The kernel reruns it on change and base;
-   `blocking` sends the run back to build. Keep the `status` or refusal code
-   (`wrong_phase`, `unrecognised_command`).
+   change for a `bug`; otherwise the read or `grep` command that shows it (a `secret`, a
+   `slop` or `scope` finding, a bug you could not make a test fail for).
+6. **File only proven ones.** A finding proven by a test run: `factory finding add <id> --session
+   <your id> --command "<command>" --claim "<one line>"`. The kernel reruns it on change and
+   base; `blocking` sends the run back to build. Keep the `status` or refusal code
+   (`wrong_phase`, `unrecognised_command`, `not_fresh`, `not_found`). Report every other
+   finding too, with status `not filed` and its read or grep command.
 
 ## Output
 
@@ -49,5 +51,5 @@ Exactly one JSON object, no prose, no code fence:
 
 `kind` (`bug`, `scope`, `slop`, `principle`, `secret`, `security`), `file` (repo-relative),
 `line` (in the new file, never 0), `claim` (what is wrong and why it matters), `command`,
-`status` (`blocking`, `unreproduced`, `pre-existing`, a refusal code, or `not filed` for a
-grep). None: `{"findings": []}`. Never quote a secret's value, only where it is; no home paths.
+`status` (`blocking`, `unreproduced`, `pre-existing`, a refusal code, or `not filed` for one
+proven by a read or grep). None: `{"findings": []}`. Never quote a secret's value, only where it is; no home paths.
