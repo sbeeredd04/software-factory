@@ -4,13 +4,16 @@ A run claimed unattended without authority.merge_integration stops at merge-read
 stays in integrate. Two ways move it on, both checked by `factory next` and `factory land`:
 
 - `factory land ID --approve`, from the director's own shell, records a one-shot approval of the
-  lane head that stopped at merge-ready. It is refused in an unattended process, without a
+  lane head that stopped at merge-ready; `land --remote` then merges its pull request (unattended
+  landing is remote-only, remote_only(), so a local land refuses with remote_required, and with no
+  remote there is nothing to approve). It is refused in an unattended process, without a
   terminal on stdin, and while autopilot is active (active()); the guard denies it in a marked
   session. An approval also counts only while autopilot is not active, so a marked session that
   drops its session id cannot approve its own merge and land it: while autopilot runs, the
   director approves by merging (the pull request on GitHub, or a merge commit locally), which
-  land records as landed externally. Neither check is a hard gate (a process can write kernel
-  state or open a pseudo-terminal); branch protection is (remote.py). The approval lives in .factory/autopilot/approvals.json, kernel
+  land records as landed externally. Neither check is a hard gate: no local check stops a
+  determined agent running as the same user on the same host. The gate is branch protection
+  with an agent token that has no admin and no workflow permission (remote.py). The approval lives in .factory/autopilot/approvals.json, kernel
   state a lane cannot carry (land refuses it), holds only while the lane head is unchanged, and is
   cleared when the run lands.
 - Landed externally: the integration branch already contains the lane head (someone merged it
@@ -60,6 +63,27 @@ def active(ctx: Context, ignore: str | None = None) -> bool:
         if lock.get("unattended") is True and not claims.expired(lock):
             return True
     return False
+
+
+def remote_only(ctx: Context, ticket: str) -> bool:
+    """Unattended landing is remote-only: this process or session is unattended, any session is
+    marked (an unreadable store counts), or the run or its claim was ever unattended. Never raises."""
+    if project.unattended(ctx):
+        return True
+    try:
+        if autopilot.marked(ctx):
+            return True
+        record = runs.load(ctx, ticket) or {}
+        lock = claims.read_lock(runs.runs_dir(ctx), ticket) or {}
+    except (FactoryError, OSError):
+        return True
+    return record.get("unattended") is True or lock.get("unattended") is True
+
+
+def has_remote(ctx: Context) -> bool:
+    """The checkout has a git remote; an unreadable answer counts as one."""
+    proc = subprocess.run(["git", "-C", str(ctx.project), "remote"], capture_output=True, text=True)
+    return proc.returncode != 0 or bool(proc.stdout.strip())
 
 
 def approved(ctx: Context, ticket: str, head: str | None) -> bool:
@@ -117,6 +141,10 @@ def approve(ctx: Context, ticket: str) -> dict:
     if not authority.merge_ready(record) or not head:
         raise FactoryError("not_merge_ready", f"run '{ticket}' is in {record['phase']} and not at merge-ready; "
                            "only a verified run that land stopped at merge-ready can be approved")
+    if remote_only(ctx, ticket) and not has_remote(ctx):
+        raise FactoryError("remote_required", f"run '{ticket}' was claimed unattended, so it lands only through a "
+                           "pull request, and this project has no remote: merge the lane with a merge commit "
+                           "and land records it as landed externally")
     _update(ctx, lambda table: table.__setitem__(ticket, {"lane_head": head, "at": now()}))
     return {"ticket": ticket, "approved": True, "lane_head": head}
 

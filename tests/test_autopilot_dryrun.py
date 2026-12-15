@@ -12,10 +12,12 @@ import json
 import os
 import shutil
 import stat
+import sys
 from pathlib import Path
 
 from conftest import git
 from factory_cli import ask
+from test_land_remote import FAKE, GREEN
 
 UNATTENDED = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "dry-run"}
 TIMEOUT = ("--timeout", "30")
@@ -44,6 +46,20 @@ def git_shim(tmp: Path) -> tuple[dict, Path]:
     shim.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{log}"\nexec "{shutil.which("git")}" "$@"\n', encoding="utf-8")
     shim.chmod(shim.stat().st_mode | stat.S_IEXEC)
     return {**UNATTENDED, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}, log
+
+
+def fake_gh(tmp: Path) -> dict:
+    """A gh on PATH that opens pull request 7 and reports factory/verify green; it merges nothing."""
+    folder = tmp / "gh-bin"
+    folder.mkdir()
+    gh = folder / "gh"
+    gh.write_text(FAKE.format(python=sys.executable), encoding="utf-8")
+    gh.chmod(0o755)
+    opened = json.dumps({"state": "OPEN", "mergeStateStatus": "CLEAN", "latestReviews": [], "mergeCommit": None})
+    script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": GREEN,
+              "pr merge": ["", 0], "pr view": [opened, 0], "pr view merged": [opened, 0]}
+    (tmp / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    return {"FAKE_GH": str(tmp / "gh.json"), "FAKE_GH_LOG": str(tmp / "gh.log"), "GH_BIN": str(folder)}
 
 
 def prepare(cli, project: Path, remote: Path) -> None:
@@ -102,6 +118,8 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     prepare(cli, project, remote)
     backlog(project, sentinel)
     env, argv_log = git_shim(tmp_path)
+    gh = fake_gh(tmp_path)
+    env = {**env, "PATH": f"{gh.pop('GH_BIN')}{os.pathsep}{env['PATH']}", **gh}
 
     refused = cli(project, "queue", "claim", "w1", env=env)  # never pulled: nothing to claim yet
     assert refused[0] == 1
@@ -119,6 +137,8 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
         assert cli(project, "next", "--session", expected, env=env)[1]["ticket"] == expected
         lanes[expected] = work(cli, project, env, expected, name)
         code, data, _ = cli(lanes[expected], "land", expected, "--session", expected, *TIMEOUT, env=env)
+        assert code == 1 and data["error"]["code"] == "remote_required", data  # unattended lands only remotely
+        code, data, _ = cli(lanes[expected], "land", expected, "--session", expected, "--remote", env=env)
         assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
         assert cli(project, "queue", "status", expected, "merge-ready", env=env)[0] == 0
 
@@ -126,6 +146,8 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     assert code == 0, data
     stripped = {**env, "FACTORY_UNATTENDED": "0", "CLAUDE_CODE_SESSION_ID": "elsewhere"}  # the claim stays unattended
     code, data, _ = cli(lanes["w1"], "land", "w1", "--session", "w1", *TIMEOUT, env=stripped)
+    assert code == 1 and data["error"]["code"] == "remote_required", data
+    code, data, _ = cli(lanes["w1"], "land", "w1", "--session", "w1", "--remote", env=stripped)
     assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
 
     nothing = cli(project, "next", env=env)[1]
@@ -137,12 +159,13 @@ def test_five_ticket_unattended_dry_run(cli, project: Path, tmp_path: Path):
     for ticket in ("w1", "w2"):
         assert cli(project, "next", env=env)[1]["ticket"] == ticket
         cli(lanes[ticket], "run", "claim", ticket, "--session", ticket, env=env)
-        code, data, _ = cli(lanes[ticket], "land", ticket, "--session", ticket, *TIMEOUT, env=env)
+        code, data, _ = cli(lanes[ticket], "land", ticket, "--session", ticket, "--remote", env=env)
         assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
         written = cli(project, "queue", "status", ticket, "merged to integration", "--session", ticket, env=env)[1]
         assert written["written_back"] is True, written
-    git(project, "push", "-q", "origin", "dev")
-    assert {"one.txt", "two.txt"} <= set(git(remote, "ls-tree", "--name-only", "dev").split())
+    merged = [json.loads(line)["args"] for line in (tmp_path / "gh.log").read_text().splitlines()]
+    assert sum(args[:2] == ["pr", "merge"] for args in merged) == 2  # through the server's gate only
+    assert "one.txt" not in git(project, "ls-tree", "--name-only", "dev")
 
     shown = cli(project, "queue", "show", env=env)[1]
     statuses = {t: e.get("status") for t, e in shown["items"].items()}

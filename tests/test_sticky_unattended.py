@@ -42,13 +42,15 @@ def test_an_attended_takeover_after_expiry_inherits_unattended(cli, project):
     assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
 
 
-def test_with_the_grant_a_sticky_run_still_lands(cli, project):
+def test_with_the_grant_a_sticky_run_still_lands_only_through_a_pull_request(cli, project):
     lane = unattended_lane(cli, project)
     cli(lane, "run", "release", "t1", "--session", "t1")
     grant(project)
     cli(lane, "run", "claim", "t1", "--session", "t1")
+    tip = git(project, "rev-parse", "HEAD")
     code, data, _ = cli(lane, "land", "t1", "--session", "t1", *TIMEOUT)
-    assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
+    assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data  # no remote: the director merges
+    assert git(project, "rev-parse", "HEAD") == tip
 
 
 def test_an_attended_next_skips_a_sticky_merge_ready_run(cli, project):

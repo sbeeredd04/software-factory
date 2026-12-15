@@ -13,6 +13,11 @@ back to build as a failed verify would (attempts +1, parked when the budget is s
 One lock in the shared state serializes lands, and a run is marked done before the lock is
 released, so the next land's T1 set already holds it. A journal names the merge in flight: the
 next land aborts a merge that a killed land left behind, and refuses one that land did not start.
+
+Unattended landing is remote-only (land_approve.remote_only): a local land of such a run merges
+nothing. With a remote it refuses (remote_required) so the merge goes through the pull request and
+branch protection (remote.py); with none it records merge-ready for the director's merge commit.
+A lane head the integration branch already holds still lands, as landed externally.
 """
 
 from __future__ import annotations
@@ -236,10 +241,16 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             "mismatch as its question"))
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
+    external = land_approve.contained(ctx, plan["head"], plan["into"])
+    remote_only = not external and land_approve.remote_only(ctx, ticket)
+    if remote_only and land_approve.has_remote(ctx):
+        raise FactoryError("remote_required", f"run '{ticket}' is unattended, or autopilot has a marked session, "
+                           f"so it lands only through a pull request: factory land {ticket} --session {session} --remote")
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
     approved = land_approve.approved(ctx, ticket, plan["head"])
-    external = land_approve.contained(ctx, plan["head"], plan["into"])
+    if remote_only:
+        return _merge_ready(ctx, ticket, session, plan)  # no remote: the director merges the lane
     if not (approved or external or authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))):
         return _merge_ready(ctx, ticket, session, plan)
     plan.update(approved=approved, external=external)
@@ -261,13 +272,14 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
 
 
 def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
-    """Unattended without the merge grant (D1 approved; the grant is the director's): record merge-ready, release, leave the run in integrate."""
+    """A remote-only run in a project with no remote: record merge-ready, release, leave the run in integrate
+    for the director's merge commit (land then records it as landed externally)."""
     runs.log_event(ctx, ticket, session, "merge_ready", {"into": plan["into"], "lane_head": plan["head"],
                                                          "binding": plan["binding"]})
     runs.release(ctx, ticket, session)
     return {
-        "next_step": (f"merge-ready: authority.merge_integration is off, so {ticket} waits in integrate for the "
-                      "director's merge; write its status back, then run factory next"),
+        "next_step": (f"merge-ready: unattended landing is remote-only and this project has no remote, so {ticket} "
+                      "waits in integrate for the director's merge commit; write its status back, then run factory next"),
         "ticket": ticket, "session": session, "landed": False, "merge_ready": True, "phase": "integrate",
         "into": plan["into"], "merge": None, "tip_before": _out(plan["target"], "rev-parse", "HEAD"),
         "lane_head": plan["head"], "binding": plan["binding"], "conflicts": [], "question": None,
@@ -306,6 +318,6 @@ def register(sub: argparse._SubParsersAction) -> None:
                           "with; refused in an unattended session, without a terminal, and while autopilot is active")
     parser.add_argument("--remote", action="store_true",
                         help="land through a pull request: push the lane, open the pull request, merge it only "
-                             "when factory/verify is green")
+                             "when factory/verify is green; the only way an unattended run merges")
     parser.add_argument("--timeout", type=int, help="seconds for each feature test; default checks.timeout_seconds")
     parser.set_defaults(func=_handle)

@@ -63,7 +63,7 @@ def test_unattended_land_without_the_grant_stops_at_merge_ready(cli, project: Pa
     assert nxt["ticket"] is None and "merge-ready" in nxt["reason"]
 
 
-def test_with_the_grant_the_merge_ready_run_lands(cli, project: Path):
+def test_with_the_grant_the_merge_ready_run_is_offered_but_lands_only_remotely(cli, project: Path):
     integration(cli, project)
     lane = start(cli, project, "t1", "grep -qx new value.txt")
     finish(cli, lane, "t1", {"value.txt": "new\n"})
@@ -72,4 +72,4 @@ def test_with_the_grant_the_merge_ready_run_lands(cli, project: Path):
     assert cli(project, "next", env=UNATTENDED)[1]["ticket"] == "t1"
     cli(lane, "run", "claim", "t1", "--session", "t1")
     code, data, _ = cli(lane, "land", "t1", "--session", "t1", env=UNATTENDED)
-    assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
+    assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data  # no remote

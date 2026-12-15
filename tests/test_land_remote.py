@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from conftest import git
-from test_authority import UNATTENDED
+from test_authority import UNATTENDED, grant
 from test_land import finish, integration, record, start
 from test_unattended_session import AUTOPILOT, guard, mark
 
@@ -134,6 +134,32 @@ def test_unattended_without_the_grant_opens_the_pull_request_and_stops_at_merge_
     assert code == 0 and (data["merge_ready"], data["pr"]) == (True, 7), data
     assert merges(tmp_path) == []
     assert record(project, "t1")["phase"] == "integrate"
+
+
+def test_unattended_with_the_grant_merges_only_through_the_pull_request(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=UNATTENDED)[0] == 0
+    grant(project)
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", env=UNATTENDED)
+    assert code == 1 and data["error"]["code"] == "remote_required", data
+    code, data = remote_land(cli, lane, env, UNATTENDED)
+    assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
+    assert len(merges(tmp_path)) == 1
+
+
+def test_unattended_seal_lands_through_the_pull_request(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=UNATTENDED)[0] == 0
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1", env={**env, **UNATTENDED})
+    assert code == 0 and (data["land"]["merge_ready"], data["land"]["pr"]) == (True, 7), data
+
+
+def test_unattended_a_local_merge_does_not_count_as_landed_remotely(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=UNATTENDED)[0] == 0
+    git(project, "merge", "-q", "--no-ff", "-m", "local merge", "factory/t1")
+    code, data = remote_land(cli, lane, env, UNATTENDED)
+    assert code == 0 and (data["landed"], data["merge_ready"]) == (False, True), data
 
 
 def test_the_lane_is_never_force_pushed(cli, project, tmp_path):

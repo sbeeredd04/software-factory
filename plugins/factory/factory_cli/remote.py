@@ -182,7 +182,8 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     tip = _remote_tip(lane, into)
     seen = pr_tend.view(lane, plan["pr"])
     merged = pr_tend.merged_oid(seen, head)  # merged at an older head lands nothing of this one
-    external = bool(merged) or _held_remotely(lane, head, into) or land_approve.contained(ctx, head, into)
+    held_here = land_approve.contained(ctx, head, into) and not land_approve.remote_only(ctx, ticket)
+    external = bool(merged) or _held_remotely(lane, head, into) or held_here  # unattended: the server's word only
     if not external:
         back = _send_back(ctx, plan, ticket, session, seen, tip)
         if back:

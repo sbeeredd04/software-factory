@@ -2,7 +2,8 @@
 
 It records the report. In a lane (approved by the director, 2026-12-13) done means landed: seal hands the
 run to `factory land` (land.py), which merges it into the integration branch, checks the merged
-tree and only then marks it done. Otherwise, when the project has no git remote, it moves the
+tree and only then marks it done; an unattended run with a remote goes to `factory land --remote`
+(remote.py) instead, since unattended landing is remote-only. Otherwise, when the project has no git remote, it moves the
 run to done and releases the claim. It does not push, it does not open a pull request, and it
 does not call `factory next`; the loop does (AD-16). A remote leaves the run in integrate.
 """
@@ -12,7 +13,8 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import binding, findings, land, runs, trailers
+from factory_cli import binding, findings, land, land_approve, runs, trailers
+from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
 
 
@@ -63,7 +65,11 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     remote = _has_remote(ctx)
     if runs.lane_run(ctx, record):
         report = _report(record, remote, lane=True)
-        landing = land.land(ctx, ticket, session, report=report)
+        if remote and land_approve.remote_only(ctx, ticket):  # unattended landing is remote-only
+            runs.log_event(ctx, ticket, session, "report", report)
+            landing = land_remote.land(ctx, ticket, session)
+        else:
+            landing = land.land(ctx, ticket, session, report=report)
         return {
             "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
             "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
