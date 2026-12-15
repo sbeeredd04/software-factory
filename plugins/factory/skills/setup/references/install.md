@@ -7,7 +7,7 @@ Read this after `factory setup` runs (step 1).
 `factory setup` is safe to run again. It only adds what is missing.
 
 - It creates `.factory/` with `intent/`, `tickets/`, `runs/`, `cache/`, an empty
-  `intent/log.jsonl`, a `.gitignore` for locks and cache, and `overrides.toml`.
+  `intent/log.jsonl`, a `.gitignore` for locks, cache and the autopilot session marks (rerunning setup adds lines an older one lacks), and `overrides.toml`.
 - It creates `overrides.toml` once and never rewrites it. The project owns that file;
   only `factory config set-checks` rewrites its `[checks]` table.
 - It merges the permission profile and the factory marketplace into the project's

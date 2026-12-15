@@ -119,3 +119,23 @@ def test_os_error_reported_as_internal(cli, project):
     (project / ".factory" / "intent").write_text("not a directory", encoding="utf-8")
     code, data, _ = cli(project, "intent", "append", "--type", "note", "--text", "x")
     assert code == 1 and data["error"]["code"] == "internal"
+
+
+# ---------- the session marks stay out of git ----------
+
+def ignored(project: Path, rel: str) -> bool:
+    import subprocess
+    return subprocess.run(["git", "check-ignore", "-q", rel], cwd=project).returncode == 0
+
+
+def test_setup_keeps_the_session_marks_out_of_git(cli, project):
+    ok(cli, project, "setup")
+    assert ignored(project, ".factory/autopilot/sessions.json")
+
+
+def test_setup_adds_missing_ignore_lines_to_an_older_install(cli, project):
+    (project / ".factory").mkdir()
+    (project / ".factory" / ".gitignore").write_text("runs/*.lock\ncache/\nmine/\n", encoding="utf-8")
+    ok(cli, project, "setup")
+    assert ignored(project, ".factory/autopilot/sessions.json")
+    assert (project / ".factory" / ".gitignore").read_text().splitlines()[:3] == ["runs/*.lock", "cache/", "mine/"]

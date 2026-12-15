@@ -18,7 +18,7 @@ from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SET
 INSTALLED_SCHEMA = 1
 DEFAULT_REPO = "sbeeredd04/software-factory"
 DIRS = ("intent", "tickets", "runs", "cache")
-GITIGNORE = "runs/*.lock\ncache/\n"
+GITIGNORE = "runs/*.lock\ncache/\nautopilot/\n"
 OVERRIDES_TEMPLATE = """\
 # Project overrides for the Software Factory (ARCHITECTURE.md AD-5).
 # This file belongs to the project. Setup creates it once and never rewrites it.
@@ -48,7 +48,8 @@ def _rel(ctx: Context, path: Path) -> str:
 
 
 def _ensure_state(ctx: Context) -> list[str]:
-    """Create missing dirs and files under .factory/; never rewrite one that exists."""
+    """Create missing dirs and files under .factory/; never rewrite one that exists, except to add
+    the kernel's missing ignore lines to .factory/.gitignore."""
     created: list[str] = []
     for name in DIRS:
         path = ctx.state / name
@@ -61,7 +62,17 @@ def _ensure_state(ctx: Context) -> list[str]:
         if not path.exists():
             atomic_write(path, text)
             created.append(_rel(ctx, path))
+    _add_ignore_lines(ctx.state / ".gitignore")
     return created
+
+
+def _add_ignore_lines(path: Path) -> None:
+    """Append the kernel's ignore lines an older install lacks; keep the director's own lines."""
+    text = path.read_text(encoding="utf-8")
+    have = set(text.splitlines())
+    missing = [line for line in GITIGNORE.splitlines() if line not in have]
+    if missing:
+        atomic_write(path, text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(missing) + "\n")
 
 
 def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict) -> bool:

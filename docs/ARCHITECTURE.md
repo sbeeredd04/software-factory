@@ -123,7 +123,7 @@ Dependency rules:
 .factory/
   overrides.toml          # project-owned; setup creates it once and never rewrites it; config set-checks rewrites only [checks]
   authority.toml          # the director's grants and integration branch; kernel-protected, written by hand only, never by a command
-  autopilot/sessions.json # the Claude Code sessions the autopilot launcher marked unattended; only ever added to
+  autopilot/sessions.json # the Claude Code sessions the autopilot launcher marked unattended; ignored by git (setup's .gitignore)
   installed.json          # schema, core_version, settings_added (what setup merged into .claude/settings.json)
   intent/log.jsonl        # append-only intent entries
   intent/INTENT.md        # rendered from log.jsonl; never edited by hand
