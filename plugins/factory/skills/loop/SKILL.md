@@ -45,8 +45,8 @@ says `reviewer` is `advisory`.
    say so. Then make the change, and add or edit
    a test in the project's style that fails without it and passes with it; run it. Verify runs
    each test file the diff adds or edits on the base and on the change; with no such test it
-   fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
-   (never `.factory/`) and `git commit -m "<type>(<scope>): <what>"`. Then
+   fails with `discriminate`. `git add <paths>` (never `.factory/`), read
+   `git diff --cached` for secrets, then `git commit -m "<type>(<scope>): <what>"`. Then
    `factory verify <id> --session <session>`; phase `integrate` goes to
    `factory seal <id> --session <session>`. Read `references/build.md` for a
    `kind: bug` ticket (commit the reproduction first), a `kind: spike`, or any retry.

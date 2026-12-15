@@ -9,7 +9,7 @@ description: >-
 allowed-tools: >-
   Bash(factory *), Bash(date -u +%Y%m%dT%H%M%SZ), Read, Grep, Glob, Write, Edit, Agent, Bash(git status *),
   Bash(git diff *), Bash(git log *), Bash(git show *), Bash(git switch *), Bash(git add *), Bash(git commit *),
-  Bash(git merge *)
+  Bash(git merge *), Bash(git restore --staged *)
 ---
 
 # Start
@@ -60,8 +60,8 @@ whether the new rule or state must also hold there; change it or say why not, an
 
 **5. End only through factory verify.** Add or edit a test in the project's style that fails on
 the base and passes on the change (run by setup's test command, else `python3 <file>`); without
-one verify fails with `discriminate`. On begin's branch, read `git diff --cached` for secrets,
-`git add <paths>` (never `.factory/`), commit, run `factory verify <id> --session <session>`, read all its JSON.
+one verify fails with `discriminate`. On begin's branch, `git add <paths>` (never `.factory/`),
+read `git diff --cached` for secrets (unstage any with `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
 Pass: when verify says `reviewer` is `advisory`, one `factory:reviewer` first (a `blocking`
 finding it files puts the run back in build); then `factory seal <id> --session <session>`; with a remote, invoke `factory:loop` with the ticket
 id to integrate; in a lane seal lands it and its `land.next_step` says what follows. Fail in phase
