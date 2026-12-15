@@ -18,7 +18,8 @@ its phase and skip to step 4.
 2. Follow-up ticket (`source` says `follow-up of <old id>`) whose PR is still open: use the old
    run's branch, `git rev-parse origin/<old branch>` as base, `--branch <old branch>`, and
    switch to it instead of cutting a new one.
-3. `factory run create <id> --branch factory/<id> --base-sha <sha>` (`--max-attempts` only when
+3. `factory run create <id> --branch factory/<id> --base-sha <sha>` (a branch never equal to
+   `default_branch` or `integration_branch`) (`--max-attempts` only when
    the ticket names a budget), then `git switch -c factory/<id> <sha>`. Local changes block
    it: show `git status --short` and escalate with one question.
 
