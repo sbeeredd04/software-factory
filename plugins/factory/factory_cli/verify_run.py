@@ -29,7 +29,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    binding, config, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile,
+    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile,
     runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -388,6 +388,8 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         record = _record(ctx, ticket, session, outcome, evidence)
     stored = record.get("tier", "low")
     limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")
+    if limits == "advisory":
+        runs.log_event(ctx, ticket, session, assume.DUE, {"base": start})  # so a list nobody makes is reported as missing
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]

@@ -49,6 +49,7 @@ def _report(record: dict, remote: bool, lane: bool = False) -> dict:
         "attempts": record.get("attempts", 0),
         "assumptions": assume.texts(record),
         "limits": assume.texts(record, limit=True),
+        "limits_missing": assume.missing(record),
         "remote": remote,
         "summary": summary,
     }

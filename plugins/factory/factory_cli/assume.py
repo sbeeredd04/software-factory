@@ -27,6 +27,7 @@ from factory_cli.common import Context, FactoryError, parse_time
 
 EVENT = "assumption"
 LIMITS = "limits"
+DUE = "limits_due"  # verify asked for a list of limits
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
 _LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
@@ -59,6 +60,14 @@ def _limits(record: dict) -> list[dict]:
     return found if stands else []
 
 
+def missing(record: dict) -> bool:
+    """True when verify asked for a list of limits with its last verdict and none was recorded since."""
+    for entry in reversed(record.get("history") or []):
+        if entry.get("event") in (DUE, LIMITS, "verdict"):
+            return entry["event"] == DUE
+    return False
+
+
 def outdated(record: dict) -> bool:
     """True when the latest list names a limit and a verdict came after it: a new list is due."""
     found, stands = _list(record)
@@ -71,7 +80,8 @@ def texts(record: dict, limit: bool = False) -> list[str]:
 
 def sentence(record: dict) -> str:
     """What seal's summary says; empty when the run assumed nothing and added no limit."""
-    said = (("Assumed", texts(record)), ("Limits added", texts(record, limit=True)))
+    limits = texts(record, limit=True) or ["not listed"] * missing(record)  # nobody looked is not nothing found
+    said = (("Assumed", texts(record)), ("Limits added", limits))
     return "".join(f" {name}: {'; '.join(text.rstrip('.') for text in lines)}." for name, lines in said if lines)
 
 
@@ -85,7 +95,8 @@ def _plain(text: str) -> str:
 def paragraphs(record: dict) -> list[str]:
     """The lines a pull request body opens with; none when the run assumed nothing and added no limit."""
     said = (("Assumed, instead of asking:", texts(record)), ("Limits this change adds:", texts(record, limit=True)))
-    return [line for name, lines in said if lines for line in (name, "", *(f"- {_plain(text)}" for text in lines), "")]
+    unlisted = ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""] * missing(record)
+    return [line for name, lines in said if lines for line in (name, "", *(f"- {_plain(text)}" for text in lines), "")] + unlisted
 
 
 def _given() -> str:

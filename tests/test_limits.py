@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
+from factory_cli import assume
 from factory_cli.common import Context
 from factory_cli.verify_brief import verdict_brief
 from factory_cli.verify_judge import _limits
@@ -154,7 +155,27 @@ def test_a_list_from_before_the_last_verify_is_not_reported_and_is_asked_for_aga
     data = verify(cli, project)[1]
     assert (data["verdict"], data["limits"], "factory:limits" in data["brief"]) == ("pass", "advisory", True)
     report = seal(cli, project)[1]["report"]
-    assert "Limits added" not in report["summary"] and report["limits"] == []
+    assert CAP not in report["summary"] and report["limits"] == []
+
+
+def test_seal_says_when_a_list_was_asked_for_and_nobody_made_it(cli, project: Path):
+    """Nothing found and nobody looked must not read the same."""
+    verified(cli, project, {"app.py": CODE})
+    report = seal(cli, project)[1]["report"]
+    assert "Limits added: not listed." in report["summary"] and report["limits_missing"] is True
+
+
+@pytest.mark.parametrize("listed", [(), (CAP,)], ids=["none found", "one kept"])
+def test_a_list_that_was_made_is_not_called_missing(cli, project: Path, listed: tuple):
+    verified(cli, project, {"app.py": CODE})
+    record_limits(cli, project, *listed)
+    report = seal(cli, project)[1]["report"]
+    assert "not listed" not in report["summary"] and report["limits_missing"] is False
+
+
+def test_a_pull_request_says_that_the_list_is_missing():
+    asked = {"history": [{"event": "verdict", "detail": {"verdict": "pass"}}, {"event": "limits_due", "detail": {}}]}
+    assert assume.paragraphs(asked) == ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""]
 
 
 def test_another_verify_after_an_empty_list_asks_for_none(cli, project: Path):
@@ -186,9 +207,10 @@ def test_a_forgotten_list_is_not_an_empty_one(cli, project: Path):
 def test_the_guard_lets_the_list_through_whatever_its_lines_say(cli, project: Path):
     built(cli, project)
     for line in ("- git push --force is refused (guard.py)", "- rm -rf / is refused, the user can't override it (guard.py)"):
-        command = f"factory assume {TICKET} --session {SESSION} --limits <<'LIMITS'\n{line}\nLIMITS"
-        event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(project)}
-        assert cli(project, "guard", stdin=json.dumps(event))[2].strip() == "", line
+        for command in (f"factory assume {TICKET} --session {SESSION} --limits <<'LIMITS'\n{line}\nLIMITS",
+                        f"factory assume {TICKET} --session {SESSION} <<'TEXT'\n{line}\nTEXT"):
+            event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(project)}
+            assert cli(project, "guard", stdin=json.dumps(event))[2].strip() == "", line
 
 
 def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, project: Path):
