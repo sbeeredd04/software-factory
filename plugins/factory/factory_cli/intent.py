@@ -46,7 +46,8 @@ def render_path(ctx: Context) -> Path:
 def _parse(text: str, path: Path) -> list[dict]:
     """Parse log text into entries; any bad line raises corrupt_json naming it."""
     entries: list[dict] = []
-    for number, line in enumerate(text.splitlines(), start=1):
+    lines = text.removesuffix("\n").split("\n") if text else []  # splitlines() also ends a line inside a pasted text
+    for number, line in enumerate(lines, start=1):
         try:
             entry = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -72,7 +73,7 @@ def version(ctx: Context) -> int:
 
 def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
     """Split entries that no later entry supersedes into (active, pending)."""
-    gone = {old for entry in entries for old in entry.get("supersedes", [])}
+    gone = {old for entry in entries for old in entry.get("supersedes") or []}
     live = [entry for entry in entries if entry["id"] not in gone]
     active = [entry for entry in live if entry.get("status") != "pending"]
     pending = [entry for entry in live if entry.get("status") == "pending"]

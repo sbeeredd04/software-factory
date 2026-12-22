@@ -172,3 +172,18 @@ def test_lesson_entry_appends_and_renders_in_lessons(project: Path) -> None:
     text = (project / ".factory" / "intent" / "INTENT.md").read_text()
     section = text.split("## Lessons", 1)[1]
     assert "run the slow suite before verify" in section and "ask before renaming public APIs" in section
+
+
+def test_a_text_pasted_with_a_line_separator_does_not_break_the_log(project: Path) -> None:
+    pasted = "Never cap\N{LINE SEPARATOR}what the agent\N{NEXT LINE}decides."
+    _append(project, text=pasted)
+    code, data, _ = run_cli(project, "intent", "show")
+    assert (code, [entry["text"] for entry in data["active"]]) == (0, [pasted])
+
+
+def test_a_line_may_say_with_null_that_it_replaces_nothing(project: Path) -> None:
+    _append(project, text="First.")
+    path = _log(project)
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "supersedes": None}) + "\n", encoding="utf-8")
+    code, data, _ = run_cli(project, "intent", "show")
+    assert (code, [entry["text"] for entry in data["active"]]) == (0, ["First."])
