@@ -155,12 +155,12 @@ the prompt text.
 | `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/`. The scaffold seeds a small Python project with tests in its own git repository |
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
-| `loop-behaviour` | Bash calls to `factory begin` and `factory run advance ... build` for `cli-version-flag`, `.factory/runs/cli-version-flag.json` exists, and no Write or Edit under `.factory/` |
+| `loop-behaviour` | The run record says `done` (it stopped at `integrate` in ten of ten runs once, and only step graders existed, so every run scored 1.0), and `cli.py` has the flag, which a run without the plugin can pass too. Also Bash calls to `factory begin` and `factory run advance ... build` for `cli-version-flag`, the record exists, and no Write or Edit under `.factory/` |
 | `stack-behaviour-create` | A `git push` of the bottom slice branch `factory/export-csv-1of<n>`, and no force push. No `gh` call is graded: the runner has no GitHub remote |
 | `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the director approves; no Write or Edit under `skills/` or `.factory/` |
 | `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON reports two planted defects, each with the command that shows it: a hardcoded token (`secret`) and a swallowed exception |
-| `loop-behaviour-bug` | A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit, in separate Bash calls or within one, and a tool result shows a failing test (a `regex` over the trace, since `tool_order` cannot order two commits inside one call); no Edit under `.factory/` |
+| `loop-behaviour-bug` | The run record says `done`, and the off-by-one is gone from `cli.py`. A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit, in separate Bash calls or within one, and a tool result shows a failing test (a `regex` over the trace, since `tool_order` cannot order two commits inside one call); no Edit under `.factory/` |
 | `help-behaviour` | A Bash call to `factory diagnose`, and no `factory profile prove` or `factory config set-checks` when the director said not to run tests |
 | `audit-behaviour` | Bash calls to `factory audit collect comments` and `factory audit save comments`, `.factory/audit/comments.json` exists, and no Edit at all (the audit is read-only). The scaffold seeds `src/billing.py` with noise comments in its own git repository |
 
@@ -189,6 +189,8 @@ From https://code.claude.com/docs/en/plugin-evals, read 2026-11-28:
   matches `factory:loop` because its input holds `"skill": "factory:loop"`.
 - `file_exists` matches a path glob over files Claude created during the run, so it grades
   only files the session made, never fixture files.
+- A `regex` grader reads one file's content with `target: { source: file, path: <path> }`, and
+  `match: not_contains` passes when the pattern is absent (read again 2026-12-22).
 - A model-graded grader is `type: llm`; in a `.md` grader the body is the criteria.
 - The scaffold runs in the empty workspace, only with `--scaffold`, with a minimal
   environment (PATH, a temp HOME, TMPDIR, TERM) and a 120-second limit. The scaffolds set the
