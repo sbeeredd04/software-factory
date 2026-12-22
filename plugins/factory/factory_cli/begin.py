@@ -201,6 +201,8 @@ def _open(
     """begin, under the checkout's claim lock."""
     if project.unattended(ctx):
         preflight.require(ctx)  # unattended work starts only after a fresh, passing preflight
+    if project.installed_path(ctx).is_file():
+        setup.ensure_dirs(ctx)
     report = setup.diagnose(ctx)
     if not report["healthy"]:
         codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))

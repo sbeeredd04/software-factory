@@ -51,15 +51,19 @@ def _rel(ctx: Context, path: Path) -> str:
     return shown(ctx, path)
 
 
+def ensure_dirs(ctx: Context) -> list[str]:
+    """Create the missing dirs under .factory/. Git keeps no empty folder: checking out a branch with no ticket
+    committed takes tickets/ away."""
+    missing = [ctx.state / name for name in DIRS if not (ctx.state / name).is_dir()]
+    for path in missing:
+        path.mkdir(parents=True, exist_ok=True)
+    return [f"{_rel(ctx, path)}/" for path in missing]
+
+
 def _ensure_state(ctx: Context) -> list[str]:
     """Create missing dirs and files under .factory/; never rewrite one that exists, except to add
     the kernel's missing ignore lines to .factory/.gitignore."""
-    created: list[str] = []
-    for name in DIRS:
-        path = ctx.state / name
-        if not path.is_dir():
-            path.mkdir(parents=True, exist_ok=True)
-            created.append(f"{_rel(ctx, path)}/")
+    created = ensure_dirs(ctx)
     files = {config.overrides_path(ctx): OVERRIDES_TEMPLATE, intent.log_path(ctx): "",
              ctx.state / ".gitignore": GITIGNORE}
     for path, text in files.items():

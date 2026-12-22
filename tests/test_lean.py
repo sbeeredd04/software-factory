@@ -52,6 +52,18 @@ def test_begin_refuses_an_unhealthy_project(cli, project):
     assert code == 1 and data["error"]["code"] == "unhealthy"
 
 
+def test_a_second_ticket_starts_from_a_branch_that_holds_no_ticket(cli, project):
+    """Git keeps no empty folder: back on the first branch, tickets/ is gone until a ticket is committed there."""
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "first ticket")
+    git(project, "switch", "-q", "main")
+    assert not (project / ".factory" / "tickets").exists()
+    code, data, _ = cli(project, "begin", "t2", "--session", "session-b", "--ask", ASK)
+    assert (code, data.get("branch")) == (0, "factory/t2"), data
+
+
 def test_begin_fast_lane_reaches_build_in_one_call(cli, project):
     setup_committed(cli, project)
     code, data, _ = begin(cli, project)
