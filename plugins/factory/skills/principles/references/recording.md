@@ -19,7 +19,8 @@ saying so that supersedes it.
 
 ## Refusals
 
-- `unknown_id`: take the id from `factory intent show`.
+- `unknown_id`: take the id from `factory intent show`. An id with `@<branch>` stands in the log of
+  that branch: merge the branch first, or supersede it there.
 - `invalid_text`: write the principle as one sentence.
 - `corrupt_json`: stop and report the line number; do not edit the log.
 

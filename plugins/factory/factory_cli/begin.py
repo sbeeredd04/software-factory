@@ -174,7 +174,7 @@ def _steps(current: str, target: str) -> list[str]:
 
 def _principles(ctx: Context) -> int:
     try:
-        active, _pending = intent.current(intent.read_entries(ctx))
+        active = intent.in_force(ctx, intent.read_entries(ctx))
     except FactoryError:
         return 0
     return sum(1 for entry in active if entry.get("type") == "principle")

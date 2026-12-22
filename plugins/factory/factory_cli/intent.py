@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 from typing import IO, Any
 
-from factory_cli.common import Context, FactoryError, atomic_write, now
+from factory_cli import config
+from factory_cli.common import STATE_DIR, Context, FactoryError, atomic_write, now
 
 try:
     import fcntl
@@ -21,6 +24,7 @@ except ImportError:  # pragma: no cover - non-POSIX platforms
 
 TYPES = ("principle", "spec", "decision", "preference", "note", "lesson")
 SOURCES = ("prompt", "intake", "developer", "event")
+RULINGS = ("principle", "decision", "preference")  # what the director decides for the whole project
 SECTION_TITLES = {
     "principle": "Principles",
     "spec": "Specs",
@@ -77,6 +81,64 @@ def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
     active = [entry for entry in live if entry.get("status") != "pending"]
     pending = [entry for entry in live if entry.get("status") == "pending"]
     return active, pending
+
+
+def _committed_logs(ctx: Context) -> Iterator[tuple[str, list[dict]]]:
+    """(branch, entries) of the log committed on each local branch and on the integration branch's remote copy."""
+    home = ctx.state.parent
+
+    def git(*args: str, stdin: bytes = b"") -> bytes:
+        try:
+            return subprocess.run(["git", "-C", str(home), *args], input=stdin, capture_output=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            return b""
+
+    try:
+        remote = f"refs/remotes/origin/{config.integration_branch(ctx)}"
+    except FactoryError:
+        remote = "refs/heads"
+    refs = git("for-each-ref", "--format=%(refname)", "refs/heads", remote).decode().split()
+    path = f"{git('rev-parse', '--show-prefix').decode().strip()}{STATE_DIR}/intent/log.jsonl"
+    out = git("cat-file", "--batch", stdin="".join(f"{ref}:{path}\n" for ref in refs).encode())
+    seen: set[bytes] = set()
+    for ref in refs:
+        head, _, out = out.partition(b"\n")
+        if b" blob " not in head:
+            continue  # this branch has no log
+        size = int(head.rsplit(b" ", 1)[1])
+        text, out = out[:size], out[size + 1:]
+        if head in seen:
+            continue
+        seen.add(head)
+        try:
+            yield ref.split("/", 2)[2], _parse(text.decode("utf-8"), Path(path))
+        except (FactoryError, UnicodeDecodeError):
+            continue  # a broken log on another branch is that branch's fault to report
+
+
+def _said(entry: dict) -> tuple:
+    return entry.get("at"), entry.get("type"), entry.get("text")
+
+
+def in_force(ctx: Context, entries: list[dict]) -> list[dict]:
+    """The active entries, then each ruling active on another branch that this log lacks. A ruling binds the project,
+    not the branch it was written on, and a run commits its log on its own branch. The id names that branch."""
+    active, _pending = current(entries)
+    logs = list(_committed_logs(ctx))
+    settled = {_said(entry) for entry in entries}  # here already, or taken back on any branch
+    for _branch, other in logs:
+        live = {entry["id"] for group in current(other) for entry in group}
+        settled |= {_said(entry) for entry in other if entry["id"] not in live}
+    texts = {entry.get("text") for entry in active}
+    found = []
+    for branch, other in logs:
+        for entry in current(other)[0]:
+            if entry.get("type") not in RULINGS or entry.get("source") == "event" or _said(entry) in settled:
+                continue
+            if entry.get("text") not in texts:
+                texts.add(entry.get("text"))
+                found.append({**entry, "id": f"{entry['id']}@{branch}"})
+    return active + sorted(found, key=lambda entry: str(entry.get("at")))
 
 
 def _next_id(entries: list[dict]) -> str:
@@ -171,8 +233,7 @@ def cmd_render(args: argparse.Namespace, ctx: Context) -> dict:
 
 def cmd_show(args: argparse.Namespace, ctx: Context) -> dict:
     entries = read_entries(ctx)
-    active, pending = current(entries)
-    return {"version": len(entries), "active": active, "pending": pending}
+    return {"version": len(entries), "active": in_force(ctx, entries), "pending": current(entries)[1]}
 
 
 def register(sub: argparse._SubParsersAction) -> None:

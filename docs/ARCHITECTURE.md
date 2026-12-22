@@ -165,6 +165,7 @@ Dependency rules:
     - A pending entry is resolved by appending an active entry that supersedes it.
   - **Lessons:** `type: lesson` entries record what a run taught (`--source event` when the loop learns it, `--source developer` when the director says it). The loop's report step writes one after a hard run (retries, a park, a rerun or a mismatch); `factory:improve` promotes repeats into principles, checks or factory issues. INTENT.md shows them under Lessons.
   - **Versions:** the version is the line count, and every run record stores the `intent_version` it read.
+  - **Rulings bind the project, not a branch:** a run commits the log on its own branch, so a principle, decision or preference given during one ticket is missing from the log of the next until the first one lands. `factory intent show` therefore also lists, in `active[]`, each ruling that is active in the log committed on another local branch or on the remote copy of the integration branch, and that no branch has taken back. Its id names the branch (`I2@factory/a`). Specs, notes, lessons and entries of source `event` stay with their ticket. The log, INTENT.md and `version` hold only this branch's lines.
   - **Principles:**
     - Project principles are `type: principle` entries.
     - The factory's own principles ship in the plugin (`references/principles.md`) and are cited, not copied.
@@ -396,7 +397,7 @@ Every command accepts `--session`: one that takes no session ignores it, since a
 | `config show` / `config get KEY` | effective config | `config` / `value`, `unknown_keys[]` |
 | `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
 | `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
-| `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
+| `intent render` / `intent show` | write INTENT.md / read, with the rulings other branches hold (AD-6) | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
 | `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
 | `ticket show ID` | read `ticket.md` frontmatter (AD-5) | `ticket`, `kind`, `after[]`, `frozen` |
 | `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
