@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import git
 
 from factory_cli import runs
 
@@ -52,7 +53,8 @@ def evidence(tmp_path: Path, items: list | None = None) -> str:
 
 
 def start(cli, project: Path, *extra: str) -> dict:
-    code, data, _ = cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", "abc123", *extra)
+    base = git(project, "rev-parse", "HEAD")  # a real commit: no pass is recorded for a patch git cannot read
+    code, data, _ = cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", base, *extra)
     assert code == 0, data
     code, data, _ = cli(project, "run", "claim", T, "--session", S)
     assert code == 0, data

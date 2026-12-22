@@ -1,0 +1,45 @@
+"""Untracked files, split into those a change can contain and those git cannot add.
+
+A checkout can hold untracked paths no commit can take: a dotfile Claude Code's Linux sandbox masks
+(a device, or a file this user cannot read), a socket, a nested repository. One of them makes
+`git add -A` fail as a whole, so every reader of "the change plus its untracked files" lists them
+here and works on the usable ones.
+"""
+
+from __future__ import annotations
+
+import os
+import stat
+import subprocess
+from pathlib import Path
+
+
+def _addable(path: Path) -> bool:
+    try:
+        mode = path.lstat().st_mode
+    except OSError:
+        return False
+    return stat.S_ISLNK(mode) or (stat.S_ISREG(mode) and os.access(path, os.R_OK))
+
+
+def split(project: Path, env: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+    """(usable, left_out): untracked, non-ignored paths outside .factory/. env can name another index."""
+    proc = subprocess.run(
+        ["git", "-C", str(project), "ls-files", "--others", "--exclude-standard", "-z", "--", ".", ":(exclude).factory"],
+        capture_output=True, env=env, check=True,
+    )
+    names = sorted(name for name in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if name)
+    # A nested repository is listed as its folder, with a trailing slash.
+    usable = [name for name in names if not name.endswith("/") and _addable(project / name)]
+    return usable, sorted(set(names) - set(usable))
+
+
+def stage(project: Path, env: dict[str, str] | None = None) -> list[str]:
+    """Stage every edit, deletion and usable untracked file outside .factory/; return what was left out."""
+    subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory"],
+                   capture_output=True, env=env, check=True)
+    usable, left_out = split(project, env)
+    if usable:
+        subprocess.run(["git", "-C", str(project), "update-index", "--add", "--remove", "-z", "--stdin"],
+                       input="\0".join(usable).encode("utf-8", "surrogateescape"), capture_output=True, env=env, check=True)
+    return left_out

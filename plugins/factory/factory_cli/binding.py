@@ -10,10 +10,13 @@ verified uncommitted and then committed unchanged has the same id. The binding i
 - `diff_sha256`: sha256 of the exact diff bytes, because patch-id ignores whitespace and a
   whitespace edit can change Python code;
 - `head`: the commit checked out at verify, recorded for a ledger; not compared, since verify
-  may run before the commit.
+  may run before the commit;
+- `skipped`: untracked paths git cannot add (untracked.py), when there are any. They are in no
+  patch; one that becomes readable later changes the diff, so `land` and `seal` refuse it.
 
 `land` refuses when either of the first two differs from the latest pass verdict, or when that
-verdict has no binding.
+verdict has no binding. Verify writes no pass it cannot bind (runs.verdict), and it runs again from
+integrate when the binding no longer holds, so a refusal always has a way forward.
 """
 
 from __future__ import annotations
@@ -25,7 +28,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from factory_cli import untracked
 from factory_cli.common import FactoryError
+
+SKIPPED_SHOWN = 20
 
 
 def _last_pass(history: list) -> int:
@@ -48,39 +54,31 @@ def _git(project: Path, *args: str, env: dict[str, str] | None = None, stdin: by
     return proc.stdout
 
 
-def _worktree_diff(project: Path, base: str) -> bytes:
+def _worktree_diff(project: Path, base: str) -> tuple[bytes, list[str]]:
     """base against the working tree, untracked files included, through a throwaway index."""
     holder = Path(tempfile.mkdtemp(prefix="factory-bind-"))
     env = {**os.environ, "GIT_INDEX_FILE": str(holder / "index")}
     try:
         _git(project, "read-tree", "HEAD", env=env)
-        _git(project, "add", "-A", *_PATHS, env=env)
-        return _git(project, "diff", "--cached", *_FLAGS, base, *_PATHS, env=env)
+        try:
+            skipped = untracked.stage(project, env)
+        except subprocess.CalledProcessError as exc:
+            detail = exc.stderr.decode("utf-8", "replace").strip()
+            raise FactoryError("git_failed", f"git cannot stage the working tree: {detail}") from exc
+        return _git(project, "diff", "--cached", *_FLAGS, base, *_PATHS, env=env), skipped
     finally:
         shutil.rmtree(holder, ignore_errors=True)
 
 
-def diff(project: Path, base: str, head: str | None = None) -> bytes:
-    """The patch: base..head, or base against the working tree when head is None."""
-    if head is None:
-        return _worktree_diff(project, base)
-    return _git(project, "diff", *_FLAGS, base, head, *_PATHS)
-
-
 def bind(project: Path, base: str, head: str | None = None) -> dict:
-    """{patch_id, diff_sha256, head}; patch_id is None for an empty diff."""
-    text = diff(project, base, head)
+    """{patch_id, diff_sha256, head, skipped?} of base..head, or of base against the working tree when
+    head is None; patch_id is None for an empty diff."""
+    text, skipped = (_worktree_diff(project, base) if head is None
+                     else (_git(project, "diff", *_FLAGS, base, head, *_PATHS), []))
     out = _git(project, "patch-id", "--stable", stdin=text).decode("utf-8").split() if text else []
     commit = head or _git(project, "rev-parse", "HEAD").decode("utf-8").strip()
-    return {"patch_id": out[0] if out else None, "diff_sha256": hashlib.sha256(text).hexdigest(), "head": commit}
-
-
-def of_verdict(project: Path, base: str) -> dict | None:
-    """The binding a verdict records; None when git cannot diff the base, which land refuses."""
-    try:
-        return bind(project, base)
-    except FactoryError:
-        return None
+    bound = {"patch_id": out[0] if out else None, "diff_sha256": hashlib.sha256(text).hexdigest(), "head": commit}
+    return {**bound, "skipped": skipped[:SKIPPED_SHOWN]} if skipped else bound
 
 
 def check(project: Path, record: dict, head: str | None = None) -> dict:

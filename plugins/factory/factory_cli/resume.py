@@ -26,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_cli import authority, claims, continuation, project, runs, secret_paths
+from factory_cli import authority, claims, continuation, project, runs, secret_paths, untracked
 from factory_cli.common import Context, FactoryError
 
 
@@ -120,7 +120,12 @@ def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> d
         if session:
             runs.log_event(ctx, ticket, session, "checkpoint_skipped_in_progress", {"state": state})
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_in_progress": state}
-    _git(lane, "add", "-A", "--", ".", ":(exclude).factory")
+    try:
+        untracked.stage(lane)
+    except subprocess.CalledProcessError as exc:
+        _git(lane, "reset", "-q")
+        return {"ticket": ticket, "committed": False, "commit": None,
+                "error": f"git cannot stage the lane: {exc.stderr.decode('utf-8', 'replace').strip()}"}
     skipped = secret_paths.secrets_in(_staged(lane))
     if skipped:
         _git(lane, "--literal-pathspecs", "reset", "-q", "--", *skipped)

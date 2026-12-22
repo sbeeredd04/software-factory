@@ -34,6 +34,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
+from factory_cli import untracked
 from factory_cli.common import Context, FactoryError
 
 JOURNAL = Path("cache") / "base-revert"
@@ -75,11 +76,11 @@ def _git(project: Path, *args: str, binary: bool = False) -> str | bytes:
 
 
 def changed_paths(project: Path, sha: str) -> list[str]:
-    """Paths whose working-tree state differs from sha: tracked edits and deletes, plus untracked files."""
-    tracked = _git(project, "diff", "--name-only", "--no-renames", "-z", sha, "--")
-    untracked = _git(project, "ls-files", "--others", "--exclude-standard", "-z")
-    paths = {path for path in f"{tracked}\0{untracked}".split("\0") if path}
-    return sorted(path for path in paths if not path.startswith(".factory/"))
+    """Paths whose working-tree state differs from sha: tracked edits and deletes, plus the untracked
+    files a change can contain (untracked.py)."""
+    tracked = _git(project, "diff", "--name-only", "--no-renames", "-z", sha, "--").split("\0")
+    paths = {path for path in tracked if path and not path.startswith(".factory/")}
+    return sorted(paths | set(untracked.split(project)[0]))
 
 
 def plan(project: Path, sha: str, keep_tests: bool) -> list[str]:

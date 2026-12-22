@@ -25,6 +25,7 @@ number covers the marketplace and every plugin in it.
 - Verdict bound to the patch (pending director sign-off): each verdict records the
   `git patch-id --stable` and exact-diff sha256 of the change; `factory land` and the
   non-lane `factory seal` refuse a patch that differs from the one the last pass verified.
+  `factory verify` then runs again from integrate, so the refusal has a way forward.
 - `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
   and CI commands found with their source lines), harness state (key names and counts only,
   never values) and factory state. Runs no project command.
@@ -66,6 +67,12 @@ director sign-off.
 
 ### Fixed
 
+- A verified run can always finish. One untracked file git cannot add (a dotfile Claude Code's Linux
+  sandbox masks, an unreadable file, a nested repository) made the patch binding fail silently, so
+  `factory verify` passed with no binding, `factory seal` refused it (`unbound_verdict`) and
+  `factory verify` refused to run again (`wrong_phase`). Such paths are now left out and named, no pass
+  is recorded without a binding, and verify runs again from integrate when the pass no longer covers
+  the patch. The same files no longer break a base window, a lane checkpoint or the lane's clean check.
 - The mocha test count reads its summary lines anywhere in the output (`re.M`), so a mocha
   `npm test` that passes is no longer marked broken for zero tests (H45).
 - A land refused because only the exact diff changed (a whitespace edit `git patch-id` ignores)

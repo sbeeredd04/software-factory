@@ -27,7 +27,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, verify_run
+from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, untracked, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -70,10 +70,12 @@ def _abort(where: Path, check: bool = True) -> None:
 
 
 def _dirty(where: Path) -> list[str]:
-    """Changed or untracked paths outside .factory/ (the factory's own state is not the change)."""
+    """Changed or untracked paths outside .factory/ (the factory's own state is not the change), less
+    the untracked paths no commit can take (untracked.py)."""
     out = _git(where, "status", "--porcelain", "--untracked-files=all").stdout
     paths = [line[3:] for line in out.splitlines() if len(line) > 3]
-    return [path for path in paths if not path.strip('"').startswith(".factory/")]
+    left_out = set(untracked.split(where)[1])
+    return [path for path in paths if not path.strip('"').startswith(".factory/") and path.strip('"') not in left_out]
 
 
 def integration_checkout(ctx: Context, into: str) -> Path:

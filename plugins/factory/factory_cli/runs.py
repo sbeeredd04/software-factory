@@ -335,6 +335,17 @@ def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:
         _move(record, "parked", "verdict", detail, question)
 
 
+def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
+    """The patch a verdict covers. A pass without one could never land or seal, so it is refused here."""
+    try:
+        return binding.bind(ctx.project, str(record["base_sha"]))
+    except FactoryError as exc:
+        if outcome == "pass":
+            raise FactoryError("unbound_verdict", f"no pass is recorded for run '{record['ticket']}': the patch "
+                               f"cannot be read ({exc.message})") from exc
+        return None
+
+
 def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str) -> dict:
     """Record a verify result and apply the budget."""
     with _open_record(ctx, ticket) as record:
@@ -342,7 +353,7 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
         if record["phase"] != "verify":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
-                  "binding": binding.of_verdict(ctx.project, str(record["base_sha"]))}
+                  "binding": _bound(ctx, record, outcome)}
         if ctx.lane:
             detail["lane"] = True
         _apply_verdict(record, outcome, detail)

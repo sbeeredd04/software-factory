@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import subprocess
 
-from factory_cli import features
+from factory_cli import features, untracked
 from factory_cli.common import Context
 
 DIGEST_CHARS = 12
@@ -33,10 +33,9 @@ def patch_digest(ctx: Context, base: str, head: str | None = None) -> str:
         return "unknown"
     digest.update(diff)
     if head is None:
-        listed = _git(ctx, "ls-files", "-z", "--others", "--exclude-standard", "--", ".", ":(exclude).factory")
-        for name in sorted(filter(None, (listed or b"").split(b"\0"))):
-            path = ctx.project / name.decode("utf-8", "surrogateescape")
-            digest.update(b"\0" + name + b"\0")
+        for name in untracked.split(ctx.project)[0]:
+            path = ctx.project / name
+            digest.update(b"\0" + name.encode("utf-8", "surrogateescape") + b"\0")
             if path.is_file():
                 digest.update(path.read_bytes())
     return digest.hexdigest()[:DIGEST_CHARS]

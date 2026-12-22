@@ -29,8 +29,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    config, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile, runs,
-    tickets, tier, verify_scope,
+    binding, config, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile,
+    runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -268,6 +268,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory begin` first")
     runs._check_session(ctx, ticket, session)
+    if record["phase"] == "integrate":
+        record = _reopen(ctx, ticket, session, record)
     if record["phase"] not in ("build", "verify"):
         raise FactoryError(
             "wrong_phase",
@@ -350,17 +352,40 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     return result
 
 
-def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str]) -> dict:
+def _reopen(ctx: Context, ticket: str, session: str, record: dict) -> dict:
+    """A verified run goes back to build only when its pass no longer covers the patch in the tree."""
+    try:
+        binding.check(ctx.project, record)
+    except FactoryError as exc:
+        if exc.code not in ("patch_changed", "unbound_verdict"):
+            raise
+        return runs.advance(ctx, ticket, "build", session, f"verify again: {exc.code}", None)
+    raise FactoryError("wrong_phase", f"run '{ticket}' is in integrate and its pass covers this exact patch; "
+                       f"next is factory seal {ticket} --session {session}, not another verify")
+
+
+def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict]) -> dict:
     path: str | None = None
     try:
         handle = tempfile.NamedTemporaryFile("w", suffix=".json", prefix="factory-evidence-", delete=False)
         path = handle.name
         with handle:
             json.dump(evidence, handle)
-        record = runs.verdict(ctx, ticket, session, outcome, path)
+        return runs.verdict(ctx, ticket, session, outcome, path)
     finally:
         if path is not None:
             Path(path).unlink(missing_ok=True)
+
+
+def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str]) -> dict:
+    try:
+        record = _record(ctx, ticket, session, outcome, evidence)
+    except FactoryError as exc:
+        if exc.code != "unbound_verdict":
+            raise
+        evidence.append(_item("bind", "", "error", exc.message))
+        outcome = "environment"
+        record = _record(ctx, ticket, session, outcome, evidence)
     stored = record.get("tier", "low")
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
