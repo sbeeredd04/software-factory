@@ -60,7 +60,8 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
             due.append("one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
                        " sends the run back to build)")
         if limits == "advisory":
-            due.append("one fresh factory:limits (it lists the limits this change adds: take out one that goes"
+            due.append("one fresh factory:limits, unless you only took limits out since its last list"
+                       " (it lists the limits this change adds: take out one that goes"
                        " against a ruling, and record the first three that stay with"
                        f" factory assume {ticket} --session {session} --limit --text \"<rule> (<file>)\")")
         return f"Next: {' and '.join(due)}{', then ' if due else ''}factory seal {ticket} --session {session}."

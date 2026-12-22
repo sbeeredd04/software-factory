@@ -69,6 +69,13 @@ def test_the_brief_names_the_command_that_records_a_limit():
     assert "factory assume t1 --session s --limit --text" in brief
 
 
+def test_the_brief_asks_for_no_second_list_after_limits_were_only_taken_out():
+    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "skipped", "advisory")
+    guide = (PLUGIN / "skills" / "loop" / "references" / "verify.md").read_text(encoding="utf-8")
+    assert "unless you only took limits out since its last list" in brief
+    assert "only took limits out needs no second list" in guide
+
+
 def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, project: Path):
     built(cli, project)
     assert cli(project, "assume", TICKET, "--session", SESSION, "--text", ONE)[0] == 0
