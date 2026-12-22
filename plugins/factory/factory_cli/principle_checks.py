@@ -14,10 +14,12 @@ the base fails too. Active principles without a proven check are reported as adv
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import os
 import re
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 from factory_cli import facts, intent, override_checks, planted, profile
@@ -27,7 +29,10 @@ from factory_cli.verify_shell import clip, item, run_shell
 CHECKS = "profile/principle-checks.json"
 BREAKS = "profile/breaks"
 PREFIX = "principle "
-_HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+# What git prints must not depend on the user's settings: no color, converter, driver or prefix of their own.
+_DIFF = ("-c", "core.quotePath=true", "diff", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
+         "--src-prefix=a/", "--dst-prefix=b/")
+_HUNK = re.compile(rb"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 def _path(ctx: Context) -> Path:
@@ -44,29 +49,55 @@ def _principles(ctx: Context) -> list[str]:
     return [entry["id"] for entry in active if entry.get("type") == "principle"]
 
 
-def _git(tree: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(tree), *args], capture_output=True, text=True, check=True,
-                          errors="replace").stdout
+def _git(tree: Path, *args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(tree), *args], capture_output=True, check=True).stdout
 
 
-def added_lines(tree: Path, base: str) -> list[tuple[str, int, str]]:
-    """(path, line, text) for each line the working tree adds over base; untracked files count whole."""
-    found, path, line = [], "", 0
-    for text in _git(tree, "diff", "-U0", "--no-renames", "--no-color", "--no-ext-diff", base, "--").splitlines():
-        if text.startswith("+++ "):
-            path = text[6:] if text.startswith("+++ b/") else ""
-        elif (match := _HUNK.match(text)):
-            line = int(match.group(1))
-        elif text.startswith("+") and path:
-            found.append((path, line, text[1:]))
-            line += 1
-    for rel in _git(tree, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+def _text(raw: bytes) -> str:
+    return raw.removesuffix(b"\r").decode("utf-8", "replace")
+
+
+def _new_path(header: bytes) -> str:
+    """The path a `+++ ` line names, "" when the file is gone. Git ends a name that holds a space with a tab and
+    quotes an odd one as C does, which is how Python writes bytes."""
+    name = header[4:].removesuffix(b"\t")
+    if name.startswith(b'"'):
+        name = ast.literal_eval("b" + name.decode("ascii"))
+    return name[2:].decode("utf-8", "surrogateescape") if name.startswith(b"b/") else ""
+
+
+def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, str]]:
+    path, line, old, new = "", 0, 0, 0
+    for raw in _git(tree, *_DIFF, "-M" if renames else "--no-renames", base, "--").split(b"\n"):
+        if old > 0 or new > 0:  # inside a hunk every line is content, whatever it looks like
+            if raw.startswith(b"+"):
+                yield path, line, _text(raw[1:])
+            if not raw.startswith((b"-", b"\\")):
+                line, new = line + 1, new - 1
+            if not raw.startswith((b"+", b"\\")):
+                old -= 1
+        elif (match := _HUNK.match(raw)):
+            old, line, new = int(match[1] or 1), int(match[2]), int(match[3] or 1)
+        elif raw.startswith(b"+++ "):
+            path = _new_path(raw)
+
+
+def _untracked(tree: Path) -> Iterator[tuple[str, int, str]]:
+    for name in _git(tree, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
+        path = tree / (rel := name.decode("utf-8", "surrogateescape"))
         try:
-            body = (tree / rel).read_text(encoding="utf-8") if rel else ""
-        except (OSError, UnicodeDecodeError):
+            body = b"" if path.is_symlink() else path.read_bytes()
+        except OSError:
             continue
-        found += [(rel, number, text) for number, text in enumerate(body.splitlines(), 1)]
-    return [entry for entry in found if not entry[0].startswith(".factory/")]
+        if body and b"\0" not in body[:8000]:  # git's own test for a binary file
+            for number, raw in enumerate(body.removesuffix(b"\n").split(b"\n"), 1):
+                yield rel, number, _text(raw)
+
+
+def added_lines(tree: Path, base: str, renames: bool = False) -> list[tuple[str, int, str]]:
+    """(path, line, text) for each line the working tree adds over base. An untracked file counts whole, and so does
+    a renamed one unless renames is set."""
+    return [entry for entry in (*_changed(tree, base, renames), *_untracked(tree)) if not entry[0].startswith(".factory/")]
 
 
 def grep(tree: Path, base: str, check: dict) -> list[str]:
