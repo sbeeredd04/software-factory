@@ -37,8 +37,10 @@ double quotes (backticks and `$` would run). A body line exactly `FACTORY_STACK_
 another end marker. No secrets and no home paths. The body holds, in order:
 
 1. What this slice changes, two or three sentences.
-2. The ticket id, intent version and tier, from `factory run show <id>`.
-3. The Stack section, the same in every body:
+2. In the top one, the run's branch: what the run assumed and the limits it adds, a line each, from
+   `report.assumptions` and `report.limits` in the run's `report` event.
+3. The ticket id, intent version and tier, from `factory run show <id>`.
+4. The Stack section, the same in every body:
 
 ```text
 ## Stack

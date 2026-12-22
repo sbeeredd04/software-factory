@@ -5,17 +5,22 @@ from __future__ import annotations
 
 import re
 import shlex
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
+    config, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
 )
-from factory_cli.common import Context
+from factory_cli.common import Context, FactoryError
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
 
 _REPRO = "reproduce "
 LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
+_CODE = {
+    *facts.LANGUAGES, ".vue", ".svelte", ".astro", ".dart", ".scala", ".ex", ".exs", ".lua", ".pl", ".r", ".sql", ".cc",
+    ".cxx", ".hpp", ".hh", ".m", ".mm", ".mts", ".cts", ".bash", ".zsh", ".ps1", ".j2", ".jinja", ".prompt",
+}
 
 
 def _testish(path: str) -> bool:
@@ -244,8 +249,32 @@ def _reviewer(stored: str) -> str:
     return "advisory" if stored in ("medium", "high") else "skipped"
 
 
-def _limits(project: Path, base_sha: str) -> str:
-    """Advisory when the change adds enough product code to hold a limit; tests, docs and data do not count."""
-    added = sum(1 for path, _line, text in principle_checks.added_lines(project, base_sha)
-                if text.strip() and Path(path).suffix in facts.LANGUAGES and not _testish(path))
-    return "advisory" if added >= LIMIT_LINES else "skipped"
+def _holds_limits(path: str) -> bool:
+    """Product code, or a prompt: what a product tells its own agent limits it too. Tests, docs and data do not count."""
+    where = Path(path)
+    prompt = any(part.lower() in ("prompt", "prompts") for part in where.parts[:-1])
+    return (prompt or where.suffix.lower() in _CODE) and not fair_base.testish(path)
+
+
+def _own_start(ctx: Context, base_sha: str) -> str:
+    """base_sha, or the integration commit merged in since: what another ticket landed is not this change's."""
+    start, into = base_sha, config.integration_branch(ctx)
+    for ref in (f"refs/heads/{into}", f"refs/remotes/origin/{into}"):
+        merged = subprocess.run(["git", "-C", str(ctx.project), "merge-base", "HEAD", ref], capture_output=True, text=True).stdout.strip()
+        newer = ["git", "-C", str(ctx.project), "merge-base", "--is-ancestor", start, merged]
+        if merged and subprocess.run(newer, capture_output=True).returncode == 0:
+            start = merged
+    return start
+
+
+def _limits(ctx: Context, base_sha: str) -> tuple[str, str]:
+    """(advisory, the commit the change's own lines start from) when it adds enough to hold a limit, else (skipped, "").
+    Advisory too when git cannot show the change: a needless question costs one reader, a crash here the verdict."""
+    start = base_sha
+    try:
+        start = _own_start(ctx, base_sha)
+        added = sum(1 for path, _line, text in principle_checks.added_lines(ctx.project, start, renames=True)
+                    if text.strip() and _holds_limits(path))
+    except (FactoryError, OSError, ValueError, subprocess.SubprocessError):
+        return "advisory", start
+    return ("advisory", start) if added >= LIMIT_LINES else ("skipped", "")

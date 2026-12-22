@@ -8,8 +8,11 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
+from factory_cli.common import Context
 from factory_cli.verify_brief import verdict_brief
+from factory_cli.verify_judge import _limits
 from test_assumed import ONE, assumed, body
+from test_land import finish, integration, start
 from test_land_remote import GREEN, remote_land, remote_lane
 from test_lean import SESSION, TICKET
 from test_seal_completes import built, seal, verify
@@ -32,8 +35,9 @@ def verified(cli, project: Path, files: dict[str, str]) -> dict:
     return data
 
 
-def record_limit(cli, project: Path, text: str, ticket: str = TICKET, session: str = SESSION) -> dict:
-    code, data, _ = cli(project, "assume", ticket, "--session", session, "--limit", "--text", text)
+def record_limits(cli, project: Path, *texts: str, ticket: str = TICKET, session: str = SESSION) -> dict:
+    listed = "".join(f"- {text}\n" for text in texts) or "none\n"
+    code, data, _ = cli(project, "assume", ticket, "--session", session, "--limits", stdin=listed)
     assert code == 0, data
     return data
 
@@ -43,8 +47,14 @@ def test_verify_asks_for_the_list_when_the_change_adds_code(cli, project: Path):
     assert (data["limits"], "factory:limits" in data["brief"]) == ("advisory", True)
 
 
-@pytest.mark.parametrize("files", [{"app.py": "x = 1\ny = 2\n"}, {"tests/test_app.py": CODE}, {"notes.md": CODE}],
-                         ids=["a few lines", "tests", "docs"])
+@pytest.mark.parametrize("name", ["web/Share.vue", "app/share.dart", "prompts/coach.md", "agent/coach.prompt"])
+def test_code_and_prompts_can_hold_a_limit_whatever_they_are_written_in(cli, project: Path, name: str):
+    assert verified(cli, project, {name: CODE})["limits"] == "advisory"
+
+
+@pytest.mark.parametrize("files", [{"app.py": "x = 1\ny = 2\n"}, {"tests/test_app.py": CODE}, {"notes.md": CODE},
+                                   {"web/share.spec.tsx": CODE}, {"conftest.py": CODE}, {"testing/fake.py": CODE}],
+                         ids=["a few lines", "tests", "docs", "a spec file", "test setup", "a test helper"])
 def test_verify_does_not_ask_for_a_change_too_small_to_hold_a_limit(cli, project: Path, files: dict):
     data = verified(cli, project, files)
     assert (data["limits"], "factory:limits" in data["brief"]) == ("skipped", False)
@@ -58,28 +68,97 @@ def test_a_failed_verify_does_not_ask_for_the_list(cli, project: Path):
     assert (data["verdict"], data["limits"]) == ("fail", "skipped")
 
 
-def test_the_brief_names_both_readers_before_seal():
-    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "advisory", "advisory")
-    order = [brief.index(name) for name in ("factory:reviewer", "factory:limits", "factory seal t1 --session s.")]
+def test_a_moved_file_adds_no_limit(cli, project: Path):
+    (project / "old.py").write_text(CODE, encoding="utf-8")
+    git(project, "add", "old.py")
+    git(project, "commit", "-q", "-m", "old")
+    built(cli, project)
+    git(project, "mv", "old.py", "new.py")
+    git(project, "commit", "-q", "-m", "refactor: move it")
+    assert verify(cli, project)[1]["limits"] == "skipped"
+
+
+def test_what_another_ticket_landed_does_not_count_and_the_reader_starts_after_it(cli, project: Path):
+    """The lane merged the integration branch in: its own lines start at that commit, not where the run began."""
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    (project / "theirs.py").write_text(CODE, encoding="utf-8")
+    git(project, "add", "theirs.py")
+    git(project, "commit", "-q", "-m", "feat: another ticket")
+    git(lane, "merge", "-q", "--no-edit", "dev")
+    data = finish(cli, lane, "t1", {"value.txt": "new\n"})
+    assert (data["limits"], data["limits_base"]) == ("skipped", "")
+    (lane / "mine.py").write_text(CODE, encoding="utf-8")
+    git(lane, "add", "mine.py")
+    git(lane, "commit", "-q", "-m", "feat: more")
+    data = cli(lane, "verify", "t1", "--session", "t1")[1]
+    tip = git(project, "rev-parse", "dev")
+    assert (data["limits"], data["limits_base"], tip[:12] in data["brief"]) == ("advisory", tip, True)
+
+
+def test_a_change_git_cannot_show_asks_for_the_list_and_never_stops_verify(project: Path):
+    assert _limits(Context(project=project, plugin_root=PLUGIN), "0" * 40) == ("advisory", "0" * 40)
+
+
+def test_verify_answers_when_the_project_names_a_converter_that_fails(cli, project: Path):
+    git(project, "config", "diff.broken.textconv", "false")
+    data = verified(cli, project, {".gitattributes": "*.py diff=broken\n", "app.py": CODE})
+    assert (data["verdict"], data["limits"]) == ("pass", "advisory")
+
+
+def test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal():
+    """A finding the reviewer files is run on the base for a moment, so nobody may read the change beside it."""
+    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "advisory", "advisory", "f" * 40)
+    order = [brief.index(name) for name in ("factory:reviewer", "then one fresh factory:limits", "factory seal t1 --session s.")]
     assert order == sorted(order)
+    for skill in ("start", "loop"):
+        text = " ".join((PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8").split())
+        assert "factory:limits` beside" not in text and "After the reviewer" in text
 
 
-def test_the_brief_names_the_command_that_records_a_limit():
-    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "skipped", "advisory")
-    assert "factory assume t1 --session s --limit --text" in brief
+def test_the_brief_names_where_the_change_starts_and_the_command_that_records_the_list():
+    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "skipped", "advisory", "f" * 40)
+    assert f"base {'f' * 12}" in brief and "factory assume t1 --session s --limits <<'LIMITS'" in brief
 
 
-def test_the_brief_asks_for_no_second_list_after_limits_were_only_taken_out():
-    brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "skipped", "advisory")
-    guide = (PLUGIN / "skills" / "loop" / "references" / "verify.md").read_text(encoding="utf-8")
-    assert "unless you only took limits out since its last list" in brief
-    assert "only took limits out needs no second list" in guide
+def test_a_new_list_replaces_the_one_before_it(cli, project: Path):
+    built(cli, project)
+    record_limits(cli, project, CAP, "only the owner shares (share.py)")
+    assert record_limits(cli, project, CAP)["limits"] == [CAP]
+    assert record_limits(cli, project)["limits"] == []
+    assert verify(cli, project)[0] == 0
+    report = seal(cli, project)[1]["report"]
+    assert "Limits added" not in report["summary"] and report["limits"] == []
+
+
+def test_a_list_is_taken_as_it_is_written(cli, project: Path):
+    """The reader's words come from the change, so nothing in them may run or be lost."""
+    built(cli, project)
+    odd = 'refuses "$(touch pwned)" and `id`, it\'s a cap (a b.py)'
+    assert record_limits(cli, project, odd, odd, CAP)["limits"] == [odd, CAP]
+
+
+def test_a_forgotten_list_is_not_an_empty_one(cli, project: Path):
+    built(cli, project)
+    record_limits(cli, project, CAP)
+    code, data, _ = cli(project, "assume", TICKET, "--session", SESSION, "--limits", stdin="\n")
+    assert (code, data["error"]["code"]) == (1, "empty_list")
+    [run] = assumed(cli, project)[1]["runs"]
+    assert [entry["text"] for entry in run["limits"]] == [CAP]
+
+
+def test_the_guard_lets_the_list_through_whatever_its_lines_say(cli, project: Path):
+    built(cli, project)
+    for line in ("- git push --force is refused (guard.py)", "- rm -rf / is refused, the user can't override it (guard.py)"):
+        command = f"factory assume {TICKET} --session {SESSION} --limits <<'LIMITS'\n{line}\nLIMITS"
+        event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(project)}
+        assert cli(project, "guard", stdin=json.dumps(event))[2].strip() == "", line
 
 
 def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, project: Path):
     built(cli, project)
     assert cli(project, "assume", TICKET, "--session", SESSION, "--text", ONE)[0] == 0
-    record_limit(cli, project, CAP)
+    record_limits(cli, project, CAP)
     assert verify(cli, project)[0] == 0
     report = seal(cli, project)[1]["report"]
     assert f"Assumed: {ONE}. Limits added: {CAP}." in report["summary"]
@@ -88,14 +167,14 @@ def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, projec
 
 def test_a_pull_request_lists_limits_under_their_own_heading(cli, project: Path, tmp_path: Path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
-    record_limit(cli, lane, CAP, "t1", "t1")
+    record_limits(cli, lane, CAP, ticket="t1", session="t1")
     data = remote_land(cli, lane, env)[1]
     assert body(tmp_path).splitlines() == ["Limits this change adds:", "", f"- {CAP}", "", *data["trailers"]]
 
 
 def test_assumed_lists_limits_apart(cli, project: Path):
     built(cli, project)
-    record_limit(cli, project, CAP)
+    record_limits(cli, project, CAP)
     [run] = assumed(cli, project)[1]["runs"]
     assert (run["assumptions"], [entry["text"] for entry in run["limits"]]) == ([], [CAP])
 

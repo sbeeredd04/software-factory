@@ -49,7 +49,7 @@ Verify treats uncommitted setup files as protected changes.
 What each plugin adds:
 
 - `factory`: the kernel CLI (`bin/factory`, on the agent's `PATH` while the plugin is
-  enabled), the core skills, the verifier and reviewer agents, and four hooks.
+  enabled), the core skills, the verifier, reviewer and limits agents, and four hooks.
 - `factory-design`: design review and code-slop cleanup. With it installed, the loop runs
   `factory-design:unslop` on each change before verify.
 - `factory-ship`: says ship or hold for a change, with evidence.

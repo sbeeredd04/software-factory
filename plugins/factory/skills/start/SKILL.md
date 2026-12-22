@@ -39,7 +39,8 @@ it. Read the ask, docs and code.
   step 4, unless told "don't stop", "run until done" or "use your judgement".
 - Anything you can undo: decide it, listed as "Assumed: <choice>, because <evidence>".
 - `unattended: true` from begin: ask nothing; record each default with `factory assume <id>
-  --session <session> --text "<choice>"` as "Assumed (product call)". Park with `factory ask ...
+  --session <session> --text "<choice>"` as "Assumed (product call)", fit to publish: the pull
+  request shows it. Park with `factory ask ...
   --ticket <id> --session <session>` only for a class-I action (`factory authority show`), a
   high-tier run or a principle conflict. New scope, an intent mismatch or a spec contradiction:
   record the narrowest reading the same way and continue.
@@ -59,8 +60,8 @@ on the base and passes on the change (none: verify fails `discriminate`). On beg
 `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
 - Pass: if `reviewer` is `advisory`, one `factory:reviewer` first, given the ticket id, branch,
   base sha and tier from `factory run show <id>` (a `blocking` finding it files returns the run
-  to build). If `limits` is `advisory`, one `factory:limits` beside it, given the same, and its
-  list handled as `brief` says. Then `factory seal <id> --session <session>`; with a remote,
+  to build). After the reviewer, if `limits` is `advisory`, one `factory:limits` with the base
+  `brief` names, its list handled as `brief` says. Then `factory seal <id> --session <session>`; with a remote,
   invoke `factory:loop` with the id to integrate; in a lane, follow `land.next_step`.
 - Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,
   clamp or weaker test; commit, verify again, only after a change. Two fails on one check: write down the premise

@@ -5,33 +5,43 @@ director, whose reading of the list stands in for the question: the summary of s
 body of the pull request `land --remote` opens, and `factory assumed`, which lists every run's.
 Class-I actions are never assumed: they are asked (factory authority show).
 
-With `--limit` the text is a limit the change adds and keeps, found by the `factory:limits` reader:
+With `--limits` it records the limits the change adds and keeps, found by the `factory:limits` reader:
 a refusal, a cap or a fixed choice nobody asked for is an assumption too, listed under its own name
-(pending director sign-off).
+(pending director sign-off). The list comes on stdin, since its words come from the change and must
+not pass through a shell, and it replaces the last one whole, since a limit can be taken out again.
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 
 from factory_cli import ask, runs
 from factory_cli.common import Context, FactoryError, parse_time
 
 EVENT = "assumption"
+LIMITS = "limits"
+NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 
 
-def _events(record: dict, limit: bool = False) -> list[dict]:
-    """The run's assumptions, or the limits it added, as {at, text}: each text once, in the order recorded."""
+def _assumptions(record: dict) -> list[dict]:
+    """The run's assumptions as {at, text}: each text once, in the order recorded."""
     found: dict[str, str] = {}
     for entry in record.get("history") or []:
-        detail = entry.get("detail") if entry.get("event") == EVENT else None
-        if detail and detail.get("text") and bool(detail.get("limit")) == limit:
-            found.setdefault(detail["text"], entry.get("at", ""))
+        text = (entry.get("detail") or {}).get("text") if entry.get("event") == EVENT else None
+        if text:
+            found.setdefault(text, entry.get("at", ""))
     return [{"at": at, "text": text} for text, at in found.items()]
 
 
+def _limits(record: dict) -> list[dict]:
+    """The limits the change adds and keeps, as {at, text}, from the run's latest list."""
+    last = next((e for e in reversed(record.get("history") or []) if e.get("event") == LIMITS), {})
+    return [{"at": last.get("at", ""), "text": text} for text in (last.get("detail") or {}).get("limits") or []]
+
+
 def texts(record: dict, limit: bool = False) -> list[str]:
-    return [entry["text"] for entry in _events(record, limit)]
+    return [entry["text"] for entry in (_limits(record) if limit else _assumptions(record))]
 
 
 def sentence(record: dict) -> str:
@@ -46,12 +56,23 @@ def paragraphs(record: dict) -> list[str]:
     return [line for name, lines in said if lines for line in (name, "", *(f"- {text}" for text in lines), "")]
 
 
+def _listed(given: str) -> list[str]:
+    """One limit a line, each once; a dash in front keeps a line from looking like a command."""
+    lines = [ask.one_line(line.strip().removeprefix("- ")) for line in given.split("\n")]
+    found = [line for line in dict.fromkeys(lines) if line]
+    if not found:
+        raise FactoryError("empty_list", f"--limits reads the list on stdin, one limit a line; '{NONE}' says there is none")
+    return [] if found == [NONE] else found
+
+
 def _assume(args: argparse.Namespace, ctx: Context) -> dict:
-    text = ask.one_line(args.text)
-    if not text:
-        raise FactoryError("invalid_assumption", "--text must state the assumption")
-    detail = {"text": text, "limit": True} if args.limit else {"text": text}
-    record = runs.log_event(ctx, runs._check_ticket(args.ticket), args.session, EVENT, detail)
+    if args.limits:
+        event, detail = LIMITS, {"limits": _listed("" if sys.stdin.isatty() else sys.stdin.read())}
+    else:
+        event, detail = EVENT, {"text": ask.one_line(args.text)}
+        if not detail["text"]:
+            raise FactoryError("invalid_assumption", "--text must state the assumption")
+    record = runs.log_event(ctx, runs._check_ticket(args.ticket), args.session, event, detail)
     return {"ticket": args.ticket, "assumptions": texts(record), "limits": texts(record, limit=True)}
 
 
@@ -69,20 +90,23 @@ def _since(value: str | None) -> str:
 def _assumed(args: argparse.Namespace, ctx: Context) -> dict:
     since, found = _since(args.since), []
     for record in runs.list_runs(ctx):
-        assumptions, limits = ([entry for entry in _events(record, limit) if entry["at"] >= since] for limit in (False, True))
+        assumptions, limits = ([entry for entry in entries if entry["at"] >= since]
+                               for entries in (_assumptions(record), _limits(record)))
         if assumptions or limits:
             found.append({"ticket": record["ticket"], "phase": record["phase"], "assumptions": assumptions, "limits": limits})
     return {"runs": sorted(found, key=lambda run: max(e["at"] for e in run["assumptions"] + run["limits"]), reverse=True)}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `assume ID --session S --text T [--limit]` and `assumed [--since T]`."""
+    """Add `assume ID --session S (--text T | --limits)` and `assumed [--since T]`."""
     parser = sub.add_parser("assume", help="record an assumption on a run instead of ending the turn on a question")
     parser.add_argument("ticket")
     parser.add_argument("--session", required=True, help="the claiming session id")
-    parser.add_argument("--text", required=True, help="the assumption, one line, fit for a pull request")
-    parser.add_argument("--limit", action="store_true",
-                        help="the text is a limit the change adds and keeps: what it refuses, caps or decides, and the file")
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--text", help="the assumption, one line, fit for a pull request")
+    what.add_argument("--limits", action="store_true",
+                      help="read from stdin the limits the change adds and keeps, a line each: what it refuses, caps or "
+                           "decides, and the file; the list replaces the last one, 'none' empties it")
     parser.set_defaults(func=_assume)
     listing = sub.add_parser("assumed", help="what the runs assumed instead of asking and the limits they added, the latest first")
     listing.add_argument("--since", metavar="TIME", help="only from this day (2026-01-31) or UTC time on")
