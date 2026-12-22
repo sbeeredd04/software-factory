@@ -67,8 +67,8 @@ on the base and passes on the change (none: verify fails `discriminate`). On beg
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
 
-Only verify's verdict means done. Report verdict, branch, assumptions, "also:" lines,
-inconclusive checks, what is open.
+Only verify's verdict means done. Report seal's `report.summary` whole, branch, any other
+assumption, "also:" lines, inconclusive checks, what is open.
 
 **6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so,
 take it from step 1 with `factory begin <id> --session <session>` and no `--ask` (begin reads

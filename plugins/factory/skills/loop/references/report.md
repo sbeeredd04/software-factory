@@ -1,15 +1,17 @@
 # Report
 
-Seal returned `done`: it recorded the report; say `report.summary` in one line and go to the
-next ticket (loop step 6, Continue). Read on only for an open PR or a parked run.
+Seal returned `done`: it recorded the report; say `report.summary` whole, since it lists what the
+run assumed, and go to the next ticket (loop step 6, Continue). Read on only for an open PR or a parked run.
 
 ## 1. Report
 
-From `factory run show <id>`, the last `verdict` evidence and integrate's PR, four short parts:
+From `factory run show <id>`, the last `verdict` evidence and integrate's PR, five short parts:
 
 - **Done**: what changed in one to three lines, "PR open: <link>" and its CI state
   (`passing`, `pending`, `failing`) from `gh pr checks <number>`. Say merged only when
   seal's or land's JSON has `landed: true` or `gh pr view <number> --json state` says `MERGED`.
+- **Assumed**: each line of seal's `report.assumptions`, or "nothing". Nobody was asked, so this
+  list is where the director can object.
 - **Next**: the one next thing and who does it.
 - **Blocked**: what and why (a parked run's question, shaped as in `escalate.md`), or "nothing".
 - **Evidence**: verdict and checks run, tier and reasons, attempts of the budget, intent version.
@@ -33,6 +35,6 @@ check, file or cause.
 
 ## Final report
 
-One line per ticket touched: ticket, phase, "PR open" with link and CI state, a parked run's
-question. After a compaction rebuild it from `factory run list`, keeping runs with a `claimed`
+One line per ticket touched: ticket, phase, "PR open" with link and CI state, what it assumed
+(`factory assumed`), a parked run's question. After a compaction rebuild it from `factory run list`, keeping runs with a `claimed`
 event for your session.

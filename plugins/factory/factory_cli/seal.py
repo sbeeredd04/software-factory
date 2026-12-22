@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import binding, findings, land, land_approve, runs, trailers
+from factory_cli import assume, binding, findings, land, land_approve, runs, trailers
 from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
 
@@ -35,7 +35,7 @@ def _has_remote(ctx: Context) -> bool:
 def _report(record: dict, remote: bool, lane: bool = False) -> dict:
     summary = (
         f"Verified {record['ticket']} at tier {record.get('tier', 'low')}."
-    )
+    ) + assume.sentence(record)
     if lane:
         summary += " Worked in a lane, so it lands on the integration branch before done."
     elif remote:
@@ -47,6 +47,7 @@ def _report(record: dict, remote: bool, lane: bool = False) -> dict:
         "verdict": "pass",
         "tier": record.get("tier", "low"),
         "attempts": record.get("attempts", 0),
+        "assumptions": assume.texts(record),
         "remote": remote,
         "summary": summary,
     }

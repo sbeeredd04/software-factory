@@ -8,6 +8,8 @@ step 1 of the skill with that ask, verbatim.
    `budget.max_attempts`, branch. Show each `parked` run's `question` in full.
 3. One ticket asked about: `factory run show <id>`, summarise its last few `history` events.
 4. Intent asked about: `factory intent show`, give the version and the pending count.
+5. What was decided without the director: `factory assumed`, with `--since <day>` for a night or a
+   week. Give each line with its ticket.
 
 ## Unhealthy project
 

@@ -1,0 +1,119 @@
+"""What the agent assumed reaches the director. `factory assume` stands in for a question, so its text must be
+in what the director reads: the report seal tells the agent to repeat, and the pull request an unattended run opens."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from test_authority import UNATTENDED
+from test_land import finish, integration, start
+from test_land_remote import GREEN, calls, remote_land, remote_lane
+from test_lean import SESSION, TICKET
+from test_seal_completes import built, seal, verify
+
+ONE = "names are matched without case, because the import file mixes both"
+TWO = "an empty file is an error, because the old importer raised"
+
+
+def assume(cli, project: Path, text: str, ticket: str = TICKET, session: str = SESSION, at: str = "2026-01-01T00:00:00Z"):
+    code, data, _ = cli(project, "assume", ticket, "--session", session, "--text", text, env={"FACTORY_NOW": at})
+    assert code == 0, data
+    return data
+
+
+def body(tmp_path: Path) -> str:
+    create = next(args for args in calls(tmp_path) if args[:2] == ["pr", "create"])
+    return create[create.index("--body") + 1]
+
+
+def test_the_summary_says_what_was_assumed(cli, project: Path):
+    built(cli, project)
+    assume(cli, project, ONE)
+    assume(cli, project, TWO)
+    assert verify(cli, project)[0] == 0
+    code, data = seal(cli, project)
+    assert code == 0 and data["phase"] == "done", data
+    assert f"Assumed: {ONE}; {TWO}." in data["report"]["summary"]
+    assert data["report"]["assumptions"] == [ONE, TWO]
+
+
+def test_an_assumption_recorded_twice_is_said_once(cli, project: Path):
+    built(cli, project)
+    assume(cli, project, ONE)
+    assume(cli, project, ONE)
+    assert verify(cli, project)[0] == 0
+    assert seal(cli, project)[1]["report"]["summary"].count(ONE) == 1
+
+
+def test_a_run_that_assumed_nothing_says_nothing(cli, project: Path):
+    built(cli, project)
+    assert verify(cli, project)[0] == 0
+    report = seal(cli, project)[1]["report"]
+    assert "Assumed" not in report["summary"] and report["assumptions"] == []
+
+
+def test_a_landed_lane_says_what_was_assumed(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    assume(cli, lane, ONE, "t1", "t1")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1")
+    assert code == 0 and data["phase"] == "done", data
+    assert f"Assumed: {ONE}." in data["report"]["summary"]
+
+
+def test_an_unattended_pull_request_says_what_was_assumed(cli, project: Path, tmp_path: Path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=UNATTENDED)[0] == 0
+    assume(cli, lane, ONE, "t1", "t1")
+    code, data = remote_land(cli, lane, env, UNATTENDED)
+    assert code == 0 and data["pr"] == 7, data
+    assert f"- {ONE}" in body(tmp_path).splitlines()
+
+
+def test_the_trailers_stay_the_last_lines_of_the_pull_request(cli, project: Path, tmp_path: Path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assume(cli, lane, ONE, "t1", "t1")
+    data = remote_land(cli, lane, env)[1]
+    assert body(tmp_path).splitlines()[-2:] == data["trailers"]
+
+
+def test_a_pull_request_with_nothing_assumed_holds_only_the_trailers(cli, project: Path, tmp_path: Path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    data = remote_land(cli, lane, env)[1]
+    assert body(tmp_path).splitlines() == data["trailers"]
+
+
+def assumed(cli, project: Path, *args: str):
+    return cli(project, "assumed", *args)[:2]
+
+
+def test_assumed_lists_every_run_the_latest_first(cli, project: Path):
+    integration(cli, project)
+    for ticket, at in (("t1", "2026-01-01T00:05:00Z"), ("t2", "2026-01-01T00:10:00Z")):
+        assume(cli, start(cli, project, ticket, "true"), f"{ticket} choice", ticket, ticket, at)
+    code, data = assumed(cli, project)
+    assert code == 0 and [run["ticket"] for run in data["runs"]] == ["t2", "t1"], data
+    assert data["runs"][0]["assumptions"] == [{"at": "2026-01-01T00:10:00Z", "text": "t2 choice"}]
+
+
+def test_assumed_since_a_time_leaves_out_what_came_before(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "true")
+    assume(cli, lane, ONE, "t1", "t1", "2026-01-01T00:05:00Z")
+    assume(cli, lane, TWO, "t1", "t1", "2026-01-01T00:10:00Z")
+    data = assumed(cli, project, "--since", "2026-01-01T00:07:00Z")[1]
+    assert [entry["text"] for run in data["runs"] for entry in run["assumptions"]] == [TWO]
+
+
+def test_assumed_since_a_day_starts_at_midnight(cli, project: Path):
+    integration(cli, project)
+    assume(cli, start(cli, project, "t1", "true"), ONE, "t1", "t1")
+    found = [len(assumed(cli, project, "--since", day)[1]["runs"]) for day in ("2026-01-01", "2026-01-02")]
+    assert found == [1, 0]
+
+
+def test_assumed_refuses_a_date_it_cannot_read(cli, project: Path):
+    integration(cli, project)
+    code, data = assumed(cli, project, "--since", "yesterday")
+    assert (code, data["error"]["code"]) == (1, "invalid_since")
