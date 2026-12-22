@@ -387,7 +387,7 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         outcome = "environment"
         record = _record(ctx, ticket, session, outcome, evidence)
     stored = record.get("tier", "low")
-    limits, start = _limits(ctx, record["base_sha"]) if record["phase"] == "integrate" else ("skipped", "")
+    limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]

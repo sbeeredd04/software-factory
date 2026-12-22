@@ -26,7 +26,7 @@ NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it u
 UNATTENDED = ("Unattended: decide what you can undo, record it with factory assume and continue. Park only for a "
               "class-I action (factory authority show), a high-tier run or a principle conflict; for new scope, an "
               "intent mismatch or a spec contradiction, record the narrowest reading with factory assume <id> "
-              "--session <s> --text \"...\" and continue.")
+              "--session <s> <<'TEXT' (the words on the next line) and continue.")
 
 
 def installed_path(ctx: Context) -> Path:

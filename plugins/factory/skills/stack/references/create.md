@@ -38,7 +38,8 @@ another end marker. No secrets and no home paths. The body holds, in order:
 
 1. What this slice changes, two or three sentences.
 2. In the top one, the run's branch: what the run assumed and the limits it adds, a line each, from
-   `report.assumptions` and `report.limits` in the run's `report` event.
+   `report.assumptions` and `report.limits` in the run's `report` event, in plain words: no
+   `@name`, `#number` or link, which GitHub would act on.
 3. The ticket id, intent version and tier, from `factory run show <id>`.
 4. The Stack section, the same in every body:
 

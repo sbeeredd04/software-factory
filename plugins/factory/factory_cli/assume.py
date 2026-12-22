@@ -5,10 +5,13 @@ director, whose reading of the list stands in for the question: the summary of s
 body of the pull request `land --remote` opens, and `factory assumed`, which lists every run's.
 Class-I actions are never assumed: they are asked (factory authority show).
 
+The words come on stdin: in double quotes on the command line a shell would run what stands between
+backticks, and its output would be published.
+
 With `--limits` it records the limits the change adds and keeps, found by the `factory:limits` reader:
 a refusal, a cap or a fixed choice nobody asked for is an assumption too, listed under its own name
-(pending director sign-off). The list comes on stdin, since its words come from the change and must
-not pass through a shell, and it replaces the last one whole, since a limit can be taken out again.
+(pending director sign-off). A list replaces the last one whole, since a limit can be taken out
+again, and it stands until the next verdict, since the change may have lost a limit by then.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ LIMITS = "limits"
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
 _LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
-_HOME = re.compile(r"/(?:Users|home)/[^/\s]+")
+_HOME = re.compile(r"(?:(?<=file://)|(?<![\w.~/-]))/(?:Users|home)/[^/\s]+")  # not a folder of the project's own
 
 
 def _assumptions(record: dict) -> list[dict]:
@@ -40,10 +43,26 @@ def _assumptions(record: dict) -> list[dict]:
     return [{"at": at, "text": text} for text, at in found.items()]
 
 
+def _list(record: dict) -> tuple[list[dict], bool]:
+    """The run's latest list of limits as {at, text}, and whether it still stands: no verdict came after it."""
+    stands = True
+    for entry in reversed(record.get("history") or []):
+        if entry.get("event") == LIMITS:
+            return [{"at": entry.get("at", ""), "text": text} for text in (entry.get("detail") or {}).get("limits") or []], stands
+        stands = stands and entry.get("event") != "verdict"
+    return [], stands
+
+
 def _limits(record: dict) -> list[dict]:
-    """The limits the change adds and keeps, as {at, text}, from the run's latest list."""
-    last = next((e for e in reversed(record.get("history") or []) if e.get("event") == LIMITS), {})
-    return [{"at": last.get("at", ""), "text": text} for text in (last.get("detail") or {}).get("limits") or []]
+    """The limits the change adds and keeps, as {at, text}: the latest list while it stands."""
+    found, stands = _list(record)
+    return found if stands else []
+
+
+def outdated(record: dict) -> bool:
+    """True when the latest list names a limit and a verdict came after it: a new list is due."""
+    found, stands = _list(record)
+    return bool(found) and not stands
 
 
 def texts(record: dict, limit: bool = False) -> list[str]:
@@ -69,6 +88,11 @@ def paragraphs(record: dict) -> list[str]:
     return [line for name, lines in said if lines for line in (name, "", *(f"- {_plain(text)}" for text in lines), "")]
 
 
+def _given() -> str:
+    """The words on standard input, which no shell reads; none at a terminal."""
+    return "" if sys.stdin.isatty() else sys.stdin.read()
+
+
 def _listed(given: str) -> list[str]:
     """One limit a line, each once; a dash in front keeps a line from looking like a command."""
     lines = [ask.one_line(line.strip().removeprefix("- ")) for line in given.split("\n")]
@@ -80,11 +104,12 @@ def _listed(given: str) -> list[str]:
 
 def _assume(args: argparse.Namespace, ctx: Context) -> dict:
     if args.limits:
-        event, detail = LIMITS, {"limits": _listed("" if sys.stdin.isatty() else sys.stdin.read())}
+        event, detail = LIMITS, {"limits": _listed(_given())}
     else:
-        event, detail = EVENT, {"text": ask.one_line(args.text)}
+        event, detail = EVENT, {"text": ask.one_line(_given() if args.text is None else args.text)}
         if not detail["text"]:
-            raise FactoryError("invalid_assumption", "--text must state the assumption")
+            raise FactoryError("invalid_assumption", f"give the assumption on standard input: factory assume {args.ticket} "
+                               f"--session {args.session} <<'TEXT', the words on the next line, then TEXT")
     record = runs.log_event(ctx, runs._check_ticket(args.ticket), args.session, event, detail)
     return {"ticket": args.ticket, "assumptions": texts(record), "limits": texts(record, limit=True)}
 
@@ -113,12 +138,13 @@ def _assumed(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `assume ID --session S (--text T | --limits)` and `assumed [--since T]`."""
-    parser = sub.add_parser("assume", help="record an assumption on a run instead of ending the turn on a question")
+    """Add `assume ID --session S [--text T | --limits]` and `assumed [--since T]`."""
+    parser = sub.add_parser("assume", help="record an assumption, read from stdin, on a run instead of ending the turn on a question")
     parser.add_argument("ticket")
     parser.add_argument("--session", required=True, help="the claiming session id")
-    what = parser.add_mutually_exclusive_group(required=True)
-    what.add_argument("--text", help="the assumption, one line, fit for a pull request")
+    what = parser.add_mutually_exclusive_group()
+    what.add_argument("--text", help="the assumption, fit for a pull request, when it is not on stdin; in double quotes a "
+                                     "shell runs what stands between backticks")
     what.add_argument("--limits", action="store_true",
                       help="read from stdin the limits the change adds and keeps, a line each: what it refuses, caps or "
                            "decides, and the file; the list replaces the last one, 'none' empties it")

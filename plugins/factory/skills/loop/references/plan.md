@@ -34,8 +34,8 @@ one decision entry (`build.md` 2b); `refactor` keeps behaviour, existing tests a
 ## 4. Scope
 
 Work the ticket does not ask for is new scope: park with one question (`escalate.md`).
-Unattended: leave it out, record that with `factory assume <id> --session <session> --text "..."`
-and continue. Small supporting changes inside its purpose are not new scope.
+Unattended: leave it out, record that with `factory assume <id> --session <session> <<'TEXT'` (the
+words on the next line) and continue. Small supporting changes inside its purpose are not new scope.
 
 ## 5. Move on
 

@@ -47,7 +47,8 @@ def test_verify_asks_for_the_list_when_the_change_adds_code(cli, project: Path):
     assert (data["limits"], "factory:limits" in data["brief"]) == ("advisory", True)
 
 
-@pytest.mark.parametrize("name", ["web/Share.vue", "app/share.dart", "prompts/coach.md", "agent/coach.prompt"])
+@pytest.mark.parametrize("name", ["web/Share.vue", "app/share.dart", "prompts/coach.md", "agent/coach.prompt",
+                                  "agents/helper.md", "skills/share/SKILL.md"])
 def test_code_and_prompts_can_hold_a_limit_whatever_they_are_written_in(cli, project: Path, name: str):
     assert verified(cli, project, {name: CODE})["limits"] == "advisory"
 
@@ -96,8 +97,21 @@ def test_what_another_ticket_landed_does_not_count_and_the_reader_starts_after_i
     assert (data["limits"], data["limits_base"], tip[:12] in data["brief"]) == ("advisory", tip, True)
 
 
+def test_a_project_with_only_main_counts_its_own_lines_too(cli, project: Path):
+    """No dev branch: what main brought in since the run began is still another ticket's."""
+    built(cli, project)
+    own = git(project, "branch", "--show-current")
+    git(project, "switch", "-q", "main")
+    (project / "theirs.py").write_text(CODE, encoding="utf-8")
+    git(project, "add", "theirs.py")
+    git(project, "commit", "-q", "-m", "feat: another ticket")
+    git(project, "switch", "-q", own)
+    git(project, "merge", "-q", "--no-edit", "main")
+    assert verify(cli, project)[1]["limits"] == "skipped"
+
+
 def test_a_change_git_cannot_show_asks_for_the_list_and_never_stops_verify(project: Path):
-    assert _limits(Context(project=project, plugin_root=PLUGIN), "0" * 40) == ("advisory", "0" * 40)
+    assert _limits(Context(project=project, plugin_root=PLUGIN), {"base_sha": "0" * 40}) == ("advisory", "0" * 40)
 
 
 def test_verify_answers_when_the_project_names_a_converter_that_fails(cli, project: Path):
@@ -123,12 +137,34 @@ def test_the_brief_names_where_the_change_starts_and_the_command_that_records_th
 
 def test_a_new_list_replaces_the_one_before_it(cli, project: Path):
     built(cli, project)
+    assert verify(cli, project)[0] == 0
     record_limits(cli, project, CAP, "only the owner shares (share.py)")
     assert record_limits(cli, project, CAP)["limits"] == [CAP]
     assert record_limits(cli, project)["limits"] == []
-    assert verify(cli, project)[0] == 0
     report = seal(cli, project)[1]["report"]
     assert "Limits added" not in report["summary"] and report["limits"] == []
+
+
+def test_a_list_from_before_the_last_verify_is_not_reported_and_is_asked_for_again(cli, project: Path):
+    """The limit may be gone: the change was edited and verified again after the list was made."""
+    assert verified(cli, project, {"app.py": CODE})["limits"] == "advisory"
+    record_limits(cli, project, CAP)
+    git(project, "rm", "-q", "app.py")
+    git(project, "commit", "-q", "-m", "fix: take the cap out")
+    data = verify(cli, project)[1]
+    assert (data["verdict"], data["limits"], "factory:limits" in data["brief"]) == ("pass", "advisory", True)
+    report = seal(cli, project)[1]["report"]
+    assert "Limits added" not in report["summary"] and report["limits"] == []
+
+
+def test_another_verify_after_an_empty_list_asks_for_none(cli, project: Path):
+    built(cli, project)
+    assert verify(cli, project)[1]["limits"] == "skipped"
+    record_limits(cli, project)
+    (project / "notes.md").write_text("n\n", encoding="utf-8")
+    git(project, "add", "notes.md")
+    git(project, "commit", "-q", "-m", "docs: note")
+    assert verify(cli, project)[1]["limits"] == "skipped"
 
 
 def test_a_list_is_taken_as_it_is_written(cli, project: Path):
@@ -158,8 +194,8 @@ def test_the_guard_lets_the_list_through_whatever_its_lines_say(cli, project: Pa
 def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, project: Path):
     built(cli, project)
     assert cli(project, "assume", TICKET, "--session", SESSION, "--text", ONE)[0] == 0
-    record_limits(cli, project, CAP)
     assert verify(cli, project)[0] == 0
+    record_limits(cli, project, CAP)
     report = seal(cli, project)[1]["report"]
     assert f"Assumed: {ONE}. Limits added: {CAP}." in report["summary"]
     assert (report["assumptions"], report["limits"]) == ([ONE], [CAP])

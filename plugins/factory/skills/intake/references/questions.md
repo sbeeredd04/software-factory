@@ -10,8 +10,8 @@
 - The ask needs a class-I action listed by `factory authority show`, or the run is high tier.
 
 Unattended: park only for the last two. For a scope-changing guess or a spec contradiction,
-record the narrowest reading with `factory assume <id> --session <session> --text "..."`, state
-it in Scope and continue.
+record the narrowest reading with `factory assume <id> --session <session> <<'TEXT'` (the words on
+the next line), state it in Scope and continue.
 
 ## Do not park when
 

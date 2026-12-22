@@ -3,8 +3,12 @@ in what the director reads: the report seal tells the agent to repeat, and the p
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
+import pytest
+
+from conftest import REPO
 from test_authority import UNATTENDED
 from test_land import finish, integration, start
 from test_land_remote import GREEN, calls, remote_land, remote_lane
@@ -132,6 +136,32 @@ def test_what_a_pull_request_says_is_plain_text(cli, project: Path, tmp_path: Pa
         assert live not in line
     assert line == ("- fixes #&#8203;45 as @&#8203;octocat asked \\<!-- hidden --\\> in \\`a\\_b\\` of \\~/app, "
                     "see https:&#8203;//github.com/o/r/issues/9")
+
+
+def test_a_file_name_is_not_a_home_folder(cli, project: Path, tmp_path: Path):
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    page, other, folder = ("/".join(parts) for parts in (("src", "home", "feed.tsx"), ("..", "Users", "list.py"), ("", "home", "ada")))
+    assume(cli, lane, f"at most 20 cards ({page}, {other}), as in {folder}/notes, file://{folder}/a", "t1", "t1")
+    remote_land(cli, lane, env)
+    line = next(line for line in body(tmp_path).splitlines() if line.startswith("- "))
+    assert line == f"- at most 20 cards ({page}, {other}), as in \\~/notes, file:&#8203;//\\~/a"
+
+
+def test_an_assumption_comes_on_standard_input_as_it_is_written(cli, project: Path):
+    """In double quotes the shell runs what stands between backticks, and its output would be published."""
+    built(cli, project)
+    code, data, _ = cli(project, "assume", TICKET, "--session", SESSION, stdin="the settings come from `env`,\nnot \"$HOME\"\n")
+    assert (code, data["assumptions"]) == (0, ['the settings come from `env`, not "$HOME"'])
+    code, data, _ = cli(project, "assume", TICKET, "--session", SESSION, stdin=" \n")
+    assert (code, data["error"]["code"]) == (1, "invalid_assumption")
+
+
+@pytest.mark.parametrize("folder", ["plugins/factory/skills", "plugins/factory/factory_cli", "plugins/factory/agents"])
+def test_nothing_tells_the_agent_to_put_an_assumption_in_double_quotes(folder: str):
+    for path in sorted((REPO / folder).rglob("*")):
+        if path.suffix in (".md", ".py"):
+            told = " ".join(path.read_text(encoding="utf-8").replace('\\"', '"').split())
+            assert not re.search(r'factory assume [^`]*--text "', told), path
 
 
 def test_assumed_refuses_a_date_it_cannot_read(cli, project: Path):

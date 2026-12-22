@@ -102,8 +102,8 @@ def reason(ctx: Context, event: dict) -> str | None:
             return None  # every owned run is high tier: the director is asked
         ticket = low[0]["ticket"] if low else "<id>"
         return (f"Unattended, so do not end the turn on a question. Pick the answer you would recommend, record "
-                f"it with `factory assume {ticket} --session <session> --text \"<the assumption>\"`, list it in "
-                "the report, and continue; new scope, an intent mismatch or a spec contradiction takes the narrowest "
+                f"it with `factory assume {ticket} --session <session> <<'TEXT'` (the words on the next line), list it "
+                "in the report, and continue; new scope, an intent mismatch or a spec contradiction takes the narrowest "
                 "reading. Park only for a class-I action (factory authority show), a high-tier run or a principle "
                 "conflict, with a question rendered by factory ask.")
     active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]

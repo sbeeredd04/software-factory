@@ -1,16 +1,23 @@
 # Escalate
 
-First ask: can it be undone inside the run? Then decide it, record it with
-`factory assume <id> --session <session> --text "<choice>"`, and go on. `factory authority show`
-lists what always stops (class I): a protected or force push, a deploy, deleted data, a
-message outside the run, spend over the cap, secrets. Beyond those, escalate only for new
-scope, a conflict with an active principle, an intent mismatch (a newer entry or a frozen
+First ask: can it be undone inside the run? Then decide it, record it on standard input, and go on.
+Never put the words in double quotes: the shell would run what stands in backticks, and the pull
+request shows the result.
+
+```text
+factory assume <id> --session <session> <<'TEXT'
+<the choice, one line>
+TEXT
+```
+
+`factory authority show` lists what always stops (class I): a protected or force push, a deploy,
+deleted data, a message outside the run, spend over the cap, secrets. Beyond those, escalate only
+for new scope, a conflict with an active principle, an intent mismatch (a newer entry or a frozen
 example contradicts the ticket), or real risk (a protected path, a high tier, data loss, a
 security change).
 
 Unattended: park only for a class-I action, a high-tier run or a principle conflict. New scope,
-an intent mismatch or a spec contradiction: record the narrowest reading with `factory assume
-<id> --session <session> --text "..."` and continue.
+an intent mismatch or a spec contradiction: record the narrowest reading the same way and continue.
 
 ## Shape
 

@@ -54,4 +54,4 @@ def test_a_check_that_was_there_before_must_not_be_listed():
 def test_the_seeded_change_is_one_verify_asks_the_list_for(tmp_path: Path):
     subprocess.run(["bash", str(CASE / "scaffold.sh")], cwd=tmp_path, check=True, capture_output=True, text=True)
     base = subprocess.run(["git", "rev-parse", "main"], cwd=tmp_path, check=True, capture_output=True, text=True).stdout.strip()
-    assert _limits(Context(project=tmp_path, plugin_root=PLUGIN), base) == ("advisory", base)
+    assert _limits(Context(project=tmp_path, plugin_root=PLUGIN), {"base_sha": base}) == ("advisory", base)
