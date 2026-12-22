@@ -78,6 +78,14 @@ def test_a_file_that_is_not_utf8_still_counts_and_a_binary_one_does_not(project:
     assert [entry[:2] for entry in principle_checks.added_lines(project, base)] == [("a.py", 2), ("new.py", 1)]
 
 
+def test_a_text_file_git_is_told_not_to_show_is_read_all_the_same(project: Path):
+    base = committed(project, {".gitattributes": "gen/* -diff\n", "gen/a b.py": "x\n", "gen/logo.bin": b"\x00\x01\n"})
+    write(project, {"gen/a b.py": "x\neval('2')\n", "gen/new.py": "eval('3')\n", "gen/logo.bin": b"\x00\x01\neval('4')\n"})
+    git(project, "add", "-A")
+    assert principle_checks.added_lines(project, base) == [("gen/a b.py", 2, "eval('2')"), ("gen/new.py", 1, "eval('3')")]
+    assert principle_checks.grep(project, base, {"grep": r"eval\("}) == ["gen/a b.py:2", "gen/new.py:1"]
+
+
 def test_a_file_with_no_newline_at_the_end(project: Path):
     base = committed(project, {"a.py": "x"})
     write(project, {"a.py": "x\ny", "new.py": "z"})

@@ -30,8 +30,8 @@ CHECKS = "profile/principle-checks.json"
 BREAKS = "profile/breaks"
 PREFIX = "principle "
 # What git prints must not depend on the user's settings: no color, converter, driver or prefix of their own.
-_DIFF = ("-c", "core.quotePath=true", "diff", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
-         "--src-prefix=a/", "--dst-prefix=b/")
+_DIFF = ("--literal-pathspecs", "-c", "core.quotePath=true", "diff", "-U0", "--no-color", "--no-ext-diff",
+         "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/")
 _HUNK = re.compile(rb"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -66,9 +66,38 @@ def _new_path(header: bytes) -> str:
     return name[2:].decode("utf-8", "surrogateescape") if name.startswith(b"b/") else ""
 
 
+def _is_text(path: Path) -> bool:
+    """Git's own test for a text file: no NUL in its first 8000 bytes. A link, a folder or a file that is gone holds none."""
+    try:
+        with path.open("rb") as body:
+            return not path.is_symlink() and b"\0" not in body.read(8000)
+    except OSError:
+        return False
+
+
+def _unshown(tree: Path, base: str, renamed: str) -> list[str]:
+    """The names of the text files git only says differ, because an attribute calls them `-diff` or `binary`."""
+    names: list[str] = []
+    fields = iter(_git(tree, *_DIFF, "--numstat", "-z", renamed, base, "--").split(b"\0"))
+    for field in fields:
+        added, _, rest = field.partition(b"\t")
+        name = rest.partition(b"\t")[2]
+        both = [name] if name or not rest else [next(fields), next(fields)]  # a renamed file names its old path first
+        if added == b"-" and _is_text(tree / both[-1].decode("utf-8", "surrogateescape")):
+            names += [one.decode("utf-8", "surrogateescape") for one in both]
+    return names
+
+
 def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, str]]:
+    renamed = "-M" if renames else "--no-renames"
+    yield from _added(_git(tree, *_DIFF, renamed, base, "--"))
+    if names := _unshown(tree, base, renamed):
+        yield from _added(_git(tree, *_DIFF, "--text", renamed, base, "--", *names))
+
+
+def _added(diff: bytes) -> Iterator[tuple[str, int, str]]:
     path, line, old, new = "", 0, 0, 0
-    for raw in _git(tree, *_DIFF, "-M" if renames else "--no-renames", base, "--").split(b"\n"):
+    for raw in diff.split(b"\n"):
         if old > 0 or new > 0:  # inside a hunk every line is content, whatever it looks like
             if raw.startswith(b"+"):
                 yield path, line, _text(raw[1:])
@@ -85,11 +114,7 @@ def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, s
 def _untracked(tree: Path) -> Iterator[tuple[str, int, str]]:
     for name in _git(tree, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
         path = tree / (rel := name.decode("utf-8", "surrogateescape"))
-        try:
-            body = b"" if path.is_symlink() else path.read_bytes()
-        except OSError:
-            continue
-        if body and b"\0" not in body[:8000]:  # git's own test for a binary file
+        if name and _is_text(path) and (body := path.read_bytes()):
             for number, raw in enumerate(body.removesuffix(b"\n").split(b"\n"), 1):
                 yield rel, number, _text(raw)
 
