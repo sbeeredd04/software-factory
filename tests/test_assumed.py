@@ -113,6 +113,27 @@ def test_assumed_since_a_day_starts_at_midnight(cli, project: Path):
     assert found == [1, 0]
 
 
+def test_assumed_since_a_time_with_an_offset_means_that_moment(cli, project: Path):
+    integration(cli, project)
+    assume(cli, start(cli, project, "t1", "true"), ONE, "t1", "t1", "2026-01-01T00:10:00Z")
+    found = [len(assumed(cli, project, "--since", since)[1]["runs"])
+             for since in ("2026-01-01T02:05:00+02:00", "2025-12-31T22:15:00-02:00", "2026-01-01T00:05:00")]
+    assert found == [1, 0, 1]
+
+
+def test_what_a_pull_request_says_is_plain_text(cli, project: Path, tmp_path: Path):
+    """GitHub reads names, issue numbers and markup in a body; an assumption is only words, for the director."""
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assume(cli, lane, f"fixes #45 as @octocat asked <!-- hidden --> in `a_b` of {Path.home()}/app, see https://github.com/o/r/issues/9",
+           "t1", "t1")
+    remote_land(cli, lane, env)
+    line = next(line for line in body(tmp_path).splitlines() if line.startswith("- "))
+    for live in ("#45", "@octocat", "https://github.com", str(Path.home())):
+        assert live not in line
+    assert line == ("- fixes #&#8203;45 as @&#8203;octocat asked \\<!-- hidden --\\> in \\`a\\_b\\` of \\~/app, "
+                    "see https:&#8203;//github.com/o/r/issues/9")
+
+
 def test_assumed_refuses_a_date_it_cannot_read(cli, project: Path):
     integration(cli, project)
     code, data = assumed(cli, project, "--since", "yesterday")

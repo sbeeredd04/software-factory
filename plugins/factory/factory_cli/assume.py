@@ -14,7 +14,10 @@ not pass through a shell, and it replaces the last one whole, since a limit can 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
+from datetime import timezone
+from pathlib import Path
 
 from factory_cli import ask, runs
 from factory_cli.common import Context, FactoryError, parse_time
@@ -22,6 +25,9 @@ from factory_cli.common import Context, FactoryError, parse_time
 EVENT = "assumption"
 LIMITS = "limits"
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
+_MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
+_LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
+_HOME = re.compile(r"/(?:Users|home)/[^/\s]+")
 
 
 def _assumptions(record: dict) -> list[dict]:
@@ -50,10 +56,17 @@ def sentence(record: dict) -> str:
     return "".join(f" {name}: {'; '.join(text.rstrip('.') for text in lines)}." for name, lines in said if lines)
 
 
+def _plain(text: str) -> str:
+    """The words as they are, with nothing GitHub acts on: no markup, nobody named, no issue linked or closed (a
+    zero-width space breaks those, as Renovate's release notes do), and no home folder."""
+    words = _HOME.sub("~", text.replace(str(Path.home()), "~"))
+    return _LINKS.sub(lambda match: f"{match[0]}&#8203;", _MARKUP.sub(r"\\\1", words))
+
+
 def paragraphs(record: dict) -> list[str]:
     """The lines a pull request body opens with; none when the run assumed nothing and added no limit."""
     said = (("Assumed, instead of asking:", texts(record)), ("Limits this change adds:", texts(record, limit=True)))
-    return [line for name, lines in said if lines for line in (name, "", *(f"- {text}" for text in lines), "")]
+    return [line for name, lines in said if lines for line in (name, "", *(f"- {_plain(text)}" for text in lines), "")]
 
 
 def _listed(given: str) -> list[str]:
@@ -82,8 +95,10 @@ def _since(value: str | None) -> str:
         return ""
     try:
         moment = parse_time(value if "T" in value else f"{value}T00:00:00Z")
-    except ValueError as exc:
-        raise FactoryError("invalid_since", f"--since takes a day (2026-01-31) or a UTC time, not {value!r}") from exc
+        moment = moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise FactoryError("invalid_since", f"--since takes a day (2026-01-31) or a time, UTC unless it names an "
+                           f"offset, not {value!r}") from exc
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -109,5 +124,5 @@ def register(sub: argparse._SubParsersAction) -> None:
                            "decides, and the file; the list replaces the last one, 'none' empties it")
     parser.set_defaults(func=_assume)
     listing = sub.add_parser("assumed", help="what the runs assumed instead of asking and the limits they added, the latest first")
-    listing.add_argument("--since", metavar="TIME", help="only from this day (2026-01-31) or UTC time on")
+    listing.add_argument("--since", metavar="TIME", help="only from this day (2026-01-31) or time on, UTC unless it names an offset")
     listing.set_defaults(func=_assumed)
