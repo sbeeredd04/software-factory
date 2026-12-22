@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
@@ -50,7 +52,8 @@ def render_path(ctx: Context) -> Path:
 def _parse(text: str, path: Path) -> list[dict]:
     """Parse log text into entries; any bad line raises corrupt_json naming it."""
     entries: list[dict] = []
-    for number, line in enumerate(text.splitlines(), start=1):
+    lines = text.removesuffix("\n").split("\n") if text else []  # splitlines() also ends a line inside a pasted text
+    for number, line in enumerate(lines, start=1):
         try:
             entry = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -74,71 +77,103 @@ def version(ctx: Context) -> int:
     return len(read_entries(ctx))
 
 
+def _olds(entry: dict) -> list[str]:
+    """The ids an entry supersedes."""
+    olds = entry.get("supersedes")
+    return [old for old in olds if isinstance(old, str)] if isinstance(olds, list) else []
+
+
 def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
     """Split entries that no later entry supersedes into (active, pending)."""
-    gone = {old for entry in entries for old in entry.get("supersedes", [])}
+    gone = {old for entry in entries for old in _olds(entry)}
     live = [entry for entry in entries if entry["id"] not in gone]
     active = [entry for entry in live if entry.get("status") != "pending"]
     pending = [entry for entry in live if entry.get("status") == "pending"]
     return active, pending
 
 
-def _committed_logs(ctx: Context) -> Iterator[tuple[str, list[dict]]]:
-    """(branch, entries) of the log committed on each local branch and on the integration branch's remote copy."""
-    home = ctx.state.parent
+def _objects(home: Path, names: list[str]) -> dict[str, bytes]:
+    """What git holds under each name, read in one process; a name it does not know is left out."""
+    asked = [name for name in dict.fromkeys(names) if "\n" not in name]
+    out = subprocess.run(
+        ["git", "-C", str(home), "cat-file", "--batch=%(objecttype) %(objectsize)"], capture_output=True,
+        input="".join(f"{name}\n" for name in asked).encode("utf-8", "surrogateescape"),
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},  # a partial clone answers from what it has
+    ).stdout
+    held: dict[str, bytes] = {}
+    at = 0
+    for name in asked:
+        end = out.find(b"\n", at)
+        known = re.fullmatch(rb"[a-z]+ (\d+)", out[at:end]) if end >= 0 else None
+        at = end + 1
+        if known:
+            held[name] = out[at:at + int(known[1])]
+            at += int(known[1]) + 1
+    return held
 
-    def git(*args: str, stdin: bytes = b"") -> bytes:
-        try:
-            return subprocess.run(["git", "-C", str(home), *args], input=stdin, capture_output=True, check=True).stdout
-        except (OSError, subprocess.CalledProcessError):
-            return b""
 
-    try:
-        remote = f"refs/remotes/origin/{config.integration_branch(ctx)}"
-    except FactoryError:
-        remote = "refs/heads"
-    refs = git("for-each-ref", "--format=%(refname)", "refs/heads", remote).decode().split()
-    path = f"{git('rev-parse', '--show-prefix').decode().strip()}{STATE_DIR}/intent/log.jsonl"
-    out = git("cat-file", "--batch", stdin="".join(f"{ref}:{path}\n" for ref in refs).encode())
-    seen: set[bytes] = set()
-    for ref in refs:
-        head, _, out = out.partition(b"\n")
-        if b" blob " not in head:
-            continue  # this branch has no log
-        size = int(head.rsplit(b" ", 1)[1])
-        text, out = out[:size], out[size + 1:]
-        if head in seen:
-            continue
-        seen.add(head)
+def _elsewhere(ctx: Context) -> Iterator[tuple[str, list[dict], list[dict]]]:
+    """(branch, its log, the lines of it that count here) for each branch that speaks for the director: the
+    integration branch, whole, and each run's branch, from where the run began. Any other branch is somebody
+    else's until it lands, and says nothing here."""
+    from factory_cli import runs  # not at the top: runs reads the intent version from this module
+
+    home, into = ctx.state.parent, config.integration_branch(ctx)
+    places = [(into, f"refs/heads/{into}", "")]
+    for record in runs.list_runs(ctx):
+        branch, base = str(record.get("branch") or ""), str(record.get("base_sha") or "")
+        if branch and re.fullmatch(r"[0-9a-fA-F]{4,64}", base):
+            places.append((branch, f"refs/heads/{branch}", base))
+    places.append((f"origin/{into}", f"refs/remotes/origin/{into}", ""))
+    prefix = subprocess.run(["git", "-C", str(home), "rev-parse", "--show-prefix"], capture_output=True).stdout
+    path = f"{prefix.decode('utf-8', 'surrogateescape').removesuffix(chr(10))}{STATE_DIR}/intent/log.jsonl"
+    held = _objects(home, [name for _branch, ref, base in places
+                           for name in (f"{ref}:{path}", f"{base}^{{commit}}", f"{base}:{path}")])
+    for branch, ref, base in places:
+        if f"{ref}:{path}" not in held or (base and f"{base}^{{commit}}" not in held):
+            continue  # no log there, or no telling what the run added to it
         try:
-            yield ref.split("/", 2)[2], _parse(text.decode("utf-8"), Path(path))
+            log = _parse(held[f"{ref}:{path}"].decode("utf-8"), Path(path))
+            before = _parse(held.get(f"{base}:{path}", b"").decode("utf-8"), Path(path)) if base else []
         except (FactoryError, UnicodeDecodeError):
-            continue  # a broken log on another branch is that branch's fault to report
+            continue  # a broken log is its own branch's fault to report
+        old = {_said(entry) for entry in before}
+        yield branch, log, [entry for entry in log if _said(entry) not in old]
 
 
-def _said(entry: dict) -> tuple:
-    return entry.get("at"), entry.get("type"), entry.get("text")
+def _said(entry: dict) -> tuple[str, ...]:
+    """What makes two lines the same entry, whatever id a branch gave it."""
+    return tuple(str(entry.get(key)) for key in ("at", "type", "text", "status"))
 
 
 def in_force(ctx: Context, entries: list[dict]) -> list[dict]:
-    """The active entries, then each ruling active on another branch that this log lacks. A ruling binds the project,
-    not the branch it was written on, and a run commits its log on its own branch. The id names that branch."""
+    """This branch's active entries, with the rulings as the whole project has them.
+
+    A ruling binds the project, not the branch it was written on, and a run commits its log on its own branch. So a
+    ruling given on another branch that speaks for the director is listed, its id naming the branch, and one taken
+    back there is left out. Whatever is wrong over there, this branch's own entries are still the answer."""
     active, _pending = current(entries)
-    logs = list(_committed_logs(ctx))
-    settled = {_said(entry) for entry in entries}  # here already, or taken back on any branch
-    for _branch, other in logs:
-        live = {entry["id"] for group in current(other) for entry in group}
-        settled |= {_said(entry) for entry in other if entry["id"] not in live}
-    texts = {entry.get("text") for entry in active}
+    try:
+        elsewhere = list(_elsewhere(ctx))
+    except (FactoryError, OSError, ValueError):
+        return active
+    gone: set[tuple[str, ...]] = set()
+    given: list[tuple[str, dict]] = []
+    for branch, log, counted in elsewhere:
+        by_id = {entry["id"]: entry for entry in log}
+        gone |= {_said(by_id[old]) for entry in counted for old in _olds(entry) if old in by_id}
+        given += [(branch, entry) for entry in counted if entry.get("type") in RULINGS
+                  and entry.get("source") != "event" and entry.get("status") != "pending"]
+    kept = [entry for entry in active if entry.get("type") not in RULINGS or _said(entry) not in gone]
+    settled = gone | {_said(entry) for entry in entries}
+    texts = {str(entry.get("text")) for entry in kept if entry.get("type") in RULINGS}
     found = []
-    for branch, other in logs:
-        for entry in current(other)[0]:
-            if entry.get("type") not in RULINGS or entry.get("source") == "event" or _said(entry) in settled:
-                continue
-            if entry.get("text") not in texts:
-                texts.add(entry.get("text"))
-                found.append({**entry, "id": f"{entry['id']}@{branch}"})
-    return active + sorted(found, key=lambda entry: str(entry.get("at")))
+    for branch, entry in given:
+        if _said(entry) not in settled and str(entry.get("text")) not in texts:
+            texts.add(str(entry.get("text")))
+            found.append({**entry, "id": f"{entry['id']}@{branch}",
+                          "supersedes": [f"{old}@{branch}" for old in _olds(entry)]})
+    return kept + sorted(found, key=lambda entry: str(entry.get("at")))
 
 
 def _next_id(entries: list[dict]) -> str:
