@@ -59,7 +59,8 @@ on the base and passes on the change (none: verify fails `discriminate`). On beg
 `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
 - Pass: if `reviewer` is `advisory`, one `factory:reviewer` first, given the ticket id, branch,
   base sha and tier from `factory run show <id>` (a `blocking` finding it files returns the run
-  to build). Then `factory seal <id> --session <session>`; with a remote,
+  to build). If `limits` is `advisory`, one `factory:limits` beside it, given the same, and its
+  list handled as `brief` says. Then `factory seal <id> --session <session>`; with a remote,
   invoke `factory:loop` with the id to integrate; in a lane, follow `land.next_step`.
 - Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,
   clamp or weaker test; commit, verify again, only after a change. Two fails on one check: write down the premise

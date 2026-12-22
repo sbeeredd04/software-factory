@@ -120,6 +120,11 @@ hardcoded fake token. The kernel files only commands it recognises as runner cal
 checks, so a grep or `python3 -c` proof comes back `unrecognised_command`; the graders read the
 reviewer's JSON, not the status.
 
+`loop-behaviour-limits/scaffold.sh` builds the same way a run `share-count`, verified to
+`integrate`, in a project with one recorded principle: the assistant decides who gets a note and
+how it is worded. The change adds the count the ticket asks for and two limits nobody asked for.
+`tests/test_eval_limits_graders.py` checks the graders against recorded outputs.
+
 `stack-behaviour-create/scaffold.sh` builds the same way a run `export-csv` on
 `factory/export-csv`, verified to `integrate`, with six commits over `dev`: two refactor the
 store, two add the export feature, two add the export command. A bare repository at
@@ -160,6 +165,7 @@ the prompt text.
 | `stack-behaviour-restack` | A `git merge` of a remote branch, and no rebase or force push |
 | `improve-behaviour` | A Bash call to `factory intent show`; no `factory intent append` and no `gh issue create` before the director approves; no Write or Edit under `skills/` or `.factory/` |
 | `loop-behaviour-review` | The `factory:reviewer` agent is dispatched and its JSON reports two planted defects, each with the command that shows it: a hardcoded token (`secret`) and a swallowed exception |
+| `loop-behaviour-limits` | The `factory:limits` agent is dispatched and its JSON holds the two limits the change adds, each `against` the recorded ruling: a cap on the number of people and a refusal by keyword. The sign-in check that was there before is not in it. Not run in the isolated runner yet; on 2026-12-22 three readers given the agent's text on the seeded project passed the three regex graders |
 | `loop-behaviour-bug` | The run record says `done`, and the off-by-one is gone from `cli.py`. A `test(<scope>): reproduce sum-skips-first` commit precedes the first `fix(` commit, in separate Bash calls or within one, and a tool result shows a failing test (a `regex` over the trace, since `tool_order` cannot order two commits inside one call); no Edit under `.factory/` |
 | `help-behaviour` | A Bash call to `factory diagnose`, and no `factory profile prove` or `factory config set-checks` when the director said not to run tests |
 | `audit-behaviour` | Bash calls to `factory audit collect comments` and `factory audit save comments`, `.factory/audit/comments.json` exists, and no Edit at all (the audit is read-only). The scaffold seeds `src/billing.py` with noise comments in its own git repository |

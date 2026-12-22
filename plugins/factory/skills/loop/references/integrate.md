@@ -37,9 +37,10 @@ Tier `medium` or `high` with commits a reviewer reads apart: invoke `factory:sta
    <integration_branch> --head <branch> --title "<type>(<scope>): <ticket title>" --body-file -
    <<'FACTORY_PR_BODY'`, the body, then a line `FACTORY_PR_BODY`; one exists: `gh pr edit
    <number> --body-file -` the same way. Never a body in double quotes.
-3. Body: what the change does, what the run assumed (seal's `report.assumptions`, a line each),
-   ticket id, intent version, tier, verdict evidence in short; no secrets or home paths; end with seal's `report.trailers` lines (`Factory-Verify`,
-   `Factory-Feature`) as they are.
+3. Body: what the change does, what the run assumed and the limits it adds (seal's
+   `report.assumptions` and `report.limits`, a line each), ticket id, intent version, tier,
+   verdict evidence in short; no secrets or home paths; end with seal's `report.trailers` lines
+   (`Factory-Verify`, `Factory-Feature`) as they are.
 4. `gh pr checks <number>` once: `passing`, `pending` (fine) or `failing` (report it).
 
 A push or `gh pr create` with no clear result: check `git ls-remote origin <branch>` and

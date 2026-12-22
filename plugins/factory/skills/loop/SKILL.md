@@ -36,7 +36,8 @@ Finish the ticket `factory begin` opened, with its session id. Change `.factory/
 4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
    - `pass`: `reviewer` `advisory`: first one `factory:reviewer`, not in the background, given
      the ticket id, branch, base sha and tier from `factory run show <id>` (a `blocking` finding
-     it files returns the run to build). Then seal.
+     it files returns the run to build). `limits` `advisory`: one `factory:limits` beside it, given
+     the same, and its list handled as `references/verify.md` says. Then seal.
    - `fail`, phase `build`: fix the named root cause, never with a guard, retry, swallowed
      error, clamp or weaker example; commit, verify again, only after a change
      (`references/build.md` section 2).

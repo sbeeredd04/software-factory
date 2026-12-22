@@ -14,6 +14,13 @@ Only what exists (use Glob):
 - `SECURITY.md` and dependency policy files.
 - The director's remarks this session; quote them.
 
+## Offer this one first
+
+Who decides: what may code refuse, cap or force on its own, and what is left to the user or to the
+product's own agent? With no active entry that answers it, offer a candidate, worded from what the
+project already does. `factory:limits` reads every change against it. On the one project measured, a
+single clear ruling served that reader as well as hundreds of recorded lines.
+
 ## Writing one
 
 - One sentence, a rule not an example, in the project's words where possible.

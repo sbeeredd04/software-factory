@@ -16,7 +16,8 @@
     ],
     "agents": [
       "agents/verifier.md",
-      "agents/reviewer.md"
+      "agents/reviewer.md",
+      "agents/limits.md"
     ],
     "hooks": [
       "hooks/hooks.json"

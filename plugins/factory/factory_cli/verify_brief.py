@@ -53,12 +53,17 @@ def _listed(items: list[str]) -> str:
     return "; ".join(shown)
 
 
-def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped") -> str:
-    if phase == "integrate" and reviewer == "advisory":
-        return (f"Next: one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
-                f" sends the run back to build), then factory seal {ticket} --session {session}.")
+def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped") -> str:
     if phase == "integrate":
-        return f"Next: factory seal {ticket} --session {session}."
+        due = []
+        if reviewer == "advisory":
+            due.append("one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
+                       " sends the run back to build)")
+        if limits == "advisory":
+            due.append("one fresh factory:limits (it lists the limits this change adds: take out one that goes"
+                       " against a ruling, and record the first three that stay with"
+                       f" factory assume {ticket} --session {session} --limit --text \"<rule> (<file>)\")")
+        return f"Next: {' and '.join(due)}{', then ' if due else ''}factory seal {ticket} --session {session}."
     if phase == "build":
         return "Next: fix what failed and commit, then verify again."
     if phase == "parked":
@@ -71,6 +76,7 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped") -> s
 
 def verdict_brief(
     ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
+    limits: str = "skipped",
 ) -> str:
     """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
     phase = record["phase"]
@@ -94,7 +100,7 @@ def verdict_brief(
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
-    parts.extend(text for text in (_next(phase, ticket, session, reviewer), AGAIN) if text)
+    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits), AGAIN) if text)
     return " ".join(parts)
 
 

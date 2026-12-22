@@ -48,6 +48,7 @@ def _report(record: dict, remote: bool, lane: bool = False) -> dict:
         "tier": record.get("tier", "low"),
         "attempts": record.get("attempts", 0),
         "assumptions": assume.texts(record),
+        "limits": assume.texts(record, limit=True),
         "remote": remote,
         "summary": summary,
     }

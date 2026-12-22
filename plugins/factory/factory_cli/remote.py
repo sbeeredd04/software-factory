@@ -92,7 +92,7 @@ def _push(lane: Path, branch: str) -> None:
 def _pull_request(lane: Path, plan: dict, record: dict) -> int:
     """The open pull request from the run's branch into the integration branch, else the one merged at the
     lane head, else a new one: a pull request merged at an older head does not hold this head. A new one opens
-    with what the run assumed and ends with the trailers."""
+    with what the run assumed and the limits it adds, and ends with the trailers."""
     listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "all",
                  "--json", "number,state,headRefOid")
     try:
@@ -108,7 +108,7 @@ def _pull_request(lane: Path, plan: dict, record: dict) -> int:
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
                "--title", f"{record['ticket']}: {subject}",
-               "--body", "\n".join([*assume.paragraph(record), *plan["trailers"]]))
+               "--body", "\n".join([*assume.paragraphs(record), *plan["trailers"]]))
     number = re.search(r"/pull/(\d+)", made.stdout)
     if made.returncode != 0 or not number:
         raise FactoryError("gh_failed", f"gh pr create failed: {_said(made)}")

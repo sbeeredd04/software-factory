@@ -9,12 +9,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
+    facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
 )
 from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
 
 _REPRO = "reproduce "
+LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
 
 
 def _testish(path: str) -> bool:
@@ -241,3 +242,10 @@ def _outcome(evidence: list[dict]) -> str:
 
 def _reviewer(stored: str) -> str:
     return "advisory" if stored in ("medium", "high") else "skipped"
+
+
+def _limits(project: Path, base_sha: str) -> str:
+    """Advisory when the change adds enough product code to hold a limit; tests, docs and data do not count."""
+    added = sum(1 for path, _line, text in principle_checks.added_lines(project, base_sha)
+                if text.strip() and Path(path).suffix in facts.LANGUAGES and not _testish(path))
+    return "advisory" if added >= LIMIT_LINES else "skipped"

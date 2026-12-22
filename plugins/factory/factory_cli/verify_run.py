@@ -40,8 +40,8 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge, _reproduction,
-    _reviewer, _testish,
+    _judge_units, _limits, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge,
+    _reproduction, _reviewer, _testish,
 )
 
 
@@ -252,7 +252,7 @@ def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str],
     record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff", question)
     return {
         "brief": park_brief(ticket, session, question), "ticket": ticket, "session": session,
-        "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": _reviewer(stored),
+        "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": _reviewer(stored), "limits": "skipped",
         "reasons": reasons, "inconclusive": [], "evidence": [],
     }
 
@@ -387,13 +387,14 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         outcome = "environment"
         record = _record(ctx, ticket, session, outcome, evidence)
     stored = record.get("tier", "low")
+    limits = _limits(ctx.project, record["base_sha"]) if record["phase"] == "integrate" else "skipped"
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
     return {
-        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored)),
+        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
-        "tier": stored, "reviewer": _reviewer(stored),
+        "tier": stored, "reviewer": _reviewer(stored), "limits": limits,
         "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,
     }
 
