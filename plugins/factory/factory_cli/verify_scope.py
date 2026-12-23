@@ -107,12 +107,17 @@ def _python_imports(text: str) -> list[tuple[list[str], bool]]:
                     for alias in node.names]
 
 
-def _imports(path: Path) -> list[tuple[list[str], bool]]:
+def _imports(path: Path, wanted: set[str]) -> list[tuple[list[str], bool]]:
     """What a file imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
-    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts."""
+    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts.
+    A file whose text holds none of the wanted names, in any case of letters, imports none of them and is not parsed: that
+    took seconds at every verify of a repository with thousands of tests."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
+        return []
+    low = text.lower()
+    if not any(name.lower() in low for name in wanted):
         return []
     if path.suffix == ".py":
         return _python_imports(text)
@@ -128,11 +133,11 @@ def _stands_for(path: str) -> str:
     return (where.parent.name if name in _FOLDER else name).lower()
 
 
-def _ends(path: Path, known: set[str]) -> set[str]:
+def _ends(path: Path, known: set[str], wanted: set[str]) -> set[str]:
     """The names the imports of a file end at. index, mod and __init__ stand for the folder before them; and where the last
     name may lie inside a module (from shop import total) and no file is called so, the import ends one before it."""
     found = set()
-    for names, inner in _imports(path):
+    for names, inner in _imports(path, wanted):
         names = [name.lower() for name in names if name not in ("", ".", "..")]
         while len(names) > 1 and names[-1] in _FOLDER:
             names.pop()
@@ -149,7 +154,7 @@ def python_related(project: Path, files: list[str], stems: set[str], exclude: se
     for path in files:
         if path in exclude or path.startswith(".factory/") or not (path.endswith(".py") and facts.is_test(path)):
             continue
-        if _test_stem(PurePosixPath(path).name) in stems or stems & {name for names, _ in _imports(project / path) for name in names}:
+        if _test_stem(PurePosixPath(path).name) in stems or stems & {name for names, _ in _imports(project / path, stems) for name in names}:
             found.append(path)
     return found
 
@@ -168,7 +173,7 @@ def tied_tests(project: Path, code: list[str]) -> list[str]:
         if path.startswith(".factory/") or not facts.is_test(path, project):
             continue
         if (_MARK.sub("", where.name.split(".")[0]).lower() in stems or path.endswith(".go") and where.parent in packages
-                or _ends(project / path, known) & stems):
+                or _ends(project / path, known, stems) & stems):
             found.append(path)
     return found
 
