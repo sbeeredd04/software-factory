@@ -1,17 +1,14 @@
 """Guard rules that hold only while unattended (AUTOPILOT-DESIGN 4): land is the only merge.
 
-Unattended, the agent may not change the integration branch itself: git merge, pull, commit,
-cherry-pick, rebase, reset, revert or am in a checkout on that branch is denied, and so is a
-push that names it (or pushes the current branch while on it). `factory land` merges from
+Unattended, the agent may not change the integration branch itself: any git command that moves it is
+denied (follow.moved says which branches one moves). `factory land` merges from
 the kernel, outside the guard, and only on a bound pass with the director's grant. A command
 that sets or unsets FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID is denied too: the guard runs in the session's
 environment, so it sees the switch the command tries to drop. So is an unset or export of a computed name
 ($ in the name), and a terminal wrapper (script, unbuffer, expect, socat) in command position, which
 would hand a command the terminal the director's steps ask for.
 
-Ref writes that move the integration branch from anywhere are denied too: update-ref on it,
-branch -f/-M/-C/-D naming it, checkout -B and switch -C to it, and a fetch refspec whose
-destination is it. So is any command under a wrapper that clears or resets the environment (env -i,
+So is any command under a wrapper that clears or resets the environment (env -i,
 env -, env -u, env -S, exec -c, setpriv --reset-env, sudo, su, doas, runuser), whatever follows, since
 that would strip FACTORY_UNATTENDED or CLAUDE_CODE_SESSION_ID; only the wrapper chain in command
 position is read. So is starting another agent CLI (claude, codex, cursor-agent, directly or through
@@ -38,14 +35,12 @@ from __future__ import annotations
 
 import contextlib
 import re
-from pathlib import Path
 
 from factory_cli import config, project, waker
 from factory_cli.common import Context, FactoryError
-from factory_cli.follow import Step, Worlds, changed
-from factory_cli.shell import _ASSIGN_RE, command_words, git_args, strip_prefix, unredirected
+from factory_cli.follow import Step, moved
+from factory_cli.shell import command_name, command_words, git_args, unredirected, unwrap
 
-CHANGES_BRANCH = {"merge", "pull", "commit", "cherry-pick", "rebase", "reset", "revert", "am"}
 MERGE_REASON = (
     "Unattended, only factory land changes the integration branch '{branch}': it merges a bound pass "
     "when the director granted merge_integration, and otherwise records merge-ready. Work on the "
@@ -87,12 +82,9 @@ COMPUTED_REASON = ("Unattended, do not unset or export a variable whose name is 
 APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
                   "merge-ready and carry on with factory next.")
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
-_PASS = {"command", "nohup", "time", "builtin", "nice", "timeout", "stdbuf"}
-_VALUED = {"-C", "--chdir", "-a", "-n", "--adjustment", "-s", "--signal", "-k", "--kill-after"}
 _AGENTS = {"claude", "codex", "cursor-agent"}
 _AGENT_PACKAGES = ("claude-code", "@openai/codex", "cursor-agent")
 _PACKAGE_RUNNERS = {"npx", "bunx", "pnpx", "pnpm", "yarn", "npm", "bun"}
-_BRANCH_FORCE = {"-f", "--force", "-M", "-C", "-D", "-d", "--delete", "-m", "--move", "-c", "--copy"}
 _UNKNOWN = "\0unknown"
 _GATE_PATH = re.compile(r"/(protection|rulesets|statuses|check-runs|merges?)(/|$|\b)")
 _GH_WRITES = ("-f", "-F", "--field", "--raw-field", "--input")
@@ -110,6 +102,8 @@ def _integration(ctx: Context) -> list[str]:
 
 
 def _clearing_option(wrapper: str, option: str) -> bool:
+    if not option.startswith("-"):
+        return False  # the value of the option before
     if wrapper == "env":
         return option in ("-", "--ignore-environment") or option.startswith(("--unset", "--split-string")) or (
             not option.startswith("--") and bool(set(option[1:]) & set("iuS")))
@@ -119,60 +113,33 @@ def _clearing_option(wrapper: str, option: str) -> bool:
 
 
 def _clears_env(tokens: list[str]) -> bool:
-    """The command runs under a wrapper that clears or resets the environment. Only the wrapper
-    chain in command position is read, so options of the command itself never count."""
-    words, index = unredirected(tokens), 0
-    while index < len(words):
-        word, name = words[index], Path(words[index]).name
-        if _ASSIGN_RE.match(word):
-            index += 1
-            continue
-        if name in _RESETTERS:
-            return True
-        if name not in ("env", "exec", "setpriv") and name not in _PASS:
-            return False
-        index += 1
-        while index < len(words) and words[index].startswith("-"):
-            if _clearing_option(name, words[index]):
-                return True
-            index += 2 if words[index] in _VALUED else 1
-        if name == "timeout" and index < len(words):
-            index += 1  # the duration
-    return False
+    """The command runs under a wrapper that clears or resets the environment. Only what stands before the program is
+    read, so options of the command itself never count."""
+    before, words = unwrap(unredirected(tokens))
+    return any(name in _RESETTERS or any(_clearing_option(name, option) for option in options)
+               for name, options in [*before, (command_name(words), [])])
 
 
-def _starts_agent(tokens: list[str]) -> bool:
-    """The command in command position is an agent CLI, directly or through a package runner."""
-    words = command_words(tokens)
-    while words and Path(words[0]).name in _PASS:
-        words = strip_prefix(words[1:])
-    name = Path(words[0]).name if words else ""
+def _starts_agent(words: list[str]) -> bool:
+    """The program is an agent CLI, directly or through a package runner."""
+    name = command_name(words)
     if name in _AGENTS:
         return True
     return name in _PACKAGE_RUNNERS and any(
         any(package in word for package in _AGENT_PACKAGES) or word in _AGENTS for word in words[1:])
 
 
-def _command_word(tokens: list[str]) -> tuple[str, list[str]]:
-    """The command in command position past assignments and pass-through wrappers, and its arguments."""
-    words = command_words(tokens)
-    while words and Path(words[0]).name in _PASS:
-        words = strip_prefix(words[1:])
-    return (Path(words[0]).name, words[1:]) if words else ("", [])
-
-
-def _computed_name(tokens: list[str]) -> bool:
+def _computed_name(words: list[str]) -> bool:
     """unset NAME or export NAME[=value] where NAME holds a $ (the value may)."""
-    name, args = _command_word(tokens)
+    name, args = command_name(words), words[1:]
     if name == "unset":
         return any("$" in arg for arg in args)
     return name == "export" and any("$" in arg.split("=", 1)[0] for arg in args)
 
 
-def _gh_gate(tokens: list[str]) -> bool:
+def _gh_gate(words: list[str]) -> bool:
     """gh pr merge, or a gh api write to a merge, protection, ruleset, status or check-run path."""
-    words = command_words(tokens)
-    if not words or Path(words[0]).name != "gh":
+    if command_name(words) != "gh":
         return False
     if words[1:3] == ["pr", "merge"]:
         return True
@@ -187,32 +154,6 @@ def _gh_gate(tokens: list[str]) -> bool:
     return False
 
 
-def _names(ref: str) -> str:
-    ref = ref.lstrip("+")
-    return ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
-
-
-def _moves_ref(sub: str, args: list[str], into: str) -> bool:
-    """A git ref write that changes the integration branch wherever the checkout is."""
-    plain = [a for a in args if not a.startswith("-")]
-    hits = into == _UNKNOWN
-    if sub == "update-ref":
-        return "--stdin" in args or bool(plain) and (hits or _names(plain[0]) == into)
-    if sub == "branch" and any(a in _BRANCH_FORCE or (a[:1] == "-" and a[1:2] != "-" and set(a[1:]) & set("fMCDdmc"))
-                               for a in args):
-        return hits or into in plain
-    if sub in ("checkout", "switch"):
-        for i, arg in enumerate(args[:-1]):
-            if arg in ("-B", "-C", "--force-create"):
-                return hits or args[i + 1] == into
-        return False
-    if sub == "worktree" and args[:1] == ["add"]:
-        return any(arg in ("-B", "-b") and (hits or args[i + 1] == into) for i, arg in enumerate(args[:-1]))
-    if sub == "fetch":
-        return any(":" in a and (hits or _names(a.split(":", 1)[1]) == into) for a in plain[1:])
-    return False
-
-
 def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | None:
     """The deny reason for an unattended session's command that bypasses land, or None."""
     if not project.unattended(ctx, host):
@@ -223,11 +164,12 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
     for tokens, cwd, worlds in steps:
         if any(switch in _SESSION_READ.sub("", token) for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
-        if _computed_name(tokens):
+        words = command_words(tokens)
+        if _computed_name(words):
             return COMPUTED_REASON
-        if _command_word(tokens)[0] in _PTY:
+        if command_name(words) in _PTY:
             return PTY_REASON
-        if _starts_agent(tokens):
+        if _starts_agent(words):
             return AGENT_REASON
         if any(tokens[i:i + 2] == ["autopilot", "unmark"] for i in range(len(tokens) - 1)):
             return UNMARK_REASON
@@ -237,10 +179,9 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return APPROVE_REASON
         if any(tokens[i:i + 2] == ["remote", "protect"] for i in range(len(tokens) - 1)):
             return PROTECT_REASON
-        if _gh_gate(tokens):
+        if _gh_gate(words):
             return GH_REASON
-        words = command_words(tokens)
-        if words and Path(words[0]).name in _SCHEDULERS:
+        if command_name(words) in _SCHEDULERS:
             return SCHEDULE_REASON
         if _clears_env(tokens):
             return ENV_REASON
@@ -248,18 +189,9 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
         if parsed is None:
             continue
         kept = kept or _integration(ctx)
-        hit = next((into for into in kept if _changes(parsed, worlds, into)), None)
+        names = moved(parsed, worlds)
+        hit = next((into for into in kept if {into, "*", None} & names or into == _UNKNOWN and names), None)
         if hit:
             reason = MERGE_REASON if hit == kept[0] else STAND_IN_REASON  # the integration branch comes first
             return reason.format(branch="unknown" if hit == _UNKNOWN else hit)
     return None
-
-
-def _changes(parsed: tuple, worlds: Worlds, into: str) -> bool:
-    """The git command moves branch into: a ref write from anywhere, or a commit, merge or push in a checkout on it."""
-    sub, args, _where = parsed
-    if _moves_ref(sub, args, into):
-        return True
-    if sub not in CHANGES_BRANCH and sub != "push":
-        return False
-    return into == _UNKNOWN or bool({into, "*", None} & changed(parsed, worlds))

@@ -18,7 +18,7 @@ from typing import Any
 
 from factory_cli import config, guard_unattended, protect, setup_commit
 from factory_cli.common import Context, FactoryError
-from factory_cli.follow import Worlds, ask_git, changed, follow, push_specs
+from factory_cli.follow import Worlds, ask_git, follow, moved, push_specs
 from factory_cli.shell import (  # noqa: F401  segments is for the tests
     absolute, command_name, command_words, expand, git_args, glob_child, resolvable, segments,
 )
@@ -83,7 +83,7 @@ def branch_block(ctx: Context, tokens: list[str], cwd: Path | None, worlds: Worl
     parsed = git_args(tokens, cwd)
     if parsed is None or parsed[0] not in ("commit", "push"):
         return None
-    names = changed(parsed, worlds)
+    names = moved(parsed, worlds)
     hit = next((name for name in setup_commit.trunks(ctx) if name in names or "*" in names), None)
     return BRANCH_REASON.format(branch=hit) if hit else None
 

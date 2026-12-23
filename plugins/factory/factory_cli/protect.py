@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import os
 import re
+from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import runs, shell, tickets
+from factory_cli import example_files, runs, shell, tickets
 from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, above, state_home, worktrees
 from factory_cli.follow import Step
 
@@ -41,10 +42,14 @@ KERNEL_TREES = ("runs/", "audit/", "cache/", "queue/", "autopilot/")  # everythi
 DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kernel
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
-    "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "jq", "mkdir", "factory",
-    "pwd", "true", "realpath", "readlink", "basename", "dirname", "cut", "tr",
+    "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "[[", "jq", "mkdir", "factory",
+    "pwd", "true", "realpath", "readlink", "basename", "dirname", "cut", "tr", "cmp", "du", "tree",
+    "eval",  # what it holds is a command of its own (follow.py)
 }
 GIT_READS = {"add", "commit", "diff", "status", "log", "show", "blame", "ls-files", "grep", "rev-parse", "fetch"}
+_INTERPRETERS = re.compile(rf"python[\d.]*|{'|'.join(shell.SHELLS)}|node|deno|bun|ruby|perl|php|source")
+_INTERPRETER_VALUES = {"-W", "-X", "-o", "-r", "--require", "--import", "--loader"}
+_COPY_VALUES = {"-S", "--suffix", "-m", "--mode", "-o", "--owner", "-g", "--group"}
 _FIND_WRITES = ("-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls")
 _AWK_OUT = re.compile(r'>>?\s*"([^"]+)"')  # print > "file" inside an awk program
 
@@ -141,24 +146,18 @@ def _operands(words: list[str]) -> list[str]:
     return found
 
 
-def _is_pytest(name: str, args: list[str]) -> bool:
-    """pytest runs the files it names; it does not write them (the verifier runs frozen examples)."""
-    if name in {"pytest", "py.test"}:
-        return True
-    return name.startswith("python") and args[:2] == ["-m", "pytest"]
+def _reports(args: list[str]) -> list[str]:
+    """pytest runs the files it names; it writes only what an option names, as --junitxml=PATH."""
+    return [arg.split("=", 1)[1] for arg in args if arg.startswith("-") and "=" in arg]
 
 
-def _sort_output(args: list[str]) -> list[str]:
-    """sort writes only its -o / --output file."""
-    found = []
-    for i, arg in enumerate(args):
-        if arg in ("-o", "--output") and i + 1 < len(args):
-            found.append(args[i + 1])
-        elif arg.startswith("--output="):
-            found.append(arg.split("=", 1)[1])
-        elif arg.startswith("-o") and len(arg) > 2:
-            found.append(arg[2:])
-    return found
+def _handed(args: list[str]) -> list[str]:
+    """What an interpreter may write: every operand but the script it runs, or the tests of python -m pytest."""
+    script = next(iter(shell.operands(args, _INTERPRETER_VALUES)), None)
+    at = args.index(script) if script else len(args)
+    if script in ("pytest", "unittest") and args[:at][-1:] == ["-m"]:
+        return _reports(args)
+    return _operands(args[:at] + args[at + 1:])
 
 
 def _awk_writes(args: list[str]) -> list[str]:
@@ -172,28 +171,42 @@ def _awk_writes(args: list[str]) -> list[str]:
 
 
 def touched(tokens: list[str]) -> list[str]:
-    """Operands a segment may write, move or delete. Read-only commands touch none; sed only
-    with -i; sort its -o file; uniq its second operand; awk what its program redirects to.
-    Every operand of anything else counts, so cp -t DIR and rsync --remove-source-files do."""
+    """Operands a segment may write, move or delete. Read-only commands touch none; sed only with -i; an interpreter not
+    the script it runs; cp its last operand or that of -t; sort its -o file; uniq its second operand; awk what its
+    program redirects to. Every operand of anything else counts, so mv and rsync --remove-source-files do."""
     words = shell.command_words(tokens)
     name = shell.command_name(words)
     args = words[1:]
     if name == "git":
         parsed = shell.git_args(words, None)
         return [] if parsed is None or parsed[0] in GIT_READS else _operands(parsed[1])
-    if _is_pytest(name, args):
-        return [a.split("=", 1)[1] for a in args if a.startswith("-") and "=" in a]  # --junitxml=PATH
+    if name in ("pytest", "py.test"):
+        return _reports(args)
     if name in READ_ONLY or (name == "find" and not any(a in _FIND_WRITES for a in args)):
         return []
-    if name == "sed" and not any(a.startswith(("-i", "--in-place")) for a in args):
+    if name == "sed" and shell.option_value(args, "i", "--in-place") is None:
         return []
+    if _INTERPRETERS.fullmatch(name) or words[:1] == ["."]:
+        return _handed(args)
+    if name in ("cp", "install"):
+        into = shell.option_value(args, "t", "--target-directory")
+        return [into] if into else shell.operands(args, _COPY_VALUES)[-1:]
     if name == "sort":
-        return _sort_output(args)
+        return [out] if (out := shell.option_value(args, "o", "--output")) else []
     if name == "uniq":
         return [a for a in args if not a.startswith("-")][1:2]
     if name in ("awk", "gawk", "mawk", "nawk"):
         return _awk_writes(args)
     return _operands(args)
+
+
+def _own_run(path: Path, tokens: list[str]) -> bool:
+    """The command is what the example's run line names, which freeze and verify run: it writes nothing there."""
+    line = None
+    with suppress(OSError):
+        if path.resolve(strict=False).parent.name == tickets.EXAMPLES and path.is_file():
+            line = example_files.directive("".join((example_files.lines(path, tickets.NO_REJECT) or [])[:1]), "run")
+    return shell.command_words(tokens) in map(shell.command_words, shell.segments(line or ""))
 
 
 def _path_for(token: str, cwd: Path | None) -> Path | None:
@@ -209,10 +222,10 @@ def bash_block(ctx: Context, steps: list[Step]) -> str | None:
     for tokens, cwd, _worlds in steps:
         parsed = shell.git_args(tokens, cwd)
         base = parsed[2] if parsed is not None else cwd
-        pairs = [*((t, cwd) for t in _redirects(tokens)), *((t, base) for t in touched(tokens))]
-        for token, where in pairs:
+        pairs = [*((t, cwd, True) for t in _redirects(tokens)), *((t, base, False) for t in touched(tokens))]
+        for token, where, redirected in pairs:
             path = _path_for(token, where)
             reason = protected_block(ctx, path) if path is not None else None
-            if reason:
+            if reason and (redirected or not _own_run(path, tokens)):
                 return reason
     return None
