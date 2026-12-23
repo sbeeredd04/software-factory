@@ -16,14 +16,16 @@ from factory_cli import config, runs, setup_commit
 from factory_cli.common import Context, FactoryError
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
+LOOK_BACK = 50  # the shared branch's commits since the fork that are asked whether one of them held the work
 _SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
 # Who made a joined commit, and when: always the same, so asking again gives the same commit.
 _JOINER = {f"GIT_{who}_{what}": said for who in ("AUTHOR", "COMMITTER")
            for what, said in (("NAME", "factory"), ("EMAIL", "factory"), ("DATE", "2000-01-01T00:00:00Z"))}
 
 
-def _git(ctx: Context, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False, env=env)
+def _git(ctx: Context, *args: str, env: dict[str, str] | None = None, given: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, errors="surrogateescape",
+                          check=False, env=env, input=given)
 
 
 def _tip(ctx: Context, ref: str) -> str | None:
@@ -75,28 +77,21 @@ def _named(ctx: Context) -> str | None:
     return run.get("integration_branch") if isinstance(run, dict) else None
 
 
-def _patch_ids(ctx: Context, *shown: str) -> set[str]:
-    """The patch-id of every diff that the git command prints."""
-    flags = ("--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", "--binary", "--full-index")
-    text = subprocess.run(["git", "-C", str(ctx.project), *shown[:1], *flags, *shown[1:]], capture_output=True, check=False).stdout
-    ids = subprocess.run(["git", "-C", str(ctx.project), "patch-id", "--stable"], input=text, capture_output=True, check=False)
-    return {line.split()[0] for line in ids.stdout.decode("ascii", "replace").splitlines() if line.strip()}
-
-
-def merged(ctx: Context, into: str, tip: str) -> bool:
-    """True when into holds the work of tip: its commits, the same commits made again (a rebase merge), or their sum as
-    one commit (a squash merge)."""
-    if holds(ctx, into, tip):
+def merged(ctx: Context, into: str, commit: str) -> bool:
+    """True when into holds the work of commit: merging it in changes nothing, at into's tip or at one of its commits
+    since the two forked that touch the same files, newest first. So the same commits made again (a rebase) and their sum
+    as one (a squash) count, also when into went on in those files afterwards; a merge that changed the work does not."""
+    if holds(ctx, into, commit):
         return True
-    fork = _git(ctx, "merge-base", into, tip).stdout.strip()
+    fork = _git(ctx, "merge-base", into, commit).stdout.strip()
     if not fork:
         return False
-    again = _git(ctx, "cherry", into, tip).stdout.splitlines()
-    if again and all(line.startswith("-") for line in again):
-        return True
-    paths = [path for path in _git(ctx, "diff", "--name-only", "--no-renames", "-z", fork, tip).stdout.split("\0") if path]
-    whole = _patch_ids(ctx, "diff", fork, tip)
-    return bool(whole) and whole <= _patch_ids(ctx, "log", "-p", "--no-merges", "--format=commit %H", f"{fork}..{into}", "--", *paths)
+    paths = _git(ctx, "diff", "--name-only", "--no-renames", "-z", fork, commit).stdout.split("\0")
+    asked = "\n".join([f"{fork}..{into}", "--", *(f":(top,literal){path}" for path in paths if path)])
+    since = _git(ctx, "log", f"--max-count={LOOK_BACK}", "--format=%H %T", "--stdin", given=asked).stdout.splitlines()
+    tip = _git(ctx, "log", "-1", "--format=%H %T", into).stdout.strip()
+    return any(_git(ctx, "merge-tree", "--write-tree", "--no-messages", at, commit).stdout.strip() == tree
+               for at, tree in dict(line.split() for line in (tip, *since)).items())
 
 
 def shared(ctx: Context) -> tuple[str, str] | None:
