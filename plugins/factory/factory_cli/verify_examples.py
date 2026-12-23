@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, fair_base, retire, tickets,
+    config, example_files, fair_base, retire, tally, tickets,
 )
 from factory_cli.verify_shell import item, run_shell
 from factory_cli.common import Context, FactoryError
@@ -117,8 +117,9 @@ def keeps_behaviour(ctx: Context, ticket: str) -> bool:
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
-    """Fail when the base side passes or the change side does not. Do not edit the example. In a refactoring (keeps) an
-    example that passes on both sides is what it should be, and earns no pass (proof.py)."""
+    """Fail when the base side passes or the change side does not, or when no test passed on the change that did not
+    before (tally.unearned). Do not edit the example. In a refactoring (keeps) an example that passes on both sides is
+    what it should be, and earns no pass (proof.py)."""
     if base["result"] == "error" or head["result"] == "error":
         detail = f"{before} {base['detail']}; change {head['detail']}"
         return _item(check, command, "error", detail)
@@ -134,6 +135,9 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, k
             check, command, "fail",
             f"fails on the change (base exit {base['code']}, change exit {head['code']})",
         )
+    unearned = None if base["code"] == 0 else tally.unearned(base, head)
+    if unearned:
+        return _item(check, command, "fail", f"{unearned}; does not discriminate (base exit {base['code']}, change exit 0)")
     return _item(check, command, "pass", f"base exit {base['code']}; change exit 0")
 
 

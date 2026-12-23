@@ -10,7 +10,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, runs,
-    unmerged, verify_scope,
+    tally, unmerged, verify_scope,
 )
 from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
@@ -21,6 +21,7 @@ _PROMPTS = {"prompt", "prompts"}
 _SCRIPTS = (".py", ".sh")  # what runs by itself when the project names no test command
 _NO_TEST = "the runner collects no test there: a helper is no test"
 _GUIDES = {"agents", "skills"}  # their text files tell a product's own agent what to do; a README there does not
+SKIPPED = "skipped"  # on a change test that earned the pass: how many tests of the change its run skipped (say.py)
 
 
 def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
@@ -181,7 +182,8 @@ def _own_tests(base: _Base) -> list[str]:
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
-    """A change test must pass on the change. It discriminates only when it fails on the base.
+    """A change test must pass on the change. It discriminates only when it fails on the base, and a test passes on the
+    change that did not before (tally.unearned): a run in which every test was skipped is green too.
 
     A whole suite that fails on both sides says nothing about the changed files: inconclusive.
     """
@@ -202,7 +204,12 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
         )
     if base["code"] == 0:
         return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
-    return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
+    unearned = tally.unearned(base, head)
+    if unearned:
+        return _item("change-test", command, "skipped", f"{unearned}; not discrimination")
+    skipped = 0 if whole_suite else (tally.of(head) or tally.Tally(0, 0, 0)).skipped  # of a whole suite, nobody knows whose
+    earned = _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0" + f", {skipped} skipped" * bool(skipped))
+    return {**earned, SKIPPED: skipped} if skipped else earned
 
 
 def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:
