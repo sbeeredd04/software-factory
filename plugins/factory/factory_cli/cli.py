@@ -32,7 +32,7 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     parser = _Parser(prog="factory", description="Software Factory kernel CLI")
-    parser.add_argument("--project", help="project root (default: CLAUDE_PROJECT_DIR or git top level)")
+    parser.add_argument("--project", help="project root (default: the set-up project the current folder lies in, else the git top level)")
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
     for name in AREA_NAMES:
         importlib.import_module(f"factory_cli.{name}").register(sub)

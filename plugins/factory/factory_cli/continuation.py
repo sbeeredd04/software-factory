@@ -27,6 +27,7 @@ a live session; the cap tests of AUTOPILOT-DESIGN 3.3 run only in the isolated r
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import re
 import subprocess
@@ -35,7 +36,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers
-from factory_cli.common import Context, read_json, write_json
+from factory_cli.common import Context, FactoryError, changes, read_json, worktrees, write_json
 
 ACTIVE = ("build", "verify", "integrate")
 OPEN = ("ground", "intake", "plan", "build", "verify", "integrate")
@@ -61,10 +62,7 @@ def waits(message: object) -> bool:
 
 
 def _main_checkout(ctx: Context) -> Path:
-    out = subprocess.run(["git", "-C", str(ctx.project), "worktree", "list", "--porcelain"],
-                         capture_output=True, text=True, check=False).stdout
-    first = out.splitlines()[0] if out else ""
-    return Path(first[len("worktree "):]).resolve() if first.startswith("worktree ") else ctx.project.resolve()
+    return next((place for place, _branch in worktrees(ctx.project)), ctx.project.resolve())
 
 
 def _inside(cwd: Path, places: list[Path], main: Path) -> bool:
@@ -161,28 +159,21 @@ def reason(ctx: Context, event: dict) -> str | None:
 
 
 def _worktrees(ctx: Context, branches: set[str]) -> list[Path]:
-    """The worktrees that have one of branches checked out."""
-    out = subprocess.run(["git", "-C", str(ctx.project), "worktree", "list", "--porcelain"],
-                         capture_output=True, text=True, check=False).stdout
-    found = []
-    for block in out.split("\n\n"):
-        lines = block.splitlines()
-        if lines and lines[0].startswith("worktree ") and any(f"branch refs/heads/{b}" in lines for b in branches):
-            found.append(Path(lines[0][len("worktree "):]))
-    return found
+    """The project in each worktree that has one of branches checked out."""
+    return [place for place, branch in worktrees(ctx.project) if branch in branches]
 
 
 def _tree_state(digest: "hashlib._Hash", where: Path) -> None:
     head = subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], capture_output=True, check=False)
-    status = subprocess.run(["git", "-C", str(where), "status", "--porcelain", "-z", "--untracked-files=all"],
-                            capture_output=True, check=False)
-    entries = [e for e in status.stdout.decode(errors="replace").split("\0") if not e[3:].startswith(".factory/")]
-    digest.update(f"{where}\n".encode() + head.stdout + "\0".join(entries).encode())  # .factory/: not the work
-    for entry in entries:
-        path = where / entry[3:]
-        if len(entry) > 3 and path.is_file():  # an edit to an already-changed file moves its size or mtime
+    entries = []
+    with contextlib.suppress(FactoryError):  # the branch may lack the project's folder
+        entries = [entry for entry in changes(where) if not entry[1].startswith(".factory/")]  # .factory/: not the work
+    digest.update(f"{where}\n".encode() + head.stdout + repr(entries).encode())
+    for _state, name in entries:
+        path = where / name
+        if path.is_file():  # an edit to an already-changed file moves its size or mtime
             stat = path.stat()
-            digest.update(f"{entry[3:]}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
+            digest.update(f"{name!r}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
 
 
 def _stat(digest: "hashlib._Hash", path: Path) -> None:

@@ -62,13 +62,12 @@ def safe_dir(ctx: Context, folder: str) -> tuple[Path, str]:
 
 
 def exempt(ctx: Context, folder: str, dirty: str) -> bool:
-    """True when a porcelain path is a ticket file directly in a valid queue folder."""
+    """True when a changed path is a ticket file directly in a valid queue folder."""
     try:
         _path, rel = safe_dir(ctx, folder)
     except FactoryError:
         return False
-    name = dirty.strip('"')
-    return " -> " not in name and name.endswith(".md") and Path(name).parent.as_posix() == rel
+    return dirty.endswith(".md") and Path(dirty).parent.as_posix() == rel
 
 
 class LocalBackend:

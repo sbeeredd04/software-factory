@@ -14,10 +14,11 @@ import signal
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -69,34 +70,78 @@ class Context:
         return self.home is not None and self.home.resolve() != self.project.resolve()
 
 
+def run_git(project: Path, *args: str) -> str:
+    """What a git command prints, or git_failed. A setting of the user's must not change from where git names files."""
+    try:
+        proc = subprocess.run(["git", "-c", "diff.relative=false", "-C", str(project), *args], capture_output=True, text=True,
+                              errors="surrogateescape", check=True)
+    except FileNotFoundError as exc:
+        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
+    except subprocess.CalledProcessError as exc:
+        raise FactoryError("git_failed", f"git {' '.join(args)} failed: {(exc.stderr or '').strip()}") from exc
+    return proc.stdout
+
+
 def _git_out(project: Path, *args: str) -> str | None:
     try:
-        out = subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True, check=True)
-    except (OSError, subprocess.CalledProcessError):
+        return run_git(project, *args)
+    except (OSError, FactoryError):
         return None
-    return out.stdout
+
+
+@lru_cache(maxsize=None)
+def folder(project: Path) -> str:
+    """Where the project lies in its repository, such as services/app/; "" at the top of it. Asked once: the guard runs at
+    every call of a tool."""
+    return (_git_out(project, "rev-parse", "--show-prefix") or "").removesuffix("\n")
+
+
+def from_project(project: Path, names: Iterable[str]) -> list[str]:
+    """Names as git gives them, from the top of the repository, named from the project: so a pattern, a prefix and every other
+    list of the kernel names files. One that lies beside the project's folder starts with ../"""
+    inside = folder(project)
+    if not inside:
+        return list(names)
+    return [os.path.relpath(f"/{name}", f"/{inside}") + "/" * name.endswith("/") for name in names]
+
+
+def git_names(project: Path, *args: str) -> list[str]:
+    """The files that a git command with -z lists, named from the project. Some versions of git log end the line before a name."""
+    return from_project(project, filter(None, (name.lstrip("\n") for name in run_git(project, *args).split("\0"))))
+
+
+def changes(project: Path) -> list[tuple[str, str]]:
+    """(git's two letters, the file named from the project) for all that no commit holds, in the whole repository."""
+    listed = run_git(project, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0")
+    entries = [entry for entry in listed if entry]
+    return list(zip((entry[:2] for entry in entries), from_project(project, (entry[3:] for entry in entries))))
+
+
+def worktrees(project: Path) -> list[tuple[Path, str | None]]:
+    """(the project's folder there, the branch checked out) for each worktree of the repository, the main one first. The branch
+    is "" on a detached HEAD and None for a bare repository, which holds no files."""
+    inside, found = folder(project), []
+    for block in (_git_out(project, "worktree", "list", "--porcelain") or "").split("\n\n"):
+        said = dict(line.partition(" ")[::2] for line in block.splitlines())
+        if "worktree" in said:
+            branch = None if "bare" in said else said.get("branch", "").removeprefix("refs/heads/")
+            found.append((Path(said["worktree"], inside).resolve(), branch))
+    return found
 
 
 def state_home(project: Path) -> Path:
     """The checkout whose .factory/ holds live state for project.
 
-    A linked worktree (its git dir differs from the common dir) shares the main worktree's
-    state, which `git worktree list --porcelain` lists first, when that worktree has a
+    A linked worktree shares the main worktree's state, when the project's folder there has a
     .factory/. Anything else (the main worktree, a bare repository's worktree, no git, a main
     worktree with no .factory/) keeps its own. So does a linked worktree that holds run records
     of its own, which git does not track: it was set up before the main worktree was, and a merge
     of the set-up commit into the main worktree must not hide them. Where the main worktree holds a
     run on the branch checked out here, this is that run's lane, whatever was written into it.
     """
-    dirs = _git_out(project, "rev-parse", "--git-dir", "--git-common-dir")
-    lines = (dirs or "").splitlines()
-    if len(lines) != 2 or (project / lines[0]).resolve() == (project / lines[1]).resolve():
+    main, branch = next(iter(worktrees(project)), (project, None))
+    if branch is None or main == project.resolve():
         return project
-    listing = _git_out(project, "worktree", "list", "--porcelain") or ""
-    first = listing.split("\n\n", 1)[0].splitlines()
-    if not first or not first[0].startswith("worktree ") or "bare" in first[1:]:
-        return project
-    main = Path(first[0][len("worktree "):]).resolve()
     shared = (main / STATE_DIR).is_dir() and (not _own_records(project) or _begun_in(main, project))
     return main if shared else project
 
@@ -132,26 +177,29 @@ def plugin_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def _set_up_above(start: Path) -> Path:
-    """start when it is set up, else the nearest folder above it in its repository that is, else the repository's top
-    level: a session started in a subfolder works on the same project as one started at the top."""
-    top = (_git_out(start, "rev-parse", "--show-toplevel") or "").strip()
-    inside = [start, *start.parents]
-    if not top or Path(top).resolve() not in inside:
-        return start
-    upto = inside[:inside.index(Path(top).resolve()) + 1]
-    return next((folder for folder in upto if (folder / STATE_DIR / INSTALLED_FILE).is_file()), upto[-1])
+def above(start: Path) -> list[Path]:
+    """start and the folders above it, up to the top of its repository; outside any repository only start."""
+    return [start, *start.parents][:folder(start).count("/") + 1]
+
+
+def _set_up_above(start: Path) -> Path | None:
+    """The set-up project that start lies in: start itself, else the nearest folder above it in the repository. In a lane the
+    same folder of the main worktree counts too, since git may ignore .factory/."""
+    def found(place: Path) -> Path | None:
+        pairs = zip(above(start), [place, *place.parents])
+        return next((mine for mine, there in pairs if (there / STATE_DIR / INSTALLED_FILE).is_file()), None)
+
+    return found(start) or next((found(main) for main, _branch in worktrees(start)[:1]), None)
 
 
 def resolve_project(explicit: str | None) -> Path:
-    """--project, else the project CLAUDE_PROJECT_DIR lies in, else the git top level of the cwd, else the cwd."""
+    """--project, else the set-up project the current folder lies in, else the git top level, else the current folder. A hook
+    runs in the folder the session works in, as its commands do, so both find the same one. CLAUDE_PROJECT_DIR, which only a
+    hook has, counts where the session has left every project: its runs stay protected."""
     if explicit:
         return Path(explicit).resolve()
-    env = os.environ.get("CLAUDE_PROJECT_DIR")
-    if env:
-        return _set_up_above(Path(env).resolve())
-    top = (_git_out(Path.cwd(), "rev-parse", "--show-toplevel") or "").strip()
-    return Path(top).resolve() if top else Path.cwd().resolve()
+    here, began = Path.cwd().resolve(), os.environ.get("CLAUDE_PROJECT_DIR")
+    return _set_up_above(here) or (_set_up_above(Path(began).resolve()) if began else None) or above(here)[-1]
 
 
 def now() -> str:

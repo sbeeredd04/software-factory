@@ -1,0 +1,109 @@
+"""A project that is a folder of a bigger repository (docs/ARCHITECTURE.md AD-4, AD-9, AD-10, AD-11).
+
+Git names a file from the top of the repository, the project's patterns and lists name it from the project. Every command and
+hook finds the same folder, and each name is compared as the project sees it.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from conftest import CLI, PLUGIN, git
+from factory_cli import common, facts, land, planted, remote, tier, unmerged
+from factory_cli.common import Context, FactoryError
+from test_first_run import APP, TEST, begin, change_and_finish, repository, set_up
+from test_land import finish, integration, record
+from test_principle_checks import principle
+
+A, B = {"CLAUDE_CODE_SESSION_ID": "host-a"}, {"CLAUDE_CODE_SESSION_ID": "host-b"}
+
+
+@pytest.fixture
+def app(cli, project: Path) -> Path:
+    """The project "my app", set up in a repository that holds lib/ and a workflow beside it."""
+    for name in (".github/workflows/ci.yml", "lib/util.py"):
+        (project / name).parent.mkdir(parents=True)
+        (project / name).write_text("# one\n", encoding="utf-8")
+    folder = repository(project / "my app", "main", commit=False)
+    shutil.rmtree(folder / ".git")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "code")
+    set_up(cli, folder)
+    return folder
+
+
+def call(where: Path, *args: str, event: dict | None = None, began: Path | None = None) -> dict | None:
+    """The CLI as Claude Code starts it in where: a command of the session, or with began a hook of one that started there."""
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID", "FACTORY_UNATTENDED")}
+    env |= {"CLAUDE_PROJECT_DIR": str(began)} if began else {}
+    out = subprocess.run([sys.executable, str(CLI), *args], cwd=where, env=env, input=json.dumps(event or {}), capture_output=True,
+                         text=True)
+    return json.loads(out.stdout) if out.stdout.strip() else None
+
+
+def denied(where: Path, began: Path, target: Path) -> bool:
+    event = {"session_id": "s", "cwd": str(where), "tool_name": "Write", "tool_input": {"file_path": str(target)}}
+    return "deny" in json.dumps(call(where, "guard", event=event, began=began))
+
+
+@pytest.mark.parametrize("below", ["", "my app", "my app/src/deep", "lib"])
+def test_a_hook_and_a_command_find_the_same_project(app: Path, below: str):
+    """The hook read CLAUDE_PROJECT_DIR and the command the git top level: one said set up, the other set up a second project."""
+    where = app.parent / below
+    where.mkdir(parents=True, exist_ok=True)
+    line = call(where, "status")["line"]
+    hook = call(where, "status", "--hook", event={"session_id": "s", "cwd": str(where)}, began=where)
+    assert line in hook["hookSpecificOutput"]["additionalContext"]
+    assert (": set up;" in line) == below.startswith("my app")
+
+
+def test_where_no_project_is_the_line_names_the_one_that_is_set_up(app: Path):
+    """An agent that followed "run factory:setup" made a second project at the top."""
+    refused = call(app.parent, "begin", "t1", "--session", "s", "--ask", "Fix a")["error"]["message"]
+    for text in (call(app.parent, "status")["line"], refused):
+        assert "Set up in this repository: my app. To work there, cd to it or pass --project." in text
+
+
+def test_the_state_of_a_project_is_guarded_wherever_the_session_stands(cli, app: Path, tmp_path: Path):
+    other = app.parent / "lib"
+    assert begin(cli, app)[0] == 0
+    run = app / ".factory" / "runs" / "t1.json"
+    assert denied(app, app, run) and denied(app.parent, app.parent, run) and denied(tmp_path, app, run)
+    assert cli(other, "setup")[0] == 0
+    assert denied(other, other, run) and not denied(other, other, app / "app.py")
+
+
+def test_a_lane_works_on_the_same_folder_and_lands_it(cli, app: Path):
+    """The lane took the top of the main checkout for the place of the state, found none there and kept its own."""
+    integration(cli, app)
+    lane = app.parent.parent / "lane"
+    git(app, "worktree", "add", "-q", "-b", "factory/t1", str(lane), "dev")
+    there = lane / app.name
+    assert common.state_home(there) == app.resolve()
+    assert cli(there, "begin", "t1", "--session", "t1", "--ask", "fix the greeting so that it says hello")[0] == 0
+    assert record(app, "t1")["branch"] == "factory/t1"
+    (app.parent / "beside.txt").write_text("somebody else's\n", encoding="utf-8")
+    finish(cli, there, "t1", {"app.py": APP.replace("hi ", "hello "), "test_app.py": TEST % "hello"})
+    code, data, _ = cli(there, "land", "t1", "--session", "t1")
+    assert (code, data.get("phase")) == (0, "done"), data
+    assert "hello" in (app / "app.py").read_text(encoding="utf-8")
+
+
+def test_a_lane_finds_the_project_where_git_ignores_the_state(cli, project: Path):
+    app = project / "app"
+    app.mkdir()
+    (project / ".gitignore").write_text(".factory/\n", encoding="utf-8")
+    (app / "a.txt").write_text("1\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "code")
+    assert cli(app, "setup")[0] == 0
+    git(project, "worktree", "add", "-q", "-b", "x", str(project.parent / "lane"))
+    assert ": set up;" in call(project.parent / "lane" / "app", "status")["line"]

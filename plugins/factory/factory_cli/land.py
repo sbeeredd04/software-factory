@@ -33,7 +33,7 @@ from factory_cli import (
     ask, assume, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs,
     tickets, trailers, unmerged, untracked, verify_run,
 )
-from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
+from factory_cli.common import Context, FactoryError, changes, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
 
 KERNEL_STATE = (".factory/authority.toml", ".factory/autopilot/", ".factory/cache/", ".factory/queue/")
@@ -75,20 +75,17 @@ def _abort(where: Path, check: bool = True) -> None:
 
 
 def _dirty(where: Path) -> list[str]:
-    """Changed or untracked paths outside .factory/ (the factory's own state is not the change), less
-    the untracked paths no commit can take and those a run of verify's own made (untracked.py)."""
-    out = _git(where, "status", "--porcelain", "--untracked-files=all").stdout
-    paths = [line[3:] for line in out.splitlines() if len(line) > 3]
+    """Changed or untracked paths outside .factory/ (the factory's own state is not the change, and what lies beside the
+    project's folder is not the project's), less the untracked paths no commit can take and those a run of verify's own made (untracked.py)."""
     left_out = untracked.outside(where)
-    return [path for path in paths if not path.strip('"').startswith(".factory/") and path.strip('"') not in left_out]
+    return [path for _state, path in changes(where) if not path.startswith((".factory/", "../")) and path not in left_out]
 
 
 def integration_checkout(ctx: Context, into: str) -> Path:
-    """The worktree that has the integration branch checked out."""
-    for block in _git(ctx.project, "worktree", "list", "--porcelain").stdout.split("\n\n"):
-        lines = block.splitlines()
-        if lines and lines[0].startswith("worktree ") and f"branch refs/heads/{into}" in lines:
-            return Path(lines[0][len("worktree "):]).resolve()
+    """The project in the worktree that has the integration branch checked out."""
+    for place, branch in worktrees(ctx.project):
+        if branch == into:
+            return place
     raise FactoryError("no_integration_checkout",
                        f"no worktree has {into} checked out, and land merges in one: switch the main checkout to {into} when no "
                        f"other session works there, else open a worktree of it (git worktree add <path> {into}), then land again")
@@ -131,7 +128,7 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
 def _refuse_kernel_state(lane: Path, into: str, head: str, ticket: str) -> None:
     """Refuse a lane whose commits change the director's grants, kernel state or another run's record,
     which the merge would carry into the integration branch."""
-    changed = _out(lane, "diff", "--name-only", "--no-renames", f"{into}...{head}").splitlines()
+    changed = git_names(lane, "diff", "--name-only", "--no-renames", "-z", f"{into}...{head}")
     own = f".factory/runs/{ticket}.json"
     hits = [path for path in changed if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])
             or (path.startswith(".factory/runs/") and path != own)]
@@ -189,7 +186,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
     merged = _git(target, "merge", "--no-ff", "--no-commit", head, check=False)
     if _merge_head(target) != head:
         raise FactoryError("merge_refused", f"git merge refused in {target}: {(merged.stderr or merged.stdout).strip()}")
-    conflicts = _out(target, "diff", "--name-only", "--diff-filter=U").splitlines()
+    conflicts = git_names(target, "diff", "--name-only", "-z", "--diff-filter=U")
     if merged.returncode != 0 or conflicts:
         _abort(target)
         question = ask.render(
