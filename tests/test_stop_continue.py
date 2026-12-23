@@ -151,6 +151,18 @@ def test_a_question_is_known_in_any_script(message: str):
     assert continuation.ends_on_question(message)
 
 
+@pytest.mark.parametrize("after", [
+    " (yes/no)", " **[y/N]**", "\n(yes/no)", " _(I would say no.)_", "（はい/いいえ）", "\n\n---", "\n\n***\n", " (yes/no) [docs](http://x.y)\n\n---"])
+def test_brackets_and_a_rule_line_after_a_question_leave_it_the_last_thing_said(after: str):
+    assert continuation.ends_on_question(f"Should None count as 0?{after}")
+
+
+@pytest.mark.parametrize("message", [
+    "Does it work? Yes, it does.", "It works (yes/no was asked).", "Why? I fixed it (see a.py).", "(done)", "---", "", None])
+def test_a_question_that_was_answered_since_is_not_the_last_thing_said(message: str | None):
+    assert not continuation.ends_on_question(message)
+
+
 def test_an_unattended_report_with_a_list_is_no_question(cli, project):
     """seal's text for the director is a numbered list; the session that says it is done must be able to end."""
     setup_committed(cli, project)

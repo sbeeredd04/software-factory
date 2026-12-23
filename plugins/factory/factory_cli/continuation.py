@@ -42,15 +42,22 @@ OPEN = ("ground", "intake", "plan", "build", "verify", "integrate")
 # A line that opens with a number and the mark of a list, whatever dresses it up: "1. a", "**2)** b", "| 3 | c |"; not "1.5 is".
 _NUMBERED = re.compile(r"^[^\w\n]*\d+ ?[-.:)\]|*`、．）](?!\d)", re.MULTILINE)
 
+# Brackets that close the text, whatever dresses them up: "(yes/no)", "**[y/N]**", "（はい）".
+_ASIDE = re.compile(r"[(\[（［【][^()\[\]（）［］【】]*[)\]）］】][\W_]*\Z")
+
 
 def ends_on_question(message: object) -> bool:
-    """True when a question mark, of any script, stands after the last word of the message's last line."""
-    lines = [line for line in str(message or "").splitlines() if line.strip()]
-    for char in reversed(lines[-1] if lines else ""):
-        if "QUESTION MARK" in unicodedata.name(char, ""):
-            return True
-        if char.isalnum():
-            break
+    """True when a question mark, of any script, stands after the last word. Brackets at the end, "(yes/no)", are an aside to
+    the question, and a rule line holds no word."""
+    text = str(message or "")
+    while text:
+        for char in reversed(text):
+            if "QUESTION MARK" in unicodedata.name(char, ""):
+                return True
+            if char.isalnum():
+                break
+        less = _ASIDE.sub("", text)
+        text = less if less != text else ""
     return False
 
 
