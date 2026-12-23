@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from conftest import git
+
 LATER = {"FACTORY_NOW": "2026-01-01T02:00:00Z"}  # past the default 60-minute lease
+
+
+def commit_all(project: Path) -> None:
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "set up")
 
 
 def create(project: Path, cli, ticket: str, at: str) -> None:
@@ -98,6 +105,7 @@ def test_a_begun_imported_ticket_is_not_offered_again(project, cli):
     _imported(project, "t1")
     code, data, _ = cli(project, "setup")
     assert code == 0, data
+    commit_all(project)
     code, data, _ = cli(project, "begin", "t1", "--session", "s1", "--ask", "Do t1.")
     assert code == 0, data
     code, data, _ = cli(project, "next", "--session", "s2")
@@ -114,6 +122,7 @@ def test_begin_reads_an_imported_ticket_from_disk_without_ask(project, cli):
     _imported(project, "t1")
     code, data, _ = cli(project, "setup")
     assert code == 0, data
+    commit_all(project)
     code, data, _ = cli(project, "begin", "t1", "--session", "s1", "--lane", "fast")
     assert (code, data["phase"], data["created_ticket"]) == (0, "build", False), data
 
