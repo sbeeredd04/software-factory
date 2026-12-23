@@ -44,7 +44,8 @@ def test_the_words_of_an_assumption_are_not_read_as_commands(cli, project):
     """The heredoc is quoted and feeds factory assume alone, so the shell runs none of its lines."""
     integration(cli, project)
     for line in SAID:
-        for head in ("factory assume t1 --session s1 <<'TEXT'", "factory assume t1 --session s1 --limits << 'TEXT'"):
+        for head in ("factory assume t1 --session s1 <<'TEXT'", "factory assume t1 --session s1 --limits << 'TEXT'",
+                     "factory intent append --type decision --source prompt <<'TEXT'"):
             assert guard(cli, project, f"{head}\n{line}\nTEXT", env=UNATTENDED) is None, line
 
 

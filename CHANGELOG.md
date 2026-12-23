@@ -10,6 +10,12 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
+- Overturned tests (pending director sign-off): when a change rewrites or deletes a test that was there before,
+  `factory verify` runs its old text on the new code and lists each test that passed before and fails now. The report, the
+  pull request and `factory assumed` number these lines; the director strikes one with `factory strike`. It never
+  changes the verdict.
+- `factory intent append` reads the entry from standard input when `--text` is left out, and `factory:start` records a rule
+  the director says in passing before it builds, so the next session reads it (H54).
 - Planted breaks (pending director sign-off): `factory profile prove` records, for each
   proven command, whether it was seen failing on a planted break (a reversible mutant of the
   source, or a `--break PATCH`). `factory verify` lists checks never seen failing as

@@ -99,6 +99,18 @@ def test_an_appended_entry_is_in_the_file_that_sessions_read(project: Path) -> N
     assert (project / ".factory" / "intent" / "INTENT.md").read_text() == text
 
 
+def test_the_words_can_come_on_standard_input_where_no_shell_reads_them(project: Path) -> None:
+    said = "Don't pad: `money()` prints cents,\nalways two digits\n"
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", "--source", "prompt", stdin=said)
+    entry = json.loads(_log(project).read_text().splitlines()[0])
+    assert (code, data["id"], entry["text"]) == (0, "I1", "Don't pad: `money()` prints cents, always two digits")
+
+
+def test_no_words_at_all_says_how_to_give_them(project: Path) -> None:
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", stdin="")
+    assert (code, data["error"]["code"], "<<'TEXT'" in data["error"]["message"]) == (1, "invalid_text", True)
+
+
 def test_render_layout(project: Path) -> None:
     _append(project, kind="note", text="a note")
     _append(project, kind="principle", text="small diffs")

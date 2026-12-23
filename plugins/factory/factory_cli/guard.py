@@ -37,8 +37,8 @@ RM_REASON = (
     "rm with -r or -f on {path} reaches outside the project and the temp directory. "
     "Remove only paths inside the repo or the temp directory, by their exact path."
 )
-# factory assume or strike reading a quoted heredoc, alone on its line: the shell hands the body over unread.
-_ASSUME = re.compile(r"(factory (?:assume|strike)(?: [\w.:-]+)+) ?<< ?(['\"])(\w+)\2 *")
+# factory assume, strike or intent append reading a quoted heredoc, alone on its line: the shell hands the body over unread.
+_ASSUME = re.compile(r"(factory (?:assume|strike|intent append)(?: [\w.:,-]+)+) ?<< ?(['\"])(\w+)\2 *")
 _FAULTS = (
     FactoryError, OSError, ValueError, TypeError, KeyError, AttributeError,
     IndexError, re.error, subprocess.SubprocessError, RuntimeError,
@@ -218,8 +218,8 @@ def destructive_block(rules: list[dict], tokens: list[str]) -> str | None:
 
 
 def _without_words(command: str) -> str:
-    """The command without the words it gives to factory assume or strike, which no shell reads: "; git push --force stays off" in
-    an assumption is no push. What stands after the end mark is a command again."""
+    """The command without the words it gives to factory assume, strike or intent append, which no shell reads: "; git push --force
+    stays off" in an assumption is no push. What stands after the end mark is a command again."""
     first, *body = command.split("\n")
     head = _ASSUME.fullmatch(first)
     if not head or head[3] not in body:

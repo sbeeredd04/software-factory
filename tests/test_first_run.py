@@ -54,6 +54,20 @@ def change_and_finish(cli, project: Path) -> dict:
     return cli(project, "seal", "t1", "--session", "s")[1]
 
 
+def test_a_rule_recorded_in_one_ticket_is_in_front_of_the_next(cli, tmp_path: Path):
+    """factory:start, step 2: the director says a rule in passing, and the next session reads it before its first edit."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert begin(cli, project)[0] == 0
+    rule = "Greetings are always lower case."
+    assert cli(project, "intent", "append", "--type", "decision", "--source", "prompt", stdin=rule + "\n")[0] == 0
+    assert change_and_finish(cli, project)["phase"] == "done"
+    code, data, _ = cli(project, "begin", "t2", "--session", "s2", "--ask", "add a farewell")
+    assert code == 0, data
+    assert rule in (project / ".factory" / "intent" / "INTENT.md").read_text(encoding="utf-8")
+    assert "INTENT.md" in cli(project, "status")[1]["line"]
+
+
 @pytest.mark.parametrize("branch", ["main", "master", "trunk"])
 def test_the_first_run_reaches_done_on_a_branch_of_its_own(cli, tmp_path: Path, branch: str):
     project = repository(tmp_path / "p", branch)

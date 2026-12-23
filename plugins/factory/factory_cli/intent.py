@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import IO, Any
 
-from factory_cli.common import Context, FactoryError, atomic_write, now
+from factory_cli.common import Context, FactoryError, atomic_write, given, now
 
 try:
     import fcntl
@@ -91,7 +91,8 @@ def _check_new(entries: list[dict], kind: str, text: str, source: str, supersede
     if source not in SOURCES:
         raise FactoryError("invalid_source", f"source must be one of {', '.join(SOURCES)}; got {source!r}")
     if not text.strip():
-        raise FactoryError("invalid_text", "text must not be empty")
+        raise FactoryError("invalid_text", "text must not be empty; give it on standard input: factory intent append --type "
+                           f"{kind} --source {source} <<'TEXT', the words on the next line, then TEXT")
     known = {entry["id"] for entry in entries}
     missing = [old for old in supersedes if old not in known]
     if missing:
@@ -162,7 +163,8 @@ def _split_ids(raw: str | None) -> list[str]:
 
 
 def cmd_append(args: argparse.Namespace, ctx: Context) -> dict:
-    return append(ctx, args.type, args.text, args.source, _split_ids(args.supersedes), args.pending)
+    text = " ".join(given().split()) if args.text is None else args.text
+    return append(ctx, args.type, text, args.source, _split_ids(args.supersedes), args.pending)
 
 
 def cmd_render(args: argparse.Namespace, ctx: Context) -> dict:
@@ -185,7 +187,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     verbs = parser.add_subparsers(dest="intent_command", required=True, parser_class=type(parser))
     add = verbs.add_parser("append", help="append one intent entry")
     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
-    add.add_argument("--text", required=True)
+    add.add_argument("--text", help="the entry, when it is not on standard input; in double quotes a shell runs what stands between backticks")
     add.add_argument("--source", default="developer", help=f"one of {', '.join(SOURCES)}")
     add.add_argument("--supersedes", help="comma-separated entry ids, e.g. I1,I2")
     add.add_argument("--pending", action="store_true", help="mark the entry pending")
