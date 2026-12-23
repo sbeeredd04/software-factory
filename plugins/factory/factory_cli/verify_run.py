@@ -41,8 +41,8 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge,
-    _reproduction, _reviewer, _without_runner,
+    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _regression, _repro_judge,
+    _reproduction, _reviewer, _tried, _tries, _unrun,
 )
 
 
@@ -124,29 +124,25 @@ def _change_test_evidence(
     command. Its change-side run is kept in head_runs so the test check does not run it again.
     """
     files = _change_tests(ctx.project, base.sha)
-    if not files:
-        return []
-    planned = _repro_commands(commands, files, ctx.project)
-    missed = _without_runner(commands, files)
-    evidence = [_item("change-test", "", "skipped", f"no configured test command runs {', '.join(missed[:3])}; factory config "
-                      "set-checks --test names one for each language")] if missed else []
+    tries = _tries(commands, files, ctx.project)
     wholes: dict[str, dict] = {}
-    for command in planned:
+
+    def judge(command: str) -> dict | None:
         whole = _go_whole(command)
         if whole:
-            evidence.append(_narrowed("change-test", command, whole, base, timeout, _judge_change))
-            continue
+            return _narrowed("change-test", command, whole, base, timeout, _judge_change)
         sides = _sides(command, commands, lambda run: base.run(run, timeout), ctx.project, timeout, wholes)
         if sides is None:
-            continue
+            return None
         command, before, after = sides
         is_suite = command in commands and not any(path in command for path in files)
         judged = _judge_change(command, before, after, is_suite)
         if is_suite:
             head_runs[command] = after
             judged["detail"] = f"{FALLBACK}; {judged['detail']}"
-        evidence.append(judged)
-    return evidence
+        return judged
+
+    return _unrun(tries, "change-test", ctx.project) + _tried(tries, judge)
 
 
 def _bug_repro(
@@ -178,20 +174,20 @@ def _bug_repro(
             "bug-repro", "", "fail",
             "reproduction commit changes non-test files: " + ", ".join(leaked[:5]),
         ))
-    planned = _repro_commands(commands, files)
-    if not planned:
+    tries = _tries(commands, files, ctx.project) or {"": commands[:1]}  # a commit without a test file: the first command, whole
+    if not any(tries.values()):
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
     wholes: dict[str, dict] = {}
-    for command in _repro_commands(commands, files, ctx.project):
+
+    def judge(command: str) -> dict | None:
         whole = _go_whole(command)
         if whole:
-            evidence.append(_narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha))
-            continue
+            return _narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha)
         sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
-        if sides is not None:
-            evidence.append(_repro_judge(*sides))
-    return evidence
+        return _repro_judge(*sides) if sides is not None else None
+
+    return evidence + _unrun(tries, "bug-repro", ctx.project) + _tried(tries, judge)
 
 
 def _scoped_tests(

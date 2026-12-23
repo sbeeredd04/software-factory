@@ -6,9 +6,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from factory_cli import verify_run
-from factory_cli.verify_run import _go_whole, _repro_commands
+from factory_cli.verify_run import _go_whole, _tries
 
 GO = ["go test ./..."]
+
+
+def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
+    """Every command verify tries on these changed test files, each once."""
+    return list(dict.fromkeys(command for tries in _tries(commands, files, root).values() for command in tries))
 
 
 def _write(root: Path, files: dict[str, str]) -> list[str]:

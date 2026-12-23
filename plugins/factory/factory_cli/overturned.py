@@ -16,7 +16,7 @@ from pathlib import Path
 
 from factory_cli import facts, failing_units, fair_base, verify_scope
 from factory_cli.verify_examples import _Base, _git
-from factory_cli.verify_judge import _go_change_commands, _names, _runners
+from factory_cli.verify_judge import _form, _go_change_commands, _names
 from factory_cli.verify_shell import run_shell
 
 
@@ -32,14 +32,15 @@ def _changed_tests(project: Path, sha: str) -> list[str]:
 
 def _planned(commands: list[str], files: list[str], view: Path, project: Path | None = None) -> list[tuple[str | None, str, list[str]]]:
     """(runner, command, files) for the old text of each file; view holds that text, project the paths a command names."""
-    pytest, go, other = _runners(commands)
+    pytest = next((command for command in commands if "pytest" in command), None)
     python = [path for path in files if pytest and path.endswith(".py")]
-    golang = [path for path in files if go and path.endswith(".go")]
+    golang = [path for path in files if path.endswith(".go") and any(command.startswith("go test") for command in commands)]
     rest = [path for path in files if path not in python and path not in golang]
     aimed = verify_scope.aim(pytest, python, project) if python else ""
     planned: list[tuple[str | None, str, list[str]]] = [(None if aimed == pytest else "pytest", aimed, python)] if python else []
     planned += [("go", command, golang) for command in (_go_change_commands(golang, view) if golang else [])]
-    return planned + ([(None, other, rest)] if other and rest else [])
+    whole = {command: [path for path in rest if _form(command, path, project) == command] for command in commands}
+    return planned + [(None, command, mine) for command, mine in whole.items() if mine]
 
 
 def _run(base: _Base, kind: str | None, command: str, timeout: int, paths: list[str]) -> dict:
@@ -96,6 +97,6 @@ def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bo
                 units = failing_units.failing(kind, now["output"]) or []
                 reasons = failing_units.unexplained(kind, command, units, before["output"], trees) or {}
                 lines += _lines(reasons.get(failing_units.PASSES, []) + reasons.get(failing_units.BUILDS, []))
-        return lines, True
+        return list(dict.fromkeys(lines)), True
     except Exception:  # whatever it is: the verdict stands, and the report says that nobody could compare
         return [], False
