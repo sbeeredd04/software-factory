@@ -15,7 +15,8 @@ number covers the marketplace and every plugin in it.
   the guesses go to `factory:stand-in`, which reads the whole record for how the director decides and puts the other way beside each one. On
   the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's record (H74).
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
-  lasting rules. `factory intent append` takes several at once, a line `- <entry>` each.
+  lasting rules. What they leave to the agent is no ruling and goes on the run. `factory intent append` takes several at once, a line
+  `- <entry>` each.
 - Every session with a person says a request back (pending director sign-off): the line a session starts with now asks the
   agent to list the choices a request leaves open, each with its pick, before the first edit, and to wait; with nothing open it
   builds at once. No ticket and no command needed. On 24 one-line asks 20 came out right, against 7 without the
@@ -30,7 +31,9 @@ number covers the marketplace and every plugin in it.
   checks and listed in the report. Without it a struck pick that an example held could not be taken back.
 - A change with no test to write passes, and the report says so (pending director sign-off): one that touches only
   documentation, and one the agent verifies with `--same-behaviour`, which needs a test of the changed code that passes
-  before and after and is a numbered line the director can strike.
+  before and after and is a numbered line the director can strike. A test is of the changed code by its name or by the file that one of
+  its imports ends at; a Rust test inside that file counts while it stays as it was. Where no code changed, as in `requirements.txt` or
+  `LICENSE`, the line stands alone.
 - One numbered list of choices: `factory assume` takes several at once, a line `- <choice>` each, and verify's brief asks for them before
   seal. In 14 of 28 runs the closing message had numbered choices that the record did not hold and `factory strike` did not know; with
   the change in none, and the records hold 51 choices instead of 14 (H59).
@@ -38,9 +41,9 @@ number covers the marketplace and every plugin in it.
   story, its requirements and its path into the ticket, and leaves the board to BMad. In a rehearsal the old text kept only the
   director's sentence, and 2 of 3 sessions wrote `done` into BMad's plan themselves.
 - `factory freeze` runs each example once, on the code without the change, and locks nothing while one of them could never pass
-  verify: it names no command, cannot run, does not parse, holds no test or passes already (pending director sign-off). Such an
-  example used to be frozen for good, and the run parked or the ticket was closed and written again. `fails_today` says how the
-  others fail, and `--undo` unlocks them until the run changes any code.
+  verify: it names no command or a missing path under `.factory/`, cannot run, does not parse, holds no test or passes already (pending
+  director sign-off). Such an example used to be frozen for good, and the run parked or the ticket was closed and written again.
+  `fails_today` says how the others fail, and `--undo` unlocks them until the run changes any code.
 - A `kind: refactor` ticket can end: its examples pass before and after the change, which verify used to call a failure.
 - A check that hits a time limit of five minutes or less gets a second try before the run parks on it.
 - The whole test suite at every verify and local landing (pending director sign-off), last and for at most
@@ -48,7 +51,9 @@ number covers the marketplace and every plugin in it.
   lanes that break each other could both land. A suite that takes longer is reported as not run and left alone for a day.
 - `factory seal` returns `say`, the text for the director: what was checked, what was not, one numbered list, the branch. The skills
   ask for that and one to three lines on what is different now, nothing else; `body` is the same for a pull request. A median of
-  291 words instead of 420, with as many tasks right after one read (H60).
+  291 words instead of 420, with as many tasks right after one read (H60). `next_step` names the command that ends the run.
+- `factory setup` says which branch it took for the one the repository starts from and how to change it (`trunk`), and `factory doctor`
+  reports a recorded one that is gone (`missing_trunk`).
 - Each choice is listed once: verify's brief asks for the choices first and then for the limits that no choice says already. In 48
   runs 39 of 58 limits repeated an assumption, so a list grew by half and a struck choice still stood among the limits.
 - An unattended session can no longer answer a parked question or give a run a new attempt budget; the director does.
@@ -73,8 +78,8 @@ number covers the marketplace and every plugin in it.
 - `factory diagnose`: read-only JSON of repo facts (languages, package managers, test, lint
   and CI commands found with their source lines), harness state (key names and counts only,
   never values) and factory state. Runs no project command.
-- `factory profile prove` and `profile show`: run candidate test and lint commands in a
-  scratch worktree of HEAD, leaving the checkout untouched, and write
+- `factory profile prove` and `profile show`: run candidate test and lint commands on HEAD,
+  leaving the checkout as it was, and write
   `.factory/profile/recipe.toml` (ignored by git) with the sha256 of each command's input
   files at HEAD. Exit 126 or 127, zero tests counted or a missing script marks a command
   broken. Only recognised runner calls or recorded checks are run. `factory begin` and
@@ -109,35 +114,82 @@ number covers the marketplace and every plugin in it.
 The new commands, skills and the AD-14 amendment in `docs/ARCHITECTURE.md` are pending
 director sign-off.
 
+### Changed
+
+- In a project that is a folder of a bigger repository, `tier.protected_paths` and the scope of a principle check are written from the
+  project. A path written from the top of the repository must be written anew, and a check with such a scope proven again.
+- In such a project a verdict also covers what the run commits beside the project's folder; such a commit after verify is refused
+  (`patch_changed`).
+- The kind of a ticket counts as it was at the freeze: editing `ticket.md` afterwards does not change how its examples are judged.
+
 ### Fixed
 
-- **32 faults that an outside look at the changes above found in the kernel, 19 of them serious.** Its own 1,700 tests had not. Each is repaired with a test that failed before:
-  - *Which change is judged.* `factory verify` counted everything since a run was cut, so another ticket's landed test could earn the
-    pass for a change nobody had tested. It now starts after what the run's branch took in since. `verify` and `seal` refuse while another
-    branch is checked out (`wrong_branch`), and `seal` while a file of the change is in no commit (`uncommitted`).
+- **32 faults that an outside look at the changes above found in the kernel, 19 of them serious.** Its own 1,700 tests had not. Each is
+  repaired with a test that failed before. The list also holds what a second look, at these repairs, found:
+  - *Which change is judged.* `factory verify` counted everything since a run was cut, so another ticket's landed test could earn the pass
+    for a change nobody had tested. It now starts after what the run's branch took in since, from a shared branch here or on any remote or
+    from another ticket's verified work, also where the two conflict. A test file that lay there untracked before the run began is no test
+    of its change. `verify` and `seal` refuse while another branch is checked out (`wrong_branch`), `seal` while a file of the change is
+    in no commit (`uncommitted`), and `verify`, without spending an attempt, once a shared branch holds every commit of the run's branch
+    (`already_merged`).
   - *Where a run starts.* `factory begin` starts from the work a ticket comes after, from a named branch's own tip, and after a squash or
-    rebase merge from the shared branch. It no longer takes an open run's loose edits along, says how many commits of the branch
-    it was called on the new run lacks, and takes a run up again whose ticket is committed only on its own branch.
+    rebase merge from the shared branch, also when that has gone on since (this needs git 2.38 or later). The work is the commit that
+    passed, not what was put on its branch later. Where no one commit holds all the work a ticket comes after, begin refuses and says
+    where each part is (`after_apart`). It takes no loose edits off another run's branch, takes a detached HEAD at a run's commit for that
+    run's place, reads the only remote there is when none is called `origin`, says how many commits of the branch it was called on the new
+    run lacks, and takes a run up again whose ticket is committed only on its own branch. A ruling that no commit holds yet goes along to
+    the new branch, with what it replaces.
   - *Where work goes.* In a project with only a default branch, preflight, the unattended guard, lanes and landing now use the branch that
-    `begin` and `seal` use. The kernel merges only into an integration branch: without one `seal` ends a lane's run on its branch, `land`
-    refuses (`no_integration_branch`) and `land --remote` stops at a pull request that is ready to merge.
+    `begin` and `seal` use. The kernel merges only into an integration branch: without one `land` refuses (`no_integration_branch`) and
+    `land --remote` stops at a pull request that is ready to merge. When the integration branch is only on this machine and the remote has
+    another default branch, `land` says so and names the two ways to make it count.
+  - *How a run ends.* `seal`, `land`, `factory run advance` and the resume note name the same command for a verified run: `factory land`
+    for a lane where there is an integration branch, else with a remote `factory land ID --session S --remote`; without one `seal` ends
+    the run, with the work on its branch. Before, `land` and `seal` could name each other. A passed spike ends with its decision, in a
+    lane and with a remote too. An unattended run without a remote is recorded as ready to merge without a checkout of the integration
+    branch. `land` no longer blames a run for the director's `authority.toml` that is on the default branch and not yet on the integration
+    branch.
   - *A project's first hour.* `factory setup --commit` no longer makes a first commit that leaves the project's code out, nor refuses a
-    settings file the director committed or git ignores. `begin` names the way out where there is no repository or no commit, and refuses a
-    base that lacks the set-up (`base_without_setup`).
-  - *Which file is a test.* One answer everywhere, also for names git quotes, other languages' test names, a project in a subfolder of its
-    repository, a test path the recorded command names, a coverage threshold, and a helper named like a test. With no test command on
-    record a wrong change could pass while its own test was red.
-  - *What verify's own runs leave.* It is no part of the pass. After a killed run newer work is never overwritten. What a command started
-    stops when the command ends, and SIGTERM or SIGHUP stops the test run and puts the tree back.
-  - *Frozen examples.* A helper file beside them is locked and not judged, a spike passes once its decision is recorded, `--undo` judges the
-    run and not the checkout, and an example is no longer refused for a script or an export that the change will add.
-  - *Struck lines.* `seal` and `land` wait for a pass after a strike (`struck_line`). A struck line stays under its number with the rule that
-    holds instead, a line struck again has one rule, and the follow-up starts where the work is. A struck retirement puts the example back.
-  - *Sessions.* A turn with a person may end on a numbered list or a question in any script before the first edit. No unattended session
-    moves a parked run. Hooks find the project from a subfolder, and the guard no longer reads the words of a ruling or a pull request as
-    commands.
+    settings file the director committed or git ignores. `begin` names the way out where there is no repository or no commit, passes on
+    git's own words where git refuses to work (`git_failed`), and refuses while no commit holds the project's code (`no_commit`) and from
+    a base that lacks the set-up (`base_without_setup`).
+  - *A project in a folder of a bigger repository.* Hooks and commands find the same project, and a folder that is none names the one that
+    is set up. Every changed file is named from the project, so a protected path parks the run and the kernel's own files no longer stop
+    `seal` or `begin`. A principle check, `profile prove` and the preflight run in the project's folder. Its lanes share the main
+    checkout's state and can land.
+  - *Which file is a test.* One answer everywhere, also for names git quotes, other languages' test names, a test path the recorded
+    command names, a coverage threshold, and a helper named like a test. Product code is not taken for a test by its name: a class called
+    JobSpec, HotelSuite or TestFlightClient and a folder called `testing` or `spec` count only under a test folder of their language or
+    when the file names a test framework. With no test command on record a wrong change could pass while its own test was red.
+  - *Which tests run.* A changed test is tried with every recorded test command that can run it, not only the first. One that none of them
+    loads, such as a unittest file beside the code, runs by its own path. One that nothing can run fails verify and is named.
+  - *What the kernel's own test runs leave.* It is no part of a pass or a landing. A file they change is put back, and the other version
+    is kept under `.factory/cache/own-runs/` and named, since it may be an edit that somebody saved. That holds for `freeze`, `land`,
+    `regress`, `finding add` and `profile prove` as for verify, so what a landing's tests write no longer stops the end of its merge or
+    the next lane. What a command started stops when the command ends, and SIGTERM or SIGHUP stops the test run and puts the tree back.
+  - *Verify's base side.* Its files are as a checkout writes them: a test that passes on the base branch no longer counts as red there,
+    and a CRLF file no longer comes back with LF. A file that the changed code wrote in an earlier verify is not on it. An edit that
+    somebody saves while the base side is in the tree is kept under `.factory/cache/` and named (`base-revert`), and after a killed run
+    newer work stays as it is.
+  - *Frozen examples.* A helper file beside them is locked and not judged, a spike passes once its decision is recorded, `--undo` judges
+    the run and not the checkout, and an example is no longer refused for a script or an export that the change will add. One with a space
+    or another special character in its name runs, and an executable `.py` runs with python.
+  - *Struck lines.* `seal`, `land` and `factory run advance` wait for a verify that began after the strike (`struck_line`). A struck line
+    stays under its number with the rule that holds instead. A line struck again has one rule, and only the rule of its earlier strike
+    goes out of force (`supersedes`, `stays`). The follow-up starts where the work is; on a parked run `strike` names the way out of
+    parked first. A struck retirement puts the example back, and a frozen example gives way to a line struck on any later run.
+  - *Sessions.* A turn with a person may end on a numbered list or a question in any script before the first edit, also with brackets or a
+    rule line behind the question, and also after a test run. After `/clear` a session in its own lane goes on with the claim under the
+    new id; in the main checkout the resume note says until when the claim holds and how to take it over. `checkout_in_use` names one
+    command line that makes a lane that works, and the `begin` to run there. No unattended session moves a parked run.
+  - *The guard.* It judges a commit or a push, and unattended a merge too, by the branch it will find: `git switch main && git commit` is
+    denied, `git switch -c fix/x && git commit` is not. A redirection (`git push 2>&1`) or a line continued with a backslash no longer
+    hides a push to the default branch or a force push. An old `main` or `master` that the remote has renamed counts as the default
+    branch, for `begin` too. Run records and frozen examples stay protected when the folder the session started in is gone. The words of a
+    ruling or a pull request are not read as commands.
   - *Input.* Text that is not UTF-8 is refused before anything is written (`invalid_text`), and no error ends in a traceback.
-  - *What the report claims.* It says "the whole test suite passes" only when every configured test command ran whole and passed.
+  - *What the report claims.* It says "the whole test suite passes" only when every configured test command ran whole and passed. A line
+    on an overturned test is a whole sentence for every runner.
 - A wrong test no longer passes in a project with no test command on record, as in one that began empty. `factory verify` ran a pytest or
   unittest file as a plain script there, which tests nothing and exits 0, and ran no JavaScript test at all, so right work could never
   pass. It now uses the runner the project's own files name.
@@ -161,8 +213,8 @@ director sign-off.
 - `factory profile prove` runs in the checkout when it matches HEAD, so planted mutants reach
   code an editable src-layout install imports and ignored generated files are present. Each
   mutant or break patch is written inside the fair base's journal and restored on exit, on a
-  signal, or by the next prove, verify or repair. A dirty checkout is still proven in a scratch
-  worktree; the recipe's `proven_in` says which (H45).
+  signal or, after a kill, by `factory repair` or the next command that runs tests. A dirty
+  checkout is still proven in a scratch worktree; the recipe's `proven_in` says which (H45).
 - The fair base's restore stamps each restored file with the current time. It used to put
   back the old mtime, so cargo or make could keep a build of the reverted base or a planted
   mutant (H45 follow-up).
