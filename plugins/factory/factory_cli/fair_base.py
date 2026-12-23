@@ -17,8 +17,10 @@ SIGKILL cannot be caught: the journal stays on disk, and the next verify, freeze
 profile prove recovers it. Somebody may have worked on by then, or may save a file while a window
 is open. So every restore, on the way out and after a kill alike, puts a copy back only where the
 tree still holds what the window wrote. Anything newer stays, its older copy is set aside under
-.factory/cache/, and both are named. A journal is never written over: that would record the
-reverted tree as the change.
+.factory/cache/, and both are named. After a window that ran, the checks that follow did not run
+on the change: the watch (leftovers.py) makes that a fail, and puts such a file back at its end
+with all else that the runs changed, the other version kept. A journal is never written over:
+that would record the reverted tree as the change.
 
 A file that an earlier test run of the kernel left in the tree (untracked.py) is no part of the
 base either. It is taken out for the window and goes back after it, whatever the base run left
@@ -41,7 +43,7 @@ import subprocess
 import sys
 import tempfile
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path, PurePosixPath
 
@@ -450,8 +452,7 @@ def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[
 
 
 @contextmanager
-def journaled(ctx: Context, owner: str, sha: str, paths: list[str], left: frozenset[str] | set[str] = frozenset(),
-              ) -> Iterator[tuple[Path, dict]]:
+def journaled(ctx: Context, owner: str, sha: str, paths: list[str], left: Iterable[str] = ()) -> Iterator[tuple[Path, dict]]:
     """A window in which the caller may rewrite paths in the checkout: journaled first, restored always.
 
     The restore runs on the way out, on SIGINT, SIGTERM and SIGHUP, and, after a SIGKILL, on the
