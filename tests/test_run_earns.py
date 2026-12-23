@@ -60,3 +60,26 @@ def test_a_frozen_example_whose_only_test_is_skipped_fails_and_says_so(project: 
     write(project, {"price.py": PRICE + MEAN % WRONG})
     data = verified(project)
     assert data["verdict"] == "fail" and "no test passed on the change (1 skipped); does not discriminate" in detail(data, example), data["evidence"]
+
+
+PACKAGE = '{"name": "shop", "version": "1.0.0", "scripts": {%s}}\n'
+PLACEHOLDER = '"test": "echo \\"Error: no test specified\\" && exit 1"'
+PRICE_JS = "exports.total = (items) => items.reduce((a, b) => a + b, 0)\n"
+MEAN_JS = "exports.mean = (items) => %s\n"
+TEST_JS = 'const test = require("node:test")\nconst assert = require("node:assert")\nconst { mean } = require("./price.js")\n\ntest("mean", () => { %s })\n'
+
+
+@NODE
+@pytest.mark.parametrize("scripts", [PLACEHOLDER, '"lint": "true"'])
+@pytest.mark.parametrize(("mean", "body", "verdict"), [
+    ("0", "", "fail"),  # an empty test passes on the old code too
+    ("items.reduce((a, b) => a + b, 0) / items.length", "assert.strictEqual(mean([1, 3]), 2)", "pass")])
+def test_a_first_test_script_runs_on_the_base_too(project: Path, scripts: str, mean: str, body: str, verdict: str):
+    """With package.json put back, npm test ran npm's placeholder there or no script at all: red whatever the test holds, so
+    any test earned the pass. The base side keeps the test script of the change, as it keeps the test files."""
+    begun(project, {"package.json": PACKAGE % scripts, "price.js": PRICE_JS})
+    write(project, {"package.json": PACKAGE % '"test": "node --test"', "price.js": PRICE_JS + MEAN_JS % mean, "price.test.js": TEST_JS % body})
+    data = verified(project)
+    assert data["verdict"] == verdict, data["evidence"]
+    assert [result for result, _command in change_tests(data)] == [{"pass": "pass", "fail": "skipped"}[verdict]], data["evidence"]
+    assert (project / "package.json").read_text() == PACKAGE % '"test": "node --test"'

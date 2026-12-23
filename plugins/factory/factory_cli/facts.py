@@ -174,14 +174,32 @@ def _node_runner(script: str) -> str:
 
 
 def package_json(root: Path) -> dict | None:
-    text = read_text(root / "package.json")
-    if text is None:
-        return None
+    return _package(read_text(root / "package.json"))
+
+
+def _package(text: str | None) -> dict | None:
     try:
-        doc = json.loads(text)
+        doc = json.loads(text or "")
     except json.JSONDecodeError:
         return None
     return doc if isinstance(doc, dict) else None
+
+
+def _test_script(doc: dict | None) -> bool:
+    """Whether a package.json names a test script that runs something: npm's placeholder does not."""
+    scripts = (doc or {}).get("scripts")
+    script = scripts.get("test") if isinstance(scripts, dict) else None
+    return isinstance(script, str) and NPM_DEFAULT_TEST not in script
+
+
+def first_test_script(root: Path, path: str, rev: str) -> bool:
+    """Whether path is a package.json whose test script comes with the change: at rev it names none, or npm's placeholder.
+    Such a file stays on the base side as the change has it (fair_base.plan). Put back, `npm test` runs no test there at
+    all and is red whatever the tests hold, so a test with an empty body would count as failing without the change."""
+    if PurePosixPath(path).name != "package.json" or not _test_script(_package(read_text(root / path))):
+        return False
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{rev}:./{path}"], capture_output=True, check=False)
+    return not _test_script(_package(shown.stdout.decode("utf-8", "replace") if shown.returncode == 0 else None))
 
 
 def _node(root: Path, files: list[str]) -> list[dict]:
@@ -205,8 +223,7 @@ def _node(root: Path, files: list[str]) -> list[dict]:
 
 def _node_tests(root: Path, files: list[str]) -> list[dict]:
     """Node's own runner, for tests written for it in a project whose package.json names no test script."""
-    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
-    if isinstance(script, str) and NPM_DEFAULT_TEST not in script:
+    if _test_script(package_json(root)):
         return []
     tests = [name for name in files if re.search(r"\.test\.[cm]?js\Z|(?:\A|/)test/[^/]+\.[cm]?js\Z", name)
              and "node:test" in (read_text(root / name) or "")]
@@ -371,11 +388,9 @@ def candidates(root: Path, files: list[str] | None = None) -> list[dict]:
 def test_commands(root: Path) -> list[str]:
     """What runs the project's tests by its own files, when no command is on record. A make target or a CI step may do more
     than test, npm's placeholder script does nothing, and a Python file of bare asserts is a script: none of them counts."""
-    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
-    placeholder = isinstance(script, str) and NPM_DEFAULT_TEST in script
     files = git_files(root)
     collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in _python_tests(files))
-    found = [*(_python(root, files) if collected else []), *([] if placeholder else _node(root, files)),
+    found = [*(_python(root, files) if collected else []), *(_node(root, files) if _test_script(package_json(root)) else []),
              *_node_tests(root, files), *_other(root, files)]
     return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
 
