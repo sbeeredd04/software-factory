@@ -37,7 +37,7 @@ from pathlib import Path
 from factory_cli import (
     authority, autopilot, claims, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
 )
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, git_names
 
 REMOTE = "origin"
 CHECK = "factory/verify"
@@ -230,14 +230,14 @@ def _refuse_secrets(lane: Path, into: str, head: str) -> None:
     bases = [f"^{into}"] if _git(lane, "rev-parse", "-q", "--verify", f"refs/heads/{into}").returncode == 0 else []
     if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
         bases.append("^FETCH_HEAD")
-    proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames", "-z", "--cc",
-                           "--diff-filter=AMR", head, *bases], capture_output=True, text=True, errors="replace")
-    names = [name.strip("\n") for name in proc.stdout.split("\0")]  # -z: no quoting of unusual names
-    hits = sorted(set(secret_paths.secrets_in([name for name in names if name])))
-    if proc.returncode != 0 or hits:
-        raise FactoryError("secret_in_lane", (
-            f"the lane's commits carry secret files ({', '.join(hits[:5])}); remove them from the lane's history "
-            "and gitignore them before landing" if hits else f"could not list the lane's changes: {proc.stderr.strip()}"))
+    try:
+        hits = sorted(set(secret_paths.secrets_in(git_names(
+            lane, "log", "--format=", "--name-only", "--no-renames", "-z", "--cc", "--diff-filter=AMR", head, *bases))))
+    except FactoryError as exc:
+        raise FactoryError("secret_in_lane", f"could not list the lane's changes: {exc.message}") from exc
+    if hits:
+        raise FactoryError("secret_in_lane", f"the lane's commits carry secret files ({', '.join(hits[:5])}); remove them from "
+                           "the lane's history and gitignore them before landing")
 
 
 def land(ctx: Context, ticket: str, session: str) -> dict:

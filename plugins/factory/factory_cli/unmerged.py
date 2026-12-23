@@ -13,7 +13,7 @@ import re
 import subprocess
 
 from factory_cli import config, runs, setup_commit
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, git_names
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
 _SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
@@ -94,7 +94,7 @@ def merged(ctx: Context, into: str, tip: str) -> bool:
     again = _git(ctx, "cherry", into, tip).stdout.splitlines()
     if again and all(line.startswith("-") for line in again):
         return True
-    paths = [path for path in _git(ctx, "diff", "--name-only", "--no-renames", "-z", fork, tip).stdout.split("\0") if path]
+    paths = git_names(ctx.project, "diff", "--name-only", "--no-renames", "-z", fork, tip)
     whole = _patch_ids(ctx, "diff", fork, tip)
     return bool(whole) and whole <= _patch_ids(ctx, "log", "-p", "--no-merges", "--format=commit %H", f"{fork}..{into}", "--", *paths)
 

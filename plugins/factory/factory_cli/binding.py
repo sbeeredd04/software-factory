@@ -39,7 +39,8 @@ def _last_pass(history: list) -> int:
     return last(history)
 
 _FLAGS = ("--binary", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--full-index")
-_PATHS = ("--", ".", ":(exclude).factory")
+# the whole repository: the branch carries what the run commits beside a project's folder too
+_PATHS = ("--", ":/", ":(exclude).factory")
 
 
 def _git(project: Path, *args: str, env: dict[str, str] | None = None, stdin: bytes | None = None) -> bytes:

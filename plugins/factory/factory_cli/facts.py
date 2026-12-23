@@ -369,7 +369,7 @@ def inputs_for(root: Path, command: str, files: list[str] | None = None) -> list
 
 def committed_sha256(root: Path, rel: str, rev: str = "HEAD") -> str:
     """sha256 of the file as committed at rev; "absent" when rev does not hold it."""
-    proc = subprocess.run(["git", "-C", str(root), "show", f"{rev}:{rel}"], capture_output=True, check=False)
+    proc = subprocess.run(["git", "-C", str(root), "show", f"{rev}:./{rel}"], capture_output=True, check=False)
     return hashlib.sha256(proc.stdout).hexdigest() if proc.returncode == 0 else "absent"
 
 

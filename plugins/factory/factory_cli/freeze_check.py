@@ -11,11 +11,11 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 from pathlib import Path
 
 from factory_cli import example_files, fair_base, lanes, runs, tickets, unmerged
-from factory_cli.common import Context, FactoryError, read_json
+from factory_cli.common import Context, FactoryError, git_names, read_json
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example
 from factory_cli.verify_shell import clip
 
@@ -128,9 +128,9 @@ def _committed(ctx: Context, record: dict) -> list[str]:
     """The files outside .factory/ that the run's own commits change, whatever branch is checked out."""
     branch = f"refs/heads/{record.get('branch')}"
     span = f"{unmerged.own_start(ctx, record, branch)}..{branch}"
-    found = subprocess.run(["git", "-C", str(ctx.project), "log", "--format=", "--name-only", span, "--", ".", ":(exclude).factory"],
-                           capture_output=True, text=True, errors="surrogateescape")
-    return sorted(set(found.stdout.split("\n")) - {""}) if found.returncode == 0 else []  # no such branch: no commit
+    with suppress(FactoryError):  # no such branch: no commit
+        return sorted(set(git_names(ctx.project, "log", "--format=", "--name-only", "-z", span, "--", ".", ":(exclude).factory")))
+    return []
 
 
 def _undo(ctx: Context, ticket: str) -> dict:

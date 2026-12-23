@@ -81,6 +81,37 @@ def test_the_state_of_a_project_is_guarded_wherever_the_session_stands(cli, app:
     assert denied(other, other, run) and not denied(other, other, app / "app.py")
 
 
+@pytest.mark.parametrize("name", [".github/workflows/ci.yml", "lib/.factory/overrides.toml", "my app/.claude/settings.json"])
+def test_a_protected_path_counts_beside_the_project_too(app: Path, name: str):
+    """The commits of the run carry it, whichever folder it lies in."""
+    base, path = git(app, "rev-parse", "HEAD"), app.parent / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# two\n", encoding="utf-8")
+    git(app.parent, "add", "-A")
+    changed = tier.changed_files(Context(project=app, plugin_root=PLUGIN), base, 1)
+    patterns = [*tier.ALWAYS_PROTECTED, ".github/workflows/**", ".claude/settings.json"]
+    assert [path for path in changed if tier.protected_match(path, patterns)] == [os.path.relpath(app.parent / name, app)]
+
+
+def test_a_setting_of_the_users_does_not_change_the_names(app: Path):
+    git(app, "config", "diff.relative", "true")
+    (app / "app.py").write_text("a = 1\n", encoding="utf-8")
+    (app.parent / "lib" / "util.py").write_text("a = 1\n", encoding="utf-8")
+    assert common.git_names(app, "diff", "--name-only", "-z") == ["../lib/util.py", "app.py"]
+
+
+def test_what_is_committed_beside_the_project_after_verify_is_not_verified(cli, app: Path):
+    assert begin(cli, app)[0] == 0
+    (app / "app.py").write_text(APP.replace("hi ", "hello "), encoding="utf-8")
+    (app / "test_app.py").write_text(TEST % "hello", encoding="utf-8")
+    git(app, "commit", "-q", "-am", "fix: say hello")
+    assert cli(app, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    (app.parent / ".github" / "workflows" / "ci.yml").write_text("# off\n", encoding="utf-8")
+    git(app.parent, "commit", "-q", "-am", "ci: off")
+    code, data, _ = cli(app, "seal", "t1", "--session", "s")
+    assert (code, data["error"]["code"]) == (1, "patch_changed"), data
+
+
 def test_a_lane_works_on_the_same_folder_and_lands_it(cli, app: Path):
     """The lane took the top of the main checkout for the place of the state, found none there and kept its own."""
     integration(cli, app)
@@ -107,3 +138,32 @@ def test_a_lane_finds_the_project_where_git_ignores_the_state(cli, project: Path
     assert cli(app, "setup")[0] == 0
     git(project, "worktree", "add", "-q", "-b", "x", str(project.parent / "lane"))
     assert ": set up;" in call(project.parent / "lane" / "app", "status")["line"]
+
+
+def test_kernel_state_and_secrets_in_a_lanes_commits_are_named_from_the_project(app: Path):
+    base = git(app, "rev-parse", "HEAD")
+    (app / ".factory" / "authority.toml").write_text("[authority]\nmerge_integration = true\n", encoding="utf-8")
+    (app.parent / "lib" / ".env").write_text("KEY=1\n", encoding="utf-8")
+    git(app.parent, "add", "-f", "my app/.factory/authority.toml", "lib/.env")
+    git(app, "commit", "-q", "-m", "grants")
+    git(app, "branch", "before", base)
+    with pytest.raises(FactoryError, match=r"kernel's: \.factory/authority\.toml"):
+        land._refuse_kernel_state(app, base, "HEAD", "t1")
+    with pytest.raises(FactoryError, match=r"\.\./lib/\.env"):
+        remote._refuse_secrets(app, "before", "HEAD")
+
+
+def test_work_that_was_squashed_into_the_shared_branch_counts_as_merged(app: Path):
+    git(app, "switch", "-q", "-c", "work")
+    for text in ("a = 1\n", "a = 2\n"):
+        (app / "app.py").write_text(text, encoding="utf-8")
+        git(app, "commit", "-q", "-am", text.strip())
+    git(app, "switch", "-q", "main")
+    git(app, "merge", "-q", "--squash", "work")
+    git(app, "commit", "-q", "-m", "squashed")
+    assert unmerged.merged(Context(project=app, plugin_root=PLUGIN), "main", "work")
+
+
+def test_a_committed_file_is_read_from_the_project(app: Path):
+    """The recipe is proven again when an input changes at HEAD; none was ever found there."""
+    assert facts.committed_sha256(app, "app.py") == facts.sha256(app / "app.py")
