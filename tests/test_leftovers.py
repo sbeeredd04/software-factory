@@ -74,8 +74,20 @@ def test_in_a_folder_of_the_repository_every_file_is_named_from_the_project(cli,
     data = cli(app, "verify", "t1", "--session", "s")[1]
     assert data["verdict"] == "pass", data["evidence"]
     assert (app / "settings.ini").read_text() == "mode = live\n"
-    assert "put back settings.ini" in own_runs(data) and "; report.txt is from a run of this gate" in own_runs(data)
+    assert "put back settings.ini" in own_runs(data) and "; report.txt was not in the tree before a run of this gate" in own_runs(data)
     assert cli(app, "seal", "t1", "--session", "s")[0] == 0
+
+
+def test_the_version_that_the_runs_left_is_kept_as_a_file(cli, shop: Path):
+    """The kernel cannot tell what a test wrote from an edit that somebody saved meanwhile. So the file goes back, the
+    other version is a real file that the message names, and a test that writes the same every time fills one folder."""
+    write(shop, CHANGE)
+    said = own_runs(cli(shop, "verify", "t1", "--session", "s")[1])
+    kept = shop / said.split("which is kept in ")[1].split(";")[0]
+    assert (kept / "settings.ini").read_text() == "mode = trial" and "or somebody saved an edit" in said
+    write(shop, {"app.py": CHANGE["app.py"] + "\n\nLATER = 1\n"})
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert list(kept.parent.iterdir()) == [kept]
 
 
 def test_work_that_is_not_committed_yet_goes_back_as_it_was(cli, shop: Path):
@@ -94,7 +106,7 @@ def test_a_file_that_a_test_run_made_stays_and_is_in_no_patch(cli, project: Path
     lane = start(cli, project, "t1", "grep -q 2 a.txt")
     data = finish(cli, lane, "t1", {"a.txt": "2\n"}, commit=False)
     git(lane, "commit", "-q", "-am", "feat: t1")
-    assert (lane / "report.txt").read_text() == "ok" and "report.txt is from a run of this gate" in own_runs(data)
+    assert (lane / "report.txt").read_text() == "ok" and "report.txt was not in the tree before a run of this gate" in own_runs(data)
     code, data = land(cli, lane, "t1")
     assert code == 0, data
     assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
@@ -135,7 +147,7 @@ def test_a_file_from_a_test_run_becomes_the_agents_once_git_tracks_it(cli, shop:
     assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
     write(shop, {"app.py": CHANGE["app.py"] + "\n\nLATER = 1\n"})
     data = cli(shop, "verify", "t1", "--session", "s")[1]
-    assert data["verdict"] == "pass" and "report.txt is from a run of this gate" in own_runs(data), data["evidence"]
+    assert data["verdict"] == "pass" and "report.txt was not in the tree before a run of this gate" in own_runs(data), data["evidence"]
     git(shop, "add", "report.txt")
     code, data = cli(shop, "seal", "t1", "--session", "s")[:2]
     assert (code, data["error"]["code"]) == (1, "patch_changed")

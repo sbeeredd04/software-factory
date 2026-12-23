@@ -1,17 +1,21 @@
-"""What verify's own runs leave in the tree is not the change (docs/ARCHITECTURE.md AD-9).
+"""What the kernel's own test runs leave in the tree is not the change (docs/ARCHITECTURE.md AD-9).
 
-The gate runs the project's tests in the checkout itself. A test that is stopped cannot put a tracked file back,
-and a test that writes a report makes a file that nobody ignored. The pass was bound to both: without them seal
-found another patch, and with them a lane could not land until the agent committed the gate's own output.
+The kernel runs the project's tests in the checkout itself: in verify, in the trial run of freeze, and on the merged
+tree when a lane lands. A test that is stopped cannot put a tracked file back, and a test that writes a report makes
+a file that nobody ignored. The pass was bound to both: without them seal found another patch, and with them a lane
+could not land until the agent committed the gate's own output.
 
-So verify notes the tree before its first run and compares after its last. The note is a tree object written
-through a throwaway index, so the real index is never touched. A file of the change that a run changed or removed
-is put back as it was. A file that a run made stays where it is, and untracked.py keeps it out of every patch
-while git does not track it. The evidence names both.
+So every such run happens under one watch. It notes the tree before the first run and compares after the last. The
+note is a tree object written through a throwaway index, so the real index is never touched. A file that is different
+after the runs is put back as it was. The kernel cannot tell what a test wrote from an edit that somebody saved in
+the meantime, so the other version is kept as a file under .factory/cache/ and the evidence says where. A file that is
+new stays where it is, and untracked.py keeps it out of every patch while git does not track it. Work that a base
+window found and left alone (fair_base.py) is not touched here either: it earns a fail, since no check saw it.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -21,10 +25,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from factory_cli import binding, fair_base, untracked
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, shown
 from factory_cli.verify_shell import item
 
 CHECK, NEWER = "own-runs", "base-revert"
+KEPT = Path("cache") / "own-runs"
 _SHOWN = 5
 
 
@@ -44,12 +49,15 @@ def _tree(project: Path) -> str:
 
 
 def _put(project: Path, tree: str, path: str) -> bool:
-    """The file at path as tree has it. False when something else stands there now, which is left alone."""
+    """The file at path as tree has it, or none when tree has none. False when something else stands there now, which
+    is left alone."""
     mode, target = fair_base._entry(tree, path, project), project / path
-    if mode is None or (target.is_dir() and not target.is_symlink()) or fair_base._in_the_way(project, path):
+    if (target.is_dir() and not target.is_symlink()) or fair_base._in_the_way(project, path):
         return False
-    data = fair_base.checked_out(project, tree, path, mode)
+    data = fair_base.checked_out(project, tree, path, mode) if mode else b""
     target.unlink(missing_ok=True)
+    if mode is None:
+        return True
     target.parent.mkdir(parents=True, exist_ok=True)
     if mode == fair_base._SYMLINK:
         os.symlink(data.decode("utf-8", "surrogateescape"), target)
@@ -59,40 +67,53 @@ def _put(project: Path, tree: str, path: str) -> bool:
     return True
 
 
-def _named(paths: list[str]) -> str:
+def _keep(ctx: Context, after: str, paths: list[str]) -> str | None:
+    """A copy of each file as the runs left it. The folder is named for what it holds, so a test that writes the same
+    at every run fills one folder, and an edit gets one of its own."""
+    paths = [path for path in paths if fair_base._present(ctx.project, path)]
+    if not paths:
+        return None
+    held = binding._git(ctx.project, "ls-tree", "-r", after, "--", *paths)
+    folder = ctx.local_state / KEPT / hashlib.sha256(held).hexdigest()[:12]
+    for path in paths:
+        (folder / path).unlink(missing_ok=True)
+        fair_base._copy(ctx.project / path, folder / path)
+    return shown(ctx, folder)
+
+
+def _named(paths: set[str]) -> str:
     more = f" and {len(paths) - _SHOWN} more" if len(paths) > _SHOWN else ""
-    return ", ".join(paths[:_SHOWN]) + more
+    return ", ".join(sorted(paths)[:_SHOWN]) + more
 
 
 def _settle(ctx: Context, before: str) -> list[dict]:
-    """Put back what the runs changed, and say what they left: at every verify, since each pass is read alone."""
+    """Put back what is different after the runs, and say what they left: at every watch, since each pass is read alone."""
     project, after = ctx.project, _tree(ctx.project)
     newer, fair_base.kept[:] = list(fair_base.kept), []
-    stays = {path for one in newer for path in one["kept"]}  # work from during a base run: not the runs', so not put back
-    listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-status", before, after)
-    fields = listed.decode("utf-8", "surrogateescape").split("\0")
-    gone = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"} - stays
-    changed = {path for status, path in zip(fields[0::2], fields[1::2]) if status != "A"} - stays
-    for path in gone:  # tracked, and gone before the first run: the change removes it
-        (project / path).unlink(missing_ok=True)
+    stays = {path for one in newer for path in one["kept"]}
+    listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-only", before, after)
+    changed = {path for path in listed.decode("utf-8", "surrogateescape").split("\0") if path} - stays
+    where = _keep(ctx, after, sorted(changed))
     back = {path for path in changed if _put(project, before, path)}
-    stay = untracked.noted(project)
+    left = untracked.noted(project)
     found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; a test that writes there must write elsewhere, and any other "
                   "work was not checked: verify again") for one in newer]
     if changed - back:
-        found.append(item(CHECK, "", "error", f"could not put back {_named(sorted(changed - back))}, which a run of this gate "
-                          "changed; put it back by hand and verify again"))
-    said = [f"put back {_named(sorted(back | gone))}, which a run of this gate had changed; as the run left it: "
-            f"git show {after[:12]}:<path>"] if back | gone else []
-    if stay:
-        said.append(f"{_named(sorted(stay))} is from a run of this gate and no part of the change; name it in .gitignore, "
-                    "or git add it when it belongs to the change")
+        found.append(item(CHECK, "", "error", f"could not put back {_named(changed - back)}, different after the runs of this "
+                          "gate; put it back by hand and verify again"))
+    said = []
+    if back:
+        whose = f": a test wrote there, or somebody saved an edit, which is kept in {where}" if where else ""
+        said.append(f"put back {_named(back)}, different after the runs of this gate{whose}")
+    if left:
+        said.append(f"{_named(left)} was not in the tree before a run of this gate and is no part of the change: name it in "
+                    ".gitignore when a test made it, or git add it when it belongs to the change")
     return found + ([item(CHECK, "", "skipped", "; ".join(said))] if said else [])
 
 
 @contextmanager
 def watched(ctx: Context, evidence: list[dict]) -> Iterator[None]:
-    """The block runs the gate's commands. On the way out, also after an interrupt, the tree is the change again."""
+    """The block runs the kernel's commands. On the way out, also after an interrupt, the tree is the change again."""
     untracked.watch(ctx.project)
     before = _tree(ctx.project)
     try:
