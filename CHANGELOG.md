@@ -227,6 +227,22 @@ director sign-off.
   install: their `.claude/`, `.factory/`, `.venv` and `*.egg-info` output does not count as a
   change (H45 follow-up).
 
+### Known limits
+
+- *Runs and branches.* A linked worktree that was set up before the main checkout hides its own runs while it is on a branch on which the main
+  checkout has one. `factory begin` for a run that exists ignores `--base-sha`. An entry of the intent record that is committed on one
+  branch is on another only once the two are merged. A squash or rebase merge is recognised with git 2.38 or later.
+- *Setup* on a feature branch, in a repository with no remote, takes that branch for the one the repository starts from. It says so and
+  names the setting.
+- *The Stop hook* takes a question for unfinished work, once, when a person has added a file since the run began.
+- *The guard* reads commands as they are written. What stands in backticks, or in `$(...)` inside quotes, is not followed.
+- *Tests.* Only pytest and `go test` can be aimed at single files; every other recorded command runs whole. A unittest file that discovery
+  leaves out runs only when the change touches it. Without a `.gitignore` for byte code, `git add -A` after a pass costs one more verify.
+- *A project in a folder of a bigger repository.* Uncommitted edits beside the folder count for the tier and the proof, and a staged one
+  stops a landing.
+- *`factory land --remote`* merges only on a `factory/verify` check, and no workflow that reports it is shipped yet. It says so.
+- *Copies* that the kernel keeps under `.factory/cache/` (`own-runs`, `set-aside-*`, `replaced-*`) are never removed by it.
+
 ## [1.0.0] - 2026-12-13
 
 First release of the Software Factory plugin marketplace.
