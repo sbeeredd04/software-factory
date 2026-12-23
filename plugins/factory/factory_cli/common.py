@@ -134,13 +134,12 @@ def plugin_root() -> Path:
 
 def _set_up_above(start: Path) -> Path:
     """start when it is set up, else the nearest folder above it in its repository that is, else the repository's top
-    level: a session started in a subfolder works on the same project as one started at the top."""
-    top = (_git_out(start, "rev-parse", "--show-toplevel") or "").strip()
+    level: a session started in a subfolder works on the same project as one started at the top, also once a branch
+    switch took the subfolder away. The .git of the top level tells it, since git answers nothing about a folder that is gone."""
     inside = [start, *start.parents]
-    if not top or Path(top).resolve() not in inside:
-        return start
-    upto = inside[:inside.index(Path(top).resolve()) + 1]
-    return next((folder for folder in upto if (folder / STATE_DIR / INSTALLED_FILE).is_file()), upto[-1])
+    top = next((folder for folder in inside if (folder / ".git").exists()), start)
+    upto = inside[:inside.index(top) + 1]
+    return next((folder for folder in upto if (folder / STATE_DIR / INSTALLED_FILE).is_file()), top)
 
 
 def resolve_project(explicit: str | None) -> Path:
