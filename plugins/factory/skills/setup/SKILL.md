@@ -26,7 +26,7 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
    doctor `recommendations` (`references/permissions.md`).
 6. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
    commands allowed; the commit and its branch, not pushed; user-level recommendations, if
-   not yet seen. Then run `factory status` and do what its `line` asks in this session too: the
+   not yet seen; that "set up principles" records what the product values. Then run `factory status` and do what its `line` asks in this session too: the
    hook gives that line only from the next session on.
 
 ## Rules

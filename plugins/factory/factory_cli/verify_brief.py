@@ -62,15 +62,15 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
         if reviewer == "advisory":
             due.append("one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
                        " sends the run back to build)")
-        if limits == "advisory":
-            due.append(f"one fresh factory:limits, given base {start[:12]} (it lists the limits this change adds: take"
-                       " out one that goes against a ruling, and record the first three that stay, a line"
-                       " `- <rule> (<file>)` each, with"
-                       f" factory assume {ticket} --session {session} --limits <<'LIMITS'; the new list replaces"
-                       " the last; if you only took limits out since, record what is left and ask for no other)")
         due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
                    f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; seal closes the list, and the director strikes"
                    " only what it numbers)")
+        if limits == "advisory":
+            due.append(f"one fresh factory:limits, given base {start[:12]} (it lists the limits this change adds: take"
+                       " out one that goes against a ruling, and record the first three that stay and that no choice on the run"
+                       " says already, a line `- <rule> (<file>)` each, `none` when all are said, with"
+                       f" factory assume {ticket} --session {session} --limits <<'LIMITS'; the new list replaces"
+                       " the last; if you only took limits out since, record what is left and ask for no other)")
         due.append(f"factory seal {ticket} --session {session}.")
         return f"Next: {', then '.join(due)}"
     if phase == "build":

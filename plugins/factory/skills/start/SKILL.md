@@ -56,8 +56,7 @@ A contract the repo states (docs, types, tests) beats your reading.
 
 **4. Build** as you judge best, with the project's verification recipe (write one when the
 change shows only in a running app), feature map (test every feature shared code reaches),
-`factory intent show` principles for product calls (none: say once "set up principles"
-records some), and `factory-design` skills on a large refactor.
+`factory intent show` principles for product calls, and `factory-design` skills on a large refactor.
 
 **5. End only through factory verify.** Add or edit a test in the project's style that fails
 on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs

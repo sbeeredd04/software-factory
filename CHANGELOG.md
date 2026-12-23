@@ -38,7 +38,10 @@ number covers the marketplace and every plugin in it.
   `checks.suite_seconds` (60; 0 leaves it out). A test that neither its name nor an import ties to the change ran nowhere before, and two
   lanes that break each other could both land. A suite that takes longer is reported as not run and left alone for a day.
 - `factory seal` returns `say`, the text for the director: what was checked, what was not, one numbered list, the branch. The skills
-  ask for that and one to three lines on what is different now, nothing else; `body` is the same for a pull request.
+  ask for that and one to three lines on what is different now, nothing else; `body` is the same for a pull request. A median of
+  291 words instead of 420, with as many tasks right after one read (H60).
+- Each choice is listed once: verify's brief asks for the choices first and then for the limits that no choice says already. In 48
+  runs 39 of 58 limits repeated an assumption, so a list grew by half and a struck choice still stood among the limits.
 - An unattended session can no longer answer a parked question or give a run a new attempt budget; the director does.
 - `factory intent append` reads the entry from standard input when `--text` is left out, and `factory:start` records a rule
   the director says in passing before it builds, so the next session reads it (H54).

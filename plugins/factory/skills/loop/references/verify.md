@@ -8,14 +8,15 @@ again only after a change; each run reruns every check and a fail spends an atte
   given the ticket, branch, base sha and tier. A finding it files with `factory finding add`
   that comes back `blocking` moves the run to build: fix it as a failed verify. Report the rest.
 - `reviewer` `skipped`: no reviewer.
-- `limits` `advisory`: before seal, and only once the reviewer is done (a finding it files puts the
-  tree back to the base for a moment), one fresh `factory:limits`, not in the background, given the
+- `limits` `advisory`: before seal, once the reviewer is done (a finding it files puts the tree back to the
+  base for a moment) and your own choices are on the run, one fresh `factory:limits`, not in the background, given the
   ticket, the branch and `limits_base` as its base sha. It returns up to five limits the change adds:
   places where it refuses, caps or decides something for a user or the product's agent. Nothing
   blocks on them.
   - `against` a ruling: take the limit out, or hand over the fact instead of the refusal, commit
     and verify again. Keep it only when the ticket asks for it.
-  - The first three that stay, in the order given, on standard input, never on the command line:
+  - The first three that stay and that no choice on the run says already, in the order given, on standard
+    input, never on the command line (a rule listed twice has to be struck twice):
 
     ```text
     factory assume <id> --session <session> --limits <<'LIMITS'
@@ -25,8 +26,8 @@ again only after a change; each run reruns every check and a fail spends an atte
 
     The report and the pull request show them by number, and the director strikes what is not wanted
     (`factory strike`). A list
-    stands until the next verify, so record it after the last one; the one word `none` says that no
-    limit is left.
+    stands until the next verify, so record it after the last one; the one word `none` says that there
+    is none to add.
   - A verify that only took limits out needs no second reader: record what is left.
 - `limits` `skipped`: under five added lines of product code or prompt text, so no list. Moved
   files, tests, docs and what other tickets landed do not count.
