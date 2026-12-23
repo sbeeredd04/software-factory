@@ -143,7 +143,7 @@ def _change_test_evidence(
             judged["detail"] = f"{FALLBACK}; {judged['detail']}"
         return judged
 
-    return _unrun(tries, "change-test", ctx.project) + _tried(tries, judge)
+    return _unrun(tries, "change-test", ctx.project, commands) + _tried(tries, judge)
 
 
 def _bug_repro(
@@ -184,7 +184,7 @@ def _bug_repro(
         sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
         return _repro_judge(*sides) if sides is not None else None
 
-    return evidence + _unrun(tries, "bug-repro", ctx.project) + _tried(tries, judge)
+    return evidence + _unrun(tries, "bug-repro", ctx.project, commands) + _tried(tries, judge)
 
 
 def _scoped_tests(

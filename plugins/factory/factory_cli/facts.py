@@ -425,6 +425,18 @@ def runner_of(command: str, root: Path | None = None) -> str:
     return "unknown"
 
 
+_SCRIPT = {suffix for suffix, language in LANGUAGES.items() if language in ("javascript", "typescript")} | {".mts", ".cts"}
+_TAKES = {"pytest": {".py"}, "unittest": {".py"}, "go": {".go"}, "cargo": {".rs"},
+          **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _SCRIPT)}
+
+
+def takes(command: str, path: str, root: Path | None = None) -> bool:
+    """Whether the runner of a test command takes test files of this language: node --test loads no .py file, so its green
+    run says nothing of one. A command whose words do not name its runner, as make or a script, may run anything."""
+    suffixes = _TAKES.get(runner_of(command, root))
+    return suffixes is None or PurePosixPath(path).suffix.lower() in suffixes
+
+
 def inputs_for(root: Path, command: str, files: list[str] | None = None) -> list[str]:
     """The files a command reads by its runner: configs, manifests and lockfiles, plus paths it names."""
     files = git_files(root) if files is None else files

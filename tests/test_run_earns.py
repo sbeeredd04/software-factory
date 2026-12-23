@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from conftest import run_cli
+from conftest import git, run_cli
+from factory_cli.verify_run import _tried, _tries
 from test_change_runner import INI, PYTEST, begun, change_tests
 from test_overturned import write
 from test_test_files import opened, verified
@@ -83,3 +84,69 @@ def test_a_first_test_script_runs_on_the_base_too(project: Path, scripts: str, m
     assert data["verdict"] == verdict, data["evidence"]
     assert [result for result, _command in change_tests(data)] == [{"pass": "pass", "fail": "skipped"}[verdict]], data["evidence"]
     assert (project / "package.json").read_text() == PACKAGE % '"test": "node --test"'
+
+
+LABEL_JS = 'exports.label = (n) => "item " + n\n'
+PLURAL_JS = 'exports.plural = (n) => n + " items"\n'
+TEST_PLURAL = ('const test = require("node:test")\nconst assert = require("node:assert")\nconst { plural } = require("./label.js")\n\n'
+               'test("plural", () => assert.strictEqual(plural(2), "2 items"))\n')
+
+
+def two_runners(project: Path, files: dict[str, str]) -> Path:
+    """A project that records pytest and node --test and leaves the whole suite out, with a run open on it."""
+    write(project, {**INI, **files})
+    for args in (("setup",), ("config", "set-checks", "--test", PYTEST, "--test", "node --test"), ("setup", "--commit")):
+        assert run_cli(project, *args)[0] == 0
+    with (project / ".factory" / "overrides.toml").open("a", encoding="utf-8") as overrides:  # [checks] is the last table
+        overrides.write("suite_seconds = 0\n")
+    git(project, "commit", "-qam", "chore: leave the whole suite out")  # the director's own setting
+    code, data, _ = run_cli(project, "begin", "t1", "--session", "s", "--lane", "fast", "--ask", "a mean and a plural label")
+    assert code == 0, data
+    return project
+
+
+@NODE
+@pytest.mark.parametrize(("mean", "verdict", "python"), [(WRONG, "fail", "fail"), (RIGHT, "pass", "pass")])
+def test_each_changed_test_file_is_answered_by_a_command_of_its_own_language(project: Path, mean: str, verdict: str, python: str):
+    """A green node --test, which loads no .py file, stood for a red pytest file of the same change: wrong work passed."""
+    two_runners(project, {"price.py": PRICE, "tests/test_price.py": TEST_TOTAL, "web/label.js": LABEL_JS})
+    write(project, {"price.py": PRICE + MEAN % mean, "tests/test_mean.py": TEST_MEAN % "",
+                    "web/label.js": LABEL_JS + PLURAL_JS, "web/label.test.js": TEST_PLURAL})
+    data = verified(project)
+    assert (data["verdict"], change_tests(data)) == (verdict, [(python, f"{PYTEST} tests/test_mean.py"), ("pass", "node --test")]), data["evidence"]
+
+
+@pytest.mark.parametrize(("results", "kept"), [
+    ({"aimed": "fail", "whole": "pass"}, ["aimed", "whole"]),  # red on the change stays, whatever another command said
+    ({"aimed": "error", "whole": "pass"}, ["aimed", "whole"]),
+    ({"aimed": "skipped", "whole": "pass"}, ["whole"]),  # green before too: the second command is the one that shows it
+    ({"aimed": "inconclusive", "whole": "pass"}, ["whole"]),
+    ({"aimed": "skipped", "whole": "skipped"}, ["aimed", "whole"]),
+    ({"aimed": "pass", "whole": "fail"}, ["aimed"]),  # shown by the first: the second is not run for this file
+])
+def test_a_run_that_is_red_on_the_change_stays_when_another_command_earns_the_pass(results: dict, kept: list[str]):
+    found = _tried({"tests/test_a.py": ["aimed", "whole"]}, lambda command: {"command": command, "result": results[command]})
+    assert [entry["command"] for entry in found] == kept
+
+
+@pytest.mark.parametrize(("commands", "tries"), [
+    ([PYTEST, "node --test"], {"tests/test_a.py": [f"{PYTEST} tests/test_a.py"], "web/a.test.ts": ["node --test"]}),
+    (["node --test"], {"tests/test_a.py": [], "web/a.test.ts": ["node --test"]}),
+    (["npx jest", "cargo test"], {"tests/test_a.py": [], "web/a.test.ts": ["npx jest"]}),
+    (["npm test"], {"tests/test_a.py": [], "web/a.test.ts": ["npm test"]}),  # its script is node --test
+    (["make test"], {"tests/test_a.py": ["make test"], "web/a.test.ts": ["make test"]}),  # nothing says what it runs
+])
+def test_a_command_stands_only_for_test_files_of_the_language_its_runner_takes(tmp_path: Path, commands: list[str], tries: dict):
+    (tmp_path / "package.json").write_text(PACKAGE % '"test": "node --test"')
+    assert _tries(commands, list(tries), tmp_path) == tries
+
+
+def test_a_test_that_no_recorded_command_runs_says_whose_step_recording_one_is(project: Path):
+    """The fail named set-checks as the way on, and that parks the run on a protected path: the agent's own way is a test
+    that a recorded command runs."""
+    opened(project, PYTEST, {**INI, "price.py": PRICE, "tests/test_price.py": TEST_TOTAL})
+    write(project, {"web/label.js": LABEL_JS + PLURAL_JS, "web/label.test.js": TEST_PLURAL})
+    data = verified(project)
+    said = detail(data)
+    assert data["verdict"] == "fail" and said.startswith("no recorded test command runs web/label.test.js"), data["evidence"]
+    assert "is the director's and parks this run" in said and f"a recorded command runs ({PYTEST})" in said, said
