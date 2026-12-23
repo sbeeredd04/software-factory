@@ -266,6 +266,10 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
+    if current == "integrate" and target == "report":
+        from factory_cli import assume  # it imports this module
+
+        assume.refuse_struck(record)
     if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record) and _lands(ctx):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
                            f"landed: run `factory land {ticket} --session <session>` in the lane")

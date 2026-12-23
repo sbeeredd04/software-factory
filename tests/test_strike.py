@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ import pytest
 from conftest import CLI, git, run_cli
 from test_assumed import ONE, TWO, UNATTENDED
 from test_branch_state import HOST, fast_lane
-from test_land import finish, integration, land, record, start
+from test_land import finish, integration, land, record, settled, start
 
 RULE = "Names are matched exactly as typed"
 
@@ -227,6 +228,32 @@ def test_a_lane_does_not_land_before_that_pass_either(cli, project: Path):
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     strike(project, 1)
     assert land(cli, lane, "t1")[1]["error"]["code"] == "struck_line"
+
+
+def test_a_line_struck_while_the_merged_tree_is_checked_does_not_land(cli, project: Path):
+    """The checks of a landing take a while. The merge is taken back, and the lane holds the rework."""
+    integration(cli, project)
+    main_only = f"test -f .git || echo '{RULE}' | {sys.executable} {CLI} strike t1 1 --session d"
+    lane = start(cli, project, "t1", f"grep -qx new value.txt || exit 1\n{main_only}")
+    assert cli(lane, "assume", "t1", "--session", "t1", "--text", ONE)[0] == 0
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    tip = git(project, "rev-parse", "HEAD")
+    assert land(cli, lane, "t1")[1]["error"]["code"] == "struck_line"
+    assert (git(project, "rev-parse", "HEAD"), settled(project), record(project, "t1")["phase"]) == (tip, True, "integrate")
+
+
+def test_no_command_takes_a_run_out_of_integrate_while_a_struck_line_waits(cli, project: Path):
+    """With a remote, seal leaves the run in integrate and the loop moves it on by hand. Done, it would leave the strike with
+    no work and no ticket."""
+    decided(cli, project, ONE, seal=False)
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    report = ("run", "advance", "t1", "report", "--session", "h1")
+    assert cli(project, *verify, env=HOST)[1]["phase"] == "integrate"
+    strike(project, 1)
+    assert cli(project, *report, env=HOST)[1]["error"]["code"] == "struck_line"
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *report, env=HOST)[1]["phase"] == "report"
+    assert strike(project, 1, "Case is kept")[1]["follow_up"] == "t1-fix-1"
 
 
 def test_an_open_run_takes_the_line_back_itself(cli, project: Path):
