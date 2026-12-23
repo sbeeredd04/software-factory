@@ -320,7 +320,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
         for item in examples
     )
-    evidence.extend(_regression(ctx, ticket, example_timeout))
+    evidence.extend(_regression(ctx, ticket, example_timeout, base))
     evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout))
     evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
     head_runs: dict[str, dict] = {}

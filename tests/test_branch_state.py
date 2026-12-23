@@ -1,17 +1,21 @@
 """Run state does not depend on the checked-out branch (Phase A finding d).
 
 Run records and claims are ignored by git and live only in the main checkout's .factory/, and a
-run begun on another run's branch gets its own branch cut from the integration branch.
+run begun on another run's branch gets its own branch. It starts where that run stands: from its
+branch once its work is verified, else from what it was cut from, and from the integration branch
+once that holds the work.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from conftest import git
+from conftest import PLUGIN, git
 from test_land import integration, record
 
 HOST = {"CLAUDE_CODE_SESSION_ID": "h1"}
+CHECK = "grep -qx {ticket} {ticket}.txt"
 
 
 def fast_lane(cli, project: Path, ticket: str) -> dict:
@@ -53,3 +57,116 @@ def test_setup_untracks_run_records_an_older_install_committed(cli, project):
     assert code == 0, data
     assert git(project, "ls-files", ".factory/runs") == ""
     assert (runs / "t9.json").is_file()
+
+
+def done(cli, project: Path, ticket: str, example: bool = False) -> dict:
+    """A whole run in the fast lane: begun on the branch that is checked out, verified, committed and sealed."""
+    begun = fast_lane(cli, project, ticket)
+    if example:
+        folder = project / ".factory" / "tickets" / ticket / "examples"
+        folder.mkdir(parents=True)
+        (folder / "accept-it.sh").write_text(
+            f"# run: sh .factory/tickets/{ticket}/examples/accept-it.sh\n{CHECK.format(ticket=ticket)}\n", encoding="utf-8")
+        (folder / "NO_REJECT.md").write_text("Nothing to refuse.\n", encoding="utf-8")
+        code, data, _ = cli(project, "freeze", ticket)
+        assert code == 0, data
+    (project / f"{ticket}.txt").write_text(f"{ticket}\n", encoding="utf-8")
+    (project / f"test_{ticket}.py").write_text(
+        f"import pathlib\nassert pathlib.Path('{ticket}.txt').read_text() == '{ticket}\\n'\n", encoding="utf-8")
+    git(project, "add", f"{ticket}.txt", f"test_{ticket}.py")
+    git(project, "commit", "-qm", f"feat: {ticket}")
+    code, data, _ = cli(project, "verify", ticket, "--session", "h1", "--timeout", "30", env=HOST)
+    assert code == 0 and data["verdict"] == "pass", data
+    code, sealed, _ = cli(project, "seal", ticket, "--session", "h1", env=HOST)
+    assert code == 0, sealed
+    return {"begun": begun, "verified": data, "report": sealed["report"], "phase": sealed["phase"]}
+
+
+def test_a_second_ask_starts_with_the_first_ones_work_in_the_tree(cli, project):
+    integration(cli, project)
+    assert "builds_on" not in done(cli, project, "t1")["begun"]
+    first = git(project, "rev-parse", "HEAD")
+    begun = fast_lane(cli, project, "t2")
+    assert (project / "t1.txt").is_file()
+    assert (begun["base_sha"], begun["branch"]) == (first, "factory/t2")
+    assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+
+
+def test_work_the_integration_branch_holds_is_not_built_on_a_second_time(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1")
+    git(project, "switch", "-q", "dev")
+    git(project, "merge", "-q", "--no-ff", "-m", "merge t1", "factory/t1")
+    dev = git(project, "rev-parse", "dev")
+    git(project, "switch", "-q", "factory/t1")
+    begun = fast_lane(cli, project, "t2")
+    assert begun["base_sha"] == dev
+    assert "builds_on" not in begun
+
+
+def test_after_unfinished_work_the_next_run_starts_from_the_last_verified_one(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1")
+    first = git(project, "rev-parse", "HEAD")
+    fast_lane(cli, project, "t2")
+    (project / "a.txt").write_text("half done\n", encoding="utf-8")
+    git(project, "commit", "-qam", "t2, not verified")
+    begun = fast_lane(cli, project, "t3")
+    assert begun["base_sha"] == first
+    assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+    assert (project / "a.txt").read_text(encoding="utf-8") == "1\n"
+
+
+def test_a_remote_keeps_unattended_pull_requests_apart_unless_the_ticket_comes_after_another(cli, project, tmp_path):
+    integration(cli, project)
+    dev = git(project, "rev-parse", "dev")
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    assert done(cli, project, "t1")["phase"] == "integrate"
+    first = git(project, "rev-parse", "HEAD")
+    sys.path.insert(0, str(PLUGIN))
+    from factory_cli import begin, project as marks
+    from factory_cli.common import Context
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    (project / ".factory" / "tickets" / "t3").mkdir()
+    (project / ".factory" / "tickets" / "t3" / "ticket.md").write_text("---\nafter: [t1]\n---\n\nDo t3.\n", encoding="utf-8")
+    was, marks.unattended = marks.unattended, lambda _ctx: True
+    try:
+        assert begin._default_base(ctx, "t2", None) == dev
+        assert begin._default_base(ctx, "t3", None) == first
+    finally:
+        marks.unattended = was
+    assert begin._default_base(ctx, "t2", None) == first
+
+
+def test_the_report_names_the_branch_and_the_unmerged_work_it_holds(cli, project):
+    integration(cli, project)
+    one = done(cli, project, "t1")["report"]
+    two = done(cli, project, "t2")["report"]
+    assert "The work is on branch factory/t1, not merged into dev." in one["summary"]
+    assert "on branch factory/t2, not merged into dev; that branch also holds t1, not merged either." in two["summary"]
+    assert two["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+
+
+def test_a_shipped_example_that_is_red_without_the_change_does_not_block_it(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1", example=True)
+    git(project, "switch", "-q", "dev")  # the director goes back to dev, where t1's work is not
+    run = done(cli, project, "t2")
+    checks = {entry["check"]: entry for entry in run["verified"]["evidence"]}
+    red = checks["regress t1/examples/accept-it.sh"]
+    assert red["result"] == "inconclusive"
+    assert "fails without this change too" in red["detail"]
+
+
+def test_a_shipped_example_the_change_breaks_still_fails_it(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1", example=True)
+    fast_lane(cli, project, "t2")
+    (project / "t1.txt").write_text("broken\n", encoding="utf-8")
+    git(project, "commit", "-qam", "feat: t2")
+    code, data, _ = cli(project, "verify", "t2", "--session", "h1", "--timeout", "30", env=HOST)
+    assert code == 0, data
+    assert data["verdict"] == "fail"
+    assert {e["check"]: e["result"] for e in data["evidence"]}["regress t1/examples/accept-it.sh"] == "fail"

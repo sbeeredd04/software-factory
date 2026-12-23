@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from factory_cli import lanes, runs, tickets
+from factory_cli import fair_base, lanes, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 ACTIVE_PHASE = "done"
@@ -52,8 +52,22 @@ def _case_files(ctx: Context, ticket: str) -> list[Path]:
     return [base / rel for rel in sorted(tickets.hash_examples(base))]
 
 
-def run_cases(ctx: Context, active: list[str], timeout: int) -> list[dict]:
-    """Run every runnable example of the active tickets on the working tree."""
+def _red_before(path: Path, command: str, outcome: dict, timeout: int, base) -> str | None:
+    """Why a red example is not this change's: it is red without the change too. None when it is this change's."""
+    from factory_cli import verify_examples  # through verify_run, which imports this module
+
+    if base is None or outcome["result"] != "fail":
+        return None
+    with base.window():
+        before = verify_examples.run_example(path, command, base.ctx.project, timeout, fair_base.base_env(base.ctx))
+    if before["result"] != "fail":
+        return None
+    return f"fails without this change too, so another change broke it or its work is not in this checkout: {outcome['detail']}"
+
+
+def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[dict]:
+    """Run every runnable example of the active tickets on the working tree. With the base side (verify), one that is
+    red there too is inconclusive, as a configured test is."""
     from factory_cli import verify_run  # verify_run imports this module
 
     evidence = []
@@ -66,7 +80,9 @@ def run_cases(ctx: Context, active: list[str], timeout: int) -> list[dict]:
                     evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
                     continue
                 outcome = verify_run.run_example(path, command, ctx.project, timeout)
-                evidence.append(verify_run.item(name, command, outcome["result"], outcome["detail"]))
+                why = _red_before(path, command, outcome, timeout, base)
+                evidence.append(verify_run.item(name, command, "inconclusive" if why else outcome["result"],
+                                                why or outcome["detail"]))
     return evidence
 
 

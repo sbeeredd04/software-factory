@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import assume, binding, findings, land, land_approve, runs, trailers
+from factory_cli import assume, binding, findings, land, land_approve, runs, trailers, unmerged
 from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
 
@@ -32,16 +32,25 @@ def _has_remote(ctx: Context) -> bool:
     return bool(proc.stdout.strip())
 
 
-def _report(record: dict, remote: bool, lane: bool = False) -> dict:
+def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
+    """Which branch the work is on, and what else a merge of it brings."""
+    into = unmerged.shared(ctx)
+    also = ", ".join(held["ticket"] for held in builds_on)
+    return (f" The work is on branch {record['branch']}, not merged" + (f" into {into[0]}" if into else "")
+            + (f"; that branch also holds {also}, not merged either" if also else "") + ".")
+
+
+def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dict:
     summary = (
         f"Verified {record['ticket']} at tier {record.get('tier', 'low')}."
     ) + assume.sentence(record)
+    builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
     if lane:
         summary += " Worked in a lane, so it lands on the integration branch before done."
     elif remote:
-        summary += " A remote exists, so integrate is still open."
+        summary += _where(ctx, record, builds_on) + " A remote exists, so integrate is still open."
     else:
-        summary += " No remote, so no pull request; the loop moves on with factory next."
+        summary += _where(ctx, record, builds_on) + " No remote, so no pull request; the loop moves on with factory next."
     return {
         "ticket": record["ticket"],
         "verdict": "pass",
@@ -50,6 +59,7 @@ def _report(record: dict, remote: bool, lane: bool = False) -> dict:
         "assumptions": assume.texts(record),
         "limits": assume.texts(record, limit=True),
         "limits_missing": assume.missing(record),
+        "builds_on": builds_on,
         "remote": remote,
         "summary": summary,
     }
@@ -67,7 +77,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
         )
     remote = _has_remote(ctx)
     if runs.lane_run(ctx, record):
-        report = _report(record, remote, lane=True)
+        report = _report(ctx, record, remote, lane=True)
         if remote and land_approve.remote_only(ctx, ticket):  # unattended landing is remote-only
             runs.log_event(ctx, ticket, session, "report", report)
             landing = land_remote.land(ctx, ticket, session)
@@ -79,7 +89,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
         }
     binding.check(ctx.project, record)  # the working tree is the patch the pass verified
     findings.refuse_open(record)
-    report = _report(record, remote)
+    report = _report(ctx, record, remote)
     report["trailers"] = trailers.lines(ctx, record)
     runs.log_event(ctx, ticket, session, "report", report)
     phase = "integrate"

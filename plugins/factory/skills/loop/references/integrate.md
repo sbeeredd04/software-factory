@@ -37,6 +37,8 @@ Tier `medium` or `high` with commits a reviewer reads apart: invoke `factory:sta
    <integration_branch> --head <branch> --title "<type>(<scope>): <ticket title>" --body-file -
    <<'FACTORY_PR_BODY'`, the body, then a line `FACTORY_PR_BODY`; one exists: `gh pr edit
    <number> --body-file -` the same way. Never a body in double quotes.
+   When seal's `report.builds_on` names a ticket whose pull request is still open, `--base` is that
+   ticket's branch and the body says so; merged: `gh pr edit <number> --base <integration_branch>`.
 3. Body: what the change does, what the run assumed and the limits it adds (seal's
    `report.assumptions` and `report.limits`, a line each, with no `@name`, `#number` or link that
    GitHub would act on), ticket id, intent version, tier,

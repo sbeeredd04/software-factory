@@ -13,7 +13,9 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, intent, preflight, profile, project, runs, setup, setup_commit, tickets
+from factory_cli import (
+    config, intent, land_approve, preflight, profile, project, runs, setup, setup_commit, tickets, unmerged,
+)
 from factory_cli.common import Context, FactoryError, atomic_write
 
 LANES = ("fast", "full", "high")
@@ -122,21 +124,15 @@ def _branch_exists(project: Path, name: str) -> bool:
     return _git(project, "show-ref", "--verify", "--quiet", f"refs/heads/{name}").returncode == 0
 
 
-def _other_runs_branch(ctx: Context, ticket: str, branch: str | None) -> bool:
-    """True when branch is the branch of another ticket's run (the fast lane left it checked out)."""
-    return bool(branch) and any(r.get("branch") == branch and r.get("ticket") != ticket for r in runs.list_runs(ctx))
-
-
 def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
-    """HEAD, or the integration branch's tip when HEAD is another run's branch, so no run is cut from another."""
-    if requested or not _other_runs_branch(ctx, ticket, _current_branch(ctx.project)):
-        return _head(ctx.project)
-    cfg = config.load(ctx)["run"]
-    for name in (cfg.get("integration_branch"), cfg.get("default_branch")):
-        sha = _git(ctx.project, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}^{{commit}}").stdout.strip()
-        if name and _SHA.fullmatch(sha):
-            return sha
-    raise FactoryError("invalid_base", "HEAD is another run's branch and no integration branch exists; pass --base-sha")
+    """HEAD, unless the fast lane left another run's branch checked out: then where that one stands (unmerged.start).
+    Unattended with a remote, a ticket that names no other in `after` keeps to its own pull request."""
+    head = _head(ctx.project)
+    before = None if requested else unmerged.on(ctx, ticket, _current_branch(ctx.project))
+    if before is None:
+        return head
+    apart = project.unattended(ctx) and land_approve.has_remote(ctx) and not tickets.meta(ctx, ticket)["after"]
+    return unmerged.start(ctx, before, head, apart)
 
 
 def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
@@ -146,7 +142,7 @@ def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: s
     current = _current_branch(ctx.project)
     if requested:
         branch = requested
-    elif current and current not in shared and not _other_runs_branch(ctx, ticket, current):
+    elif current and current not in shared and unmerged.on(ctx, ticket, current) is None:
         branch = current
     else:
         branch = f"factory/{ticket}"
@@ -266,6 +262,9 @@ def _open(
     }
     if recipe is not None:
         result["recipe"] = recipe
+    builds_on = unmerged.held(ctx, ticket, base_sha)
+    if builds_on:
+        result["builds_on"] = builds_on  # verified, not merged yet, and in this tree
     return result
 
 
