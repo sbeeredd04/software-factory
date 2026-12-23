@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import run_cli
+from conftest import PLUGIN, run_cli
+from factory_cli import retire as retirement
+from factory_cli.common import Context
 from test_assumed import UNATTENDED
 from test_first_run import begin, repository, set_up
 from test_overturned import HEAD, ONE, write
@@ -96,6 +98,13 @@ def before_the_run(shop: Path) -> None:
     log = shop / ".factory/intent/log.jsonl"
     log.write_text(log.read_text(encoding="utf-8").replace('"at": "2', '"at": "1'), encoding="utf-8")
     assert run_cli(shop, "intent", "render")[0] == 0
+
+
+def test_the_command_in_the_brief_holds_a_name_with_a_space(cli, shop: Path):
+    rework(cli, shop)
+    failing = [{"check": "regress t1/examples/accept-a dozen.sh", "result": "fail"}]
+    said = retirement.hint(Context(project=shop, plugin_root=PLUGIN), "t1-fix-1", "s", failing)
+    assert "factory retire t1-fix-1 't1/accept-a dozen.sh' --entry I1 --session s" in said
 
 
 def test_a_ruling_from_before_the_run_or_a_note_does_not_count(cli, shop: Path):

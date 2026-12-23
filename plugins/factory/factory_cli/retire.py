@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 
 from factory_cli import assume, intent, project, runs, tickets
 from factory_cli.common import Context, FactoryError
@@ -69,7 +70,7 @@ def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
             more = f"; {len(newer) - SHOWN} more in factory intent show" if len(newer) > SHOWN else ""
             which = newer[0]["id"] if len(newer) == 1 else "ID"
             return (f"This change broke {name}, unless the director has ruled the opposite of what it checks since (the rulings "
-                    f"since are {said}{more}). Only then: factory retire {ticket} {name} --entry {which} --session {session}"
+                    f"since are {said}{more}). Only then: factory retire {ticket} {shlex.quote(name)} --entry {which} --session {session}"
                     f"{'' if len(newer) == 1 else ', with the id of that ruling'}, and verify again; the report lists it.")
     return ""
 
