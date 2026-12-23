@@ -26,8 +26,7 @@ with `--lane` only when the director names one.
 - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.
 - `claimed_by_other` or `exists`: step 6. `checkout_in_use`: open the lane the error names and
   begin there.
-- Uncommitted setup files (`.claude/settings.json`, `.factory/`) park verify: commit them alone
-  first (`chore(factory): set up`).
+- `setup_uncommitted` or `no_commit`: `factory setup --commit`, then begin once more.
 - Phase `plan`: invoke `factory:loop` with the id and session, then step 6. Phase `build`:
   step 2. Any other phase: report it and its question from `factory run show <id>`, step 6.
 

@@ -275,6 +275,7 @@ Dependency rules:
     - Setup refuses when the project's settings file is the user-level one, for example a project at the home directory (`user_settings`).
     - It records what it added in `installed.json.settings_added`, so that uninstall and repair are exact.
     - A write-protected settings file does not stop setup. The Claude Code sandbox can refuse a shell command's writes to `.claude` settings files even inside the working directory (Bash sandboxing reference, "Configuration files that sandboxed writes can fail on"), while the Edit and Write tools run outside the sandbox and follow permission rules ("What runs outside the sandbox"). On EBUSY, EPERM, EROFS or EACCES for `.claude/settings.json`, setup writes everything else and returns `pending_settings` (`path`, `errno`, `merge`: the entries to add, `content`: the whole merged file, `next_step`). It never works around the protection. `installed.json.pending_settings` records the step, so doctor reports `settings_pending`. Once the agent (with Edit or Write) or the director applies it, the next setup records those entries in `settings_added` and clears the step.
+    - **Setup's own commit:** a diff that holds `.claude/settings.json` or `.factory/overrides.toml` parks verify (AD-10), so with setup's files uncommitted the first change of a new project always parked. `factory begin` now refuses a new run first (`setup_uncommitted`; `no_commit` in a repository without one), and `factory setup --commit` commits those files on the current branch, the default branch included. This is the one commit the kernel makes there: only while no commit holds `installed.json`, only in an attended session, only when the files hold nothing setup did not write (`not_setups`), never pushed. Any later change to them parks as before.
     - It never writes `defaultMode` or `autoMode`, which project files ignore, and it never writes user-level settings. Instead, doctor prints user-level recommendations.
   - **Factory hooks:**
     - They never return `ask` or `allow`. They deny or stay silent.
@@ -390,7 +391,7 @@ Every command accepts `--session`: one that takes no session ignores it, since a
 | Command | Effect | Output keys |
 | --- | --- | --- |
 | `doctor` | check project and plugins | `healthy`, `faults[{code, path, message, repair}]`, `recommendations[]` |
-| `setup` | create `.factory/`, overrides once, merge settings; a write-protected settings file leaves the merge to apply by hand | `created[]`, `merged{}`, `pending_settings` when the settings write was refused |
+| `setup [--commit]` | create `.factory/`, overrides once (with `run.default_branch` when the repository starts from another branch than `main`), merge settings; a write-protected settings file leaves the merge to apply by hand; with `--commit`, one local commit of setup's own files (AD-11) | `created[]`, `merged{}`, `pending_settings` when the settings write was refused, `committed` (`branch`, `files[]`, `sha`) |
 | `repair` | fix each repairable fault | `repaired[]`, `remaining[]` |
 | `uninstall` | remove exactly `settings_added`; keep `.factory/` | `removed{}` |
 | `module check [--root DIR]` | static manifest check | `modules[]`, `problems[]` |
@@ -497,6 +498,10 @@ Refusal codes added by the review and finishing rounds (exit 1, `{"error": {code
 | `invalid_after` | `ticket.md` `after` is not a list of valid ticket ids, or names the ticket itself |
 | `invalid_kind` | `ticket.md` `kind` is not feature, bug, refactor or spike |
 | `unhealthy` | `begin` refused because doctor reported a fault |
+| `no_commit` | `begin` refused: the repository has no commit to start from |
+| `setup_uncommitted` | `begin` refused: setup's own files are not committed yet, so verify would hold every change |
+| `not_setups` | `setup --commit` refused: a file holds more than setup wrote, so the director commits it |
+| `attended_only` | `setup --commit` refused in an unattended session |
 | `invalid_lane` | `--lane` is not fast, full or high |
 | `invalid_ask` | `begin --ask` is blank |
 | `wrong_phase` | `verify` was not called from build (or from integrate with a pass that no longer covers the patch), or `seal` was not called from integrate |

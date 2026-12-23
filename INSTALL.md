@@ -43,8 +43,8 @@ Each module declares `factory` as a dependency. Then, in Claude Code:
 /factory:setup
 ```
 
-Commit `.claude/settings.json` and `.factory/` on their own (`chore(factory): set up`).
-Verify treats uncommitted setup files as protected changes.
+Setup ends with one local commit of its own files on your current branch
+(`chore(factory): set up`). It is never pushed: push it, or let your first pull request carry it.
 
 What each plugin adds:
 

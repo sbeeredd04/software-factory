@@ -10,8 +10,8 @@
   without removing project entries, and recorded in `.factory/installed.json` under
   `settings_added` so `factory repair` and `factory uninstall` are exact.
 
-Only flag: `--marketplace-repo OWNER/REPO`, when the director names a fork of the
-marketplace. Otherwise no flags.
+Flags: `--commit` ("The commit", below), and `--marketplace-repo OWNER/REPO` when the director
+names a fork of the marketplace.
 
 ## Read the result
 
@@ -39,9 +39,18 @@ It prints `{"error": {"code", "message"}}` and exits 1.
   project folder.
 - Other code: report it, then run `factory doctor` before going on.
 
-## Tracked files
+## The commit
 
-Mention once that `.factory/overrides.toml`, `.factory/installed.json`, `.factory/intent/`,
-`.factory/.gitignore` and `.claude/settings.json` are meant to be committed; `factory:start`
-commits them alone (`chore(factory): set up`) before its first verify, since uncommitted
-setup files park verify.
+`.factory/overrides.toml`, `.factory/installed.json`, `.factory/intent/`, `.factory/.gitignore`
+and `.claude/settings.json` belong in git. Verify holds a change that touches the settings or the
+overrides for a person, so while they are uncommitted `factory begin` refuses
+(`setup_uncommitted`). `factory setup --commit` commits exactly these files, once, as
+`chore(factory): set up`, also as a repository's first commit. Say which branch it is on and that
+nothing was pushed.
+
+- `committed.files` empty: already committed, or ignored by git. A later change to these files is
+  the director's to approve; do not work around that.
+- `not_setups`: the named file also holds the director's own uncommitted lines. Show them and ask
+  the director to commit that file; do not take their lines out.
+- `git_failed`: a commit hook or a missing git identity. Report its message.
+- `attended_only`: an unattended session cannot do this.

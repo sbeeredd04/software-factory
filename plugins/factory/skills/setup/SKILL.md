@@ -20,10 +20,13 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 3. **Checks.** Get the test and lint commands known and recorded with
    `factory config set-checks`; ask the director once at most. See
    `references/permissions.md`, "Test and lint commands".
-4. **Explain permissions.** Tell the director what the profile allows and denies, and the
+4. **Commit.** `factory setup --commit`: one local commit of setup's own files on the current
+   branch, never pushed. Without it no run can start. `not_setups`: `references/install.md`.
+5. **Explain permissions.** Tell the director what the profile allows and denies, and the
    doctor `recommendations` (`references/permissions.md`).
-5. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
-   commands allowed; user-level recommendations, if not yet seen.
+6. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
+   commands allowed; the commit and its branch, not pushed; user-level recommendations, if
+   not yet seen.
 
 ## Rules
 

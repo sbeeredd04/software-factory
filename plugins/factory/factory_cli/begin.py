@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, intent, preflight, profile, project, runs, setup, tickets
+from factory_cli import config, intent, preflight, profile, project, runs, setup, setup_commit, tickets
 from factory_cli.common import Context, FactoryError, atomic_write
 
 LANES = ("fast", "full", "high")
@@ -142,15 +142,15 @@ def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
 def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
     """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch."""
     cfg = config.load(ctx)["run"]
+    shared = (cfg.get("default_branch"), cfg.get("integration_branch"), setup_commit.trunk(ctx))
     current = _current_branch(ctx.project)
     if requested:
         branch = requested
-    elif (current and current not in (cfg.get("default_branch"), cfg.get("integration_branch"))
-          and not _other_runs_branch(ctx, ticket, current)):
+    elif current and current not in shared and not _other_runs_branch(ctx, ticket, current):
         branch = current
     else:
         branch = f"factory/{ticket}"
-    if branch in (cfg.get("default_branch"), cfg.get("integration_branch")):
+    if branch in shared:
         raise FactoryError(
             "invalid_branch",
             f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
@@ -210,6 +210,9 @@ def _open(
             "unhealthy",
             f"project is not healthy ({codes}); run factory:setup, then factory begin again",
         )
+    existing = runs.load(ctx, ticket)
+    if existing is None:
+        setup_commit.require(ctx)
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None
@@ -219,7 +222,6 @@ def _open(
         base_sha = _default_base(ctx, ticket, branch)
     elif not _SHA.fullmatch(base_sha):
         raise FactoryError("invalid_base", "--base-sha must be a hex commit")
-    existing = runs.load(ctx, ticket)
     if existing is None:
         use_branch = _ensure_branch(ctx, ticket, branch, base_sha)
         record = runs.create(ctx, ticket, use_branch, base_sha, None)

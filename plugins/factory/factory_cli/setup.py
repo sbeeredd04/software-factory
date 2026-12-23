@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_cli import config, fair_base, intent, modules, project, settings
+from factory_cli import config, fair_base, intent, modules, project, settings, setup_commit
 from factory_cli.common import (
     MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
 )
@@ -30,6 +30,11 @@ OVERRIDES_TEMPLATE = """\
 # [checks]
 # test = ["python3 -m pytest -q"]
 # lint = []
+"""
+TRUNK_TEMPLATE = """
+[run]
+# The branch this repository starts from, as setup found it.
+default_branch = {}
 """
 RECOMMENDATIONS = [
     "Auto mode allow lists live in user settings (~/.claude/settings.json, key autoMode); project "
@@ -64,8 +69,9 @@ def _ensure_state(ctx: Context) -> list[str]:
     """Create missing dirs and files under .factory/; never rewrite one that exists, except to add
     the kernel's missing ignore lines to .factory/.gitignore."""
     created = ensure_dirs(ctx)
-    files = {config.overrides_path(ctx): OVERRIDES_TEMPLATE, intent.log_path(ctx): "",
-             ctx.state / ".gitignore": GITIGNORE}
+    files = {intent.log_path(ctx): "", ctx.state / ".gitignore": GITIGNORE}
+    if not config.overrides_path(ctx).exists():
+        files[config.overrides_path(ctx)] = _overrides(ctx)
     for path, text in files.items():
         if not path.exists():
             atomic_write(path, text)
@@ -73,6 +79,16 @@ def _ensure_state(ctx: Context) -> list[str]:
     _add_ignore_lines(ctx.state / ".gitignore")
     _untrack_runs(ctx)
     return created
+
+
+def _overrides(ctx: Context) -> str:
+    """The template, with the default branch when this repository starts from another one than the defaults say."""
+    try:
+        name = setup_commit.trunk(ctx)
+    except FactoryError:
+        name = ""  # no git
+    shipped = (config.defaults(ctx).get("run") or {}).get("default_branch")
+    return OVERRIDES_TEMPLATE + (TRUNK_TEMPLATE.format(json.dumps(name)) if name and name != shipped else "")
 
 
 def _untrack_runs(ctx: Context) -> None:
@@ -169,6 +185,8 @@ def _cmd_setup(args: argparse.Namespace, ctx: Context) -> dict:
     result = {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}}
     if added["pending"]:
         result["pending_settings"] = added["pending"]
+    elif args.commit:
+        result["committed"] = setup_commit.commit(ctx)
     return result
 
 
@@ -375,6 +393,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add setup, doctor, repair and uninstall."""
     setup = sub.add_parser("setup", help="create .factory/ and merge project settings")
     setup.add_argument("--marketplace-repo", default=DEFAULT_REPO, help="marketplace GitHub owner/repo")
+    setup.add_argument("--commit", action="store_true", help="then make one local commit of setup's own files on the current "
+                       "branch: once, attended, never pushed")
     setup.set_defaults(func=_cmd_setup)
     for name, run in (("doctor", diagnose), ("repair", run_repair)):
         parser = sub.add_parser(name, help=f"{name} the project setup")
