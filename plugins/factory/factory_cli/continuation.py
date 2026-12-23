@@ -7,7 +7,8 @@ session, so a person working beside an agent is never held by the agent's claims
 1. unattended, when the turn ends on a question and autopilot.block_questions is on (D10 pending,
    default on), unless every owned run is high tier: the agent records an assumption with
    `factory assume` and goes on;
-2. while an owned run is unparked in build, verify or integrate (not merge-ready);
+2. while an owned run is unparked in build, verify or integrate (not merge-ready); attended, not when the turn ends on a
+   question and the run has changed nothing yet: the agent asked before its first edit and waits for the director;
 3. unattended, when `factory next` returns a ticket or the queue holds a new workable ticket.
 The session id changes on /clear and may differ after --continue, so a session working inside a
 claimed run's lane (the claim's worktree, or a worktree on the run's branch) also owns it; the
@@ -91,6 +92,19 @@ def _queue_work(ctx: Context) -> str | None:
     return new[0] if new else None
 
 
+def _untouched(ctx: Context, record: dict) -> bool:
+    """True when nothing outside .factory/ differs from the run's base yet."""
+    tree = next(iter(_worktrees(ctx, {str(record.get("branch"))})), ctx.project)
+    listed = []
+    for args in (("diff", "--name-only", "-z", str(record.get("base_sha")), "--"),
+                 ("ls-files", "--others", "--exclude-standard", "-z")):
+        done = subprocess.run(["git", "-C", str(tree), *args], capture_output=True, text=True, check=False)
+        if done.returncode != 0:
+            return False
+        listed += done.stdout.split("\0")
+    return not any(name and not name.startswith(".factory/") for name in listed)
+
+
 def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
@@ -109,6 +123,9 @@ def reason(ctx: Context, event: dict) -> str | None:
     active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]
     host = str(event.get("session_id") or "")
     claimed = [r for r in active if _host_owns(ctx, r, host)]
+    if claimed and not alone and ends_on_question(event.get("last_assistant_message")) and all(
+            _untouched(ctx, record) for record in claimed):
+        return None  # asked before the first edit: the answer is the director's
     if claimed or (active and alone):
         run = (claimed or active)[0]
         return (f"Run {run['ticket']} is claimed and in {run['phase']}; continue it with the loop "

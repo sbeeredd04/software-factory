@@ -111,12 +111,43 @@ def test_progress_in_the_owned_lane_counts_and_elsewhere_does_not(cli, project):
     assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
-def test_an_attended_question_ending_does_not_block_on_the_question(cli, project):
+def test_an_attended_question_before_the_first_edit_waits_for_the_answer(cli, project):
+    """The start skill tells the agent to ask once and wait; the hook must not answer for the director."""
     setup_committed(cli, project)
     own(cli, project)
+    assert stop(cli, project, QUESTION) is None
+    assert stop(cli, project, {"last_assistant_message": "I will start now."})["decision"] == "block"  # nothing to wait for
+
+
+def test_an_attended_question_after_an_edit_does_not_end_the_turn(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    (project / "work.txt").write_text("begun\n", encoding="utf-8")
     data = stop(cli, project, QUESTION)
     assert "factory assume" not in data["reason"]  # the owned build run still holds the turn
     assert stop(cli, project, QUESTION, host="cc-person") is None
+
+
+def test_a_commit_counts_as_an_edit_and_kernel_files_do_not(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    (project / ".factory" / "tickets" / TICKET / "notes.md").write_text("n\n", encoding="utf-8")
+    assert stop(cli, project, QUESTION) is None
+    (project / "work.txt").write_text("begun\n", encoding="utf-8")
+    git(project, "add", "work.txt")
+    git(project, "commit", "-q", "-m", "feat: begun")
+    assert stop(cli, project, QUESTION)["decision"] == "block"
+
+
+def test_a_question_in_a_lane_waits_until_the_lane_changes(cli, project):
+    setup_committed(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    assert cli(lane, "begin", TICKET, "--session", SESSION, "--ask", ASK, env=OWNER)[0] == 0
+    (project / "someone-else.txt").write_text("not this run's\n", encoding="utf-8")
+    assert stop(cli, project, QUESTION) is None
+    (lane / "edit.txt").write_text("lane work\n", encoding="utf-8")
+    assert stop(cli, project, QUESTION)["decision"] == "block"
 
 
 def test_an_unattended_question_ending_at_low_tier_blocks_with_an_assumption(cli, project):
