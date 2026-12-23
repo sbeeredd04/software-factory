@@ -162,7 +162,7 @@ def test_a_runs_own_branch_is_not_taken_for_the_trunk(cli, tmp_path: Path):
     for phase in ("report", "done"):
         assert cli(project, "run", "advance", "t1", phase, "--session", "s")[0] == 0
     code, struck, _ = cli(project, "strike", "t1", "1", "--session", "s", stdin="Only the first one says hello\n")
-    assert code == 0 and struck["next_step"].endswith("--branch factory/t1"), struck
+    assert code == 0 and struck["next_step"] == "factory begin t1-fix-1 --session s", struck
     code, begun, _ = cli(project, *struck["next_step"].split()[1:])
     assert (code, begun.get("branch")) == (0, "factory/t1"), begun
 

@@ -141,8 +141,8 @@ def _pick(ctx: Context, session: str | None) -> dict:
     imported = [t for t in _imported_without_run(ctx, have_run) if workable(t)]
     if imported:
         return {"ticket": imported[0],
-                "reason": (f"backlog ticket with no frozen examples and no run; start it with `factory begin "
-                           f"{imported[0]} --session {session or '<session>'}` (begin reads ticket.md itself; never "
+                "reason": (f"backlog ticket with no frozen examples and no run; start it with "
+                           f"`{unmerged.begin_step(ctx, imported[0], session or '<session>')}` (begin reads ticket.md itself; never "
                            "put ticket text on a command line), then write and freeze its accept-* examples "
                            "before the change")}
     return {"ticket": None, "reason": _none_reason(skipped)}

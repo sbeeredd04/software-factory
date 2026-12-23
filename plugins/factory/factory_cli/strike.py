@@ -3,9 +3,9 @@
 A run's report, its pull request and `factory assumed` number what the run assumed and the limits it adds. That list
 stands in for a question only if an answer to it is carried out. strike marks the line on the run, records the rule that
 holds instead as a decision, and says where the rework goes: into the run itself while it is open, else into a follow-up
-ticket, which takes every line struck before its own run starts. That one begins where the work is: on the run's branch until
-the work is merged, whatever is checked out, then from the branch it was merged into. A line struck again has one rule, the
-last. In the lab one reading of the closing
+ticket, which takes every line struck before its own run starts. That one begins where the work is (unmerged.begins): on the
+run's branch until the work is merged, whatever is checked out, then from the branch it was merged into. A line struck again
+has one rule, the last. In the lab one reading of the closing
 list by somebody who knows the rules, and one rework, took 72 unattended runs from 23 right to 58 (H51).
 
 It is the director's act, so an unattended session is refused. No claim is needed: a finished run has none.
@@ -55,22 +55,8 @@ def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> 
     if follow is None:
         return (f"{record['ticket']} is still open: hold the rule on its branch {record['branch']}, commit, then "
                 f"factory verify {record['ticket']} --session {session}")
-    return f"factory begin {follow} --session {session}{_where(ctx, record, follow)}"
-
-
-def _where(ctx: Context, record: dict, follow: str) -> str:
-    """What tells begin to start where the work is: the run's branch, and so the same pull request, until the work is merged.
-    Then nothing while the tree holds the work, else a branch of its own from the shared one, which begin's own choice of a base
-    would miss on any other branch and with a change that no commit has."""
     unmerged.refresh(ctx)  # a pull request merged on the server is merged
-    done = unmerged.work(ctx, record)
-    if done and not done["merged"]:
-        return f" --branch {record['branch']}"
-    into = unmerged.shared(ctx)
-    stands = done["commit"] if done else unmerged._tip(ctx, f"refs/heads/{record['branch']}")
-    if not into or unmerged.merged(ctx, "HEAD", stands or into[1]):
-        return ""
-    return f" --branch factory/{follow} --base-sha {into[1]}"
+    return unmerged.begin_step(ctx, follow, session)  # begin finds where the work is itself (unmerged.begins)
 
 
 def _rule(ctx: Context, record: dict, line: str, instead: str) -> str:

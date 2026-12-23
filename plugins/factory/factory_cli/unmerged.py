@@ -3,7 +3,8 @@
 A second ask usually builds on the first. Until somebody merges it, verified work is on its run's branch and nowhere
 else, so a run begun there starts from it, and begin and seal name the tickets whose work a tree holds. One function says
 where the verified work of a run is (work): the commit that passed, which its branch may have left behind, and whether the
-shared branch holds it. That is asked by merging (merged), so a rebase and a squash count, and the server's answer does:
+shared branch holds it. One says on which branch a run is, or the follow-up of a struck line begins (begins), and begin,
+strike, next and the refusal that names a lane all ask it. That is asked by merging (merged), so a rebase and a squash count, and the server's answer does:
 begin asks the remote for its shared branches first. A branch also takes others' work in while its run is open. That is
 not the run's change, so verify and the tier start after it (own_start).
 """
@@ -12,9 +13,10 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 
-from factory_cli import config, runs, setup_commit
+from factory_cli import assume, config, runs, setup_commit
 from factory_cli.common import Context, FactoryError
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
@@ -42,6 +44,12 @@ def _names(ctx: Context) -> list[str]:
 def checked_out(ctx: Context) -> str:
     """The branch checked out here; empty on a detached HEAD."""
     return _git(ctx, "branch", "--show-current").stdout.strip()
+
+
+def branch_tip(ctx: Context, branch: object) -> str | None:
+    """The commit of a branch: here, else on the remote, from where begin brings it back."""
+    remote = setup_commit.remote(ctx)
+    return _tip(ctx, f"refs/heads/{branch}") or (_tip(ctx, f"refs/remotes/{remote}/{branch}") if remote else None)
 
 
 def require_branch(ctx: Context, record: dict) -> None:
@@ -174,6 +182,12 @@ def _checkouts(ctx: Context) -> dict[str, str]:
     return found
 
 
+def elsewhere(ctx: Context, branch: object) -> str | None:
+    """The other checkout that has branch checked out, where there is one: git lets no second one have it."""
+    there, here = _checkouts(ctx).get(str(branch)), _git(ctx, "rev-parse", "--show-toplevel").stdout.strip()
+    return there if there and os.path.realpath(there) != os.path.realpath(here) else None
+
+
 def work(ctx: Context, record: dict | None) -> dict | None:
     """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
     not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
@@ -184,6 +198,35 @@ def work(ctx: Context, record: dict | None) -> dict | None:
     into, branch = shared(ctx), record.get("branch")
     return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
             "merged": bool(into) and merged(ctx, into[1], commit)}
+
+
+def follows(ctx: Context, ticket: str) -> dict | None:
+    """The run whose struck line ticket takes back: strike names the follow-up on that run's record."""
+    return next((record for record in runs.list_runs(ctx) for event in record.get("history") or []
+                 if event.get("event") == assume.STRUCK and (event.get("detail") or {}).get("ticket") == ticket), None)
+
+
+def begins(ctx: Context, ticket: str) -> tuple[str | None, str | None]:
+    """(branch, commit) of the run of ticket, or where a new one is to begin. A run that exists is on its branch. The
+    follow-up of a struck line begins where the struck work is: on that run's branch, and so in its pull request, until
+    the shared branch holds the work, then on a branch of its own from the shared branch's tip. (None, None) for any other
+    new run: begin picks by what is checked out. refresh() first for the server's answer."""
+    record = runs.load(ctx, ticket)
+    if record:
+        return record.get("branch"), branch_tip(ctx, record.get("branch"))
+    done = work(ctx, follows(ctx, ticket))
+    if not done:
+        return None, None
+    if done["merged"]:
+        return f"factory/{ticket}", shared(ctx)[1]
+    return done["branch"], branch_tip(ctx, done["branch"]) or done["commit"]
+
+
+def begin_step(ctx: Context, ticket: str, session: str, branch: str | None = None) -> str:
+    """The command that begins ticket, or takes its run up again. begin finds the branch itself (begins), unless the
+    caller knows it; where another checkout has that one checked out, the command is run there."""
+    there = elsewhere(ctx, branch or begins(ctx, ticket)[0])
+    return (f"cd {shlex.quote(there)} && " if there else "") + f"factory begin {ticket} --session {session}"
 
 
 def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:

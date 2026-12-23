@@ -135,12 +135,11 @@ def _switch(ctx: Context, to: str, *new: str) -> None:
 def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     """HEAD, unless the fast lane left another run's branch checked out: then where that one stands (unmerged.start).
     A shared branch that is behind the remote's starts from the remote's. A branch that --branch names starts at its own
-    tip, wherever HEAD is. A ticket starts from the unmerged work of those it names in `after` (unmerged.below);
-    unattended with a remote, it keeps to its own pull request apart from a run it does not name."""
+    tip, here or on the remote, wherever HEAD is. A ticket starts from the unmerged work of those it names in `after`
+    (unmerged.below); unattended with a remote, it keeps to its own pull request apart from a run it does not name."""
     head = _head(ctx.project)
-    unmerged.refresh(ctx)
     if requested:
-        return unmerged._tip(ctx, f"refs/heads/{requested}") or head
+        return unmerged.branch_tip(ctx, requested) or head
     after = tickets.meta(ctx, ticket)["after"]
     named = unmerged.below(ctx, ticket, after)
     if named:
@@ -174,7 +173,20 @@ def _left_behind(ctx: Context, was_on: str | None, head: str, branch: str, base_
     return {"branch": was_on, "commits": int(count)}
 
 
-def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
+def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | None) -> None:
+    """Put this checkout on branch, cut from start when it is not here: a new one, or one brought back from the remote.
+    Where another checkout has it checked out, say where the command works: git would refuse in words of its own."""
+    if _current_branch(ctx.project) == branch:
+        return
+    if unmerged.elsewhere(ctx, branch):
+        raise FactoryError("wrong_checkout", f"branch '{branch}', where '{ticket}' is worked, is checked out in another checkout, "
+                           f"and git lets no second one have it: run `{unmerged.begin_step(ctx, ticket, session, branch)}`")
+    here = _branch_exists(ctx.project, branch)
+    setup_commit.keeps(ctx, branch if here else start)
+    _switch(ctx, *((branch,) if here else (start, "-c", branch)))
+
+
+def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | None, base_sha: str) -> str:
     """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch, nor work on the
     current one while nothing tells whether it is the branch the repository starts from."""
     shared = unmerged._names(ctx)
@@ -190,12 +202,7 @@ def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: s
             "invalid_branch",
             f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
         )
-    if not _branch_exists(ctx.project, branch):
-        setup_commit.keeps(ctx, base_sha)
-        _switch(ctx, base_sha, "-c", branch)
-    elif current != branch:
-        setup_commit.keeps(ctx, branch)
-        _switch(ctx, branch)
+    _onto(ctx, ticket, session, branch, base_sha)
     return branch
 
 
@@ -248,25 +255,25 @@ def _open(
             "unhealthy",
             f"project is not healthy ({codes}); run factory:setup, then factory begin again",
         )
+    if base_sha is not None and not _SHA.fullmatch(base_sha):
+        raise FactoryError("invalid_base", "--base-sha must be a hex commit")
     existing = runs.load(ctx, ticket)
     if existing is None:
         setup_commit.require(ctx)
     _refuse_carry(ctx, ticket, existing and existing["branch"])
     was_on, head = _current_branch(ctx.project), _git(ctx.project, "rev-parse", "HEAD").stdout.strip()
-    if existing is not None and was_on != existing["branch"] and _branch_exists(ctx.project, existing["branch"]):
-        setup_commit.keeps(ctx, existing["branch"])
-        _switch(ctx, existing["branch"])  # before the ticket is read: its file may be on that branch only
+    if existing is not None and unmerged.branch_tip(ctx, existing["branch"]):  # before the ticket is read: it may be there only
+        _onto(ctx, ticket, session, existing["branch"], unmerged.branch_tip(ctx, existing["branch"]))
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None and (existing is None or bool(ask.strip()))
     if created_ticket:
         _write_ticket(ctx, ticket, ask, chosen)
-    if base_sha is None:
-        base_sha = _default_base(ctx, ticket, branch)
-    elif not _SHA.fullmatch(base_sha):
-        raise FactoryError("invalid_base", "--base-sha must be a hex commit")
+    unmerged.refresh(ctx)  # what the server has merged is merged
     if existing is None:
-        use_branch = _ensure_branch(ctx, ticket, branch, base_sha)
+        found = (None, None) if branch or base_sha else unmerged.begins(ctx, ticket)
+        base_sha = base_sha or found[1] or _default_base(ctx, ticket, branch)
+        use_branch = _ensure_branch(ctx, ticket, session, branch or found[0], base_sha)
         record = runs.create(ctx, ticket, use_branch, base_sha, None)
         created_run = True
     else:
