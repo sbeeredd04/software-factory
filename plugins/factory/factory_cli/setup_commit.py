@@ -24,6 +24,7 @@ HELD = {settings.SETTINGS_REL, OVERRIDES}  # what verify holds a change for
 MESSAGE = "chore(factory): set up"
 _WRITTEN = {"checks": {"test", "lint"}, "run": {"default_branch"}}  # the override keys setup and set-checks write
 REMOTE_SECONDS = 20
+_NAME_IT = 'Set default_branch = "NAME" under [run] in .factory/overrides.toml.'
 RECORD = """
 [run]
 # The branch this repository starts from, as setup found it.
@@ -31,9 +32,10 @@ default_branch = {}
 """
 
 
-def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(ctx: Context, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     try:
-        return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False)
+        return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False,
+                              env={**os.environ, **env})
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
 
@@ -71,27 +73,64 @@ def trunks(ctx: Context) -> list[str]:
     """The branches this repository may start from, the likeliest first: the one overrides.toml names, the one the remote
     starts from and the shipped default, as far as they exist here or on the remote; else main, master, the integration
     branch or the remote's only one. Never the one checked out, which may be a run's own. It asks no server, since the guard
-    calls it."""
+    calls it. A main or master that the remote no longer has comes last: it is the old name of the trunk there."""
     own, run = config.overrides(ctx).get("run"), config.load(ctx)["run"]
     here, there, head = branches(ctx)
     recorded = own.get("default_branch") if isinstance(own, dict) else None
     found = [name for name in (recorded, head, run["default_branch"]) if name in here or name in there]
     usual = [name for name in ("main", "master", run.get("integration_branch")) if name in here or name in there]
     pushed = [name for name in there if not name.startswith("factory/")]  # less the runs' own
-    return list(dict.fromkeys(found or usual[:1] or (pushed if len(pushed) == 1 else [run["default_branch"]])))
+    renamed = [name for name in ("main", "master") if there and name in here and name not in there]
+    return list(dict.fromkeys([*(found or usual[:1] or (pushed if len(pushed) == 1 else [run["default_branch"]])), *renamed]))
+
+
+def _checked_out(ctx: Context) -> str:
+    """The branch checked out here, also before its first commit; "" on a detached HEAD."""
+    return _git(ctx, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
+
+
+def _exists(ctx: Context, name: str) -> bool | None:
+    """Whether a branch of that name is here or on the remote, also one nobody fetched; None when the remote does not answer."""
+    here, there, _head = branches(ctx)
+    if name in here or name in there or name == _checked_out(ctx):
+        return True
+    if _git(ctx, "remote", "get-url", "origin").returncode != 0:
+        return False
+    answer = from_remote(ctx, "ls-remote", "origin", f"refs/heads/{name}")
+    return None if answer is None else bool(answer)
 
 
 def _start(ctx: Context) -> str:
-    """The branch to record: the one the server starts from, else the likeliest known here. The one checked out counts only
-    while no branch of a remote is known; "" when nothing tells."""
+    """The branch to record: the one the server starts from, else the likeliest known here, else the one checked out. That
+    last one is a guess, so setup says which it took (trunk)."""
     served = (from_remote(ctx, "ls-remote", "--symref", "origin", "HEAD") or "").partition("ref: refs/heads/")[2]
     if served:
         return served.partition("\t")[0]
-    here, there, _head = branches(ctx)
     likeliest = trunks(ctx)[0]
-    if likeliest in here or likeliest in there:
-        return likeliest
-    return "" if there else _git(ctx, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
+    return likeliest if _exists(ctx, likeliest) else _checked_out(ctx)
+
+
+def trunk(ctx: Context) -> dict:
+    """{branch, note}: what setup tells the director about the branch this repository starts from; no branch when none is found."""
+    try:
+        name, why = trunks(ctx)[0], _refusal(ctx) or "nothing tells which one this repository starts from"
+        found = _exists(ctx, name)
+    except FactoryError as exc:  # no git, or a config that does not parse
+        found, why = False, exc.message
+    if not found:
+        return {"branch": None, "note": f"No branch is protected: {why}. {_NAME_IT}"}
+    return {"branch": name, "note": f"'{name}' is taken for the branch this repository starts from: the guard refuses commits and "
+            f"pushes to it. If it is another one: {_NAME_IT}"}
+
+
+def lost(ctx: Context) -> str | None:
+    """What doctor says about a recorded default branch that is neither here nor on the server; None while the server does
+    not answer."""
+    run = config.overrides(ctx).get("run")
+    name = run.get("default_branch") if isinstance(run, dict) else None
+    if not name or _refusal(ctx) or _exists(ctx, name) is not False:
+        return None
+    return f"run.default_branch is '{name}', and no such branch exists here or on the remote. {_NAME_IT}"
 
 
 def record(ctx: Context) -> str:
@@ -137,11 +176,20 @@ def _is_code(name: str) -> bool:
     return PurePosixPath(name).suffix.lower() in facts.CODE and not name.startswith(".factory/")
 
 
+def _refusal(ctx: Context) -> str:
+    """What git says when it does not work here; "" when it does."""
+    done = _git(ctx, "rev-parse", "--git-dir", LC_ALL="C")
+    return "" if done.returncode == 0 else done.stderr.strip()
+
+
 def _startable(ctx: Context) -> None:
     """Refuse where no run can start, even after setup's commit: without a repository, and where no commit holds the
     project's own files, or one holds a README and none of the code beside it. A run's change is what differs from the
     commit it starts from, so each of those files would count as the first run's change and an old test as its proof."""
-    if _git(ctx, "rev-parse", "--git-dir").returncode != 0:
+    refused = _refusal(ctx)
+    if refused and "not a git repository (or any" not in refused:
+        raise FactoryError("git_failed", f"git does not work in {ctx.project}: {refused}")
+    if refused:
         raise FactoryError("no_repository", f"{ctx.project} is no git repository, and a run starts from a commit and ends in "
                            "one. Ask the director to run git init there and to commit the project as it is, then factory "
                            "begin again")
@@ -161,7 +209,7 @@ def commit(ctx: Context) -> dict:
     if project.unattended(ctx):
         raise FactoryError("attended_only", "setup's files are committed in the director's own session, not in an unattended one")
     _startable(ctx)
-    files, branch = waiting(ctx), _git(ctx, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip() or None
+    files, branch = waiting(ctx), _checked_out(ctx) or None
     if not files:
         return {"branch": branch, "files": [], "sha": None}
     if foreign := [name for name in _not_setups(ctx) if name in files]:  # one that is committed or ignored does not wait

@@ -1,5 +1,5 @@
-"""Shell command parsing for the guard (ARCHITECTURE.md AD-11): tokens, segments, the cwd each
-segment runs in, git subcommands, and the few expansions the guard can resolve.
+"""Shell command parsing for the guard (ARCHITECTURE.md AD-11): tokens, segments, git subcommands, and the
+few expansions the guard can resolve. follow.py says where each segment runs.
 
 This never runs the command. Anything the shell would expand in a way the guard
 cannot know ($VAR, `...`, brace expansion) is left for the caller to skip.
@@ -12,7 +12,7 @@ import re
 import shlex
 from pathlib import Path
 
-SEPARATORS = {";", "&&", "||", "|", "&", "|&", ";;", "(", ")"}
+_SEPARATORS = re.compile(r"&&|\|\||[;&|()]")
 WRAPPERS = {"sudo", "command", "env", "nohup", "time", "exec", "builtin"}
 GLOB_CHARS = ("*", "?", "[")
 UNRESOLVABLE = ("$", "`", "{")
@@ -23,7 +23,12 @@ _GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exe
 _VAR_RE = re.compile(r"\$(?:\{(HOME|PWD)\}|(HOME|PWD)(?![A-Za-z0-9_]))")
 _GLOB_CHILD = ".factory-guard-glob-child"
 
-Step = tuple[list[str], "Path | None"]
+
+class Segment(list[str]):
+    """The tokens of one command."""
+
+    behind = ";"  # what stands between it and the one before: "&&", "||", or ";" for anything else
+    group: tuple[int, ...] = ()  # the ( ) groups it stands in, each by its number
 
 
 def tokenize(command: str) -> list[str]:
@@ -37,25 +42,39 @@ def tokenize(command: str) -> list[str]:
         return command.split()
 
 
-def segments(command: str) -> list[list[str]]:
-    """Split a compound command on && || ; | & and newlines into token lists."""
-    result: list[list[str]] = []
-    for line in command.splitlines():
-        current: list[str] = []
-        for token in tokenize(line):
-            if token in SEPARATORS:
-                if current:
-                    result.append(current)
-                current = []
-            else:
+def segments(command: str) -> list[Segment]:
+    """Split a compound command on && || ; | & ( ) and newlines."""
+    result: list[Segment] = []
+    current, behind, group, opened = Segment(), "", (), 0
+    for line in command.replace("\\\n", " ").splitlines():
+        for token in [*tokenize(line), "\n"]:
+            if token != "\n" and not (token and set(token) <= set(";&|()")):
                 current.append(token)
-        if current:
-            result.append(current)
+                continue
+            if current:
+                current.behind, current.group = behind or ";", group
+                result.append(current)
+                current, behind = Segment(), ""
+            for mark in _SEPARATORS.findall(token):
+                if mark == "(":
+                    opened += 1
+                    group = (*group, opened)
+                elif mark == ")":
+                    group = group[:-1]
+                else:
+                    behind = mark if mark in ("&&", "||") else ";"
     return result
 
 
 def is_operator(token: str) -> bool:
     return bool(token) and set(token) <= _OPERATOR_CHARS
+
+
+def unredirected(tokens: list[str]) -> list[str]:
+    """tokens less every redirection: its number, its mark and its file."""
+    marks = [is_operator(token) for token in tokens]
+    return [token for i, token in enumerate(tokens) if not marks[i] and not (i and marks[i - 1])
+            and not (token.isdigit() and any(marks[i + 1:i + 2]))]
 
 
 def strip_prefix(tokens: list[str]) -> list[str]:
@@ -73,6 +92,11 @@ def strip_prefix(tokens: list[str]) -> list[str]:
     return tokens[index:]
 
 
+def command_words(tokens: list[str]) -> list[str]:
+    """The command in command position and its arguments."""
+    return strip_prefix(unredirected(tokens))
+
+
 def command_name(tokens: list[str]) -> str:
     return Path(tokens[0]).name if tokens else ""
 
@@ -85,39 +109,17 @@ def absolute(token: str, cwd: Path | None) -> Path | None:
     return cwd / path if cwd is not None else None
 
 
-def with_cwd(parts: list[list[str]], cwd: Path | None) -> list[Step]:
-    """Pair each segment with the cwd it runs in, following literal cd and pushd.
-
-    A cd to an expanded target ($VAR, `...`, cd -) makes the cwd unknown (None).
-    """
-    steps: list[Step] = []
-    current: Path | None = cwd
-    for tokens in parts:
-        words = strip_prefix(tokens)
-        if command_name(words) not in ("cd", "pushd"):
-            steps.append((tokens, current))
-            continue
-        args = [w for w in words[1:] if not w.startswith("-") or w == "-"]
-        target = args[0] if args else "~"
-        if target == "-" or "$" in target or "`" in target:
-            current = None
-        else:
-            current = absolute(target, current)
-    return steps
-
-
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 _XARGS_VALUE_OPTS = {"-I", "-n", "-P", "-L", "-d", "-E", "-s", "-a", "-J", "-R", "-S"}
-NEST_DEPTH = 4
 
 
-def _inner(tokens: list[str]) -> str | list[str] | None:
+def inner(tokens: list[str]) -> str | list[str] | None:
     """The body of `bash -c BODY` (a string) or the command xargs runs (tokens), else None."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
-    name = command_name(words)
+    found = command_words(tokens)
+    name = command_name(found)
     if name in SHELLS:
         flagged = False
-        for word in words[1:]:
+        for word in found[1:]:
             if word.startswith("-") and not word.startswith("--"):
                 flagged = flagged or "c" in word[1:]
             elif flagged:
@@ -125,43 +127,29 @@ def _inner(tokens: list[str]) -> str | list[str] | None:
         return None
     if name == "xargs":
         index = 1
-        while index < len(words) and words[index].startswith("-"):
-            index += 2 if words[index] in _XARGS_VALUE_OPTS else 1
-        return words[index:] or None
+        while index < len(found) and found[index].startswith("-"):
+            index += 2 if found[index] in _XARGS_VALUE_OPTS else 1
+        return found[index:] or None
     return None
-
-
-def nested(steps: list[Step], depth: int = NEST_DEPTH) -> list[Step]:
-    """steps plus, recursively, the steps of every shell -c body and xargs command they run, so
-    the guard's rules see `bash -c 'git merge x'` as the merge it is."""
-    found: list[Step] = []
-    for tokens, cwd in steps:
-        found.append((tokens, cwd))
-        inner = _inner(tokens) if depth > 0 else None
-        if isinstance(inner, str):
-            found += nested(with_cwd(segments(inner), cwd), depth - 1)
-        elif inner:
-            found += nested([(inner, cwd)], depth - 1)
-    return found
 
 
 def git_args(tokens: list[str], cwd: Path | None) -> tuple[str, list[str], Path | None] | None:
     """(subcommand, its args, git working dir) for a git segment, else None."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
-    if command_name(words) != "git":
+    found = command_words(tokens)
+    if command_name(found) != "git":
         return None
     index, workdir = 1, cwd
-    while index < len(words) and words[index].startswith("-"):
-        option = words[index]
-        if option in _GIT_VALUE_OPTS and index + 1 < len(words):
+    while index < len(found) and found[index].startswith("-"):
+        option = found[index]
+        if option in _GIT_VALUE_OPTS and index + 1 < len(found):
             if option == "-C":
-                workdir = absolute(words[index + 1], workdir)
+                workdir = absolute(found[index + 1], workdir)
             index += 2
         else:
             index += 1
-    if index >= len(words):
+    if index >= len(found):
         return None
-    return words[index], words[index + 1:], workdir
+    return found[index], found[index + 1:], workdir
 
 
 def expand(token: str, cwd: Path | None) -> str:

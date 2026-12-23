@@ -91,6 +91,61 @@ def test_the_only_branch_of_the_remote_is_the_trunk_also_where_the_record_is_not
     assert "'develop'" in guard(cli, project, "git push origin develop")
 
 
+def test_setup_takes_the_branch_checked_out_where_no_other_answer_exists_and_says_so(cli, tmp_path: Path):
+    """The server names a branch it does not have, and holds two. setup recorded nothing then, so the guard protected main,
+    which exists nowhere."""
+    project = repository(tmp_path / "p", "develop")
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "origin", "develop", "develop:feat/login")
+    said = cli(project, "setup")[1]["trunk"]
+    assert said["branch"] == "develop" and "'develop'" in said["note"] and "default_branch" in said["note"]
+    set_up(cli, project)
+    assert default_branch(cli, project) == "develop" and cli(project, "doctor")[1]["healthy"]
+    assert "'develop'" in guard(cli, project, "git commit -m x")
+    assert "'develop'" in guard(cli, project, "git merge origin/feat/login", env=ALONE)
+
+
+def test_setup_says_when_no_branch_is_protected(cli, tmp_path: Path, monkeypatch):
+    project = repository(tmp_path / "p", "develop")
+    git(project, "switch", "-q", "--detach")
+    said = cli(project, "setup")[1]["trunk"]
+    assert said["branch"] is None and "No branch is protected" in said["note"] and "default_branch" in said["note"]
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    (tmp_path / "plain").mkdir()
+    assert "not a git repository" in cli(tmp_path / "plain", "setup")[1]["trunk"]["note"]
+
+
+def test_doctor_reports_a_recorded_trunk_that_exists_nowhere(cli, tmp_path: Path):
+    """Here, on the server and as the branch of a first commit are places enough; a server that does not answer is no proof."""
+    project = repository(tmp_path / "p", "develop")
+    set_up(cli, project)
+    git(project, "branch", "-m", "develop", "trunk")
+    fault = cli(project, "doctor")[1]["faults"][0]
+    assert fault["code"] == "missing_trunk" and "'develop'" in fault["message"] and "default_branch" in fault["message"]
+    bare = server(project, "trunk")
+    assert [found["code"] for found in cli(project, "doctor")[1]["faults"]] == ["missing_trunk"]
+    git(bare, "branch", "develop", "trunk")
+    assert cli(project, "doctor")[1]["healthy"]
+    git(project, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    assert cli(project, "doctor")[1]["healthy"]
+
+
+def test_the_old_name_of_a_trunk_the_server_renamed_is_no_branch_to_work_on(cli, tmp_path: Path):
+    bare = server(repository(tmp_path / "old", "master"), "master")
+    git(tmp_path, "clone", "-q", str(bare), "p")
+    git(bare, "branch", "-m", "master", "main")
+    project = tmp_path / "p"
+    git(project, "config", "user.email", "test@example.com")
+    git(project, "config", "user.name", "Test")
+    git(project, "fetch", "-q", "--prune", "origin")
+    set_up(cli, project)
+    assert default_branch(cli, project) == "main"
+    assert "'master'" in guard(cli, project, "git commit -m x")
+    assert begin(cli, project)[1]["branch"] == "factory/t1"
+    assert change_and_finish(cli, project)["report"]["into"] == "main"
+
+
 def test_checks_recorded_before_setup_do_not_lose_the_default_branch(cli, tmp_path: Path):
     """set-checks creates overrides.toml then, and setup leaves a file that is there alone."""
     project = repository(tmp_path / "p", "trunk")

@@ -23,6 +23,9 @@ It prints `{"created": [...], "merged": {...}}`.
 - `merged.extraKnownMarketplaces`: the marketplace, so cloners find the plugin.
   `merged.enabledPlugins`: the plugin, enabled here.
 - All empty -> say "already set up".
+- `trunk`: the branch the guard protects as the one this repository starts from. Always pass its
+  `note` on. When the director names another branch, set that one key in `overrides.toml` with
+  Edit before the commit, then run `factory setup` again and read `trunk`.
 - `pending_settings`: the sandbox write-protects `.claude/settings.json`. Write `content` to
   `path` with the Write tool (or add `merge` with Edit), then run `factory setup` again to
   record it. Edit denied: give the director `next_step` as the one step.
@@ -52,5 +55,6 @@ nothing was pushed.
   the director's to approve; do not work around that.
 - `not_setups`: the named file also holds the director's own uncommitted lines. Show them and ask
   the director to commit that file; do not take their lines out.
-- `git_failed`: a commit hook or a missing git identity. Report its message.
+- `git_failed`: a commit hook, a missing git identity, or a repository git does not work in, such
+  as one of another user. Report its message.
 - `attended_only`: an unattended session cannot do this.

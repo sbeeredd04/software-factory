@@ -35,7 +35,7 @@ import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers
+from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers, untracked
 from factory_cli.common import Context, FactoryError, changes, read_json, worktrees, write_json
 
 ACTIVE = ("build", "verify", "integrate")
@@ -43,15 +43,22 @@ OPEN = ("ground", "intake", "plan", "build", "verify", "integrate")
 # A line that opens with a number and the mark of a list, whatever dresses it up: "1. a", "**2)** b", "| 3 | c |"; not "1.5 is".
 _NUMBERED = re.compile(r"^[^\w\n]*\d+ ?[-.:)\]|*`、．）](?!\d)", re.MULTILINE)
 
+# Brackets that close the text, whatever dresses them up: "(yes/no)", "**[y/N]**", "（はい）".
+_ASIDE = re.compile(r"[(\[（［【][^()\[\]（）［］【】]*[)\]）］】][\W_]*\Z")
+
 
 def ends_on_question(message: object) -> bool:
-    """True when a question mark, of any script, stands after the last word of the message's last line."""
-    lines = [line for line in str(message or "").splitlines() if line.strip()]
-    for char in reversed(lines[-1] if lines else ""):
-        if "QUESTION MARK" in unicodedata.name(char, ""):
-            return True
-        if char.isalnum():
-            break
+    """True when a question mark, of any script, stands after the last word. Brackets at the end, "(yes/no)", are an aside to
+    the question, and a rule line holds no word."""
+    text = str(message or "")
+    while text:
+        for char in reversed(text):
+            if "QUESTION MARK" in unicodedata.name(char, ""):
+                return True
+            if char.isalnum():
+                break
+        less = _ASIDE.sub("", text)
+        text = less if less != text else ""
     return False
 
 
@@ -107,10 +114,11 @@ def _queue_work(ctx: Context) -> str | None:
 
 
 def _untouched(ctx: Context, record: dict) -> bool:
-    """True when nothing outside .factory/ differs from the run's base, or only what differed when the run was created."""
+    """True when nothing outside .factory/ differs from the run's base, or only what differed when the run was created.
+    What the tests leave behind is no difference: an agent that looks before it asks runs them."""
     tree = next(iter(_worktrees(ctx, {str(record.get("branch"))})), ctx.project)
     created = next(iter(record.get("history") or []), {})
-    now = trailers.patch_digest(replace(ctx, project=tree), str(record.get("base_sha")))
+    now = trailers.patch_digest(replace(ctx, project=tree), str(record.get("base_sha")), less=untracked.NOT_MADE)
     return now != trailers.UNKNOWN and now in (trailers.EMPTY, runs._detail(created).get("found"))
 
 

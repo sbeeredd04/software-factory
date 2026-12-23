@@ -191,7 +191,8 @@ def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: 
             "attempts": 0, "budget": {"max_attempts": max_attempts}, "question": None,
             "claim": None, "history": [],
         }
-        found = trailers.patch_digest(ctx, base_sha)  # what differs from the base already is not the run's
+        # what differs from the base already is not the run's (continuation._untouched)
+        found = trailers.patch_digest(ctx, base_sha, less=untracked.NOT_MADE)
         lay = untracked.tests(ctx.project)  # nor are the tests a person left there untracked (verify_judge._lay_there)
         _event(record, "created", {"branch": branch, "base_sha": base_sha, "found": found, **({"lay_there": lay} if lay else {})})
         return _save(ctx, record)

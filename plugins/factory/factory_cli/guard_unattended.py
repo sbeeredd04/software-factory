@@ -38,12 +38,12 @@ from __future__ import annotations
 
 import contextlib
 import re
-import subprocess
 from pathlib import Path
 
 from factory_cli import config, project, waker
 from factory_cli.common import Context, FactoryError
-from factory_cli.shell import _ASSIGN_RE, Step, git_args, is_operator, strip_prefix
+from factory_cli.follow import Step, Worlds, changed
+from factory_cli.shell import _ASSIGN_RE, command_words, git_args, strip_prefix, unredirected
 
 CHANGES_BRANCH = {"merge", "pull", "commit", "cherry-pick", "rebase", "reset", "revert", "am"}
 MERGE_REASON = (
@@ -98,17 +98,6 @@ _GATE_PATH = re.compile(r"/(protection|rulesets|statuses|check-runs|merges?)(/|$
 _GH_WRITES = ("-f", "-F", "--field", "--raw-field", "--input")
 
 
-def _branch(workdir: Path | None) -> str | None:
-    if workdir is None:
-        return None
-    try:
-        out = subprocess.run(["git", "-C", str(workdir), "symbolic-ref", "--short", "-q", "HEAD"],
-                             capture_output=True, text=True, timeout=5, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return out.stdout.strip() or None
-
-
 def _integration(ctx: Context) -> list[str]:
     """The branches only land changes: the integration branch, and the one finished work goes into where it has to stand
     in for it."""
@@ -118,11 +107,6 @@ def _integration(ctx: Context) -> list[str]:
         return list(dict.fromkeys((config.integration_branch(ctx), unmerged.into(ctx)[0])))
     except (FactoryError, OSError, KeyError, TypeError):
         return [_UNKNOWN]
-
-
-def _push_names(args: list[str]) -> list[str] | None:
-    from factory_cli.guard import push_targets  # guard imports this module
-    return push_targets(args, None)
 
 
 def _clearing_option(wrapper: str, option: str) -> bool:
@@ -137,7 +121,7 @@ def _clearing_option(wrapper: str, option: str) -> bool:
 def _clears_env(tokens: list[str]) -> bool:
     """The command runs under a wrapper that clears or resets the environment. Only the wrapper
     chain in command position is read, so options of the command itself never count."""
-    words, index = [t for t in tokens if not is_operator(t)], 0
+    words, index = unredirected(tokens), 0
     while index < len(words):
         word, name = words[index], Path(words[index]).name
         if _ASSIGN_RE.match(word):
@@ -159,7 +143,7 @@ def _clears_env(tokens: list[str]) -> bool:
 
 def _starts_agent(tokens: list[str]) -> bool:
     """The command in command position is an agent CLI, directly or through a package runner."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    words = command_words(tokens)
     while words and Path(words[0]).name in _PASS:
         words = strip_prefix(words[1:])
     name = Path(words[0]).name if words else ""
@@ -171,7 +155,7 @@ def _starts_agent(tokens: list[str]) -> bool:
 
 def _command_word(tokens: list[str]) -> tuple[str, list[str]]:
     """The command in command position past assignments and pass-through wrappers, and its arguments."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    words = command_words(tokens)
     while words and Path(words[0]).name in _PASS:
         words = strip_prefix(words[1:])
     return (Path(words[0]).name, words[1:]) if words else ("", [])
@@ -187,7 +171,7 @@ def _computed_name(tokens: list[str]) -> bool:
 
 def _gh_gate(tokens: list[str]) -> bool:
     """gh pr merge, or a gh api write to a merge, protection, ruleset, status or check-run path."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
+    words = command_words(tokens)
     if not words or Path(words[0]).name != "gh":
         return False
     if words[1:3] == ["pr", "merge"]:
@@ -236,7 +220,7 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
     with contextlib.suppress(FactoryError, OSError):
         waker.beat(ctx, host, "guard")
     kept: list[str] = []
-    for tokens, cwd in steps:
+    for tokens, cwd, worlds in steps:
         if any(switch in _SESSION_READ.sub("", token) for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
         if _computed_name(tokens):
@@ -255,7 +239,7 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return PROTECT_REASON
         if _gh_gate(tokens):
             return GH_REASON
-        words = strip_prefix([t for t in tokens if not is_operator(t)])
+        words = command_words(tokens)
         if words and Path(words[0]).name in _SCHEDULERS:
             return SCHEDULE_REASON
         if _clears_env(tokens):
@@ -264,20 +248,18 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
         if parsed is None:
             continue
         kept = kept or _integration(ctx)
-        hit = next((into for into in kept if _changes(parsed, cwd, into)), None)
+        hit = next((into for into in kept if _changes(parsed, worlds, into)), None)
         if hit:
             reason = MERGE_REASON if hit == kept[0] else STAND_IN_REASON  # the integration branch comes first
             return reason.format(branch="unknown" if hit == _UNKNOWN else hit)
     return None
 
 
-def _changes(parsed: tuple, cwd: Path | None, into: str) -> bool:
+def _changes(parsed: tuple, worlds: Worlds, into: str) -> bool:
     """The git command moves branch into: a ref write from anywhere, or a commit, merge or push in a checkout on it."""
-    sub, args, workdir = parsed
+    sub, args, _where = parsed
     if _moves_ref(sub, args, into):
         return True
     if sub not in CHANGES_BRANCH and sub != "push":
         return False
-    on_it = into == _UNKNOWN or _branch(workdir or cwd) in (into, None)
-    targets = _push_names(args) if sub == "push" else None
-    return on_it if targets is None else (into == _UNKNOWN or "*" in targets or into in targets)
+    return into == _UNKNOWN or bool({into, "*", None} & changed(parsed, worlds))

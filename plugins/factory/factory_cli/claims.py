@@ -87,15 +87,20 @@ def host() -> str | None:
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or None
 
 
-def foreign(lock: dict, worktree: str | None = None, lane: bool = False) -> bool:
-    """The claim was made from another Claude Code session: this process and the claim both name
-    a host session and they differ. The session label alone never proves ownership: two sessions
-    can pick the same --session text. The one exception is the claim's own lane (a linked worktree):
-    /clear changes the host session id, the lane stays."""
-    mine, theirs = host(), lock.get("host_session")
-    if not mine or not isinstance(theirs, str) or not theirs or theirs == mine:
-        return False
-    return not (lane and worktree is not None and lock.get("worktree") == worktree)
+def foreign(lock: dict, me: str | None = None) -> bool:
+    """The claim was made from another Claude Code session: this one and the claim both name theirs, and they differ."""
+    mine, theirs = me or host(), lock.get("host_session")
+    return bool(mine and theirs) and mine != theirs
+
+
+def usable(lock: dict, session: str, worktree: str | None = None, lane: bool = False, me: str | None = None) -> bool:
+    """Whether a session may use this claim: the one answer for the commands, factory next and the resume note. The label
+    tells the workers of one Claude Code session apart; it never proves ownership to another one, since two sessions can
+    pick the same. Another one may use the claim only in its own lane (a linked worktree), under any label: /clear changes
+    the id, the lane stays."""
+    if foreign(lock, me):
+        return lane and worktree is not None and lock.get("worktree") == worktree
+    return lock.get("session") == session
 
 
 def check_session(folder: Path, ticket: str, session: str, worktree: str | None = None, lane: bool = False) -> None:
@@ -103,7 +108,7 @@ def check_session(folder: Path, ticket: str, session: str, worktree: str | None 
     lock = read_lock(folder, ticket)
     if lock is None:
         raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session ...` first")
-    if lock.get("session") != session or foreign(lock, worktree, lane):
+    if not usable(lock, session, worktree, lane):
         raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket with factory next --session {session}")
     if expired(lock):
         raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
@@ -115,13 +120,14 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
 
     An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
     a later command under another session id cannot turn the run attended.
-    A claim made from another Claude Code session (foreign) is never renewed, whatever its label:
-    while live it is claimed_by_other, once expired it is taken over.
+    A claim this session may not use (usable) is never renewed: while live it is claimed_by_other, once expired it is
+    taken over.
     Returns (event, previous session, new claim).
     """
     new: dict = {"session": session, "lease_until": lease_until(minutes)}
     existing = read_lock(folder, ticket)
-    renewing = existing is not None and existing.get("session") == session and not foreign(existing, worktree, lane)
+    renewing = existing is not None and usable(existing, session, worktree, lane) and (
+        existing.get("session") == session or not expired(existing))
     if unattended or (renewing and existing.get("unattended") is True):
         new["unattended"] = True
     place = worktree or (existing.get("worktree") if renewing else None)
@@ -205,6 +211,6 @@ def drop(folder: Path, ticket: str, session: str, worktree: str | None = None, l
     lock = read_lock(folder, ticket)
     if lock is None:
         raise FactoryError("not_claimed", f"run '{ticket}' is not claimed")
-    if lock.get("session") != session or foreign(lock, worktree, lane):
+    if not usable(lock, session, worktree, lane):
         raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; release only your own claims")
     lock_path(folder, ticket).unlink(missing_ok=True)

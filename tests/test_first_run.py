@@ -146,6 +146,18 @@ def test_a_folder_without_git_is_told_so(cli, tmp_path: Path, monkeypatch):
         assert (code, data["error"]["code"]) == (1, "no_repository") and "git init" in data["error"]["message"], data
 
 
+def test_a_repository_git_refuses_is_not_called_none(cli, tmp_path: Path, monkeypatch):
+    """A folder of another user, as in a container: git says what to do about it, and git init is not it."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    for command in (("begin", "t1", "--session", "s", "--ask", "fix the greeting"), ("setup", "--commit")):
+        code, data, _ = cli(project, *command)
+        said = data["error"]["message"]
+        assert (code, data["error"]["code"]) == (1, "git_failed") and "safe.directory" in said and "git init" not in said, data
+
+
 def own_settings(cli, project: Path) -> None:
     """Settings of the director's own, not committed, and setup run over them."""
     (project / ".claude").mkdir()

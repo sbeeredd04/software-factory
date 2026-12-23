@@ -178,8 +178,11 @@ def plugin_root() -> Path:
 
 
 def above(start: Path) -> list[Path]:
-    """start and the folders above it, up to the top of its repository; outside any repository only start."""
-    return [start, *start.parents][:folder(start).count("/") + 1]
+    """start and the folders above it, up to the top of its repository; outside any repository only start. The .git of the
+    top tells it: git answers nothing about a folder that a branch switch took away."""
+    inside = [start, *start.parents]
+    top = next((place for place in inside if (place / ".git").exists()), start)
+    return inside[:inside.index(top) + 1]
 
 
 def _set_up_above(start: Path) -> Path | None:

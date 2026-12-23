@@ -16,6 +16,7 @@ from pathlib import Path
 
 from factory_cli import runs, shell, tickets
 from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, above, state_home, worktrees
+from factory_cli.follow import Step
 
 FROZEN_REASON = (
     "Examples for ticket {ticket} are frozen. To change one, append an intent entry "
@@ -140,13 +141,6 @@ def _operands(words: list[str]) -> list[str]:
     return found
 
 
-def _words(tokens: list[str]) -> list[str]:
-    """The command words: operators and redirect targets removed, prefixes stripped."""
-    kept = [t for i, t in enumerate(tokens) if not shell.is_operator(t)
-            and not (i and ">" in tokens[i - 1] and shell.is_operator(tokens[i - 1]))]
-    return shell.strip_prefix(kept)
-
-
 def _is_pytest(name: str, args: list[str]) -> bool:
     """pytest runs the files it names; it does not write them (the verifier runs frozen examples)."""
     if name in {"pytest", "py.test"}:
@@ -181,7 +175,7 @@ def touched(tokens: list[str]) -> list[str]:
     """Operands a segment may write, move or delete. Read-only commands touch none; sed only
     with -i; sort its -o file; uniq its second operand; awk what its program redirects to.
     Every operand of anything else counts, so cp -t DIR and rsync --remove-source-files do."""
-    words = _words(tokens)
+    words = shell.command_words(tokens)
     name = shell.command_name(words)
     args = words[1:]
     if name == "git":
@@ -210,9 +204,9 @@ def _path_for(token: str, cwd: Path | None) -> Path | None:
     return shell.absolute(directory if globbed else text, cwd)
 
 
-def bash_block(ctx: Context, steps: list[shell.Step]) -> str | None:
+def bash_block(ctx: Context, steps: list[Step]) -> str | None:
     """The deny reason when any segment would change a protected path."""
-    for tokens, cwd in steps:
+    for tokens, cwd, _worlds in steps:
         parsed = shell.git_args(tokens, cwd)
         base = parsed[2] if parsed is not None else cwd
         pairs = [*((t, cwd) for t in _redirects(tokens)), *((t, base) for t in touched(tokens))]

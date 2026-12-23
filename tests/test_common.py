@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CLI
+from conftest import CLI, git
 from factory_cli import common
 
 
@@ -55,6 +55,22 @@ def test_a_session_started_in_a_subfolder_finds_the_project(cli, project: Path, 
     (project / below).mkdir(parents=True)
     assert "set up;" in started_in(project / below)
     assert common._set_up_above(project / below) == project
+
+
+def test_a_session_whose_start_folder_is_gone_keeps_its_project(cli, project: Path) -> None:
+    """A switch to a branch without that folder removes it, and the guard protected nothing from then on."""
+    assert cli(project, "setup")[0] == 0
+    assert common._set_up_above(project / "billing" / "src") == project
+    lane = project.parent / "a lane"
+    git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    assert common._set_up_above(lane / "billing") == lane
+    run = project / ".factory" / "runs" / "t1.json"
+    run.write_text("{}", encoding="utf-8")
+    event = {"tool_name": "Write", "cwd": str(project), "tool_input": {"file_path": str(run)}}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project / "billing")}
+    out = subprocess.run([sys.executable, str(CLI), "guard"], input=json.dumps(event), capture_output=True, text=True, env=env,
+                         cwd=project, check=True)
+    assert "kernel state" in out.stdout
 
 
 def test_a_project_set_up_in_a_subfolder_is_found_from_below_it_and_wins_there(cli, project: Path) -> None:

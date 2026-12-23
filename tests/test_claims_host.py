@@ -3,7 +3,7 @@
 Phase A live test: two concurrent sessions both passed --session s1 and both worked one run, because
 the same label from another host session counted as a renewal. These pin the rule: another host
 session's claim is claimed_by_other while live and taken_over once expired, writes and releases are
-refused, the claim's own lane keeps it across /clear, and SessionStart names the id to pass.
+refused, the claim's own lane keeps it across /clear, and SessionStart names the id to pass and a command that works.
 """
 
 from __future__ import annotations
@@ -11,8 +11,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from conftest import git
 from factory_cli import continuation
 from factory_cli.common import Context
+from test_first_run import repository, set_up
 from test_land import integration, start
 
 T = "T-1"
@@ -73,6 +75,75 @@ def test_the_claims_own_lane_keeps_it_after_the_host_session_changes(cli, projec
     assert code == 0 and data["taken_over"] is False, data
     code, data, _ = cli(project, "run", "claim", "t1", "--session", "t1", env={"CLAUDE_CODE_SESSION_ID": "host-c"})
     assert code == 1 and data["error"]["code"] == "claimed_by_other", data
+
+
+def test_after_clear_every_command_takes_the_new_id_in_the_claims_own_lane(cli, project):
+    """The note told the session to pass its new id, and the kernel refused that id until the lease ran out."""
+    integration(cli, project)
+    lane = start(cli, project, "t1", "test -f built.txt")
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=A)[0] == 0
+    assert cli(lane, "assume", "t1", "--session", "host-b", "--text", "Keep it.", env=B)[0] == 0
+    assert cli(lane, "next", "--session", "host-b", env=B)[1]["ticket"] == "t1"
+    assert cli(project, "next", "--session", "host-b", env=B)[1]["ticket"] is None  # not the lane
+    assert cli(project, "assume", "t1", "--session", "host-b", "--text", "No.", env=B)[1]["error"]["code"] == "claimed_by_other"
+    assert cli(lane, "run", "release", "t1", "--session", "host-b", env=B)[0] == 0
+
+
+def test_the_label_tells_the_workers_of_one_session_apart_and_the_note_names_the_claims_own(cli, tmp_path: Path):
+    """The note after a compaction named the session's id, and the claim was made under another label."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "s1", "--ask", "fix the greeting", env=A)[0] == 0
+    assert cli(project, "run", "claim", "t1", "--session", "s2", env=A)[1]["error"]["code"] == "claimed_by_other"
+    said = resume_note(cli, project, A)
+    assert "factory verify t1 --session s1" in said
+    assert cli(project, "assume", "t1", "--session", "s1", "--text", "Keep it.", env=A)[0] == 0
+
+
+def resume_note(cli, where: Path, env: dict) -> str:
+    event = {"session_id": env["CLAUDE_CODE_SESSION_ID"], "hook_event_name": "SessionStart", "source": "clear", "cwd": str(where)}
+    said = cli(where, "status", "--hook", stdin=json.dumps(event), env=env)[1]["hookSpecificOutput"]["additionalContext"]
+    return said[said.index(" run t1:"):]
+
+
+def works(cli, where: Path, said: str, command: str, env: dict) -> bool:
+    assert command in said, said
+    return cli(where, *command.split()[1:], env=env)[0] == 0
+
+
+def test_after_clear_in_the_main_checkout_the_note_names_what_works_and_when(cli, tmp_path: Path):
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix the greeting", env=A)[0] == 0
+    take = "factory run claim t1 --session host-b"
+    said = resume_note(cli, project, B)
+    assert "until 2026-01-01T01:00:00Z" in said and "factory verify" not in said, said
+    assert works(cli, project, said, "factory run show t1", B) and not works(cli, project, said, take, B)
+    assert works(cli, project, said, take, {**B, **LATER})
+    git(project, "switch", "-q", "main")
+    assert "run t1:" not in cli(project, "status", "--hook", stdin="{}", env=B)[2]
+
+
+def test_after_clear_in_the_main_checkout_an_expired_claim_is_there_to_take(cli, tmp_path: Path):
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix the greeting", env=A)[0] == 0
+    late = {**B, **LATER}
+    said = resume_note(cli, project, late)
+    assert "only if this session is to go on with it" in said
+    assert works(cli, project, said, "factory run claim t1 --session host-b", late)
+
+
+def test_the_note_of_a_lane_whose_run_was_claimed_elsewhere_says_who_holds_it(cli, tmp_path: Path):
+    """Only the lane the claim was made from keeps it, so the note must not promise more there."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix the greeting", env=A)[0] == 0
+    git(project, "switch", "-q", "main")
+    lane = tmp_path / "a lane"
+    git(project, "worktree", "add", "-q", str(lane), "factory/t1")
+    said = resume_note(cli, lane, B)
+    assert "another session holds it until" in said and "factory verify" not in said, said
 
 
 def test_session_start_names_the_id_to_pass_as_session(cli, project):
