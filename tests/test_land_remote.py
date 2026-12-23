@@ -60,7 +60,11 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     if before_finish:
         before_finish(lane, bare)
     finish(cli, lane, "t1", {"value.txt": "new\n", **(files or {})})
-    head = git(lane, "rev-parse", "HEAD")
+    return lane, fake_gh(tmp_path, git(lane, "rev-parse", "HEAD"), checks, merge)
+
+
+def fake_gh(tmp_path: Path, head: str, checks: list, merge: list | None = None) -> dict:
+    """The environment of a fake gh on PATH, scripted with checks for the pull request of head."""
     script = {"pr list": ["[]", 0], "pr create": ["https://example.invalid/o/r/pull/7\n", 0], "pr checks": checks,
               "pr merge": merge or ["", 0], "pr view": [json.dumps(view(head)), 0],
               "pr view merged": [json.dumps(view(head, state="MERGED")), 0],
@@ -71,9 +75,8 @@ def remote_lane(cli, project: Path, tmp_path: Path, checks: list, merge: list | 
     fake.write_text(FAKE.format(python=sys.executable), encoding="utf-8")
     fake.chmod(0o755)
     (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
-    env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_GH": str(tmp_path / "gh.json"),
-           "FAKE_GH_LOG": str(tmp_path / "gh.log")}
-    return lane, env
+    return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_GH": str(tmp_path / "gh.json"),
+            "FAKE_GH_LOG": str(tmp_path / "gh.log")}
 
 
 def calls(tmp_path: Path) -> list[list[str]]:

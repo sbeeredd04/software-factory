@@ -3,7 +3,9 @@
 It records the report. In a lane (approved by the director, 2026-12-13) done means landed: seal hands the
 run to `factory land` (land.py), which merges it into the integration branch, checks the merged
 tree and only then marks it done; an unattended run with a remote goes to `factory land --remote`
-(remote.py) instead, since unattended landing is remote-only. Otherwise, when the project has no git remote, it moves the
+(remote.py) instead, since unattended landing is remote-only. That holds where there is an integration branch
+(unmerged.lands): the kernel merges nothing into the branch a repository starts from, so without one a lane ends as the
+main checkout does. Otherwise, when the project has no git remote, it moves the
 run to done and releases the claim. It does not push, it does not open a pull request, and it
 does not call `factory next`; the loop does (AD-16). A remote leaves the run in integrate.
 """
@@ -41,6 +43,7 @@ def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
 
 
 def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dict:
+    into = unmerged.shared(ctx)
     untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
     summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
@@ -60,7 +63,7 @@ def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dic
         "limits_missing": assume.missing(record),
         "overturned": assume.texts(record, "overturned"),
         "builds_on": builds_on,
-        "into": unmerged.target(ctx) if remote and not lane else None,
+        "into": into[0] if into and remote and not lane else None,
         "remote": remote,
         "summary": summary,
         "say": say.text(ctx, record, "" if lane else _where(ctx, record, builds_on).strip()),
@@ -83,7 +86,9 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             f"run '{ticket}' is in {record['phase']}; factory seal runs after verify passes (phase integrate)",
         )
     remote = _has_remote(ctx)
-    if runs.lane_run(ctx, record):
+    if remote:
+        unmerged.refresh(ctx)
+    if runs.lane_run(ctx, record) and unmerged.lands(ctx):
         report = _report(ctx, record, remote, lane=True)
         if remote and land_approve.remote_only(ctx, ticket):  # unattended landing is remote-only
             runs.log_event(ctx, ticket, session, "report", _kept(report))

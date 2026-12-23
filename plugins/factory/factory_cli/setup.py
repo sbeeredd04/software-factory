@@ -31,11 +31,6 @@ OVERRIDES_TEMPLATE = """\
 # test = ["python3 -m pytest -q"]
 # lint = []
 """
-TRUNK_TEMPLATE = """
-[run]
-# The branch this repository starts from, as setup found it.
-default_branch = {}
-"""
 RECOMMENDATIONS = [
     "Auto mode allow lists live in user settings (~/.claude/settings.json, key autoMode); project "
     "files cannot set them, so add the factory commands there yourself if you use auto mode.",
@@ -71,7 +66,7 @@ def _ensure_state(ctx: Context) -> list[str]:
     created = ensure_dirs(ctx)
     files = {intent.log_path(ctx): "", ctx.state / ".gitignore": GITIGNORE}
     if not config.overrides_path(ctx).exists():
-        files[config.overrides_path(ctx)] = _overrides(ctx)
+        files[config.overrides_path(ctx)] = OVERRIDES_TEMPLATE + setup_commit.record(ctx)
     for path, text in files.items():
         if not path.exists():
             atomic_write(path, text)
@@ -79,16 +74,6 @@ def _ensure_state(ctx: Context) -> list[str]:
     _add_ignore_lines(ctx.state / ".gitignore")
     _untrack_runs(ctx)
     return created
-
-
-def _overrides(ctx: Context) -> str:
-    """The template, with the default branch when this repository starts from another one than the defaults say."""
-    try:
-        name = setup_commit.trunk(ctx)
-    except FactoryError:
-        name = ""  # no git
-    shipped = (config.defaults(ctx).get("run") or {}).get("default_branch")
-    return OVERRIDES_TEMPLATE + (TRUNK_TEMPLATE.format(json.dumps(name)) if name and name != shipped else "")
 
 
 def _untrack_runs(ctx: Context) -> None:

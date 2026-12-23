@@ -7,15 +7,12 @@ the server counts as merged: begin asks the remote for its shared branches first
 
 from __future__ import annotations
 
-import contextlib
-import os
 import subprocess
 
 from factory_cli import config, runs, setup_commit
-from factory_cli.common import Context
+from factory_cli.common import Context, FactoryError
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
-FETCH_SECONDS = 20
 
 
 def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
@@ -27,47 +24,74 @@ def _tip(ctx: Context, ref: str) -> str | None:
 
 
 def _names(ctx: Context) -> list[str]:
-    cfg = config.load(ctx)["run"]
-    return list(dict.fromkeys(filter(None, (cfg.get("integration_branch"), cfg.get("default_branch")))))
+    """The branches no run works on: the integration branch, then those the repository may start from."""
+    return list(dict.fromkeys(filter(None, (config.load(ctx)["run"].get("integration_branch"), *setup_commit.trunks(ctx)))))
 
 
 def refresh(ctx: Context) -> None:
-    """What the remote's shared branches hold now, best effort: without a network the last fetch counts."""
-    for name in _names(ctx):
-        if _tip(ctx, f"refs/remotes/origin/{name}"):
-            with contextlib.suppress(subprocess.TimeoutExpired):
-                subprocess.run(["git", "-C", str(ctx.project), "fetch", "--quiet", "origin", name], capture_output=True,
-                               timeout=FETCH_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    """What the remote's shared branches hold now, best effort: without an answer the last fetch counts. One the server no
+    longer has is forgotten here too, as git fetch --prune does."""
+    names = _names(ctx)
+    answer = setup_commit.from_remote(ctx, "ls-remote", "origin", *(f"refs/heads/{name}" for name in names))
+    if answer is None:
+        return
+    there = [name for name in names if f"\trefs/heads/{name}\n" in answer]
+    for name in set(names).difference(there):
+        _git(ctx, "update-ref", "-d", f"refs/remotes/origin/{name}")
+    if there:
+        setup_commit.from_remote(ctx, "fetch", "--quiet", "origin", *(f"+refs/heads/{name}:refs/remotes/origin/{name}" for name in there))
 
 
 def holds(ctx: Context, commit: str, older: str) -> bool:
     return _git(ctx, "merge-base", "--is-ancestor", older, commit).returncode == 0
 
 
+def _named(ctx: Context) -> str | None:
+    """The integration branch the director's file names; None when it names none or cannot be read."""
+    try:
+        run = config.director_table(ctx).get("run")
+    except FactoryError:
+        return None
+    return run.get("integration_branch") if isinstance(run, dict) else None
+
+
 def shared(ctx: Context) -> tuple[str, str] | None:
-    """(name, tip) of the branch finished work goes into: the integration branch, else the default one, here or on the
-    remote, whichever is further."""
-    for name in _names(ctx):
-        here, there = _tip(ctx, f"refs/heads/{name}"), _tip(ctx, f"refs/remotes/origin/{name}")
-        if here or there:
-            return name, there if there and (not here or holds(ctx, there, here)) else here
+    """(name, tip) of the branch finished work goes into, here or on the remote, whichever is further: the integration branch,
+    else the one the repository starts from. Once the remote has one of them, a branch that is only here does not count, since
+    no pull request can go into it, unless the director's file names it. refresh() first for the server's own answer."""
+    here, there, _head = setup_commit.branches(ctx)
+    names = _names(ctx)
+    remote = any(name in there for name in names)
+    for name in names:
+        mine, theirs = here.get(name), there.get(name)
+        if theirs or (mine and (not remote or name == _named(ctx))):
+            return name, theirs if theirs and (not mine or holds(ctx, theirs, mine)) else mine
     return None
 
 
-def target(ctx: Context) -> str:
-    """The branch a pull request goes into: the integration branch, or the one the repository starts from when the remote has
-    no such branch, as in most projects. The remote is asked; when it does not answer, the last fetch counts."""
-    into, trunk = config.load(ctx)["run"].get("integration_branch"), setup_commit.trunk(ctx)
-    if not into:
-        return trunk
-    asked = None
-    with contextlib.suppress(subprocess.TimeoutExpired):
-        asked = subprocess.run(["git", "-C", str(ctx.project), "ls-remote", "--exit-code", "origin", f"refs/heads/{into}"],
-                               capture_output=True, timeout=FETCH_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode
-    if asked in (0, 2):  # git's own answer: 2 is no such branch
-        return into if asked == 0 else trunk
-    fetched = _tip(ctx, f"refs/remotes/origin/{into}") or not _tip(ctx, f"refs/remotes/origin/{trunk}")
-    return into if fetched else trunk
+def into(ctx: Context) -> tuple[str, str | None]:
+    """shared() for the commands that act on the answer: preflight, the guard and landing. While no such branch exists it is
+    the integration branch by name, with no tip. Refused (corrupt_grants) while the director's file cannot be read: no branch
+    is safe to assume then."""
+    named = config.integration_branch(ctx)
+    return shared(ctx) or (named, None)
+
+
+def lands(ctx: Context) -> bool:
+    """The kernel merges finished work itself: only into an integration branch. Where the branch the repository starts
+    from stands in for one, a person merges; a run ends with the work on its branch, or as a pull request ready to merge.
+    Never raises: while the director's file cannot be read the answer is yes, and the commands that merge refuse on their
+    own (corrupt_grants)."""
+    named, found = config.load(ctx)["run"].get("integration_branch"), shared(ctx)
+    return not named or (bool(found) and found[0] == named)
+
+
+def lane_start(ctx: Context) -> str:
+    """What a new lane is cut from: the branch finished work goes into, by name when its tip is here, else that commit."""
+    found = shared(ctx)
+    if not found:
+        return "HEAD"
+    return found[0] if _tip(ctx, f"refs/heads/{found[0]}") == found[1] else found[1]
 
 
 def _begun(record: dict) -> str:
@@ -96,10 +120,12 @@ def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
 
 def start(ctx: Context, before: dict, head: str, apart: bool) -> str:
     """The commit a run begun on another run's branch starts from: that branch once its work is verified, else what it
-    was cut from; the shared branch's tip when that holds it already, or when pull requests are to stay apart."""
-    stands = head if before["phase"] in VERIFIED else str(before["base_sha"])
+    was cut from; the shared branch's tip when that holds it already. When pull requests are to stay apart: the shared
+    branch's tip when it holds what that run was cut from, else that commit, never a branch that lags behind it."""
+    base = str(before["base_sha"])
+    stands = base if apart or before["phase"] not in VERIFIED else head
     into = shared(ctx)
-    return into[1] if into and (apart or holds(ctx, into[1], stands)) else stands
+    return into[1] if into and holds(ctx, into[1], stands) else stands
 
 
 def newest(ctx: Context, branch: str | None, head: str) -> str:

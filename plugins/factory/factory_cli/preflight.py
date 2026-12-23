@@ -3,7 +3,7 @@
 Probes (config autopilot.probes): git (an author identity), remote (`git ls-remote origin`
 answers), disk (free space above autopilot.min_free_gb), project (doctor is healthy), and the
 opt-in gh (`gh auth status`) and docker (`docker info`). The smoke check runs every
-checks.test command on the base (the integration branch tip, else HEAD) in a scratch worktree,
+checks.test command on the base (the tip of the branch finished work goes into, unmerged.into, else HEAD) in a scratch worktree,
 once per base sha; the result is cached in .factory/cache/smoke.json. No test command means the
 smoke is skipped, and says so.
 
@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from factory_cli import ask, config, setup
+from factory_cli import ask, config, setup, unmerged
 from factory_cli.common import Context, FactoryError, now, parse_time, read_json, write_json
 from factory_cli.verify_shell import run_shell
 
@@ -74,11 +74,13 @@ def _probe(ctx: Context, name: str) -> dict:
 
 
 def base_sha(ctx: Context) -> str:
-    branch = config.integration_branch(ctx)
-    for ref in (f"refs/heads/{branch}", "HEAD"):
-        ok, out = _run(["git", "rev-parse", "--verify", "-q", ref], ctx.project)
-        if ok:
-            return out
+    """The tip of the branch finished work goes into; HEAD, which may be a run's own branch, only while there is none."""
+    tip = unmerged.into(ctx)[1]
+    if tip:
+        return tip
+    ok, out = _run(["git", "rev-parse", "--verify", "-q", "HEAD"], ctx.project)
+    if ok:
+        return out
     raise FactoryError("no_commit", "no base commit: the repository has no HEAD")
 
 
@@ -120,7 +122,7 @@ def smoke(ctx: Context, sha: str, timeout: int | None = None) -> dict:
 
 
 def _red_ask(sha: str) -> str:
-    return ask.render(f"fix the red base {sha[:12]} of the integration branch, or name a fix ticket",
+    return ask.render(f"fix the red base {sha[:12]}, the tip of the branch finished work goes into, or name a fix ticket",
                       "none", "building on a red base hides new breaks; nothing was changed",
                       "unattended work stays off until the base is green", f"file a fix ticket for base {sha[:12]}?")
 

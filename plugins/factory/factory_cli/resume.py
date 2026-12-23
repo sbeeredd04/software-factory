@@ -26,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_cli import authority, claims, continuation, project, runs, secret_paths, untracked
+from factory_cli import authority, claims, continuation, project, runs, secret_paths, unmerged, untracked
 from factory_cli.common import Context, FactoryError
 
 
@@ -66,11 +66,13 @@ def note(ctx: Context, record: dict, host: str | None = None) -> str:
 
     ticket, phase = record["ticket"], record["phase"]
     remote = " --remote" if land_approve.remote_only(ctx, ticket) else ""
+    # land merges a lane or tends a pull request; anywhere else it refuses, and seal ends the run
+    lands = (runs.lane_run(ctx, record) and unmerged.lands(ctx)) or (remote and land_approve.has_remote(ctx))
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     live = lock is not None and not claims.expired(lock)
     steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
              "verify": f"factory verify {ticket} --session <session>",
-             "integrate": f"factory land {ticket} --session <session>{remote}"}
+             "integrate": f"factory land {ticket} --session <session>{remote}" if lands else f"factory seal {ticket} --session <session>"}
     step = steps.get(phase, f"factory run show {ticket}, then go on with phase {phase}")
     if phase == "integrate" and authority.merge_ready(record):
         step = "it waits at merge-ready for merge authority; run factory next"

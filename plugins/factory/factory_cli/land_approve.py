@@ -28,7 +28,7 @@ import argparse
 import os
 import subprocess
 
-from factory_cli import authority, autopilot, claims, project, runs
+from factory_cli import authority, autopilot, claims, project, runs, unmerged
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 STORE = ("autopilot", "approvals.json")
@@ -112,12 +112,13 @@ def cleared(ctx: Context, record: dict, into: str) -> bool:
     """A merge-ready run may go on now. A remote-only run with a remote goes on with the grant or an
     approval, and the server decides (a pull request merged on GitHub is tended by pr_tend); with no
     remote only the director's merge commit moves it, grant or not. Any other run: the grant, an
-    approval, or a lane head the integration branch holds."""
+    approval, or a lane head the integration branch holds. Where the kernel merges nothing (unmerged.lands), neither the
+    grant nor an approval moves it: only a person's merge does."""
     ticket, head = record["ticket"], lane_head(record)
-    allowed = authority.merge_allowed(ctx, record)
+    allowed = unmerged.lands(ctx) and (authority.merge_allowed(ctx, record) or approved(ctx, ticket, head))
     if remote_only(ctx, ticket):
-        return (allowed or approved(ctx, ticket, head)) if has_remote(ctx) else contained(ctx, head, into)
-    return allowed or approved(ctx, ticket, head) or contained(ctx, head, into)
+        return allowed if has_remote(ctx) else contained(ctx, head, into)
+    return allowed or contained(ctx, head, into)
 
 
 def _update(ctx: Context, change) -> None:
@@ -148,6 +149,10 @@ def approve(ctx: Context, ticket: str) -> dict:
     if not authority.merge_ready(record) or not head:
         raise FactoryError("not_merge_ready", f"run '{ticket}' is in {record['phase']} and not at merge-ready; "
                            "only a verified run that land stopped at merge-ready can be approved")
+    if not unmerged.lands(ctx):
+        raise FactoryError("no_integration_branch", f"the kernel merges nothing into the branch this repository starts from, "
+                           f"so an approval would move nothing: merge the pull request of '{ticket}' yourself, and factory "
+                           "land --remote then records it as landed")
     if remote_only(ctx, ticket) and not has_remote(ctx):
         raise FactoryError("remote_required", f"run '{ticket}' was claimed unattended, so it lands only through a "
                            "pull request, and this project has no remote: merge the lane with a merge commit "

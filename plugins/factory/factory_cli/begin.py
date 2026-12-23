@@ -141,13 +141,13 @@ def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
 
 
 def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
-    """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch."""
-    cfg = config.load(ctx)["run"]
-    shared = (cfg.get("default_branch"), cfg.get("integration_branch"), setup_commit.trunk(ctx))
+    """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch, nor work on the
+    current one while nothing tells whether it is the branch the repository starts from."""
+    shared = unmerged._names(ctx)
     current = _current_branch(ctx.project)
     if requested:
         branch = requested
-    elif current and current not in shared and unmerged.on(ctx, ticket, current) is None:
+    elif current and current not in shared and unmerged.shared(ctx) and unmerged.on(ctx, ticket, current) is None:
         branch = current
     else:
         branch = f"factory/{ticket}"
@@ -157,8 +157,10 @@ def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: s
             f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
         )
     if not _branch_exists(ctx.project, branch):
+        setup_commit.keeps(ctx, base_sha)
         _git_ok(ctx.project, "switch", "-c", branch, base_sha)
     elif current != branch:
+        setup_commit.keeps(ctx, branch)
         _git_ok(ctx.project, "switch", branch)
     return branch
 
@@ -233,6 +235,7 @@ def _open(
         base_sha = record["base_sha"]
         created_run = False
         if _current_branch(ctx.project) != use_branch and _branch_exists(ctx.project, use_branch):
+            setup_commit.keeps(ctx, use_branch)
             _git_ok(ctx.project, "switch", use_branch)
     recipe = profile.ensure_fresh(ctx)  # on the run's branch: lazy re-prove when an input changed; None without one
     if chosen == "high" and record.get("tier") != "high":

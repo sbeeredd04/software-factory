@@ -78,14 +78,75 @@ def test_the_first_run_reaches_done_on_a_branch_of_its_own(cli, tmp_path: Path, 
     assert git(project, "log", "--format=%s", branch).splitlines() == ["chore(factory): set up", "init"]
 
 
-def test_the_first_run_reaches_done_in_a_repository_without_a_commit(cli, tmp_path: Path):
-    project = repository(tmp_path / "p", "main", commit=False)
+def test_setups_commit_is_the_first_one_only_in_an_empty_repository(cli, tmp_path: Path):
+    project = tmp_path / "p"
+    project.mkdir()
+    git(project, "init", "-q", "-b", "main")
+    git(project, "config", "user.email", "test@example.com")
+    git(project, "config", "user.name", "Test")
     assert cli(project, "setup")[0] == 0
     code, data = begin(cli, project)
     assert (code, data["error"]["code"]) == (1, "no_commit") and "factory setup --commit" in data["error"]["message"]
-    assert set_up(cli, project)["files"] == OWN
+    code, data, _ = cli(project, "setup", "--commit")
+    assert (code, data["committed"]["files"]) == (0, OWN), data
+    assert begin(cli, project)[1]["branch"] == "factory/t1"
+
+
+def test_code_that_no_commit_holds_is_committed_before_the_first_run(cli, tmp_path: Path):
+    """As the first commit, setup's own would leave the project out: all of it would count as the first run's change, and
+    an old test as the proof of a new function. The director commits the project as it is, and the run then finishes."""
+    project = repository(tmp_path / "p", "main", commit=False)
+    assert cli(project, "setup")[0] == 0
+    for command in (("begin", "t1", "--session", "s", "--ask", "fix the greeting"), ("setup", "--commit")):
+        code, data, _ = cli(project, *command)
+        said = data["error"]["message"]
+        assert (code, data["error"]["code"]) == (1, "no_commit") and "app.py" in said and "git commit" in said, data
+        assert "setup --commit" not in said and ".factory/" not in said and ".claude/" not in said
+    assert not git(project, "rev-list", "--all")
+    assert cli(project, "config", "set-checks", "--test", "python3 -m pytest -q")[0] == 0
+    assert cli(project, "setup")[0] == 0
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "the project as it is")
     assert begin(cli, project)[1]["branch"] == "factory/t1"
     assert change_and_finish(cli, project)["phase"] == "done"
+
+
+def test_a_folder_without_git_is_told_so(cli, tmp_path: Path, monkeypatch):
+    """setup --commit answered with no files and no error there, and begin named it again."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    project = tmp_path / "p"
+    project.mkdir()
+    assert cli(project, "setup")[0] == 0
+    for command in (("begin", "t1", "--session", "s", "--ask", "fix the greeting"), ("setup", "--commit")):
+        code, data, _ = cli(project, *command)
+        assert (code, data["error"]["code"]) == (1, "no_repository") and "git init" in data["error"]["message"], data
+
+
+def own_settings(cli, project: Path) -> None:
+    """Settings of the director's own, not committed, and setup run over them."""
+    (project / ".claude").mkdir()
+    (project / ".claude" / "settings.json").write_text(json.dumps({"env": {"A": "1"}}), encoding="utf-8")
+    assert cli(project, "setup")[0] == 0
+
+
+def test_once_the_director_committed_the_settings_setup_commits_the_rest(cli, tmp_path: Path):
+    """The committed file holds setup's entries too. That made setup refuse it again, and begin sent back to setup."""
+    project = repository(tmp_path / "p", "main")
+    own_settings(cli, project)
+    assert cli(project, "setup", "--commit")[1]["error"]["code"] == "not_setups"
+    git(project, "add", ".claude/settings.json")
+    git(project, "commit", "-q", "-m", "my settings")
+    assert set_up(cli, project)["files"] == OWN  # the settings again: set-checks made setup add to them, and only that
+    assert begin(cli, project)[0] == 0
+
+
+def test_settings_that_git_ignores_do_not_hold_setups_commit_back(cli, tmp_path: Path):
+    project = repository(tmp_path / "p", "main")
+    (project / ".gitignore").write_text(".claude/\n__pycache__/\n.pytest_cache/\n", encoding="utf-8")
+    git(project, "commit", "-qam", "ignore them")
+    own_settings(cli, project)
+    assert set_up(cli, project)["files"] == OWN[1:]
+    assert begin(cli, project)[0] == 0
 
 
 def test_begin_refuses_before_it_writes_anything_while_setups_files_are_not_committed(cli, tmp_path: Path):

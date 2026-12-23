@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from factory_cli import config, guard_unattended, protect
+from factory_cli import config, guard_unattended, protect, setup_commit
 from factory_cli.common import Context, FactoryError
 from factory_cli.shell import (  # noqa: F401  re-exported for callers and tests
     Step, absolute, command_name, expand, git_args, glob_child, is_operator, nested, resolvable, segments,
@@ -125,18 +125,16 @@ def push_targets(args: list[str], branch: str | None) -> list[str] | None:
     return targets
 
 
-def branch_block(tokens: list[str], cwd: Path | None, default: str) -> str | None:
+def branch_block(ctx: Context, tokens: list[str], cwd: Path | None) -> str | None:
     parsed = git_args(tokens, cwd)
     if parsed is None or parsed[0] not in ("commit", "push"):
         return None
     sub, args, workdir = parsed
     branch = current_branch(workdir) if workdir is not None else None
-    if sub == "push":
-        targets = push_targets(args, branch)
-        if targets is not None:
-            hit = "*" in targets or default in targets
-            return BRANCH_REASON.format(branch=default) if hit else None
-    return BRANCH_REASON.format(branch=default) if branch == default else None
+    targets = push_targets(args, branch) if sub == "push" else None
+    changed = [branch] if targets is None else targets
+    hit = next((name for name in setup_commit.trunks(ctx) if name in changed or "*" in changed), None)
+    return BRANCH_REASON.format(branch=hit) if hit else None
 
 
 # ---------- rm outside the repo (AD-11) ----------
@@ -235,11 +233,10 @@ def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None
         return reason  # none needs config to deny, so a broken overrides.toml cannot switch them off
     effective = config.load(ctx)
     guard_cfg = effective.get("guard", {})
-    default = str(effective.get("run", {}).get("default_branch", "main"))
     for tokens, step_cwd in steps:
         reason = destructive_block(guard_cfg.get("destructive", []), tokens)
         if not reason and guard_cfg.get("protect_default_branch", True):
-            reason = branch_block(tokens, step_cwd, default)
+            reason = branch_block(ctx, tokens, step_cwd)
         if not reason and guard_cfg.get("rm_outside_repo", True):
             reason = rm_block(ctx, tokens, step_cwd, cwd)
         if reason:

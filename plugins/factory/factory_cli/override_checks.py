@@ -91,9 +91,9 @@ def _confirm(old: dict, new: dict, checks: dict, path: Path) -> None:
                            "(for example dotted checks.* keys or an inline table); run factory doctor and ask the director how to restructure [checks]")
 
 
-def set_checks(ctx: Context, path: Path, test: list[str] | None, lint: list[str] | None) -> dict:
-    """Set checks.test and checks.lint; a key not given keeps its current value."""
-    raw = path.read_bytes() if path.is_file() else b""
+def set_checks(ctx: Context, path: Path, test: list[str] | None, lint: list[str] | None, new: str = "") -> dict:
+    """Set checks.test and checks.lint; a key not given keeps its current value. A file that is not there yet starts with new."""
+    raw = path.read_bytes() if path.is_file() else new.encode("utf-8")
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:

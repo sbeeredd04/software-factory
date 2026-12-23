@@ -201,7 +201,7 @@ def test_the_report_names_the_branch_a_pull_request_goes_into(cli, project, tmp_
     git(project, "update-ref", "-d", "refs/remotes/origin/dev")  # made there since the last fetch
     assert done(cli, project, "t3")["report"]["into"] == "dev"
     git(project, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
-    assert done(cli, project, "t4")["report"]["into"] == "main"  # no answer: what the last fetch knew
+    assert done(cli, project, "t4")["report"]["into"] == "dev"  # no answer: what the last fetch knew, t3's seal
 
 
 def test_a_shipped_example_that_is_red_without_the_change_does_not_block_it(cli, project):

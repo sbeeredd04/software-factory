@@ -1,7 +1,9 @@
 """`factory land`: merge a verified lane into the integration branch; done means landed.
 
 Approved by the director, 2026-12-13 (ARCHITECTURE.md AD-8). A run verified in a lane (AD-4) leaves integrate only
-through land. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
+through land. That holds where an integration branch exists: into the branch a repository starts from the kernel merges
+nothing (unmerged.lands), so there land refuses (no_integration_branch), seal ends the run with the work on its branch,
+and land --remote stops at the pull request, ready to merge. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
 worktree that has the integration branch checked out (normally the main checkout), so the merged
 tree is checked before the branch moves. The check is the T1 set on the merged tree (every done
 ticket's frozen examples and this ticket's own) plus the tests of every mapped feature the merge
@@ -27,7 +29,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, untracked, verify_run
+from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, unmerged, untracked, verify_run
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -85,7 +87,8 @@ def integration_checkout(ctx: Context, into: str) -> Path:
         if lines and lines[0].startswith("worktree ") and f"branch refs/heads/{into}" in lines:
             return Path(lines[0][len("worktree "):]).resolve()
     raise FactoryError("no_integration_checkout",
-                       f"no worktree has {into} checked out; switch the main checkout to {into}, then land again")
+                       f"no worktree has {into} checked out, and land merges in one: switch the main checkout to {into} when no "
+                       f"other session works there, else open a worktree of it (git worktree add <path> {into}), then land again")
 
 
 def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dict:
@@ -97,7 +100,7 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
     if record["phase"] != "integrate":
         raise FactoryError("wrong_phase",
                            f"run '{ticket}' is in {record['phase']}; factory land runs after verify passes (phase integrate)")
-    into = config.integration_branch(ctx)
+    into, tip = unmerged.into(ctx)
     target = integration_checkout(ctx, into) if local else None
     if target == ctx.project.resolve():
         raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
@@ -113,7 +116,7 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
-    _refuse_kernel_state(ctx.project, into, head, ticket)
+    _refuse_kernel_state(ctx.project, tip or into, head, ticket)  # the tip: the branch may be on the remote only
     bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
     return {"binding": bound, "into": into, "target": target, "branch": branch, "head": head,
@@ -244,6 +247,13 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             f"overrides.toml sets run.integration_branch = '{ignored}', but only the director's .factory/authority.toml "
             f"sets it, so land would merge into '{config.integration_branch(ctx)}' instead; park the run with the "
             "mismatch as its question"))
+    into = unmerged.into(ctx)[0]  # refused while the director's file cannot be read
+    if not unmerged.lands(ctx):
+        raise FactoryError("no_integration_branch", (
+            f"this project has no integration branch, and the kernel merges nothing into '{into}', the "
+            f"branch it starts from: run factory seal {ticket} --session {session}, which ends the run with the work on its "
+            "branch. Land merges only into a branch that exists and that .factory/authority.toml or the defaults name "
+            "([run] integration_branch)"))
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
     remote_only = land_approve.remote_only(ctx, ticket)

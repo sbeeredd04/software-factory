@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    authority, autopilot, claims, config, land_approve, pr_tend, project, runs, say, secret_paths,
+    authority, autopilot, claims, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
 )
 from factory_cli.common import Context, FactoryError
 
@@ -227,7 +227,7 @@ def _refuse_secrets(lane: Path, into: str, head: str) -> None:
     one a later commit removed: the push carries every commit. --cc lists what a merge commit itself
     adds beyond its parents, so a secret slipped into a merge is seen, and a file one parent already had is not. Commits the local or the remote
     integration branch already holds are not the lane's, so an upstream key fixture blocks nothing."""
-    bases = [f"^{into}"]
+    bases = [f"^{into}"] if _git(lane, "rev-parse", "-q", "--verify", f"refs/heads/{into}").returncode == 0 else []
     if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
         bases.append("^FETCH_HEAD")
     proc = subprocess.run(["git", "-C", str(lane), "log", "--format=", "--name-only", "--no-renames", "-z", "--cc",
@@ -260,14 +260,16 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
         back = _send_back(ctx, plan, ticket, session, seen, tip)
         if back:
             return back
-    approved = land_approve.approved(ctx, ticket, head)
-    allowed = authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))
+    merges = unmerged.lands(ctx)  # into the branch the repository starts from, a person merges
+    approved = merges and land_approve.approved(ctx, ticket, head)
+    allowed = merges and authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))
     if not (approved or external or allowed):
         runs.log_event(ctx, ticket, session, "merge_ready", {"into": into, "lane_head": head,
                                                              "binding": plan["binding"], "pr": plan["pr"]})
         runs.release(ctx, ticket, session)
+        why = "authority.merge_integration is off" if merges else f"the kernel merges nothing into {into}, which is no integration branch"
         return _result(plan, ticket, session, "integrate", merge_ready=True, next_step=(
-            f"merge-ready: authority.merge_integration is off, so pull request {plan['pr']} waits for the "
+            f"merge-ready: {why}, so pull request {plan['pr']} waits for the "
             f"director's merge; for a queue ticket run factory queue status {ticket} merge-ready "
             f"--session {session}, then factory next"))
     plan.update(approved=approved, external=external)
@@ -337,7 +339,7 @@ def protect(ctx: Context, branch: str | None, replace: bool = False) -> dict:
         raise FactoryError("protect_refused", "an unattended session cannot change branch protection; the gate "
                            "is the director's, set from a shell that is not an autopilot session")
     autopilot.require_terminal("protect_refused", "remote protect")
-    into = branch or config.integration_branch(ctx)
+    into = branch or unmerged.into(ctx)[0]
     existing = _existing(ctx, into)
     if existing is not None and not replace:
         raise FactoryError("protection_exists", f"{into} already has branch protection, and setting it replaces all of "

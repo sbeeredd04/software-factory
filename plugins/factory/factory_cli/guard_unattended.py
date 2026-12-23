@@ -51,6 +51,11 @@ MERGE_REASON = (
     "when the director granted merge_integration, and otherwise records merge-ready. Work on the "
     "run's own branch in its lane, then run factory land."
 )
+STAND_IN_REASON = (
+    "Unattended, no session changes '{branch}': finished work goes into it, and only a person merges into the branch a "
+    "repository starts from. Work on the run's own branch, then run factory seal; with a remote, factory land --remote "
+    "opens the pull request and leaves it ready to merge."
+)
 SWITCH_REASON = ("Unattended mode is the director's setting: do not set or unset FACTORY_UNATTENDED or "
                  "CLAUDE_CODE_SESSION_ID in a command.")
 SWITCHES = ("FACTORY_UNATTENDED", "CLAUDE_CODE_SESSION_ID")
@@ -104,11 +109,15 @@ def _branch(workdir: Path | None) -> str | None:
     return out.stdout.strip() or None
 
 
-def _integration(ctx: Context) -> str:
+def _integration(ctx: Context) -> list[str]:
+    """The branches only land changes: the integration branch, and the one finished work goes into where it has to stand
+    in for it."""
+    from factory_cli import unmerged  # it imports runs, which the guard's other callers load later
+
     try:
-        return config.integration_branch(ctx)
+        return list(dict.fromkeys((config.integration_branch(ctx), unmerged.into(ctx)[0])))
     except (FactoryError, OSError, KeyError, TypeError):
-        return _UNKNOWN
+        return [_UNKNOWN]
 
 
 def _push_names(args: list[str]) -> list[str] | None:
@@ -226,7 +235,7 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
         return None
     with contextlib.suppress(FactoryError, OSError):
         waker.beat(ctx, host, "guard")
-    into: str | None = None
+    kept: list[str] = []
     for tokens, cwd in steps:
         if any(switch in _SESSION_READ.sub("", token) for token in tokens for switch in SWITCHES):
             return SWITCH_REASON
@@ -254,19 +263,21 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
         parsed = git_args(tokens, cwd)
         if parsed is None:
             continue
-        into = into or _integration(ctx)
-        if _moves_ref(parsed[0], parsed[1], into):
-            return MERGE_REASON.format(branch="unknown" if into == _UNKNOWN else into)
-        if parsed[0] not in CHANGES_BRANCH and parsed[0] != "push":
-            continue
-        shown = "unknown" if into == _UNKNOWN else into
-        sub, args, workdir = parsed
-        on_it = into == _UNKNOWN or _branch(workdir or cwd) in (into, None)
-        if sub == "push":
-            targets = _push_names(args)
-            hit = on_it if targets is None else (into == _UNKNOWN or "*" in targets or into in targets)
-        else:
-            hit = on_it
+        kept = kept or _integration(ctx)
+        hit = next((into for into in kept if _changes(parsed, cwd, into)), None)
         if hit:
-            return MERGE_REASON.format(branch=shown)
+            reason = MERGE_REASON if hit == kept[0] else STAND_IN_REASON  # the integration branch comes first
+            return reason.format(branch="unknown" if hit == _UNKNOWN else hit)
     return None
+
+
+def _changes(parsed: tuple, cwd: Path | None, into: str) -> bool:
+    """The git command moves branch into: a ref write from anywhere, or a commit, merge or push in a checkout on it."""
+    sub, args, workdir = parsed
+    if _moves_ref(sub, args, into):
+        return True
+    if sub not in CHANGES_BRANCH and sub != "push":
+        return False
+    on_it = into == _UNKNOWN or _branch(workdir or cwd) in (into, None)
+    targets = _push_names(args) if sub == "push" else None
+    return on_it if targets is None else (into == _UNKNOWN or "*" in targets or into in targets)

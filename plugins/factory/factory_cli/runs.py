@@ -122,10 +122,10 @@ def lane_command(ctx: Context, ticket: str) -> str:
                            capture_output=True, text=True).returncode == 0
     if known:
         return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}"
-    cfg = config.load(ctx)["run"]
-    start = cfg.get("integration_branch") or cfg.get("default_branch") or "HEAD"
+    from factory_cli import unmerged  # it imports this module
+
     return (f"git -C {shlex.quote(str(home))} worktree add -b {shlex.quote(branch)} "
-            f"{shlex.quote(str(place))} {shlex.quote(start)}")
+            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx))}")
 
 
 def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
@@ -240,6 +240,12 @@ def lane_run(ctx: Context, record: dict) -> bool:
     return ctx.lane or (last >= 0 and bool(_detail(history[last]).get("lane")))
 
 
+def _lands(ctx: Context) -> bool:
+    from factory_cli import unmerged  # it imports this module
+
+    return unmerged.lands(ctx)
+
+
 def landed(record: dict) -> bool:
     """True when a `landed` event (factory land) follows the latest pass verdict."""
     history = record.get("history") or []
@@ -259,7 +265,7 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
-    if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record):
+    if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record) and _lands(ctx):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
                            f"landed: run `factory land {ticket} --session <session>` in the lane")
     if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):

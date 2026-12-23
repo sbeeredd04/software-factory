@@ -151,7 +151,11 @@ def _get(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def _set_checks(args: argparse.Namespace, ctx: Context) -> dict:
-    return override_checks.set_checks(ctx, overrides_path(ctx), args.test, args.lint)
+    from factory_cli import setup_commit  # it imports this module
+
+    path = overrides_path(ctx)
+    new = "" if path.is_file() else setup_commit.record(ctx).lstrip()  # setup leaves the file as it finds it
+    return override_checks.set_checks(ctx, path, args.test, args.lint, new)
 
 
 def register(sub: argparse._SubParsersAction) -> None:

@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import os
 
-from factory_cli import authority, claims, config, fuel, land_approve, pr_tend, runs, tickets
+from factory_cli import authority, claims, fuel, land_approve, pr_tend, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -100,7 +100,7 @@ def _pick(ctx: Context, session: str | None) -> dict:
     open_runs: list[dict] = []
     tended: list[tuple[dict, str]] = []
     try:
-        into = config.integration_branch(ctx)
+        into = unmerged.into(ctx)[0]
     except FactoryError:
         into = None  # an unreadable authority.toml: no merge-ready run counts as cleared
     for record in records:
