@@ -2,7 +2,8 @@
 
 A ticket lives at .factory/tickets/<id>/ with examples/ and, once frozen, examples.lock
 shaped {"schema": 1, "files": {"<relpath>": "<sha256>"}}. Paths in the lock are relative
-to the ticket directory, POSIX style, for example "examples/accept-basic.md".
+to the ticket directory, POSIX style, for example "examples/accept-basic.md". "red_at_freeze"
+keeps how each example failed in freeze's trial run; a spike is judged by it.
 
 ticket.md frontmatter may carry `kind: feature|bug|refactor|spike` (default feature) and
 `after: [id, ...]`, the tickets whose runs must be done first (ARCHITECTURE.md AD-5, AD-16).
@@ -81,6 +82,24 @@ def hash_examples(base: Path) -> dict[str, str]:
         for path in sorted(examples.rglob("*"))
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     }
+
+
+def is_example(path: Path) -> bool:
+    """accept-*, reject-*, accept_* or reject_*; NO_REJECT.md and helper files are not examples."""
+    return path.name.startswith(("accept-", "reject-", "accept_", "reject_"))
+
+
+def cases(ctx: Context, ticket: str) -> list[Path]:
+    """The examples that freeze, verify and regress run. A helper beside them is locked with them and never run alone."""
+    base = ticket_dir(ctx, ticket)
+    return [base / rel for rel in sorted(hash_examples(base)) if is_example(base / rel)]
+
+
+def red_at_freeze(ctx: Context, ticket: str) -> dict[str, str]:
+    """How each example failed when it was frozen, by its path in the ticket; empty for a lock that did not keep it."""
+    path = lock_path(ctx, ticket)
+    found = read_json(path).get("red_at_freeze") if path.is_file() else None
+    return found if isinstance(found, dict) else {}
 
 
 def _check_cases(ticket: str, files: dict[str, str]) -> None:
@@ -173,10 +192,11 @@ def freezable(ctx: Context, ticket: str) -> dict[str, str]:
     return files
 
 
-def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py)."""
+def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict[str, Any]:
+    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed."""
     files = freezable(ctx, ticket)
-    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files})
+    seen = {} if red is None else {"red_at_freeze": red}
+    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files, **seen})
     return {"ticket": ticket, "files": files}
 
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import facts, override_checks, planted, profile, runs
+from factory_cli import facts, fair_base, override_checks, planted, profile, runs
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import clip, item, run_shell
 
@@ -54,6 +54,7 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
     if not facts.recognised(command) and command not in profile._configured_checks(ctx):
         raise FactoryError("unrecognised_command", f"{command!r} is not a recognised runner call and not a recorded check")
     limit = _timeout(ctx, timeout)
+    fair_base.recover(ctx)  # a killed base run left the old code in the tree
     head = run_shell(command, ctx.project, limit)
     status, base_detail = "unreproduced", ""
     if _reproduced(head):

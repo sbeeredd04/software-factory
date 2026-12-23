@@ -55,7 +55,7 @@ def test_markdown_only_ticket_is_skipped_and_noted(cli, project):
     (project / ".factory" / "runs").mkdir(parents=True)
     (project / ".factory" / "runs" / "a.json").write_text(json.dumps({"phase": "done"}), encoding="utf-8")
     code, data, _ = cli(project, "regress")
-    assert (code, data["cases"], data["skipped"]) == (0, 0, 2)
+    assert (code, data["cases"], data["skipped"]) == (0, 0, 1)  # the example; NO_REJECT.md is none
     assert data["note"]
 
 

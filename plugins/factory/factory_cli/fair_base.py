@@ -7,11 +7,16 @@ temporarily put back to their content at a commit, and then restored.
 
 Before the tree is touched, every path about to be reverted is copied, bytes and mode, into a
 journal under the checkout's own .factory/cache/base-revert/ (git-ignored by setup; a lane keeps
-its own even though it shares the main checkout's state), with a manifest written last.
-The restore runs in a finally block and stamps each restored file with the current time, so a
-build tool that compares mtimes (cargo, make) rebuilds it rather than keep a build of the window's
-content. SIGTERM and SIGHUP raise inside the window, so they restore too. SIGKILL cannot be caught: the journal stays on disk, and the next `factory verify`
-or `factory repair` restores it. A journal is never written over: that would record the
+its own even though it shares the main checkout's state), with a manifest written last. What the
+window writes is noted there too. The restore runs in a finally block and stamps each restored
+file with the current time, so a build tool that compares mtimes (cargo, make) rebuilds it rather
+than keep a build of the window's content. SIGTERM and SIGHUP raise inside the window, so they
+restore too.
+
+SIGKILL cannot be caught: the journal stays on disk, and the next verify, freeze, land, repair or
+profile prove recovers it. Somebody may have worked on by then, so a copy goes back only where the
+tree still holds what the window wrote. Anything newer stays, its older copy is set aside under
+.factory/cache/, and both are named. A journal is never written over: that would record the
 reverted tree as the change.
 
 Files under .factory/ are never reverted. Test files, fixtures and test helpers stay unless the
@@ -22,29 +27,36 @@ bytecode nor leaves its own behind.
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path, PurePosixPath
 
 from factory_cli import facts, untracked
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, shown
 
 JOURNAL = Path("cache") / "base-revert"
 MANIFEST = "manifest.json"
-_SUBMODULE = "160000"
+_OURS, _WROTE = "files", "wrote"  # in the journal: the copies that go back, and what the window itself writes
 _SYMLINK = "120000"
+_SHOWN = 5
 _TEST_FOLDERS = {"test", "tests", "__tests__", "__mocks__", "__snapshots__", "spec", "specs", "testing", "testdata"}
 
 
 class Interrupted(BaseException):
-    """SIGTERM or SIGHUP inside the window: unwinds like Ctrl-C, so the restore runs."""
+    """SIGTERM or SIGHUP inside the window or anywhere in verify: unwinds like Ctrl-C, so the restore runs."""
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(f"signal {signum}")
+        self.signum = signum
 
 
 # While the restore runs, a signal is held and raised once the tree is back.
@@ -92,21 +104,48 @@ def journal_dir(ctx: Context) -> Path:
 
 
 def _entry(sha: str, path: str, project: Path) -> tuple[str, str] | None:
-    """(mode, object) of path at sha; None when sha has no such path."""
+    """(mode, object) of the file or link at path in sha; None when sha has none there, or a folder or a submodule."""
     out = _git(project, "ls-tree", "-z", sha, "--", path)
     for record in str(out).split("\0"):
         if not record:
             continue
         meta, name = record.split("\t", 1)
-        if name == path:
-            mode, _kind, obj = meta.split(" ")
+        mode, kind, obj = meta.split(" ")
+        if name == path and kind == "blob":
             return mode, obj
     return None
 
 
-def _remove(target: Path) -> None:
-    if target.is_symlink() or target.is_file():
-        target.unlink()
+def _is_file(path: Path) -> bool:
+    return path.is_symlink() or path.is_file()
+
+
+def _in_the_way(project: Path, path: str) -> str | None:
+    """The file or link that stands where path has a folder: what lies behind a link is not in this tree."""
+    above = [parent.as_posix() for parent in reversed(PurePosixPath(path).parents[:-1])]
+    return next((parent for parent in above if _is_file(project / parent)), None)
+
+
+def _present(project: Path, path: str) -> bool:
+    """Whether the tree itself has a file or a link at path."""
+    return _is_file(project / path) and _in_the_way(project, path) is None
+
+
+def _blocked(project: Path, path: str) -> bool:
+    """Whether no file can be put at path: a folder is there, or a file where its folder belongs."""
+    target = project / path
+    return _in_the_way(project, path) is not None or (target.is_dir() and not target.is_symlink())
+
+
+def _obstacles(project: Path, path: str) -> list[str]:
+    """What must go before a file can stand at path: the file in place of its folder, or the files of the folder in its
+    own place. A repository of its own in there (a submodule) is never reverted, and so stays in the way."""
+    above, target = _in_the_way(project, path), project / path
+    if above is not None:
+        return [above]
+    if target.is_symlink() or not target.is_dir() or next(target.rglob(".git"), None) is not None:
+        return []
+    return [found.relative_to(project).as_posix() for found in target.rglob("*") if _is_file(found)]
 
 
 def _prune(project: Path, folder: Path) -> None:
@@ -125,6 +164,34 @@ def _copy(source: Path, dest: Path) -> None:
         os.symlink(os.readlink(source), dest)
     else:
         shutil.copy2(source, dest)
+
+
+def _put(source: Path, target: Path, folder: Path) -> None:
+    """A copy of source at target, in one step: a kill never leaves half a file, nor none where both sides have one."""
+    fresh = folder / "fresh"
+    fresh.unlink(missing_ok=True)
+    _copy(source, fresh)
+    if not fresh.is_symlink():  # newer than any build of what was there (cargo, make)
+        os.utime(fresh)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.replace(fresh, target)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+        target.unlink(missing_ok=True)  # another file system is mounted there
+        _copy(fresh, target)
+
+
+def note(folder: Path, path: str, data: bytes, mode: str = "100644") -> None:
+    """Keep in the journal what the window writes at path: after a kill this, and nothing newer, may be taken back."""
+    dest = folder / _WROTE / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if mode == _SYMLINK:
+        os.symlink(data.decode("utf-8", "surrogateescape"), dest)
+        return
+    dest.write_bytes(data)
+    os.chmod(dest, 0o755 if mode == "100755" else 0o644)
 
 
 def _write_manifest(folder: Path, manifest: dict) -> None:
@@ -149,20 +216,26 @@ def _alive(pid: object) -> bool:
     return True
 
 
+def _drop(project: Path, made: list[str]) -> None:
+    """Remove the folders that the window made, unless something is in them."""
+    for folder in sorted(made, key=len, reverse=True):
+        with suppress(OSError):
+            (project / folder).rmdir()
+
+
 def _restore(project: Path, folder: Path, manifest: dict) -> None:
-    files = folder / "files"
+    """Every path as it was before the window, whatever the run in it left there."""
     for entry in manifest["paths"]:
-        target = project / entry["path"]
-        _remove(target)
-        if entry["existed"]:
-            _copy(files / entry["path"], target)
-            if not target.is_symlink():  # newer than any build of the window's content (cargo, make)
-                os.utime(target)
-    for made in sorted(manifest.get("made_dirs", []), key=len, reverse=True):
-        try:
-            (project / made).rmdir()
-        except OSError:
-            pass  # not empty, or already gone
+        if not entry["existed"] and _present(project, entry["path"]):
+            (project / entry["path"]).unlink()
+    _drop(project, manifest["made_dirs"])
+    for path in (entry["path"] for entry in manifest["paths"] if entry["existed"]):
+        above, target = _in_the_way(project, path), project / path
+        if above is not None:
+            (project / above).unlink()
+        elif target.is_dir() and not target.is_symlink():
+            shutil.rmtree(target)
+        _put(folder / _OURS / path, target, folder)
 
 
 def pending(ctx: Context) -> dict | None:
@@ -176,8 +249,57 @@ def pending(ctx: Context) -> dict | None:
         raise FactoryError("corrupt_state", f"{path} cannot be read: {exc}") from exc
 
 
+def _where(project: Path) -> str:
+    """The branch, and the merge in progress if there is one: copies taken on one belong to no other."""
+    asked = (("branch", "--show-current"), ("rev-parse", "-q", "--verify", "MERGE_HEAD"))
+    said = [subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True).stdout for args in asked]
+    return " ".join(" ".join(said).split())
+
+
+def _holds(project: Path, path: str, copy: Path) -> bool:
+    """Whether the tree has at path what copy has: the same link, or the same text and mode; or neither has a file."""
+    target = project / path
+    if not _present(project, path) or not _is_file(copy):
+        return not _present(project, path) and not _is_file(copy)
+    if target.is_symlink() or copy.is_symlink():
+        return target.is_symlink() and copy.is_symlink() and os.readlink(target) == os.readlink(copy)
+    return target.read_bytes() == copy.read_bytes() and not (target.stat().st_mode ^ copy.stat().st_mode) & 0o100
+
+
+def _set_aside(ctx: Context, folder: Path, kept: list[str]) -> str | None:
+    """Take the copies out of the journal, which goes next; the folder they are in, or None when none is of a kept path."""
+    if not any(_is_file(folder / _OURS / path) for path in kept):
+        return None
+    aside = Path(tempfile.mkdtemp(prefix="set-aside-", dir=folder.parent))
+    os.replace(folder / _OURS, aside)
+    return shown(ctx, aside)
+
+
+def _put_back(project: Path, folder: Path, manifest: dict) -> tuple[list[str], list[str]]:
+    """(restored, kept): a path goes back only where the tree still holds what the window wrote, on the same branch."""
+    ours, here = folder / _OURS, manifest.get("where") in (None, _where(project))
+    paths = [entry["path"] for entry in manifest["paths"] if _is_file(ours / entry["path"]) or not entry["existed"]]
+    restored: list[str] = []
+    kept: list[str] = []
+    for path in paths:
+        if not _holds(project, path, ours / path):
+            (restored if here and _holds(project, path, folder / _WROTE / path) else kept).append(path)
+    for path in restored:
+        if not _is_file(ours / path):
+            (project / path).unlink()
+    _drop(project, manifest["made_dirs"])
+    for path in [path for path in restored if _is_file(ours / path)]:
+        if _blocked(project, path):  # by something newer
+            restored.remove(path)
+            kept.append(path)
+        else:
+            _put(ours / path, project / path, folder)
+    return restored, kept
+
+
 def recover(ctx: Context) -> dict | None:
-    """Restore a journal left by a run that died inside the window. Refuse while its owner lives."""
+    """Put back what a run that died inside the window left reverted, and nothing over newer work. Refuse while its owner
+    lives. {ticket, restored, kept, aside}: aside is the folder with the older copies of what was kept."""
     folder = journal_dir(ctx)
     manifest = pending(ctx)
     if manifest is None:
@@ -188,9 +310,26 @@ def recover(ctx: Context) -> dict | None:
             "base_revert_busy",
             f"process {manifest.get('pid')} has the project's change reverted for a base run; wait for it",
         )
-    _restore(ctx.project, folder, manifest)
+    restored, kept = _put_back(ctx.project, folder, manifest)
+    aside = _set_aside(ctx, folder, kept)
     shutil.rmtree(folder, ignore_errors=True)
-    return {"ticket": manifest.get("ticket"), "restored": [entry["path"] for entry in manifest["paths"]]}
+    if not restored and not kept:
+        return None
+    found = {"ticket": manifest.get("ticket"), "restored": restored, "kept": kept, "aside": aside}
+    sys.stderr.write(f"factory: {told(found)}\n")
+    return found
+
+
+def told(found: dict) -> str:
+    """What a recovery did, in one line."""
+    restored, kept = len(found["restored"]), found["kept"]
+    said = [f"restored {restored} file{'s' * (restored != 1)} that a killed base run had left reverted"] if restored else []
+    if kept:
+        more = f" and {len(kept) - _SHOWN} more" if len(kept) > _SHOWN else ""
+        said.append(f"kept {', '.join(kept[:_SHOWN])}{more}, changed after a base run was killed")
+    if found["aside"]:
+        said.append(f"the copies from before that run are in {found['aside']}")
+    return "; ".join(said)
 
 
 def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str]) -> tuple[Path, dict]:
@@ -200,45 +339,30 @@ def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str]) -> tuple[Pa
         raise FactoryError("base_revert_nested", "a base window is already open in this process")
     if folder.exists():
         recover(ctx)
-    files = folder / "files"
-    files.mkdir(parents=True)
-    entries = []
-    for path in paths:
-        source = ctx.project / path
-        existed = source.is_symlink() or source.is_file()
-        if existed:
-            _copy(source, files / path)
-        entries.append({"path": path, "existed": existed})
-    manifest = {"schema": 1, "ticket": ticket, "sha": sha, "pid": os.getpid(), "paths": entries, "made_dirs": []}
+    folder.mkdir(parents=True)
+    entries = [{"path": path, "existed": _present(ctx.project, path)} for path in paths]
+    for path in (entry["path"] for entry in entries if entry["existed"]):
+        _copy(ctx.project / path, folder / _OURS / path)
+    manifest = {"schema": 1, "ticket": ticket, "sha": sha, "pid": os.getpid(), "where": _where(ctx.project), "paths": entries,
+                "made_dirs": []}
     _write_manifest(folder, manifest)
     return folder, manifest
 
 
-def _apply(ctx: Context, sha: str, folder: Path, manifest: dict) -> None:
-    project = ctx.project
-    for entry in manifest["paths"]:
-        target = project / entry["path"]
-        if target.is_dir() and not target.is_symlink():
-            continue  # a directory (a submodule checkout) is never reverted
-        found = _entry(sha, entry["path"], project)
-        _remove(target)
-        if found is None:
-            _prune(project, target.parent)
-            continue
-        mode, obj = found
-        if mode == _SUBMODULE:
-            continue
-        missing = [parent for parent in target.parents if parent != project and project in parent.parents and not parent.exists()]
-        if missing:
-            manifest["made_dirs"].extend(parent.relative_to(project).as_posix() for parent in missing)
-            _write_manifest(folder, manifest)
-            target.parent.mkdir(parents=True, exist_ok=True)
-        data = _git(project, "cat-file", "blob", obj, binary=True)
-        if mode == _SYMLINK:
-            os.symlink(bytes(data).decode("utf-8", "surrogateescape"), target)
-            continue
-        target.write_bytes(bytes(data))
-        os.chmod(target, 0o755 if mode == "100755" else 0o644)
+def _apply(project: Path, base: dict[str, tuple[str, str]], folder: Path, manifest: dict) -> None:
+    """The base's files in place of the change's. What the base lacks goes first, so that a folder can make room for a
+    file or a link, and the other way round."""
+    for path, (mode, obj) in base.items():
+        note(folder, path, bytes(_git(project, "cat-file", "blob", obj, binary=True)), mode)
+    for path in (entry["path"] for entry in manifest["paths"] if entry["path"] not in base and entry["existed"]):
+        (project / path).unlink()
+        _prune(project, (project / path).parent)
+    paths = [path for path in base if not _blocked(project, path)]  # a repository of its own stays
+    parents = {parent for path in paths for parent in PurePosixPath(path).parents if not (project / parent).exists()}
+    manifest["made_dirs"] = sorted(parent.as_posix() for parent in parents)
+    _write_manifest(folder, manifest)
+    for path in paths:
+        _put(folder / _WROTE / path, project / path, folder)
 
 
 @contextmanager
@@ -279,12 +403,13 @@ def _raise_interrupted(signum: int, _frame: object) -> None:
 def _interrupt(signum: int) -> None:
     if signum == signal.SIGINT:
         raise KeyboardInterrupt
-    raise Interrupted(f"signal {signum}")
+    raise Interrupted(signum)
 
 
 @contextmanager
-def _signals() -> Iterator[None]:
-    """SIGINT, SIGTERM and SIGHUP raise inside the window and wait out the restore.
+def signals() -> Iterator[None]:
+    """SIGINT, SIGTERM and SIGHUP raise inside the block and wait out a restore. verify is one such block, and so is
+    each window: without a handler the process dies at once, and the test run it started goes on alone.
 
 Only the main thread can install handlers."""
     if threading.current_thread() is not threading.main_thread():
@@ -309,8 +434,10 @@ def base_env(ctx: Context) -> dict[str, str]:
 @contextmanager
 def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[Path]:
     """The project with paths put back to their content at sha; restored on the way out, always."""
-    with journaled(ctx, ticket, sha, paths) as (folder, manifest):
-        _apply(ctx, sha, folder, manifest)
+    base = {path: found for path in paths if (found := _entry(sha, path, ctx.project))}
+    obstacles = {more for path in base for more in _obstacles(ctx.project, path)}
+    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles})) as (folder, manifest):
+        _apply(ctx.project, base, folder, manifest)
         yield ctx.project
 
 
@@ -320,8 +447,9 @@ def journaled(ctx: Context, owner: str, sha: str, paths: list[str]) -> Iterator[
 
     The restore runs on the way out, on SIGINT, SIGTERM and SIGHUP, and, after a SIGKILL, on the
     next verify, repair or profile prove. `reverted` and the planted mutants of `profile prove` use it.
+    What it writes, the caller notes (note), or a recovery takes it for newer work and leaves it.
     """
-    with _signals():
+    with signals():
         folder, manifest = _snapshot(ctx, owner, sha, paths)
         try:
             yield folder, manifest

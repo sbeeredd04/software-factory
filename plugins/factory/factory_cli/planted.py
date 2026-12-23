@@ -239,6 +239,12 @@ def no_window(_paths: list[str]) -> contextlib.AbstractContextManager:
     return contextlib.nullcontext()
 
 
+def _note(journal: tuple[Path, dict] | None, source: Path, path: str, planted: bytes) -> None:
+    """Tell the journal what is planted at path: after a kill it is taken out again, and not kept as newer work."""
+    if journal is not None:
+        fair_base.note(journal[0], path, planted, "100755" if source.stat().st_mode & 0o100 else "100644")
+
+
 def _touched(tree: Path, patch: str) -> list[str] | str:
     """The paths a patch writes (both sides of a rename), or why git cannot read it."""
     proc = subprocess.run(["git", "-C", str(tree), "apply", "--numstat", "-z", "-"], input=patch.encode("utf-8"),
@@ -264,10 +270,13 @@ def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str,
     touched = _touched(tree, patch)
     if isinstance(touched, str):
         return {"result": "error", "code": None, "detail": f"break patch does not apply: {touched}"}
-    with window(touched):
+    with window(touched) as journal:
         problem = _apply(tree, patch)
         if problem:
             return {"result": "error", "code": None, "detail": f"break patch does not apply: {problem}"}
+        for path in touched:
+            if (tree / path).is_file():
+                _note(journal, tree / path, path, (tree / path).read_bytes())
         try:
             return run_shell(command, tree, timeout, env)
         finally:
@@ -277,11 +286,13 @@ def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str,
 def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[str, str],
                 window: Window = no_window) -> dict:
     path = tree / mutant["file"]
-    with window([mutant["file"]]):
+    with window([mutant["file"]]) as journal:
         original = path.read_bytes()
         lines = original.decode("utf-8").split("\n")
         lines[mutant["line"] - 1] = mutant["after"]
-        path.write_bytes("\n".join(lines).encode("utf-8"))
+        broken = "\n".join(lines).encode("utf-8")
+        _note(journal, path, mutant["file"], broken)
+        path.write_bytes(broken)
         try:
             return run_shell(command, tree, timeout, env)
         finally:

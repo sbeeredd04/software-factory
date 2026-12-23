@@ -110,12 +110,16 @@ def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[st
         return run_shell(command, tree, timeout, env)
 
 
+def _kind(ctx: Context, ticket: str) -> str | None:
+    try:
+        return tickets.meta(ctx, ticket)["kind"]
+    except FactoryError:
+        return None
+
+
 def keeps_behaviour(ctx: Context, ticket: str) -> bool:
     """Whether the ticket is a refactoring: its examples hold before and after, and no test can fail without it."""
-    try:
-        return tickets.meta(ctx, ticket)["kind"] == "refactor"
-    except FactoryError:
-        return False
+    return _kind(ctx, ticket) == "refactor"
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
@@ -146,41 +150,37 @@ _UNRUNNABLE = (
 )
 
 
-def _is_example(path: Path) -> bool:
-    """accept-*, reject-*, accept_* or reject_*; NO_REJECT.md and helper files are not examples."""
-    return path.name.startswith(("accept-", "reject-", "accept_", "reject_"))
+def _judge_spike(check: str, command: str, red: str, head: dict) -> dict:
+    """A spike is done when its decision is recorded, and the record is in .factory/, which no base side puts back. So
+    both sides would read the same log. The example failed in freeze's trial run and passes now: that is the proof."""
+    if head["result"] == "error":
+        return _item(check, command, "error", f"change {head['detail']}")
+    if head["code"] != 0:
+        return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']})")
+    return _item(check, command, "pass", f"at freeze {red}; change exit 0")
 
 
 def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
-    ticket = base.ticket
-    folder = tickets.ticket_dir(ctx, ticket) / tickets.EXAMPLES
-    if not folder.is_dir():
-        return []
-    files = [
-        path for path in sorted(folder.rglob("*"))
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
-    ]
-    runnable = [(path, _example_command(ctx, path)) for path in files]
-    evidence = [
-        _item(_state_rel(ctx, path), "", "fail", _UNRUNNABLE)
-        for path, command in runnable if command is None and _is_example(path)
-    ]
-    if not any(command for _path, command in runnable):
-        return evidence
+    """One item for each example of the ticket. A helper file beside them is not run on its own."""
+    ticket, evidence = base.ticket, []
+    folder = tickets.ticket_dir(ctx, ticket)
     gone, keeps = retire.retired(ctx, ticket), keeps_behaviour(ctx, ticket)
-    for path, command in runnable:
-        rel = _state_rel(ctx, path)
-        if path.relative_to(folder.parent).as_posix() in gone:
-            evidence.append(_item(rel, "", "skipped", gone[path.relative_to(folder.parent).as_posix()]))
+    red = tickets.red_at_freeze(ctx, ticket) if _kind(ctx, ticket) == "spike" else {}
+    for path in tickets.cases(ctx, ticket):
+        rel, name, command = _state_rel(ctx, path), path.relative_to(folder).as_posix(), _example_command(ctx, path)
+        if name in gone:
+            evidence.append(_item(rel, "", "skipped", gone[name]))
             continue
         if command is None:
-            if not _is_example(path):
-                evidence.append(_item(rel, "", "skipped", "no runnable command"))
+            evidence.append(_item(rel, "", "fail", _UNRUNNABLE))
             continue
         place = example_files.place(path, tickets.NO_REJECT)
         problem = place and example_files.bad_place(place, (ctx.project,))
         if problem:
             evidence.append(_item(rel, command, "error", problem))
+            continue
+        if name in red:
+            evidence.append(_judge_spike(rel, command, red[name], run_example(path, command, ctx.project, timeout)))
             continue
         with base.window():
             before = run_example(path, command, ctx.project, timeout, fair_base.base_env(ctx))

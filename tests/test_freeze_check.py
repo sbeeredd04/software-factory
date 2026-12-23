@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
+from conftest import git
 from test_first_run import repository, set_up
 from test_overturned import write
 
@@ -48,6 +50,36 @@ def test_an_example_that_could_never_pass_verify_is_not_frozen(cli, shop: Path, 
     assert f"{name} {why}" in said and "accept-good.sh" not in said
 
 
+def test_an_example_that_writes_beside_itself_is_not_frozen(cli, shop: Path):
+    """An output file in examples/ would be locked with them, and verify's own run of the example changes it."""
+    body = f"# run: sh {HERE}/accept-a.sh\ndate > {HERE}/out.txt\necho more >> {HERE}/lib.txt\ntest -f shipped.txt\n"
+    draft(shop, {"accept-a.sh": body, "lib.txt": "one\n"})
+    for _again in range(2):  # what the first trial run wrote is gone, so the second finds it as well
+        said = refusal(cli, shop)
+        assert "accept-a.sh writes examples/lib.txt, examples/out.txt into the examples" in said
+        assert not (shop / HERE / "out.txt").exists() and (shop / HERE / "lib.txt").read_text() == "one\n"
+
+
+NODE = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+IMPORTS = (f"// run: node --test {HERE}/accept-a.test.mjs\nimport test from 'node:test'\n"
+           "import {{ {} }} from '../../../../price.mjs'\ntest('a dozen', () => {})\n")
+
+
+@pytest.mark.parametrize("name, text", [
+    ("accept-a.sh", "# run: sh scripts/release.sh --dry-run\n"),
+    ("accept-a.sh", f"# run: sh {HERE}/accept-a.sh\n./bin/release --dry-run\n"),
+    ("accept-a.py", f"# run: python3 {HERE}/accept-a.py\nimport json\ncompile('{{', 'said by the product', 'eval')\n"),
+    pytest.param("accept-a.test.mjs", IMPORTS.format("dozen", "dozen()"), marks=NODE),
+    pytest.param("accept-a.test.mjs", IMPORTS.format("price", "JSON.parse('Name: shop')"), marks=NODE),
+], ids=["a script to come", "a program to come", "a syntax error at run time", "an export to come", "JSON to come"])
+def test_an_example_that_fails_only_for_what_the_change_will_add_is_frozen(cli, shop: Path, name: str, text: str):
+    """Missing behaviour is what an example is for. Only the file's own parser says that it does not parse."""
+    write(shop, {"price.mjs": "export const price = (n) => n * 100\n", "package.json": '{"type": "module"}\n'})
+    draft(shop, {name: text})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0 and data["fails_today"][f"examples/{name}"].startswith("exit "), data
+
+
 def test_a_product_module_that_does_not_parse_is_not_blamed_on_the_example(cli, shop: Path):
     write(shop, {"till.py": "def (\n"})
     draft(shop, {"accept-a.py": f"# run: python3 {HERE}/accept-a.py\nimport sys\nsys.path.insert(0, '.')\nimport till\n"})
@@ -76,9 +108,59 @@ def test_a_slip_can_be_corrected_until_the_run_changes_the_code(cli, shop: Path)
     (shop / HERE / "accept-a.sh").write_text(RED)
     assert cli(shop, "freeze", "t1")[0] == 0
     write(shop, {"shipped.txt": "yes\n"})
+    git(shop, "switch", "-q", "main")  # the run is asked, not the files that are checked out
     code, data = cli(shop, "freeze", "t1", "--undo")[:2]
     assert (code, data["error"]["code"]) == (1, "already_frozen") and "shipped.txt" in data["error"]["message"]
     assert cli(shop, "verify-lock", "t1")[1]["ok"]
+
+
+def test_a_file_that_the_run_did_not_commit_keeps_no_slip_locked(cli, shop: Path):
+    """Notes of the director, a cache or what the trial run wrote are no code of the run. The undo stays on the run."""
+    (shop / "notes.txt").write_text("call the supplier\n")
+    draft(shop, {"accept-a.sh": "# run: test -f shiped.txt\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert cli(shop, "freeze", "t1", "--undo")[:2] == (0, {"ticket": "t1", "frozen": False})
+    last = cli(shop, "run", "show", "t1")[1]["history"][-1]
+    assert (last["event"], list(last["detail"]["files"])) == ("unfrozen", ["examples/NO_REJECT.md", "examples/accept-a.sh"])
+
+
+def test_examples_that_have_failed_the_code_stay_locked_on_every_branch(cli, shop: Path):
+    """After a verdict the examples have judged the run. Another branch, where the code is not, unlocks nothing."""
+    draft(shop, {"accept-a.sh": "# run: grep -q yes shipped.txt\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert cli(shop, "run", "advance", "t1", "build", "--session", "s")[0] == 0
+    (shop / "shipped.txt").write_text("no\n")
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "fail"
+    (shop / "shipped.txt").unlink()
+    git(shop, "switch", "-q", "main")
+    code, data = cli(shop, "freeze", "t1", "--undo")[:2]
+    assert (code, data["error"]["code"]) == (1, "already_frozen"), data
+
+
+def test_a_helper_beside_the_examples_is_locked_but_never_run_as_one(cli, shop: Path):
+    """A module that an example loads passes on the old code too. Run alone it would fail every verify of a right change."""
+    draft(shop, {"lib.sh": "want=yes\n", "accept-a.sh": f"# run: sh {HERE}/accept-a.sh\n. {HERE}/lib.sh\ngrep -q $want shipped.txt\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert "examples/lib.sh" in cli(shop, "freeze", "t1")[1]["files"]
+    assert cli(shop, "run", "advance", "t1", "build", "--session", "s")[0] == 0
+    write(shop, {"shipped.txt": "yes\n"})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
+    assert [item["check"] for item in data["evidence"] if "examples/" in item["check"]] == [f"{HERE}/accept-a.sh"]
+
+
+def test_a_spike_passes_once_its_decision_is_recorded(cli, shop: Path):
+    """The decision is in .factory/, which the base side never puts back: red at freeze and green now is the proof."""
+    draft(shop, {"accept-decision.sh": "# run: grep -rqs 't1: a dozen' .factory/intent\n"}, "spike")
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert cli(shop, "run", "advance", "t1", "build", "--session", "s")[0] == 0
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "fail"
+    assert cli(shop, "intent", "append", "--type", "decision", "--source", "event", "--text", "t1: a dozen costs ten percent less")[0] == 0
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
 
 
 def test_a_refactoring_is_held_by_an_example_that_passes_before_and_after(cli, shop: Path):

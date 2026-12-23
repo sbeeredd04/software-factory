@@ -30,7 +30,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, overturned, planted, principle_checks,
+    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, leftovers, overturned, planted,
+    principle_checks,
     profile, proof, quick_suite, retire, runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -307,10 +308,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
 
     evidence: list[dict] = []
     if recovered is not None:
-        evidence.append(_item(
-            "base-revert", "", "skipped",
-            f"restored {len(recovered['restored'])} files a killed base run had left reverted",
-        ))
+        evidence.append(_item("base-revert", "", "skipped", fair_base.told(recovered)))
     try:
         lock = tickets.verify(ctx, ticket)
     except FactoryError as exc:
@@ -328,41 +326,43 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     base_sha = record.get("base_sha")
     if not isinstance(base_sha, str):
         raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
-    recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
-    base = _Base(ctx, ticket, base_sha)
-    change_tests = _change_tests(ctx.project, base_sha)
-    with lanes.mirrored(ctx, [ticket]):
-        examples = _frozen_examples(ctx, base, example_timeout)
-    evidence.extend(examples)
-    test_commands = verify_scope.commands(ctx, "test")
-    ran_example = any(
-        item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
-        for item in examples
-    )
-    evidence.extend(_regression(ctx, ticket, example_timeout, base))
-    evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout))
-    evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
-    head_runs: dict[str, dict] = {}
-    evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
-    unproven = _needs_discrimination(evidence)
-    if unproven and not same_behaviour:
-        evidence.append(proof.absent(ctx.project, _own_start(ctx, record)))
-    if whole_suite:
-        evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
-    else:
-        evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
-    if unproven and same_behaviour:
-        evidence.append(proof.unchanged(base, evidence, project_timeout))
-    evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
-    enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
-    evidence.extend(enforced)
-    evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
-    if not whole_suite and _outcome(evidence) == "pass":
-        evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
-    outcome, undone = _outcome(evidence), None
-    if outcome == "pass":  # a list for the report, never part of the verdict
-        undone, compared = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
-        undone = retire.lines(ctx, ticket) + undone, compared
+    with leftovers.watched(ctx, evidence):  # the gate's own runs change no file of the change
+        recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
+        base = _Base(ctx, ticket, base_sha)
+        change_tests = _change_tests(ctx.project, base_sha)
+        with lanes.mirrored(ctx, [ticket]):
+            examples = _frozen_examples(ctx, base, example_timeout)
+        evidence.extend(examples)
+        test_commands = verify_scope.commands(ctx, "test")
+        ran_example = any(
+            item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
+            for item in examples
+        )
+        evidence.extend(_regression(ctx, ticket, example_timeout, base))
+        evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout))
+        evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
+        head_runs: dict[str, dict] = {}
+        evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
+        unproven = _needs_discrimination(evidence)
+        if unproven and not same_behaviour:
+            evidence.append(proof.absent(ctx.project, _own_start(ctx, record)))
+        if whole_suite:
+            evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
+        else:
+            evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
+        if unproven and same_behaviour:
+            evidence.append(proof.unchanged(base, evidence, project_timeout))
+        evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
+        enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
+        evidence.extend(enforced)
+        evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
+        if not whole_suite and _outcome(evidence) == "pass":
+            evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
+        undone = None
+        if _outcome(evidence) == "pass":  # a list for the report, never part of the verdict
+            undone, compared = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
+            undone = retire.lines(ctx, ticket) + undone, compared
+    outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
     if recipe is not None:
@@ -431,7 +431,12 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
-    return verify(ctx, args.ticket, args.session, args.timeout, args.whole_suite, args.same_behaviour)
+    """A SIGTERM or SIGHUP ends verify as it ends a shell command, once its test run is stopped and the tree is back."""
+    with fair_base.signals():
+        try:
+            return verify(ctx, args.ticket, args.session, args.timeout, args.whole_suite, args.same_behaviour)
+        except fair_base.Interrupted as exc:
+            raise SystemExit(128 + exc.signum) from exc
 
 
 def register(sub: argparse._SubParsersAction) -> None:

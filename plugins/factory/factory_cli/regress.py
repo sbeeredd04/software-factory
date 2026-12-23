@@ -47,11 +47,6 @@ def mismatched(ctx: Context, active: list[str]) -> list[str]:
     return lines
 
 
-def _case_files(ctx: Context, ticket: str) -> list[Path]:
-    base = tickets.ticket_dir(ctx, ticket)
-    return [base / rel for rel in sorted(tickets.hash_examples(base))]
-
-
 def _red_before(path: Path, command: str, outcome: dict, timeout: int, base) -> str | None:
     """Why a red example is not this change's: it is red without the change too. None when it is this change's."""
     from factory_cli import verify_examples  # through verify_run, which imports this module
@@ -74,7 +69,7 @@ def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[
     with lanes.mirrored(ctx, active):
         for ticket in active:
             gone = retire.retired(ctx, ticket)
-            for path in _case_files(ctx, ticket):
+            for path in tickets.cases(ctx, ticket):
                 rel = path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()
                 name = f"{PREFIX}{ticket}/{rel}"
                 if rel in gone:
@@ -101,6 +96,7 @@ def regress(ctx: Context, exclude: tuple[str, ...], timeout: int) -> dict:
     bad = mismatched(ctx, active)
     if bad:
         raise FactoryError("mismatch", "frozen examples changed after freeze; nothing ran: " + "; ".join(bad))
+    fair_base.recover(ctx)  # a killed base run left the old code in the tree
     evidence = run_cases(ctx, active, timeout)
     ran = [item for item in evidence if item["result"] != "skipped"]
     failed = [item for item in ran if item["result"] != "pass"]

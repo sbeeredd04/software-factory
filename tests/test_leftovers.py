@@ -1,0 +1,110 @@
+"""What verify's own test runs leave in the tree is not the change: tracked files go back, new files are in no patch."""
+
+from __future__ import annotations
+
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+from conftest import CLI, git
+from test_first_run import APP, TEST, begin, repository, set_up
+from test_land import finish, land, start
+from test_overturned import write
+
+LEAVES = "from pathlib import Path\n\n\ndef test_it():\n    Path('{}').write_text('{}')\n"
+IGNORED = "__pycache__/\n.pytest_cache/\npid\n"
+CHANGE = {"app.py": APP.replace("hi ", "hello "), "test_app.py": TEST % "hello"}
+
+
+def own_runs(data: dict) -> str:
+    return " ".join(item["detail"] for item in data["evidence"] if item["check"] == "own-runs")
+
+
+@pytest.fixture
+def shop(cli, tmp_path: Path) -> Path:
+    """A project with a settings file and a test that sets it to trial and never back, and a run open on it."""
+    project = repository(tmp_path / "p", "main")
+    write(project, {"settings.ini": "mode = live\n", "tests/test_trial.py": LEAVES.format("settings.ini", "mode = trial"),
+                    ".gitignore": IGNORED})
+    set_up(cli, project)
+    assert begin(cli, project)[0] == 0
+    return project
+
+
+def test_a_tracked_file_that_a_test_run_changed_is_put_back(cli, shop: Path):
+    """The pass covers what the agent changed, so seal finds the patch that was verified."""
+    write(shop, CHANGE)
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
+    assert (shop / "settings.ini").read_text() == "mode = live\n" and git(shop, "status", "--short", "settings.ini") == ""
+    assert "put back settings.ini" in own_runs(data)
+    assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
+
+
+def test_work_that_is_not_committed_yet_goes_back_as_it_was(cli, shop: Path):
+    """Put back means as before the first run, not as in the last commit."""
+    write(shop, CHANGE)
+    (shop / "settings.ini").write_text("mode = live\nlimit = 3\n")
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert (shop / "settings.ini").read_text() == "mode = live\nlimit = 3\n"
+
+
+def test_a_file_that_a_test_run_made_stays_and_is_in_no_patch(cli, project: Path):
+    """A lane whose work is all committed lands, and the report of the gate's own run does not land with it."""
+    write(project, {"a.txt": "1\n", "tests/test_report.py": LEAVES.format("report.txt", "ok"), ".gitignore": IGNORED})
+    set_up(cli, project)
+    git(project, "switch", "-q", "-c", "dev")
+    lane = start(cli, project, "t1", "grep -q 2 a.txt")
+    data = finish(cli, lane, "t1", {"a.txt": "2\n"}, commit=False)
+    git(lane, "commit", "-q", "-am", "feat: t1")
+    assert (lane / "report.txt").read_text() == "ok" and "report.txt is from a run of this gate" in own_runs(data)
+    code, data = land(cli, lane, "t1")
+    assert code == 0, data
+    assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
+
+
+def test_a_file_from_a_test_run_becomes_the_agents_once_git_tracks_it(cli, shop: Path):
+    """Each pass names the file, also a later one that finds it there already. git add ends that."""
+    write(shop, {**CHANGE, "tests/test_report.py": LEAVES.format("report.txt", "ok")})
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    write(shop, {"app.py": CHANGE["app.py"] + "\n\nLATER = 1\n"})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass" and "report.txt is from a run of this gate" in own_runs(data), data["evidence"]
+    git(shop, "add", "report.txt")
+    code, data = cli(shop, "seal", "t1", "--session", "s")[:2]
+    assert (code, data["error"]["code"]) == (1, "patch_changed")
+
+
+def test_a_verify_that_is_ended_takes_its_test_run_with_it(cli, shop: Path):
+    """A tool's time limit sends SIGTERM. The test run must not go on alone in a tree that the agent works in again."""
+    waits = "import os\nimport time\nfrom pathlib import Path\n\n\ndef test_slow():\n    Path('pid').write_text(str(os.getpid()))\n    time.sleep(60)\n"
+    write(shop, {"tests/test_slow.py": waits})
+    env = {name: value for name, value in os.environ.items() if not name.startswith(("CLAUDE", "FACTORY_"))}
+    env["FACTORY_NOW"] = "2026-01-01T00:00:00Z"  # as conftest's cli: the claim is of that day
+    verify = subprocess.Popen([sys.executable, str(CLI), "--project", str(shop), "verify", "t1", "--session", "s"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=shop, env=env)
+    try:
+        for _ in range(600):
+            if (shop / "pid").is_file() and (shop / "pid").read_text():
+                break
+            time.sleep(0.1)
+        runner = int((shop / "pid").read_text())
+        verify.send_signal(signal.SIGTERM)
+        assert verify.wait(timeout=30) == 128 + signal.SIGTERM
+        time.sleep(0.3)
+        with pytest.raises(ProcessLookupError):
+            os.kill(runner, 0)
+    finally:
+        verify.kill()
+
+
+def test_a_file_that_cannot_be_put_back_earns_no_pass(cli, shop: Path):
+    """A run that leaves a folder where a file of the change was: the tree is not the change, so nothing is bound to it."""
+    swaps = "import os\n\n\ndef test_it():\n    os.remove('settings.ini')\n    os.mkdir('settings.ini')\n"
+    write(shop, {**CHANGE, "tests/test_trial.py": swaps})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "environment" and "could not put back settings.ini" in own_runs(data), data["evidence"]

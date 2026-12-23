@@ -335,8 +335,8 @@ def run_repair(ctx: Context, modules_root: Path | None = None) -> dict:
     before = diagnose(ctx, modules_root)["faults"]
     codes = {fault["code"] for fault in before}
     _ensure_state(ctx)
-    if "base_revert_pending" in codes:
-        fair_base.recover(ctx)
+    if "base_revert_pending" in codes and (found := fair_base.recover(ctx)):
+        before = [{**fault, "message": fair_base.told(found)} if fault["code"] == "base_revert_pending" else fault for fault in before]
     if "edited_render" in codes:
         atomic_write(intent.render_path(ctx), intent.render(ctx))
     unsafe = any(fault["code"] == "unsafe_override" and "allow every" in fault["message"] for fault in before)

@@ -1,9 +1,10 @@
 """One shell command with a timeout, and one evidence item: what verify and its callers share.
 
-A command runs in its own process group under /bin/sh. A timeout, or an interrupt that
-unwinds through it, kills the whole group before the caller goes on, so nothing it started
-keeps running while the fair base restores the tree. Output details are clipped and home
-paths are masked.
+A command runs in its own process group under /bin/sh. However it ends, the whole group is
+killed before the caller goes on, so nothing it started keeps running: not while the fair base
+restores the tree, and not as a server of the old code that answers the next run. A command
+that runs out of time gets an interrupt first, so a test runner can undo what its tests set up.
+Output details are clipped and home paths are masked.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import os
 import re
 import signal
 import subprocess
+from contextlib import suppress
 from pathlib import Path
 
 _HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
@@ -23,15 +25,27 @@ def clip(text: str) -> str:
     return text if len(text) <= 240 else f"{text[:80]} ... {text[-155:]}"
 
 
-def kill(proc: subprocess.Popen[str]) -> None:
+GRACE = 5  # seconds an interrupted command gets to clean up
+
+
+def _reap(proc: subprocess.Popen[str], seconds: int) -> None:
+    if proc.poll() is None or not proc.stdout.closed:
+        with suppress(subprocess.TimeoutExpired, ValueError):
+            proc.communicate(timeout=seconds)
+
+
+def kill(proc: subprocess.Popen[str], grace: int = 0) -> None:
+    """Stop the command and all that it started, after grace seconds with an interrupt when grace is given."""
+    if grace:
+        with suppress(OSError):
+            os.killpg(proc.pid, signal.SIGINT)
+        _reap(proc, grace)
     try:
         os.killpg(proc.pid, signal.SIGKILL)
     except OSError:
-        proc.kill()
-    try:
-        proc.communicate(timeout=5)
-    except subprocess.TimeoutExpired:
-        pass
+        if proc.poll() is None:
+            proc.kill()
+    _reap(proc, 5)
 
 
 RETRY = 300  # seconds; a longer limit is not spent twice, since the claim on a run lasts an hour
@@ -63,11 +77,13 @@ def run_once(command: str, cwd: Path, timeout: int, env: dict[str, str] | None =
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        kill(proc)
+        kill(proc, GRACE)
         return {"result": "error", "code": None, "detail": f"timeout after {timeout}s"}
     except BaseException:
         kill(proc)  # interrupted: the command's process group goes before the tree is restored
         raise
+    with suppress(OSError):
+        os.killpg(proc.pid, signal.SIGKILL)  # what it left running: a server it started and never reached to stop
     code = proc.returncode
     output = "\n".join(part for part in (out, err) if part)
     if code == 0:

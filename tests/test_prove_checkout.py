@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import os
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from conftest import run_cli
+from conftest import PLUGIN, run_cli
 from dynrepos import commit, make_repo
 from factory_cli import fair_base, planted
 from factory_cli.common import Context
@@ -106,18 +106,50 @@ def test_an_error_or_sigterm_during_a_mutant_restores_the_file(tmp_path, monkeyp
     assert not fair_base.journal_dir(ctx).exists()
 
 
+KILLED_PROVE = """
+import os, sys
+sys.path.insert(0, sys.argv[1])
+from pathlib import Path
+from factory_cli import fair_base, planted
+from factory_cli.common import Context
+root = Path(sys.argv[2])
+ctx = Context(project=root, plugin_root=Path(sys.argv[1]))
+window = lambda paths: fair_base.journaled(ctx, "profile prove", "HEAD", paths)
+planted.run_shell = lambda *args: os._exit(9)  # a SIGKILL while the planted break is in the checkout
+if len(sys.argv) > 3:
+    planted.run_patch(root, Path(sys.argv[3]).read_text(), "true", 30, {}, window)
+mutant = {"file": "src/pkg/calc.py", "line": 2, "operator": "return", "after": "    return None"}
+planted._run_mutant(root, mutant, "true", 30, {}, window)
+"""
+
+
+def killed_prove(root: Path, *patch: str) -> None:
+    proc = subprocess.run([sys.executable, "-c", KILLED_PROVE, str(PLUGIN), str(root), *patch], capture_output=True)
+    assert proc.returncode == 9 and (root / "src" / "pkg" / "calc.py").read_text() != CALC, proc.stderr
+
+
 def test_a_mutant_left_by_a_killed_prove_is_restored_by_the_next_prove(tmp_path):
     root = src_layout(tmp_path / "killed")
-    ctx = ctx_for(root)
-    folder, manifest = fair_base._snapshot(ctx, "profile prove", "HEAD", ["src/pkg/calc.py"])
-    dead = subprocess.Popen(["true"])
-    dead.wait()
-    (folder / fair_base.MANIFEST).write_text(json.dumps({**manifest, "pid": dead.pid}))
-    (root / "src" / "pkg" / "calc.py").write_text("def add(a, b):\n    return None\n")  # the SIGKILLed mutant
+    killed_prove(root)
     code, data, raw = run_cli(root, "profile", "prove", "--test", PYTEST)
     assert code == 0, raw
     assert (root / "src" / "pkg" / "calc.py").read_text() == CALC and status(root) == ""
     assert data["recipe"]["proven_in"] == "checkout" and data["recipe"]["commands"][0]["break"]["seen_failing"] is True
+
+
+def test_a_break_patch_left_by_a_killed_prove_is_taken_out_and_a_newer_edit_stays(tmp_path):
+    root = src_layout(tmp_path / "newer")
+    (root / "src" / "pkg" / "calc.py").chmod(0o755)
+    commit(root)
+    patch = tmp_path / "break.patch"
+    patch.write_text("--- a/src/pkg/calc.py\n+++ b/src/pkg/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a + b\n+    return a - b\n")
+    killed_prove(root, str(patch))
+    fair_base.recover(ctx_for(root))
+    assert (root / "src" / "pkg" / "calc.py").read_text() == CALC and status(root) == ""
+    killed_prove(root, str(patch))
+    (root / "src" / "pkg" / "calc.py").write_text(CALC + "\n\nNEWER = 1\n")
+    assert fair_base.recover(ctx_for(root))["kept"] == ["src/pkg/calc.py"]
+    assert (root / "src" / "pkg" / "calc.py").read_text().endswith("NEWER = 1\n")
 
 
 def test_a_break_patch_is_applied_in_the_checkout_and_restored(tmp_path):
