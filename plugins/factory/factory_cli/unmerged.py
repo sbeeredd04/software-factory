@@ -211,21 +211,23 @@ def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
     return [{"ticket": where["ticket"], "branch": where["branch"]} for where in _held(ctx, ticket, commit)]
 
 
-def _joined(ctx: Context, one: str, two: str) -> str | None:
-    """A commit that holds the work of both, only to compare with: no branch names it. None when the two conflict."""
-    tree = _git(ctx, "merge-tree", "--write-tree", "--no-messages", one, two)
-    if tree.returncode != 0:
-        return None
-    made = _git(ctx, "commit-tree", tree.stdout.strip(), "-p", one, "-p", two, "-m", "what a run starts from",
+def _joined(ctx: Context, one: str, two: str) -> str:
+    """A commit that holds the work of both, only to compare with: no branch names it. Where the two conflict, two's lines
+    stand, and a file that only one of them still has stays. two itself when this git cannot merge without a checkout."""
+    tree = _git(ctx, "merge-tree", "--write-tree", "--no-messages", "-X", "theirs", one, two)
+    if tree.returncode not in (0, 1):
+        return two
+    made = _git(ctx, "commit-tree", tree.stdout.split()[0], "-p", one, "-p", two, "-m", "what a run starts from",
                 env={**os.environ, **_JOINER})
-    return made.stdout.strip() or None
+    return made.stdout.strip() or two
 
 
 def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     """The commit this run's own change starts from: the one it was cut from, with all that its branch took in since, by a
-    merge or a rebase, from a shared branch or another ticket's verified one. Whoever landed that answers for it. Only the
-    run's own branch takes work in: while any other one is checked out the change starts where the run was cut, unless the
-    caller names the tip to ask about."""
+    merge or a rebase, from a shared branch or another ticket's verified work. Whoever landed that answers for it. Where
+    the two conflict, what was taken in stands (_joined): a test that others landed earns this run no pass, and a file that
+    only they changed is none of its own. Only the run's own branch takes work in: while any other one is checked out the
+    change starts where the run was cut, unless the caller names the tip to ask about."""
     start, mine = str(record.get("base_sha")), record.get("branch")
     if not _SHA.match(start):
         raise FactoryError("invalid_base", f"run '{record.get('ticket')}' has no valid hex base_sha; recreate the run with --base-sha")
@@ -233,11 +235,11 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
         return start
     tip = tip or "HEAD"
     refs = [f"{where}/{name}" for name in _names(ctx) if name != mine for where in ("refs/heads", "refs/remotes/origin")]
-    refs += [f"refs/heads/{below['branch']}" for below in held(ctx, str(record.get("ticket")), tip) if below["branch"] != mine]
-    for ref in refs:
-        taken = _git(ctx, "merge-base", tip, ref).stdout.strip()
-        if taken and not holds(ctx, start, taken):
-            start = taken if holds(ctx, taken, start) else _joined(ctx, start, taken) or start
+    took = [_git(ctx, "merge-base", tip, ref).stdout.strip() for ref in refs]
+    took += [below["commit"] for below in _held(ctx, str(record.get("ticket")), tip) if below["branch"] != mine]
+    for taken in filter(None, took):
+        if not holds(ctx, start, taken):
+            start = taken if holds(ctx, taken, start) else _joined(ctx, start, taken)
     return start
 
 

@@ -145,3 +145,29 @@ def test_what_the_ticket_below_added_since_is_not_this_runs(project: Path):
     git(project, "switch", "-q", "t2")
     git(project, "merge", "-q", "--no-edit", "t1")
     assert own(project, base) == ["two.txt"]
+
+
+REVIEWED = {"one.txt": "1, as reviewed\n", "theirs.txt": "x\n", ".github/workflows/ci.yml": "on: push\n"}
+
+
+def onto(project: Path) -> None:
+    git(project, "rebase", "-q", "--onto", "main", "t1", "t2")
+
+
+def resolved(project: Path) -> None:
+    """main is merged in, and where the two differ main's lines are kept."""
+    git(project, "merge", "-q", "--no-edit", "-X", "theirs", "main")
+
+
+@pytest.mark.parametrize("how", [onto, resolved], ids=["rebased onto main", "main merged in"])
+def test_what_landed_is_not_this_runs_though_the_ticket_below_was_merged_with_a_difference(project: Path, how):
+    """What the run was cut from and what it took in conflict: no commit holds both as they are. What was taken in
+    stands, so a test that others landed earns no pass, and a file that only they changed parks nothing."""
+    git(project, "switch", "-q", "-c", "t1")
+    write(project, {"one.txt": "1\n"})
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "-c", "t2")
+    write(project, {"two.txt": "2\n"})
+    landed(project, REVIEWED)
+    how(project)
+    assert own(project, base) == ["two.txt"]
