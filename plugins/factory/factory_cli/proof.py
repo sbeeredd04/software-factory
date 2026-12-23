@@ -60,15 +60,18 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     """The evidence for a change said to keep the behaviour: a test of the changed code that is green on both sides. A test
     is of the changed code when a name or an import ties it to a changed code file (verify_scope.tied_tests), or when it
     stands in that file and did not change with it: a suite that never touches the code is green before and after whatever
-    the change does to it."""
+    the change does to it. Where no code changed there is nothing to tie a test to, and the claim stands by itself."""
     project = base.ctx.project
     code = [path for path in verify_scope.sources(project, base.sha) if PurePosixPath(path).suffix.lower() in facts.CODE]
+    if not code:
+        return _item(assume.SAME, "", "skipped", f"nobody notices a difference; no code changed ({_named(_changed(project, base.sha))}),"
+                     " so no test is tied to it")
     inside = {path: verify_scope.inline_tests(project, path, base.sha) for path in code}
     tied = verify_scope.tied_tests(project, code) + [path for path, same in inside.items() if same]
     stray = [path for path in _change_tests(project, base.sha) if path not in tied]
 
     def of_the_code(command: str) -> bool:
-        return bool(tied or not code) and not any(path in command for path in stray)
+        return bool(tied) and not any(path in command for path in stray)
 
     held = [entry["command"] for entry in evidence if entry["result"] == "skipped" and entry["command"]
             and (entry["check"] == "change-test" and of_the_code(entry["command"])
@@ -81,5 +84,5 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     looked = f"the tests tied to it are {_named(tied)}" if tied else "no test file is named after it, and no import in one ends at it"
     rewritten = [path for path, same in inside.items() if same is False]
     looked += f"; the tests inside {_named(rewritten)} changed with the code, so they do not say what it did" if rewritten else ""
-    return _item(assume.SAME, "", "fail", f"no test of the changed code ({_named(code) or 'none changed'}) passes before and after the change;"
+    return _item(assume.SAME, "", "fail", f"no test of the changed code ({_named(code)}) passes before and after the change;"
                  f" {looked}. Add one that holds what it does today")

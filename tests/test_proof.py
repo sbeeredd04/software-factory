@@ -141,6 +141,25 @@ def test_a_changed_formula_in_the_index_of_a_folder_is_no_kept_behaviour_by_a_te
     assert verdict == "fail" and "no import in one ends at it" in said
 
 
+@pytest.mark.parametrize("changed", [{"requirements.txt": "requests==2.32.0\n"}, {"LICENSE": "MIT\n", ".gitignore": "*.log\n"}])
+def test_a_change_without_code_needs_no_tied_test_to_be_said_to_keep_the_behaviour(cli, shop: Path, changed: dict):
+    """No test can be tied to requirements.txt or LICENSE: the refusal asked for a test of 'none changed'."""
+    write(shop, changed)
+    data = verify(cli, shop, "--same-behaviour")
+    said = next(item["detail"] for item in data["evidence"] if item["check"] == "same-behaviour")
+    assert (data["verdict"], result(data, "suite")) == ("pass", "pass"), data["evidence"]
+    assert said == f"nobody notices a difference; no code changed ({', '.join(sorted(changed))}), so no test is tied to it"
+
+
+def test_a_change_without_code_keeps_the_behaviour_in_a_project_without_a_test(cli, project: Path):
+    for args in (("setup",), ("setup", "--commit")):
+        assert cli(project, *args)[0] == 0
+    assert begin(cli, project)[0] == 0
+    write(project, {"LICENSE": "MIT\n"})
+    assert verify(cli, project)["verdict"] == "fail"
+    assert verify(cli, project, "--same-behaviour")["verdict"] == "pass"
+
+
 LIB = "pub fn add(a: i64, b: i64) -> i64 { %s }\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn holds() { assert_eq!(super::add(1, 2), %d); }\n}\n"
 
 
