@@ -14,8 +14,8 @@ over. What remains is the lane's uncommitted work and the agent's sense of where
 - The SessionStart hook (`status --hook`) and `checkpoint --hook` add one resume note per open
   run the session works on (by its claim's host session, or by working inside the run's lane even
   after its claim expired, and, unattended, any run whose unattended claim expired, as after a
-  waker relaunch): phase, branch, attempts, last verdict, claim state and the next command, with
-  the session's real id; in integrate it is the one that ends the run (ending.py). A run that stands in the
+  waker relaunch): phase, branch, attempts, last verdict, claim state and the next command
+  (next_step.py), with the name its claim was made under. A run that stands in the
   main checkout gets one too, whoever claimed it: it names the command that takes it over, and from when.
 """
 
@@ -24,9 +24,10 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import authority, claims, continuation, project, runs, secret_paths, unmerged, untracked
+from factory_cli import claims, continuation, next_step, project, runs, secret_paths, unmerged, untracked
 from factory_cli.common import Context, FactoryError, event_text, git_names
 
 
@@ -60,41 +61,25 @@ def _last_verdict(record: dict) -> str:
     return "none"
 
 
-def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None = None, own: bool = True) -> str:
-    """One resume note; <session> becomes the --session value of host when that is known. The step it names is one the kernel takes from the
-    session host in lane. own: the session is known to work on the run."""
-    from factory_cli import ending  # it imports modules that import this one
-
-    ticket, phase = record["ticket"], record["phase"]
+def note(ctx: Context, record: dict, host: str | None = None, own: bool = True) -> str:
+    """One resume note, for the session host that works in ctx. own: the session is known to work on the run."""
+    ticket = record["ticket"]
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
-    live = lock is not None and not claims.expired(lock)
-    label = lock["session"] if lock and host and lock.get("host_session") == host else host  # what it was claimed under
-    steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
-             "verify": f"factory verify {ticket} --session <session>",
-             "integrate": ending.command(ctx, record, "<session>")}
-    step = steps.get(phase, f"factory run show {ticket}, then go on with phase {phase}")
-    if phase == "integrate" and authority.merge_ready(record):
-        step = "it waits at merge-ready for merge authority; run factory next"
-    if not live:
-        step = f"factory run claim {ticket} --session <session> (it takes over the expired claim), then {step}"
-    elif host and not claims.usable(lock, label, str(lane.resolve()) if lane else None,
-                                    lane is not None and lane.resolve() != continuation._main_checkout(ctx), host):
-        step = (f"another session holds it until {lock['lease_until']}; if that was this one before /clear, from then on factory "
-                f"run claim {ticket} --session <session> takes it over, and until then only factory run show {ticket} works")
+    claim = "released" if lock is None else "expired" if claims.expired(lock) else "live"
+    step = next_step.step(ctx, record, host, host)
     if not own:
         step = f"only if this session is to go on with it, {step}"
-    text = (f"{'Resume' if own else 'Open'} run {ticket}: phase {phase}, branch {record.get('branch')}, attempts {record.get('attempts', 0)}/"
-            f"{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
-            f"claim {'live' if live else 'expired'}; next: {step}.")
-    return text.replace("<session>", label) if label else text
+    return (f"{'Resume' if own else 'Open'} run {ticket}: phase {record['phase']}, branch {record.get('branch')}, attempts "
+            f"{record.get('attempts', 0)}/{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
+            f"claim {claim}; next: {step}.")
 
 
 def notes(ctx: Context, host: str, cwd: str | None) -> str:
     """The notes of the runs the session works on, and of one that stands in the main checkout it was started in: after
     /clear or a later start nothing tells whether that is its own."""
-    found = mine(ctx, host, cwd, bool(host) and project.unattended(ctx, host))
-    known, here = [record["ticket"] for record, _lane in found], None if ctx.lane else unmerged.checked_out(ctx)
-    said = [note(ctx, record, host or None, lane) for record, lane in found]
+    found = [record for record, _lane in mine(ctx, host, cwd, bool(host) and project.unattended(ctx, host))]
+    known, here = [record["ticket"] for record in found], None if ctx.lane else unmerged.checked_out(ctx)
+    said = [note(continuation.where(ctx, record, cwd), record, host or None) for record in found]
     said += [note(ctx, record, host or None, own=False) for record in runs.list_runs(ctx)
              if here and record.get("branch") == here and record.get("phase") in continuation.OPEN and record["ticket"] not in known]
     return " ".join(said)
@@ -151,7 +136,7 @@ def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> d
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_secret": skipped}
     files = _staged(lane)
     done = _git(lane, "commit", "-q", "-m", f"wip({ticket}): checkpoint at {record['phase']}",
-                "-m", f"Factory-Resume: {note(ctx, record)}")
+                "-m", f"Factory-Resume: {note(replace(ctx, project=lane, home=ctx.home or ctx.project), record)}")
     if done.returncode != 0:
         _git(lane, "reset", "-q")
         return {"ticket": ticket, "committed": False, "commit": None, "error": (done.stderr or done.stdout).strip()}

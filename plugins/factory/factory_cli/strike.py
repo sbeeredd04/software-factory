@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import ask, assume, intent, project, retire, runs, tickets, unmerged
+from factory_cli import ask, assume, claims, intent, next_step, project, retire, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, atomic_write, given
 
 FINISHED = ("report", "done", "closed")  # a run here takes no more work; the follow-up does
@@ -53,12 +53,8 @@ def _write_ticket(ctx: Context, record: dict, follow: str) -> None:
 
 def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> str:
     if follow is None:
-        ticket, mine = record["ticket"], f"--session {session}"
-        where = f"is still open: hold the rule on its branch {record['branch']}, commit, then factory verify {ticket} {mine}"
-        if record["phase"] == "parked":  # verify and the rework wait for the answer
-            where = (f"is parked, so its question comes first: factory run claim {ticket} {mine}, factory run advance {ticket} ground "
-                     f"{mine} --answer \"<the director's answer>\", factory begin {ticket} {mine}. Then it {where}")
-        return f"{ticket} {where}"
+        state = "parked, so its question comes first" if record["phase"] == "parked" else "still open"
+        return f"{record['ticket']} is {state}: {next_step.step(ctx, record, session, claims.host())}"
     unmerged.refresh(ctx)  # a pull request merged on the server is merged
     return unmerged.begin_step(ctx, follow, session)  # begin finds where the work is itself (unmerged.begins)
 

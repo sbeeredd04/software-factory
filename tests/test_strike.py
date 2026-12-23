@@ -381,7 +381,7 @@ def test_a_parked_run_is_answered_before_the_rework(cli, project: Path, held: bo
         assert cli(project, "run", "release", "t1", "--session", "h1", env=HOST)[0] == 0
     step = strike(project, 1)[1]["next_step"]
     commands = [shlex.split(found) for found in re.findall(r"factory ((?:run|begin|verify) [^,.]*)", step)]
-    assert [words[0] for words in commands] == ["run", "run", "begin", "verify"]
+    assert [words[0] for words in commands] == ["run"] * (1 if held else 2) + ["begin", "verify"]  # released: claim first
     for words in commands:
         code, data, _ = cli(project, *words, env=HOST)
         assert code == 0, data
