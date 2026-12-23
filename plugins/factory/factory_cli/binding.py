@@ -12,11 +12,15 @@ verified uncommitted and then committed unchanged has the same id. The binding i
 - `head`: the commit checked out at verify, recorded for a ledger; not compared, since verify
   may run before the commit;
 - `skipped`: untracked paths git cannot add (untracked.py), when there are any. They are in no
-  patch; one that becomes readable later changes the diff, so `land` and `seal` refuse it.
+  patch; one that becomes readable later changes the diff, so `land` and `seal` refuse it;
+- `lock`: the examples.lock in the tree at verify (tickets.lock_id), None for a ticket with no frozen examples.
 
-`land` refuses when either of the first two differs from the latest pass verdict, or when that
-verdict has no binding. Verify writes no pass it cannot bind (runs.verdict), and it runs again from
-integrate when the binding no longer holds, so a refusal always has a way forward.
+A run knows the lock it is judged by (judged_by): freeze, its undo, retire and the start of a run for a frozen ticket
+each note it on the run. Verify judges nothing while the tree holds another lock or none (tickets.require_lock).
+
+`land` and `seal` refuse when the patch differs from the latest pass verdict, when that verdict has no binding, and
+when the run's examples were frozen after it. Verify writes no pass it cannot bind (runs.verdict), and it runs again
+from integrate when the binding no longer holds, so a refusal always has a way forward.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ from factory_cli import untracked
 from factory_cli.common import FactoryError
 
 SKIPPED_SHOWN = 20
+FROZEN, UNFROZEN = "frozen", "unfrozen"  # the notes on a run that say which lock its examples have, or that it was taken off
 
 
 def _last_pass(history: list) -> int:
@@ -82,8 +87,19 @@ def bind(project: Path, base: str, head: str | None = None) -> dict:
     return {**bound, "skipped": skipped[:SKIPPED_SHOWN]} if skipped else bound
 
 
+def judged_by(record: dict) -> str | None:
+    """The lock a run is judged by, as its latest note names it. None once the lock was taken off, and for a run from
+    before such notes: that one is judged by what the tree holds, as it always was."""
+    for entry in reversed(record.get("history") or []):
+        detail = entry.get("detail")
+        if isinstance(detail, dict) and "lock" in detail:
+            return detail["lock"]
+    return None
+
+
 def check(project: Path, record: dict, head: str | None = None) -> dict:
-    """Refuse unless the patch at head (or the working tree) is the one the latest pass verified."""
+    """Refuse unless the patch at head (or the working tree) is the one the latest pass verified, by the examples the run
+    is judged by now."""
     history = record.get("history") or []
     index = _last_pass(history)
     bound = (history[index].get("detail") or {}).get("binding") if index >= 0 else None
@@ -91,6 +107,9 @@ def check(project: Path, record: dict, head: str | None = None) -> dict:
     if not isinstance(bound, dict) or not bound.get("diff_sha256"):
         raise FactoryError("unbound_verdict", f"run '{ticket}' has no pass verdict bound to a patch; "
                            f"run factory verify {ticket} again")
+    if "lock" in bound and judged_by(record) not in (None, bound["lock"]):
+        raise FactoryError("unbound_verdict", f"the examples of '{ticket}' were frozen after its last pass, so that pass was "
+                           f"not judged by them; run factory verify {ticket} again")
     now = bind(project, str(record["base_sha"]), head)
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
         raise FactoryError("patch_changed", f"the patch changed after verify passed ({_difference(bound, now)}); "

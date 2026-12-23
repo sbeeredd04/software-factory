@@ -197,6 +197,9 @@ def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: 
         found = trailers.patch_digest(ctx, base_sha, less=untracked.NOT_MADE)
         lay = untracked.tests(ctx.project)  # nor are the tests a person left there untracked (verify_judge._lay_there)
         _event(record, "created", {"branch": branch, "base_sha": base_sha, "found": found, **({"lay_there": lay} if lay else {})})
+        frozen = tickets.lock_id(ctx, ticket)
+        if frozen:  # frozen before its run: the lock the run is judged by (binding.judged_by)
+            _event(record, binding.FROZEN, {"lock": frozen})
         return _save(ctx, record)
 
 
@@ -350,9 +353,10 @@ def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:
 
 
 def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
-    """The patch a verdict covers. A pass without one could never land or seal, so it is refused here."""
+    """The patch a verdict covers, and the lock it was judged by. A pass without the patch could never land or seal, so it
+    is refused here."""
     try:
-        return binding.bind(ctx.project, str(record["base_sha"]))
+        return {**binding.bind(ctx.project, str(record["base_sha"])), "lock": tickets.lock_id(ctx, record["ticket"])}
     except FactoryError as exc:
         if outcome == "pass":
             raise FactoryError("unbound_verdict", f"no pass is recorded for run '{record['ticket']}': the patch "

@@ -16,7 +16,7 @@ from collections.abc import Callable
 from contextlib import nullcontext, suppress
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, follow, lanes, leftovers, runs, shell, tickets, unmerged
+from factory_cli import binding, example_files, fair_base, follow, lanes, leftovers, runs, shell, tickets, unmerged
 from factory_cli.common import Context, FactoryError, git_names, read_json, shown
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example, state_rel
 from factory_cli.verify_shell import clip
@@ -200,7 +200,7 @@ def _undo(ctx: Context, ticket: str) -> dict:
     if record and (judged or runs.approved(record) or record.get("phase") not in ("ground", "intake", "plan", "build")):
         raise FactoryError("already_frozen", f"the examples of {ticket} stay as they were approved or verified")
     if record:
-        runs.note(ctx, ticket, "unfrozen", {"files": read_json(lock).get("files")})
+        runs.note(ctx, ticket, binding.UNFROZEN, {"files": read_json(lock).get("files"), "lock": None})
     lock.unlink()
     return {"ticket": ticket, "frozen": False}
 

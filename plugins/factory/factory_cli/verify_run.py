@@ -285,6 +285,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     runs._check_session(ctx, ticket, session)
     unmerged.require_branch(ctx, record)  # before anything is judged or moved: this tree may be another run's
     unmerged.require_ticket(ctx, ticket)
+    tickets.require_lock(ctx, record)
     if record["phase"] == "integrate":
         record = _reopen(ctx, ticket, session, record)
     if record["phase"] not in ("build", "verify"):

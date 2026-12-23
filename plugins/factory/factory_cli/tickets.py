@@ -18,9 +18,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from factory_cli import runs
+from factory_cli import binding, runs
 from factory_cli.context import parse_frontmatter
-from factory_cli.common import Context, FactoryError, read_json, write_json
+from factory_cli.common import Context, FactoryError, read_json, shown, write_json
 
 LOCK_NAME = "examples.lock"
 EXAMPLES = "examples"
@@ -60,6 +60,26 @@ def ticket_dir(ctx: Context, ticket: str) -> Path:
 
 def lock_path(ctx: Context, ticket: str) -> Path:
     return ticket_dir(ctx, ticket) / LOCK_NAME
+
+
+def lock_id(ctx: Context, ticket: str) -> str | None:
+    """What names the lock in this tree: a digest of examples.lock. None when the ticket is not frozen here."""
+    path = lock_path(ctx, ticket)
+    return _sha256(path) if path.is_file() else None
+
+
+def require_lock(ctx: Context, record: dict) -> None:
+    """Refuse to judge a run while the tree lacks the lock its examples were frozen with (binding.judged_by): put away,
+    left on another branch or deleted, the ticket would pass for one that was never frozen."""
+    ticket = record["ticket"]
+    held, here = binding.judged_by(record), lock_id(ctx, ticket)
+    if held in (None, here):
+        return
+    what = "is not in this tree" if here is None else "in this tree is another one"
+    raise FactoryError("ticket_missing", f"run '{ticket}' is judged by the examples that were frozen for it, and their {LOCK_NAME} "
+                       f"{what}. Bring {shown(ctx, ticket_dir(ctx, ticket))} back as it was frozen, out of the stash it was put "
+                       "into (git stash list) or from the branch or copy that has it, then run the command again. If nothing has "
+                       "it any more, park the run with that as its question. Nothing was judged and no attempt is spent")
 
 
 def _sha256(path: Path) -> str:
@@ -130,19 +150,12 @@ def _check_cases(ticket: str, files: dict[str, str]) -> None:
         )
 
 
-def _load_run(ctx: Context, ticket: str) -> dict[str, Any] | None:
-    loader = getattr(runs, "load", None)
-    if loader is not None:
-        return loader(ctx, ticket)
-    path = ctx.state / "runs" / f"{ticket}.json"
-    return read_json(path) if path.is_file() else None
-
-
 def _check_refreeze(ctx: Context, ticket: str) -> None:
-    if not lock_path(ctx, ticket).exists():
-        return
-    record = _load_run(ctx, ticket)
+    record = runs.load(ctx, ticket)
     if record is None or record.get("phase") == "intake":
+        return
+    require_lock(ctx, record)  # frozen for this run, and that lock is out of the tree: no other one takes its place
+    if not lock_path(ctx, ticket).exists():
         return
     raise FactoryError(
         "already_frozen",
@@ -209,11 +222,14 @@ def freezable(ctx: Context, ticket: str) -> dict[str, str]:
 
 
 def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed."""
+    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed.
+    A run that exists notes the lock it is judged by from here on; one that begins later notes it then (runs.create)."""
     files = freezable(ctx, ticket)
     seen = {} if red is None else {"red_at_freeze": red}
     kind = meta(ctx, ticket)["kind"]
     write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "kind": kind, "files": files, **seen})
+    if runs.load(ctx, ticket) is not None:
+        runs.note(ctx, ticket, binding.FROZEN, {"lock": lock_id(ctx, ticket)})
     return {"ticket": ticket, "files": files}
 
 

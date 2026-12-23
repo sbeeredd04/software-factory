@@ -81,14 +81,15 @@ def retire(ctx: Context, ticket: str, example: str, entry: str, session: str) ->
     owner, _, name = example.partition("/")
     rel = f"{tickets.EXAMPLES}/{name.removeprefix(f'{tickets.EXAMPLES}/')}"
     record = runs.load(ctx, tickets.validate_id(owner))
-    if record is None or rel not in tickets.hash_examples(tickets.ticket_dir(ctx, owner)):
+    lock = tickets.lock_id(ctx, owner)
+    if record is None or not lock or rel not in tickets.hash_examples(tickets.ticket_dir(ctx, owner)):
         raise FactoryError("not_found", f"no run of {owner} has a frozen example {rel}; name it as <ticket>/<file>")
     ruling = {known["id"]: known for known in _newer(ctx, record)}.get(entry)
     if ruling is None:
         raise FactoryError("no_ruling", f"{entry} is not a principle, decision or preference in force that is newer than the run of "
                            f"{owner}; a frozen example gives way only to what the director ruled since")
     runs._check_session(ctx, runs._check_ticket(ticket), session)  # the run at work, whose report lists it
-    event = {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket}
+    event = {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket, "lock": lock}  # the lock holds, less this one
     instead = _taken_back(ctx, owner, event)
     if instead is not None:
         raise FactoryError("no_ruling", f"the director struck this retirement from the list of {ticket}: {instead}")
