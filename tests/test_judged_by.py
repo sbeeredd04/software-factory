@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
-from test_lean import DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
+from test_lean import DISCRIMINATING, TICKET, begin, example, setup_committed
 from test_seal_completes import history, seal, verify
 
 FOLDER = f".factory/tickets/{TICKET}"
@@ -136,6 +136,22 @@ def test_the_verify_after_the_freeze_runs_the_examples_on_the_change(cli, projec
     change(project, {"value.txt": "new\n"})
     assert verify(cli, project)[1]["verdict"] == "pass"
     assert seal(cli, project)[1]["phase"] == "done"
+
+
+def test_a_lock_that_cannot_be_read_refuses_before_the_pass_goes(cli, project: Path):
+    """A refusal changes nothing: verify reads the lock before it takes a verified run back to build."""
+    frozen(cli, project)
+    change(project, {"value.txt": "new\n"})
+    assert verify(cli, project)[1]["verdict"] == "pass"
+    (project / "value.txt").write_text("new\nmore\n", encoding="utf-8")  # the pass no longer covers the patch
+    path = project / ".factory" / "runs" / f"{TICKET}.json"
+    old = run(project)
+    old["history"] = [entry for entry in old["history"] if entry["event"] != "frozen"]  # a run from before the notes
+    path.write_text(json.dumps(old), encoding="utf-8")
+    (project / FOLDER / "examples.lock").write_text('{"schema": 1}', encoding="utf-8")
+    code, data = verify(cli, project)
+    assert (code, data["error"]["code"]) == (1, "corrupt_json"), data
+    assert run(project) == old
 
 
 def test_a_pass_is_bound_to_the_lock_it_was_judged_by(cli, project: Path):

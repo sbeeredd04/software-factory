@@ -309,7 +309,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     evidence: list[dict] = []
     if recovered is not None:
         evidence.append(_item("base-revert", "", "skipped", fair_base.told(recovered)))
-    evidence.extend(filter(None, [locked]))
+    if locked:
+        evidence.append(locked)
     if locked and locked["result"] == "fail":
         return _finish(ctx, ticket, session, "mismatch", evidence, list(tier_result["reasons"]))
 
@@ -373,7 +374,7 @@ def _lock_item(ctx: Context, ticket: str) -> dict | None:
         if exc.code != "no_lock":
             raise
         return _item("verify-lock", command, "skipped", "no examples.lock")
-    mismatches = ", ".join(f"{item.get('path')} {item.get('reason')}" for item in lock.get("mismatches", []))
+    mismatches = ", ".join(f"{found.get('path')} {found.get('reason')}" for found in lock.get("mismatches", []))
     return None if lock["ok"] else _item("verify-lock", command, "fail", mismatches or "mismatch")
 
 
