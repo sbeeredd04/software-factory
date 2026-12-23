@@ -181,14 +181,13 @@ def _require_clean(ctx: Context, target: Path, into: str) -> None:
 
 def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
     """T1 on the merged tree, this ticket included, then the affected features (AD-17) and the whole suite when it is quick."""
-    active, _pending = regress.partition(tctx, exclude=(ticket,))
-    if (tickets.ticket_dir(tctx, ticket) / tickets.LOCK_NAME).is_file():
-        active.append(ticket)
-    bad = regress.mismatched(tctx, active)
+    active, pending = regress.partition(tctx, exclude=(ticket,))
+    own = [ticket] if (tickets.ticket_dir(tctx, ticket) / tickets.LOCK_NAME).is_file() else []
+    bad = regress.mismatched(tctx, active + pending + own)
     if bad:
         return [item("regress-lock", "factory regress", "fail", "; ".join(bad))]
-    evidence = regress.run_cases(tctx, active, min(verify_run.EXAMPLE_TIMEOUT, timeout))
-    base = verify_run._Base(tctx, ticket, tip)
+    base, limit = verify_run._Base(tctx, ticket, tip), min(verify_run.EXAMPLE_TIMEOUT, timeout)
+    evidence = regress.run_cases(tctx, active, limit, base, pending) + regress.run_cases(tctx, own, limit)  # its own must hold
     evidence += feature_select.verify_evidence(tctx, base, timeout)
     return evidence + (verify_run._quick_suite(tctx, base, timeout, {}) if verify_run._outcome(evidence) == "pass" else [])
 
