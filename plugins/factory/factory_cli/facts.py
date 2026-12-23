@@ -415,14 +415,19 @@ def runner_of(command: str, root: Path | None = None) -> str:
     for word in ("jest", "vitest", "mocha", "eslint", "ruff", "flake8"):
         if re.search(rf"(?:\A|\s|/){word}(?:\s|\Z)", text):
             return word
-    if root is not None and words and words[0] in ("npm", "yarn", "pnpm"):
-        doc = package_json(root) or {}
-        scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
-        key = words[1] if len(words) > 1 and words[1] != "run" else (words[2] if len(words) > 2 else "")
-        script = scripts.get(key)
-        if isinstance(script, str):
-            return _node_runner(script)
-    return "unknown"
+    script = _npm_script(command, root)
+    return _node_runner(script) if script is not None else "unknown"
+
+
+def _npm_script(command: str, root: Path | None) -> str | None:
+    """The package.json script that an npm, yarn or pnpm command runs; None for any other command, or when it names none."""
+    words = command.split()
+    if root is None or not words or words[0] not in ("npm", "yarn", "pnpm"):
+        return None
+    doc = package_json(root) or {}
+    scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
+    script = scripts.get(words[1] if len(words) > 1 and words[1] != "run" else (words[2] if len(words) > 2 else ""))
+    return script if isinstance(script, str) else None
 
 
 _SCRIPT = {suffix for suffix, language in LANGUAGES.items() if language in ("javascript", "typescript")} | {".mts", ".cts"}
@@ -430,9 +435,15 @@ _TAKES = {"pytest": {".py"}, "unittest": {".py"}, "go": {".go"}, "cargo": {".rs"
           **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _SCRIPT)}
 
 
+_CHAIN = re.compile(r"&&|\|\||[;|]|(?<![<>])&(?!>)")  # what puts a second command behind the first; 2>&1 does not
+
+
 def takes(command: str, path: str, root: Path | None = None) -> bool:
     """Whether the runner of a test command takes test files of this language: node --test loads no .py file, so its green
-    run says nothing of one. A command whose words do not name its runner, as make or a script, may run anything."""
+    run says nothing of one. A command that may run anything stands for every file: one whose words do not name its runner,
+    as make or a script, and one that calls more than its runner, as `jest && sh test/run.sh`, itself or in its npm script."""
+    if _CHAIN.search(command) or _CHAIN.search(_npm_script(command, root) or ""):
+        return True
     suffixes = _TAKES.get(runner_of(command, root))
     return suffixes is None or PurePosixPath(path).suffix.lower() in suffixes
 

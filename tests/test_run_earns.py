@@ -142,9 +142,12 @@ def test_a_run_that_is_red_on_the_change_stays_when_another_command_earns_the_pa
     (["npx jest", "cargo test"], {"tests/test_a.py": [], "web/a.test.ts": ["npx jest"]}),
     (["npm test"], {"tests/test_a.py": [], "web/a.test.ts": ["npm test"]}),  # its script is node --test
     (["make test"], {"tests/test_a.py": ["make test"], "web/a.test.ts": ["make test"]}),  # nothing says what it runs
+    (["node --test && sh tests/run.sh"], {"tests/run.sh": ["node --test && sh tests/run.sh"]}),  # more than its runner
+    (["yarn both"], {"tests/run.sh": ["yarn both"]}),
+    (["node --test 2>&1"], {"tests/test_a.py": []}),
 ])
 def test_a_command_stands_only_for_test_files_of_the_language_its_runner_takes(tmp_path: Path, commands: list[str], tries: dict):
-    (tmp_path / "package.json").write_text(PACKAGE % '"test": "node --test"')
+    (tmp_path / "package.json").write_text(PACKAGE % '"test": "node --test", "both": "jest && sh tests/run.sh"')
     assert _tries(commands, list(tries), tmp_path) == tries
 
 
