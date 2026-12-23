@@ -147,8 +147,9 @@ director sign-off.
     passed without its examples. A pass is bound to that lock as to its patch, so `seal` and `land` refuse one that is older than the
     freeze (`unbound_verdict`). A `verify` that refuses changes nothing, where it used to take a verified run back to build first.
   - *Where a run starts.* `factory begin` starts from the work a ticket comes after, from a named branch's own tip, and after a squash or
-    rebase merge from the shared branch, also when that has gone on since (this needs git 2.38 or later). The work is the commit that
-    passed, not what was put on its branch later. Where no one commit holds all the work a ticket comes after, begin refuses and says
+    rebase merge from the shared branch, also when that has gone on since or holds a later run that contains the work (this needs git 2.38
+    or later). The work is the commit that passed, not what was put on its branch later. A ticket whose branch is only on the remote goes
+    on from there and says so (`goes_on_from`), where a second branch of that name could never be pushed. Where no one commit holds all the work a ticket comes after, begin refuses and says
     where each part is (`after_apart`). It takes no loose edits off another run's branch, whatever the phase of that run, takes a detached
     HEAD at a run's commit for that run's place, and says how many commits of the branch it was called on the new run lacks. A run is taken
     up only with its branch and its ticket: a branch that is only on the remote is cut again from there, one that is gone is refused
@@ -164,7 +165,9 @@ director sign-off.
     the run, with the work on its branch. Before, `land` and `seal` could name each other. The remote is `origin`, else the only one there
     is, for `begin`, `preflight` and `land` alike. A passed spike ends with its decision, in a lane and with a remote too. An unattended run without a remote is recorded as ready to merge without a checkout of the integration
     branch. `land` no longer blames a run for the director's `authority.toml` that is on the default branch and not yet on the integration
-    branch.
+    branch. `land --remote` asks the server first: a pull request that was merged at the commit that passed counts as landed, also when its
+    branch is gone, and nothing is pushed for it. `seal` says when the shared branch holds the work already, and names a run that was given
+    up whose commits the branch still carries.
   - *A project's first hour.* `factory setup --commit` no longer makes a first commit that leaves the project's code out, nor refuses a
     settings file the director committed or git ignores. `begin` names the way out where there is no repository or no commit, passes on
     git's own words where git refuses to work (`git_failed`), and refuses while no commit holds the project's code (`no_commit`) and from
@@ -202,8 +205,9 @@ director sign-off.
     the run and not the checkout, and an example is no longer refused for a script or an export that the change will add. One with a space
     or another special character in its name runs, and an executable `.py` runs with python. When an earlier ticket's example fails, the
     brief says how the director's words are recorded and used (`factory intent append`, `factory retire`), and only for words they gave.
-    The examples of a ticket that landed from another checkout count too, by the history of the branch: in a fresh clone nothing counted as
-    shipped, and verify and `factory next` started from nothing.
+    `verify` and `land` run the examples of every other frozen ticket, not only of those a run here calls done: in a fresh clone nothing
+    counted as shipped, a change that broke a teammate's example passed, and `factory next` handed the landed ticket out again. One that is
+    red without the change stops nothing. `factory regress` and `next` read from the history of the branch what has landed.
   - *Struck lines.* `seal`, `land` and `factory run advance` wait for a verify that began after the strike (`struck_line`). A struck line
     stays under its number with the rule that holds instead. A line struck again has one rule, and only the rule of its earlier strike
     goes out of force (`supersedes`, `stays`). The follow-up begins where the struck work is, and `strike`, `factory next` and the
@@ -272,7 +276,12 @@ director sign-off.
 
 - *Runs and branches.* A linked worktree that was set up before the main checkout hides its own runs while it is on a branch on which the main
   checkout has one. `factory begin` for a run that exists ignores `--base-sha`. An entry of the intent record that is committed on one
-  branch is on another only once the two are merged. A squash or rebase merge is recognised with git 2.38 or later.
+  branch is on another only once the two are merged. A squash or rebase merge is recognised with git 2.38 or later. A clone knows a
+  landing only by the words it leaves in the history: the kernel's merge commit, or the pull request title `<id>: ...` in a squash subject
+  or a GitHub merge commit. A rebase merge, a fast-forward or a squash under another title leaves none: `factory regress` names such a
+  ticket as not checked and `factory next` offers it again, while `verify` and `land` still catch a broken example. A ticket whose id is
+  also the first word of a squash title, such as `fix`, is taken for landed. A run that goes on from its ticket's branch on the remote
+  verifies what it adds; the commits that were there before are named by `begin` (`goes_on_from`) and not in seal's report.
 - *Setup* on a feature branch, in a repository with no remote, takes that branch for the one the repository starts from. It says so and
   names the setting.
 - *The Stop hook* takes a question for unfinished work, once, when a person has added a file since the run began.
