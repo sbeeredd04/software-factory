@@ -34,8 +34,20 @@ def kill(proc: subprocess.Popen[str]) -> None:
         pass
 
 
+RETRY = 300  # seconds; a longer limit is not spent twice, since the claim on a run lasts an hour
+
+
 def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
-    """Run one command. Timeout and a missing shell are errors, not failures of the change."""
+    """Run one command. A timeout is an error, not a failure of the change, and a verdict on it stops the run for a person:
+    the command gets a second try first, since a busy machine is the usual reason."""
+    outcome = _run_once(command, cwd, timeout, env)
+    if outcome["result"] != "error" or timeout > RETRY:
+        return outcome
+    outcome = _run_once(command, cwd, timeout, env)
+    return {**outcome, "detail": f"{outcome['detail']}, twice"} if outcome["result"] == "error" else outcome
+
+
+def _run_once(command: str, cwd: Path, timeout: int, env: dict[str, str] | None) -> dict:
     proc = subprocess.Popen(
         command,
         cwd=cwd,
