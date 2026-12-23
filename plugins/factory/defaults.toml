@@ -79,7 +79,8 @@ lint = []
 # bash timeout is longer than this, so the command returns a verdict in the foreground.
 timeout_seconds = 900
 # `factory verify` runs the change's own tests and the tests related to the changed files, then
-# the whole suite when it ends within suite_seconds (0 leaves it out).
+# the whole suite when it ends within suite_seconds (0 leaves it out). The earlier tests in reach of an edited
+# helper, expected file or test configuration are compared with the change for as long at most.
 suite_seconds = 60
 # true runs every configured test command whole, whatever it takes, as `factory verify --whole-suite` does.
 whole_suite = false
