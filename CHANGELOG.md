@@ -26,8 +26,14 @@ number covers the marketplace and every plugin in it.
   documentation, and one the agent verifies with `--same-behaviour`, which needs a test of the changed code that passes
   before and after and is a numbered line the director can strike.
 - One numbered list of choices: `factory assume` takes several at once, a line `- <choice>` each, and verify's brief asks for them before
-  seal. Agents used to put half of their choices in the closing message only, under numbers that `factory strike` does not know.
+  seal. In 14 of 28 runs the closing message had numbered choices that the record did not hold and `factory strike` did not know; with
+  the change in none, and the records hold 51 choices instead of 14 (H59).
 - A check that hits a time limit of five minutes or less gets a second try before the run parks on it.
+- The whole test suite at every verify and local landing (pending director sign-off), last and for at most
+  `checks.suite_seconds` (60; 0 leaves it out). A test that neither its name nor an import ties to the change ran nowhere before, and two
+  lanes that break each other could both land. A suite that takes longer is reported as not run and left alone for a day.
+- `factory seal` returns `say`, the text for the director: what was checked, what was not, one numbered list, the branch. The skills
+  ask for that and one to three lines on what is different now, nothing else; `body` is the same for a pull request.
 - An unattended session can no longer answer a parked question or give a run a new attempt budget; the director does.
 - `factory intent append` reads the entry from standard input when `--text` is left out, and `factory:start` records a rule
   the director says in passing before it builds, so the next session reads it (H54).
@@ -88,6 +94,10 @@ director sign-off.
 
 ### Fixed
 
+- A wrong test no longer passes in a project with no test command on record, as in one that began empty. `factory verify` ran a pytest or
+  unittest file as a plain script there, which tests nothing and exits 0, and ran no JavaScript test at all, so right work could never
+  pass. It now uses the runner the project's own files name.
+- `factory config set-checks` keeps what else `[checks]` sets. It dropped `timeout_seconds` and `whole_suite`.
 - A pull request goes into the branch the remote has: `factory seal` names it (`into`), the integration branch, or the default one
   when there is no such branch on the remote, as in most projects. The loop used to ask for `dev` there and fail.
 - A verified run can always finish. One untracked file git cannot add (a dotfile Claude Code's Linux

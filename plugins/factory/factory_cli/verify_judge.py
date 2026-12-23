@@ -240,15 +240,20 @@ def _regression(ctx: Context, ticket: str, timeout: int, base: _Base) -> list[di
     return skipped + regress.run_cases(ctx, inside, timeout, base)
 
 
+def _earned(evidence: list[dict]) -> bool:
+    """Whether some check failed on the base and passed on the change."""
+    return any(
+        item["result"] == "pass" and item["check"] not in ("test", "suite", "lint", "verify-lock")
+        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX, principle_checks.PREFIX, findings.PREFIX))
+        for item in evidence
+    )
+
+
 def _needs_discrimination(evidence: list[dict]) -> bool:
     """A pass is earned only by a check that failed on the base and passed on the change."""
     if any(item["result"] in ("fail", "error") and item["detail"] != _UNRUNNABLE for item in evidence):
         return False
-    return not any(
-        item["result"] == "pass" and item["check"] not in ("test", "lint", "verify-lock")
-        and not item["check"].startswith((regress.PREFIX, feature_select.PREFIX, principle_checks.PREFIX, findings.PREFIX))
-        for item in evidence
-    )
+    return not _earned(evidence)
 
 
 def _outcome(evidence: list[dict]) -> str:

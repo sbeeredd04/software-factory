@@ -21,7 +21,7 @@ import re
 import shlex
 from pathlib import Path, PurePosixPath
 
-from factory_cli import config, fair_base
+from factory_cli import config, facts, fair_base
 from factory_cli.common import Context, FactoryError
 
 _PY_TEST = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
@@ -30,12 +30,12 @@ _WORD = re.compile(r"\w+")
 
 
 def commands(ctx: Context, key: str) -> list[str]:
-    """The configured [checks] commands under key, blanks and non-strings dropped."""
+    """The configured [checks] commands under key, blanks and non-strings dropped. With no test command on record, as in a
+    project that began empty, the ones its own files name: a pytest file run as a plain script tests nothing and exits 0."""
     checks = config.load(ctx).get("checks", {})
     listed = checks.get(key, []) if isinstance(checks, dict) else []
-    if not isinstance(listed, list):
-        return []
-    return [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()]
+    found = [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()] if isinstance(listed, list) else []
+    return found or (facts.test_commands(ctx.project) if key == "test" else [])
 
 
 def whole_suite(ctx: Context, asked: bool) -> bool:

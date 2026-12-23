@@ -33,8 +33,9 @@ again only after a change; each run reruns every check and a fail spends an atte
 - `overturned` not empty: earlier tests that passed before this change and fail now, read by their old
   text; you rewrote or deleted them. If the ticket does not ask for that, keep the old behaviour,
   commit and verify again. If it does, go on: the report shows each line by number.
-- `test` `skipped` with `--whole-suite` in the detail: only the change's and related tests
-  ran; add `--whole-suite` only when the ticket asks for a full run.
+- `suite`: the whole test suite, run last when it ends within `checks.suite_seconds`, so there is no need to run it by
+  hand. `skipped`: it does not, and only the change's and related tests ran; add `--whole-suite` only when the ticket asks
+  for a full run.
 - Detail "scope fell back to the configured command": the runner cannot be aimed at files and
   ran whole; read it as usual.
 - A check that passed on the base does not discriminate; never weaken the example to pass.

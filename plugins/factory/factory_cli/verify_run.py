@@ -6,9 +6,10 @@ examples and change tests keep the change's test files there; a project check's 
 the clean base of a narrowed Go test put the tests back too.
 
 By default pytest and go test commands are aimed at the change's tests and the tests related
-to the changed files (verify_scope.py); their whole suite runs only with --whole-suite or
-checks.whole_suite. Any other runner cannot be aimed, so its configured command runs as before
-and the result says the scope fell back. The tier is computed and reported; only a protected path parks.
+to the changed files (verify_scope.py); their whole suite runs last, when it is quick (quick_suite.py),
+or whatever it takes with --whole-suite or checks.whole_suite. Any other runner cannot be aimed, so its
+configured command runs as before and the result says the scope fell back. The tier is computed and
+reported; only a protected path parks.
 
 A project check that fails on the change runs again, whole, on the base. Red there too is
 `inconclusive`: listed in the result, never a pass, never discrimination. The exception is a
@@ -30,7 +31,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, overturned, planted, principle_checks,
-    profile, proof, retire, runs, tickets, tier, verify_scope,
+    profile, proof, quick_suite, retire, runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -190,13 +191,17 @@ def _scoped_tests(
         return [_item("test", "", "skipped", "no command is configured")]
     planned, unaimed = verify_scope.aimed(commands, ctx.project, base.sha, change_tests)
     if not planned and not unaimed:
-        return [_item("test", "", "skipped", "no test is related to the changed files; the whole"
-                      " suite runs only when asked (factory verify --whole-suite)")]
+        return [_item("test", "", "skipped", "no test is related to the changed files by its name or an import")]
     evidence = _configured(ctx, "test", timeout, base, head_runs, planned + unaimed)
     for item in evidence:
         if item["command"] in unaimed:
             item["detail"] = f"{FALLBACK}; {item['detail']}"
     return evidence
+
+
+def _quick_suite(ctx: Context, base: _Base, timeout: int, head_runs: dict[str, dict]) -> list[dict]:
+    """The whole suite, last, when it is quick (quick_suite.py)."""
+    return quick_suite.evidence(ctx, head_runs, lambda command: _configured(ctx, "test", timeout, base, head_runs, [command])[0])
 
 
 def _configured(
@@ -315,10 +320,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     with lanes.mirrored(ctx, [ticket]):
         examples = _frozen_examples(ctx, base, example_timeout)
     evidence.extend(examples)
-    test_commands = [
-        cmd for cmd in config.load(ctx).get("checks", {}).get("test", [])
-        if isinstance(cmd, str)
-    ]
+    test_commands = verify_scope.commands(ctx, "test")
     ran_example = any(
         item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
         for item in examples
@@ -341,6 +343,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
     evidence.extend(enforced)
     evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
+    if not whole_suite and _outcome(evidence) == "pass":
+        evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
     outcome, undone = _outcome(evidence), None
     if outcome == "pass":  # a list for the report, never part of the verdict
         undone, compared = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)

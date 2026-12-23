@@ -32,6 +32,8 @@ PY_DEPS = ("requirements.txt", "requirements-dev.txt", "poetry.lock", "uv.lock",
 NODE_LOCKS = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml")
 NPM_DEFAULT_TEST = "no test specified"
 _SHELL_META = re.compile(r"[;&|<>`$()\n]")
+_PY_TEST_FILE = re.compile(r"(?:\A|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
+_PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
     r"\A(?:python3? -m (?:pytest|unittest)|pytest|npm (?:test|run [\w:.-]+)|yarn [\w:.-]+|pnpm (?:run )?[\w:.-]+"
     r"|go (?:test|vet)|cargo (?:test|clippy)|make [\w.-]+|ruff check|flake8|mypy|npx (?:eslint|jest|vitest)"
@@ -145,6 +147,16 @@ def _node(root: Path, files: list[str]) -> list[dict]:
     return found
 
 
+def _node_tests(root: Path, files: list[str]) -> list[dict]:
+    """Node's own runner, for tests written for it in a project whose package.json names no test script."""
+    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
+    if isinstance(script, str) and NPM_DEFAULT_TEST not in script:
+        return []
+    tests = [name for name in files if re.search(r"\.test\.[cm]?js\Z|(?:\A|/)test/[^/]+\.[cm]?js\Z", name)
+             and "node:test" in (read_text(root / name) or "")]
+    return [_candidate("test", "node --test", "node-test", f"{tests[0]}:1", [])] if tests else []
+
+
 def _pytest_source(root: Path, files: list[str]) -> str | None:
     for name, marker in (("pytest.ini", "[pytest]"), ("pyproject.toml", "[tool.pytest"),
                          ("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):
@@ -251,9 +263,21 @@ def _ci_candidates(steps: list[dict], have: set[str]) -> list[dict]:
 
 def candidates(root: Path, files: list[str] | None = None) -> list[dict]:
     files = git_files(root) if files is None else files
-    found = [*_python(root, files), *_node(root, files), *_other(root, files)]
+    found = [*_python(root, files), *_node(root, files), *_node_tests(root, files), *_other(root, files)]
     have = {item["command"] for item in found}
     return found + _ci_candidates(ci_steps(root, files), have)
+
+
+def test_commands(root: Path) -> list[str]:
+    """What runs the project's tests by its own files, when no command is on record. A make target or a CI step may do more
+    than test, npm's placeholder script does nothing, and a Python file of bare asserts is a script: none of them counts."""
+    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
+    placeholder = isinstance(script, str) and NPM_DEFAULT_TEST in script
+    files = git_files(root)
+    collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in files if _PY_TEST_FILE.search(name))
+    found = [*(_python(root, files) if collected else []), *([] if placeholder else _node(root, files)),
+             *_node_tests(root, files), *_other(root, files)]
+    return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
 
 
 def runner_of(command: str, root: Path | None = None) -> str:

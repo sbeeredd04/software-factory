@@ -11,16 +11,18 @@ from factory_cli import findings
 from factory_cli.common import FactoryError
 from test_land import TIMEOUT, integration, record, start
 
-CHECK = "python3 -m pytest -q tests/test_value.py"
+CHECK = "python3 -m pytest -q review/value.py"
 VALUE_TEST = ("from pathlib import Path\n\n\ndef test_value_is_not_bad():\n"
               "    path = Path('value.txt')\n    assert not path.exists() or path.read_text() != 'bad\\n'\n")
 
 
 def verified(cli, project: Path, files: dict[str, str]) -> Path:
-    """A lane whose change verified to a pass (phase integrate), with tests/test_value.py on the base."""
+    """A lane whose change verified to a pass (phase integrate). review/value.py holds a rule that no runner collects, so the
+    suite does not see it broken."""
     integration(cli, project)
-    (project / "tests").mkdir()
-    (project / "tests" / "test_value.py").write_text(VALUE_TEST, encoding="utf-8")
+    for folder in ("review", "tests"):
+        (project / folder).mkdir()
+    (project / "review" / "value.py").write_text(VALUE_TEST, encoding="utf-8")
     (project / "tests" / "test_red.py").write_text("def test_red():\n    assert False\n", encoding="utf-8")
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "value test")
