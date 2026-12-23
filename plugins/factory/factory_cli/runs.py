@@ -407,6 +407,13 @@ def log_event(ctx: Context, ticket: str, session: str, event: str, detail: objec
         return _save(ctx, record)
 
 
+def note(ctx: Context, ticket: str, event: str, detail: object) -> dict:
+    """Append one history event for the director, who holds no claim (factory strike)."""
+    with _open_record(ctx, ticket) as record:
+        _event(record, event, detail)
+        return _save(ctx, record)
+
+
 def list_runs(ctx: Context) -> list[dict]:
     folder = runs_dir(ctx)
     if not folder.is_dir():

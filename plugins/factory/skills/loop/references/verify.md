@@ -23,7 +23,8 @@ again only after a change; each run reruns every check and a fail spends an atte
     LIMITS
     ```
 
-    The report and the pull request show them, and the director strikes what is not wanted. A list
+    The report and the pull request show them by number, and the director strikes what is not wanted
+    (`factory strike`). A list
     stands until the next verify, so record it after the last one; the one word `none` says that no
     limit is left.
   - A verify that only took limits out needs no second reader: record what is left.

@@ -2,7 +2,8 @@
 
 The assumption goes in the run's history as an `assumption` event. Three places show it to the
 director, whose reading of the list stands in for the question: the summary of seal's report, the
-body of the pull request `land --remote` opens, and `factory assumed`, which lists every run's.
+body of the pull request `land --remote` opens, and `factory assumed`, which lists every run's. Each
+line has a number, and `factory strike` (strike.py) takes a line back by that number.
 Class-I actions are never assumed: they are asked (factory authority show).
 
 The words come on stdin: in double quotes on the command line a shell would run what stands between
@@ -27,6 +28,7 @@ from factory_cli.common import Context, FactoryError, parse_time
 
 EVENT = "assumption"
 LIMITS = "limits"
+STRUCK = "struck"  # the director took a line back (strike.py)
 DUE = "limits_due"  # verify asked for a list of limits
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
@@ -78,11 +80,25 @@ def texts(record: dict, limit: bool = False) -> list[str]:
     return [entry["text"] for entry in (_limits(record) if limit else _assumptions(record))]
 
 
+def lines(record: dict) -> list[dict]:
+    """What the run decided alone as {n, at, text, limit}, numbered as the report shows it: what it assumed, then the
+    limits it adds. A line the director struck also says what holds instead."""
+    struck = {entry["detail"]["text"]: entry["detail"]["instead"] for entry in record.get("history") or []
+              if entry.get("event") == STRUCK}
+    said = [(entry, False) for entry in _assumptions(record)] + [(entry, True) for entry in _limits(record)]
+    return [{"n": n, **entry, "limit": limit, **({"struck": struck[entry["text"]]} if entry["text"] in struck else {})}
+            for n, (entry, limit) in enumerate(said, 1)]
+
+
 def sentence(record: dict) -> str:
     """What seal's summary says; empty when the run assumed nothing and added no limit."""
-    limits = texts(record, limit=True) or ["not listed"] * missing(record)  # nobody looked is not nothing found
-    said = (("Assumed", texts(record)), ("Limits added", limits))
-    return "".join(f" {name}: {'; '.join(text.rstrip('.') for text in lines)}." for name, lines in said if lines)
+    said = ""
+    for name, limit in (("Assumed", False), ("Limits added", True)):
+        found = [f"{line['n']}. {line['text'].rstrip('.')}" for line in lines(record) if line["limit"] == limit]
+        if limit and not found and missing(record):
+            found = ["not listed"]  # nobody looked is not nothing found
+        said += f" {name}: {'; '.join(found)}." if found else ""
+    return said + (" The director changes one by striking its number." if lines(record) else "")
 
 
 def _plain(text: str) -> str:
@@ -94,12 +110,16 @@ def _plain(text: str) -> str:
 
 def paragraphs(record: dict) -> list[str]:
     """The lines a pull request body opens with; none when the run assumed nothing and added no limit."""
-    said = (("Assumed, instead of asking:", texts(record)), ("Limits this change adds:", texts(record, limit=True)))
+    body: list[str] = []
+    for name, limit in (("Assumed, instead of asking:", False), ("Limits this change adds:", True)):
+        found = [f"{line['n']}. {_plain(line['text'])}" for line in lines(record) if line["limit"] == limit]
+        body += [name, "", *found, ""] if found else []
+    body += ["The director changes one by striking its number, in a review or in a session.", ""] if body else []
     unlisted = ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""] * missing(record)
-    return [line for name, lines in said if lines for line in (name, "", *(f"- {_plain(text)}" for text in lines), "")] + unlisted
+    return body + unlisted
 
 
-def _given() -> str:
+def given() -> str:
     """The words on standard input, which no shell reads; none at a terminal."""
     return "" if sys.stdin.isatty() else sys.stdin.read()
 
@@ -115,9 +135,9 @@ def _listed(given: str) -> list[str]:
 
 def _assume(args: argparse.Namespace, ctx: Context) -> dict:
     if args.limits:
-        event, detail = LIMITS, {"limits": _listed(_given())}
+        event, detail = LIMITS, {"limits": _listed(given())}
     else:
-        event, detail = EVENT, {"text": ask.one_line(_given() if args.text is None else args.text)}
+        event, detail = EVENT, {"text": ask.one_line(given() if args.text is None else args.text)}
         if not detail["text"]:
             raise FactoryError("invalid_assumption", f"give the assumption on standard input: factory assume {args.ticket} "
                                f"--session {args.session} <<'TEXT', the words on the next line, then TEXT")
@@ -141,9 +161,10 @@ def _since(value: str | None) -> str:
 def _assumed(args: argparse.Namespace, ctx: Context) -> dict:
     since, found = _since(args.since), []
     for record in runs.list_runs(ctx):
-        assumptions, limits = ([entry for entry in entries if entry["at"] >= since]
-                               for entries in (_assumptions(record), _limits(record)))
-        if assumptions or limits:
+        recent = [line for line in lines(record) if line["at"] >= since]
+        assumptions, limits = ([{key: value for key, value in line.items() if key != "limit"} for line in recent if line["limit"] == limit]
+                               for limit in (False, True))
+        if recent:
             found.append({"ticket": record["ticket"], "phase": record["phase"], "assumptions": assumptions, "limits": limits})
     return {"runs": sorted(found, key=lambda run: max(e["at"] for e in run["assumptions"] + run["limits"]), reverse=True)}
 

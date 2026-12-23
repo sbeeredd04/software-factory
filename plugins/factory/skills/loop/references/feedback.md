@@ -17,6 +17,7 @@ matching `headRefName` to a `branch` in `factory run list`. None open or merged:
 ## 3. Judge each comment
 
 - A real defect or an in-scope change: accept into the fix.
+- A numbered line of the body called wrong, by the director: `factory strike` (`factory:start`, step 5).
 - New scope, against an active principle, or wrong about the code: reply in one or two lines,
   `gh pr comment <n> --body-file - <<'FACTORY_REPLY'`, the reply, then `FACTORY_REPLY`.
 - New scope the reviewer insists on: one question to the director (`escalate.md`).

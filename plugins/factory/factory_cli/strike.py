@@ -1,0 +1,92 @@
+"""`factory strike`: the director takes back one line of what a run decided alone (paper 8).
+
+A run's report, its pull request and `factory assumed` number what the run assumed and the limits it adds. That list
+stands in for a question only if an answer to it is carried out. strike marks the line on the run, records the rule that
+holds instead as a decision, and says where the rework goes: into the run itself while it is open, else into a follow-up
+ticket on the same branch, which takes every line struck before its own run starts. In the lab one reading of the closing
+list by somebody who knows the rules, and one rework, took 72 unattended runs from 23 right to 58 (H51).
+
+It is the director's act, so an unattended session is refused. No claim is needed: a finished run has none.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+
+from factory_cli import ask, assume, intent, project, runs, tickets, unmerged
+from factory_cli.common import Context, FactoryError, atomic_write
+
+FINISHED = ("report", "done", "closed")  # a run here takes no more work; the follow-up does
+_TICKET = """---
+kind: feature
+---
+
+Take back what {of} decided alone.
+
+{lines}
+
+Hold each rule everywhere the change of {of} touches, and look for the same decision in other places: change it there
+too, or name the place and why it stays.
+
+lane: fast
+"""
+
+
+def _follow_up(ctx: Context, ticket: str) -> str:
+    """The first {ticket}-fix-{k} that has no run yet, so lines struck together are one piece of work."""
+    k = 1
+    while runs.load(ctx, f"{ticket[:110]}-fix-{k}") is not None:
+        k += 1
+    return f"{ticket[:110]}-fix-{k}"
+
+
+def _write_ticket(ctx: Context, record: dict, follow: str) -> None:
+    struck = [e["detail"] for e in record["history"] if e.get("event") == assume.STRUCK and e["detail"].get("ticket") == follow]
+    said = "\n".join(f"- It decided: {d['text'].rstrip('.')}. The rule is: {d['instead'].rstrip('.')}." for d in struck)
+    path = tickets.ticket_dir(ctx, follow) / tickets.TICKET_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(path, _TICKET.format(of=record["ticket"], lines=said))
+
+
+def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> str:
+    if follow is None:
+        return (f"{record['ticket']} is still open: hold the rule on its branch {record['branch']}, commit, then "
+                f"factory verify {record['ticket']} --session {session}")
+    here = subprocess.run(["git", "-C", str(ctx.project), "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+    waits = any(held["ticket"] == record["ticket"] for held in unmerged.held(ctx, follow, "HEAD"))
+    same = f" --branch {record['branch']}" if here == record["branch"] and waits else ""  # the same pull request
+    return f"factory begin {follow} --session {session}{same}"
+
+
+def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -> dict:
+    if project.unattended(ctx):
+        raise FactoryError("attended_only", "a line is struck by the director, in their own session, not in an unattended one")
+    record = runs.load(ctx, runs._check_ticket(ticket))
+    if record is None:
+        raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
+    lines = {line["n"]: line["text"] for line in assume.lines(record)}
+    if number not in lines:
+        listed = "; ".join(f"{n}. {text}" for n, text in lines.items()) or "nothing"
+        raise FactoryError("no_such_line", f"{ticket} has no line {number}; it decided alone: {listed}")
+    if not instead:
+        raise FactoryError("invalid_strike", f"give the rule that holds instead on standard input: factory strike {ticket} "
+                           f"{number} --session {session} <<'TEXT', the rule on the next line, then TEXT")
+    follow = _follow_up(ctx, ticket) if record["phase"] in FINISHED else None
+    record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow})
+    known = next((e["id"] for e in intent.current(intent.read_entries(ctx))[0] if e.get("text") == instead), None)
+    entry = known or intent.append(ctx, "decision", instead)["id"]
+    if follow:
+        _write_ticket(ctx, record, follow)
+    return {"ticket": ticket, "struck": lines[number], "instead": instead, "entry": entry, "follow_up": follow,
+            "next_step": _next_step(ctx, record, follow, session)}
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `strike ID N --session S`; the rule that holds instead is read from stdin."""
+    parser = sub.add_parser("strike", help="take back one numbered line of what a run decided alone; the rule that holds "
+                            "instead, fit to publish, is read from stdin")
+    parser.add_argument("ticket")
+    parser.add_argument("number", type=int, help="the line's number in the report, the pull request or factory assumed")
+    parser.add_argument("--session", required=True, help="this session's id, used in the next command")
+    parser.set_defaults(func=lambda args, ctx: strike(ctx, args.ticket, args.number, ask.one_line(assume.given()), args.session))

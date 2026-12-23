@@ -69,8 +69,11 @@ on the base and passes on the change (none: verify fails `discriminate`). On beg
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
 
-Only verify's verdict means done. Report seal's `report.summary` whole, branch, any other
-assumption, "also:" lines, inconclusive checks, what is open.
+Only verify's verdict means done. Report seal's `report.summary` whole, any other
+assumption, "also:" lines, inconclusive checks, what is open. The director says a listed number
+is wrong, now or in a later session: `factory strike <id> <n> --session <session> <<'TEXT'`, on the
+next line the rule that holds instead, fit to publish, then `TEXT`. Check that `struck` is the
+line they meant and do its `next_step`; a `follow_up` ticket goes through these steps from step 2.
 
 **6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so,
 take it from step 1 with `factory begin <id> --session <session>` and no `--ask` (begin reads

@@ -220,7 +220,7 @@ def test_a_limit_that_stays_is_in_the_summary_beside_the_assumptions(cli, projec
     assert verify(cli, project)[0] == 0
     record_limits(cli, project, CAP)
     report = seal(cli, project)[1]["report"]
-    assert f"Assumed: {ONE}. Limits added: {CAP}." in report["summary"]
+    assert f"Assumed: 1. {ONE}. Limits added: 2. {CAP}." in report["summary"]
     assert (report["assumptions"], report["limits"]) == ([ONE], [CAP])
 
 
@@ -228,7 +228,9 @@ def test_a_pull_request_lists_limits_under_their_own_heading(cli, project: Path,
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     record_limits(cli, lane, CAP, ticket="t1", session="t1")
     data = remote_land(cli, lane, env)[1]
-    assert body(tmp_path).splitlines() == ["Limits this change adds:", "", f"- {CAP}", "", *data["trailers"]]
+    assert body(tmp_path).splitlines() == [
+        "Limits this change adds:", "", f"1. {CAP}", "",
+        "The director changes one by striking its number, in a review or in a session.", "", *data["trailers"]]
 
 
 def test_assumed_lists_limits_apart(cli, project: Path):

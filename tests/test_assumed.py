@@ -38,7 +38,7 @@ def test_the_summary_says_what_was_assumed(cli, project: Path):
     assert verify(cli, project)[0] == 0
     code, data = seal(cli, project)
     assert code == 0 and data["phase"] == "done", data
-    assert f"Assumed: {ONE}; {TWO}." in data["report"]["summary"]
+    assert f"Assumed: 1. {ONE}; 2. {TWO}. The director changes one by striking its number." in data["report"]["summary"]
     assert data["report"]["assumptions"] == [ONE, TWO]
 
 
@@ -64,7 +64,7 @@ def test_a_landed_lane_says_what_was_assumed(cli, project: Path):
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     code, data, _ = cli(lane, "seal", "t1", "--session", "t1")
     assert code == 0 and data["phase"] == "done", data
-    assert f"Assumed: {ONE}." in data["report"]["summary"]
+    assert f"Assumed: 1. {ONE}." in data["report"]["summary"]
 
 
 def test_an_unattended_pull_request_says_what_was_assumed(cli, project: Path, tmp_path: Path):
@@ -73,7 +73,7 @@ def test_an_unattended_pull_request_says_what_was_assumed(cli, project: Path, tm
     assume(cli, lane, ONE, "t1", "t1")
     code, data = remote_land(cli, lane, env, UNATTENDED)
     assert code == 0 and data["pr"] == 7, data
-    assert f"- {ONE}" in body(tmp_path).splitlines()
+    assert f"1. {ONE}" in body(tmp_path).splitlines()
 
 
 def test_the_trailers_stay_the_last_lines_of_the_pull_request(cli, project: Path, tmp_path: Path):
@@ -99,7 +99,7 @@ def test_assumed_lists_every_run_the_latest_first(cli, project: Path):
         assume(cli, start(cli, project, ticket, "true"), f"{ticket} choice", ticket, ticket, at)
     code, data = assumed(cli, project)
     assert code == 0 and [run["ticket"] for run in data["runs"]] == ["t2", "t1"], data
-    assert data["runs"][0]["assumptions"] == [{"at": "2026-01-01T00:10:00Z", "text": "t2 choice"}]
+    assert data["runs"][0]["assumptions"] == [{"n": 1, "at": "2026-01-01T00:10:00Z", "text": "t2 choice"}]
 
 
 def test_assumed_since_a_time_leaves_out_what_came_before(cli, project: Path):
@@ -132,10 +132,10 @@ def test_what_a_pull_request_says_is_plain_text(cli, project: Path, tmp_path: Pa
     assume(cli, lane, f"fixes #45 as @octocat asked <!-- hidden --> in `a_b` of {Path.home()}/app, see https://github.com/o/r/issues/9",
            "t1", "t1")
     remote_land(cli, lane, env)
-    line = next(line for line in body(tmp_path).splitlines() if line.startswith("- "))
+    line = next(line for line in body(tmp_path).splitlines() if line.startswith("1. "))
     for live in ("#45", "@octocat", "https://github.com", str(Path.home())):
         assert live not in line
-    assert line == ("- fixes #&#8203;45 as @&#8203;octocat asked \\<!-- hidden --\\> in \\`a\\_b\\` of \\~/app, "
+    assert line == ("1. fixes #&#8203;45 as @&#8203;octocat asked \\<!-- hidden --\\> in \\`a\\_b\\` of \\~/app, "
                     "see https:&#8203;//github.com/o/r/issues/9")
 
 
@@ -151,8 +151,8 @@ def test_a_file_name_is_not_a_home_folder(cli, project: Path, tmp_path: Path):
     page, other, folder = ("/".join(parts) for parts in (("src", "home", "feed.tsx"), ("..", "Users", "list.py"), ("", "home", "ada")))
     assume(cli, lane, f"at most 20 cards ({page}, {other}), as in {folder}/notes, file://{folder}/a", "t1", "t1")
     remote_land(cli, lane, env)
-    line = next(line for line in body(tmp_path).splitlines() if line.startswith("- "))
-    assert line == f"- at most 20 cards ({page}, {other}), as in \\~/notes, file:&#8203;//\\~/a"
+    line = next(line for line in body(tmp_path).splitlines() if line.startswith("1. "))
+    assert line == f"1. at most 20 cards ({page}, {other}), as in \\~/notes, file:&#8203;//\\~/a"
 
 
 def test_an_assumption_comes_on_standard_input_as_it_is_written(cli, project: Path):
