@@ -37,7 +37,7 @@ from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regress, findings, tests)
-    _Base, _frozen_examples, _item, _timeout, example_command, run_example,
+    EXAMPLE_TIMEOUT, _Base, _frozen_examples, _item, _timeout, example_command, keeps_behaviour, run_example,
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
@@ -46,9 +46,6 @@ from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and 
 )
 
 
-# Frozen examples are small scripts. A minute is enough; a hang is environment,
-# not a backgrounded command. Project checks use checks.timeout_seconds (default 15 min).
-EXAMPLE_TIMEOUT = 60
 FALLBACK = "scope fell back to the configured command (this runner cannot be aimed at files)"
 
 
@@ -268,6 +265,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
            same_behaviour: bool = False) -> dict:
     """Run the gate to completion and write the verdict. Blocks; no subagent."""
     ticket = runs._check_ticket(ticket)
+    same_behaviour = same_behaviour or keeps_behaviour(ctx, ticket)
     recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
     whole_suite = verify_scope.whole_suite(ctx, whole_suite)
     project_timeout = _timeout(ctx, timeout)

@@ -28,6 +28,11 @@ number covers the marketplace and every plugin in it.
 - One numbered list of choices: `factory assume` takes several at once, a line `- <choice>` each, and verify's brief asks for them before
   seal. In 14 of 28 runs the closing message had numbered choices that the record did not hold and `factory strike` did not know; with
   the change in none, and the records hold 51 choices instead of 14 (H59).
+- `factory freeze` runs each example once, on the code without the change, and locks nothing while one of them could never pass
+  verify: it names no command, cannot run, does not parse, holds no test or passes already (pending director sign-off). Such an
+  example used to be frozen for good, and the run parked or the ticket was closed and written again. `fails_today` says how the
+  others fail, and `--undo` unlocks them until the run changes any code.
+- A `kind: refactor` ticket can end: its examples pass before and after the change, which verify used to call a failure.
 - A check that hits a time limit of five minutes or less gets a second try before the run parks on it.
 - The whole test suite at every verify and local landing (pending director sign-off), last and for at most
   `checks.suite_seconds` (60; 0 leaves it out). A test that neither its name nor an import ties to the change ran nowhere before, and two

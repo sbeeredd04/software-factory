@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import git
+from conftest import RED, git
 
 LATER = {"FACTORY_NOW": "2026-01-01T02:00:00Z"}  # past the default 60-minute lease
 
@@ -36,8 +36,8 @@ def park(project: Path, cli, ticket: str) -> None:
 def freeze(project: Path, cli, ticket: str) -> None:
     examples = project / ".factory" / "tickets" / ticket / "examples"
     examples.mkdir(parents=True)
-    (examples / "accept-basic.md").write_text("accept\n")
-    (examples / "reject-basic.md").write_text("reject\n")
+    (examples / "accept-basic.md").write_text(RED)
+    (examples / "reject-basic.md").write_text(RED)
     code, _, out = cli(project, "freeze", ticket)
     assert code == 0, out
 

@@ -113,7 +113,8 @@ def _check_refreeze(ctx: Context, ticket: str) -> None:
     raise FactoryError(
         "already_frozen",
         f"ticket {ticket} is frozen and its run is in phase {record.get('phase')!r}; "
-        "changing examples takes a new intent entry and a new intake",
+        "changing examples takes a new intent entry and a new intake, or, before the first change to the code, factory freeze "
+        f"{ticket} --undo",
     )
 
 
@@ -160,8 +161,8 @@ def show(ctx: Context, ticket: str) -> dict[str, Any]:
     return {"ticket": ticket, **meta(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
 
 
-def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock. Refuses an invalid kind or after."""
+def freezable(ctx: Context, ticket: str) -> dict[str, str]:
+    """The hashes to freeze. Refuses an invalid kind or after, a missing example and a run that is past intake."""
     base = ticket_dir(ctx, ticket)
     meta(ctx, ticket)
     if not (base / EXAMPLES).is_dir():
@@ -169,7 +170,13 @@ def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
     files = hash_examples(base)
     _check_cases(ticket, files)
     _check_refreeze(ctx, ticket)
-    write_json(base / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files})
+    return files
+
+
+def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
+    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py)."""
+    files = freezable(ctx, ticket)
+    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files})
     return {"ticket": ticket, "files": files}
 
 
@@ -218,10 +225,6 @@ def frozen_ticket_for(ctx: Context, path: str | Path) -> str | None:
     return None
 
 
-def _cmd_freeze(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
-    return freeze(ctx, args.ticket)
-
-
 def _cmd_verify_lock(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     return verify(ctx, args.ticket)
 
@@ -231,15 +234,12 @@ def _cmd_ticket_show(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add freeze, verify-lock and ticket show."""
+    """Add verify-lock and ticket show; freeze_check.py adds freeze."""
     ticket_p = sub.add_parser("ticket", help="read a ticket's frontmatter")
     ticket_sub = ticket_p.add_subparsers(dest="ticket_command", required=True)
     show_p = ticket_sub.add_parser("show", help="print a ticket's kind, after and frozen state")
     show_p.add_argument("ticket")
     show_p.set_defaults(func=_cmd_ticket_show)
-    freeze_p = sub.add_parser("freeze", help="hash a ticket's examples into examples.lock")
-    freeze_p.add_argument("ticket")
-    freeze_p.set_defaults(func=_cmd_freeze)
     verify_p = sub.add_parser("verify-lock", help="check a ticket's examples against examples.lock")
     verify_p.add_argument("ticket")
     verify_p.set_defaults(func=_cmd_verify_lock)

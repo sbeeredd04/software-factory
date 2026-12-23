@@ -12,6 +12,10 @@ from factory_cli import (
 from factory_cli.verify_shell import item, run_shell
 from factory_cli.common import Context, FactoryError
 
+# Frozen examples are small scripts. A minute is enough; a hang is environment,
+# not a backgrounded command. Project checks use checks.timeout_seconds (default 15 min).
+EXAMPLE_TIMEOUT = 60
+
 
 def _timeout(ctx: Context, override: int | None) -> int:
     if override is not None:
@@ -106,12 +110,23 @@ def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[st
         return run_shell(command, tree, timeout, env)
 
 
-def _judge_pair(check: str, command: str, base: dict, head: dict, before: str) -> dict:
-    """Fail when the base side passes or the change side does not. Do not edit the example."""
+def keeps_behaviour(ctx: Context, ticket: str) -> bool:
+    """Whether the ticket is a refactoring: its examples hold before and after, and no test can fail without it."""
+    try:
+        return tickets.meta(ctx, ticket)["kind"] == "refactor"
+    except FactoryError:
+        return False
+
+
+def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
+    """Fail when the base side passes or the change side does not. Do not edit the example. In a refactoring (keeps) an
+    example that passes on both sides is what it should be, and earns no pass (proof.py)."""
     if base["result"] == "error" or head["result"] == "error":
         detail = f"{before} {base['detail']}; change {head['detail']}"
         return _item(check, command, "error", detail)
-    if base["code"] == 0:
+    if keeps and base["code"] == head["code"] == 0:
+        return _item(check, command, "skipped", "passes before and after, as a refactoring keeps it")
+    if base["code"] == 0 and not keeps:
         return _item(
             check, command, "fail",
             f"passes on the base; does not discriminate (base exit 0, change exit {head['code']})",
@@ -152,7 +167,7 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
     ]
     if not any(command for _path, command in runnable):
         return evidence
-    gone = retire.retired(ctx, ticket)
+    gone, keeps = retire.retired(ctx, ticket), keeps_behaviour(ctx, ticket)
     for path, command in runnable:
         rel = _state_rel(ctx, path)
         if path.relative_to(folder.parent).as_posix() in gone:
@@ -170,5 +185,5 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
         with base.window():
             before = run_example(path, command, ctx.project, timeout, fair_base.base_env(ctx))
         after = run_example(path, command, ctx.project, timeout)
-        evidence.append(_judge_pair(rel, command, before, after, "base"))
+        evidence.append(_judge_pair(rel, command, before, after, "base", keeps))
     return evidence

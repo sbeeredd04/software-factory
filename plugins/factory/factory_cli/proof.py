@@ -42,8 +42,8 @@ def absent(project: Path, start: str) -> dict:
 
 def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     """The evidence for a change said to keep the behaviour: a test of the changed code that is green on both sides."""
-    held = [entry["command"] for entry in evidence
-            if entry["check"] == "change-test" and entry["result"] == "skipped" and entry["command"]]
+    held = [entry["command"] for entry in evidence if entry["result"] == "skipped" and entry["command"]
+            and (entry["check"] == "change-test" or entry["check"].startswith(".factory/"))]  # its tests, a refactoring's examples
     held += [entry["command"] for entry in evidence if entry["check"] == "test" and entry["result"] == "pass"
              and base.run(entry["command"], timeout, keep_tests=False)["code"] == 0]
     if held:

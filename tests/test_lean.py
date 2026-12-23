@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from conftest import PLUGIN, git
+from conftest import PLUGIN, git, lock_examples
 
 TICKET = "t1"
 SESSION = "session-a"
@@ -149,7 +149,7 @@ def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project
     assert begin(cli, project)[0] == 0
     path = example(project, ALWAYS_PASSES)
     before = path.read_bytes()
-    assert cli(project, "freeze", TICKET)[0] == 0
+    lock_examples(project, TICKET)
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
     assert data["verdict"] == "fail" and data["phase"] == "build"

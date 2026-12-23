@@ -63,7 +63,7 @@ and state it. Never a second id (`claimed_by_other` later).
    (add `--supersedes I<n>` when it replaces one), then `factory intent render`.
 
 8. **Freeze.** `factory freeze <id>`, then `factory verify-lock <id>`; confirm `ok` is true.
-   `missing_examples` -> add the case, freeze again. `already_frozen` -> the run left intake;
+   `missing_examples`, `unusable_example` -> add or correct the case, freeze again. `already_frozen` -> the run left intake;
    stop and report.
 
 9. **Hand off.** `factory run advance <id> plan --session <session> --detail "examples frozen"`.

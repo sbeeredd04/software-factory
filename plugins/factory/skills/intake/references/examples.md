@@ -15,7 +15,7 @@
   question instead of freezing.
 - `spike`: `accept-decision.sh` runs `factory intent show` and exits non-zero unless an active
   `decision` entry starts with `<id>:`; plus `NO_REJECT.md` (a decision has no input to refuse).
-- `refactor`: the accept case runs the existing tests.
+- `refactor`: the accept case runs the existing tests; it passes before and after.
 
 ## Make each case runnable
 
@@ -33,8 +33,9 @@
 
 ## Check before freezing
 
-Verify fails a case that passes on the current code (`does not discriminate`): a reject case is
-only for a refusal the change adds. Run each case once via its `run:` line, see it fail on the
-current code, note the result in your report.
+`factory freeze` runs each case once on the current code and locks nothing (`unusable_example`) while
+one cannot run or passes already: a reject case is only for a refusal the change adds. Its
+`fails_today` says how each fails: that must be the missing behaviour, not a slip in the case (then
+correct it and freeze again; in a run that has left intake, `factory freeze <id> --undo` first).
 
 Freeze only when every acceptance item names a file and every file is named; then step 7.

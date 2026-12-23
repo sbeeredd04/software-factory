@@ -78,6 +78,16 @@ def run_cli(project: Path, *args: str, stdin: str | None = None, env: dict | Non
     return code, data, stdout
 
 
+RED = "# run: test -f built.txt\n"  # an example that fails until the change is there
+
+
+def lock_examples(project: Path, ticket: str) -> None:
+    """Freeze without the trial run (freeze_check.py), as a ticket from an older version was."""
+    from factory_cli import tickets
+    from factory_cli.common import Context
+    tickets.freeze(Context(project=project, plugin_root=PLUGIN), ticket)
+
+
 def git(project: Path, *args: str) -> str:
     return subprocess.run(
         ["git", *args], cwd=project, capture_output=True, text=True, check=True,

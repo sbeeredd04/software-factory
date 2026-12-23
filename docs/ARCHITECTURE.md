@@ -178,11 +178,12 @@ Dependency rules:
 - **Rule:**
   - **Examples:** intake writes `tickets/<id>/examples/` with at least one `accept-*` and one `reject-*` case, or a `NO_REJECT.md` stating why there is none.
   - **Freeze:** `factory freeze <id>` writes `examples.lock`, shaped `{"schema": 1, "files": {"<relpath>": "<sha256>"}}`.
+  - **Trial run, pending director sign-off:** freeze first runs each example once the way verify will, on the code without the change, and locks nothing (`unusable_example`) while one of them could never pass: it names no command, its run line is no shell command, the program is missing, the file does not parse or holds no test, it does not end within a minute, or it passes already. Before, such an example was frozen, nobody could correct it, and the run parked or the ticket was closed and written again. `fails_today` says how each of the others fails. `--undo` takes the lock off to correct a slip, only until the run changes any code (then the examples judge it) and never once a person has approved the run. The examples of a `kind: refactor` ticket pass before and after the change; verify takes that as its proof, with the numbered line of `--same-behaviour` (AD-9). Before, it failed them, so such a ticket could not end.
   - **Guard:** `factory guard` runs as a PreToolUse hook on `Write|Edit|MultiEdit|NotebookEdit|Bash`.
     - It denies writes to a ticket's `examples/` or `examples.lock` unless that ticket's run phase is `intake`.
     - For Bash, it matches the paths that appear in the command.
   - **Verify:** `factory verify-lock <id>` recomputes the hashes. It fails on any mismatch, missing file or extra file.
-  - **Changing an example after freeze** takes a new intent entry and a new intake.
+  - **Changing an example once the run has changed code** takes a new intent entry and a new intake.
   - **Retired examples, pending director sign-off:** an example freezes the agent's own picks with the ask, and the regression set reruns it for good, so a pick the director struck, or a later ruling, met a check nobody could change: the rework failed verify until its run parked. `factory retire` takes such an example out of every check. It needs a principle, decision or preference in force that is newer than the run that froze the example, a session with a person, and the claim on the run at work, whose report, pull request and `assumed` list the example with the earlier tests it overturns, by number, so `strike` takes that back too. The file and its lock stay. When a frozen example fails and such a ruling exists, verify's brief names both and the command, and says it is only for a ruling that says the opposite.
 
 ### AD-8: Run record, claims and phases
@@ -405,7 +406,7 @@ Every command accepts `--session`: one that takes no session ignores it, since a
 | `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
 | `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
-| `freeze ID` / `verify-lock ID` | lock / check examples | `files{}` / `ok`, `mismatches[]` |
+| `freeze ID [--undo]` / `verify-lock ID` | run each example once without the change, then lock them; `--undo` unlocks until code changes / check the lock | `files{}`, `fails_today{}` / `ok`, `mismatches[]` |
 | `ticket show ID` | read `ticket.md` frontmatter (AD-5) | `ticket`, `kind`, `after[]`, `frozen` |
 | `run create ID --branch --base-sha [--max-attempts]` | new record, phase ground | record |
 | `run claim ID --session [--lease-minutes]` / `run release ID --session` | claim lock | `claimed`, `taken_over` |

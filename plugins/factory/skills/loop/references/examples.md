@@ -1,7 +1,7 @@
 # Fast-lane example
 
-Written before the code. Once `factory freeze` writes `examples.lock` it can never be edited;
-verify runs it on the base and the change.
+Written before the code. Once `factory freeze` writes `examples.lock` and the code has changed, it
+can never be edited; verify runs it on the base and the change.
 
 - `.factory/tickets/<id>/examples/accept-<name>.<ext>`: the named behaviour in the project's
   test style. Plus `reject-<name>.<ext>` only for an input this change starts refusing; else
@@ -10,8 +10,10 @@ verify runs it on the base and the change.
   writes it: `# run: python3 -m pytest .factory/tickets/<id>/examples/accept-x.py`.
 - Runners that find tests only in the package tree (Go, jest): line 2 `// at: <path in the
   repository>` where no file exists; verify copies it there. Never copy it yourself.
-- The real extension (`_test.go`, `.test.tsx`), never `.txt`: a frozen file that cannot run
-  fails and cannot be fixed.
+- The real extension (`_test.go`, `.test.tsx`), never `.txt`.
 
-Run each case and see it fail (one that passes tests nothing: rewrite it, or swap a reject
-case for `NO_REJECT.md`), then `factory freeze <id>`.
+Then `factory freeze <id>`. It runs each case once without the change and locks nothing
+(`unusable_example`) while one cannot run or passes already: rewrite that one, or swap a reject
+case for `NO_REJECT.md`. Read `fails_today`: each must fail for the missing behaviour. One
+that fails for a slip of its own: `factory freeze <id> --undo`, correct it, freeze again, all before the
+first change to the code.
