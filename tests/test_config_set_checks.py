@@ -59,6 +59,13 @@ def test_checks_table_holds_the_new_commands(cli, project):
     assert doc["checks"] == {"test": ["python3 -m pytest -q", "npm test"], "lint": ["ruff check ."]}
 
 
+def test_what_else_the_table_sets_is_kept(cli, project):
+    path = write(project, BEFORE.replace("[checks]\n", "[checks]\ntimeout_seconds = 1200\nwhole_suite = true\n"))
+    set_checks(cli, project, "--test", "npm test")
+    checks = tomllib.loads(path.read_text(encoding="utf-8"))["checks"]
+    assert checks == {"test": ["npm test"], "lint": ["ruff check ."], "timeout_seconds": 1200, "whole_suite": True}
+
+
 def test_flag_not_given_keeps_its_value(cli, project):
     write(project, BEFORE)
     _, data, _ = set_checks(cli, project, "--lint", "ruff format --check .")

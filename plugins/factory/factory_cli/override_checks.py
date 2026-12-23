@@ -50,13 +50,13 @@ def _header_name(line: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _block(test: list[str], lint: list[str], newline: str) -> list[str]:
-    def array(values: list[str]) -> str:
-        return "[" + ", ".join(json.dumps(value, ensure_ascii=False) for value in values) + "]"
-    return [f"test = {array(test)}{newline}", f"lint = {array(lint)}{newline}"]
+def _block(checks: dict, newline: str) -> list[str]:
+    """The commands first, then what else the table sets, such as timeout_seconds. JSON writes these values as TOML does."""
+    keys = [*KEYS, *(key for key in checks if key not in KEYS)]
+    return [f"{key} = {json.dumps(checks[key], ensure_ascii=False)}{newline}" for key in keys]
 
 
-def splice(text: str, test: list[str], lint: list[str]) -> str:
+def splice(text: str, checks: dict) -> str:
     """The file text with its [checks] block replaced, or a [checks] block appended."""
     newline = "\r\n" if "\r\n" in text else "\n"
     lines = _LINE.findall(text)
@@ -67,12 +67,12 @@ def splice(text: str, test: list[str], lint: list[str]) -> str:
             prefix += newline
         if prefix.strip() and not prefix.endswith(newline * 2):
             prefix += newline
-        return prefix + f"[checks]{newline}" + "".join(_block(test, lint, newline))
+        return prefix + f"[checks]{newline}" + "".join(_block(checks, newline))
     end = next((i for i in range(start + 1, len(lines)) if _header_name(lines[i]) is not None), len(lines))
     while end > start + 1 and (not lines[end - 1].strip() or lines[end - 1].lstrip().startswith("#")):
         end -= 1
     header = lines[start] if lines[start].endswith("\n") else lines[start] + newline
-    return "".join([*lines[:start], header, *_block(test, lint, newline), *lines[end:]])
+    return "".join([*lines[:start], header, *_block(checks, newline), *lines[end:]])
 
 
 def _current(doc: dict, key: str, path: Path) -> list[str]:
@@ -83,11 +83,10 @@ def _current(doc: dict, key: str, path: Path) -> list[str]:
     return value
 
 
-def _confirm(old: dict, new: dict, want: dict[str, list[str]], path: Path) -> None:
+def _confirm(old: dict, new: dict, checks: dict, path: Path) -> None:
     """The splice changed checks.test and checks.lint and nothing else."""
     others_kept = {k: v for k, v in old.items() if k != "checks"} == {k: v for k, v in new.items() if k != "checks"}
-    checks = new.get("checks")
-    if not others_kept or not isinstance(checks, dict) or any(checks.get(k) != v for k, v in want.items()):
+    if not others_kept or new.get("checks") != checks:
         raise FactoryError("unsupported_override", f"{path} sets checks in a form set-checks cannot rewrite safely "
                            "(for example dotted checks.* keys or an inline table); run factory doctor and ask the director how to restructure [checks]")
 
@@ -104,12 +103,14 @@ def set_checks(ctx: Context, path: Path, test: list[str] | None, lint: list[str]
         "test": [check_command(c) for c in test] if test is not None else _current(old, "test", path),
         "lint": [check_command(c) for c in lint] if lint is not None else _current(old, "lint", path),
     }
-    new_text = splice(text, want["test"], want["lint"])
+    set_already = old.get("checks")
+    checks = {**(set_already if isinstance(set_already, dict) else {}), **want}
+    new_text = splice(text, checks)
     try:
         new = tomllib.loads(new_text)
     except tomllib.TOMLDecodeError:
         new = {}
-    _confirm(old, new, want, path)
+    _confirm(old, new, checks, path)
     changed = new_text != text
     if changed:
         mode = path.stat().st_mode & 0o777 if path.is_file() else 0o644
