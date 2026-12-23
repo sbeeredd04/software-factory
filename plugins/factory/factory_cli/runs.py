@@ -12,7 +12,6 @@ import argparse
 import json
 import re
 import shlex
-import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -112,25 +111,26 @@ def _save(ctx: Context, record: dict) -> dict:
 IDLE = ("parked", "done", "closed")  # a claim on such a run does no work in its checkout
 
 
-def lane_command(ctx: Context, ticket: str) -> tuple[str | None, Path]:
-    """The git command that gives ticket its own lane, a sibling of the main checkout, never inside one, or None when it has
-    one; and the project there."""
-    from factory_cli import continuation, unmerged  # they import this module
+def lane_step(ctx: Context, ticket: str, session: str, given: str = "") -> str:
+    """How ticket gets a checkout of its own: a new lane on the branch begin would pick (unmerged.begins), a sibling of
+    the main checkout, never inside one. A branch that a checkout has already is worked there, by one session at a time.
+    given: the other options of the begin that asks."""
+    from factory_cli import unmerged  # it imports this module
 
     home = above((ctx.home or ctx.project).resolve())[-1]
+    found, start = unmerged.begins(ctx, ticket)
+    branch = found or f"factory/{ticket}"
+    begin = unmerged.begin_step(ctx, ticket, session, branch) + given
+    if unmerged.elsewhere(ctx, branch):
+        return f"run `{begin}`"
+    if branch in unmerged._checkouts(ctx):
+        return f"wait until that session is done: '{ticket}' is worked on branch {branch}, which is checked out here"
     place = home.parent / f"{home.name}.lanes" / ticket
-    project_there = place / folder(ctx.project)
-    record = load(ctx, ticket)
-    branch = (record or {}).get("branch") or f"factory/{ticket}"
-    lane = next((path for path in continuation._worktrees(ctx, {branch}) if path.resolve() != ctx.project.resolve()), None)
-    if lane:
-        return None, lane
-    known = subprocess.run(["git", "-C", str(home), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"],
-                           capture_output=True, text=True).returncode == 0
-    if known:
-        return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}", project_there
-    return (f"git -C {shlex.quote(str(home))} worktree add -b {shlex.quote(branch)} "
-            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx, ticket))}"), project_there
+    known = unmerged._tip(ctx, f"refs/heads/{branch}")
+    cut = [str(place), branch] if known else ["-b", branch, str(place), start or unmerged.lane_start(ctx, ticket)]
+    command = shlex.join(["git", "-C", str(home), "worktree", "add", *cut])
+    return (f"work '{ticket}' in its own lane: run `{command} && cd {shlex.quote(str(place / folder(ctx.project)))}`, then "
+            f"`{begin}` there")
 
 
 def _require_checkout(ctx: Context, ticket: str, session: str, given: str) -> None:
@@ -140,12 +140,9 @@ def _require_checkout(ctx: Context, ticket: str, session: str, given: str) -> No
     for other, lock in claims.occupants(runs_dir(ctx), ticket, place):
         if (load(ctx, other) or {}).get("phase") in IDLE:
             continue
-        command, there = lane_command(ctx, ticket)
         raise FactoryError("checkout_in_use", (
             f"another Claude Code session holds run '{other}' in this checkout until {lock['lease_until']}; two "
-            f"sessions in one checkout switch each other's branches, so work '{ticket}' in its own lane: run "
-            f"`{f'{command} && ' if command else ''}cd {shlex.quote(str(there))}`, then "
-            f"`factory begin {ticket} --session {session}{given}` there"))
+            f"sessions in one checkout switch each other's branches, so {lane_step(ctx, ticket, session, given)}"))
 
 
 @contextmanager

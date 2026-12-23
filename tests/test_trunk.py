@@ -45,6 +45,20 @@ def server(project: Path, *branches: str) -> Path:
     return bare
 
 
+def test_the_only_remote_is_read_whatever_it_is_called(cli, tmp_path: Path):
+    """A clone whose one remote is named upstream: its main is the shared branch, and the next run starts from its tip."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", "upstream.git")
+    git(project, "remote", "add", "upstream", str(tmp_path / "upstream.git"))
+    git(project, "commit", "-q", "--allow-empty", "-m", "newer")
+    git(project, "push", "-q", "upstream", "main")
+    newer = git(project, "rev-parse", "HEAD")
+    git(project, "reset", "-q", "--hard", "HEAD~1")
+    git(project, "update-ref", "-d", "refs/remotes/upstream/main")  # begin asks the remote itself
+    assert begin(cli, project)[1]["base_sha"] == newer
+
+
 @pytest.mark.parametrize("prune", [("--prune",), ()])
 def test_a_branch_renamed_on_the_server_is_not_taken_for_the_trunk(cli, tmp_path: Path, prune: tuple):
     """origin/HEAD of a clone keeps the old name until somebody sets it again."""
@@ -203,7 +217,7 @@ def test_a_runs_own_branch_is_not_taken_for_the_trunk(cli, tmp_path: Path):
     for phase in ("report", "done"):
         assert cli(project, "run", "advance", "t1", phase, "--session", "s")[0] == 0
     code, struck, _ = cli(project, "strike", "t1", "1", "--session", "s", stdin="Only the first one says hello\n")
-    assert code == 0 and struck["next_step"].endswith("--branch factory/t1"), struck
+    assert code == 0 and struck["next_step"] == "factory begin t1-fix-1 --session s", struck
     code, begun, _ = cli(project, *struck["next_step"].split()[1:])
     assert (code, begun.get("branch")) == (0, "factory/t1"), begun
 

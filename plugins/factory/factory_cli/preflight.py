@@ -1,7 +1,7 @@
 """`factory preflight`: fail-closed probes before unattended work, and the base smoke check (DE14, DE15).
 
-Probes (config autopilot.probes): git (an author identity), remote (`git ls-remote origin`
-answers), disk (free space above autopilot.min_free_gb), project (doctor is healthy), and the
+Probes (config autopilot.probes): git (an author identity), remote (`git ls-remote` of the remote
+that finished work goes to answers), disk (free space above autopilot.min_free_gb), project (doctor is healthy), and the
 opt-in gh (`gh auth status`) and docker (`docker info`). The smoke check runs every
 checks.test command on the base (the tip of the branch finished work goes into, unmerged.into, else HEAD) in a scratch worktree,
 once per base sha; the result is cached in .factory/cache/smoke.json. No test command means the
@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from factory_cli import ask, config, setup, unmerged
+from factory_cli import ask, config, setup, setup_commit, unmerged
 from factory_cli.common import Context, FactoryError, folder, now, parse_time, read_json, write_json
 from factory_cli.verify_shell import run_shell
 
@@ -54,8 +54,9 @@ def _probe(ctx: Context, name: str) -> dict:
     if name == "git":
         ok, detail = _run(["git", "var", "GIT_AUTHOR_IDENT"], where)
     elif name == "remote":
-        ok, detail = _run(["git", "ls-remote", "--heads", "origin"], where)
-        detail = "origin answers" if ok else f"origin does not answer: {detail}"
+        there = setup_commit.remote(ctx) or "origin"
+        ok, detail = _run(["git", "ls-remote", "--heads", there], where)
+        detail = f"{there} answers" if ok else f"{there} does not answer: {detail}"
     elif name == "disk":
         need = float(_cfg(ctx).get("min_free_gb", 2))
         free = shutil.disk_usage(where).free / 1024 ** 3

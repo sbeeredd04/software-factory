@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -165,3 +166,66 @@ def test_what_the_ticket_below_added_since_is_not_this_runs(project: Path):
     git(project, "switch", "-q", "t2")
     git(project, "merge", "-q", "--no-edit", "t1")
     assert own(project, base) == ["two.txt"]
+
+
+REVIEWED = {"one.txt": "1, as reviewed\n", "theirs.txt": "x\n", ".github/workflows/ci.yml": "on: push\n"}
+
+
+def onto(project: Path) -> None:
+    git(project, "rebase", "-q", "--onto", "main", "t1", "t2")
+
+
+def resolved(project: Path) -> None:
+    """main is merged in, and where the two differ main's lines are kept."""
+    git(project, "merge", "-q", "--no-edit", "-X", "theirs", "main")
+
+
+@pytest.mark.parametrize("how", [onto, resolved], ids=["rebased onto main", "main merged in"])
+def test_what_landed_is_not_this_runs_though_the_ticket_below_was_merged_with_a_difference(project: Path, how):
+    """What the run was cut from and what it took in conflict: no commit holds both as they are. What was taken in
+    stands, so a test that others landed earns no pass, and a file that only they changed parks nothing."""
+    git(project, "switch", "-q", "-c", "t1")
+    write(project, {"one.txt": "1\n"})
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "-c", "t2")
+    write(project, {"two.txt": "2\n"})
+    landed(project, REVIEWED)
+    how(project)
+    assert own(project, base) == ["two.txt"]
+
+
+@pytest.mark.parametrize("remotes", [("origin", "upstream"), ("upstream",), ("one", "two")], ids=" and ".join)
+def test_what_a_branch_takes_in_from_a_remote_is_not_its_own_whatever_the_remote_is_called(project: Path, tmp_path: Path, remotes: tuple):
+    """A fork takes the upstream's main in, which origin does not have."""
+    for name in remotes:
+        git(tmp_path, "init", "-q", "--bare", f"{name}.git")
+        git(project, "remote", "add", name, str(tmp_path / f"{name}.git"))
+        git(project, "push", "-q", name, "main")
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "-c", "theirs")
+    write(project, {"theirs.txt": "x\n"})
+    git(project, "push", "-q", remotes[-1], "theirs:main")
+    git(project, "switch", "-q", "-c", "t2", "main")
+    write(project, {"two.txt": "2\n"})
+    git(project, "rebase", "-q", f"{remotes[-1]}/main")
+    assert own(project, base) == ["two.txt"]
+
+
+def test_verify_says_so_when_a_shared_branch_already_holds_every_commit_of_the_run(cli, desk: Path):
+    """git does not record which of the two took the other's commits, so nothing is left to tell apart. No attempt is spent."""
+    write(desk, HELLO)
+    git(desk, "branch", "-f", "main", "HEAD")
+    code, data = cli(desk, "verify", "t1", "--session", "s")[:2]
+    assert (code, data["error"]["code"]) == (1, "already_merged"), data
+    assert "main holds every commit of factory/t1" in data["error"]["message"]
+    assert json.loads((desk / ".factory" / "runs" / "t1.json").read_text(encoding="utf-8"))["attempts"] == 0
+
+
+def test_a_branch_brought_up_to_the_shared_one_is_judged_on_what_the_tree_adds(cli, desk: Path):
+    """The branch has no commit that main lacks, and its work is in the tree."""
+    landed(desk, MUL)
+    git(desk, *MERGED)
+    for name, text in HELLO.items():
+        (desk / name).write_text(text, encoding="utf-8")
+    data, results = verify(cli, desk)
+    assert (data["verdict"], results["change-test"]) == ("pass", "pass") and "test_mul" not in json.dumps(data["evidence"])

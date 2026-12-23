@@ -185,3 +185,31 @@ def test_unattended_without_a_remote_no_checkout_of_dev_is_asked_for(cli, projec
     assert cli(lane, "run", "claim", "t1", "--session", "t1", env=env)[0] == 0
     code, data, _ = cli(lane, "land", "t1", "--session", "t1", env=env)
     assert (code, data["phase"], data["merge"]) == (0, "done", git(project, "rev-parse", "dev")), data
+
+
+def test_a_feature_called_a_spike_after_the_freeze_is_merged_all_the_same(cli, project: Path):
+    """ticket.md stays open to edits. Read again at the end, it let the run end with a decision and its code on no shared branch."""
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    (project / ".factory" / "tickets" / "t1" / "ticket.md").write_text("---\nkind: spike\n---\n\nDo t1.\n", encoding="utf-8")
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1")
+    assert (code, data["phase"], data["into"]) == (0, "done", "dev"), data
+    assert git(project, "show", "dev:value.txt") == "new"
+
+
+def test_a_remote_by_another_name_gets_the_branch_and_the_pull_request(cli, tmp_path: Path):
+    """preflight asked origin and the push went there, in a clone whose one remote is called upstream."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    roomy(project)
+    bare = server(project, "main")
+    git(project, "remote", "rename", "origin", "upstream")
+    session = ALONE["CLAUDE_CODE_SESSION_ID"]
+    assert cli(project, "preflight", env=ALONE)[1]["ok"]
+    assert cli(project, "begin", "t1", "--session", session, *ASK, env=ALONE)[0] == 0
+    say_hello(cli, project, "t1", ALONE)
+    head, branch = git(project, "rev-parse", "HEAD"), git(project, "branch", "--show-current")
+    code, data, _ = cli(project, "land", "t1", "--session", session, "--remote", env={**ALONE, **fake_gh(tmp_path, head, GREEN)})
+    assert (code, data["remote"], data["merge_ready"]) == (0, "upstream", True), data
+    assert git(bare, "rev-parse", f"refs/heads/{branch}") == head

@@ -14,6 +14,7 @@ number covers the marketplace and every plugin in it.
   on the list of choices names the entries of the record that make it expect that, or says guess, guesses first. Before anything is asked or built
   the guesses go to `factory:stand-in`, which reads the whole record for how the director decides and puts the other way beside each one. On
   the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's record (H74).
+  In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76).
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
   lasting rules. What they leave to the agent is no ruling and goes on the run. `factory intent append` takes several at once, a line
   `- <entry>` each.
@@ -120,7 +121,8 @@ director sign-off.
   project. A path written from the top of the repository must be written anew, and a check with such a scope proven again.
 - In such a project a verdict also covers what the run commits beside the project's folder; such a commit after verify is refused
   (`patch_changed`).
-- The kind of a ticket counts as it was at the freeze: editing `ticket.md` afterwards does not change how its examples are judged.
+- The kind of a ticket counts as it was at the freeze: editing `ticket.md` afterwards changes neither how its examples are judged nor how
+  the run ends.
 
 ### Fixed
 
@@ -135,18 +137,20 @@ director sign-off.
   - *Where a run starts.* `factory begin` starts from the work a ticket comes after, from a named branch's own tip, and after a squash or
     rebase merge from the shared branch, also when that has gone on since (this needs git 2.38 or later). The work is the commit that
     passed, not what was put on its branch later. Where no one commit holds all the work a ticket comes after, begin refuses and says
-    where each part is (`after_apart`). It takes no loose edits off another run's branch, takes a detached HEAD at a run's commit for that
-    run's place, reads the only remote there is when none is called `origin`, says how many commits of the branch it was called on the new
-    run lacks, and takes a run up again whose ticket is committed only on its own branch. A ruling that no commit holds yet goes along to
-    the new branch, with what it replaces.
+    where each part is (`after_apart`). It takes no loose edits off another run's branch, whatever the phase of that run, takes a detached
+    HEAD at a run's commit for that run's place, and says how many commits of the branch it was called on the new run lacks. A run is taken
+    up only with its branch and its ticket: a branch that is only on the remote is cut again from there, one that is gone is refused
+    (`wrong_branch`), and what a branch holds and the tree lacks is named, by verify too (`ticket_missing`). Where another checkout has the
+    branch, begin names the command to run there (`wrong_checkout`). A ruling that no commit holds yet goes along to the new branch, and
+    what it replaces stays out of force on the way back.
   - *Where work goes.* In a project with only a default branch, preflight, the unattended guard, lanes and landing now use the branch that
     `begin` and `seal` use. The kernel merges only into an integration branch: without one `land` refuses (`no_integration_branch`) and
     `land --remote` stops at a pull request that is ready to merge. When the integration branch is only on this machine and the remote has
     another default branch, `land` says so and names the two ways to make it count.
   - *How a run ends.* `seal`, `land`, `factory run advance` and the resume note name the same command for a verified run: `factory land`
     for a lane where there is an integration branch, else with a remote `factory land ID --session S --remote`; without one `seal` ends
-    the run, with the work on its branch. Before, `land` and `seal` could name each other. A passed spike ends with its decision, in a
-    lane and with a remote too. An unattended run without a remote is recorded as ready to merge without a checkout of the integration
+    the run, with the work on its branch. Before, `land` and `seal` could name each other. The remote is `origin`, else the only one there
+    is, for `begin`, `preflight` and `land` alike. A passed spike ends with its decision, in a lane and with a remote too. An unattended run without a remote is recorded as ready to merge without a checkout of the integration
     branch. `land` no longer blames a run for the director's `authority.toml` that is on the default branch and not yet on the integration
     branch.
   - *A project's first hour.* `factory setup --commit` no longer makes a first commit that leaves the project's code out, nor refuses a
@@ -176,8 +180,9 @@ director sign-off.
     or another special character in its name runs, and an executable `.py` runs with python.
   - *Struck lines.* `seal`, `land` and `factory run advance` wait for a verify that began after the strike (`struck_line`). A struck line
     stays under its number with the rule that holds instead. A line struck again has one rule, and only the rule of its earlier strike
-    goes out of force (`supersedes`, `stays`). The follow-up starts where the work is; on a parked run `strike` names the way out of
-    parked first. A struck retirement puts the example back, and a frozen example gives way to a line struck on any later run.
+    goes out of force (`supersedes`, `stays`). The follow-up begins where the struck work is, and `strike`, `factory next` and the
+    refusal of a checkout in use name the same plain `begin`; on a parked run `strike` names the way out of parked first. A struck
+    retirement puts the example back, and a frozen example gives way to a line struck on any later run.
   - *Sessions.* A turn with a person may end on a numbered list or a question in any script before the first edit, also with brackets or a
     rule line behind the question, and also after a test run. After `/clear` a session in its own lane goes on with the claim under the
     new id; in the main checkout the resume note says until when the claim holds and how to take it over. `checkout_in_use` names one

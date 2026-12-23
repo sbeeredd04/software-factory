@@ -10,8 +10,14 @@ fault is `{code, path, message, repair}`, `repair: true` meaning `factory repair
 | `missing_file` | a required file or folder is missing | yes |
 | `version_mismatch` | `installed.json` core version differs from the plugin | yes |
 | `edited_render` | `intent/INTENT.md` differs from its `log.jsonl` render | yes |
+| `settings_drift` | a rule or an entry that setup added is gone from `.claude/settings.json` | yes |
+| `base_revert_pending` | a verify was killed while the changed files stood at the base | yes |
 | `corrupt_config` | a config, settings or state file does not parse | no |
+| `corrupt_grants` | `authority.toml` does not parse, so nothing is granted | no |
+| `corrupt_state` | the journal of a killed verify cannot be read | no |
+| `settings_pending` | setup could not write `.claude/settings.json` | no |
 | `unknown_key` | `overrides.toml` sets a key not in the defaults | no |
+| `ignored_override` | `overrides.toml` names the integration branch, which only `authority.toml` can | no |
 | `missing_trunk` | `overrides.toml` names a default branch that exists neither here nor on the remote | no |
 | `missing_dependency` | a module needs a plugin the marketplace lacks | no |
 | `python_version` | Python is older than 3.11 | no |
@@ -37,6 +43,11 @@ Say what each is and what fixes it; one question at most for all.
   (`unsafe_permission`) until it is gone. The change is the director's.
 - `unknown_key`: usually a typo. Name it and the closest key in
   `factory config show`, recommend the rename.
+- `settings_pending`: write what `pending_settings` holds, as `install.md` says, then `factory setup`.
+- `corrupt_grants`, `ignored_override`: name the line from `message` and the fix. Both files are the
+  director's, and so is the change.
+- `corrupt_state`: changed files may still stand at the base, with their copies under `files/` in the
+  folder that `path` names. Show the director `git status` and that folder; delete neither.
 - `missing_trunk`: name the branch from `message` and the branches there are, recommend one; the
   change is the director's.
 - `missing_dependency`: name both plugins from `message`; the director installs the

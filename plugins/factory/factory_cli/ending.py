@@ -10,18 +10,15 @@ ask here, so no two of them can name each other.
 
 from __future__ import annotations
 
-import contextlib
-
 from factory_cli import config, land_approve, runs, setup_commit, tickets, unmerged
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context
 
 SEAL, LAND, REMOTE = "seal", "land", "land --remote"
 
 
 def spike(ctx: Context, ticket: str) -> bool:
-    with contextlib.suppress(FactoryError):  # a ticket nobody can read is no spike
-        return tickets.meta(ctx, ticket)["kind"] == "spike"
-    return False
+    """By the kind its work was judged as: an edit of ticket.md after the freeze makes no spike of a feature."""
+    return tickets.judged_as(ctx, ticket) == "spike"
 
 
 def merges(ctx: Context, record: dict) -> bool:
@@ -55,5 +52,5 @@ def only_here(ctx: Context) -> str | None:
     if not found or found[0] == named or named not in setup_commit.branches(ctx)[0]:
         return None
     return (f"the integration branch '{named}' is only here, and the remote has '{found[0]}', so finished work goes into "
-            f"'{found[0]}'. For '{named}' to count, push it (git push origin {named}), or the director names it in "
+            f"'{found[0]}'. For '{named}' to count, push it (git push {setup_commit.remote(ctx)} {named}), or the director names it in "
             f".factory/authority.toml ([run] integration_branch = \"{named}\")")

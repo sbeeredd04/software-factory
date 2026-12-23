@@ -35,11 +35,10 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    authority, autopilot, claims, ending, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
+    authority, autopilot, claims, ending, land_approve, pr_tend, project, runs, say, secret_paths, setup_commit, unmerged,
 )
 from factory_cli.common import Context, FactoryError, git_names
 
-REMOTE = "origin"
 CHECK = "factory/verify"
 ACTIONS_APP_ID = 15368  # the GitHub Actions app; a status from any other identity does not satisfy the pin
 GH_TIMEOUT = 60.0  # seconds per gh call, so a hung gh cannot hold the waker lock; FACTORY_GH_TIMEOUT overrides
@@ -81,11 +80,16 @@ def _git(where: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
 
 
-def _push(lane: Path, branch: str) -> None:
+def _name(ctx: Context) -> str:
+    """The remote that finished work goes to (setup_commit.remote). Where nothing tells which, git says what is missing."""
+    return setup_commit.remote(ctx) or "origin"
+
+
+def _push(ctx: Context, branch: str) -> None:
     """Push the lane's branch, never forced: a remote branch the lane does not contain is refused."""
-    proc = _git(lane, "push", "-q", REMOTE, f"HEAD:refs/heads/{branch}")
+    proc = _git(ctx.project, "push", "-q", _name(ctx), f"HEAD:refs/heads/{branch}")
     if proc.returncode != 0:
-        raise FactoryError("push_refused", f"git push {REMOTE} {branch} was refused (land never forces a push): "
+        raise FactoryError("push_refused", f"git push {_name(ctx)} {branch} was refused (land never forces a push): "
                            f"{_said(proc)}")
 
 
@@ -134,14 +138,14 @@ def check_state(lane: Path, pr: int) -> str:
     return "pass" if buckets == {"pass"} else "pending"
 
 
-def _remote_tip(lane: Path, into: str) -> str | None:
-    out = _git(lane, "ls-remote", REMOTE, f"refs/heads/{into}").stdout.split()
+def _remote_tip(ctx: Context, into: str) -> str | None:
+    out = _git(ctx.project, "ls-remote", _name(ctx), f"refs/heads/{into}").stdout.split()
     return out[0] if out else None
 
 
-def _held_remotely(lane: Path, head: str, into: str) -> bool:
-    _git(lane, "fetch", "-q", REMOTE, into)
-    return _git(lane, "merge-base", "--is-ancestor", head, "FETCH_HEAD").returncode == 0
+def _held_remotely(ctx: Context, head: str, into: str) -> bool:
+    _git(ctx.project, "fetch", "-q", _name(ctx), into)
+    return _git(ctx.project, "merge-base", "--is-ancestor", head, "FETCH_HEAD").returncode == 0
 
 
 def _contains(lane: Path, tip: str | None, head: str) -> bool:
@@ -184,9 +188,10 @@ def _send_back(ctx: Context, plan: dict, ticket: str, session: str, seen: dict, 
     (an attempt) after one rerun on the unchanged head; None to go on."""
     lane, pr, into, verify = ctx.project, plan["pr"], plan["into"], f"factory verify {ticket} --session {session}"
     if not _contains(lane, tip, plan["head"]):
-        why, step = "behind", (f"{REMOTE}/{into} has commits the lane lacks, and the gate checks the lane head as "
-                               f"it will merge: in the lane run git fetch {REMOTE} {into} and git merge "
-                               f"{REMOTE}/{into}, resolve, commit, then {verify}")
+        there = plan["remote"]
+        why, step = "behind", (f"{there}/{into} has commits the lane lacks, and the gate checks the lane head as "
+                               f"it will merge: in the lane run git fetch {there} {into} and git merge "
+                               f"{there}/{into}, resolve, commit, then {verify}")
     elif pr_tend.review_on_head(seen) or pr_tend.threads(lane, pr, plan["head"]):
         why, step = "review", (f"changes were requested or a review thread is open on pull request {pr}: read "
                                f"them with gh pr view {pr} --comments, address them in the lane, commit, then {verify}")
@@ -218,7 +223,7 @@ def _wait(ctx: Context, plan: dict, ticket: str, session: str, kind: str, why: s
 
 def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -> dict:
     return {"ticket": ticket, "session": session, "phase": phase, "into": plan["into"], "lane_head": plan["head"],
-            "binding": plan["binding"], "pr": plan["pr"], "remote": REMOTE, "landed": False, "merge_ready": False,
+            "binding": plan["binding"], "pr": plan["pr"], "remote": plan["remote"], "landed": False, "merge_ready": False,
             "merge": None, "check": None, "trailers": plan["trailers"], **extra}
 
 
@@ -228,11 +233,11 @@ def _refuse_secrets(ctx: Context, into: str, head: str) -> None:
     adds beyond its parents, so a secret slipped into a merge is seen, and a file one parent already had is not. Commits the local or the remote
     integration branch already holds are not the lane's, nor are those of the branch the repository starts from once the
     remote has them, so an upstream key fixture blocks nothing."""
-    lane = ctx.project
+    lane, there = ctx.project, _name(ctx)
     bases = [f"^{into}"] if unmerged._tip(ctx, f"refs/heads/{into}") else []
-    if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
+    if _git(lane, "fetch", "-q", there, into).returncode == 0:
         bases.append("^FETCH_HEAD")
-    bases += [f"^{ref}" for ref in (f"refs/remotes/{REMOTE}/{name}" for name in unmerged._names(ctx)) if unmerged._tip(ctx, ref)]
+    bases += [f"^{ref}" for ref in (f"refs/remotes/{there}/{name}" for name in unmerged._names(ctx)) if unmerged._tip(ctx, ref)]
     try:
         hits = sorted(set(secret_paths.secrets_in(git_names(
             lane, "log", "--format=", "--name-only", "--no-renames", "-z", "--cc", "--diff-filter=AMR", head, *bases))))
@@ -247,21 +252,21 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
     from factory_cli import land as local  # land imports this module for --remote
     ticket = runs._check_ticket(ticket)
-    plan = local._prepare(ctx, ticket, session)
+    plan = local._prepare(ctx, ticket, session) | {"remote": _name(ctx)}
     lane, head, into = ctx.project, plan["head"], plan["into"]
     _refuse_secrets(ctx, into, head)
     if not land_approve.has_remote(ctx):
         record = runs.load(ctx, ticket) or {}
         raise FactoryError("no_remote", f"this project has no remote to push to: {ending.advice(ctx, record, session)}")
-    _push(lane, plan["branch"])
+    _push(ctx, plan["branch"])
     plan["pr"] = _pull_request(ctx, plan, runs.load(ctx, ticket) or {"ticket": ticket})
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:
         runs.log_event(ctx, ticket, session, "pr_opened", {"pr": plan["pr"], "lane_head": head})
-    tip = _remote_tip(lane, into)
+    tip = _remote_tip(ctx, into)
     seen = pr_tend.view(lane, plan["pr"])
     merged = pr_tend.merged_oid(seen, head)  # merged at an older head lands nothing of this one
     held_here = land_approve.contained(ctx, head, into) and not land_approve.remote_only(ctx, ticket)
-    external = bool(merged) or _held_remotely(lane, head, into) or held_here  # unattended: the server's word only
+    external = bool(merged) or _held_remotely(ctx, head, into) or held_here  # unattended: the server's word only
     if not external:
         back = _send_back(ctx, plan, ticket, session, seen, tip)
         if back:
@@ -290,7 +295,7 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     if not external:
         done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
         merge = oid or tip
-        if not (done or _held_remotely(lane, head, into)):  # landed only on MERGED or the head on the remote
+        if not (done or _held_remotely(ctx, head, into)):  # landed only on MERGED or the head on the remote
             return _wait(ctx, plan, ticket, session, "merge_queued", (
                 f"the server accepted the merge of pull request {plan['pr']} but has not merged it (a merge "
                 "queue); factory pr sync sees when it merges, and factory next picks the run then"))

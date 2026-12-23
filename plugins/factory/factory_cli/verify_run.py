@@ -284,6 +284,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory begin` first")
     runs._check_session(ctx, ticket, session)
     unmerged.require_branch(ctx, record)  # before anything is judged or moved: this tree may be another run's
+    unmerged.require_ticket(ctx, ticket)
     if record["phase"] == "integrate":
         record = _reopen(ctx, ticket, session, record)
     if record["phase"] not in ("build", "verify"):
@@ -291,6 +292,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             "wrong_phase",
             f"run '{ticket}' is in {record['phase']}; factory verify runs from build, after the edit",
         )
+    unmerged.require_own(ctx, record, proof._changed(ctx.project, "HEAD"))
     tier_result = tier.compute(ctx, ticket)  # reported, sets the reviewer; only a protected path parks
     record = runs.load(ctx, ticket) or record
     protected = [reason for reason in tier_result["reasons"] if reason.startswith("protected path")]

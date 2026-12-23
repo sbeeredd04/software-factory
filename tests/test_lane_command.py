@@ -34,7 +34,8 @@ def test_begin_works_in_the_lane_as_the_refusal_spells_it(cli, tmp_path: Path):
     place = project.parent / "my shop.lanes" / "t2"
     code, data, _ = cli(place, *shown.stdout.split("\0")[:-1], env=B)
     assert (code, data["lane"], data["branch"]) == (0, "full", "factory/t2"), data
-    assert refused(cli, project, "--ask", ask)[0] == f"cd '{place.resolve()}'"  # asked again, the lane is there
+    said = cli(project, "begin", "t2", "--session", "host-b", "--ask", ask, env=B)[1]["error"]["message"]
+    assert f"so run `cd '{place.resolve()}' && factory begin t2 --session host-b --ask " in said, said  # the lane is there
     assert ask in (project / ".factory" / "tickets" / "t2" / "ticket.md").read_text(encoding="utf-8")
 
 

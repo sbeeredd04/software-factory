@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,26 +18,34 @@ from test_land import finish, integration, land, record, settled, start
 RULE = "Names are matched exactly as typed"
 
 
-def decided(cli, project: Path, *lines: str, limits: tuple[str, ...] = (), seal: bool = True) -> None:
-    """A run on factory/t1 that decided lines alone; sealed unless told otherwise."""
+def decided(cli, project: Path, *lines: str, limits: tuple[str, ...] = (), seal: bool = True, lane: bool = False) -> Path:
+    """A run on factory/t1 that decided lines alone; sealed unless told otherwise. In the main checkout, cut from dev; or
+    in a lane of a project with no integration branch, where the sealed work stays on its branch, checked out there."""
     integration(cli, project)
-    fast_lane(cli, project, "t1")
+    where = project
+    if lane:
+        git(project, "switch", "-q", "main")
+        git(project, "branch", "-q", "-D", "dev")
+        where = project.parent / "lane t1"
+        git(project, "worktree", "add", "-q", "-b", "factory/t1", str(where), "main")
+    fast_lane(cli, where, "t1")
     for line in lines:
-        code, data, _ = cli(project, "assume", "t1", "--session", "h1", "--text", line, env=HOST)
+        code, data, _ = cli(where, "assume", "t1", "--session", "h1", "--text", line, env=HOST)
         assert code == 0, data
-    (project / "value.txt").write_text("new\n", encoding="utf-8")
-    (project / "test_value.py").write_text("assert open('value.txt').read() == 'new\\n'\n", encoding="utf-8")
-    git(project, "add", "value.txt", "test_value.py")
-    git(project, "commit", "-qm", "feat: t1")
+    (where / "value.txt").write_text("new\n", encoding="utf-8")
+    (where / "test_value.py").write_text("assert open('value.txt').read() == 'new\\n'\n", encoding="utf-8")
+    git(where, "add", "value.txt", "test_value.py")
+    git(where, "commit", "-qm", "feat: t1")
     if not seal:
-        return
-    code, data, _ = cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)
+        return where
+    code, data, _ = cli(where, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)
     assert code == 0 and data["verdict"] == "pass", data
     if limits:
-        code, data, _ = cli(project, "assume", "t1", "--session", "h1", "--limits", stdin="\n".join(limits), env=HOST)
+        code, data, _ = cli(where, "assume", "t1", "--session", "h1", "--limits", stdin="\n".join(limits), env=HOST)
         assert code == 0, data
-    code, data, _ = cli(project, "seal", "t1", "--session", "h1", env=HOST)
+    code, data, _ = cli(where, "seal", "t1", "--session", "h1", env=HOST)
     assert code == 0 and data["phase"] == "done", data
+    return where
 
 
 def strike(project: Path, number: int, rule: str = RULE, ticket: str = "t1", env: dict | None = None) -> tuple[int, dict]:
@@ -55,7 +64,7 @@ def test_a_struck_line_becomes_work_on_the_same_branch(cli, project: Path):
     assert code == 0, data
     assert (data["struck"], data["instead"], data["follow_up"]) == (ONE, RULE, "t1-fix-1")
     assert f"- It decided: {ONE}. The rule is: {RULE}." in ticket_text(project, "t1-fix-1")
-    assert data["next_step"] == "factory begin t1-fix-1 --session h1 --branch factory/t1"
+    assert data["next_step"] == "factory begin t1-fix-1 --session h1"
     code, begun, _ = cli(project, *data["next_step"].split()[1:], env=HOST)
     assert code == 0, begun
     assert (begun["lane"], begun["phase"], begun["branch"], begun["base_sha"]) == ("fast", "build", "factory/t1", done)
@@ -116,19 +125,64 @@ def reworked(cli, project: Path, next_step: str) -> dict:
 
 
 def test_unmerged_work_is_taken_back_on_its_branch_whatever_is_checked_out(cli, project: Path):
+    """The follow-up knows the run it follows, so begin finds the branch itself: strike and next name the same plain
+    command, and it holds on any later day, from any branch."""
     decided(cli, project, ONE)
     recorded(cli, project)
     git(project, "switch", "-q", "dev")
     data = strike(project, 1)[1]
-    assert data["next_step"] == "factory begin t1-fix-1 --session h1 --branch factory/t1"
+    assert data["next_step"] == "factory begin t1-fix-1 --session h1"
+    picked = cli(project, "next", "--session", "h1")[1]
+    assert picked["ticket"] == "t1-fix-1" and f"`{data['next_step']}`" in picked["reason"]
     begun = reworked(cli, project, data["next_step"])
     assert (begun["branch"], begun["base_sha"]) == ("factory/t1", git(project, "rev-parse", "factory/t1"))
     assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
 
 
+def test_a_branch_that_is_only_on_the_remote_is_brought_back(cli, project: Path, tmp_path: Path):
+    """The pull request is open and the branch was tidied away here: the work is on the remote's branch, not in dev."""
+    decided(cli, project, ONE)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "origin", "dev", "factory/t1")
+    git(project, "switch", "-q", "dev")
+    git(project, "branch", "-q", "-D", "factory/t1")
+    begun = reworked(cli, project, strike(project, 1)[1]["next_step"])
+    assert (begun["branch"], begun["base_sha"]) == ("factory/t1", git(project, "rev-parse", "origin/factory/t1"))
+
+
+def test_the_follow_up_is_begun_in_the_checkout_that_has_the_runs_branch(cli, project: Path):
+    """git lets a branch be checked out in one place. Where a lane has it, strike and next name the lane, and begin
+    anywhere else says so in the kernel's words, not in git's."""
+    lane = decided(cli, project, ONE, lane=True)
+    step = strike(project, 1)[1]["next_step"]
+    assert step == f"cd '{lane.resolve()}' && factory begin t1-fix-1 --session h1"
+    assert f"`{step}`" in cli(project, "next", "--session", "h1")[1]["reason"]
+    code, data, _ = cli(project, "begin", "t1-fix-1", "--session", "h1", env=HOST)
+    assert (code, data["error"]["code"]) == (1, "wrong_checkout") and f"`{step}`" in data["error"]["message"]
+    code, begun, _ = cli(lane, "begin", "t1-fix-1", "--session", "h1", env=HOST)
+    assert (code, begun["branch"], begun["phase"]) == (0, "factory/t1", "build"), begun
+
+
+def test_the_lane_a_refusal_names_for_a_follow_up_holds_the_work(cli, project: Path):
+    """Another session works in the checkout, so the follow-up gets a lane: on the run's branch, not a new one from dev."""
+    decided(cli, project, ONE)
+    git(project, "switch", "-q", "dev")
+    other = {"CLAUDE_CODE_SESSION_ID": "h2"}
+    assert cli(project, "begin", "t2", "--session", "h2", "--ask", "Do t2.", env=other)[0] == 0
+    step = strike(project, 1)[1]["next_step"]
+    code, data, _ = cli(project, *step.split()[1:], env=HOST)
+    assert (code, data["error"]["code"]) == (1, "checkout_in_use"), data
+    add_lane, begin_there = re.findall(r"`([^`]+)`", data["error"]["message"])
+    subprocess.run(add_lane, shell=True, check=True, capture_output=True)
+    lane = project.parent / f"{project.name}.lanes" / "t1-fix-1"
+    assert reworked(cli, lane, begin_there)["branch"] == "factory/t1"
+
+
 @pytest.mark.parametrize("here", ["dev", "factory/t1", "factory/t2", "feat/x"])
 def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, tmp_path: Path, here: str):
-    """strike asks the remote. The tree holds the work whatever is checked out, with a change of the director's own in it too."""
+    """strike asks the remote. The tree holds the work whatever is checked out, with a change of the director's own in it too
+    where no run's branch is checked out."""
     decided(cli, project, ONE)
     recorded(cli, project)
     merged = merged_on_the_server(project, tmp_path)
@@ -140,13 +194,13 @@ def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, 
         git(project, "switch", "-q", *(["-c"] if here == "feat/x" else []), here)
     (project / "a.txt").write_text("the director's\n", encoding="utf-8")
     step = strike(project, 1)[1]["next_step"]
-    if here == "factory/t2":  # t2 is open there, so a loose file may be its work: begin takes none along
+    if here.startswith("factory/"):  # a run's branch, so a loose file may be that run's work: begin takes none along
         assert cli(project, *step.split()[1:], env=HOST)[1]["error"]["code"] == "uncommitted"
         git(project, "add", "a.txt")
-        git(project, "commit", "-q", "-m", "wip: t2")
+        git(project, "commit", "-q", "-m", "wip")
     begun = reworked(cli, project, step)
     assert (begun["branch"], begun["base_sha"]) == ("factory/t1-fix-1", merged)
-    assert here == "factory/t2" or (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
+    assert here.startswith("factory/") or (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
 
 
 def test_a_line_struck_again_has_one_rule_the_last(cli, project: Path):

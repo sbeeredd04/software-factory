@@ -64,6 +64,7 @@ def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = Fa
         "limits_missing": assume.missing(record),
         "overturned": assume.texts(record, "overturned"),
         "builds_on": builds_on,
+        "head": unmerged._tip(ctx, "HEAD"),  # the commit that passed, whatever is committed on the branch later
         "into": into[0] if into and step == ending.REMOTE and not lane else None,
         "remote": remote,
         "summary": summary,

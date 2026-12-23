@@ -473,8 +473,8 @@ def journaled(ctx: Context, owner: str, sha: str, paths: list[str], left: Iterab
 
     The restore runs on the way out, on SIGINT, SIGTERM and SIGHUP, and, after a SIGKILL, on the
     next verify, repair or profile prove. `reverted` and the planted mutants of `profile prove` use it.
-    What it writes, the caller notes (note), or the restore takes it for newer work and leaves it. left names the
-    paths that hold a file from an earlier run, which nobody works on.
+    What it writes, the caller notes (note): after a kill, a path that holds anything else is somebody's newer work
+    and stays. left names the paths that hold a file from an earlier run, which nobody works on.
     """
     with signals():
         folder, manifest = _snapshot(ctx, owner, sha, paths, set(left))
