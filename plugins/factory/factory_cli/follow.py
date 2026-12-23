@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli.shell import Segment, absolute, command_name, command_words, git_args, inner, resolvable, segments
+from factory_cli.shell import Segment, absolute, command_name, command_words, git_args, inner, negated, resolvable, segments
 
 NEST_DEPTH = 4
 World = frozenset[tuple[str, "str | None", "str | None"]]  # (checkout, its branch, the one before) of each one switched
@@ -98,15 +98,18 @@ def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int) ->
     for tokens in parts:
         cwd = next(folders[tokens.group[:n]] for n in range(len(tokens.group), -1, -1) if tokens.group[:n] in folders)
         start = {"&&": worked, "||": failed}.get(tokens.behind, worked | failed)
-        if command_name(command_words(tokens)) in ("cd", "pushd"):
-            folders[tokens.group] = _cd(command_words(tokens)[1:], cwd)
+        words = command_words(tokens)
+        if command_name(words) in ("cd", "pushd"):
+            folders[tokens.group] = _cd(words[1:], cwd)
         else:
             steps.append((tokens, cwd, start))
         then, stays = _after(start, tokens, cwd), start
         body = inner(tokens) if depth else None
         if body:
-            more, then, broke = _walk(segments(body) if isinstance(body, str) else [Segment(body)], cwd, start, depth - 1)
+            more, then, broke = _walk(segments(body), cwd, start, depth - 1)
             steps, stays = steps + more, start | broke
+        if negated(tokens):
+            then, stays = stays, then
         worked = worked | then if tokens.behind == "||" else then
         failed = failed | stays if tokens.behind in ("&&", "||") else stays
     return steps, worked, failed
@@ -114,7 +117,7 @@ def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int) ->
 
 def follow(command: str, cwd: Path | None) -> list[Step]:
     """Every command of a compound one with the folder and the worlds it runs in, also those that a shell -c body or
-    xargs runs, so that the guard's rules see `bash -c 'git merge x'` as the merge it is."""
+    an eval holds, so that the guard's rules see `bash -c 'git merge x'` as the merge it is."""
     return _walk(segments(command), cwd, AS_IS, NEST_DEPTH)[0]
 
 

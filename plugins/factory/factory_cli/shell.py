@@ -10,24 +10,40 @@ from __future__ import annotations
 import os
 import re
 import shlex
+from collections.abc import Iterator
 from pathlib import Path
 
 _SEPARATORS = re.compile(r"&&|\|\||[;&|()]")
-WRAPPERS = {"sudo", "command", "env", "nohup", "time", "exec", "builtin"}
+_XARGS_VALUES = {"-I", "-n", "-P", "-L", "-d", "-E", "-s", "-a", "-J", "-R", "-S", "--max-args", "--max-procs", "--delimiter", "--arg-file"}
+_TIMEOUT_VALUES = {"-s", "--signal", "-k", "--kill-after"}
+WRAPPERS = {  # a program that runs the command behind it, with its options that take the next word as their value
+    "sudo": {"-u", "--user", "-g", "--group", "-C", "-D", "--chdir", "-h", "--host", "-p", "--prompt", "-R", "-r", "-t", "-T", "-U"},
+    "doas": {"-u", "-C"}, "env": {"-u", "--unset", "-C", "--chdir"}, "setpriv": set(), "command": set(), "builtin": set(),
+    "exec": {"-a"}, "nohup": set(), "time": {"-f", "--format", "-o", "--output"}, "setsid": set(),
+    "timeout": _TIMEOUT_VALUES, "gtimeout": _TIMEOUT_VALUES, "nice": {"-n", "--adjustment"},
+    "ionice": {"-c", "--class", "-n", "--classdata"}, "stdbuf": {"-i", "--input", "-o", "--output", "-e", "--error"},
+    "caffeinate": {"-t", "-w"}, "watch": {"-n", "--interval", "-q", "--equexit"}, "xargs": _XARGS_VALUES,
+}
+KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "{"}  # shell words that a command may stand behind
+_HEADERS = {"for", "select", "case"}  # up to the next do or in, nothing on the line is a command
+_BRANCHES = {"then": "&&", "do": "&&", "else": "||", "elif": "||"}  # what each says of the command before it
 GLOB_CHARS = ("*", "?", "[")
 UNRESOLVABLE = ("$", "`", "{")
 _ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-WRAPPER_VALUE_OPTS = {"-u", "--unset", "-C", "--chdir", "-g", "--group", "--user"}  # env -u NAME, sudo -u USER
 _OPERATOR_CHARS = set("<>&|")
 _GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
 _VAR_RE = re.compile(r"\$(?:\{(HOME|PWD)\}|(HOME|PWD)(?![A-Za-z0-9_]))")
 _GLOB_CHILD = ".factory-guard-glob-child"
+# One piece of a command: a quoted text counts whole, also over several lines and with a $(...) in it.
+_PIECE = re.compile(r"""(?P<goes_on>\\\n)|(?P<comment>(?<![^\s;&|()])\#[^\n]*)|(?P<end>\n)|\\.|'[^']*'
+                    |"(?>(?:\\.|\$\((?:[^()]|\([^()]*\))*\)|[^"\\])*)"|.""", re.DOTALL | re.VERBOSE)
+_HEREDOC = re.compile(r"<<(-?)[ \t]*['\"\\]?([\w.-]+)")
 
 
 class Segment(list[str]):
     """The tokens of one command."""
 
-    behind = ";"  # what stands between it and the one before: "&&", "||", or ";" for anything else
+    behind = ";"  # when it runs: "&&" if the one before worked (also behind then and do), "||" if it failed, ";" either way
     group: tuple[int, ...] = ()  # the ( ) groups it stands in, each by its number
 
 
@@ -42,20 +58,41 @@ def tokenize(command: str) -> list[str]:
         return command.split()
 
 
+def _lines(command: str) -> Iterator[str]:
+    """The lines of a command, without comments. One goes on behind a backslash and inside quotes, so a message of several
+    lines is one word. In a heredoc a quote mark opens nothing, so each of its lines stands alone."""
+    while command:
+        line, at = "", 0
+        for piece in _PIECE.finditer(command):
+            at = piece.end()
+            if piece["end"]:
+                break
+            line += " " if piece["goes_on"] else "" if piece["comment"] else piece[0]
+        yield line
+        command = command[at:]
+        for tabs, mark in _HEREDOC.findall(line):
+            end = re.search((r"^\t*" if tabs else "^") + re.escape(mark) + "$", command, re.MULTILINE)
+            if end:
+                yield from command[:end.start()].replace("\\\n", " ").split("\n")
+                command = command[end.end():]
+
+
 def segments(command: str) -> list[Segment]:
     """Split a compound command on && || ; | & ( ) and newlines."""
     result: list[Segment] = []
     current, behind, group, opened = Segment(), "", (), 0
-    for line in command.replace("\\\n", " ").splitlines():
-        for token in [*tokenize(line), "\n"]:
-            if token != "\n" and not (token and set(token) <= set(";&|()")):
+    for line in _lines(command):
+        for token in [*tokenize(line), None]:
+            if token is not None and not (token and set(token) <= set(";&|()")):
                 current.append(token)
                 continue
+            if token is None and KEYWORDS.issuperset(current):
+                continue  # nothing yet, or a then or do whose command stands on the next line
             if current:
-                current.behind, current.group = behind or ";", group
+                current.behind, current.group = _BRANCHES.get(current[0], behind or ";"), group
                 result.append(current)
                 current, behind = Segment(), ""
-            for mark in _SEPARATORS.findall(token):
+            for mark in _SEPARATORS.findall(token or ""):
                 if mark == "(":
                     opened += 1
                     group = (*group, opened)
@@ -77,24 +114,55 @@ def unredirected(tokens: list[str]) -> list[str]:
             and not (token.isdigit() and any(marks[i + 1:i + 2]))]
 
 
-def strip_prefix(tokens: list[str]) -> list[str]:
-    """Drop leading VAR=value assignments and wrappers such as sudo or env."""
-    index, wrapped = 0, False
-    while index < len(tokens):
-        token = tokens[index]
-        if _ASSIGN_RE.match(token) or token in WRAPPERS:
-            index += 1
-            wrapped = wrapped or token in WRAPPERS
-        elif wrapped and token.startswith("-"):
-            index += 2 if token in WRAPPER_VALUE_OPTS else 1
-        else:
+def _takes_next(option: str, valued: set[str]) -> bool:
+    """Its value is the next word: --user, -u, or the last letter of -nu, but not -uroot."""
+    if option.startswith("--"):
+        return option in valued
+    return next((i for i, letter in enumerate(option, 1) if f"-{letter}" in valued), None) == len(option)
+
+
+def _options(words: list[str], valued: set[str]) -> int:
+    """How many words from the first on are options of a wrapper, or the value of one."""
+    index = 0
+    while index < len(words) and words[index].startswith("-"):
+        if words[index] == "--":
+            return index + 1
+        index += 2 if _takes_next(words[index], valued) else 1
+    return index
+
+
+def unwrap(tokens: list[str]) -> tuple[list[tuple[str, list[str]]], list[str]]:
+    """(what stands before the program: each shell keyword, and each wrapper with its options; the program and its
+    arguments). The one place that says which program a command runs."""
+    before: list[tuple[str, list[str]]] = []
+    words = list(tokens)
+    while words:
+        name = command_name(words)
+        if words[0] in _HEADERS:
+            return before, []
+        if words[0] == "function" or _ASSIGN_RE.match(words[0]):
+            words = words[2 if words[0] == "function" else 1:]
+        elif words[0] in KEYWORDS:
+            before.append((words.pop(0), []))
+        elif name not in WRAPPERS or name == "command" and words[1:2] in (["-v"], ["-V"]):  # it only says where a program is
             break
-    return tokens[index:]
+        else:
+            count = 1 + _options(words[1:], WRAPPERS[name])
+            before.append((name, words[1:count]))
+            words = words[count + (WRAPPERS[name] is _TIMEOUT_VALUES):]  # less the duration of a timeout
+            if name == "watch":
+                words = ["eval", *words]  # it hands its words to a shell, as eval does
+    return before, words
 
 
 def command_words(tokens: list[str]) -> list[str]:
-    """The command in command position and its arguments."""
-    return strip_prefix(unredirected(tokens))
+    """The program a command runs and its arguments."""
+    return unwrap(unredirected(tokens))[1]
+
+
+def negated(tokens: list[str]) -> bool:
+    """The shell takes the command's failure for success: behind ! and until."""
+    return sum(name in ("!", "until") for name, _options in unwrap(tokens)[0]) % 2 == 1
 
 
 def command_name(tokens: list[str]) -> str:
@@ -110,26 +178,19 @@ def absolute(token: str, cwd: Path | None) -> Path | None:
 
 
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
-_XARGS_VALUE_OPTS = {"-I", "-n", "-P", "-L", "-d", "-E", "-s", "-a", "-J", "-R", "-S"}
 
 
-def inner(tokens: list[str]) -> str | list[str] | None:
-    """The body of `bash -c BODY` (a string) or the command xargs runs (tokens), else None."""
+def inner(tokens: list[str]) -> str | None:
+    """The commands that `bash -c BODY` or `eval WORDS` holds, else None."""
     found = command_words(tokens)
-    name = command_name(found)
-    if name in SHELLS:
-        flagged = False
-        for word in found[1:]:
-            if word.startswith("-") and not word.startswith("--"):
-                flagged = flagged or "c" in word[1:]
-            elif flagged:
-                return word
-        return None
-    if name == "xargs":
-        index = 1
-        while index < len(found) and found[index].startswith("-"):
-            index += 2 if found[index] in _XARGS_VALUE_OPTS else 1
-        return found[index:] or None
+    name, flagged = command_name(found), False
+    if name == "eval":
+        return " ".join(found[1:])
+    for word in found[1:] if name in SHELLS else []:
+        if word.startswith("-") and not word.startswith("--"):
+            flagged = flagged or "c" in word[1:]
+        elif flagged:
+            return word
     return None
 
 

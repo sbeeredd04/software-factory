@@ -35,7 +35,7 @@ def _torn(command: str) -> str:
 
 def _steps(command: str, project: Path) -> list[tuple[list[str], Path]]:
     """The words of each command on the run line, with the folder it runs in."""
-    return [([word for word in shell.strip_prefix(tokens) if not shell.is_operator(word)], cwd)
+    return [([word for word in shell.unwrap(tokens)[1] if not shell.is_operator(word)], cwd)
             for tokens, cwd, _worlds in follow.follow(command, project) if cwd]
 
 
@@ -94,7 +94,7 @@ def _to_come(ctx: Context, output: str, place: str | None) -> bool:
     """Whether what could not be started is a path inside the project that is not there yet, so the change can add it. The
     shell, or a script it runs, names it on the last line that is theirs, since a trap may print after it. A bare name that
     was looked up on PATH is none, and neither is a path under .factory/."""
-    project, starters = ctx.project, {*shell.SHELLS, *shell.WRAPPERS, "xargs"}
+    project, starters = ctx.project, {*shell.SHELLS, *shell.WRAPPERS}
     said = [rest for who, _, rest in (line.partition(":") for line in output.splitlines())
             if Path(who).name in starters or who == place or (project / who).is_file()]
     last = said[-1] if said else ""
