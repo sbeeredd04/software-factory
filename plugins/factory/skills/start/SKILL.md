@@ -58,7 +58,9 @@ change shows only in a running app), feature map (test every feature shared code
 records some), and `factory-design` skills on a large refactor.
 
 **5. End only through factory verify.** Add or edit a test in the project's style that fails
-on the base and passes on the change (none: verify fails `discriminate`). On begin's branch:
+on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs
+none; a change nobody can notice, such as a refactoring, takes `--same-behaviour` on verify and a test
+of the changed code that passes before and after. On begin's branch:
 `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets (unstage with
 `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
 - Pass: if `reviewer` is `advisory`, one `factory:reviewer` first, given the ticket id, branch,

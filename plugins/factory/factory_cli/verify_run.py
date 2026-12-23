@@ -30,7 +30,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, overturned, planted, principle_checks,
-    profile, runs, tickets, tier, verify_scope,
+    profile, proof, runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -259,7 +259,8 @@ def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str],
     }
 
 
-def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_suite: bool = False) -> dict:
+def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_suite: bool = False,
+           same_behaviour: bool = False) -> dict:
     """Run the gate to completion and write the verdict. Blocks; no subagent."""
     ticket = runs._check_ticket(ticket)
     recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
@@ -327,16 +328,15 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
     head_runs: dict[str, dict] = {}
     evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
-    if _needs_discrimination(evidence):
-        evidence.append(_item(
-            "discriminate", "", "fail",
-            "no frozen example, reproduction commit or change test failed on the base and passed"
-            " on the change",
-        ))
+    unproven = _needs_discrimination(evidence)
+    if unproven and not same_behaviour:
+        evidence.append(proof.absent(ctx.project, _own_start(ctx, record)))
     if whole_suite:
         evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
     else:
         evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
+    if unproven and same_behaviour:
+        evidence.append(proof.unchanged(base, evidence, project_timeout))
     evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
     enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
     evidence.extend(enforced)
@@ -411,7 +411,7 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
-    return verify(ctx, args.ticket, args.session, args.timeout, args.whole_suite)
+    return verify(ctx, args.ticket, args.session, args.timeout, args.whole_suite, args.same_behaviour)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -426,5 +426,10 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument(
         "--whole-suite", action="store_true",
         help="run the configured test commands whole; default: the change's tests and related tests",
+    )
+    parser.add_argument(
+        "--same-behaviour", action="store_true",
+        help="nobody can notice this change, such as a refactoring: with no test that fails without it, one of the changed "
+             "code that passes before and after stands in, and the report says so",
     )
     parser.set_defaults(func=_handle)

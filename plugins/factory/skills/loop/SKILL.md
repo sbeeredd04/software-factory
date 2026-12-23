@@ -26,10 +26,10 @@ before the first edit.
 1. **Fast, phase `build`.** On begin's branch. Ask names behaviour (an input and what must
    happen): write and freeze an example first (`references/examples.md`); a rename, docs or
    refactor: skip it, say so. Change it, with a test in the project's style that fails
-   without it. `git add <paths>` (never `.factory/`), read `git diff --cached`
-   for secrets, `git commit -m "<type>(<scope>): <what>"`, `factory verify <id> --session
-   <session>`. `kind: bug` (reproduction committed first), `kind: spike` or any retry:
-   `references/build.md`.
+   without it (only docs: none; nobody can notice, such as a refactor: `references/verify.md`).
+   `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets, `git commit -m
+   "<type>(<scope>): <what>"`, `factory verify <id> --session <session>`. `kind: bug`
+   (reproduction committed first), `kind: spike` or any retry: `references/build.md`.
 2. **Full, phase `plan`.** `references/plan.md`, write the examples, `factory freeze <id>`,
    `factory run advance <id> build --session <session>`, step 1.
 3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one

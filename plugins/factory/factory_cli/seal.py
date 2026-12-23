@@ -41,9 +41,8 @@ def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
 
 
 def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dict:
-    summary = (
-        f"Verified {record['ticket']} at tier {record.get('tier', 'low')}."
-    ) + assume.sentence(record)
+    untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
+    summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
     if lane:
         summary += " Worked in a lane, so it lands on the integration branch before done."

@@ -38,3 +38,7 @@ again only after a change; each run reruns every check and a fail spends an atte
 - Detail "scope fell back to the configured command": the runner cannot be aimed at files and
   ran whole; read it as usual.
 - A check that passed on the base does not discriminate; never weaken the example to pass.
+- `discriminate` `fail`: no test fails without the change. Add one. Two changes have none to add. Only
+  documentation: verify sees that itself. One that nobody can notice, such as a refactoring: verify with
+  `--same-behaviour`, and a test of the changed code must pass before and after (none does: add one that
+  holds what the code does today). The report shows that claim by number, so make it only when it is true.

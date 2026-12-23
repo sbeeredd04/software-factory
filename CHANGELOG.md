@@ -20,6 +20,11 @@ number covers the marketplace and every plugin in it.
   `factory verify` runs its old text on the new code and lists each test that passed before and fails now. The report, the
   pull request and `factory assumed` number these lines; the director strikes one with `factory strike`. It never
   changes the verdict.
+- A change with no test to write passes, and the report says so (pending director sign-off): one that touches only
+  documentation, and one the agent verifies with `--same-behaviour`, which needs a test of the changed code that passes
+  before and after and is a numbered line the director can strike.
+- A check that hits a time limit of five minutes or less gets a second try before the run parks on it.
+- An unattended session can no longer answer a parked question or give a run a new attempt budget; the director does.
 - `factory intent append` reads the entry from standard input when `--text` is left out, and `factory:start` records a rule
   the director says in passing before it builds, so the next session reads it (H54).
 - Planted breaks (pending director sign-off): `factory profile prove` records, for each

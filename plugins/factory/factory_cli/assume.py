@@ -13,7 +13,8 @@ With `--limits` it records the limits the change adds and keeps, found by the `f
 a refusal, a cap or a fixed choice nobody asked for is an assumption too, listed under its own name
 (pending director sign-off). A list replaces the last one whole, since a limit can be taken out
 again, and it stands until the next verdict, since the change may have lost a limit by then.
-Verify adds the third part itself: the earlier tests the change overturns (overturned.py).
+Verify adds two parts itself: the earlier tests the change overturns (overturned.py), and what stands in for a test when the
+agent says that nobody will notice the change (proof.py).
 """
 
 from __future__ import annotations
@@ -32,11 +33,13 @@ STRUCK = "struck"  # the director took a line back (strike.py)
 DUE = "limits_due"  # verify asked for a list of limits
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 OVERTURNED = "overturned"  # the earlier tests that no longer hold, listed by verify (overturned.py)
+UNTESTED, SAME = "discriminate", "same-behaviour"  # verify's checks that say what stands in for a test of the change (proof.py)
 # Each part of what a run decided alone, in the order the report numbers it: its name in seal's summary and in a pull request
 PARTS = {
     "assumptions": ("Assumed", "Assumed, instead of asking:"),
     "limits": ("Limits added", "Limits this change adds:"),
     "overturned": ("Earlier tests overturned", "Earlier tests this change overturns:"),
+    "same_behaviour": ("Said to keep the behaviour", "Said to keep the behaviour as it is:"),
 }
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
 _LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
@@ -63,13 +66,22 @@ def _list(record: dict, event: str) -> tuple[list[dict], bool]:
     return [], stands
 
 
+def instead_of_a_test(record: dict, check: str = UNTESTED) -> list[dict]:
+    """What the last verdict says stands in for a test that fails without the change, as {at, text}; none when a test did."""
+    for entry in reversed(record.get("history") or []):
+        if entry.get("event") == "verdict":
+            return [{"at": entry.get("at", ""), "text": item["detail"]} for item in (entry.get("detail") or {}).get("evidence") or []
+                    if item.get("check") == check and item.get("result") == "skipped"]
+    return []
+
+
 def _parts(record: dict) -> dict[str, list[dict]]:
     """Each part of PARTS as {at, text}; a list counts while it stands."""
     parts = {"assumptions": _assumptions(record)}
     for event in (LIMITS, OVERTURNED):
         found, stands = _list(record, event)
         parts[event] = found if stands else []
-    return parts
+    return {**parts, "same_behaviour": instead_of_a_test(record, SAME)}
 
 
 def missing(record: dict) -> bool:
@@ -134,6 +146,7 @@ def paragraphs(record: dict) -> list[str]:
         body += [name, "", *found, ""] if found else []
     body += ["The director changes one by striking its number, in a review or in a session.", ""] if body else []
     body += ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""] * missing(record)
+    body += [part for said in instead_of_a_test(record) for part in (f"No test covers this change: {_plain(said['text'])}.", "")]
     return body + ["Earlier tests this change overturns: not compared, because a test run did not finish.", ""] * uncompared(record)
 
 

@@ -29,7 +29,8 @@ five lines at the top of the plan.
 
 By `kind` (ticket front matter, default `feature`): `bug` starts with a failing reproduction
 test (`build.md` 2a); `spike` plans the question, options and how to judge them, and ends in
-one decision entry (`build.md` 2b); `refactor` keeps behaviour, existing tests are the check.
+one decision entry (`build.md` 2b); `refactor` keeps behaviour, existing tests are the
+check (`--same-behaviour`, `verify.md`).
 
 ## 4. Scope
 

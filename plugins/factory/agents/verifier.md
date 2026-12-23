@@ -24,7 +24,8 @@ configured checks, and `git` read commands.
    contradicts the ticket is `mismatch`; one that cannot start is `error`.
 4. **Discrimination.** Read the last verdict in `factory run show <id>`. Some item must fail
    on the base and pass on the change: a frozen example, a reproduction commit, or a test file
-   the diff adds or edits. None did: a `discriminate` item with result `fail`.
+   the diff adds or edits. None did: a `discriminate` item with result `fail`; `skipped` when only
+   documentation changed.
 5. **Bug reproduction** (`kind: bug`). With frozen examples that ran, record `bug-repro`
    `skipped`. Otherwise the `test(...): reproduce <id>` commit must exist and touch test
    files only, or `bug-repro` is `fail`.
