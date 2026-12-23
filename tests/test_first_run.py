@@ -92,6 +92,30 @@ def test_setups_commit_is_the_first_one_only_in_an_empty_repository(cli, tmp_pat
     assert begin(cli, project)[1]["branch"] == "factory/t1"
 
 
+def test_code_that_lies_beside_a_commit_of_the_readme_alone_is_committed_before_the_first_run(cli, tmp_path: Path):
+    """A hosting site makes the first commit from a README. The code beside it is in no commit, so it would all count as
+    the first run's change, and an old test, red where the base has no code, as the proof of a wrong function."""
+    project = repository(tmp_path / "p", "main", commit=False)
+    (project / "README.md").write_text("# p\n", encoding="utf-8")
+    git(project, "add", "README.md", ".gitignore")
+    git(project, "commit", "-q", "-m", "Initial commit")
+    assert cli(project, "setup")[0] == 0
+    for command in (("begin", "t1", "--session", "s", "--ask", "fix the greeting"), ("setup", "--commit")):
+        code, data, _ = cli(project, *command)
+        said = data["error"]["message"]
+        assert (code, data["error"]["code"]) == (1, "no_commit") and "app.py, conftest.py, test_app.py" in said and "git commit" in said
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "the project as it is")
+    assert begin(cli, project)[1]["branch"] == "factory/t1"
+
+
+def test_a_project_without_code_begins_beside_a_note_that_no_commit_holds(cli, project: Path):
+    (project / "notes.txt").write_text("call back\n", encoding="utf-8")
+    for args in (("setup",), ("setup", "--commit")):
+        assert cli(project, *args)[0] == 0
+    assert begin(cli, project)[0] == 0
+
+
 def test_code_that_no_commit_holds_is_committed_before_the_first_run(cli, tmp_path: Path):
     """As the first commit, setup's own would leave the project out: all of it would count as the first run's change, and
     an old test as the proof of a new function. The director commits the project as it is, and the run then finishes."""

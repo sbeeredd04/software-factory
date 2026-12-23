@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from factory_cli import assume, facts, fair_base, tier, verify_scope
 from factory_cli.verify_examples import _Base, _git, _item
-from factory_cli.verify_judge import _change_tests, _holds_limits
+from factory_cli.verify_judge import _holds_limits, _own_tests
 
 _DOCS = (".md", ".rst", ".adoc")
 _SHOWN = 3
@@ -41,16 +41,18 @@ def _beside(project: Path, start: str) -> list[str]:
     return [f"../{path}" for path in listed if path and not path.startswith(prefix)]
 
 
-def absent(project: Path, start: str) -> dict:
-    """The evidence when no check is red on the base and green on the change."""
+def absent(project: Path, start: str, lay: frozenset[str] = frozenset()) -> dict:
+    """The evidence when no check is red on the base and green on the change. lay: the tests that are not the run's own."""
     docs = documentation(project, start)
     if docs:
         return _item(assume.UNTESTED, "", "skipped", f"only documentation changed ({_named(docs)})")
     files = _changed(project, start)
-    tests = [path for path in files if facts.is_test(path, project)]
+    tests = [path for path in files if facts.is_test(path, project) and path not in lay]
+    old = [path for path in files if path in lay]
     inside = [path for path in files if verify_scope.inline_tests(project, path, start) is not None]
     return _item(assume.UNTESTED, "", "fail", "no frozen example, reproduction commit or change test failed on the base and passed"
                  f" on the change. Changed: {_named(files) or 'nothing'}; test files among them: {_named(tests) or 'none'}."
+                 + (f" {_named(old)} lay there untracked before the run began and is no test of its change." if old else "")
                  + (f" A test inside a source file ({_named(inside)}) goes back with the code on the base side and shows nothing:"
                     " put it in a file of its own, as tests/<name>.rs or src/tests.rs." if inside else "")
                  + " A change that nobody can notice, such as a refactoring, is verified with --same-behaviour")
@@ -68,7 +70,7 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
                      " so no test is tied to it")
     inside = {path: verify_scope.inline_tests(project, path, base.sha) for path in code}
     tied = verify_scope.tied_tests(project, code) + [path for path, same in inside.items() if same]
-    stray = [path for path in _change_tests(project, base.sha) if path not in tied]
+    stray = [path for path in _own_tests(base) if path not in tied]
 
     def of_the_code(command: str) -> bool:
         return bool(tied) and not any(path in command for path in stray)

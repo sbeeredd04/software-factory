@@ -9,8 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, unmerged,
-    verify_scope,
+    assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, runs,
+    unmerged, verify_scope,
 )
 from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
@@ -160,9 +160,24 @@ def _go_whole(command: str) -> str | None:
 Runner = Callable[[str], dict]
 
 
-def _change_tests(project: Path, base_sha: str) -> list[str]:
-    """Test files the change adds or edits, working tree against the base, factory state left out."""
-    return [path for path in fair_base.changed_paths(project, base_sha) if facts.is_test(path, project) and (project / path).is_file()]
+def _change_tests(project: Path, base_sha: str, lay: frozenset[str] = frozenset()) -> list[str]:
+    """Test files the change adds or edits, working tree against the base, factory state left out, and so are those in lay."""
+    return [path for path in fair_base.changed_paths(project, base_sha)
+            if path not in lay and facts.is_test(path, project) and (project / path).is_file()]
+
+
+def _lay_there(base: _Base) -> frozenset[str]:
+    """The test files that lay in the tree untracked when the run began and hold the same now, committed since or not. They
+    are no tests of its change: where the base has no such module at all, an old test of it is red there whatever the run did."""
+    created = next((entry for entry in (runs.load(base.ctx, base.ticket) or {}).get("history") or []
+                    if entry.get("event") == "created"), {})
+    before = (created.get("detail") or {}).get("lay_there") or {}
+    return frozenset(path for path, digest in before.items() if facts.sha256(base.ctx.project / path) == digest)
+
+
+def _own_tests(base: _Base) -> list[str]:
+    """The test files of the run's own change."""
+    return _change_tests(base.ctx.project, base.sha, _lay_there(base))
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:

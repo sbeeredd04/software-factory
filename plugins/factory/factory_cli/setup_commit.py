@@ -12,8 +12,9 @@ import copy
 import json
 import os
 import subprocess
+from pathlib import PurePosixPath
 
-from factory_cli import config, project, settings
+from factory_cli import config, facts, project, settings
 from factory_cli.common import Context, FactoryError
 
 INSTALLED = ".factory/installed.json"
@@ -132,22 +133,28 @@ def _not_setups(ctx: Context) -> list[str]:
     return found
 
 
+def _is_code(name: str) -> bool:
+    return PurePosixPath(name).suffix.lower() in facts.CODE and not name.startswith(".factory/")
+
+
 def _startable(ctx: Context) -> None:
     """Refuse where no run can start, even after setup's commit: without a repository, and where no commit holds the
-    project's own files. Setup's commit would be the first one and leave them out, so every one of them would count as the
-    first run's change and an old test as its proof."""
+    project's own files, or one holds a README and none of the code beside it. A run's change is what differs from the
+    commit it starts from, so each of those files would count as the first run's change and an old test as its proof."""
     if _git(ctx, "rev-parse", "--git-dir").returncode != 0:
         raise FactoryError("no_repository", f"{ctx.project} is no git repository, and a run starts from a commit and ends in "
                            "one. Ask the director to run git init there and to commit the project as it is, then factory "
                            "begin again")
-    if has_commit(ctx):
-        return
-    listed = _git(ctx, "status", "--porcelain", "-z", "--untracked-files=all").stdout.split("\0")
+    listed = _git(ctx, "status", "--porcelain", "-z", "--untracked-files=all", "--", ".").stdout.split("\0")
     own = [entry[3:] for entry in listed if entry[3:] and entry[3:] not in FILES and not entry[3:].startswith(".factory/")]
+    said = "the project has no commit yet, and its own files are in none"
+    if has_commit(ctx):
+        held = any(map(_is_code, _git(ctx, "ls-tree", "-r", "--name-only", "-z", "HEAD").stdout.split("\0")))
+        own, said = [] if held else list(filter(_is_code, own)), "no commit holds the code of the project yet"
     if own:
-        raise FactoryError("no_commit", f"the project has no commit yet, and its own files are in none: {', '.join(own[:5])}"
-                           f"{' and others' if len(own) > 5 else ''}. Setup commits only its own files, so ask the director "
-                           "to commit the project as it is first (git add -A, then git commit), then factory begin again")
+        raise FactoryError("no_commit", f"{said}: {', '.join(own[:5])}{' and others' if len(own) > 5 else ''}. Setup commits only "
+                           "its own files, so ask the director to commit the project as it is first (git add -A, then git "
+                           "commit), then factory begin again")
 
 
 def commit(ctx: Context) -> dict:
