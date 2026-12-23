@@ -10,10 +10,10 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
-- The agent stands in for the director before it builds (pending director sign-off): `factory:start` reads the whole record for how the
-  director decides, looks at the ticket as if finished with their eyes, and picks what they would. Each pick names the entries that make it
-  expect that, or says guess, and guesses come first. On 24 one-line requests with nobody to ask, the finished code met 39 of 58 unspoken
-  wishes that a past can lead to, against 31 with the record alone and 27 without one (H68).
+- The agent says which of its picks are guesses, and a fresh reader decides those again (pending director sign-off): in `factory:start` each pick
+  on the list of choices names the entries of the record that make it expect that, or says guess, guesses first. Before anything is asked or built
+  the guesses go to `factory:stand-in`, which reads the whole record for how the director decides and puts the other way beside each one. On
+  the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's record (H74).
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
   lasting rules. `factory intent append` takes several at once, a line `- <entry>` each.
 - Every session with a person says a request back (pending director sign-off): the line a session starts with now asks the
