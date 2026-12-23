@@ -31,7 +31,8 @@ number covers the marketplace and every plugin in it.
 - Overturned tests (pending director sign-off): when a change rewrites or deletes a test that was there before,
   `factory verify` runs its old text on the new code and lists each test that passed before and fails now. The report, the
   pull request and `factory assumed` number these lines; the director strikes one with `factory strike`. It never
-  changes the verdict.
+  changes the verdict. A test silenced through its expected file, a snapshot, a helper or a test configuration is listed too: the earlier
+  tests in reach of such a file run at their old text on the change, for at most `checks.suite_seconds`.
 - `factory retire` (pending director sign-off): a frozen example that a newer ruling of the director contradicts is taken out of the
   checks and listed in the report. Without it a struck pick that an example held could not be taken back.
 - A change with no test to write passes, and the report says so (pending director sign-off): one that touches only
@@ -127,17 +128,24 @@ director sign-off.
   (`patch_changed`).
 - The kind of a ticket counts as it was at the freeze: editing `ticket.md` afterwards changes neither how its examples are judged nor how
   the run ends.
+- `factory next` offers a run with a struck line for its rework, also when it was at merge-ready or waiting on its pull request.
 
 ### Fixed
 
 - **32 faults that an outside look at the changes above found in the kernel, 19 of them serious.** Its own 1,700 tests had not. Each is
-  repaired with a test that failed before. The list also holds what a second look, at these repairs, found:
+  repaired with a test that failed before. The list also holds what a second look at these repairs found, and a third at the repairs of
+  the second:
   - *Which change is judged.* `factory verify` counted everything since a run was cut, so another ticket's landed test could earn the pass
     for a change nobody had tested. It now starts after what the run's branch took in since, from a shared branch here or on any remote or
     from another ticket's verified work, also where the two conflict. A test file that lay there untracked before the run began is no test
     of its change. `verify` and `seal` refuse while another branch is checked out (`wrong_branch`), `seal` while a file of the change is
     in no commit (`uncommitted`), and `verify`, without spending an attempt, once a shared branch holds every commit of the run's branch
-    (`already_merged`).
+    (`already_merged`). `seal` and `land` also refuse a change that newly imports code git ignores and no commit has, and name the file,
+    the ignore rule and `git add -f`; a generated file passes once the run's assumptions name it as generated or left out.
+  - *What a run is judged by.* `freeze`, `retire` and the start of a run note the lock of its examples. `verify` refuses
+    (`ticket_missing`), before it spends an attempt, while the tree holds another lock or none: with the ticket's folder in a stash a run
+    passed without its examples. A pass is bound to that lock as to its patch, so `seal` and `land` refuse one that is older than the
+    freeze (`unbound_verdict`). A `verify` that refuses changes nothing, where it used to take a verified run back to build first.
   - *Where a run starts.* `factory begin` starts from the work a ticket comes after, from a named branch's own tip, and after a squash or
     rebase merge from the shared branch, also when that has gone on since (this needs git 2.38 or later). The work is the commit that
     passed, not what was put on its branch later. Where no one commit holds all the work a ticket comes after, begin refuses and says
@@ -166,11 +174,22 @@ director sign-off.
     `seal` or `begin`. A principle check, `profile prove` and the preflight run in the project's folder. Its lanes share the main
     checkout's state and can land.
   - *Which file is a test.* One answer everywhere, also for names git quotes, other languages' test names, a test path the recorded
-    command names, a coverage threshold, and a helper named like a test. Product code is not taken for a test by its name: a class called
-    JobSpec, HotelSuite or TestFlightClient and a folder called `testing` or `spec` count only under a test folder of their language or
-    when the file names a test framework. With no test command on record a wrong change could pass while its own test was red.
+    command names, a coverage threshold, and a helper named like a test. Product code is not taken for a test by its name
+    or its folder: a name counts when the runner of its language collects it by default (`test_x.py`, `x_test.go`, `x.test.js`,
+    `x_spec.rb`, `XTest.java`), and a folder when it is called `test`, `tests` or `__tests__`. `job_spec.py`, `ab-test.js`, JobSpec,
+    HotelSuite or TestFlightClient, and the folders `src/ab-test`, `load_test`, `testing` or `spec`, count only with a second witness: a
+    test folder for a name, or a file that names its test framework. With no test command on record a wrong change could pass while its
+    own test was red.
   - *Which tests run.* A changed test is tried with every recorded test command that can run it, not only the first. One that none of them
-    loads, such as a unittest file beside the code, runs by its own path. One that nothing can run fails verify and is named.
+    loads, such as a unittest file beside the code, runs by its own path. One that nothing can run fails verify and is named, with the
+    step that is the agent's own. A command stands only for test files of the language its runner takes, and a run that is red on the
+    change fails verify whatever another command said: a green `node --test` used to stand for a red pytest file.
+  - *What a test run says.* A skipped test no longer earns the pass. One reader counts passed, failed and skipped tests from the runner's
+    own summary, and a changed test, a frozen example or a reproduction counts only when a test passed on the change that failed or could
+    not be loaded before. The report says how many tests of the change were skipped. A `package.json` that brings a project's first test
+    script stays on the base side, so `npm test` runs the tests on the old code there.
+  - *Check commands.* `factory config set-checks` refuses a command whose exit code is another program's: a pipe, `||`, or a second command
+    behind `;` or `&` (`masked_exit`). A recorded one with a pipe runs with `pipefail`, so it is red when its runner is.
   - *What the kernel's own test runs leave.* It is no part of a pass or a landing. A file they change is put back, and the other version
     is kept under `.factory/cache/own-runs/` and named, since it may be an edit that somebody saved. That holds for `freeze`, `land`,
     `regress`, `finding add` and `profile prove` as for verify, so what a landing's tests write no longer stops the end of its merge or
@@ -181,21 +200,39 @@ director sign-off.
     newer work stays as it is.
   - *Frozen examples.* A helper file beside them is locked and not judged, a spike passes once its decision is recorded, `--undo` judges
     the run and not the checkout, and an example is no longer refused for a script or an export that the change will add. One with a space
-    or another special character in its name runs, and an executable `.py` runs with python.
+    or another special character in its name runs, and an executable `.py` runs with python. When an earlier ticket's example fails, the
+    brief says how the director's words are recorded and used (`factory intent append`, `factory retire`), and only for words they gave.
+    The examples of a ticket that landed from another checkout count too, by the history of the branch: in a fresh clone nothing counted as
+    shipped, and verify and `factory next` started from nothing.
   - *Struck lines.* `seal`, `land` and `factory run advance` wait for a verify that began after the strike (`struck_line`). A struck line
     stays under its number with the rule that holds instead. A line struck again has one rule, and only the rule of its earlier strike
     goes out of force (`supersedes`, `stays`). The follow-up begins where the struck work is, and `strike`, `factory next` and the
-    refusal of a checkout in use name the same plain `begin`; on a parked run `strike` names the way out of parked first. A struck
+    refusal of a checkout in use name the same plain `begin`; on a parked run `strike` names the way out of parked first. A line struck on
+    work that the shared branch holds already goes to a follow-up ticket, and the run ends on the pass it has. A struck
     retirement puts the example back, and a frozen example gives way to a line struck on any later run.
   - *Sessions.* A turn with a person may end on a numbered list or a question in any script before the first edit, also with brackets or a
     rule line behind the question, and also after a test run. After `/clear` a session in its own lane goes on with the claim under the
     new id; in the main checkout the resume note says until when the claim holds and how to take it over. `checkout_in_use` names one
-    command line that makes a lane that works, and the `begin` to run there. No unattended session moves a parked run.
+    command line that makes a lane that works, and the `begin` to run there. No unattended session moves a parked run. A claim that ran
+    out no longer stops its own session: the next command that writes renews it, so a verify that takes longer than the lease records its
+    verdict. Any command that writes takes over another session's claim that ran out, so the answer to a parked run works the next day;
+    the error `lease_expired` is gone. The resume note, `strike`, `next` and the Stop hook name the same next command, one that the kernel
+    takes, with the `--session` value the run was claimed under.
   - *The guard.* It judges a commit or a push, and unattended a merge too, by the branch it will find: `git switch main && git commit` is
     denied, `git switch -c fix/x && git commit` is not. A redirection (`git push 2>&1`) or a line continued with a backslash no longer
     hides a push to the default branch or a force push. An old `main` or `master` that the remote has renamed counts as the default
     branch, for `begin` too. Run records and frozen examples stay protected when the folder the session started in is gone. The words of a
-    ruling or a pull request are not read as commands.
+    ruling, a pull request or a commit message of several lines are not read as commands. A command behind `if`, `then`, `do`, `{`, `!`, a
+    loop, `eval`, `timeout`, `nice` or another wrapper is read like the bare one: a force push went through there. Unattended,
+    `git rebase <upstream> dev` and `git pull origin <branch>:dev` no longer move the integration branch. Running a frozen example, or
+    copying a protected file elsewhere, is no longer refused as an edit.
+  - *What the kernel writes itself.* The queue's own state no longer counts as the run's change: with 30 tickets in the queue a small
+    change was tier high. The status line that `factory queue` writes into a backlog file stops neither `seal` nor the next `begin`, nor
+    breaks a pass. `factory setup --commit` also commits what a later `set-checks` or `setup` wrote, and `begin` asks for it first; a
+    person's line in these files stays theirs. `begin`, `run claim` and `preflight` write nothing in a folder that is not set up.
+  - *Preflight.* It runs the tests in the checkout when that stands clean at the base, so a test command in `.venv` or `node_modules` no
+    longer makes a green base red. A base that could not be tested is called untested, and unattended work does not start on it
+    (`untested_base`). Only a green result is kept, for its commit and its commands.
   - *Input.* Text that is not UTF-8 is refused before anything is written (`invalid_text`), and no error ends in a traceback.
   - *What the report claims.* It says "the whole test suite passes" only when every configured test command ran whole and passed. A line
     on an overturned test is a whole sentence for every runner.
@@ -239,9 +276,26 @@ director sign-off.
 - *Setup* on a feature branch, in a repository with no remote, takes that branch for the one the repository starts from. It says so and
   names the setting.
 - *The Stop hook* takes a question for unfinished work, once, when a person has added a file since the run began.
-- *The guard* reads commands as they are written. What stands in backticks, or in `$(...)` inside quotes, is not followed.
+- *The guard* reads commands as they are written. What stands in backticks, or in `$(...)` inside quotes, is not followed, nor is a
+  command behind a wrapper it does not list, such as `flock` or `uv run`. The lines of a heredoc count as commands, except those given to
+  `factory assume`, `strike`, `intent append` and `gh`, so a line of prose that begins like one can be refused.
 - *Tests.* Only pytest and `go test` can be aimed at single files; every other recorded command runs whole. A unittest file that discovery
   leaves out runs only when the change touches it. Without a `.gitignore` for byte code, `git add -A` after a pass costs one more verify.
+  A skipped test is seen only where the runner's summary counts it: `go test` without `-v` and runners whose summary is not read (bats,
+  tape, a script) are judged by the exit code. A project whose `go.mod` or `Cargo.toml` comes with the change has no base side that can
+  run a test, and any test of it counts as failing before. A recorded command with `|| true` or `; other` from an older version is
+  refused only when it is recorded again.
+- *Which file is a test.* A product file with a name that the runner of its language collects (`src/ABTest.java`, `services/load_test.rb`),
+  or in a folder called `test`, `tests` or `__tests__` (`src/pages/tests/index.tsx`), counts as a test, and a change to it cannot earn a
+  pass. A helper in a folder that only sounds like a test folder (`unit_tests/`, `Shop.Tests/`) counts as product code unless it names its
+  test framework. The project's own `python_files`, `testpaths` or `testMatch` is not read.
+- *Overturned tests.* An expected file outside a test folder, `fixtures/`, `testdata/` and `__snapshots__/` starts no comparison, and
+  neither does a test configuration inside `package.json`. Where the suite does not end within `checks.suite_seconds`, a change to a
+  `conftest.py` or a test configuration at the top is reported as not compared.
+- *Ignored code.* `seal` finds an ignored file only through an import whose names lead to it from the importer's folder or a folder above;
+  Go module paths and Rust `crate::` paths are not followed. A moved file counts all its imports as new.
+- *Struck lines.* A line struck before the run's branch was merged, on code that holds the rule already, is freed by striking it again; no
+  message says so yet.
 - *A project in a folder of a bigger repository.* Uncommitted edits beside the folder count for the tier and the proof, and a staged one
   stops a landing.
 - *`factory land --remote`* merges only on a `factory/verify` check, and no workflow that reports it is shipped yet. It says so.
