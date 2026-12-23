@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import git, run_cli
+from conftest import run_cli
 from factory_cli import facts, verify_scope
 from factory_cli.verify_run import _repro_judge, _tries
 from test_first_run import set_up

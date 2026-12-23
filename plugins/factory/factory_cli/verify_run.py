@@ -117,9 +117,10 @@ def _sides(command: str, commands: list[str], before: Callable[[str], dict], pro
 def _change_test_evidence(
     ctx: Context, base: _Base, commands: list[str], timeout: int, head_runs: dict[str, dict],
 ) -> list[dict]:
-    """Run the tests the change adds or edits on the fair base, test files kept, and on the change.
+    """Run the tests the run's own change adds or edits on the fair base, test files kept, and on the change: each file
+    with every recorded command that can run it, until one is red before and green now (_tries, _tried).
 
-    A planned command equal to a configured one that names none of the changed files is the whole
+    A command equal to a configured one that names none of the changed files is the whole
     suite: the runner cannot be aimed at the files, so the scope falls back to the configured
     command. Its change-side run is kept in head_runs so the test check does not run it again.
     """

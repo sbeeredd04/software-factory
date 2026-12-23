@@ -42,9 +42,10 @@ _TEST_NAME = re.compile(r"(?:tests?|test[_-].+|.+[._-](?:unit)?tests?|.+[._]spec
 # What sounds like a test and may as well be product, as JobSpec, HotelSuite, ABTest or the folder app/testing: such a
 # name counts only with a second witness, a test folder of its language or a test framework that the file names.
 _WEAK_NAME = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite)|.+spec)\Z")
-_WEAK_FOLDERS = {"spec", "specs", "testing"}
+_SPEC_FOLDERS = {"spec", "specs"}  # where RSpec and Jasmine keep their tests: a test folder for these endings alone
+_SPEC_SUFFIXES = {".rb", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
+_WEAK_FOLDERS = _SPEC_FOLDERS | {"testing"}
 _TEST_FOLDER = re.compile(r"(?:(?:.*[._-])?tests?|.*Tests?|__tests__)\Z")  # tests, unit_tests, Shop.Tests, ShopTests, androidTest
-_SPEC_SUFFIXES = {".rb", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}  # RSpec and Jasmine keep theirs in spec/
 _FRAMEWORK = re.compile(
     r"\b(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest|org\.scalatest|org\.specs2|spock\.lang|Xunit"
     r"|NUnit\.Framework|VisualStudio\.TestTools|PHPUnit|PhpSpec|XCTest|pytest|unittest|node:test|jest|vitest|mocha|R[Ss]pec"
@@ -80,10 +81,14 @@ def test_folder(path: str, root: Path | None = None) -> bool:
     sounds like one (spec, testing) when the file names a test framework. root is where the file can be read; without it
     such a folder does not count."""
     where = PurePosixPath(path)
-    if any(_TEST_FOLDER.match(part) for part in where.parts[:-1]):
+    folders = {part.lower() for part in where.parts[:-1]}
+    if _called_tests(where) or folders & _SPEC_FOLDERS and where.suffix.lower() in _SPEC_SUFFIXES:
         return True
-    weak = {part.lower() for part in where.parts[:-1]} & _WEAK_FOLDERS
-    return bool(weak) and (bool(weak - {"testing"}) and where.suffix.lower() in _SPEC_SUFFIXES or _names_framework(path, root))
+    return bool(folders & _WEAK_FOLDERS) and _names_framework(path, root)
+
+
+def _called_tests(where: PurePosixPath) -> bool:
+    return any(_TEST_FOLDER.match(part) for part in where.parts[:-1])
 
 
 def _names_framework(path: str, root: Path | None) -> bool:
@@ -106,8 +111,7 @@ def is_test(path: str, root: Path | None = None) -> bool:
     test folder, where node --test, cargo and their kin take every file; Python and Go go by the name alone.
     fair_base.testish also counts the fixtures and helpers of the tests."""
     where = PurePosixPath(path)
-    return named_test(path, root) or (where.suffix.lower() in CODE - {".py", ".go"}
-                                      and any(_TEST_FOLDER.match(part) for part in where.parts[:-1]))
+    return named_test(path, root) or where.suffix.lower() in CODE - {".py", ".go"} and _called_tests(where)
 
 
 def read_text(path: Path) -> str | None:
