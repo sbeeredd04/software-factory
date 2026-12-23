@@ -74,7 +74,6 @@ and state it. Never a second id (`claimed_by_other` later).
 ## Refusals
 
 - `claimed_by_other`: stop; report the ticket and when the lease ends. Do not take it over.
-- `lease_expired`: `factory run claim <id> --session <session>`, retry.
 - `illegal_transition`: `factory run show <id>`, follow step 3 for that phase.
 - `not_frozen`: redo step 8, then step 9.
 

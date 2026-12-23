@@ -90,9 +90,27 @@ def _require_host(ctx: Context) -> None:
                            "to claim or change a run; none was found, so the command is refused")
 
 
-def _check_session(ctx: Context, ticket: str, session: str) -> None:
+def _check_session(ctx: Context, ticket: str, session: str, own: bool = False) -> None:
+    """Whether this session may write to the run: the one answer for every command (AD-8). A claim that ran out is renewed when it
+    is the session's own, and taken over when it is another's; a live one of another session is refused. own: nothing is taken
+    over, for the end of work that was begun under the claim."""
     _require_host(ctx)
-    claims.check_session(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
+    here = (str(ctx.project.resolve()), ctx.lane)
+    lock = claims.read_lock(runs_dir(ctx), _check_ticket(ticket))
+    if lock and claims.expired(lock) and (not own or claims.usable(lock, session, *here)):
+        claim(ctx, ticket, session, _lease_minutes(ctx, None))
+    claims.check_session(runs_dir(ctx), ticket, session, *here)
+
+
+@contextmanager
+def _held(ctx: Context, ticket: str, session: str, own: bool = False) -> Iterator[dict]:
+    """The record under its write lock, for a session that may write to it: asked again there, since another session may have
+    taken the run in between."""
+    _require(ctx, ticket)
+    _check_session(ctx, ticket, session, own)
+    with _open_record(ctx, ticket) as record:
+        claims.check_session(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
+        yield record
 
 
 def _event(record: dict, event: str, detail: object = None) -> None:
@@ -171,7 +189,8 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
 def release(ctx: Context, ticket: str, session: str) -> dict:
     _require_host(ctx)
     with _open_record(ctx, ticket) as record:
-        claims.drop(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
+        claims.check_session(runs_dir(ctx), ticket, session, str(ctx.project.resolve()), ctx.lane)
+        lock_path(ctx, ticket).unlink(missing_ok=True)
         record["claim"] = None
         _event(record, "released", {"session": session})
         _save(ctx, record)
@@ -298,14 +317,18 @@ def _resume(record: dict, current: str, target: str, answer: str | None, max_att
     return extra
 
 
+def _refuse_unpark(ctx: Context, record: dict, session: str) -> None:
+    if record["phase"] == "parked" and project.unattended(ctx):
+        raise FactoryError("attended_only", f"only the director moves a run out of parked, in their own session: leave '{record['ticket']}' "
+                           f"parked and run `factory next --session {session}`")
+
+
 def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | None,
             question: str | None, answer: str | None = None, max_attempts: int | None = None) -> dict:
-    with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session)
+    _refuse_unpark(ctx, _require(ctx, ticket), session)  # before the claim is taken over: the director's session needs it
+    with _held(ctx, ticket, session) as record:
+        _refuse_unpark(ctx, record, session)
         current = record["phase"]
-        if current == "parked" and project.unattended(ctx):
-            raise FactoryError("attended_only", f"only the director moves a run out of parked, in their own session: leave '{ticket}' "
-                               f"parked and run `factory next --session {session}`")
         allowed = TRANSITIONS.get(current, ())
         if target not in allowed:
             names = ", ".join(allowed) or "none"
@@ -362,8 +385,7 @@ def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
 
 def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str) -> dict:
     """Record a verify result and apply the budget."""
-    with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session)
+    with _held(ctx, ticket, session, own=True) as record:
         if record["phase"] != "verify":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
@@ -376,8 +398,7 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
 
 def land_failed(ctx: Context, ticket: str, session: str, outcome: str, detail: dict) -> dict:
     """The merged tree failed its checks (factory land): leave integrate as a failed verify would."""
-    with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session)
+    with _held(ctx, ticket, session, own=True) as record:
         if record["phase"] != "integrate" or outcome == "pass":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}; a failed land leaves integrate")
         _apply_verdict(record, outcome, {"verdict": outcome, "from": "integrate", **detail})
@@ -405,8 +426,7 @@ def save_tier(ctx: Context, ticket: str, tier: str, reasons: list) -> dict:
 
 
 def raise_tier(ctx: Context, ticket: str, tier: str, session: str) -> dict:
-    with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session)
+    with _held(ctx, ticket, session) as record:
         if TIERS.index(_check_tier(tier)) < TIERS.index(record["tier"]):
             raise FactoryError("tier_lower", f"run '{ticket}' is tier {record['tier']}; a tier can be raised, never lowered")
         _store_tier(record, tier, ["raised by session"])
@@ -415,8 +435,7 @@ def raise_tier(ctx: Context, ticket: str, tier: str, session: str) -> dict:
 
 def log_event(ctx: Context, ticket: str, session: str, event: str, detail: object) -> dict:
     """Append one history event without changing the phase. The caller must hold the claim."""
-    with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session)
+    with _held(ctx, ticket, session) as record:
         _event(record, event, detail)
         return _save(ctx, record)
 
