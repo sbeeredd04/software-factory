@@ -151,7 +151,8 @@ def test_a_repository_git_refuses_is_not_called_none(cli, tmp_path: Path, monkey
     project = repository(tmp_path / "p", "main")
     set_up(cli, project)
     monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
-    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    for config in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"):  # a build machine may trust every folder in the one of the system
+        monkeypatch.setenv(config, "/dev/null")
     for command in (("begin", "t1", "--session", "s", "--ask", "fix the greeting"), ("setup", "--commit")):
         code, data, _ = cli(project, *command)
         said = data["error"]["message"]

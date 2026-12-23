@@ -181,7 +181,8 @@ def test_a_struck_retirement_counts_again_and_keeps_its_number(cli, tmp_path: Pa
     assert [item["result"] for item in data["evidence"] if item["check"].endswith(NAME)] == ["fail"]
     assert retire(project, ticket="t1")[1]["error"]["code"] == "no_ruling"
     dozen(project, 90)
-    assert verify(cli, project, "t1")["verdict"] == "pass"
+    data = verify(cli, project, "t1")
+    assert data["verdict"] == "pass", data["evidence"]
     listed = cli(project, "assumed")[1]["runs"][0]["overturned"]
     assert [(entry["n"], entry["text"], entry["struck"]) for entry in listed] == [(2, line, f"{PICK} after all")]
 

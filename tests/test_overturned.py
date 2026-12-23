@@ -36,6 +36,8 @@ def write(project: Path, files: dict[str, str | None], message: str = "feat: cha
         path = project / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.unlink() if text is None else path.write_text(text, encoding="utf-8")
+        for cached in (path.parent / "__pycache__").glob(f"{path.stem}.*"):
+            cached.unlink()  # Python knows a changed module by its size and the second; a test changes one twice in a second
     git(project, "add", "-A", *files)
     git(project, "commit", "-q", "-m", message)
 
