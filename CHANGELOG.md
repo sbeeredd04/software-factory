@@ -15,6 +15,8 @@ number covers the marketplace and every plugin in it.
   the guesses go to `factory:stand-in`, which reads the whole record for how the director decides and puts the other way beside each one. On
   the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's record (H74).
   In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76).
+- `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
+  the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
   lasting rules. What they leave to the agent is no ruling and goes on the run. `factory intent append` takes several at once, a line
   `- <entry>` each.

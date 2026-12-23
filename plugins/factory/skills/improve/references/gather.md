@@ -9,4 +9,7 @@ Read only this; open a source file only to cite a line a repeat points at.
    `phase` `parked` or a park in its history, a `rerun` event, or a `verdict` event with
    `mismatch`, `environment` or `fail`. From its `history` read `verdict` evidence (which
    check failed, how), any park's `question` and the director's `answer`.
-4. `factory config get checks.test` and `factory config get checks.lint`: keep both lists.
+4. `factory assumed`: a line with `struck` is a pick the director took back, with the rule that holds
+   instead. Picks struck on one subject in two runs are a repeat; so is a struck pick that names an
+   entry (`tally`, `on_entries`): that entry is read wrongly or says too little.
+5. `factory config get checks.test` and `factory config get checks.lint`: keep both lists.

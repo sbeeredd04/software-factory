@@ -10,7 +10,7 @@ step 1 of the skill with that ask, verbatim.
 4. Intent asked about: `factory intent show`, give the version and the pending count.
 5. What was decided without the director: `factory assumed`, with `--since <day>` for a night or a
    week. Give each line with its ticket and number, those with `struck` last. A number that is
-   wrong: `factory strike` (step 5 of the skill).
+   wrong: `factory strike` (step 5 of the skill). How often the factory gets them wrong: `tally`.
 
 ## Unhealthy project
 

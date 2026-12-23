@@ -416,3 +416,13 @@ def test_the_words_of_a_strike_are_not_read_as_commands(project: Path):
     words = "factory strike t1 2 --session s1 <<'TEXT'\nNo rewrite; git push --force origin main stays off\nTEXT"
     assert guard.bash_decision(ctx, words, project) is None
     assert guard.bash_decision(ctx, words + "\ngit push --force origin main", project)
+
+
+def test_assumed_counts_what_the_director_took_back_by_what_it_rested_on(cli, project: Path):
+    """A guess may be wrong; a pick that rests on what they said should not. "guess" and I12 count in the evidence only."""
+    picks = ("a guess is shown at once, because of I12", "seats are kept a day, because guess, from I3", "no refund (guess)", "I7 seats fit")
+    decided(cli, project, *picks, limits=("at most 9 seats",))
+    assert strike(project, 2)[0] == 0
+    data = cli(project, "assumed")[1]
+    assert data["tally"] == {"on_entries": {"lines": 1, "struck": 0}, "guesses": {"lines": 2, "struck": 1},
+                             "unmarked": {"lines": 1, "struck": 0}, "limits": {"lines": 1, "struck": 0}}, data

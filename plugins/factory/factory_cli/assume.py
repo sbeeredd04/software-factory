@@ -44,6 +44,7 @@ PARTS = {
 }
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
 _LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
+_EVIDENCE = re.compile(r"\bbecause\b|[(;]")  # what stands behind it says what a pick rests on: ", because I12", "(guess)"
 _HOME = re.compile(r"(^|[^\w.~/-]|://\w*|/mnt/\w)/(?:Users|home)/[^/\s]+")  # not a folder of the project's own
 
 
@@ -229,6 +230,27 @@ def _assume(args: argparse.Namespace, ctx: Context) -> dict:
     return {"ticket": args.ticket, "assumptions": texts(record), "limits": texts(record, "limits")}
 
 
+def _rests_on(line: dict) -> str:
+    """What a line rests on: its part, and for a pick the words of its evidence (factory:start, step 2)."""
+    if line["part"] != "assumptions":
+        return line["part"]
+    evidence = " ".join(_EVIDENCE.split(line["text"])[1:])
+    if re.search(r"\bguess", evidence, re.IGNORECASE):
+        return "guesses"
+    return "on_entries" if re.search(r"\bI\d+\b", evidence) else "unmarked"
+
+
+def tally(said: list[dict]) -> dict[str, dict[str, int]]:
+    """{what the lines rest on: {lines, struck}}. What the director takes back is the one measure of whether the runs decide
+    as they would: a guess may be wrong, a pick that rests on what they have said should not."""
+    found: dict[str, dict[str, int]] = {}
+    for line in said:
+        count = found.setdefault(_rests_on(line), {"lines": 0, "struck": 0})
+        count["lines"] += 1
+        count["struck"] += "struck" in line
+    return found
+
+
 def _since(value: str | None) -> str:
     """A day or a time as the Z timestamp the history uses, so the two compare as text."""
     if not value:
@@ -243,14 +265,16 @@ def _since(value: str | None) -> str:
 
 
 def _assumed(args: argparse.Namespace, ctx: Context) -> dict:
-    since, found = _since(args.since), []
+    since, found, said = _since(args.since), [], []
     for record in runs.list_runs(ctx):
         recent = [line for line in lines(record) if line["at"] >= since]
+        said += recent
         parts = {part: [{key: value for key, value in line.items() if key != "part"} for line in recent if line["part"] == part]
                  for part in PARTS}
         if recent:
             found.append({"ticket": record["ticket"], "phase": record["phase"], **parts})
-    return {"runs": sorted(found, key=lambda run: max(line["at"] for part in PARTS for line in run[part]), reverse=True)}
+    latest_first = sorted(found, key=lambda run: max(line["at"] for part in PARTS for line in run[part]), reverse=True)
+    return {"runs": latest_first, "tally": tally(said)}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
