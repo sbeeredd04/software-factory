@@ -18,7 +18,7 @@ FLAT = "def price(n):\n    return n * 100\n"
 TWELVE = "def test_twelve_get_ten_percent_off():\n    assert price(12) == %d\n"
 ONE = "def test_one_is_full_price():\n    assert price(1) == 100\n"
 HEAD = "from price import price\n\n\n"
-LINE = "test_twelve_get_ten_percent_off no longer holds (tests/test_price.py)"
+LINE = "the earlier test test_twelve_get_ten_percent_off no longer holds (tests/test_price.py)"
 
 
 @pytest.fixture
@@ -71,7 +71,7 @@ def test_an_added_test_and_one_that_only_moved_overturn_nothing(cli, shop: Path)
 def test_a_name_that_is_gone_says_that_the_tests_no_longer_load(cli, shop: Path):
     write(shop, {"price.py": PRICE.replace("def price", "def cost"),
                  "tests/test_price.py": (HEAD + TWELVE % 1080 + "\n\n" + ONE).replace("price(", "cost(").replace("import price", "import cost")})
-    assert verified(cli, shop)["overturned"] == ["its tests no longer load (tests/test_price.py)"]
+    assert verified(cli, shop)["overturned"] == ["the earlier tests no longer load (tests/test_price.py)"]
 
 
 def test_a_test_that_failed_before_the_change_is_not_overturned(cli, tmp_path: Path):
@@ -91,7 +91,7 @@ def test_what_another_ticket_landed_since_is_not_this_changes(cli, shop: Path):
     git(shop, "merge", "-q", "--no-edit", "main")
     write(shop, {"app.py": 'def greet(name):\n    return "hello " + name\n',
                  "test_app.py": 'from app import greet\n\n\ndef test_greet():\n    assert greet("a") == "hello a"\n'})
-    assert verified(cli, shop)["overturned"] == ["test_greet no longer holds (test_app.py)"]
+    assert verified(cli, shop)["overturned"] == ["the earlier test test_greet no longer holds (test_app.py)"]
 
 
 def test_the_director_strikes_it_like_any_other_line(cli, shop: Path):
@@ -155,7 +155,7 @@ def test_a_go_test_is_named_by_its_package(tmp_path: Path):
     (tmp_path / "a" / "x_test.go").write_text("package a\n\nfunc TestB(t *testing.T) {}\n", encoding="utf-8")
     planned = overturned._planned(["go test ./..."], ["a/x_test.go"], tmp_path)
     assert planned == [("go", "go test -count=1 -run '^(TestB)$' ./a", ["a/x_test.go"])]
-    assert overturned._lines(["m/a::TestB", "m/a::TestC", "m/b"]) == ["TestB, TestC no longer hold (m/a)", "its tests no longer load (m/b)"]
+    assert overturned._lines(["m/a::TestB", "m/a::TestC", "m/b"]) == ["the earlier tests TestB, TestC no longer hold (m/a)", "the earlier tests no longer load (m/b)"]
 
 
 def test_the_list_of_every_run_shows_it_too(cli, shop: Path):

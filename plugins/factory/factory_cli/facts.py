@@ -7,6 +7,7 @@ and the setup audit share it. A candidate is a command the repo's own files name
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import re
@@ -38,9 +39,17 @@ NPM_DEFAULT_TEST = "no test specified"
 _SHELL_META = re.compile(r"[;&|<>`$()\n]")
 # The names, less their suffix, that pytest, unittest, node --test, jest, vitest, cypress, cargo, RSpec and minitest collect
 _TEST_NAME = re.compile(r"(?:tests?|test[_-].+|.+[._-](?:unit)?tests?|.+[._]spec|.+\.cy)\Z")
-_TEST_CLASS = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite))\Z")  # JUnit and its kin: a file is called like its class
-_CLASS_FILES = {".java", ".kt", ".scala", ".cs", ".php", ".swift", ".m", ".mm"}
-_TEST_FOLDERS = {"test", "tests", "__tests__"}
+# What sounds like a test and may as well be product, as JobSpec, HotelSuite, ABTest or the folder app/testing: such a
+# name counts only with a second witness, a test folder of its language or a test framework that the file names.
+_WEAK_NAME = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite)|.+spec)\Z")
+_SPEC_FOLDERS = {"spec", "specs"}  # where RSpec and Jasmine keep their tests: a test folder for these endings alone
+_SPEC_SUFFIXES = {".rb", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
+_WEAK_FOLDERS = _SPEC_FOLDERS | {"testing"}
+_TEST_FOLDER = re.compile(r"(?:(?:.*[._-])?tests?|.*Tests?|__tests__)\Z")  # tests, unit_tests, Shop.Tests, ShopTests, androidTest
+_FRAMEWORK = re.compile(
+    r"\b(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest|org\.scalatest|org\.specs2|spock\.lang|Xunit"
+    r"|NUnit\.Framework|VisualStudio\.TestTools|PHPUnit|PhpSpec|XCTest|pytest|unittest|node:test|jest|vitest|mocha|R[Ss]pec"
+    r"|[Mm]initest)\b|@Test\b|^import Testing\b", re.M)
 _PY_FUNCTION = re.compile(r"^(?:async\s+)?def test", re.M)  # a test outside a class: pytest runs it, unittest does not
 _PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
@@ -67,16 +76,42 @@ def git_files(root: Path) -> list[str]:
         return sorted(found)
 
 
-def is_test(path: str) -> bool:
-    """Whether a test runner collects this file, by its name or its folder: the one answer for everything that asks. pytest and
-    go test go by the name alone. fair_base.testish also counts the fixtures and helpers that belong to the tests."""
+def test_folder(path: str, root: Path | None = None) -> bool:
+    """Whether the file lies in a folder that holds tests: one called so, spec/ for Ruby and JavaScript, or a folder that only
+    sounds like one (spec, testing) when the file names a test framework. root is where the file can be read; without it
+    such a folder does not count."""
     where = PurePosixPath(path)
-    stem, suffix, folders = where.stem, where.suffix.lower(), {part.lower() for part in where.parts[:-1]}
+    folders = {part.lower() for part in where.parts[:-1]}
+    if _called_tests(where) or folders & _SPEC_FOLDERS and where.suffix.lower() in _SPEC_SUFFIXES:
+        return True
+    return bool(folders & _WEAK_FOLDERS) and _names_framework(path, root)
+
+
+def _called_tests(where: PurePosixPath) -> bool:
+    return any(_TEST_FOLDER.match(part) for part in where.parts[:-1])
+
+
+def _names_framework(path: str, root: Path | None) -> bool:
+    return root is not None and bool(_FRAMEWORK.search(read_text(root / path) or ""))
+
+
+def named_test(path: str, root: Path | None = None) -> bool:
+    """Whether the file's own name makes it a test, as pytest and go test have it. A name that only sounds like one (_WEAK_NAME)
+    needs a test folder or a test framework named in the file, read under root."""
+    where = PurePosixPath(path)
+    stem, suffix = where.stem, where.suffix.lower()
     if suffix not in CODE or suffix == ".go":
         return suffix == ".go" and stem.endswith("_test")
-    if _TEST_NAME.match(stem) or suffix in _CLASS_FILES and _TEST_CLASS.match(stem):
-        return True
-    return suffix != ".py" and bool(folders & _TEST_FOLDERS or folders & {"spec", "specs"} and stem.lower().endswith("spec"))
+    return bool(_TEST_NAME.match(stem) or suffix != ".py" and _WEAK_NAME.match(stem)
+                and (test_folder(path, root) or _names_framework(path, root)))
+
+
+def is_test(path: str, root: Path | None = None) -> bool:
+    """Whether a test runner collects this file: the one answer for everything that asks. Its name says so, or it is code in a
+    test folder, where node --test, cargo and their kin take every file; Python and Go go by the name alone.
+    fair_base.testish also counts the fixtures and helpers of the tests."""
+    where = PurePosixPath(path)
+    return named_test(path, root) or where.suffix.lower() in CODE - {".py", ".go"} and _called_tests(where)
 
 
 def read_text(path: Path) -> str | None:
@@ -205,6 +240,39 @@ def _unittest_patterns(tests: list[str]) -> list[str]:
     """The option that makes discover load these files: none for its own test*.py, else the ending of the name, as *_test.py."""
     names = [PurePosixPath(name).name for name in tests]
     return list(dict.fromkeys("" if name.startswith("test") else f" -p '*{re.search(r'[._-][^._-]+[.]py$', name)[0]}'" for name in names))
+
+
+_UNITTEST_VALUES = {"-s": "start", "--start-directory": "start", "-p": "pattern", "--pattern": "pattern",
+                    "-t": "top", "--top-level-directory": "top", "-k": "", "--durations": ""}
+
+
+def discovers(command: str, path: str, root: Path) -> bool:
+    """Whether a unittest command loads this test file. Discovery takes the names that fit its pattern below its start folder and
+    goes down only into packages, so a test beside the code, or in a folder without __init__.py, never runs. A command that
+    names its tests loads what it names."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return True  # nothing can be read from it, so nothing says the file is left out
+    words = iter(words[words.index("unittest") + 1:] if "unittest" in words else [])
+    said: dict[str, str] = {}
+    named = []
+    for word in words:
+        name, equals, value = word.partition("=")
+        if name in _UNITTEST_VALUES:
+            said[_UNITTEST_VALUES[name]] = value if equals else next(words, "")
+        elif not word.startswith("-"):
+            named.append(word)
+    if named and named[0] != "discover":
+        return path in named
+    start, pattern = [*named[1:3], "", ""][:2]
+    try:
+        below = PurePosixPath(path).relative_to(PurePosixPath(said.get("start") or start or "."))
+    except ValueError:
+        return False
+    folders = [root / path[:len(path) - len(below.as_posix())] / folder for folder in list(below.parents)[:-1]]
+    fits = below.stem.isidentifier() and fnmatch.fnmatchcase(below.name, said.get("pattern") or pattern or "test*.py")
+    return fits and all((folder / "__init__.py").is_file() for folder in folders)
 
 
 def _python(root: Path, files: list[str]) -> list[dict]:

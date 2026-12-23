@@ -44,6 +44,26 @@ def verify(cli, project: Path, *more: str) -> tuple[dict, dict[str, str]]:
     return data, {item["check"]: item["result"] for item in data["evidence"]}
 
 
+def test_a_test_that_lay_there_untracked_before_the_run_is_no_proof_of_its_change(cli, tmp_path: Path):
+    """A person's new module and its test were in no commit when the run began. The base side has no such module, so the old
+    test is red there whatever the run did, and a wrong function passed on it."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    for name, text in MUL.items():
+        (project / name).write_text(text, encoding="utf-8")
+    assert begin(cli, project)[0] == 0
+    write(project, {"mul.py": MUL["mul.py"] + "\n\ndef sub(a, b):\n    return a * b\n"})
+    for commit in (False, True):  # seal asks for the file to be committed: it stays the person's own
+        if commit:
+            write(project, {"test_mul.py": MUL["test_mul.py"]})
+        data, results = verify(cli, project)
+        assert (data["verdict"], results["discriminate"]) == ("fail", "fail") and "change-test" not in results, data["evidence"]
+        assert "test_mul.py lay there untracked before the run began" in next(e["detail"] for e in data["evidence"] if e["check"] == "discriminate")
+    write(project, {"test_mul.py": MUL["test_mul.py"] + "\n\ndef test_sub():\n    from mul import sub\n    assert sub(3, 2) == 6\n"})
+    data, results = verify(cli, project)
+    assert (data["verdict"], results["change-test"]) == ("pass", "pass"), data["evidence"]
+
+
 @TAKEN_IN
 def test_a_test_that_another_ticket_landed_earns_no_pass(cli, desk: Path, how: tuple):
     """It is red on the old base and green now, and says nothing about this change."""

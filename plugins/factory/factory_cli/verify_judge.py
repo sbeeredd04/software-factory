@@ -9,8 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, unmerged,
-    verify_scope,
+    assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, runs,
+    unmerged, verify_scope,
 )
 from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
@@ -19,7 +19,7 @@ _REPRO = "reproduce "
 LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
 _PROMPTS = {"prompt", "prompts"}
 _SCRIPTS = (".py", ".sh")  # what runs by itself when the project names no test command
-_NO_TEST = "pytest collects no test there: a helper is no test"
+_NO_TEST = "the runner collects no test there: a helper is no test"
 _GUIDES = {"agents", "skills"}  # their text files tell a product's own agent what to do; a README there does not
 
 
@@ -40,34 +40,75 @@ def _commit_files(project: Path, sha: str) -> list[str]:
     return [path for path in out.split("\0") if path]
 
 
-def _runners(commands: list[str]) -> tuple[str | None, str | None, str | None]:
-    """The first configured pytest, go test and other command: the last cannot be aimed at files and runs whole."""
-    pytest = next((c for c in commands if "pytest" in c), None)
-    go = next((c for c in commands if c.startswith("go test")), None)
-    return pytest, go, next((c for c in commands if "pytest" not in c and not c.startswith("go test")), None)
+_UNITTEST = "-m unittest"
 
 
-def _without_runner(commands: list[str], files: list[str]) -> list[str]:
-    """The changed test files that no configured command runs, such as a .test.ts where only pytest is configured. With no
-    command at all a Python or shell file runs as a script."""
-    if not commands:
-        return [path for path in files if not path.endswith(_SCRIPTS)]
-    pytest, go, other = _runners(commands)
-    return [] if other else [path for path in files if not (pytest and path.endswith(".py") or go and path.endswith(".go"))]
+def _form(command: str, path: str, root: Path | None) -> str | None:
+    """How a recorded command runs one test file: aimed at it where the runner takes a path (pytest; go test is aimed at
+    the package, in _tries), whole where it takes none, and None where it does not load the file at all."""
+    if "pytest" in command:
+        return verify_scope.aim(command, [path], root) if path.endswith(".py") else None
+    if command.startswith("go test"):
+        return None
+    if _UNITTEST in command:
+        return command if path.endswith(".py") and (root is None or facts.discovers(command, path, root)) else None
+    return command
 
 
-def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
-    """The commands that run the changed test files, each file by the runner of its language."""
-    tests = [path for path in files if facts.is_test(path)]
-    if not commands:
-        return [f"{'python3' if path.endswith('.py') else 'sh'} {shlex.quote(path)}" for path in tests if path.endswith(_SCRIPTS)]
-    pytest, go, other = _runners(commands)
-    python = [path for path in tests if pytest and path.endswith(".py")]
-    golang = [path for path in tests if go and path.endswith(".go")]
-    planned = [verify_scope.aim(pytest, [path], root) for path in python] + (_go_change_commands(golang, root) if golang else [])
-    if other and len(python) + len(golang) < len(tests):
-        planned.append(other)
-    return list(dict.fromkeys(planned)) or ([] if tests else [commands[0]])
+def _own_path(commands: list[str], path: str) -> list[str]:
+    """A test file that no recorded command loads, run by its own path: by unittest where the project runs that, and as a
+    script where it names no test command at all."""
+    unittest = next((command for command in commands if _UNITTEST in command and path.endswith(".py")), None)
+    if unittest:
+        return [f"{unittest[:unittest.index(_UNITTEST)]}{_UNITTEST} {shlex.quote(path)}"]
+    return [f"{'python3' if path.endswith('.py') else 'sh'} {shlex.quote(path)}"] if not commands and path.endswith(_SCRIPTS) else []
+
+
+def _tries(commands: list[str], files: list[str], root: Path | None = None) -> dict[str, list[str]]:
+    """For each test file among files, the commands to try on it one after the other (_tried): every recorded command in the
+    form that runs the file, the aimed ones first, or the file by its own path when none loads it. None at all: nothing
+    can run it."""
+    tests = [path for path in files if facts.is_test(path, root)]
+    packages: dict[str, list[str]] = {}
+    for path in tests if any(command.startswith("go test") for command in commands) else []:
+        if path.endswith(".go"):
+            packages.setdefault(Path(path).parent.as_posix(), []).append(path)
+    found = {}
+    for path in tests:
+        forms = [(command, _form(command, path, root)) for command in commands]
+        aimed = _go_change_commands(packages.get(Path(path).parent.as_posix(), []) if path.endswith(".go") else [], root)
+        aimed += [form for command, form in forms if form and form != command]
+        found[path] = [*aimed, *(form for command, form in forms if form == command)] or _own_path(commands, path)
+    return found
+
+
+def _unrun(tries: dict[str, list[str]], check: str, root: Path | None) -> list[dict]:
+    """What to say of the test files that nothing can run. One whose name makes it a test fails the check: it may be red.
+    A file that only lies in a test folder may be a helper, so it is named and earns nothing."""
+    missed = [path for path, commands in tries.items() if not commands]
+    named = [path for path in missed if facts.named_test(path, root)]
+    rest = [path for path in missed if path not in named]
+    how = "no recorded test command runs {}{}; factory config set-checks --test names one for each language"
+    return ([_item(check, "", "fail", how.format(", ".join(named[:3]), ", and it cannot be run by its own path"))] if named else []) \
+        + ([_item(check, "", "skipped", how.format(", ".join(rest[:3]), ""))] if rest else [])
+
+
+def _tried(tries: dict[str, list[str]], judge: Callable[[str], dict | None]) -> list[dict]:
+    """Try each file's commands until one shows it red before and green on the change: that one counts for the file, and
+    where none does, all that were tried. A command is judged once; judge gives None for a run that was judged with another."""
+    judged: dict[str, dict | None] = {}
+    kept: dict[str, dict | None] = {}
+    for commands in tries.values():
+        tried: list[str] = []
+        for command in commands:
+            if command not in judged:
+                judged[command] = judge(command)
+            tried.append(command)
+            if (judged[command] or {}).get("result") == "pass":
+                tried = [command]
+                break
+        kept.update((command, judged[command]) for command in tried)
+    return [entry for entry in kept.values() if entry]
 
 
 # Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.
@@ -119,9 +160,24 @@ def _go_whole(command: str) -> str | None:
 Runner = Callable[[str], dict]
 
 
-def _change_tests(project: Path, base_sha: str) -> list[str]:
-    """Test files the change adds or edits, working tree against the base, factory state left out."""
-    return [path for path in fair_base.changed_paths(project, base_sha) if facts.is_test(path) and (project / path).is_file()]
+def _change_tests(project: Path, base_sha: str, lay: frozenset[str] = frozenset()) -> list[str]:
+    """Test files the change adds or edits, working tree against the base, factory state left out, and so are those in lay."""
+    return [path for path in fair_base.changed_paths(project, base_sha)
+            if path not in lay and facts.is_test(path, project) and (project / path).is_file()]
+
+
+def _lay_there(base: _Base) -> frozenset[str]:
+    """The test files that lay in the tree untracked when the run began and hold the same now, committed since or not. They
+    are no tests of its change: where the base has no such module at all, an old test of it is red there whatever the run did."""
+    created = next((entry for entry in (runs.load(base.ctx, base.ticket) or {}).get("history") or []
+                    if entry.get("event") == "created"), {})
+    before = (created.get("detail") or {}).get("lay_there") or {}
+    return frozenset(path for path, digest in before.items() if facts.sha256(base.ctx.project / path) == digest)
+
+
+def _own_tests(base: _Base) -> list[str]:
+    """The test files of the run's own change."""
+    return _change_tests(base.ctx.project, base.sha, _lay_there(base))
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
@@ -152,15 +208,16 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
 def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:
     """The recorded pytest command, when its run aimed at one file is red and names no failing test: something that counts
     the whole run may have failed it, such as a coverage threshold, and only the whole run can say (verify_run._sides)."""
-    recorded = _runners(commands)[0]
+    recorded = next((entry for entry in commands if "pytest" in entry), None)
     aimed = recorded and command != recorded and failing_units.runner(command) == "pytest"
     red = head["code"] not in (0, None, quick_suite.NO_TESTS)
     return recorded if aimed and red and not failing_units.failing("pytest", head.get("output", "")) else None
 
 
 def _collects_none(command: str, head: dict) -> bool:
-    """pytest ends with 5 on a file that holds no test, such as a helper named like one: that is no failure of the change."""
-    return head["code"] == quick_suite.NO_TESTS and "pytest" in command
+    """pytest, and unittest from Python 3.12 on, end with 5 on a file that holds no test, such as a helper named like one: that
+    is no failure of the change."""
+    return head["code"] == quick_suite.NO_TESTS and ("pytest" in command or _UNITTEST in command)
 
 
 def _repro_judge(command: str, before: dict, after: dict) -> dict:

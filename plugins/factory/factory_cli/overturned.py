@@ -16,7 +16,7 @@ from pathlib import Path
 
 from factory_cli import facts, failing_units, fair_base, verify_scope
 from factory_cli.verify_examples import _Base, _git
-from factory_cli.verify_judge import _go_change_commands, _names, _runners
+from factory_cli.verify_judge import _form, _go_change_commands, _names
 from factory_cli.verify_shell import run_shell
 
 
@@ -27,19 +27,20 @@ class _Unfinished(Exception):
 def _changed_tests(project: Path, sha: str) -> list[str]:
     """The test files of the base that the change edits or deletes."""
     changed = _git(project, "diff", "--name-only", "-z", "--no-renames", "--relative", "--diff-filter=MD", sha, "--")
-    return sorted(path for path in changed.split("\0") if facts.is_test(path) and not path.startswith(".factory/"))
+    return sorted(path for path in changed.split("\0") if facts.is_test(path, project) and not path.startswith(".factory/"))
 
 
 def _planned(commands: list[str], files: list[str], view: Path, project: Path | None = None) -> list[tuple[str | None, str, list[str]]]:
     """(runner, command, files) for the old text of each file; view holds that text, project the paths a command names."""
-    pytest, go, other = _runners(commands)
+    pytest = next((command for command in commands if "pytest" in command), None)
     python = [path for path in files if pytest and path.endswith(".py")]
-    golang = [path for path in files if go and path.endswith(".go")]
+    golang = [path for path in files if path.endswith(".go") and any(command.startswith("go test") for command in commands)]
     rest = [path for path in files if path not in python and path not in golang]
     aimed = verify_scope.aim(pytest, python, project) if python else ""
     planned: list[tuple[str | None, str, list[str]]] = [(None if aimed == pytest else "pytest", aimed, python)] if python else []
     planned += [("go", command, golang) for command in (_go_change_commands(golang, view) if golang else [])]
-    return planned + ([(None, other, rest)] if other and rest else [])
+    whole = {command: [path for path in rest if _form(command, path, project) == command] for command in commands}
+    return planned + [(None, command, mine) for command, mine in whole.items() if mine]
 
 
 def _run(base: _Base, kind: str | None, command: str, timeout: int, paths: list[str]) -> dict:
@@ -60,15 +61,16 @@ def _blamed(base: _Base, command: str, timeout: int, files: list[str]) -> list[s
 
 
 def _lines(units: list[str]) -> list[str]:
-    """One line for each test file or package: the tests in it that no longer hold."""
+    """One line for each test file or package: the tests in it that no longer hold. Each line is a whole sentence, as is the
+    one for a runner that names no test (found): the report numbers them among lines of other kinds."""
     found: dict[str, list[str]] = {}
     for unit in units:
         where, _, name = unit.partition("::")
         names, name = found.setdefault(where, []), name.split("[", 1)[0]
         if name and name not in names:
             names.append(name)
-    return [f"{_names(names)} no longer hold{'s' * (len(names) == 1)} ({where})" if names else f"its tests no longer load ({where})"
-            for where, names in found.items()]
+    return [f"the earlier test{'s' * (len(names) > 1)} {_names(names)} no longer hold{'s' * (len(names) == 1)} ({where})" if names
+            else f"the earlier tests no longer load ({where})" for where, names in found.items()]
 
 
 def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bool]:
@@ -80,7 +82,7 @@ def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bo
         if not files:
             return [], True
         everything = fair_base.plan(project, base.sha, keep_tests=False)
-        tests = [path for path in everything if fair_base.testish(path)]
+        tests = [path for path in everything if fair_base.testish(path, project)]
         lines: list[str] = []
         with fair_base.base_view(project, base.sha, frozenset([*files, "go.mod"])) as view:
             trees = failing_units.Trees(view, view, frozenset(files))
@@ -96,6 +98,6 @@ def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bo
                 units = failing_units.failing(kind, now["output"]) or []
                 reasons = failing_units.unexplained(kind, command, units, before["output"], trees) or {}
                 lines += _lines(reasons.get(failing_units.PASSES, []) + reasons.get(failing_units.BUILDS, []))
-        return lines, True
+        return list(dict.fromkeys(lines)), True
     except Exception:  # whatever it is: the verdict stands, and the report says that nobody could compare
         return [], False

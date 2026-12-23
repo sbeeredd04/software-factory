@@ -61,8 +61,7 @@ def text(ctx: Context, record: dict, where: str) -> str:
         said.append("Not listed: the limits this change adds.")
     if assume.uncompared(record):
         said.append("Not compared: the earlier tests, because a test run did not finish.")
-    listed = [f"{line['n']}. {'the earlier test ' if line['part'] == assume.OVERTURNED else ''}{_LABEL.sub('', assume.shown(line))}"
-              for line in assume.lines(record)]
+    listed = [f"{line['n']}. {_LABEL.sub('', assume.shown(line))}" for line in assume.lines(record)]
     if listed:
         said += [LIST, *listed]
     return "\n".join([*said, where] if where else said)

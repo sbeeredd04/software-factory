@@ -41,8 +41,8 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge,
-    _reproduction, _reviewer, _without_runner,
+    _judge_units, _lay_there, _limits, _names_no_test, _needs_discrimination, _outcome, _own_tests, _regression, _repro_judge,
+    _reproduction, _reviewer, _tried, _tries, _unrun,
 )
 
 
@@ -117,36 +117,33 @@ def _sides(command: str, commands: list[str], before: Callable[[str], dict], pro
 def _change_test_evidence(
     ctx: Context, base: _Base, commands: list[str], timeout: int, head_runs: dict[str, dict],
 ) -> list[dict]:
-    """Run the tests the change adds or edits on the fair base, test files kept, and on the change.
+    """Run the tests the run's own change adds or edits on the fair base, test files kept, and on the change: each file
+    with every recorded command that can run it, until one is red before and green now (_tries, _tried).
 
-    A planned command equal to a configured one that names none of the changed files is the whole
+    A command equal to a configured one that names none of the changed files is the whole
     suite: the runner cannot be aimed at the files, so the scope falls back to the configured
     command. Its change-side run is kept in head_runs so the test check does not run it again.
     """
-    files = _change_tests(ctx.project, base.sha)
-    if not files:
-        return []
-    planned = _repro_commands(commands, files, ctx.project)
-    missed = _without_runner(commands, files)
-    evidence = [_item("change-test", "", "skipped", f"no configured test command runs {', '.join(missed[:3])}; factory config "
-                      "set-checks --test names one for each language")] if missed else []
+    files = _own_tests(base)
+    tries = _tries(commands, files, ctx.project)
     wholes: dict[str, dict] = {}
-    for command in planned:
+
+    def judge(command: str) -> dict | None:
         whole = _go_whole(command)
         if whole:
-            evidence.append(_narrowed("change-test", command, whole, base, timeout, _judge_change))
-            continue
+            return _narrowed("change-test", command, whole, base, timeout, _judge_change)
         sides = _sides(command, commands, lambda run: base.run(run, timeout), ctx.project, timeout, wholes)
         if sides is None:
-            continue
+            return None
         command, before, after = sides
         is_suite = command in commands and not any(path in command for path in files)
         judged = _judge_change(command, before, after, is_suite)
         if is_suite:
             head_runs[command] = after
             judged["detail"] = f"{FALLBACK}; {judged['detail']}"
-        evidence.append(judged)
-    return evidence
+        return judged
+
+    return _unrun(tries, "change-test", ctx.project) + _tried(tries, judge)
 
 
 def _bug_repro(
@@ -167,27 +164,27 @@ def _bug_repro(
             return [_item("bug-repro", "", "skipped", "frozen examples are the discriminating check")]
         return [_item("bug-repro", "", "fail", "no reproduction commit")]
     files = _commit_files(ctx.project, sha)
-    leaked = [path for path in files if not path.startswith(".factory/") and not fair_base.testish(path)]
+    leaked = [path for path in files if not path.startswith(".factory/") and not fair_base.testish(path, ctx.project)]
     evidence = []
     if leaked:
         evidence.append(_item(
             "bug-repro", "", "fail",
             "reproduction commit changes non-test files: " + ", ".join(leaked[:5]),
         ))
-    planned = _repro_commands(commands, files)
-    if not planned:
+    tries = _tries(commands, files, ctx.project) or {"": commands[:1]}  # a commit without a test file: the first command, whole
+    if not any(tries.values()):
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
     wholes: dict[str, dict] = {}
-    for command in _repro_commands(commands, files, ctx.project):
+
+    def judge(command: str) -> dict | None:
         whole = _go_whole(command)
         if whole:
-            evidence.append(_narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha))
-            continue
+            return _narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha)
         sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
-        if sides is not None:
-            evidence.append(_repro_judge(*sides))
-    return evidence
+        return _repro_judge(*sides) if sides is not None else None
+
+    return evidence + _unrun(tries, "bug-repro", ctx.project) + _tried(tries, judge)
 
 
 def _scoped_tests(
@@ -324,7 +321,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     with leftovers.watched(ctx, evidence):  # the gate's own runs change no file of the change
         recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
         base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
-        change_tests = _change_tests(ctx.project, base.sha)
+        change_tests = _own_tests(base)
         with lanes.mirrored(ctx, [ticket]):
             examples = _frozen_examples(ctx, base, example_timeout)
         evidence.extend(examples)
@@ -340,7 +337,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
         unproven = _needs_discrimination(evidence)
         if unproven and not same_behaviour:
-            evidence.append(proof.absent(ctx.project, base.sha))
+            evidence.append(proof.absent(ctx.project, base.sha, _lay_there(base)))
         if whole_suite:
             evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
         else:

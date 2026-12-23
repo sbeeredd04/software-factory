@@ -48,7 +48,7 @@ MANIFEST = "manifest.json"
 _OURS, _WROTE = "files", "wrote"  # in the journal: the copies that go back, and what the window itself writes
 _SYMLINK = "120000"
 _SHOWN = 5
-_TEST_FOLDERS = {"test", "tests", "__tests__", "__mocks__", "__snapshots__", "spec", "specs", "testing", "testdata"}
+_BESIDE_TESTS = {"__mocks__", "__snapshots__", "testdata"}  # folders of what the tests need, wherever they lie
 
 
 class Interrupted(BaseException):
@@ -63,13 +63,14 @@ class Interrupted(BaseException):
 _held: dict[str, int | bool] = {"restoring": False, "signal": 0}
 
 
-def testish(path: str) -> bool:
+def testish(path: str, root: Path | None = None) -> bool:
     """A test file, fixture or test helper: it stays on the base side. Put back, a helper that the new test needs would make that
     test red for want of it, and earn a pass that nothing shows. Code in a folder called fixtures is product all the same, when
-    no test folder holds it: a league has fixtures."""
+    no test folder holds it: a league has fixtures. So is a file in app/testing or spec/ that names no test framework
+    (facts.test_folder, which reads it under root)."""
     where = PurePosixPath(path)
     folders = {part.lower() for part in where.parts[:-1]}
-    return (facts.is_test(path) or where.name == "conftest.py" or bool(folders & _TEST_FOLDERS)
+    return (facts.is_test(path, root) or where.name == "conftest.py" or facts.test_folder(path, root) or bool(folders & _BESIDE_TESTS)
             or "fixtures" in folders and where.suffix.lower() not in facts.CODE)
 
 
@@ -95,7 +96,7 @@ def changed_paths(project: Path, sha: str) -> list[str]:
 
 def plan(project: Path, sha: str, keep_tests: bool) -> list[str]:
     """The paths to put back to sha: every changed path, less tests when keep_tests."""
-    return [path for path in changed_paths(project, sha) if not (keep_tests and testish(path))]
+    return [path for path in changed_paths(project, sha) if not (keep_tests and testish(path, project))]
 
 
 def journal_dir(ctx: Context) -> Path:

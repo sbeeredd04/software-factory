@@ -57,6 +57,17 @@ def test_an_earlier_test_that_no_longer_holds_is_called_one(cli, desk: Path):
     assert sealed(cli, desk, HELLO)["say"].split("\n")[1:3] == [say.LIST, "1. the earlier test test_greet no longer holds (test_app.py)"]
 
 
+def test_an_earlier_test_of_a_runner_that_names_none_reads_as_one_sentence(cli, tmp_path: Path):
+    """The line said 'the earlier test an earlier test no longer holds': each line is a whole sentence where it is made."""
+    project = repository(tmp_path / "p", "main")
+    write(project, {"app.txt": "old\n", "web/a.test.js": "grep -qx old app.txt\n"})
+    for command in (["setup"], ["config", "set-checks", "--test", "sh web/a.test.js"], ["setup", "--commit"]):
+        assert cli(project, *command)[0] == 0
+    assert begin(cli, project)[0] == 0
+    said = sealed(cli, project, {"app.txt": "new\n", "web/a.test.js": "grep -qx new app.txt\n"})["say"]
+    assert said.split("\n")[1:3] == [say.LIST, "1. an earlier test no longer holds (web/a.test.js)"]
+
+
 def test_what_did_not_run_is_named(cli, tmp_path: Path):
     project = repository(tmp_path / "p", "main")
     write(project, {"test_slow.py": "import time\n\n\ndef test_slow():\n    time.sleep(30)\n"})

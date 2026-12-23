@@ -55,7 +55,7 @@ def test_code_and_prompts_can_hold_a_limit_whatever_they_are_written_in(cli, pro
 
 
 @pytest.mark.parametrize("files", [{"app.py": "x = 1\ny = 2\n"}, {"tests/test_app.py": CODE}, {"notes.md": CODE},
-                                   {"web/share.spec.tsx": CODE}, {"conftest.py": CODE}, {"testing/fake.py": CODE},
+                                   {"web/share.spec.tsx": CODE}, {"conftest.py": CODE}, {"tests/fake.py": CODE},
                                    {"agents/support/package-lock.json": CODE}, {"skills/share/README.md": CODE}],
                          ids=["a few lines", "tests", "docs", "a spec file", "test setup", "a test helper", "data", "a readme"])
 def test_verify_does_not_ask_for_a_change_too_small_to_hold_a_limit(cli, project: Path, files: dict):

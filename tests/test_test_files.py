@@ -17,14 +17,16 @@ from test_overturned import write
     "web/Calc.spec.tsx", "src/__tests__/Calc.jsx", "tests/calc.js", "spec/calcSpec.js",
     "tests/calc.rs", "src/calc/tests.rs", "spec/calc_spec.rb", "test/models/calc_test.rb",
     "src/test/java/shop/PriceTest.java", "Shop.Tests/PriceTests.cs", "Tests/ShopTests/PriceTests.swift", "tests/Unit/PriceTest.php",
-    "tests/run.sh", "test/calc.bats", "test/calc_test.exs"])
+    "tests/run.sh", "test/calc.bats", "test/calc_test.exs",
+    "src/androidTest/java/PriceTest.java", "ShopTests/PriceTests.swift", "src/commonTest/kotlin/PriceSpec.kt", "unit_tests/calc.js"])
 def test_a_file_that_a_runner_collects_is_a_test(path: str):
     assert facts.is_test(path) and fair_base.testish(path)
 
 
 @pytest.mark.parametrize("path", [
-    "conftest.py", "tests/conftest.py", "tests/helper.py", "tests/__init__.py", "testing/fake.py", "tests/data.json", "test/calc.test.js.snap",
-    "spec/support/db.rb", "a/testdata/in.go", "src/__mocks__/clock.ts", "app/fixtures/users.json", "tests/fixtures/users.py"])
+    "conftest.py", "tests/conftest.py", "tests/helper.py", "tests/__init__.py", "tests/testing/fake.py", "tests/data.json",
+    "test/calc.test.js.snap", "spec/support/db.rb", "a/testdata/in.go", "src/__mocks__/clock.ts", "app/fixtures/users.json",
+    "tests/fixtures/users.py", "spec/fixtures/users.json"])
 def test_a_helper_or_fixture_of_the_tests_is_none_and_stays_with_them(path: str):
     """Put back on the base side, it would make the new test red for want of its helper: a pass that nothing shows."""
     assert not facts.is_test(path) and fair_base.testish(path)
@@ -32,9 +34,28 @@ def test_a_helper_or_fixture_of_the_tests_is_none_and_stays_with_them(path: str)
 
 @pytest.mark.parametrize("path", [
     "src/accept-invite.js", "lib/reject-reason.ts", "app/fixtures/schedule.py", "fixtures/index.ts", "latest.py", "src/contest.js",
-    "web/ABTest.tsx", "src/Latest.java", "price.go", "tests.go", "docs/test.md", "README.md"])
+    "web/ABTest.tsx", "src/Latest.java", "price.go", "tests.go", "docs/test.md", "README.md",
+    "src/JobSpec.kt", "src/main/java/HotelSuite.java", "api/PodSpec.java", "Office/OfficeSuite.cs", "Sources/TestFlightClient.swift",
+    "src/ABTest.java", "spec/JobSpec.kt", "app/testing/schedule.py", "testing/fake.py", "spec/openapi.yaml", "contest/a.js"])
 def test_a_product_file_whose_name_only_looks_like_one_is_none(path: str):
+    """A class called JobSpec or HotelSuite, and a folder called testing or spec, are product as often as not."""
     assert not facts.is_test(path) and not fair_base.testish(path)
+
+
+JUNIT = "import org.junit.jupiter.api.Test;\n\nclass PriceTest {\n    @Test\n    void holds() {}\n}\n"
+
+
+@pytest.mark.parametrize("path, text, test, kept", [
+    ("PriceTest.java", JUNIT, True, True),  # beside the code, as in a kata
+    ("PriceTest.java", "class PriceTest {\n    int price() { return 1; }\n}\n", False, False),
+    ("spec/PriceSpec.php", "<?php\nuse PhpSpec\\ObjectBehavior;\n", True, True),
+    ("testing/fake.py", "import pytest\n\n\n@pytest.fixture\ndef clock():\n    return 0\n", False, True),
+    ("app/testing/schedule.py", "def due(days):\n    return days > 30\n", False, False)])
+def test_a_name_that_only_sounds_like_a_test_counts_when_the_file_names_a_test_framework(tmp_path: Path, path: str, text: str, test: bool, kept: bool):
+    """The second witness for a class name or a folder that product code has too, where no test folder holds the file."""
+    (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / path).write_text(text)
+    assert (facts.is_test(path, tmp_path), fair_base.testish(path, tmp_path)) == (test, kept)
 
 
 def opened(project: Path, command: str, files: dict[str, str], kind: str | None = None) -> Path:
@@ -59,7 +80,8 @@ def verified(project: Path) -> dict:
 OLD, NEW = "grep -qx old %s\n", "grep -qx new %s\n"
 
 
-@pytest.mark.parametrize("product", ["src/accept-invite.txt", "app/fixtures/schedule.py"])
+@pytest.mark.parametrize("product", ["src/accept-invite.txt", "app/fixtures/schedule.py", "src/JobSpec.kt", "app/testing/schedule.py",
+                                     "src/main/java/HotelSuite.java"])
 def test_a_product_file_with_the_name_of_a_test_is_put_back_like_any_other(project: Path, product: str):
     """It stayed at the change on the base side, so the right test passed there and right work was refused."""
     opened(project, "sh test/say.js", {product: "old\n", "test/say.js": OLD % product})
@@ -91,7 +113,7 @@ def test_a_project_in_a_folder_of_the_repository_is_verified_like_any_other(proj
     data = verified(app)
     changed = [(e["command"], e["result"], e["detail"]) for e in data["evidence"] if e["check"] == "change-test"]
     assert changed == [("python3 -m pytest -q tests/test_size.py", "pass", "base exit 1; change exit 0")], data["evidence"]
-    assert (data["verdict"], data["overturned"]) == ("pass", ["test_size no longer holds (tests/test_size.py)"])
+    assert (data["verdict"], data["overturned"]) == ("pass", ["the earlier test test_size no longer holds (tests/test_size.py)"])
 
 
 def test_a_new_helper_and_a_test_about_nothing_else_do_not_pass(project: Path):

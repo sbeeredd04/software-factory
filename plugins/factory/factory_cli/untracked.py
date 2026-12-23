@@ -14,6 +14,7 @@ import stat
 import subprocess
 from pathlib import Path
 
+from factory_cli import facts
 from factory_cli.common import STATE_DIR, write_json
 
 LEFT = Path(STATE_DIR) / "cache" / "left-by-runs.json"  # per checkout, as untracked files are
@@ -44,6 +45,12 @@ def left_by_runs(project: Path) -> set[str]:
 def leave(project: Path, names: list[str]) -> None:
     """Note files that a run of verify's own made."""
     write_json(project / LEFT, {"schema": 1, "files": sorted(left_by_runs(project) | set(names))})
+
+
+def tests(project: Path) -> dict[str, str]:
+    """The untracked test files, each with a digest of what it holds now. A run notes them when it begins (runs.create): one
+    that holds the same at verify lay there before the run, and is no test of its change."""
+    return {name: facts.sha256(project / name) for name in split(project)[0] if facts.is_test(name, project)}
 
 
 def outside(project: Path) -> set[str]:
