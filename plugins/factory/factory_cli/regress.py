@@ -1,16 +1,19 @@
 """`factory regress`: the T1 project-wide regression set, local mode (D3 sections 5 and 7).
 
-A ticket is active once its run is `done`: its frozen examples join the regression set.
-A frozen ticket whose run is not done is pending and never reddens the set. Every active
-ticket's lock is checked before any case runs, so a weakened example is a refusal, not a
-skip. Cases run on the working tree only; discrimination against the base is the job of
-`factory verify` for the ticket that introduced them.
+A ticket is active once it is shipped as far as this checkout can tell: its run is `done` here, or it has no run here
+and its landing is in the history of HEAD (landed), since run records stay in the checkout that made them. Its frozen
+examples join the regression set. Any other frozen ticket is pending and never reddens the set; regress names the ones it
+did not run. Every active ticket's lock is checked before any case runs, so a weakened example is a refusal, not a skip.
+Cases run on the working tree only. verify and land have the base side, so they ask more: an example of any other frozen
+ticket that holds without the change must hold with it, whoever built that ticket (run_cases).
 """
 
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
+import re
+import subprocess
+from collections.abc import Iterable
 
 from factory_cli import fair_base, lanes, leftovers, retire, runs, tickets
 from factory_cli.common import Context, FactoryError
@@ -18,23 +21,47 @@ from factory_cli.verify_shell import item
 
 ACTIVE_PHASE = "done"
 PREFIX = "regress "
+UNBUILT = "fails without this change too, and nothing here says that its ticket landed: work that is still to be done"
+# The words a landing leaves in the history: the kernel's merge, and the title of its pull request as the server keeps it.
+_MERGE = re.compile(r"Merge \S+ \((\S+)\) into \S+\Z")
+_SQUASH = re.compile(r"(\S+): .+ \(#\d+\)\Z")
+_SERVER = re.compile(r"Merge pull request #\d+ from \S+\n\s*(\S+): ")
+_FOUND = ("^Merge .+ into ", "^Merge pull request #", "\\(#[0-9]+\\)$")
+
+
+def landed(ctx: Context, asked: Iterable[str]) -> dict[str, str]:
+    """{ticket: commit} for those of the tickets whose landing is in the history of HEAD: the kernel's merge commit
+    (`Merge <branch> (<id>) into <branch>`), or the title that land --remote gives a pull request (`<id>: <subject>`) as
+    the server keeps it, in the subject of a squash (`... (#7)`) or below `Merge pull request #7 from ...`. A merge made
+    any other way leaves no word of the ticket, and the callers say what they could not tell."""
+    asked, found = set(asked), {}
+    if not asked:
+        return found
+    log = subprocess.run(["git", "-C", str(ctx.project), "log", "-E", *(f"--grep={words}" for words in _FOUND),
+                          "--format=%H%x1f%B%x1e", "HEAD"], capture_output=True, text=True, errors="surrogateescape")
+    for entry in log.stdout.split("\x1e"):
+        sha, _, said = entry.strip().partition("\x1f")
+        subject = said.partition("\n")[0]
+        named = _MERGE.match(subject) or _SQUASH.match(subject) or _SERVER.match(said)
+        if named and named.group(1) in asked:
+            found.setdefault(named.group(1), sha)
+    return found
+
+
+def _frozen(ctx: Context, exclude: tuple[str, ...] = ()) -> list[str]:
+    root = tickets.tickets_root(ctx)
+    return [folder.name for folder in (sorted(root.iterdir()) if root.is_dir() else [])
+            if folder.name not in exclude and folder.is_dir() and (folder / tickets.LOCK_NAME).is_file()]
 
 
 def partition(ctx: Context, exclude: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
-    """(active, pending) frozen ticket ids, sorted. Unfrozen tickets are in neither."""
-    root = tickets.tickets_root(ctx)
-    if not root.is_dir():
-        return [], []
-    active: list[str] = []
-    pending: list[str] = []
-    for folder in sorted(root.iterdir()):
-        ticket = folder.name
-        if ticket in exclude or not folder.is_dir() or not (folder / tickets.LOCK_NAME).is_file():
-            continue
-        record = runs.load(ctx, ticket)
-        phase = record.get("phase") if isinstance(record, dict) else None
-        (active if phase == ACTIVE_PHASE else pending).append(ticket)
-    return active, pending
+    """(active, pending) frozen ticket ids, sorted. Active: its run is done here, or it has no run here and its landing is
+    in the history (landed). Unfrozen tickets are in neither."""
+    frozen = _frozen(ctx, exclude)
+    phases = {ticket: (runs.load(ctx, ticket) or {}).get("phase", "") for ticket in frozen}
+    there = landed(ctx, [ticket for ticket in frozen if not phases[ticket]])
+    active = [ticket for ticket in frozen if phases[ticket] == ACTIVE_PHASE or ticket in there]
+    return active, [ticket for ticket in frozen if ticket not in active]
 
 
 def mismatched(ctx: Context, active: list[str]) -> list[str]:
@@ -48,27 +75,34 @@ def mismatched(ctx: Context, active: list[str]) -> list[str]:
     return lines
 
 
-def _red_before(path: Path, command: str, outcome: dict, timeout: int, base) -> str | None:
-    """Why a red example is not this change's: it is red without the change too. None when it is this change's."""
+def _red_before(red: list[tuple], evidence: list[dict], timeout: int, base, pending: Iterable[str]) -> None:
+    """A red example that is red without the change too is not this change's: inconclusive for an active ticket, since
+    another change broke it or its work is not in this checkout; skipped for a pending one, whose work is still to be done.
+    One that holds without the change stays red."""
     from factory_cli import verify_examples  # through verify_run, which imports this module
 
-    if base is None or outcome["result"] != "fail":
-        return None
+    if not red:
+        return
     with base.window():
-        before = verify_examples.run_example(path, command, base.ctx.project, timeout, fair_base.base_env(base.ctx))
-    if before["result"] != "fail":
-        return None
-    return f"fails without this change too, so another change broke it or its work is not in this checkout: {outcome['detail']}"
+        for at, ticket, path, command in red:
+            before = verify_examples.run_example(path, command, base.ctx.project, timeout, fair_base.base_env(base.ctx))
+            if before["result"] != "fail":
+                continue
+            evidence[at] |= ({"result": "skipped", "detail": UNBUILT} if ticket in pending else {"result": "inconclusive", "detail": (
+                "fails without this change too, so another change broke it or its work is not in this checkout: "
+                f"{evidence[at]['detail']}")})
 
 
-def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[dict]:
-    """Run every runnable example of the active tickets on the working tree. With the base side (verify), one that is
-    red there too is inconclusive, as a configured test is."""
+def run_cases(ctx: Context, active: list[str], timeout: int, base=None, pending: Iterable[str] = ()) -> list[dict]:
+    """Run every runnable example of the active tickets on the working tree. With the base side (verify, land) the
+    pending ones run too, and a red example is asked there (_red_before): only one that holds without the change counts
+    against it."""
     from factory_cli import verify_run  # verify_run imports this module
 
-    evidence = []
-    with lanes.mirrored(ctx, active):
-        for ticket in active:
+    evidence, red = [], []
+    asked = [*active, *(pending if base is not None else ())]
+    with lanes.mirrored(ctx, asked):
+        for ticket in asked:
             gone = retire.retired(ctx, ticket)
             for path in tickets.cases(ctx, ticket):
                 rel = path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()
@@ -81,8 +115,10 @@ def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[
                     evidence.append(item(name, "", "skipped", "no runnable command"))
                     continue
                 outcome = verify_run.run_example(path, command, ctx.project, timeout)
-                why = _red_before(path, command, outcome, timeout, base)
-                evidence.append(item(name, command, "inconclusive" if why else outcome["result"], why or outcome["detail"]))
+                if base is not None and outcome["result"] == "fail":
+                    red.append((len(evidence), ticket, path, command))
+                evidence.append(item(name, command, outcome["result"], outcome["detail"]))
+        _red_before(red, evidence, timeout, base, set(pending))
     return evidence
 
 
@@ -106,8 +142,13 @@ def regress(ctx: Context, exclude: tuple[str, ...], timeout: int) -> dict:
         raise FactoryError("regression", f"{len(failed)} of {len(ran)} regression cases failed: {names}")
     result = {"ok": True, "active": active, "pending": pending, "cases": len(ran),
               "skipped": len(evidence) - len(ran), "evidence": evidence}
-    if not ran:
-        result["note"] = "no shipped ticket has a runnable frozen example; nothing was checked"
+    notes = [] if ran else ["no shipped ticket has a runnable frozen example; nothing was checked"]
+    unknown = [ticket for ticket in pending if runs.load(ctx, ticket) is None]
+    if unknown:
+        notes.append(f"not checked: {', '.join(unknown)}. No run here and no landing in the history of this branch says "
+                     "whether that work is in this tree; factory verify asks the base side instead")
+    if notes:
+        result["note"] = "; ".join(notes)
     return result
 
 

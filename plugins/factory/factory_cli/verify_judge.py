@@ -297,16 +297,17 @@ def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:
 
 
 def _regression(ctx: Context, ticket: str, timeout: int, base: _Base) -> list[dict]:
-    """T1: every other shipped ticket's frozen examples, on the change. A lock mismatch fails, and so does a red one
-    that is green on the base. A ticket that landed after this checkout was cut is skipped; land checks it on the merge."""
-    active, _pending = regress.partition(ctx, exclude=(ticket,))
-    bad = regress.mismatched(ctx, active)
+    """T1: every other frozen ticket's examples, on the change, whoever built that ticket and whether a run here says so. A
+    lock mismatch fails, and so does a red one that is green on the base. A ticket that landed after this checkout was cut
+    is skipped; land checks it on the merge."""
+    active, pending = regress.partition(ctx, exclude=(ticket,))
+    bad = regress.mismatched(ctx, active + pending)
     if bad:
         return [_item("regress-lock", "factory regress", "fail", "; ".join(bad))]
     inside, later = lanes.split_landed(ctx, active)
     skipped = [_item(f"{regress.PREFIX}{t}", "", "skipped", "landed after this checkout was cut; land runs it")
                for t in later]
-    return skipped + regress.run_cases(ctx, inside, timeout, base)
+    return skipped + regress.run_cases(ctx, inside, timeout, base, pending)
 
 
 def _earned(evidence: list[dict]) -> bool:

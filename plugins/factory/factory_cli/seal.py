@@ -36,11 +36,13 @@ def _require_committed(ctx: Context, record: dict, session: str) -> None:
 
 def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
     """Which branch the work is on, and what else a merge of it brings."""
-    into = unmerged.shared(ctx)
-    also = ", ".join(held["ticket"] for held in builds_on)
+    into, done = unmerged.shared(ctx), unmerged.work(ctx, record)
+    also = ", ".join(held["ticket"] + (" (given up)" if held.get("given_up") else "") for held in builds_on)
     if ending.spike(ctx, record["ticket"]):
         tried = unmerged.holds(ctx, str(record["base_sha"]), "HEAD")
         return " A spike ends with its decision." + ("" if tried else f" What it tried is on branch {record['branch']}, not merged.")
+    if into and done and done["merged"]:  # merged between the pass and the seal
+        return f" The work is on branch {record['branch']}, and {into[0]} holds it already" + (f"; not merged: {also}" if also else "") + "."
     return (f" The work is on branch {record['branch']}, not merged" + (f" into {into[0]}" if into else "")
             + (f"; that branch also holds {also}, not merged either" if also else "") + ".")
 
@@ -96,8 +98,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     if ending.merges(ctx, record):
         report = _report(ctx, record, step, remote, lane=True)
         if step == ending.REMOTE:  # unattended landing is remote-only
-            runs.log_event(ctx, ticket, session, "report", _kept(report))
-            landing = land_remote.land(ctx, ticket, session)
+            landing = land_remote.land(ctx, ticket, session, report=_kept(report))
         else:
             landing = land.land(ctx, ticket, session, report=_kept(report))
         if landing["landed"]:

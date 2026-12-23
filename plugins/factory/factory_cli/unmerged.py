@@ -3,8 +3,8 @@
 A second ask usually builds on the first. Until somebody merges it, verified work is on its run's branch and nowhere
 else, so a run begun there starts from it, and begin and seal name the tickets whose work a tree holds. One function says
 where the verified work of a run is (work): the commit that passed, which its branch may have left behind, and whether the
-shared branch holds it. That is asked by merging (merged), so a rebase and a squash count, and the server's answer does:
-begin asks the remote for its shared branches first. One says on which branch a run is, or where the follow-up of a struck
+shared branch holds it. That is asked in one place (has), by merging, so a rebase and a squash count, also the squash of a
+later run that went on from this one, and the server's answer does: begin asks the remote for its shared branches first. One says on which branch a run is, or where the follow-up of a struck
 line begins (begins), and begin, strike, next and the refusal that names a lane all ask it. A branch also takes others' work
 in while its run is open. That is not the run's change, so verify and the tier start after it (own_start).
 """
@@ -66,8 +66,10 @@ def require_branch(ctx: Context, record: dict) -> None:
     elif branch_tip(ctx, mine):
         step = f"git switch -c {mine} {remote}/{mine}, then run the command again"
     else:
-        step = (f"no branch of that name is left, here or on the remote. If this checkout holds the run's work, git switch -c "
-                f"{mine}, then run the command again")
+        at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit)), None)
+        step = "no branch of that name is left, here or on the remote. " + (
+            f"The commit that passed is still here: git switch -c {mine} {at[:12]}, then run the command again" if at else
+            f"If this checkout holds the run's work, git switch -c {mine}, then run the command again")
     raise FactoryError("wrong_branch", f"this checkout is on '{here or 'a detached HEAD'}', not on '{mine}', the branch of "
                        f"run '{record.get('ticket')}'; {step}")
 
@@ -90,10 +92,10 @@ def require_ticket(ctx: Context, ticket: str) -> None:
                                f"Bring it back with `{back}`, then run the command again")
 
 
-def refresh(ctx: Context) -> None:
-    """What the remote's shared branches hold now, best effort: without an answer the last fetch counts. One the server no
-    longer has is forgotten here too, as git fetch --prune does."""
-    names, remote = _names(ctx), setup_commit.remote(ctx)
+def refresh(ctx: Context, *also: str) -> None:
+    """What the remote's shared branches hold now, and the branches also named, best effort: without an answer the last
+    fetch counts. One the server no longer has is forgotten here too, as git fetch --prune does."""
+    names, remote = [*_names(ctx), *also], setup_commit.remote(ctx)
     answer = remote and setup_commit.from_remote(ctx, "ls-remote", remote, *(f"refs/heads/{name}" for name in names))
     if answer is None:
         return
@@ -182,15 +184,23 @@ def _begun(record: dict) -> str:
     return next((str(e.get("at", "")) for e in record.get("history") or [] if e.get("event") == "created"), "")
 
 
+SAW = ("report", "landed", "pr_opened", "merge_ready", "ci_pending", "check_rerun", "merge_queued")  # each names a commit seal or land bound
+
+
+def bound(record: dict) -> list[str]:
+    """The commits that the latest pass was seen to cover, oldest first: seal and land check the patch at a commit against
+    the verdict before they name it in the record."""
+    history = record.get("history") or []
+    told = [e.get("detail") for e in history[runs._last_pass(history) + 1:] if e.get("event") in SAW]
+    return list(filter(None, (said.get("head") or said.get("lane_head") for said in told if isinstance(said, dict))))
+
+
 def _passed(record: dict, here: dict[str, str]) -> str | None:
-    """The commit that passed: the one the run's report or its landing names, since a follow-up may have moved the branch on;
-    the tip of its branch for a run that has neither yet. None while no verify passed."""
+    """The commit that passed: the one the run's report or its landing names (bound), since a follow-up may have moved the
+    branch on; the tip of its branch for a run that has neither yet. None while no verify passed."""
     if record.get("phase") not in VERIFIED:
         return None
-    history = record.get("history") or []
-    told = [e.get("detail") for e in history[runs._last_pass(history) + 1:] if e.get("event") in ("report", "landed")]
-    named = [said.get("head") or said.get("lane_head") for said in told if isinstance(said, dict)]
-    return next(filter(None, reversed(named)), None) or here.get(str(record.get("branch")))
+    return next(reversed(bound(record)), None) or here.get(str(record.get("branch")))
 
 
 def on(ctx: Context, ticket: str, branch: str | None) -> dict | None:
@@ -217,16 +227,48 @@ def elsewhere(ctx: Context, branch: object) -> str | None:
     return there if there and os.path.realpath(there) != os.path.realpath(ctx.project) else None
 
 
-def work(ctx: Context, record: dict | None) -> dict | None:
+def _left(ctx: Context, record: dict, here: dict[str, str], asking: object) -> str | None:
+    """Where a run that was given up left commits of its own: at the tip of its branch, else at the commit its last pass
+    saw. None for any other run, and for one that left none. The branch of the run that asks tells nothing: its tip is that
+    run's own."""
+    if record.get("phase") != "closed":
+        return None
+    history, branch = record.get("history") or [], str(record.get("branch"))
+    seen = [(e.get("detail") or {}).get("binding") or {} for e in history[runs._last_pass(history):][:1]]
+    tip = (here.get(branch) if branch != asking else None) or next((bound.get("head") for bound in seen), None)
+    return tip if tip and _tip(ctx, tip) and not holds(ctx, str(record.get("base_sha")), tip) else None
+
+
+def _beyond(ctx: Context, commit: str, shas: set[str]) -> set[str]:
+    """Those of the commits that hold commit, asked at once."""
+    real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
+    path = _git(ctx, "rev-list", "--ancestry-path", "--stdin", given="\n".join([*real, f"^{commit}"])) if real else None
+    return real.intersection(path.stdout.split()) if path and path.returncode == 0 else set()
+
+
+def has(ctx: Context, into: str, commit: str) -> bool:
+    """Whether the shared branch holds the work of the run that passed at commit, asked here and nowhere else: merging
+    that commit in changes nothing (merged), or the branch holds a later verified commit that contains it. The follow-up of
+    a struck line and the next ask go on from a run's commit, so a squash of their branch carries later edits of the same
+    files, and the older commit alone no longer merges clean."""
+    if merged(ctx, into, commit):
+        return True
+    here = setup_commit.branches(ctx)[0]
+    later = {_passed(record, here) for record in runs.list_runs(ctx)} - {commit, None}
+    return any(merged(ctx, into, other) for other in _beyond(ctx, commit, later))
+
+
+def work(ctx: Context, record: dict | None, left: str | None = None) -> dict | None:
     """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
     not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
-    that the shared branch holds the work. None for a run with no verified work, or whose commit git no longer has."""
-    commit = _passed(record, setup_commit.branches(ctx)[0]) if record else None
+    that the shared branch holds the work (has). None for a run with no verified work, or whose commit git no longer has.
+    left: the commit that a run which was given up left (_left); then the answer says given_up."""
+    commit = left or (_passed(record, setup_commit.branches(ctx)[0]) if record else None)
     if not commit or not _tip(ctx, commit):
         return None
     into, branch = shared(ctx), record.get("branch")
     return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
-            "merged": bool(into) and merged(ctx, into[1], commit)}
+            "merged": bool(into) and has(ctx, into[1], commit), **({"given_up": True} if left else {})}
 
 
 def follows(ctx: Context, ticket: str) -> dict | None:
@@ -238,17 +280,30 @@ def follows(ctx: Context, ticket: str) -> dict | None:
 def begins(ctx: Context, ticket: str) -> tuple[str | None, str | None]:
     """(branch, commit) of the run of ticket, or where a new one is to begin. A run that exists is on its branch. The
     follow-up of a struck line begins where the struck work is: on that run's branch, and so in its pull request, until
-    the shared branch holds the work, then on a branch of its own from the shared branch's tip. (None, None) for any other
-    new run: begin picks by what is checked out. refresh() first for the server's answer."""
+    the shared branch holds the work, then on a branch of its own from the shared branch's tip. A new run whose branch
+    another checkout pushed goes on from there (pushed). (None, None) for any other new run: begin picks by what is checked
+    out. refresh() first for the server's answer."""
     record = runs.load(ctx, ticket)
     if record:
         return record.get("branch"), branch_tip(ctx, record.get("branch"))
     done = work(ctx, follows(ctx, ticket))
     if not done:
-        return None, None
+        return (pushed(ctx, ticket) or (None, None))[:2]
     if done["merged"]:
         return f"factory/{ticket}", shared(ctx)[1]
     return done["branch"], branch_tip(ctx, done["branch"]) or done["commit"]
+
+
+def pushed(ctx: Context, ticket: str) -> tuple[str, str, dict] | None:
+    """(branch, tip, {branch, commits}) when the branch a new run of ticket would get, factory/<id>, is only on the remote
+    and holds commits the shared branch lacks: another checkout pushed work for this ticket. A second branch of that name,
+    cut here, could never be pushed without force, so the run goes on from the remote's. commits counts what was there."""
+    name, remote, into = f"factory/{ticket}", setup_commit.remote(ctx), shared(ctx)
+    tip = None if _tip(ctx, f"refs/heads/{name}") else branch_tip(ctx, name)
+    if not tip or (into and holds(ctx, into[1], tip)):
+        return None
+    count = _git(ctx, "rev-list", "--count", tip, *([f"^{into[1]}"] if into else [])).stdout.strip()
+    return name, tip, {"branch": f"{remote}/{name}", "commits": int(count or 0)}
 
 
 def begin_step(ctx: Context, ticket: str, session: str, branch: str | None = None) -> str:
@@ -265,22 +320,25 @@ def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:
     return real.difference(beyond.stdout.split()) if beyond and beyond.returncode == 0 else set()
 
 
-def _held(ctx: Context, ticket: str, commit: str) -> list[dict]:
-    """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first."""
-    others = [record for record in sorted(runs.list_runs(ctx), key=_begun) if record.get("ticket") != ticket]
-    here = setup_commit.branches(ctx)[0]
-    passed = {record["ticket"]: _passed(record, here) for record in others}
+def _held(ctx: Context, ticket: str, commit: str, given_up: bool = False) -> list[dict]:
+    """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first. With
+    given_up, also what a run that was given up left there (_left): nobody answers for that work."""
+    runs_ = sorted(runs.list_runs(ctx), key=_begun)
+    others = [record for record in runs_ if record.get("ticket") != ticket]
+    here, mine = setup_commit.branches(ctx)[0], next((r.get("branch") for r in runs_ if r.get("ticket") == ticket), None)
+    left = {record["ticket"]: _left(ctx, record, here, mine) if given_up else None for record in others}
+    passed = {record["ticket"]: _passed(record, here) or left[record["ticket"]] for record in others}
     inside = _within(ctx, commit, set(filter(None, passed.values())))
     into = shared(ctx) if inside else None
     apart = inside - _within(ctx, into[1], inside) if into else inside  # less what the shared branch has as it is
-    found = [work(ctx, record) for record in others if passed[record["ticket"]] in apart]
+    found = [work(ctx, record, left[record["ticket"]]) for record in others if passed[record["ticket"]] in apart]
     return [where for where in found if where and not where["merged"]]
 
 
 def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
-    """[{ticket, branch}] of the other tickets' verified work that commit holds and the shared branch does not, oldest
-    first."""
-    return [{"ticket": where["ticket"], "branch": where["branch"]} for where in _held(ctx, ticket, commit)]
+    """[{ticket, branch}] of the other tickets' work that commit holds and the shared branch does not, oldest first:
+    verified work, and with given_up: true the commits of a run that was given up, so that nobody merges them unannounced."""
+    return [{key: where[key] for key in ("ticket", "branch", "given_up") if key in where} for where in _held(ctx, ticket, commit, True)]
 
 
 def _joined(ctx: Context, one: str, two: str) -> str:
@@ -330,10 +388,12 @@ def require_own(ctx: Context, record: dict, changed: list[str]) -> None:
     if changed or not where or holds(ctx, str(record.get("base_sha")), "HEAD"):
         return
     name = where.removeprefix("refs/heads/").removeprefix("refs/remotes/")
+    at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit) and not holds(ctx, where, commit)), None)
+    step = (f"The run passed at {at[:12]}, which {mine} has left: git switch -C {mine} {at[:12]}, then factory verify {ticket} again" if at else
+            f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
+            f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
     raise FactoryError("already_merged", f"{name} holds every commit of {mine} and the tree adds no change, so nothing of run "
-                       f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. "
-                       f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
-                       f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
+                       f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. {step}")
 
 
 def start(ctx: Context, before: dict, apart: bool) -> str:

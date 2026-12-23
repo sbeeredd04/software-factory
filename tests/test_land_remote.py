@@ -13,6 +13,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 from conftest import git
 from test_authority import UNATTENDED, grant
 from test_land import finish, integration, record, start
@@ -387,3 +389,110 @@ def test_remote_protect_replace_keeps_the_existing_required_checks(cli, project,
     body = json.loads(json.loads(put)["stdin"])
     assert all(check.get("app_id") != -1 for check in body["required_status_checks"]["checks"]), body
     assert "app_id" not in body["required_status_checks"]["checks"][2], body  # null on GET: omitted, never -1
+
+
+def merged_on_the_server(tmp_path: Path, head: str) -> None:
+    """Somebody merges pull request 7 at head, and the server deletes its branch, as GitHub does after a merge."""
+    script = json.loads((tmp_path / "gh.json").read_text(encoding="utf-8"))
+    script["pr list"] = [json.dumps([{"number": 7, "state": "MERGED", "headRefOid": head}]), 0]
+    script["pr view"] = [json.dumps(view(head, state="MERGED")), 0]
+    (tmp_path / "gh.json").write_text(json.dumps(script), encoding="utf-8")
+    git(tmp_path / "origin.git", "update-ref", "-d", "refs/heads/factory/t1")
+
+
+def waiting_for_its_check(cli, project: Path, tmp_path: Path) -> tuple[Path, dict, str]:
+    """A lane whose pull request is open and waits on its check, with the claim released: (lane, gh, the head that passed)."""
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    assert remote_land(cli, lane, env)[1]["check"] == "pending"
+    assert cli(project, "run", "claim", "t1", "--session", "t1")[0] == 0
+    return lane, env, git(lane, "rev-parse", "HEAD")
+
+
+def pushed(tmp_path: Path) -> bool:
+    return bool(git(tmp_path / "origin.git", "for-each-ref", "refs/heads/factory/t1"))
+
+
+@pytest.mark.parametrize("where", ["the lane", "the main checkout", "the branch is gone"])
+def test_a_pull_request_merged_at_the_head_that_passed_is_landed_from_anywhere_and_nothing_is_pushed(cli, project, tmp_path, where):
+    """land --remote asks the server first: the merge is a fact there, whatever is checked out here, and a branch that the
+    server deleted after the merge stays deleted."""
+    lane, env, head = waiting_for_its_check(cli, project, tmp_path)
+    merged_on_the_server(tmp_path, head)
+    if where == "the branch is gone":
+        git(project, "worktree", "remove", "--force", str(lane))
+        git(project, "branch", "-q", "-D", "factory/t1")
+    code, data = remote_land(cli, lane if where == "the lane" else project, env)
+    assert (code, data["landed"], data["phase"], data["pr"], data["lane_head"]) == (0, True, "done", 7, head), data
+    assert not pushed(tmp_path) and not [args for args in calls(tmp_path)[2:] if args[:2] in (["pr", "create"], ["pr", "merge"])]
+    assert record(project, "t1")["phase"] == "done"
+
+
+def test_a_pull_request_merged_at_another_head_lands_nothing_and_the_refusal_names_the_lane(cli, project, tmp_path):
+    """The wrong work to keep out: what was merged is not what passed. From another checkout land says where the run's
+    branch is, in the words verify and seal use."""
+    lane, env, head = waiting_for_its_check(cli, project, tmp_path)
+    merged_on_the_server(tmp_path, "0" * 40)
+    code, data = remote_land(cli, project, env)
+    assert (code, data["error"]["code"]) == (1, "wrong_branch") and f"cd {lane.resolve()}," in data["error"]["message"], data
+    assert record(project, "t1")["phase"] == "integrate" and not pushed(tmp_path)
+
+
+def test_a_run_that_passed_again_is_not_landed_by_the_merge_of_what_it_was_before(cli, project, tmp_path):
+    """The pull request was merged at the first head; the lane went on and passed again, so that merge holds less."""
+    lane, env, head = waiting_for_its_check(cli, project, tmp_path)
+    (lane / "more.txt").write_text("more\n", encoding="utf-8")
+    git(lane, "add", "more.txt")
+    git(lane, "commit", "-q", "-m", "feat: more")
+    code, data, _ = cli(lane, "verify", "t1", "--session", "t1", "--timeout", "30")
+    assert (code, data["verdict"]) == (0, "pass"), data
+    merged_on_the_server(tmp_path, head)
+    code, data = remote_land(cli, lane, env)
+    assert (code, data["landed"], data["phase"]) == (0, False, "integrate"), data
+    assert git(tmp_path / "origin.git", "rev-parse", "refs/heads/factory/t1") == git(lane, "rev-parse", "HEAD")
+
+
+def test_seal_binds_the_lane_head_before_the_record_names_it(cli, project, tmp_path):
+    """The lane went on after the pass and its pull request was merged at that later commit. seal's report names a commit
+    only once the patch there is the one that passed, so this merge lands nothing and the record names no such commit."""
+    lane, env = remote_lane(cli, project, tmp_path, GREEN)
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=UNATTENDED)[0] == 0
+    (lane / "more.txt").write_text("nobody verified this\n", encoding="utf-8")
+    git(lane, "add", "more.txt")
+    git(lane, "commit", "-q", "-m", "feat: more")
+    merged_on_the_server(tmp_path, git(lane, "rev-parse", "HEAD"))
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1", env={**env, **UNATTENDED})
+    assert (code, data["error"]["code"]) == (1, "patch_changed"), data
+    assert "report" not in [entry["event"] for entry in record(project, "t1")["history"]]
+
+
+def test_a_branch_that_is_gone_is_put_back_on_the_commit_that_passed(cli, project, tmp_path):
+    """The refusal names the commit that the record holds, so the step works whatever this checkout has checked out."""
+    lane, env, head = waiting_for_its_check(cli, project, tmp_path)
+    git(project, "worktree", "remove", "--force", str(lane))
+    git(project, "branch", "-q", "-D", "factory/t1")
+    git(tmp_path / "origin.git", "update-ref", "-d", "refs/heads/factory/t1")
+    git(project, "fetch", "-q", "--prune", "origin")
+    code, data = remote_land(cli, project, env)
+    assert (code, data["error"]["code"]) == (1, "wrong_branch"), data
+    assert f"git switch -c factory/t1 {head[:12]}, then run the command again" in data["error"]["message"]
+    git(project, "switch", "-q", "-c", "factory/t1", head[:12])
+    assert remote_land(cli, project, env)[1]["check"] == "pending"
+
+
+def test_verify_names_the_commit_that_passed_when_the_branch_was_put_on_the_shared_one(cli, project, tmp_path):
+    """dev holds the work as a squash, and the branch was made again at dev: nothing is left to judge there. The work did
+    pass, so the refusal says where, and from there it passes again."""
+    lane, env, head = waiting_for_its_check(cli, project, tmp_path)
+    git(project, "merge", "-q", "--squash", "factory/t1")
+    git(project, "commit", "-q", "-m", "t1 as one")
+    (project / "other.txt").write_text("somebody else's work\n", encoding="utf-8")
+    git(project, "add", "other.txt")
+    git(project, "commit", "-q", "-m", "feat: other")
+    git(project, "worktree", "remove", "--force", str(lane))
+    git(project, "branch", "-q", "-D", "factory/t1")
+    git(project, "switch", "-q", "-c", "factory/t1")
+    code, data, _ = cli(project, "verify", "t1", "--session", "t1", "--timeout", "30")
+    assert (code, data["error"]["code"]) == (1, "already_merged"), data
+    assert f"git switch -C factory/t1 {head[:12]}" in data["error"]["message"] and "no pass can be earned" not in data["error"]["message"]
+    git(project, "switch", "-q", "-C", "factory/t1", head[:12])
+    assert cli(project, "verify", "t1", "--session", "t1", "--timeout", "30")[1]["verdict"] == "pass"

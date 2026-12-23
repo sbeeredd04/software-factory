@@ -224,3 +224,31 @@ def test_only_ticket_files_directly_in_the_queue_folder_are_exempt(cli, project:
     (project / "backlog" / "helper.txt").write_text("x\n", encoding="utf-8")
     code, data = land(cli, lane, "t1")
     assert code == 1 and data["error"]["code"] == "integration_dirty", data
+
+
+def test_with_the_lane_gone_each_refusal_names_the_one_step_that_works(cli, project: Path):
+    """The work is committed and the lane was tidied away. On dev, land asks for a checkout of the run's branch, not for a
+    switch that would take dev away; on the run's branch in the main checkout, only a worktree of dev helps."""
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    git(project, "worktree", "remove", "--force", str(lane))
+    code, data = land(cli, project, "t1")
+    assert (code, data["error"]["code"]) == (1, "not_a_lane"), data
+    assert "worktree add" in data["error"]["message"] and "factory/t1" in data["error"]["message"]
+    assert cli(project, "begin", "t1", "--session", "t1")[1]["branch"] == "factory/t1"
+    code, data = land(cli, project, "t1")
+    assert (code, data["error"]["code"]) == (1, "no_integration_checkout"), data
+    assert "git worktree add <path> dev" in data["error"]["message"] and "switch the main checkout" not in data["error"]["message"]
+    git(project, "worktree", "add", "-q", str(project.parent / "trunk"), "dev")
+    code, data = land(cli, project, "t1")
+    assert (code, data["landed"], data["phase"]) == (0, True, "done"), data
+
+
+def test_land_on_another_runs_branch_names_the_step_as_verify_and_seal_do(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    other = start(cli, project, "t2", "grep -qx 2 a.txt")
+    code, data, _ = cli(other, "land", "t1", "--session", "t1", *TIMEOUT)
+    assert (code, data["error"]["code"]) == (1, "wrong_branch") and f"cd {lane.resolve()}," in data["error"]["message"], data

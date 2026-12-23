@@ -402,3 +402,57 @@ def test_a_shipped_example_the_change_breaks_still_fails_it(cli, project):
     assert code == 0, data
     assert data["verdict"] == "fail"
     assert {e["check"]: e["result"] for e in data["evidence"]}["regress t1/examples/accept-it.sh"] == "fail"
+
+
+def teammate(cli, project: Path, tmp_path: Path, fetched: bool = True) -> tuple[Path, str]:
+    """(a clone on dev, the tip of factory/t3): another checkout pushed work for t3, of which the clone has no run record.
+    fetched: the clone has seen that branch; else it was pushed after the clone was made."""
+    integration(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "origin", "dev")
+    there = tmp_path / "clone"
+    if not fetched:
+        git(tmp_path, "clone", "-q", "-b", "dev", "origin.git", str(there))
+    git(project, "switch", "-q", "-c", "factory/t3")
+    (project / "fee.txt").write_text("fee\n", encoding="utf-8")
+    git(project, "add", "fee.txt")
+    git(project, "commit", "-qm", "feat: fee")
+    git(project, "push", "-q", "origin", "factory/t3")
+    if fetched:
+        git(tmp_path, "clone", "-q", "-b", "dev", "origin.git", str(there))
+    git(there, "config", "user.name", "C")
+    git(there, "config", "user.email", "c@example.com")
+    return there, git(project, "rev-parse", "factory/t3")
+
+
+@pytest.mark.parametrize("fetched", [True, False], ids=["fetched", "pushed since the clone"])
+def test_a_new_run_goes_on_from_its_tickets_branch_on_the_remote_and_says_so(cli, project, tmp_path, fetched: bool):
+    """A second branch of the same name, cut from dev, could never be pushed without force. The run goes on from the
+    remote's branch, begin says what was there before it, and what it adds can be pushed."""
+    clone, tip = teammate(cli, project, tmp_path, fetched)
+    begun = fast_lane(cli, clone, "t3")
+    assert (begun["branch"], begun["base_sha"], git(clone, "rev-parse", "HEAD")) == ("factory/t3", tip, tip)
+    assert begun["goes_on_from"] == {"branch": "origin/factory/t3", "commits": 1} and (clone / "fee.txt").is_file()
+    git(clone, "commit", "-q", "--allow-empty", "-m", "feat: cents")
+    git(clone, "push", "-q", "origin", "HEAD:refs/heads/factory/t3")
+
+
+def test_a_branch_on_the_remote_that_holds_nothing_new_changes_nothing(cli, project, tmp_path):
+    """The usual leftover: the branch was merged and never deleted on the server. A run cut from dev is ahead of it, so
+    its push is a fast-forward and begin has nothing to say."""
+    clone, tip = teammate(cli, project, tmp_path)
+    git(clone, "merge", "-q", "--no-ff", "-m", "merge t3", "origin/factory/t3")
+    git(clone, "push", "-q", "origin", "dev")
+    begun = fast_lane(cli, clone, "t3")
+    assert (begun["branch"], begun["base_sha"]) == ("factory/t3", git(clone, "rev-parse", "dev")) and "goes_on_from" not in begun
+
+
+def test_the_lane_a_refusal_names_for_such_a_ticket_is_cut_from_the_remotes_branch_too(cli, project, tmp_path):
+    """One function says where a run begins, so the lane that begin names when the checkout is in use holds that work."""
+    from factory_cli import runs
+    from factory_cli.common import Context
+
+    clone, tip = teammate(cli, project, tmp_path)
+    step = runs.lane_step(Context(project=clone, plugin_root=PLUGIN), "t3", "h1")
+    assert f"worktree add -b factory/t3 {clone.resolve()}.lanes/t3 {tip}" in step

@@ -6,8 +6,10 @@ Workable, in this order:
 2. a frozen ticket (it has examples.lock) with no run record at all; by ticket id;
 3. an imported ticket (it has ticket.md, no examples.lock) with no run record; by ticket id
    (approved by the director, 2026-12-13). The fast lane writes and freezes its examples in the run.
+A ticket with no run here whose landing is in the history of HEAD (regress.landed) is finished work that another checkout
+did: it is never handed out, and it counts as done.
 A ticket whose ticket.md lists `after: [ids]` is skipped, with or without a run, until
-every listed id has a run in phase done; an unknown id counts as not done. A ticket
+every listed id is done; an unknown id counts as not done. A ticket
 with invalid frontmatter is skipped too. Otherwise ticket is null and the reason says
 why, naming parked runs, blocked tickets and invalid tickets. Before all of these, a run in integrate
 whose pull request `factory pr sync` found merged, behind, under review (a review or an open thread on
@@ -20,7 +22,7 @@ from __future__ import annotations
 import argparse
 import os
 
-from factory_cli import assume, claims, fuel, next_step, pr_tend, runs, tickets, unmerged
+from factory_cli import assume, claims, fuel, next_step, pr_tend, regress, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -85,9 +87,12 @@ def _pick(ctx: Context, session: str | None) -> dict:
         return {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
                 "work resumes the next UTC day"}
     records = runs.list_runs(ctx)
-    done = {r["ticket"] for r in records if r.get("phase") == "done"}
+    have_run = {r["ticket"] for r in records}
+    fresh, imported = _frozen_without_run(ctx, have_run), _imported_without_run(ctx, have_run)
+    landed = sorted(regress.landed(ctx, fresh + imported))
+    done = {r["ticket"] for r in records if r.get("phase") == "done"}.union(landed)
     skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": [],
-                                "waiting": []}
+                                "waiting": [], "landed": landed}
 
     def workable(ticket: str) -> bool:
         blockers = _blockers(ctx, ticket, done)
@@ -129,12 +134,11 @@ def _pick(ctx: Context, session: str | None) -> dict:
         best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
         return {"ticket": best["ticket"],
                 "reason": f"oldest workable run, in phase {best['phase']}; next: {next_step.step(ctx, best, session, claims.host())}"}
-    have_run = {r["ticket"] for r in records}
-    fresh = [t for t in _frozen_without_run(ctx, have_run) if workable(t)]
+    fresh = [t for t in fresh if t not in landed and workable(t)]
     if fresh:
         return {"ticket": fresh[0],
                 "reason": "frozen ticket with no run; create the run with `factory run create`"}
-    imported = [t for t in _imported_without_run(ctx, have_run) if workable(t)]
+    imported = [t for t in imported if t not in landed and workable(t)]
     if imported:
         return {"ticket": imported[0],
                 "reason": (f"backlog ticket with no frozen examples and no run; start it with "
@@ -154,6 +158,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
         "fuel": "run(s) spent their fuel cap (factory fuel show)",
         "waiting": "run(s) wait on their pull request's check or merge queue (factory pr sync)",
+        "landed": "ticket(s) with no run here landed already, by the history of this branch",
     }
     for key, label in labels.items():
         if skipped[key]:
