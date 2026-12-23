@@ -28,6 +28,9 @@ number covers the marketplace and every plugin in it.
 - One numbered list of choices: `factory assume` takes several at once, a line `- <choice>` each, and verify's brief asks for them before
   seal. In 14 of 28 runs the closing message had numbered choices that the record did not hold and `factory strike` did not know; with
   the change in none, and the records hold 51 choices instead of 14 (H59).
+- "Take the next story from our BMad backlog": `factory:start` finds it in BMad's files, passes over what waits for a person, puts the
+  story, its requirements and its path into the ticket, and leaves the board to BMad. In a rehearsal the old text kept only the
+  director's sentence, and 2 of 3 sessions wrote `done` into BMad's plan themselves.
 - `factory freeze` runs each example once, on the code without the change, and locks nothing while one of them could never pass
   verify: it names no command, cannot run, does not parse, holds no test or passes already (pending director sign-off). Such an
   example used to be frozen for good, and the run parked or the ticket was closed and written again. `fails_today` says how the

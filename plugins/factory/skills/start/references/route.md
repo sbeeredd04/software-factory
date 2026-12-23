@@ -1,11 +1,12 @@
 # Find the ticket
 
 Read when the ask does not plainly name new work: "the next ticket", "keep going", a parked
-run, or a ticket that may be finished.
+run, a ticket that may be finished, or a story from BMad.
 
 ## Which ticket
 
-1. A ticket id in the ask (a BMad story id, a folder name): use it.
+1. A ticket id in the ask, a folder below `.factory/tickets/`: use it. A BMad story, named or "the next
+   story", in a project with a `_bmad/` or `_bmad-output/` folder: `../../intake/references/bmad.md`, its first section.
 2. None: Glob `.factory/tickets/*/ticket.md` and run `factory run list`; match only a plain
    match, such as "continue the parked run" with exactly one parked run.
 3. "Pick up the next ticket", "keep going": `factory next --session <session>` and use its

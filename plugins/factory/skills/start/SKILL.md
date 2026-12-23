@@ -20,7 +20,7 @@ stop.
 
 **1. Open the run.** Session: `${CLAUDE_SESSION_ID}` when replaced with an id, else
 `factory-<UTC timestamp>` minted once from `date -u +%Y%m%dT%H%M%SZ`. Ticket: the named id,
-else a slug (lowercase, digits, hyphens, at most 40); next, parked or finished tickets:
+else a slug (lowercase, digits, hyphens, at most 40); next, parked or finished tickets, a BMad story:
 `references/route.md`. Run `factory begin <id> --session <session> --ask <verbatim ask>`,
 with `--lane` only when the director names one.
 - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.

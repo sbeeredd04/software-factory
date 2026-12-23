@@ -1,12 +1,30 @@
 # Intake through BMad
 
-## Is BMad installed?
+## A story that is already written
+
+The ask names a BMad story (its number, its title, a `story-*.md` file) or wants the next one. This needs no BMad
+skill, only its files. Never change them by hand.
+
+1. **Find it.** `output_folder` in `_bmad/config.toml` (`_bmad-output/` when it names none) holds `epic-*`,
+   `initiative-*` and `backlog/` folders. A `tickets/tickets.toml` in one lists its stories in build order; beside
+   it lie `story-<slug>.md` and `story-<slug>-plan.md`, whose `status` is the story's. BMad's own answer
+   comes first where its script may run: `uv run _bmad/method/scripts/tickets.py --project-root . next` (or
+   `find <ref>`). Else the next story is the first `[[entry]]` whose plan is missing, `draft` or `ready-for-dev`, with every
+   story in `after` built or done, no `unknown`, and not `hitl = true`: that one waits for a person, so name it and pass on.
+2. **Begin.** Id: the file's name without `.md`. `--ask`: the director's words, then the story's title and
+   Description word for word. In `ticket.md` put the file's path in `source:`.
+3. **Take over what it asks.** Its Requirements, with their ids, are the Acceptance items, meaning unchanged, and each `INV-<n>` it
+   names, written out in the epic's file, is a rule to keep. An `Open question:`, `Unknown:` or `Assumption:` in it,
+   or a requirement that contradicts the code or the docs, is a choice to list before the first edit, with your pick.
+4. **Prove each requirement** with a test or example. One without: a choice on the run that says so.
+5. **The board.** After seal BMad still calls the story open. `tickets.py mark <ref> built` where the script may run (`done`
+   is a person's word); else say so in the closing message.
+
+## A new ticket, written by Sofia
 
 Both must hold: a `_bmad/` folder at the project root, and `bmad-agent-po` in your skill list
 or `.claude/skills/bmad-agent-po/SKILL.md` in the project. Else write the ticket yourself from
 `ticket-shape.md`. Never install or set up BMad from intake.
-
-## Run Sofia
 
 1. Invoke `bmad-agent-po` with the ask phrased as "make a ticket" for one story, passing the
    intent entries from step 1 as sources.
