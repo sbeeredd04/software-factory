@@ -167,7 +167,7 @@ def _pending(ctx: Context, merged: dict, raw: str, added: dict, exc: OSError) ->
 
 def _cmd_setup(args: argparse.Namespace, ctx: Context) -> dict:
     created, added = _install(ctx, args.marketplace_repo)
-    result = {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}}
+    result = {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}, "trunk": setup_commit.trunk(ctx)}
     if added["pending"]:
         result["pending_settings"] = added["pending"]
     elif args.commit:
@@ -194,6 +194,14 @@ def _config_faults(ctx: Context) -> list[dict]:
         return [_fault("corrupt_config", rel, exc.message, False)]
     return [_fault("unknown_key", rel, f"overrides set {key}, which the defaults do not define", False)
             for key in unknown]
+
+
+def _trunk_faults(ctx: Context) -> list[dict]:
+    try:
+        lost = setup_commit.lost(ctx)
+    except FactoryError:
+        return []  # reported as corrupt_config, or no git
+    return [_fault("missing_trunk", _rel(ctx, config.overrides_path(ctx)), lost, False)] if lost else []
 
 
 def _director_faults(ctx: Context) -> list[dict]:
@@ -312,8 +320,8 @@ def _base_revert_faults(ctx: Context) -> list[dict]:
 
 def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     """Every fault at once, plus static user-level recommendations."""
-    faults = [*_missing_files(ctx), *_config_faults(ctx), *_director_faults(ctx), *_override_faults(ctx), *_installed_faults(ctx),
-              *_settings_drift(ctx), *_pending_faults(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
+    faults = [*_missing_files(ctx), *_config_faults(ctx), *_trunk_faults(ctx), *_director_faults(ctx), *_override_faults(ctx),
+              *_installed_faults(ctx), *_settings_drift(ctx), *_pending_faults(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
     major, minor = _python_version()
     if (major, minor) < MIN_PYTHON:

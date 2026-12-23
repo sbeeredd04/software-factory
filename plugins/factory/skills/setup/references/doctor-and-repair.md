@@ -12,6 +12,7 @@ fault is `{code, path, message, repair}`, `repair: true` meaning `factory repair
 | `edited_render` | `intent/INTENT.md` differs from its `log.jsonl` render | yes |
 | `corrupt_config` | a config, settings or state file does not parse | no |
 | `unknown_key` | `overrides.toml` sets a key not in the defaults | no |
+| `missing_trunk` | `overrides.toml` names a default branch that exists neither here nor on the remote | no |
 | `missing_dependency` | a module needs a plugin the marketplace lacks | no |
 | `python_version` | Python is older than 3.11 | no |
 | `unsafe_override` | overrides allow all Bash, or turn off a guard switch | no |
@@ -36,6 +37,8 @@ Say what each is and what fixes it; one question at most for all.
   (`unsafe_permission`) until it is gone. The change is the director's.
 - `unknown_key`: usually a typo. Name it and the closest key in
   `factory config show`, recommend the rename.
+- `missing_trunk`: name the branch from `message` and the branches there are, recommend one; the
+  change is the director's.
 - `missing_dependency`: name both plugins from `message`; the director installs the
   missing one from the marketplace.
 - `python_version`: report the version found (3.11+ needed).

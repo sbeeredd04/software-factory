@@ -32,7 +32,8 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 ## Rules
 
 - Change factory state only with `factory` commands; never hand-edit
-  `.factory/overrides.toml` (the rest of it is the director's).
+  `.factory/overrides.toml` (the rest of it is the director's), except `default_branch` on the
+  director's word (`references/install.md`, `trunk`).
 - Never edit user-level settings (files under the home directory), even when asked in
   passing: say which setting and why, leave it to the director.
 - Never write `defaultMode` or `autoMode` into project settings; project files ignore them.
