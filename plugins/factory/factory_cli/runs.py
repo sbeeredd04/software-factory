@@ -299,6 +299,9 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
         if current == "verify":
             raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
         _check_gates(ctx, record, current, target)
+        if (answer, max_attempts) != (None, None) and project.unattended(ctx):
+            raise FactoryError("attended_only", f"the director answers a parked run and gives it a new budget, in their own session: leave "
+                               f"'{ticket}' parked and run `factory next --session {session}`")
         extra = _resume(record, current, target, answer, max_attempts)
         _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
         return _save(ctx, record)
