@@ -126,11 +126,16 @@ def _branch_exists(project: Path, name: str) -> bool:
 
 def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     """HEAD, unless the fast lane left another run's branch checked out: then where that one stands (unmerged.start).
-    Unattended with a remote, a ticket that names no other in `after` keeps to its own pull request."""
+    A shared branch that is behind the remote's starts from the remote's. Unattended with a remote, a ticket that names no
+    other in `after` keeps to its own pull request."""
     head = _head(ctx.project)
-    before = None if requested else unmerged.on(ctx, ticket, _current_branch(ctx.project))
-    if before is None:
+    if requested:
         return head
+    unmerged.refresh(ctx)
+    branch = _current_branch(ctx.project)
+    before = unmerged.on(ctx, ticket, branch)
+    if before is None:
+        return unmerged.newest(ctx, branch, head)
     apart = project.unattended(ctx) and land_approve.has_remote(ctx) and not tickets.meta(ctx, ticket)["after"]
     return unmerged.start(ctx, before, head, apart)
 

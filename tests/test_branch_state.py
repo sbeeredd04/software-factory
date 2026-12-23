@@ -140,6 +140,36 @@ def test_a_remote_keeps_unattended_pull_requests_apart_unless_the_ticket_comes_a
     assert begin._default_base(ctx, "t2", None) == first
 
 
+def test_work_merged_on_the_server_is_in_the_next_runs_tree(cli, project, tmp_path):
+    integration(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "-u", "origin", "dev")
+    done(cli, project, "t1")
+    git(project, "push", "-q", "origin", "factory/t1")
+    git(tmp_path, "clone", "-q", "-b", "dev", "origin.git", "server")
+    server = tmp_path / "server"
+    git(server, "-c", "user.name=S", "-c", "user.email=s@example.com", "merge", "-q", "--no-ff", "-m", "merge t1", "origin/factory/t1")
+    git(server, "push", "-q", "origin", "dev")
+    merged = git(server, "rev-parse", "HEAD")
+    assert fast_lane(cli, project, "t2")["base_sha"] == merged
+    git(project, "switch", "-q", "dev")
+    assert fast_lane(cli, project, "t3")["base_sha"] == merged
+    assert (project / "t1.txt").is_file()
+
+
+def test_a_shared_branch_with_a_change_of_its_own_is_worked_on_as_it_is(cli, project, tmp_path):
+    integration(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "commit", "-q", "--allow-empty", "-m", "newer")
+    git(project, "push", "-q", "-u", "origin", "dev")
+    git(project, "reset", "-q", "--hard", "HEAD~1")
+    (project / "a.txt").write_text("the director's\n", encoding="utf-8")
+    assert fast_lane(cli, project, "t1")["base_sha"] == git(project, "rev-parse", "dev")
+    assert (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
+
+
 def test_the_report_names_the_branch_and_the_unmerged_work_it_holds(cli, project):
     integration(cli, project)
     one = done(cli, project, "t1")["report"]

@@ -1,39 +1,57 @@
 """Verified work that is not merged yet: which branch holds it, and where the next run starts.
 
 A second ask usually builds on the first. Until somebody merges it, verified work is on its run's branch and nowhere
-else, so a run begun there starts from it, and begin and seal name the tickets whose work a branch holds.
+else, so a run begun there starts from it, and begin and seal name the tickets whose work a branch holds. Work merged on
+the server counts as merged: begin asks the remote for its shared branches first.
 """
 
 from __future__ import annotations
 
+import contextlib
+import os
 import subprocess
 
 from factory_cli import config, runs
 from factory_cli.common import Context
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
+FETCH_SECONDS = 20
 
 
 def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False)
 
 
-def _tip(ctx: Context, branch: str) -> str | None:
-    return _git(ctx, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}^{{commit}}").stdout.strip() or None
+def _tip(ctx: Context, ref: str) -> str | None:
+    return _git(ctx, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip() or None
 
 
-def shared(ctx: Context) -> tuple[str, str] | None:
-    """(name, tip) of the branch finished work goes into: the integration branch, else the default one, when it is here."""
+def _names(ctx: Context) -> list[str]:
     cfg = config.load(ctx)["run"]
-    for name in filter(None, (cfg.get("integration_branch"), cfg.get("default_branch"))):
-        tip = _tip(ctx, name)
-        if tip:
-            return name, tip
-    return None
+    return list(dict.fromkeys(filter(None, (cfg.get("integration_branch"), cfg.get("default_branch")))))
+
+
+def refresh(ctx: Context) -> None:
+    """What the remote's shared branches hold now, best effort: without a network the last fetch counts."""
+    for name in _names(ctx):
+        if _tip(ctx, f"refs/remotes/origin/{name}"):
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                subprocess.run(["git", "-C", str(ctx.project), "fetch", "--quiet", "origin", name], capture_output=True,
+                               timeout=FETCH_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
 
 
 def holds(ctx: Context, commit: str, older: str) -> bool:
     return _git(ctx, "merge-base", "--is-ancestor", older, commit).returncode == 0
+
+
+def shared(ctx: Context) -> tuple[str, str] | None:
+    """(name, tip) of the branch finished work goes into: the integration branch, else the default one, here or on the
+    remote, whichever is further."""
+    for name in _names(ctx):
+        here, there = _tip(ctx, f"refs/heads/{name}"), _tip(ctx, f"refs/remotes/origin/{name}")
+        if here or there:
+            return name, there if there and (not here or holds(ctx, there, here)) else here
+    return None
 
 
 def _begun(record: dict) -> str:
@@ -52,8 +70,8 @@ def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
     into = shared(ctx)
     found = []
     for record in sorted(runs.list_runs(ctx), key=_begun):
-        tip = _tip(ctx, str(record.get("branch"))) if record.get("phase") in VERIFIED else None
-        if tip is None or record["ticket"] == ticket or (into and (tip == into[1] or holds(ctx, into[1], tip))):
+        tip = _tip(ctx, f"refs/heads/{record.get('branch')}") if record.get("phase") in VERIFIED else None
+        if tip is None or record["ticket"] == ticket or (into and holds(ctx, into[1], tip)):
             continue
         if holds(ctx, commit, tip):
             found.append({"ticket": record["ticket"], "branch": record["branch"]})
@@ -66,3 +84,11 @@ def start(ctx: Context, before: dict, head: str, apart: bool) -> str:
     stands = head if before["phase"] in VERIFIED else str(before["base_sha"])
     into = shared(ctx)
     return into[1] if into and (apart or holds(ctx, into[1], stands)) else stands
+
+
+def newest(ctx: Context, branch: str | None, head: str) -> str:
+    """HEAD, or the remote's tip when a shared branch is checked out that is only behind it, with no change of its own."""
+    there = _tip(ctx, f"refs/remotes/origin/{branch}") if branch in _names(ctx) else None
+    if not there or not holds(ctx, there, head) or _git(ctx, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+        return head
+    return there
