@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, fair_base, tickets,
+    config, example_files, fair_base, retire, tickets,
 )
 from factory_cli.verify_shell import item, run_shell
 from factory_cli.common import Context, FactoryError
@@ -152,8 +152,12 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
     ]
     if not any(command for _path, command in runnable):
         return evidence
+    gone = retire.retired(ctx, ticket)
     for path, command in runnable:
         rel = _state_rel(ctx, path)
+        if path.relative_to(folder.parent).as_posix() in gone:
+            evidence.append(_item(rel, "", "skipped", gone[path.relative_to(folder.parent).as_posix()]))
+            continue
         if command is None:
             if not _is_example(path):
                 evidence.append(_item(rel, "", "skipped", "no runnable command"))

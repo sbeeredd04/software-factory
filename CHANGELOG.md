@@ -20,6 +20,8 @@ number covers the marketplace and every plugin in it.
   `factory verify` runs its old text on the new code and lists each test that passed before and fails now. The report, the
   pull request and `factory assumed` number these lines; the director strikes one with `factory strike`. It never
   changes the verdict.
+- `factory retire` (pending director sign-off): a frozen example that a newer ruling of the director contradicts is taken out of the
+  checks and listed in the report. Without it a struck pick that an example held could not be taken back.
 - A change with no test to write passes, and the report says so (pending director sign-off): one that touches only
   documentation, and one the agent verifies with `--same-behaviour`, which needs a test of the changed code that passes
   before and after and is a numbered line the director can strike.

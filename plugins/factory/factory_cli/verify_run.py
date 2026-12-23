@@ -30,7 +30,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, overturned, planted, principle_checks,
-    profile, proof, runs, tickets, tier, verify_scope,
+    profile, proof, retire, runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -343,7 +343,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
     outcome, undone = _outcome(evidence), None
     if outcome == "pass":  # a list for the report, never part of the verdict
-        undone = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
+        undone, compared = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
+        undone = retire.lines(ctx, ticket) + undone, compared
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
     if recipe is not None:
@@ -403,7 +404,8 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
     return {
-        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits, start, earlier),
+        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits, start, earlier,
+                               retire.hint(ctx, ticket, session, evidence)),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "limits": limits, "limits_base": start,
         "reasons": reasons, "inconclusive": inconclusive, "overturned": earlier, "evidence": evidence,

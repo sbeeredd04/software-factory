@@ -80,7 +80,7 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
 
 def verdict_brief(
     ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
-    limits: str = "skipped", start: str = "", overturned: list[str] | None = None,
+    limits: str = "skipped", start: str = "", overturned: list[str] | None = None, hint: str = "",
 ) -> str:
     """Verdict, phase, tier, attempts, failing and inconclusive checks, overturned earlier tests, and the next step."""
     phase = record["phase"]
@@ -105,6 +105,8 @@ def verdict_brief(
     if overturned:
         parts.append(f"Earlier tests this change overturns: {_listed(overturned, 'overturned')}. If the ticket does not ask for that,"
                      " keep the old behaviour, commit and verify again; if it does, go on: the report shows them to the director.")
+    if hint:
+        parts.append(hint)
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
     parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start), AGAIN) if text)

@@ -42,3 +42,6 @@ again only after a change; each run reruns every check and a fail spends an atte
   documentation: verify sees that itself. One that nobody can notice, such as a refactoring: verify with
   `--same-behaviour`, and a test of the changed code must pass before and after (none does: add one that
   holds what the code does today). The report shows that claim by number, so make it only when it is true.
+- A frozen example fails, and the brief names a newer ruling: your change broke it, unless the ruling says
+  the opposite of what the example checks. Only then `factory retire`, as the brief gives it, and verify
+  again. The report lists it.

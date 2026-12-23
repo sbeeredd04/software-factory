@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from factory_cli import fair_base, lanes, runs, tickets
+from factory_cli import fair_base, lanes, retire, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 ACTIVE_PHASE = "done"
@@ -73,8 +73,13 @@ def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[
     evidence = []
     with lanes.mirrored(ctx, active):
         for ticket in active:
+            gone = retire.retired(ctx, ticket)
             for path in _case_files(ctx, ticket):
-                name = f"{PREFIX}{ticket}/{path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()}"
+                rel = path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()
+                name = f"{PREFIX}{ticket}/{rel}"
+                if rel in gone:
+                    evidence.append(verify_run.item(name, "", "skipped", gone[rel]))
+                    continue
                 command = verify_run.example_command(ctx, path)
                 if command is None:
                     evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
