@@ -166,6 +166,22 @@ def test_a_landing_leaves_the_integration_checkout_as_it_found_it(cli, project: 
     assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
 
 
+def test_a_lane_that_tracks_a_file_of_an_earlier_run_lands_over_it(cli, project: Path):
+    """The evidence says: git add it when it belongs to the change. A lane that did so was refused by git, since the
+    file of the same name lay untracked in the integration checkout, left there by an earlier landing's tests."""
+    lanes_project(cli, project, {"b.txt": "1\n", "tests/test_report.py": LEAVES.format("report.txt", "ok")})
+    lane = start(cli, project, "t1", "grep -q 2 a.txt")
+    finish(cli, lane, "t1", {"a.txt": "2\n"}, commit=False)
+    git(lane, "commit", "-q", "-am", "feat: t1")
+    assert land(cli, lane, "t1")[1]["landed"] and (project / "report.txt").is_file()
+    lane = start(cli, project, "t2", "grep -q 2 b.txt")
+    finish(cli, lane, "t2", {"b.txt": "2\n"})  # git add -A: the report is the lane's now
+    assert cli(lane, "verify", "t2", "--session", "t2")[1]["verdict"] == "pass"
+    code, data = land(cli, lane, "t2")
+    assert code == 0 and data["landed"], data
+    assert "report.txt" in git(project, "ls-tree", "-r", "--name-only", "dev") and settled(project)
+
+
 def test_a_red_landing_puts_back_what_its_tests_changed_and_then_aborts_the_merge(cli, project: Path):
     """git aborts no merge over a file that differs from it. So a test that wrote to a file of the lane left a red merge
     in the integration checkout, one commit from being on the branch, and no verdict on the run."""

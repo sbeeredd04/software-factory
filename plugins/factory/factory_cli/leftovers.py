@@ -114,6 +114,21 @@ def _settle(ctx: Context, before: str) -> list[dict]:
     return found + ([item(CHECK, "", "skipped", "; ".join(said))] if said else [])
 
 
+def make_room(ctx: Context, sha: str) -> None:
+    """Move away the files of earlier runs that lie where sha has a file: git writes no merge over a file it does not
+    track, and the kernel's own leftover must not stop a lane that took the advice to git add the file."""
+    names = sorted(name for name in untracked.left_by_runs(ctx.project) if fair_base._entry(sha, name, ctx.project))
+    if not names:
+        return
+    (ctx.local_state / KEPT).mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="replaced-", dir=ctx.local_state / KEPT))
+    for name in names:
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(ctx.project / name, folder / name)
+    sys.stderr.write(f"factory: moved {_named(set(names))}, left in {ctx.project} by an earlier test run, to {shown(ctx, folder)}: "
+                     "the merge brings a file of that name\n")
+
+
 @contextmanager
 def watched(ctx: Context, evidence: list[dict]) -> Iterator[None]:
     """The block runs the kernel's commands. On the way out, also after an interrupt, the tree is the change again.

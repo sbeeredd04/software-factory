@@ -7,7 +7,9 @@ and land --remote stops at the pull request, ready to merge. Land takes the lane
 worktree that has the integration branch checked out (normally the main checkout), so the merged
 tree is checked before the branch moves. The check is the T1 set on the merged tree (every done
 ticket's frozen examples and this ticket's own) plus the tests of every mapped feature the merge
-touches (AD-17), a red one run again on the tip before the merge. All green: the merge commit is
+touches (AD-17), a red one run again on the tip before the merge. These runs happen under the watch of
+leftovers.py, so what the tests write in that checkout is put back before the merge is committed or
+aborted, and a file they make there is noted and stops no later landing. All green: the merge commit is
 made, a `landed` event names it, and the run moves through report to done. A conflict aborts
 the merge and parks the run with the conflicting files. A red check aborts it and sends the run
 back to build as a failed verify would (attempts +1, parked when the budget is spent).
@@ -183,6 +185,8 @@ def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
 def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeout: int) -> dict:
     """Merge without committing, check the merged tree, then commit or abort."""
     target, head = plan["target"], plan["head"]
+    tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
+    leftovers.make_room(tctx, head)
     merged = _git(target, "merge", "--no-ff", "--no-commit", head, check=False)
     if _merge_head(target) != head:
         raise FactoryError("merge_refused", f"git merge refused in {target}: {(merged.stderr or merged.stdout).strip()}")
@@ -196,7 +200,6 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
-    tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
     evidence: list[dict] = []
     with leftovers.watched(tctx, evidence):  # what the checks change there is put back before the merge ends, either way
         evidence.extend(_checks(tctx, ticket, tip, timeout))
