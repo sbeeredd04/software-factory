@@ -112,3 +112,14 @@ def test_unwrap_says_what_it_took_off():
     assert words == ["git", "push"]
     assert before == [("if", []), ("!", []), ("timeout", ["-k", "5"]), ("env", ["-i"])]
     assert shell.unwrap(["for", "f", "in", "git", "push"])[1] == []
+
+
+def test_the_words_of_a_loop_are_read_where_its_commands_use_them(project: Path):
+    """What stands behind for is no command, so a command in the loop is read once for each word."""
+    git(project, "switch", "-q", "-c", "fix/y")
+    for command, words in (("for d in build /opt/data; do rm -rf $d; done", "outside the project"), ("for b in fix/x main; do git push origin $b; done", "'main'"),
+                           ("for b in fix/x main; do git switch $b && git commit -m x; done", "'main'"),
+                           ("for d in /opt; do for n in a b; do rm -rf $d/$n; done; done", "outside the project")):
+        assert words in (decision(project, command) or ""), command
+    for command in ("for d in build dist; do rm -rf $d; done", "for i in $(seq 3); do rm -rf $i; done", "for b in fix/x fix/y; do git push origin $b; done"):
+        assert decision(project, command) is None, command

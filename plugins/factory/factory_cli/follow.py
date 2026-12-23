@@ -12,10 +12,11 @@ import subprocess
 from pathlib import Path
 
 from factory_cli.shell import (
-    Segment, absolute, command_name, command_words, git_args, inner, negated, operands, option_value, resolvable, segments,
+    Segment, absolute, command_name, command_words, git_args, inner, loop, negated, operands, option_value, resolvable, segments,
 )
 
 NEST_DEPTH = 4
+LOOP_PASSES = 64  # beyond so many the variable of a for stays unread
 World = frozenset[tuple[str, "str | None", "str | None"]]  # (checkout, its branch, the one before) of each one switched
 Worlds = frozenset[World]  # every state the commands before may have left
 Step = tuple[list[str], "Path | None", Worlds]
@@ -98,7 +99,18 @@ def _cd(args: list[str], cwd: Path | None) -> Path | None:
     return None if target == "-" or "$" in target or "`" in target else absolute(target, cwd)
 
 
-def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int) -> tuple[list[Step], Worlds, Worlds]:
+def _passes(tokens: list[str], loops: dict[str, list[str]]) -> list[list[str]]:
+    """The command once for each word that a for around it puts in the place of its variable."""
+    passes = [tokens]
+    for name, words in loops.items():
+        used = re.compile(rf"\$(?:{re.escape(name)}(?![A-Za-z0-9_])|\{{{re.escape(name)}\}})")
+        if words and any(map(used.search, tokens)) and len(passes) * len(words) <= LOOP_PASSES:
+            passes = [[used.sub(lambda _found, word=word: word, token) for token in one] for one in passes for word in words]
+    return passes
+
+
+def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int,
+          loops: dict[str, list[str]]) -> tuple[list[Step], Worlds, Worlds]:
     """(the steps, the worlds when the last command worked, those when it failed)."""
     steps: list[Step] = []
     worked, failed = worlds, frozenset()
@@ -106,15 +118,17 @@ def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int) ->
     for tokens in parts:
         cwd = next(folders[tokens.group[:n]] for n in range(len(tokens.group), -1, -1) if tokens.group[:n] in folders)
         start = {"&&": worked, "||": failed}.get(tokens.behind, worked | failed)
-        words = command_words(tokens)
+        loops.update([found] if (found := loop(tokens)) else [])
+        passes = _passes(tokens, loops)
+        words = command_words(passes[0] if len(passes) == 1 else tokens)
         if command_name(words) in ("cd", "pushd"):
             folders[tokens.group] = _cd(words[1:], cwd)
         else:
-            steps.append((tokens, cwd, start))
-        then, stays = _after(start, tokens, cwd), start
+            steps += [(one, cwd, start) for one in passes]
+        then, stays = frozenset(world for one in passes for world in _after(start, one, cwd)), start
         body = inner(tokens) if depth else None
         if body:
-            more, then, broke = _walk(segments(body), cwd, start, depth - 1)
+            more, then, broke = _walk(segments(body), cwd, start, depth - 1, loops)
             steps, stays = steps + more, start | broke
         if negated(tokens):
             then, stays = stays, then
@@ -125,8 +139,9 @@ def _walk(parts: list[Segment], cwd: Path | None, worlds: Worlds, depth: int) ->
 
 def follow(command: str, cwd: Path | None) -> list[Step]:
     """Every command of a compound one with the folder and the worlds it runs in, also those that a shell -c body or
-    an eval holds, so that the guard's rules see `bash -c 'git merge x'` as the merge it is."""
-    return _walk(segments(command), cwd, AS_IS, NEST_DEPTH)[0]
+    an eval holds, so that the guard's rules see `bash -c 'git merge x'` as the merge it is. In a for loop a command
+    counts once for each word."""
+    return _walk(segments(command), cwd, AS_IS, NEST_DEPTH, {})[0]
 
 
 def push_specs(args: list[str]) -> list[str]:

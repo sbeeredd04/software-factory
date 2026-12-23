@@ -177,6 +177,12 @@ def unwrap(tokens: list[str]) -> tuple[list[tuple[str, list[str]]], list[str]]:
     return before, words
 
 
+def loop(tokens: list[str]) -> tuple[str, list[str]] | None:
+    """(the variable of a for, the words it goes through), else None."""
+    head = [token for i, token in enumerate(tokens) if not KEYWORDS.issuperset(tokens[:i + 1])]
+    return (head[1], head[3:]) if head[:1] == ["for"] and head[2:3] == ["in"] else None
+
+
 def command_words(tokens: list[str]) -> list[str]:
     """The program a command runs and its arguments."""
     return unwrap(unredirected(tokens))[1]
