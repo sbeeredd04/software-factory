@@ -151,9 +151,10 @@ def test_change_cannot_lower_tier_through_overrides(cli, project: Path) -> None:
     assert data["computed"] == "high"
 
 
-def test_files_beside_run_records_still_counted(cli, project: Path) -> None:
+@pytest.mark.parametrize("name", ["runs/notes/hidden.py", "runs/hidden.py", "queue/hidden.py", "hidden.py"])
+def test_files_beside_run_records_still_counted(cli, project: Path, name: str) -> None:
     start(cli, project)
-    write_lines(project / ".factory/runs/notes/hidden.py", 200)
+    write_lines(project / ".factory" / name, 200)
     _, data, _ = cli(project, "tier", T)
     assert data["computed"] == "medium"
 

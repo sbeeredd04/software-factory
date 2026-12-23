@@ -1,9 +1,9 @@
-"""`factory setup --commit`: one local commit of setup's own files, so that the first run can finish (AD-11).
+"""`factory setup --commit`: one local commit of what `factory setup` and `factory config set-checks` wrote (AD-11).
 
-Verify holds a change for a person when its diff holds .claude/settings.json or .factory/overrides.toml. Until setup's files
-are committed every change holds them, so `factory begin` refuses first and names this command. It works once, in the
-director's own session, and takes only what setup wrote: anything else in those files, and any later change to them, is
-the director's and is held as before. It never pushes.
+Verify holds a change for a person when its diff holds .claude/settings.json or .factory/overrides.toml. While the lines that the
+kernel wrote there are in no commit every change holds them, so `factory begin` refuses first and names this command. It works
+in the director's own session, and takes a file only while that holds nothing but what the kernel wrote: any other line is the
+director's to commit, and until then verify holds each change for it. It never pushes.
 """
 
 from __future__ import annotations
@@ -14,12 +14,12 @@ import os
 import subprocess
 from pathlib import PurePosixPath
 
-from factory_cli import config, facts, project, settings
-from factory_cli.common import Context, FactoryError, changes
+from factory_cli import config, facts, override_checks, project, settings
+from factory_cli.common import LIVE, Context, FactoryError, changes, git_names
 
 INSTALLED = ".factory/installed.json"
-OVERRIDES = ".factory/overrides.toml"
-FILES = (settings.SETTINGS_REL, ".factory/.gitignore", INSTALLED, ".factory/intent/log.jsonl", OVERRIDES)
+OVERRIDES, IGNORES, INTENT = ".factory/overrides.toml", ".factory/.gitignore", ".factory/intent/log.jsonl"
+FILES = (settings.SETTINGS_REL, IGNORES, INSTALLED, INTENT, OVERRIDES)
 HELD = {settings.SETTINGS_REL, OVERRIDES}  # what verify holds a change for
 MESSAGE = "chore(factory): set up"
 _WRITTEN = {"checks": {"test", "lint"}, "run": {"default_branch"}}  # the override keys setup and set-checks write
@@ -158,32 +158,62 @@ def record(ctx: Context) -> str:
 
 
 def waiting(ctx: Context) -> list[str]:
-    """Setup's files that no commit holds yet; none once the set-up was committed, and none that git ignores."""
-    if _git(ctx, "cat-file", "-e", f"HEAD:./{INSTALLED}").returncode == 0:
-        return []
-    return [name for name in FILES if _git(ctx, "status", "--porcelain", "--untracked-files=all", "--", name).stdout.strip()]
+    """Setup's files with lines that no commit holds yet, less those that git ignores. The intent log is one only while it is
+    new: what is recorded there later is no set-up."""
+    changed = {name for _state, name in changes(ctx.project)}
+    return [name for name in FILES if name in changed and not (name == INTENT and _tracked(ctx, INSTALLED))]
 
 
-def _not_setups(ctx: Context) -> list[str]:
-    """The files that hold more than setup wrote."""
-    found = []
+def _held(ctx: Context, name: str) -> str | None:
+    """The file as the commit checked out has it."""
+    found = _git(ctx, "show", f"HEAD:./{name}")
+    return found.stdout if found.returncode == 0 else None
+
+
+def _settings_theirs(ctx: Context) -> bool:
     added = (project.read_installed(ctx) or {}).get("settings_added", {})
-    before = _git(ctx, "show", f"HEAD:./{settings.SETTINGS_REL}")
-    try:
-        committed = json.loads(before.stdout) if before.returncode == 0 else {}
-    except json.JSONDecodeError:
-        committed = None
     # less setup's entries on both sides: the commit may hold them already, when the director committed the file after setup
-    docs = [copy.deepcopy(settings.read_settings(ctx)[0] or {}), committed if isinstance(committed, dict) else {}]
+    docs = [copy.deepcopy(settings.read_settings(ctx)[0] or {}), json.loads(_held(ctx, settings.SETTINGS_REL) or "{}")]
     for doc in docs:
         settings.strip_entries(doc, added)
         settings.drop_created(doc, added.get("created", []))
-    if not isinstance(committed, dict) or docs[0] != docs[1]:
-        found.append(settings.SETTINGS_REL)
-    own = config.overrides(ctx)
-    if any(not isinstance(table, dict) or set(table) - _WRITTEN.get(name, set()) for name, table in own.items()):
-        found.append(OVERRIDES)
+    return docs[0] != docs[1]
+
+
+def _overrides_theirs(ctx: Context) -> bool:
+    """Once a commit holds the file only set-checks writes to it, so what it makes of that one is known to the letter."""
+    before = _held(ctx, OVERRIDES)
+    if before is not None:
+        return not override_checks.wrote(before, (ctx.project / OVERRIDES).read_text(encoding="utf-8"))
+    return any(not isinstance(table, dict) or set(table) - _WRITTEN.get(name, set()) for name, table in config.overrides(ctx).items())
+
+
+def _ignores_theirs(ctx: Context) -> bool:
+    now = (ctx.project / IGNORES).read_text(encoding="utf-8")
+    return not set(now.splitlines()).symmetric_difference((_held(ctx, IGNORES) or "").splitlines()) <= set(LIVE)
+
+
+def _not_setups(ctx: Context, files: list[str]) -> list[str]:
+    """Those of the files that hold more than the kernel wrote, or that nobody can read."""
+    found = []
+    for name, theirs in ((settings.SETTINGS_REL, _settings_theirs), (IGNORES, _ignores_theirs), (OVERRIDES, _overrides_theirs)):
+        try:
+            if name in files and theirs(ctx):
+                found.append(name)
+        except (FactoryError, OSError, ValueError, AttributeError, KeyError, TypeError):
+            found.append(name)
     return found
+
+
+def uncommitted(ctx: Context) -> tuple[list[str], list[str], str]:
+    """(the files with lines in no commit for which verify holds every change, those of them that hold a person's lines, what
+    ends it for good)."""
+    held = [name for name in waiting(ctx) if name in HELD]
+    theirs = _not_setups(ctx, held)
+    if theirs:
+        return held, theirs, f"{' and '.join(theirs)} holds more than setup wrote, so the director commits it"
+    where = " in the director's own session" if project.unattended(ctx) else ""
+    return held, theirs, f"run factory setup --commit{where} (one local commit of setup's own files)"
 
 
 def _is_code(name: str) -> bool:
@@ -226,7 +256,7 @@ def commit(ctx: Context) -> dict:
     files, branch = waiting(ctx), _checked_out(ctx) or None
     if not files:
         return {"branch": branch, "files": [], "sha": None}
-    if foreign := [name for name in _not_setups(ctx) if name in files]:  # one that is committed or ignored does not wait
+    if foreign := _not_setups(ctx, files):
         raise FactoryError("not_setups", f"{' and '.join(foreign)} holds more than setup wrote, so the director commits it; "
                            "nothing was committed")
     for args in (("add", "--", *files), ("commit", "--quiet", "-m", MESSAGE, "--only", "--", *files)):
@@ -262,8 +292,20 @@ def require(ctx: Context) -> None:
     if not has_commit(ctx):
         raise FactoryError("no_commit", "the project has no commit to start from. Run factory setup --commit, which makes "
                            "the first one from setup's own files, then factory begin again")
-    held = HELD.intersection(waiting(ctx))
-    if held:
-        raise FactoryError("setup_uncommitted", f"{' and '.join(sorted(held))} is not committed, and verify would hold every "
-                           "change for that. Run factory setup --commit (one local commit of setup's own files), then "
-                           "factory begin again")
+    held, theirs, way = uncommitted(ctx)
+    if held and not (theirs and _tracked(ctx, INSTALLED)):  # a later change of the director's: verify holds it, and says so
+        raise FactoryError("setup_uncommitted", f"{' and '.join(held)} is not committed, and verify would hold every change for "
+                           f"that: {way}, then factory begin again")
+
+
+def for_good(ctx: Context) -> str:
+    """What the question of a change that verify holds adds, when it is held for lines that stay behind uncommitted."""
+    held, _theirs, way = uncommitted(ctx)
+    return f" No commit holds {' and '.join(held)}, so every change is held until then: once approved, {way}." if held else ""
+
+
+def beyond(ctx: Context, base: str, head: str) -> str:
+    """Where a run starts that would start from base: head, when that adds nothing to it but setup's files. They were committed
+    behind the work that passed, and the run would lose them."""
+    ahead = _git(ctx, "merge-base", "--is-ancestor", base, head).returncode == 0
+    return head if ahead and set(git_names(ctx.project, "diff", "--name-only", "--no-renames", "-z", base, head)) <= set(FILES) else base

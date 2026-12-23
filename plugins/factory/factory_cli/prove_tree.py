@@ -1,4 +1,5 @@
-"""Where `profile prove` runs: the checkout when it holds HEAD, else a scratch worktree (pending director sign-off).
+"""Where `profile prove` and the smoke of `preflight` run what tests a commit: the checkout when it holds that commit and
+nothing else, else a scratch worktree (pending director sign-off).
 
 In the checkout, an editable install of a src layout imports the code being mutated, and ignored
 generated files (a _version.py) are present; a scratch worktree has only tracked files and its
@@ -15,7 +16,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from factory_cli import fair_base
-from factory_cli.common import Context, FactoryError, folder
+from factory_cli.common import Context, FactoryError, changes, folder
 
 DEP_DIRS = ("node_modules", ".venv", "venv")
 
@@ -29,23 +30,24 @@ def _git(project: Path, *args: str) -> str:
 
 
 class Scratch:
-    """The project in a detached worktree of HEAD outside it, removed and pruned on exit."""
+    """The project in a detached worktree of a commit outside it, removed and pruned on exit. linked: the ignored folders of the
+    checkout that it gets a link to."""
 
-    def __init__(self, project: Path) -> None:
-        self.project = project
+    def __init__(self, project: Path, sha: str = "HEAD", linked: tuple[str, ...] = DEP_DIRS) -> None:
+        self.project, self.sha, self.linked = project, sha, linked
         self.holder = Path(tempfile.mkdtemp(prefix="factory-prove-"))
         self.tree = self.holder / "tree"
 
     def __enter__(self) -> Path:
         try:
-            _git(self.project, "rev-parse", "--verify", "HEAD")
-            _git(self.project, "worktree", "add", "--detach", "--quiet", str(self.tree), "HEAD")
+            _git(self.project, "rev-parse", "--verify", self.sha)
+            _git(self.project, "worktree", "add", "--detach", "--quiet", str(self.tree), self.sha)
         except FactoryError as exc:
             shutil.rmtree(self.holder, ignore_errors=True)
-            raise FactoryError("no_commit", f"cannot open a scratch worktree of HEAD; commit first ({exc.message})") from exc
+            raise FactoryError("no_commit", f"cannot open a scratch worktree of {self.sha[:12]}; commit first ({exc.message})") from exc
         place = self.tree / folder(self.project)
-        place.mkdir(parents=True, exist_ok=True)  # HEAD may lack the folder
-        for name in DEP_DIRS:  # ignored dependency folders the scratch tree would lack
+        place.mkdir(parents=True, exist_ok=True)  # the commit may lack the folder
+        for name in self.linked:  # ignored dependency folders the scratch tree would lack
             source = self.project / name
             if source.is_dir() and not (place / name).exists():
                 (place / name).symlink_to(source, target_is_directory=True)
@@ -85,4 +87,21 @@ def tree_for(ctx: Context) -> Iterator[tuple[Path, str]]:
         yield ctx.project, "checkout"
         return
     with Scratch(ctx.project) as tree:
+        yield tree, "scratch"
+
+
+def _holds(project: Path, sha: str) -> bool:
+    """The checkout stands at sha, with no edit in the whole repository."""
+    return (_clean(project) and _git(project, "rev-parse", "HEAD").strip() == sha
+            and not any(name.startswith("../") for _state, name in changes(project)))
+
+
+@contextmanager
+def tree_of(ctx: Context, sha: str) -> Iterator[tuple[Path, str]]:
+    """tree_for() for any commit. The scratch worktree gets no link: what an editable install in a linked folder imports is the
+    checkout, so a red commit could look green."""
+    if _holds(ctx.project, sha):
+        yield ctx.project, "checkout"
+        return
+    with Scratch(ctx.project, sha, ()) as tree:
         yield tree, "scratch"

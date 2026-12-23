@@ -12,18 +12,13 @@ passed on a command line.
 from __future__ import annotations
 
 import hashlib
-import re
 from pathlib import Path
 
-from factory_cli import tickets
-from factory_cli.common import Context, FactoryError, atomic_write
-from factory_cli.context import FENCE, parse_frontmatter
+from factory_cli import status_line, tickets
+from factory_cli.common import Context, FactoryError
+from factory_cli.context import parse_frontmatter
+from factory_cli.status_line import STATES
 
-STATES = (
-    "open", "claimed", "in progress", "pr open", "merge-ready", "merged to integration",
-    "needs-human", "duplicate", "out of scope", "parked",
-)
-_STATUS_LINE = re.compile(r"^status[ \t]*:.*$")
 MAX_BYTES = 256 * 1024
 
 
@@ -36,7 +31,7 @@ def _list(raw: str) -> list[str]:
 
 def _digest(text: str) -> str:
     """sha256 of the file without its status line: a status write is not a change."""
-    kept = [line for line in text.splitlines() if not _STATUS_LINE.match(line)]
+    kept = [line for line in text.splitlines() if not status_line.LINE.match(line)]
     return hashlib.sha256("\n".join(kept).encode("utf-8")).hexdigest()
 
 
@@ -76,7 +71,7 @@ class LocalBackend:
     name = "local"
 
     def __init__(self, ctx: Context, folder: str) -> None:
-        self.folder = safe_dir(ctx, folder)[0]
+        self.project, self.folder = ctx.project.resolve(), safe_dir(ctx, folder)[0]
 
     def _files(self) -> list[Path]:
         if not self.folder.is_dir():
@@ -121,24 +116,10 @@ class LocalBackend:
         raise FactoryError("not_found", f"no backlog ticket with id {ticket!r} in {self.folder.name}/")
 
     def set_status(self, ticket: str, state: str) -> None:
-        """Rewrite only the status line of the ticket's frontmatter (insert it when absent)."""
+        """Rewrite only the status line of the ticket's frontmatter (insert it when absent; status_line.py)."""
         if state not in STATES:
             raise FactoryError("invalid_state", f"state must be one of {', '.join(STATES)}")
-        path = Path(self.get(ticket)["path"])
-        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-        if not lines or lines[0].strip() != FENCE:
-            lines = [f"{FENCE}\n", f"{FENCE}\n", "\n", *lines]
-        close = next((i for i in range(1, len(lines)) if lines[i].strip() == FENCE), None)
-        if close is None:
-            raise FactoryError("invalid_ticket", f"{path.name}: frontmatter has no closing '---' line")
-        new = f"status: {state}\n"
-        for index in range(1, close):
-            if _STATUS_LINE.match(lines[index].rstrip("\r\n")):
-                lines[index] = new
-                break
-        else:
-            lines.insert(close, new)
-        atomic_write(path, "".join(lines))
+        status_line.write(self.project, Path(self.get(ticket)["path"]).relative_to(self.project).as_posix(), state)
 
 
 def backend(ctx: Context, queue_cfg: dict) -> LocalBackend:

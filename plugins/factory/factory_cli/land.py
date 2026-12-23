@@ -32,12 +32,12 @@ from pathlib import Path
 
 from factory_cli import (
     ask, assume, binding, config, ending, fair_base, feature_select, findings, land_approve, leftovers, queue_local, regress, remote,
-    runs, tickets, trailers, unmerged, verify_run,
+    runs, status_line, tickets, trailers, unmerged, verify_run,
 )
-from factory_cli.common import Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
+from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
 
-KERNEL_STATE = (".factory/authority.toml", ".factory/autopilot/", ".factory/cache/", ".factory/queue/")
+KERNEL_STATE = (".factory/authority.toml", *(f".factory/{name}" for name in LIVE))  # the director's grants, and the kernel's own
 LOCK = "land.lock"
 JOURNAL = "land.json"
 
@@ -134,8 +134,7 @@ def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> No
     the change starts where the branch left the shared ones."""
     lane, own = ctx.project, f".factory/runs/{record['ticket']}.json"
     brought = git_names(lane, "diff", "--name-only", "--no-renames", "-z", f"{into}...{head}")
-    hits = [path for path in brought if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])
-            or (path.startswith(".factory/runs/") and path != own)]
+    hits = [path for path in brought if path.startswith(KERNEL_STATE) and path != own]
     if not hits:
         return
     below = [(runs.load(ctx, held["ticket"]) or {}, held["branch"]) for held in unmerged.held(ctx, record["ticket"], head)]
@@ -299,7 +298,8 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
             recovered = _recover(ctx, target)
             tip = _out(target, "rev-parse", "HEAD")
-            result = _attempt(ctx, ticket, session, plan, tip, timeout)
+            with status_line.carried(target):  # the lane may bring one for the same ticket
+                result = _attempt(ctx, ticket, session, plan, tip, timeout)
         if result["landed"]:
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}

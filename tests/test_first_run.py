@@ -211,14 +211,16 @@ def test_setup_commits_its_own_files_and_nothing_else(cli, tmp_path: Path):
     assert git(project, "diff", "--cached", "--name-only") == "staged.txt"
 
 
-def test_setup_commits_once(cli, tmp_path: Path):
-    """A later change to a protected file is not setup's first one: verify holds it for a person, as before."""
+def test_a_change_of_the_set_up_inside_a_run_is_held_for_a_person(cli, tmp_path: Path):
+    """Also when setup's own command commits it on the branch of the run."""
     project = repository(tmp_path / "p", "main")
     set_up(cli, project)
-    assert cli(project, "config", "set-checks", "--test", "true")[0] == 0
     code, data, _ = cli(project, "setup", "--commit")
     assert (code, data["committed"]["files"]) == (0, [])
     assert begin(cli, project)[0] == 0
+    assert cli(project, "config", "set-checks", "--test", "true")[0] == 0
+    code, data, _ = cli(project, "setup", "--commit")
+    assert (code, data["committed"]["files"]) == (0, [OWN[0], OWN[2], OWN[4]]), data
     (project / "app.py").write_text(APP.replace("hi ", "hello "), encoding="utf-8")
     data = cli(project, "verify", "t1", "--session", "s")[1]
     assert (data["phase"], data["tier"]) == ("parked", "high")

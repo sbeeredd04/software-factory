@@ -14,7 +14,7 @@ from pathlib import Path
 
 from factory_cli import config, fair_base, intent, modules, project, settings, setup_commit
 from factory_cli.common import (
-    MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
+    LIVE, MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
 )
 from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
 
@@ -22,7 +22,7 @@ INSTALLED_SCHEMA = 1
 PROTECTED_ERRNOS = (errno.EBUSY, errno.EPERM, errno.EROFS, errno.EACCES)  # a write-protected settings file
 DEFAULT_REPO = "sbeeredd04/software-factory"
 DIRS = ("intent", "tickets", "runs", "cache")
-GITIGNORE = "runs/\ncache/\nautopilot/\n"
+GITIGNORE = "".join(f"{name}\n" for name in LIVE)
 OVERRIDES_TEMPLATE = """\
 # Project overrides for the Software Factory (ARCHITECTURE.md AD-5).
 # This file belongs to the project. Setup creates it once and never rewrites it.
@@ -328,6 +328,16 @@ def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
         message = f"Python {major}.{minor} is older than {'.'.join(map(str, MIN_PYTHON))}"
         faults.append(_fault("python_version", sys.executable, message, False))
     return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
+
+
+def require_healthy(ctx: Context) -> None:
+    """Refuse where the set-up is missing or broken. A command that asks this before its first write leaves nothing behind in a
+    folder that is no project."""
+    report = diagnose(ctx)
+    if not report["healthy"]:
+        codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
+        raise FactoryError("unhealthy", f"project is not healthy ({codes}); run factory:setup, then this command again."
+                           f"{project.elsewhere(ctx)}")
 
 
 def _readable_installed(ctx: Context) -> dict | None:

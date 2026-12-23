@@ -13,7 +13,7 @@ from factory_cli import assume
 SHOWN = 3
 DETAIL = 160
 HEAD = 56
-QUESTION = 300
+QUESTION = 500
 LABEL = 60
 AGAIN = (
     "This output is the verdict; verify again only after a change, since each run re-runs every"

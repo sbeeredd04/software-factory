@@ -89,6 +89,12 @@ def splice(text: str, checks: dict) -> str:
     return "".join([*lines[:start], header, *_block(checks, newline), *lines[end:]])
 
 
+def wrote(before: str, now: str) -> bool:
+    """Whether set-checks makes now out of before, to the letter: a comment, a key or a table of a person's is none of its."""
+    held, checks = (tomllib.loads(text).get("checks") or {} for text in (before, now))
+    return now == before or splice(before, {**held, **{key: checks[key] for key in KEYS if key in checks}}) == now
+
+
 def _current(doc: dict, key: str, path: Path) -> list[str]:
     checks = doc.get("checks", {})
     value = checks.get(key, []) if isinstance(checks, dict) else []

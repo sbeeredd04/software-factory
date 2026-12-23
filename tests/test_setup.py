@@ -76,7 +76,7 @@ def test_fresh_setup_creates_state_and_settings(cli, project: Path) -> None:
     for name in ("intent", "tickets", "runs", "cache"):
         assert (state / name).is_dir()
     assert (state / "intent" / "log.jsonl").read_bytes() == b""
-    assert (state / ".gitignore").read_text().splitlines() == ["runs/", "cache/", "autopilot/"]
+    assert (state / ".gitignore").read_text().splitlines() == ["runs/", "cache/", "autopilot/", "queue/"]
     overrides = (state / "overrides.toml").read_text()
     assert tomllib.loads(overrides) == {} and overrides.startswith("#")
     assert ".claude/settings.json" in out["created"] and ".factory/installed.json" in out["created"]

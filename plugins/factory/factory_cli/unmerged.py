@@ -16,7 +16,7 @@ import re
 import shlex
 import subprocess
 
-from factory_cli import assume, config, runs, setup_commit, tickets
+from factory_cli import assume, config, runs, setup_commit, status_line, tickets
 from factory_cli.common import Context, FactoryError, worktrees
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
@@ -364,10 +364,12 @@ def below(ctx: Context, ticket: str, after: list[str]) -> str | None:
 
 def newest(ctx: Context, branch: str | None, head: str) -> str:
     """HEAD, or the remote's tip when a shared branch is checked out that is only behind it, with no change of its own. An
-    intent entry that no commit has yet, such as a strike's rule, is no such change: begin takes it along."""
+    intent entry that no commit has yet, such as a strike's rule, is no such change, nor is a ticket's status line: begin takes
+    them along."""
     remote = setup_commit.remote(ctx)
     there = _tip(ctx, f"refs/remotes/{remote}/{branch}") if remote and branch in _names(ctx) else None
-    changed = _git(ctx, "status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude).factory/intent").stdout.strip()
+    changed = _git(ctx, "status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude).factory/intent",
+                   *status_line.less(ctx.project, "HEAD")).stdout.strip()
     if not there or changed or not holds(ctx, there, head):
         return head
     return there
