@@ -41,9 +41,14 @@ def refusal(cli, project: Path) -> str:
     ("accept-a.py", "# run: no-such-runner a.py\n", "cannot run here"),
     ("accept-a.py", f"# run: python3 {HERE}/accept-a.py\nassert (1 ==\n", "does not parse"),
     ("accept-a.sh", f"# run: sh {HERE}/accept-a.sh\nif true; then (\n", "does not parse"),
+    ("accept-a.sh", f"# run: bash {HERE}/accept-a.sh\nif true; then (\n", "does not parse"),
+    ("accept-a.py", f"# run: python3 -m pytest -q {HERE}/accept-a.py\nassert (1 ==\n", "does not parse"),
+    ("accept-a.py", "# run: python3 -m pytest -q\n# at: tests/test_a.py\nassert (1 ==\n", "does not parse"),
+    ("accept-a.sh", f"# run: sh {HERE}/accept-a.sh\ngrep x out/log.txt\nno-such-runner\n", "cannot run here"),
     ("accept-a.py", f"# run: python3 -m pytest -q {HERE}/accept-a.py\nVALUE = 1\n", "holds no test"),
     ("accept-a.py", "# run: test -f price.py\n", "passes without the change"),
-], ids=["prose", "a torn run line", "a missing program", "broken python", "broken shell", "no test in it", "passes already"])
+], ids=["prose", "a torn run line", "a missing program", "broken python", "broken shell", "broken bash", "a broken test",
+        "a broken test at its place", "a missing program after a missing file", "no test in it", "passes already"])
 def test_an_example_that_could_never_pass_verify_is_not_frozen(cli, shop: Path, name: str, text: str, why: str):
     draft(shop, {name: text, "accept-good.sh": RED})
     said = refusal(cli, shop)
@@ -60,6 +65,27 @@ def test_an_example_that_writes_beside_itself_is_not_frozen(cli, shop: Path):
         assert not (shop / HERE / "out.txt").exists() and (shop / HERE / "lib.txt").read_text() == "one\n"
 
 
+@pytest.mark.parametrize("line", [
+    "sh .factory/tickets/t1/accept-a.sh", "python3 .factory/tickets/t1/examples/accept-b.py", "node --test ./.factory/tickets/t1/a.test.mjs",
+    "python3 -m pytest -q .factory/tickets/t1/accept-a.py::test_a", "cd tests && python3 -B ../.factory/tickets/t1/accept-a.py",
+    "npx --no-install jest .factory/tickets/t1/accept-a.test.js",
+], ids=["sh", "python", "node", "pytest", "after a cd", "another runner"])
+def test_a_run_line_that_names_a_missing_path_under_the_factory_folder_is_a_slip(cli, shop: Path, line: str):
+    """The change is what lies outside .factory/, so it never adds that file, and no exit code of the program says so."""
+    draft(shop, {"accept-a.sh": f"# run: {line}\ntest -f shipped.txt\n"})
+    assert "on its run line, which is not there" in refusal(cli, shop)
+
+
+def test_a_spike_may_name_the_decision_it_will_write(cli, shop: Path):
+    draft(shop, {"accept-a.sh": "# run: test -f .factory/tickets/t1/decision.md\n"}, "spike")
+    assert cli(shop, "freeze", "t1")[0] == 0
+
+
+def test_a_spike_adds_no_example_after_the_freeze(cli, shop: Path):
+    draft(shop, {"accept-a.sh": f"# run: python3 {HERE}/accept-b.py\n"}, "spike")
+    assert f"names {HERE}/accept-b.py on its run line" in refusal(cli, shop)
+
+
 NODE = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 IMPORTS = (f"// run: node --test {HERE}/accept-a.test.mjs\nimport test from 'node:test'\n"
            "import {{ {} }} from '../../../../price.mjs'\ntest('a dozen', () => {})\n")
@@ -69,15 +95,36 @@ IMPORTS = (f"// run: node --test {HERE}/accept-a.test.mjs\nimport test from 'nod
     ("accept-a.sh", "# run: sh scripts/release.sh --dry-run\n"),
     ("accept-a.sh", f"# run: sh {HERE}/accept-a.sh\n./bin/release --dry-run\n"),
     ("accept-a.py", f"# run: python3 {HERE}/accept-a.py\nimport json\ncompile('{{', 'said by the product', 'eval')\n"),
+    ("accept-a.sh", f"# run: sh {HERE}/accept-a.sh\ntrap 'echo cleaned up >&2' EXIT\nsh scripts/release.sh --dry-run\n"),
+    ("accept-a.sh", f"# run: bash {HERE}/accept-a.sh\ndiff <(cat price.py) <(echo 1080)\n"),
+    ("accept-a.sh", f"# run: cd tests && bash -e ../{HERE}/accept-a.sh\ndiff <(cat ../price.py) <(echo 1080)\n"),
+    ("accept-a.js", f"// run: sh tools/jsx.sh {HERE}/accept-a.js\nconst page = <b>1080</b>\n"),
+    pytest.param("accept-a.js", f"// run: node --import=./tools/jsx.mjs {HERE}/accept-a.js\nconst page = <b>1080</b>\n", marks=NODE),
     pytest.param("accept-a.test.mjs", IMPORTS.format("dozen", "dozen()"), marks=NODE),
     pytest.param("accept-a.test.mjs", IMPORTS.format("price", "JSON.parse('Name: shop')"), marks=NODE),
-], ids=["a script to come", "a program to come", "a syntax error at run time", "an export to come", "JSON to come"])
+], ids=["a script to come", "a program to come", "a syntax error at run time", "a trap that prints last", "bash", "bash in a folder",
+        "a runner of the project", "a loader for node", "an export to come", "JSON to come"])
 def test_an_example_that_fails_only_for_what_the_change_will_add_is_frozen(cli, shop: Path, name: str, text: str):
-    """Missing behaviour is what an example is for. Only the file's own parser says that it does not parse."""
-    write(shop, {"price.mjs": "export const price = (n) => n * 100\n", "package.json": '{"type": "module"}\n'})
+    """Missing behaviour is what an example is for. Only the program on its run line says that it does not parse."""
+    write(shop, {"price.mjs": "export const price = (n) => n * 100\n", "package.json": '{"type": "module"}\n', "tools/jsx.sh": "exit 1\n"})
     draft(shop, {name: text})
     code, data = cli(shop, "freeze", "t1")[:2]
     assert code == 0 and data["fails_today"][f"examples/{name}"].startswith("exit "), data
+
+
+@pytest.mark.parametrize("name, text", [
+    ("accept-a dozen.sh", "python3 -c 'from price import price; assert price(12) == 1080'\n"),
+    ("accept-it's $HOME; (one).py", "import sys\nsys.path.insert(0, '.')\nfrom price import price\nassert price(12) == 1080\n"),
+], ids=["a space", "what a shell would read"])
+def test_an_example_without_a_run_line_runs_whatever_its_name_is(cli, shop: Path, name: str, text: str):
+    draft(shop, {name: text})
+    (shop / HERE / name).chmod(0o755)  # a python file that may be executed is still no shell script
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert "Error" in cli(shop, "freeze", "t1")[1]["fails_today"][f"examples/{name}"]
+    assert cli(shop, "run", "advance", "t1", "build", "--session", "s")[0] == 0
+    write(shop, {"price.py": "def price(n):\n    return n * 90 if n == 12 else n * 100\n"})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
 
 
 def test_a_product_module_that_does_not_parse_is_not_blamed_on_the_example(cli, shop: Path):
