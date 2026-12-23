@@ -291,9 +291,11 @@ def _open(
     created_ticket = kind is None and (existing is None or bool(ask.strip()))
     if created_ticket:
         _write_ticket(ctx, ticket, ask, chosen)
-    unmerged.refresh(ctx)  # what the server has merged is merged
+    unmerged.refresh(ctx, *([] if existing else [branch or f"factory/{ticket}"]))  # what the server has merged is merged
+    goes_on = None
     if existing is None:
         found = (None, None) if branch or base_sha else unmerged.begins(ctx, ticket)
+        goes_on = unmerged.pushed(ctx, ticket) if found[0] else None  # asked before the branch is here
         base_sha = base_sha or found[1] or _default_base(ctx, ticket, branch)
         use_branch = _ensure_branch(ctx, ticket, session, branch or found[0], base_sha)
         record = runs.create(ctx, ticket, use_branch, base_sha, None)
@@ -342,6 +344,8 @@ def _open(
     left = _left_behind(ctx, was_on, head, use_branch, base_sha) if created_run and not branch else None  # --branch: chosen
     if left:
         result["left_behind"] = left
+    if goes_on and goes_on[:2] == found:
+        result["goes_on_from"] = goes_on[2]  # commits that were there before this run: verify judges what the run adds
     return result
 
 

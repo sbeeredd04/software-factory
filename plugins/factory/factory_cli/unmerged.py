@@ -92,10 +92,10 @@ def require_ticket(ctx: Context, ticket: str) -> None:
                                f"Bring it back with `{back}`, then run the command again")
 
 
-def refresh(ctx: Context) -> None:
-    """What the remote's shared branches hold now, best effort: without an answer the last fetch counts. One the server no
-    longer has is forgotten here too, as git fetch --prune does."""
-    names, remote = _names(ctx), setup_commit.remote(ctx)
+def refresh(ctx: Context, *also: str) -> None:
+    """What the remote's shared branches hold now, and the branches also named, best effort: without an answer the last
+    fetch counts. One the server no longer has is forgotten here too, as git fetch --prune does."""
+    names, remote = [*_names(ctx), *also], setup_commit.remote(ctx)
     answer = remote and setup_commit.from_remote(ctx, "ls-remote", remote, *(f"refs/heads/{name}" for name in names))
     if answer is None:
         return
@@ -280,17 +280,30 @@ def follows(ctx: Context, ticket: str) -> dict | None:
 def begins(ctx: Context, ticket: str) -> tuple[str | None, str | None]:
     """(branch, commit) of the run of ticket, or where a new one is to begin. A run that exists is on its branch. The
     follow-up of a struck line begins where the struck work is: on that run's branch, and so in its pull request, until
-    the shared branch holds the work, then on a branch of its own from the shared branch's tip. (None, None) for any other
-    new run: begin picks by what is checked out. refresh() first for the server's answer."""
+    the shared branch holds the work, then on a branch of its own from the shared branch's tip. A new run whose branch
+    another checkout pushed goes on from there (pushed). (None, None) for any other new run: begin picks by what is checked
+    out. refresh() first for the server's answer."""
     record = runs.load(ctx, ticket)
     if record:
         return record.get("branch"), branch_tip(ctx, record.get("branch"))
     done = work(ctx, follows(ctx, ticket))
     if not done:
-        return None, None
+        return (pushed(ctx, ticket) or (None, None))[:2]
     if done["merged"]:
         return f"factory/{ticket}", shared(ctx)[1]
     return done["branch"], branch_tip(ctx, done["branch"]) or done["commit"]
+
+
+def pushed(ctx: Context, ticket: str) -> tuple[str, str, dict] | None:
+    """(branch, tip, {branch, commits}) when the branch a new run of ticket would get, factory/<id>, is only on the remote
+    and holds commits the shared branch lacks: another checkout pushed work for this ticket. A second branch of that name,
+    cut here, could never be pushed without force, so the run goes on from the remote's. commits counts what was there."""
+    name, remote, into = f"factory/{ticket}", setup_commit.remote(ctx), shared(ctx)
+    tip = None if _tip(ctx, f"refs/heads/{name}") else branch_tip(ctx, name)
+    if not tip or (into and holds(ctx, into[1], tip)):
+        return None
+    count = _git(ctx, "rev-list", "--count", tip, *([f"^{into[1]}"] if into else [])).stdout.strip()
+    return name, tip, {"branch": f"{remote}/{name}", "commits": int(count or 0)}
 
 
 def begin_step(ctx: Context, ticket: str, session: str, branch: str | None = None) -> str:
