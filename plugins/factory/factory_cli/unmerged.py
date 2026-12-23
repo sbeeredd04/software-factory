@@ -217,6 +217,18 @@ def elsewhere(ctx: Context, branch: object) -> str | None:
     return there if there and os.path.realpath(there) != os.path.realpath(ctx.project) else None
 
 
+def _left(ctx: Context, record: dict, here: dict[str, str], asking: object) -> str | None:
+    """Where a run that was given up left commits of its own: at the tip of its branch, else at the commit its last pass
+    saw. None for any other run, and for one that left none. The branch of the run that asks tells nothing: its tip is that
+    run's own."""
+    if record.get("phase") != "closed":
+        return None
+    history, branch = record.get("history") or [], str(record.get("branch"))
+    seen = [(e.get("detail") or {}).get("binding") or {} for e in history[runs._last_pass(history):][:1]]
+    tip = (here.get(branch) if branch != asking else None) or next((bound.get("head") for bound in seen), None)
+    return tip if tip and _tip(ctx, tip) and not holds(ctx, str(record.get("base_sha")), tip) else None
+
+
 def _beyond(ctx: Context, commit: str, shas: set[str]) -> set[str]:
     """Those of the commits that hold commit, asked at once."""
     real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
@@ -236,16 +248,17 @@ def has(ctx: Context, into: str, commit: str) -> bool:
     return any(merged(ctx, into, other) for other in _beyond(ctx, commit, later))
 
 
-def work(ctx: Context, record: dict | None) -> dict | None:
+def work(ctx: Context, record: dict | None, left: str | None = None) -> dict | None:
     """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
     not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
-    that the shared branch holds the work (has). None for a run with no verified work, or whose commit git no longer has."""
-    commit = _passed(record, setup_commit.branches(ctx)[0]) if record else None
+    that the shared branch holds the work (has). None for a run with no verified work, or whose commit git no longer has.
+    left: the commit that a run which was given up left (_left); then the answer says given_up."""
+    commit = left or (_passed(record, setup_commit.branches(ctx)[0]) if record else None)
     if not commit or not _tip(ctx, commit):
         return None
     into, branch = shared(ctx), record.get("branch")
     return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
-            "merged": bool(into) and has(ctx, into[1], commit)}
+            "merged": bool(into) and has(ctx, into[1], commit), **({"given_up": True} if left else {})}
 
 
 def follows(ctx: Context, ticket: str) -> dict | None:
@@ -284,22 +297,25 @@ def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:
     return real.difference(beyond.stdout.split()) if beyond and beyond.returncode == 0 else set()
 
 
-def _held(ctx: Context, ticket: str, commit: str) -> list[dict]:
-    """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first."""
-    others = [record for record in sorted(runs.list_runs(ctx), key=_begun) if record.get("ticket") != ticket]
-    here = setup_commit.branches(ctx)[0]
-    passed = {record["ticket"]: _passed(record, here) for record in others}
+def _held(ctx: Context, ticket: str, commit: str, given_up: bool = False) -> list[dict]:
+    """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first. With
+    given_up, also what a run that was given up left there (_left): nobody answers for that work."""
+    runs_ = sorted(runs.list_runs(ctx), key=_begun)
+    others = [record for record in runs_ if record.get("ticket") != ticket]
+    here, mine = setup_commit.branches(ctx)[0], next((r.get("branch") for r in runs_ if r.get("ticket") == ticket), None)
+    left = {record["ticket"]: _left(ctx, record, here, mine) if given_up else None for record in others}
+    passed = {record["ticket"]: _passed(record, here) or left[record["ticket"]] for record in others}
     inside = _within(ctx, commit, set(filter(None, passed.values())))
     into = shared(ctx) if inside else None
     apart = inside - _within(ctx, into[1], inside) if into else inside  # less what the shared branch has as it is
-    found = [work(ctx, record) for record in others if passed[record["ticket"]] in apart]
+    found = [work(ctx, record, left[record["ticket"]]) for record in others if passed[record["ticket"]] in apart]
     return [where for where in found if where and not where["merged"]]
 
 
 def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
-    """[{ticket, branch}] of the other tickets' verified work that commit holds and the shared branch does not, oldest
-    first."""
-    return [{"ticket": where["ticket"], "branch": where["branch"]} for where in _held(ctx, ticket, commit)]
+    """[{ticket, branch}] of the other tickets' work that commit holds and the shared branch does not, oldest first:
+    verified work, and with given_up: true the commits of a run that was given up, so that nobody merges them unannounced."""
+    return [{key: where[key] for key in ("ticket", "branch", "given_up") if key in where} for where in _held(ctx, ticket, commit, True)]
 
 
 def _joined(ctx: Context, one: str, two: str) -> str:

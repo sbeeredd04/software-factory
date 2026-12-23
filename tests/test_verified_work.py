@@ -204,3 +204,46 @@ def test_seal_says_whether_the_shared_branch_holds_the_work(cli, project: Path, 
     report = cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["report"]
     said = "on branch factory/t1, not merged into dev." if how == "not merged" else "on branch factory/t1, and dev holds it already."
     assert report["say"].endswith(said) and said in report["summary"]
+
+
+def given_up(cli, project: Path, ticket: str) -> None:
+    for phase, why in (("parked", ("--question", f"Drop {ticket}?")), ("closed", ("--detail", "the director dropped it"))):
+        code, data, _ = cli(project, "run", "advance", ticket, phase, "--session", "h1", *why, env=HOST)
+        assert code == 0, data
+
+
+def test_a_branch_that_carries_the_commits_of_a_run_that_was_given_up_says_so(cli, project: Path):
+    """Whoever merges the upper branch would bring the dropped work in unannounced: seal names it, and so does begin."""
+    integration(cli, project)
+    changed(cli, project, "t1", {"t1.txt": "t1\n", "test_t1.py": "import pathlib\nassert pathlib.Path('t1.txt').is_file()\n"}, seal=False)
+    fast_lane(cli, project, "t2")
+    write(project, {"t2.txt": "t2\n", "test_t2.py": "import pathlib\nassert pathlib.Path('t2.txt').is_file()\n"})
+    given_up(cli, project, "t1")
+    assert cli(project, "verify", "t2", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    report = cli(project, "seal", "t2", "--session", "h1", env=HOST)[1]["report"]
+    assert report["builds_on"] == [{"ticket": "t1", "branch": "factory/t1", "given_up": True}]
+    assert "that branch also holds t1 (given up), not merged either." in report["say"]
+    assert fast_lane(cli, project, "t3")["builds_on"] == [{"ticket": "t1", "branch": "factory/t1", "given_up": True},
+                                                         {"ticket": "t2", "branch": "factory/t2"}]
+
+
+def test_a_run_given_up_before_it_committed_anything_is_named_nowhere(cli, project: Path):
+    integration(cli, project)
+    done(cli, project, "t1")
+    fast_lane(cli, project, "t2")
+    given_up(cli, project, "t2")
+    assert fast_lane(cli, project, "t3")["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+
+
+def test_the_change_of_a_run_still_holds_what_a_given_up_run_left_on_its_branch(cli, project: Path):
+    """Nobody answers for dropped work, so it is never taken for somebody else's: verify judges it with the run."""
+    integration(cli, project)
+    fast_lane(cli, project, "t1")
+    write(project, {"t1.txt": "t1\n"})
+    dropped = git(project, "rev-parse", "HEAD")
+    given_up(cli, project, "t1")
+    git(project, "switch", "-q", "dev")
+    record = {"ticket": "t2", "branch": "factory/t2", "base_sha": git(project, "rev-parse", "dev")}
+    git(project, "switch", "-q", "-c", "factory/t2")
+    git(project, "merge", "-q", "--no-ff", "-m", "take t1 in", dropped)
+    assert unmerged.own_start(ctx(project), record) == record["base_sha"]

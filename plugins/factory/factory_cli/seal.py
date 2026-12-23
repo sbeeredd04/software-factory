@@ -35,7 +35,7 @@ def _require_committed(ctx: Context, record: dict) -> None:
 def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
     """Which branch the work is on, and what else a merge of it brings."""
     into, done = unmerged.shared(ctx), unmerged.work(ctx, record)
-    also = ", ".join(held["ticket"] for held in builds_on)
+    also = ", ".join(held["ticket"] + (" (given up)" if held.get("given_up") else "") for held in builds_on)
     if ending.spike(ctx, record["ticket"]):
         tried = unmerged.holds(ctx, str(record["base_sha"]), "HEAD")
         return " A spike ends with its decision." + ("" if tried else f" What it tried is on branch {record['branch']}, not merged.")
