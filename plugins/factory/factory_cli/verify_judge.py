@@ -90,7 +90,7 @@ def _unrun(tries: dict[str, list[str]], check: str, root: Path | None, commands:
     """What to say of the test files that nothing can run. One whose name makes it a test fails the check: it may be red.
     A file that only lies in a test folder may be a helper, so it is named and earns nothing. The message names the step
     that is the agent's own: recording a command writes a protected file, and verify would park on it."""
-    missed = [path for path, commands in tries.items() if not commands]
+    missed = [path for path, forms in tries.items() if not forms]
     named = [path for path in missed if facts.named_test(path, root)]
     rest = [path for path in missed if path not in named]
     how = ("no recorded test command runs {}{}. Recording one (factory config set-checks --test) changes the checks, so it is the"

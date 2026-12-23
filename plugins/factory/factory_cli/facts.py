@@ -185,7 +185,7 @@ def _package(text: str | None) -> dict | None:
     return doc if isinstance(doc, dict) else None
 
 
-def _test_script(doc: dict | None) -> bool:
+def _has_test_script(doc: dict | None) -> bool:
     """Whether a package.json names a test script that runs something: npm's placeholder does not."""
     scripts = (doc or {}).get("scripts")
     script = scripts.get("test") if isinstance(scripts, dict) else None
@@ -196,10 +196,10 @@ def first_test_script(root: Path, path: str, rev: str) -> bool:
     """Whether path is a package.json whose test script comes with the change: at rev it names none, or npm's placeholder.
     Such a file stays on the base side as the change has it (fair_base.plan). Put back, `npm test` runs no test there at
     all and is red whatever the tests hold, so a test with an empty body would count as failing without the change."""
-    if PurePosixPath(path).name != "package.json" or not _test_script(_package(read_text(root / path))):
+    if PurePosixPath(path).name != "package.json" or not _has_test_script(_package(read_text(root / path))):
         return False
     shown = subprocess.run(["git", "-C", str(root), "show", f"{rev}:./{path}"], capture_output=True, check=False)
-    return not _test_script(_package(shown.stdout.decode("utf-8", "replace") if shown.returncode == 0 else None))
+    return not _has_test_script(_package(shown.stdout.decode("utf-8", "replace") if shown.returncode == 0 else None))
 
 
 def _node(root: Path, files: list[str]) -> list[dict]:
@@ -223,7 +223,7 @@ def _node(root: Path, files: list[str]) -> list[dict]:
 
 def _node_tests(root: Path, files: list[str]) -> list[dict]:
     """Node's own runner, for tests written for it in a project whose package.json names no test script."""
-    if _test_script(package_json(root)):
+    if _has_test_script(package_json(root)):
         return []
     tests = [name for name in files if re.search(r"\.test\.[cm]?js\Z|(?:\A|/)test/[^/]+\.[cm]?js\Z", name)
              and "node:test" in (read_text(root / name) or "")]
@@ -390,7 +390,7 @@ def test_commands(root: Path) -> list[str]:
     than test, npm's placeholder script does nothing, and a Python file of bare asserts is a script: none of them counts."""
     files = git_files(root)
     collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in _python_tests(files))
-    found = [*(_python(root, files) if collected else []), *(_node(root, files) if _test_script(package_json(root)) else []),
+    found = [*(_python(root, files) if collected else []), *(_node(root, files) if _has_test_script(package_json(root)) else []),
              *_node_tests(root, files), *_other(root, files)]
     return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
 
@@ -430,18 +430,18 @@ def _npm_script(command: str, root: Path | None) -> str | None:
     return script if isinstance(script, str) else None
 
 
-_SCRIPT = {suffix for suffix, language in LANGUAGES.items() if language in ("javascript", "typescript")} | {".mts", ".cts"}
+_JS_SUFFIXES = {suffix for suffix, language in LANGUAGES.items() if language in ("javascript", "typescript")} | {".mts", ".cts"}
 _TAKES = {"pytest": {".py"}, "unittest": {".py"}, "go": {".go"}, "cargo": {".rs"},
-          **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _SCRIPT)}
-
-
+          **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _JS_SUFFIXES)}
 _CHAIN = re.compile(r"&&|\|\||[;|]|(?<![<>])&(?!>)")  # what puts a second command behind the first; 2>&1 does not
+_CD = re.compile(r"\A\s*cd\s+\S+\s*&&\s*")  # a folder first is still one runner
 
 
 def takes(command: str, path: str, root: Path | None = None) -> bool:
     """Whether the runner of a test command takes test files of this language: node --test loads no .py file, so its green
     run says nothing of one. A command that may run anything stands for every file: one whose words do not name its runner,
     as make or a script, and one that calls more than its runner, as `jest && sh test/run.sh`, itself or in its npm script."""
+    command = _CD.sub("", command)
     if _CHAIN.search(command) or _CHAIN.search(_npm_script(command, root) or ""):
         return True
     suffixes = _TAKES.get(runner_of(command, root))

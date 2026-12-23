@@ -145,6 +145,7 @@ def test_a_run_that_is_red_on_the_change_stays_when_another_command_earns_the_pa
     (["node --test && sh tests/run.sh"], {"tests/run.sh": ["node --test && sh tests/run.sh"]}),  # more than its runner
     (["yarn both"], {"tests/run.sh": ["yarn both"]}),
     (["node --test 2>&1"], {"tests/test_a.py": []}),
+    (["cd web && npx jest"], {"tests/test_a.py": [], "web/a.test.ts": ["cd web && npx jest"]}),  # a folder first is one runner
 ])
 def test_a_command_stands_only_for_test_files_of_the_language_its_runner_takes(tmp_path: Path, commands: list[str], tries: dict):
     (tmp_path / "package.json").write_text(PACKAGE % '"test": "node --test", "both": "jest && sh tests/run.sh"')
@@ -205,3 +206,34 @@ def test_a_check_that_ran_out_of_time_names_what_lifts_the_limit(project: Path):
     code, shown, _ = run_cli(project, "run", "show", "t1")
     assert code == 0 and "timeout after 1s" in shown["question"] and lifts in shown["question"], shown["question"]
     assert lifts in data["brief"], data["brief"]
+
+
+MODULE = '{"name": "shop", "type": "module", "scripts": {"test": "node --test"}}\n'
+TOTAL_MJS = "export const total = (items) => items.reduce((a, b) => a + b, 0)\n"
+TEST_TOTAL_MJS = 'import test from "node:test"\nimport assert from "node:assert"\nimport { total } from "./price.js"\n\ntest("total", () => assert.strictEqual(total([1, 2]), 3))\n'
+TEST_MEAN_MJS = 'import test from "node:test"\nimport assert from "node:assert"\nimport { mean } from "./price.js"\n\n%s("mean", () => assert.strictEqual(mean([1, 3]), 2))\n'
+
+
+@NODE
+@pytest.mark.parametrize(("mean", "call", "verdict"), [("0", "test.skip", "fail"), ("items.reduce((a, b) => a + b, 0) / items.length", "test", "pass")])
+def test_a_whole_suite_earns_the_pass_only_when_more_tests_pass_than_before(project: Path, mean: str, call: str, verdict: str):
+    """npm test cannot be aimed at one file. With the new test skipped the other tests pass on both sides, and the run is
+    red before only because the new file does not load: nothing went from failing to passing."""
+    begun(project, {"package.json": MODULE, "price.js": TOTAL_MJS, "total.test.js": TEST_TOTAL_MJS})
+    write(project, {"price.js": TOTAL_MJS + f"export const mean = (items) => {mean}\n", "mean.test.js": TEST_MEAN_MJS % call})
+    data = verified(project)
+    assert data["verdict"] == verdict, data["evidence"]
+    assert ("no more tests pass on the change than on the base (1 and 1)" in detail(data)) == (verdict == "fail"), detail(data)
+
+
+SKIPPED_CASE = ("import unittest\n\nfrom price import mean\n\n\nclass T(unittest.TestCase):\n    %sdef test_mean(self):\n"
+                "        self.assertEqual(mean([1, 3]), 2)\n")
+TOTAL_CASE = "import unittest\n\nfrom price import total\n\n\nclass T(unittest.TestCase):\n    def test_total(self):\n        self.assertEqual(total([1, 2]), 3)\n"
+
+
+@pytest.mark.parametrize(("mean", "mark", "verdict"), [(WRONG, '@unittest.skip("later")\n    ', "fail"), (RIGHT, "", "pass")])
+def test_a_skipped_unittest_case_earns_no_pass(project: Path, mean: str, mark: str, verdict: str):
+    begun(project, {"price.py": PRICE, "test_total.py": TOTAL_CASE})
+    write(project, {"price.py": PRICE + MEAN % mean, "test_mean.py": SKIPPED_CASE % mark})
+    data = verified(project)
+    assert data["verdict"] == verdict, data["evidence"]

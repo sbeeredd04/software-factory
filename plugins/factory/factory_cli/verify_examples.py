@@ -136,7 +136,7 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, k
             check, command, "fail",
             f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
         )
-    unearned = None if base["code"] == 0 else tally.unearned(base, head)
+    unearned = tally.unearned(base, head)
     if unearned:
         return _item(check, command, "fail", f"{unearned}; does not discriminate (base exit {base['code']}, change exit 0)")
     return _item(check, command, "pass", f"base exit {base['code']}; change exit 0")
