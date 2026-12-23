@@ -18,7 +18,7 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 2. **Doctor and repair.** Run `factory doctor`. If `healthy` is false, run `factory repair`,
    then `factory doctor` again. Fault codes: `references/doctor-and-repair.md`.
 3. **Checks.** Get the test and lint commands known and recorded with
-   `factory config set-checks`; ask the director once at most. See
+   `factory config set-checks`; ask the director only when the project does not settle them. See
    `references/permissions.md`, "Test and lint commands".
 4. **Commit.** `factory setup --commit`: one local commit of setup's own files on the current
    branch, never pushed. Without it no run can start. `not_setups`: `references/install.md`.
@@ -26,7 +26,8 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
    doctor `recommendations` (`references/permissions.md`).
 6. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
    commands allowed; the commit and its branch, not pushed; user-level recommendations, if
-   not yet seen.
+   not yet seen. Then run `factory status` and do what its `line` asks in this session too: the
+   hook gives that line only from the next session on.
 
 ## Rules
 

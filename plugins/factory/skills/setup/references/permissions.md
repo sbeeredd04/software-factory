@@ -7,9 +7,16 @@
 2. An uncommented `[checks]` header in `.factory/overrides.toml` -> already answered, even
    with an empty list; skip to step 6. The template's commented `# [checks]` does not count.
 3. Look in CI workflows, the package manifest, a Makefile or the contributing guide.
-4. Ask the director once, showing your proposal; accept "none" for either. Unattended: do
-   not ask; record only commands CI already runs, report them as assumed, leave a key unset
-   when none was found.
+4. Settle each of the two on its own, and without a question where the project settles it:
+   - one command that the project names and that passes when you run it: record it;
+   - no linter named anywhere in the project: it has none, so record none and propose none;
+   - no code yet: record none for both.
+
+   Say what you recorded and where it stands, so that the director can name another. Ask the
+   director once, showing your proposal, when there are several candidates, when the one named is
+   red, or when a project with code names no test command; accept "none". Unattended: do not ask;
+   record only commands CI already runs, report them as assumed, leave a key unset when none was
+   found.
 5. Record with one command, each command exactly as given, no wildcards (each entry is both
    what the factory runs and the allow rule):
 
@@ -49,8 +56,9 @@ Refusals:
 - the `claude`, `codex` and `cursor-agent` CLIs (no self-started agent sessions);
 - reads of `.env` and key files.
 
-The guard hook also denies default-branch commits, any force push, `rm -rf` outside the
-repo and writes to kernel state and frozen examples; each reason says what to do instead.
+The guard hook also denies commits and pushes to the default branch, whatever its name, any
+force push, `rm -rf` outside the repo and writes to kernel state and frozen examples; each
+reason says what to do instead.
 
 `[permissions]` in `.factory/overrides.toml` only adds `allow`/`deny` rules (`deny = []`
 keeps every shipped deny); an allow-all Bash rule is refused with `unsafe_permission`.
