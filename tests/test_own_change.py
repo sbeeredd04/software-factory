@@ -171,3 +171,20 @@ def test_what_landed_is_not_this_runs_though_the_ticket_below_was_merged_with_a_
     landed(project, REVIEWED)
     how(project)
     assert own(project, base) == ["two.txt"]
+
+
+@pytest.mark.parametrize("remotes", [("origin", "upstream"), ("upstream",), ("one", "two")], ids=" and ".join)
+def test_what_a_branch_takes_in_from_a_remote_is_not_its_own_whatever_the_remote_is_called(project: Path, tmp_path: Path, remotes: tuple):
+    """A fork takes the upstream's main in, which origin does not have."""
+    for name in remotes:
+        git(tmp_path, "init", "-q", "--bare", f"{name}.git")
+        git(project, "remote", "add", name, str(tmp_path / f"{name}.git"))
+        git(project, "push", "-q", name, "main")
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "-c", "theirs")
+    write(project, {"theirs.txt": "x\n"})
+    git(project, "push", "-q", remotes[-1], "theirs:main")
+    git(project, "switch", "-q", "-c", "t2", "main")
+    write(project, {"two.txt": "2\n"})
+    git(project, "rebase", "-q", f"{remotes[-1]}/main")
+    assert own(project, base) == ["two.txt"]

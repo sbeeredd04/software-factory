@@ -55,15 +55,15 @@ def require_branch(ctx: Context, record: dict) -> None:
 def refresh(ctx: Context) -> None:
     """What the remote's shared branches hold now, best effort: without an answer the last fetch counts. One the server no
     longer has is forgotten here too, as git fetch --prune does."""
-    names = _names(ctx)
-    answer = setup_commit.from_remote(ctx, "ls-remote", "origin", *(f"refs/heads/{name}" for name in names))
+    names, remote = _names(ctx), setup_commit.remote(ctx)
+    answer = remote and setup_commit.from_remote(ctx, "ls-remote", remote, *(f"refs/heads/{name}" for name in names))
     if answer is None:
         return
     there = [name for name in names if f"\trefs/heads/{name}\n" in answer]
     for name in set(names).difference(there):
-        _git(ctx, "update-ref", "-d", f"refs/remotes/origin/{name}")
+        _git(ctx, "update-ref", "-d", f"refs/remotes/{remote}/{name}")
     if there:
-        setup_commit.from_remote(ctx, "fetch", "--quiet", "origin", *(f"+refs/heads/{name}:refs/remotes/origin/{name}" for name in there))
+        setup_commit.from_remote(ctx, "fetch", "--quiet", remote, *(f"+refs/heads/{name}:refs/remotes/{remote}/{name}" for name in there))
 
 
 def holds(ctx: Context, commit: str, older: str) -> bool:
@@ -222,6 +222,12 @@ def _joined(ctx: Context, one: str, two: str) -> str:
     return made.stdout.strip() or two
 
 
+def _shared_refs(ctx: Context, mine: object) -> list[str]:
+    """Every shared branch, here and on each remote: a fork takes work in from a remote that is not the one it pushes to."""
+    places = ("refs/heads", *(f"refs/remotes/{name}" for name in setup_commit.remotes(ctx)))
+    return [f"{place}/{name}" for name in _names(ctx) if name != mine for place in places]
+
+
 def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     """The commit this run's own change starts from: the one it was cut from, with all that its branch took in since, by a
     merge or a rebase, from a shared branch or another ticket's verified work. Whoever landed that answers for it. Where
@@ -234,8 +240,7 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     if tip is None and checked_out(ctx) != mine:
         return start
     tip = tip or "HEAD"
-    refs = [f"{where}/{name}" for name in _names(ctx) if name != mine for where in ("refs/heads", "refs/remotes/origin")]
-    took = [_git(ctx, "merge-base", tip, ref).stdout.strip() for ref in refs]
+    took = [_git(ctx, "merge-base", tip, ref).stdout.strip() for ref in _shared_refs(ctx, mine)]
     took += [below["commit"] for below in _held(ctx, str(record.get("ticket")), tip) if below["branch"] != mine]
     for taken in filter(None, took):
         if not holds(ctx, start, taken):
@@ -272,7 +277,8 @@ def below(ctx: Context, ticket: str, after: list[str]) -> str | None:
 def newest(ctx: Context, branch: str | None, head: str) -> str:
     """HEAD, or the remote's tip when a shared branch is checked out that is only behind it, with no change of its own. An
     intent entry that no commit has yet, such as a strike's rule, is no such change: begin takes it along."""
-    there = _tip(ctx, f"refs/remotes/origin/{branch}") if branch in _names(ctx) else None
+    remote = setup_commit.remote(ctx)
+    there = _tip(ctx, f"refs/remotes/{remote}/{branch}") if remote and branch in _names(ctx) else None
     changed = _git(ctx, "status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude).factory/intent").stdout.strip()
     if not there or changed or not holds(ctx, there, head):
         return head

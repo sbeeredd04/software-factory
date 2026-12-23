@@ -45,6 +45,20 @@ def server(project: Path, *branches: str) -> Path:
     return bare
 
 
+def test_the_only_remote_is_read_whatever_it_is_called(cli, tmp_path: Path):
+    """A clone whose one remote is named upstream: its main is the shared branch, and the next run starts from its tip."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", "upstream.git")
+    git(project, "remote", "add", "upstream", str(tmp_path / "upstream.git"))
+    git(project, "commit", "-q", "--allow-empty", "-m", "newer")
+    git(project, "push", "-q", "upstream", "main")
+    newer = git(project, "rev-parse", "HEAD")
+    git(project, "reset", "-q", "--hard", "HEAD~1")
+    git(project, "update-ref", "-d", "refs/remotes/upstream/main")  # begin asks the remote itself
+    assert begin(cli, project)[1]["base_sha"] == newer
+
+
 @pytest.mark.parametrize("prune", [("--prune",), ()])
 def test_a_branch_renamed_on_the_server_is_not_taken_for_the_trunk(cli, tmp_path: Path, prune: tuple):
     """origin/HEAD of a clone keeps the old name until somebody sets it again."""

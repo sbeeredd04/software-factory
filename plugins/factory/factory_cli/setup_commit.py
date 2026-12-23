@@ -51,18 +51,31 @@ def from_remote(ctx: Context, *args: str) -> str | None:
     return done.stdout if done.returncode == 0 else None
 
 
+def remotes(ctx: Context) -> list[str]:
+    return _git(ctx, "remote").stdout.split()
+
+
+def remote(ctx: Context) -> str | None:
+    """The remote that finished work goes to: origin when there is one, else the only one there is. None without one, and
+    with several of which none is origin, since nothing tells which."""
+    found = remotes(ctx)
+    return "origin" if "origin" in found else found[0] if len(found) == 1 else None
+
+
 def branches(ctx: Context) -> tuple[dict[str, str], dict[str, str], str]:
     """(the branches here, the remote's as last fetched, each with its tip, and the one the remote starts from). git leaves
     out a remote HEAD whose branch is gone, as it is after a rename on the server."""
     here, there, head = {}, {}, ""
-    listed = _git(ctx, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/remotes/origin")
+    name = remote(ctx)
+    theirs = f"refs/remotes/{name}/"
+    listed = _git(ctx, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", *([theirs] if name else []))
     for ref, tip, points_at in (line.split(" ") for line in listed.stdout.splitlines()):
-        if ref == "refs/remotes/origin/HEAD":
-            head = points_at.removeprefix("refs/remotes/origin/")
+        if ref == f"{theirs}HEAD":
+            head = points_at.removeprefix(theirs)
         elif ref.startswith("refs/heads/"):
             here[ref.removeprefix("refs/heads/")] = tip
         else:
-            there[ref.removeprefix("refs/remotes/origin/")] = tip
+            there[ref.removeprefix(theirs)] = tip
     return here, there, head
 
 
@@ -83,7 +96,7 @@ def trunks(ctx: Context) -> list[str]:
 def _start(ctx: Context) -> str:
     """The branch to record: the one the server starts from, else the likeliest known here. The one checked out counts only
     while no branch of a remote is known; "" when nothing tells."""
-    served = (from_remote(ctx, "ls-remote", "--symref", "origin", "HEAD") or "").partition("ref: refs/heads/")[2]
+    served = (from_remote(ctx, "ls-remote", "--symref", remote(ctx) or "origin", "HEAD") or "").partition("ref: refs/heads/")[2]
     if served:
         return served.partition("\t")[0]
     here, there, _head = branches(ctx)
