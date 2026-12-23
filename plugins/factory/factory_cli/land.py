@@ -75,12 +75,9 @@ def _abort(where: Path, check: bool = True) -> None:
 
 
 def _dirty(where: Path) -> list[str]:
-    """Changed or untracked paths outside .factory/ (the factory's own state is not the change), less
-    the untracked paths no commit can take and those a run of verify's own made (untracked.py)."""
-    out = _git(where, "status", "--porcelain", "--untracked-files=all").stdout
-    paths = [line[3:] for line in out.splitlines() if len(line) > 3]
-    left_out = untracked.outside(where)
-    return [path for path in paths if not path.strip('"').startswith(".factory/") and path.strip('"') not in left_out]
+    """What the tree holds and HEAD does not, outside .factory/ and named from the checkout as everywhere else: edits,
+    and the untracked files a change can contain (untracked.py)."""
+    return fair_base.changed_paths(where, "HEAD")
 
 
 def integration_checkout(ctx: Context, into: str) -> Path:

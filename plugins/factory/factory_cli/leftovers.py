@@ -67,7 +67,7 @@ def _named(paths: list[str]) -> str:
 def _settle(ctx: Context, before: str) -> list[dict]:
     """Put back what the runs changed, and say what they left: at every verify, since each pass is read alone."""
     project, after = ctx.project, _tree(ctx.project)
-    listed = binding._git(project, "diff-tree", "-r", "--no-renames", "-z", "--name-status", before, after)
+    listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-status", before, after)
     fields = listed.decode("utf-8", "surrogateescape").split("\0")
     made = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"}
     changed = {path for status, path in zip(fields[0::2], fields[1::2]) if status != "A"}

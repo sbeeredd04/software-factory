@@ -55,6 +55,23 @@ def test_a_file_goes_back_as_a_checkout_writes_it(cli, shop: Path):
     assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
 
 
+def test_in_a_folder_of_the_repository_every_file_is_named_from_the_project(cli, project: Path):
+    """Named from the repository's top, a changed file was not found to put back and a new one was noted under a name
+    that nothing matched: every right change parked, or could not seal."""
+    app = project / "app"
+    write(project, {"app/app.py": APP, "app/test_app.py": TEST % "hi", "app/conftest.py": "", ".gitignore": IGNORED,
+                    "app/settings.ini": "mode = live\n", "app/tests/test_trial.py": LEAVES.format("settings.ini", "mode = trial"),
+                    "app/tests/test_report.py": LEAVES.format("report.txt", "ok")})
+    set_up(cli, app)
+    assert begin(cli, app)[0] == 0
+    write(app, CHANGE)
+    data = cli(app, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
+    assert (app / "settings.ini").read_text() == "mode = live\n"
+    assert "put back settings.ini" in own_runs(data) and "; report.txt is from a run of this gate" in own_runs(data)
+    assert cli(app, "seal", "t1", "--session", "s")[0] == 0
+
+
 def test_work_that_is_not_committed_yet_goes_back_as_it_was(cli, shop: Path):
     """Put back means as before the first run, not as in the last commit."""
     write(shop, CHANGE)
