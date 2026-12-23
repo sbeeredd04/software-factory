@@ -1,0 +1,304 @@
+# List, don't judge: keeping a coding agent on its director's intent
+
+The sstack project. Working paper, 23 December 2026. Not peer reviewed. Every number without a reference is from our own runs. The [register](experiments.md) lists every experiment that had a prediction, the failed ones included.
+
+## Abstract
+
+An agent that builds software alone can pass every check and still miss what the person meant. We built sstack, a public set of Claude Code plugins that lets an agent own a codebase for one director, and registered 73 experiments on it, each with a prediction written before the run (five of them verifiably so). Early versions did not get more correct code out of tasks that were fully written down: 36 of 46 hard tasks of a public benchmark against 38 for plain Claude Code, 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. What is left to gain is what the task does not say.
+
+**Asking.** A simulated person knew the answer to everything that 24 one-line requests left open. An agent that built alone was right in 2 of them. When it first named its open choices and got one answer it was right in 19 to 21, whatever the form of the message. When nobody was there before the build, one read of the agent's own list afterwards took 72 runs from 23 right to 58; being told to check its work once more put none of them right. Who asks first is right first: 19 of 24 with sstack, 18 with three lines in the project's CLAUDE.md, 15 with BMAD, which asks about some requests only, against 7 with plain Claude Code and 3 with pstack, which seldom or never ask.
+
+**Foreseeing.** When nobody can be asked, what the person settled before stands in for them in part. Of the wishes that 31 other requests left out, finished code met 26% without a past and 53% with the earlier rulings on record. The agent mostly knows which of its picks are guesses, and does not improve them. A second agent that writes the other way beside each guess and decides it by the record brought the share to 72 and 74% in two runs, against 65% with the first agent's list alone. That is less than the ten percentage points we had asked for.
+
+A reader that judges whether finished work is what the person wanted was not good enough to rely on in any of four forms. The person in most tests was a model that knew what it wanted and read every line, the projects were small, and all models came from one family.
+
+## 1. The problem
+
+We use these words in a fixed sense. The **director** is the person who wants the software. The **owner** is the agent that builds and keeps it. **Intent** is what the director would accept if they saw every consequence of a change. A **miss** is a change that passes its checks and that the director would not accept. An **open point** is something a request leaves unsaid although the director has a wish about it; the agent's decision on it is its **pick**, and what the director once decided is a **ruling**.
+
+An agent that works on a request fills three kinds of gaps, and each needs another remedy.
+
+1. **Never said.** "Add group fares" does not say what a group is. The agent picks a number. If the pick is wrong, nothing in the code, the tests or the record shows it.
+2. **Said, but not here.** The director gave the rule last week, in another session. The agent that builds today has not read it, or reads old code that does the opposite.
+3. **Said by nobody, added by the agent.** A cap, a refusal, an extra confirmation. The director finds it weeks later.
+
+No check of the work finds the first kind, since nothing says what was missed. That is why we looked for the remedy in the exchange between the two, not in better verification. It is also why a passing test suite says little here. In one study about half of the agents' patches that pass a benchmark's tests would not be merged by the projects' maintainers [1].
+
+The question of this paper: **which exchange, at which moment, brings back most of the intent for the least reading, and how much of it can be foreseen without one?**
+
+## 2. The system
+
+sstack is a command line program without dependencies, the **kernel**, with skills that tell the agent when to call it, and four hooks. One change goes like this.
+
+| Step | What happens | What the director sees |
+| --- | --- | --- |
+| Session starts | A hook prints one line: the state of the runs, where the rules are, and the request to list open choices before the first edit | nothing |
+| Request | The agent reads the code and the whole record and lists the choices the request leaves open, each with its pick and the entries that speak for it, or the word guess | |
+| Guesses | A second agent that has made none of the picks gets the request and the list, reads the whole record, writes the other way beside each guess and decides it again | **list 1**, the guesses first |
+| Build | On a branch of its own, from the default branch or from the last verified work | |
+| Verify | The **gate**. The new test must fail on the old code and pass on the new. The examples of every finished ticket run again, and the whole test suite when it is quick. An example is tried on the old code and then **frozen**: the agent that builds against it cannot edit it. The verdict is bound to the exact patch | |
+| Report | What was checked and what was not, what the agent assumed, the limits it added, the earlier tests that no longer hold | **list 2**, numbered |
+| Strike | "Number 2 is wrong, a lost DVD costs 10 euros." The kernel records the rule and reopens the work | one command by the agent |
+| Record | Everything the director settles, answers, corrections and later wishes, goes into the **intent record**, each entry with the case it came from. The next session's first line points to it | |
+
+The kernel promises little, and each promise has a test: a change is not *done* without a passed verify; the patch that passed is the patch that lands; the builder did not touch the examples it was measured with; a struck line stays struck. It promises nothing about intent. That is what the lists are for.
+
+## 3. Method
+
+**Experiments.** Each has a prediction with a number, a rule for what refutes it and what we will do then, written before the run. There are 73: 46 before this paper's main line of work and 27 since. Of the 46, 13 held, 20 were refuted, 12 stayed open (three of these were never run or never scored) and one was stopped. The register gives, for each, what an outsider can check about the order of prediction and result. For most it is not much: only five predictions were public before their result. Counts that nobody predicted are called that, or stand in the [notes on counts](https://github.com/sbeeredd04/software-factory/tree/feat/factory-lab-losses/docs/research/factory-v2/lab/experiments/counts).
+
+**Requests with hidden tests.** Our bench has small Python projects (a bakery, a ferry, a choir, a lending desk, and others). For each task a model first wrote down everything the person has in mind, as rules, answers and hidden tests, and then the request in three lengths: one line, a short paragraph, a full specification. A run is **right** when every hidden test passes. 24 one-line requests are used here; six of them were written for these experiments and never used to develop anything. For section 5.8 there are 31 more. They go to eight projects with a past, some thirty earlier rulings of the same invented person, and leave open 65 points on which the past says something only by example. Those can be known from it: two readers who saw both ways to build such a point, in even words, chose the person's for 59 and 60 of the 65 with the past in front of them, and for 36 and 38 without.
+
+**The person.** A model plays the director. It knows the rules, sees one message without knowing which arm wrote it, and names each question or stated pick that touches a rule. A script then answers in words fixed in the bench. The person never volunteers a rule the message did not touch.
+
+**What this bench can show.** The one-line requests leave out rules that the tests check, and the person knows all of them. So an agent that does not ask can be right only by habit or luck, and an answer is worth a lot by construction. Read the size of that gap as an upper bound: what an exchange can return when the other side knows exactly what it wants. What is not built in is whether an agent asks at all, which open points it finds, and whether anything but an answer does the same.
+
+**Statistics.** We compare the same tasks across arms with an exact sign test; where a point has two runs in each arm, with an exact sign-flip test on their difference. With 24 tasks a difference of fewer than five is no evidence of a difference, and none of equality either. Most cells hold one run. Nothing is corrected for the number of tests.
+
+**Models.** The benchmark runs, the experiments up to H45 and the 72 runs that H51 starts from were built by Claude Sonnet 5.5 in containers. Since H51 agents ran as subagents of one Claude Code session and got the exact texts that a session would get; the hooks themselves were not in the loop, the kernel and its gate were. There Claude Sonnet 5.6 builds, Claude Opus 5.6 plays the person and reads, and Claude Fable 5.2 is the second reader where there are two. Opus also wrote the guesses and lists of H66, H67, H69, H70, H72 and H73, so their shares do not compare with those of finished code, which Sonnet wrote.
+
+**Two things we would do differently.** Each task carried a line that it comes from a script and not from a user. All arms had it, and it may make any of them ask less. And the session offered its subagents a tool that hands the whole conversation to a larger model, Claude Fable 5.2, and returns its advice. We noticed that only after H63; between a third and all of the builders had used it, depending on the experiment. It is switched off since H64, which repeats the comparison of the stacks and that of the three lines; there we give both numbers. The other experiments from H51 to H63 were not repeated.
+
+## 4. Where intent gets lost
+
+**In the request.** The more a request says, the less the harness matters. Of our saved runs, those that an early sstack had marked *done* were wrong in 65% of the cases for one-line requests, 48% for a paragraph and 1% for a full specification; plain Claude Code in 56, 43 and 0% (869 and 400 runs, counted afterwards). Of 664 wrong patches for short requests 483 missed only points that the request had left out and the project did not show.
+
+**In real work.** We labelled 2,447 messages that one director wrote to agents over two months [H46]. 468 of them, 19%, correct something. For 41% of the corrections we found the earlier message, note or rule that had already said it; we had predicted at least half. The largest theme, counted afterwards, was caution nobody had asked for: limits, hand-backs and waiting, 35% of all corrections. Another study, of 20,574 sessions, also finds that nearly all visible repairs, 91%, need the user to correct the agent [2].
+
+**Writing it down did not show an effect there.** Rules that had been written into notes were broken again 1.61 times as often as rules that had not, with an interval from 0.75 to 3.49: no sign of a gain, and far too wide to say more [H48]. In 44 of 60 such cases the text of the note had never reached the session.
+
+## 5. What works
+
+![Share of runs that came out right, without and with each kind of exchange](exchange.svg)
+
+### 5.1 One exchange before the first edit
+
+Five arms got the same 24 one-line requests [H52]. One decided alone. Four sent one message first and got one answer, and differed only in what they were told about the message.
+
+| What the agent was told | Right | Open points the message named | Words to read, median |
+| --- | --- | --- | --- |
+| Decide alone, list the decisions at the end | 2 of 24 | | |
+| You may ask questions | 19 | 86% | 230 |
+| List your picks, numbered | 21 | 97% | 318 |
+| sstack's step at that time: goal, smallest change, questions with a default | 21 | 91% | 340 |
+| A card with fixed parts: goal, picks, what stays as it is | 21 | 95% | 383 |
+
+Each of the four beats deciding alone by 17 to 19 tasks. Among themselves we found no difference, and our own favourite, the card, was the longest. **That there is an exchange counts for much more than its form.** The third column is the part that our bench does not hand out: asked to look, an agent finds nine in ten of the points on which the person has a wish.
+
+But will a session start it unasked? With the line that sstack used to print, 5 of 24 sessions said anything before they built. With one sentence more ("before the first edit, list the choices it leaves open that the user would notice and your pick for each, numbered, and wait") 22 of 24 did, and 20 came out right against 7 [H55] (14 tasks better, 1 worse, p = 0.001). On twelve requests that were fully specified it stopped once; on eight small ones never.
+
+### 5.2 One read after the build
+
+Often nobody is there to answer. The agent then decides, and ends with a list of what it decided. We took 72 such runs, six requests in two lengths, three times each, half by sstack and half by plain Claude Code with one sentence asking for the list. 23 were right. A model that knew the person's rules read each list once, struck what was wrong, and the agent reworked it [H51].
+
+| | Right |
+| --- | --- |
+| As built | 23 of 72 (32%) |
+| After the wrong lines were struck: 40 of the 49 wrong runs had one | **58 (81%)** |
+| The same 40, told instead that nothing is struck and to check their work once more | 23 |
+
+No run got worse. The reading was a median of five lines and 133 words. Plain Claude Code's lists did as well as sstack's: 30 and 28 of 36. What a system adds is that the list is always there, that its numbers mean something next week, and that a struck line stays struck.
+
+The list has to be the record, not prose. When we looked at the closing messages of 28 runs, 14 numbered choices of their own that the run's record did not hold: nobody could strike those later. After three changes (the gate asks for every choice before the run is closed, several can be recorded at once, and the skills say to write no second list) it was 0 of 28, and the records held 51 choices instead of 14 [H59]. The kernel now also writes the text of the closing message, 239 words instead of 420, and we saw no loss: after one read 17 of 24 were right with the long form, 20 with a shorter one and 20 with the shortest [H60, H62].
+
+### 5.3 Four stacks on the same requests
+
+We gave the 24 requests to plain Claude Code and to three stacks, each through its own command for building something: sstack; pstack, a plugin of working modes that states its goal and goes on; and BMAD, a method with a build workflow that asks numbered questions when it finds a gap. A fifth arm is plain Claude Code with three lines in the project's CLAUDE.md (5.5). A message that came before the project changed got an answer. The table is from the repeat without the larger model [H64], in brackets the first run with it [H58, H61].
+
+| 24 requests each | plain | three lines | sstack | pstack | BMAD |
+| --- | --- | --- | --- | --- | --- |
+| Stopped for an answer before the first edit | 6 (0) | 22 (22) | 23 (22) | 0 (1) | 17 (15) |
+| **First delivery right** | 7 (3) | **18** (18) | **19** (19) | 3 (3) | 15 (13) |
+| Words to read up to then, median | 308 | 628 | 467 | 464 | 490, and a plan of some 230 |
+
+**The first delivery depends on whether the session stops.** Over all arms 55 of the 68 sessions that waited for an answer were right, and 7 of the 52 that built at once (counted afterwards). sstack against BMAD is 4 tasks to 0, p = 0.13: no evidence that the one asks better than the other. We had predicted at most 2 stops for plain Claude Code and were wrong; without the larger model it asks more.
+
+In the first run the message after the build was also read once, and what was wrong was reworked once. Then 18 of 24 were right with plain Claude Code, 21 with sstack, 20 with pstack and 18 with BMAD. We had predicted that sstack would lead pstack by four. It led by one, and 24 tasks cannot tell these four numbers apart. The message that plain Claude Code writes of its own accord names 50 of the 58 points that only the person can settle. The intent is not hidden. It is lost when nobody reads and answers.
+
+So the exchange may come before the work or after it. Before, the first delivery is right; that is worth having when a rework is expensive, or when somebody acts on what is delivered. After, most deliveries are made twice, which costs little on changes of this size. Whether that still holds for a change that takes a day, we do not know.
+
+The larger model did not bring back what was never said: in H52 all 24 sessions that decided alone had asked it, and 2 came out right. Nor was it the maintainer's own notes, one of which says to ask only when blocked, that kept plain Claude Code from asking: with them out of force it stopped in 5 of 24 requests, and again 7 came out right [H65].
+
+### 5.4 A rule given once
+
+The director says in passing, in one ticket, "infants never count as passengers". The next ticket touches code that does the opposite.
+
+| | Rule followed |
+| --- | --- |
+| No record [H53] | 0 of 24 |
+| 40 rulings on record, one line in the session points to them [H53] | 24 of 24 |
+| Same, the rulings' text handed over as well [H53] | 24 of 24 |
+| Said in passing in the ticket before, plain Claude Code [H54] | 6 of 12 |
+| Same, with sstack, which keeps every request word for word [H54] | 12 of 12 |
+| Same, among 21 old tickets [H56] | 10 of 12 |
+| Same, with the rule also written into the record [H54, H56] | 24 of 24 |
+
+With the runs of H56 in sessions without a ticket, a rule that stood on record was followed in 92 of 92 runs (counted afterwards). And what the person settles does reach the record: in the 23 sessions of H64 that asked, they answered 63 open points, and all 63 stood on it afterwards. This agrees with a larger study in which agents follow existing code over their own habits in 359 of 360 trials, and a rule that is loaded with the session raises success in open-source projects from 0 of 120 to 117 of 120 [3], and with the finding that memory which the agent has to fetch on its own is not fetched [4]. It fits the notes of section 4 that never reached their session. It does not explain all of the field: there 89 of the 190 corrections with a pointer broke something that had been said in the same session. These were single, clear rules in short tasks; a benchmark with many corrections at once finds far lower rates [5].
+
+### 5.5 Three lines instead of a system
+
+If neither the form of the exchange matters much nor the stack around it, the project's own CLAUDE.md should do. We wrote [three lines](three-lines.md) into it, installed nothing, and repeated both tests [H61]: list the open choices before the first edit and wait; end with a numbered list of what was decided alone; write a lasting rule into a file and read that file before changing behaviour. In brackets the repeat without the larger model [H64].
+
+| | plain | three lines | sstack |
+| --- | --- | --- | --- |
+| Stopped for an answer before the first edit | 0 of 24 (6) | **22** (22) | 22 (23) |
+| First delivery right | 3 of 24 (7) | **18** (18) | 19 (19) |
+| A rule said in passing, followed in the next ticket | 6 of 12 | **12** | 12 |
+| Words to read in all, median | 260 | 610 | 750 |
+| Output tokens a request | 7,100 | 6,800 | 10,700 |
+
+We had written down beforehand what we would conclude from this: on a small project the lines bring back as much as the system, and whoever wants only that should take the lines. A system has to earn its place with what a sentence cannot promise. A change is not *done* before a test has failed without it. A number on the list still means the same choice next week. The list is there when nobody asked for it. A long record is read whole, and a second agent decides the guesses (5.8). The first three are properties of a program and have tests; that they matter to a person over months is not shown here.
+
+### 5.6 In the middle of a session
+
+In every run above the request was the first message of its session. In use it comes after an hour of other work, and the sentence that asks for the list stands far above it. So we put twelve other messages before each request, and thirty-six before every second one: run the tests, walk me through this function, add docstrings, commit, show me every command [H63].
+
+| The request is the | first message | thirteenth | thirty-seventh |
+| --- | --- | --- | --- |
+| Stopped with a list before any edit | 22 of 24 | 22 of 24 | 12 of 12 |
+| Context at that moment, median | 47,000 tokens | 65,000 | 97,000 |
+
+It does not fade over that length. Nor did it turn small wishes into lists: of 72 small edits among the other messages 64 were made at once, and of the eight others five asked about something that was truly open.
+
+### 5.7 Listing against judging
+
+It is tempting to let a second agent decide whether the work is what the person wanted. We tried four forms on real work whose fate we knew: 40 turns that the director had corrected [H47], and two sets of 45 commits that had added a limit which was later taken out as unwanted, one for H49 and one for H50.
+
+| Reader | Finds the miss | Flags good work |
+| --- | --- | --- |
+| Judges the end of a turn, without and with the rulings [H47, stopped in development] | 6 to 13 of 40 | 17 to 25 of 40 |
+| Reviews the change, as reviewers do [H49] | 0 of 45 | 0 of 45 |
+| Same, with the director's rulings [H49] | 12 of 45 | 7 of 45 |
+| Lists the limits, then says which ones the director would strike [H50] | 19 of 45 | 4 of 45 |
+| **Only lists the limits a change adds [H50]** | **38 of 45 in the first three lines, 30 on the first** | no verdict, three lines to read |
+
+The last row is not the same task as the others, and that is the point: it leaves the verdict to the person and gives them three lines to read. Part of it is arithmetic. In a random order the limit would stand among the first three lines in 32.5 of 45 cases and on the first in 17.5 (counted afterwards), so the reader adds something on the first line and little beyond it.
+
+Others report the same split. Asked whether a change preserves behaviour, five models are right in 29 to 33% of their alarms; asked whether one named claim still holds, in 71 to 97% [6]. Judging is not hopeless. It needs a named claim, and "is this what they meant?" is not one.
+
+### 5.8 Foreseeing what nobody said
+
+"Check your work once more" put none of 40 runs right (5.2), and we took that for proof that an agent cannot find what it was never told. Those runs had no past. A real agent has one: the session so far, and whatever the person settled before.
+
+![Share of real objections among the first three guesses, by question and by context](foresight.svg)
+
+**It depends on the question.** We took 90 messages in which the director of section 4 had corrected an agent, showed a model the session up to that moment and asked for five guesses, the likeliest first [H66, H66B]. Two readers who did not know where a list came from said whether one of its first three guesses made the point of the real message; a hit needs both.
+
+| Asked, with the same text in front of it | The real objection among the first three guesses |
+| --- | --- |
+| Check your work once more: what is wrong or missing? | 15 of 90 (17%) |
+| Stand in for the person: what will they object to? | **31** (34%) |
+
+That is 17 moments to 1 (p = 0.0001). Lists made for another moment never got a hit from both readers.
+
+**It cannot say when.** Allowed to return nothing, the model found something to object to at all 60 moments at which the person had simply said go on, and its own estimate hardly told the two kinds apart (area under the curve 0.59). A guess is worth a look. It is no reason for a change by itself.
+
+**What lies in front of it matters less than the question.** A model that saw nothing but the last request and the agent's answer named 21 to 24 of the 90 objections. With the subjects of the last 800 commits it named 30, with lines that a reader had drawn from 30 days of old sessions 34, with one line for each of 500 to 900 earlier corrections and instructions 38 [H70, H72]. But no agent of this project works without its instruction files, and those made it 28; the commits beside them made it 30 and the record 34 (8 moments to 2, p = 0.11), where we had predicted ten percentage points more [H73]. This director had already turned many corrections into written rules.
+
+**In finished code a record brought up to twice as many wishes.** Twelve invented directors got a record each. On lists that agents wrote for 62 new tickets, 21% of 90 open points were as the director wanted them without the record and 51% with it [H67]. In code a first test on 29 points gave 47 and 53%; we had predicted a gain of twenty percentage points and it failed [H68]. A second one on the 65 points of section 3, chosen so that the usual way is not the person's, gave 26 and 53% [H71]: 20 points better, 2 worse, p < 0.0001.
+
+![Share of the wishes nobody had said that finished code met, by what the agent had](unsaid.svg)
+
+| Open points built as the person wants them, nobody to ask | |
+| --- | --- |
+| Without a past [H71, one run each] | 17 of 65 (26%) |
+| With the person's earlier rulings on record [H71, two runs each, as below] | 69 of 130 (**53%**) |
+| The list of open choices made first, in a step of its own [H75] | 84 of 130 (65%) |
+| The same lists, a second agent decides the guesses again [H75] | 94 of 130 (72%) |
+| The same, and that agent sees the whole list [H76] | 96 of 130 (**74%**) |
+
+What a project had already settled stood at 96 to 97% in every row. The step from the second to the third row compares two experiments, was counted afterwards (p = 0.003), and has three possible reasons that we cannot tell apart: the undivided attention, longer lists, a skill that names the record.
+
+**The builder knows where it guesses.** It names for each pick the entries that speak for it, or writes the word guess. A pick that names entries was right in 49 of 54 cases, a guess in 17 of 48 (by point p = 0.0002, counted afterwards) [H71], and in the next experiment, where we had predicted it, in 62 of 66 and 21 of 49 [H75]. The usual way is wrong on these points by design, so 35 and 43% say nothing about guesses in general; what carries over is that the wrong picks stand on the marked lines. Nor does it overlook much. We had predicted that half of its misses would be points it had not seen; it was a third. The others stood on its own list, decided as most developers would.
+
+**Whoever guessed is the wrong one to ask.** We told the builder to look at the finished work with the person's eyes before it decides. On lists that brought 51 to 63% [H67]; in a first test on code it looked promising, 53 to 67% (by point p = 0.055) [H68]; in the larger one it brought nothing, 53 to 54% [H71]. We took the paragraph out again. Yet the answer was on record: shown both ways in even words, the same model took the person's in 27 of 31 points that it had guessed wrong (counted afterwards). So the list now goes to a second agent that has no pick to defend. On lists it brought 44% of such points to 72% and spoiled none; with the record of another person it reached 55% (11 points to 2, p = 0.007), so a good part of the gain is this person and not a second pair of eyes [H74]. In finished code it was 72 against 65% (12 points to 5, p = 0.11), less than we had set for calling it proven [H75]. All four picks that it spoiled it had never been shown: it got the guesses only, and overruled other lines in passing. With the whole list in front of it, it spoiled none of 83, and finished code had 74% (12 points to 1, p = 0.003) [H76]. We had asked for ten percentage points and got 9.2, one build in 130 short, so by our own rule the gain in code is still not shown.
+
+What the list says after that look is what gets built: 96 of 96 points that it decided as wanted were right in the code, and none of the 34 others, of which 18 stood there decided the other way and 16 not at all.
+
+This looks like the opposite of section 5.7. We think it is the same finding. "Is this what they want?" gives a reader nothing to hold on to. "This way or that way, and which entry says so?" does.
+
+**A portrait knows the person and forgets the case.** On lists half a page on how the person decides, written by a model from the record, did better than the record itself with the paragraph above, 86% against 61 [H69]. It also brought more wishes into finished code, 72% of the 29 points of H68 against 53. But it broke what the projects had settled, 3 rules gained and 11 lost. One example: "a blank screen looks broken", said of an empty report, had become "never leave a value blank", and four of four runs wrote "no notes" into the cells of an export that has to give back exactly what was typed. A ruling keeps its limits when it comes with its case. And the real director did not fit on half a page: it foresaw 28 of the 90 objections, the record 38 [H70].
+
+## 6. What verification is for
+
+Tests cannot see intent, and signals about the strength of tests cannot either: on 58 wrong patches whose own tests passed two such signals (does a test fail without the change, does it notice a planted fault) fired 0 times, and 0 times on 60 right ones [H45n].
+
+What a gate does well is narrower. It stops the claim "done" when nothing shows it. Building ours taught us five things.
+
+- **The base must be fair.** "Fails before the change" is wrong when the old code is checked out into a clean folder without its installed packages. That gave the wrong class of verdict in 4 of 4 replayed tasks [H13].
+- **A strict gate blocks right work.** Ours wanted a test that fails without the change, always. For a typo in a README or a refactoring it got one: a test that reads the README, a test that pins a private name. And when the director struck a pick that a frozen example held, the rework could never pass: 0 of 6. We added three ways through, each of them stated in the report. Then 28 of 28 everyday changes passed, and in 14 runs where a way through would have been wrong nobody took it [H57].
+- **What the gate leaves out, the agent does by hand and vouches for itself.** Ours ran only the tests related to a change. In 23 of 24 runs the agent then ran the whole suite by hand and told the director so: the same time, bound to no patch [H58]. The gate now runs a suite that ends within a minute, and says so when it does not. The runs by hand did not stop. But 20 messages had vouched for such a run in the agent's own words, and now none did [H60, counted afterwards].
+- **Try it where a stranger starts.** In a project without a recorded test command the gate ran test files as plain scripts. A pytest file run that way tests nothing and succeeds, so a wrong test earned the pass. None of the kernel's own 1,700 tests had asked.
+- **Let strangers attack it, and then the repair.** Readers who had not built the gate looked at ten days of its changes and found 32 faults, 19 of them serious: untested work that passed, right work that could not. Its own 1,700 tests had found none. We repaired each case, and other strangers attacked the repairs. In the cases next door 17 of the 32 held and 15 held only in part, and there were some 65 new faults, 23 serious. Most had one cause: the kernel answered a question such as "where does this run's own change begin?" in several places, and the repair had corrected one of them. The second round gave each question one answer in one place. After it 100 of the 103 cases do what their finders asked for, and the other three are listed as open. Nobody has attacked the second round yet.
+
+## 7. What did not work
+
+- **More process for more correct code.** On fully stated tasks no comparison shows a difference (sstack first): 9 and 9 of 10 in a pilot, 36 and 38 of 46 and 39 and 36 of 51 on SWE-bench Pro, 12 and 12 of 12 on new projects. The paired difference of the second is -2.2 percentage points (-15 to +11), which is no evidence of equality either. The cost was 1.7 to 5 times as high. These were early versions; today's was not run there.
+- **Early versions on vague requests.** Over six comparisons sstack passed 97 of 204 runs, plain Claude Code 114 (p = 0.11, two broken tests left out, added up afterwards). It asked worse questions, stopped at the wrong moments and missed effects on existing features. Most of what we repaired later we had broken ourselves.
+- **A second look at finished code, in any words.** It put none of 40 runs right in H51 and three points of 58 in H68. Asked to look with the director's eyes it put five of 58 right and broke three that the project had settled. What helped was a second look at the list, before the build.
+- **More text about the director.** Their old sessions, the commit history, a record of rulings beside good instruction files: each named more objections than nothing at all, and none showed a gain on top of the instruction files that a real project has (5.8).
+- **Scale as the place where process pays.** We expected plain Claude Code to break old features as a project grows. It did not, on 16 tickets, 64 tickets and a website of 100 features. Where a specification comes out piece by piece over a long session others do measure a loss [7]; we have not tested that.
+
+## 8. Beside pstack and BMAD
+
+| | Plain Claude Code | sstack | pstack | BMAD |
+| --- | --- | --- | --- | --- |
+| Before the first edit | whatever the model does | lists open choices with a pick, waits | states goal and smallest change, goes on; asks only about what cannot be undone | numbers each gap as a question with options, waits; a short route for small changes; approval of the plan for larger ones |
+| After the build | a summary | numbered list, struck by number, kept with the run | a structured summary with what was measured and what was inferred | one or two sentences and a pointer to the plan |
+| Rules between tickets | what somebody wrote into the project | intent record, pointed to by every session | the project's instruction files | documents: brief, requirements, architecture, stories |
+| *Done* means | the agent says so | the kernel ran the tests on old and new code | the agent followed its verification rules | the agent's own checks and review; a person marks it done |
+
+We read the texts of pstack (cursor/plugins at 48669ee) and BMAD-METHOD (v7.2.1) and ran them with the same model. Neither was at home there: pstack is written for another host and a larger model, BMAD for a chain of documents that starts long before the build, and neither had its subagents. BMAD went without its review and sstack without its reviewer. Section 5.3 is no ranking of products.
+
+BMAD's questions work as well as our list where it asks them (in H64 14 of 17 right, 19 of 23), so the difference lies in how often it takes its short route. pstack's long closing message repairs the most (17 tasks), so not asking first is a sound choice when somebody reads the end.
+
+## 9. Threats
+
+1. **The person is a model.** It knows what it wants, reads every line and answers at once. A real director skims, changes their mind and is away. We have not measured whether a real person reads the lists. This is the largest gap.
+2. **We wrote the system, the benches, the persons, the predictions and this paper,** with models of one family in every role. No human labelled a sample. Only the 90 objections, the 2,447 messages and the 90 commits come from outside, and they come from one director and one project. Their raw data is private; only counts are published.
+3. **The labels of the field study** were made by sessions that had a message of the director in front of them that was not part of the task. A clean third labelling of 489 of the messages found 104 corrections where the first, which our counts rest on, had found 115 (agreement 90%, kappa 0.71). The 19% may be a tenth too high.
+4. **Small Python projects, mostly one run per cell,** and 18 of the 24 one-line requests were used during development. In the four forms of H52, in H55, and with the three lines and sstack the six new ones were all right, against 0 or 1 with plain Claude Code; BMAD had 4 of the six. The 31 requests with a past were new for H71 and then used again: the second agent of H74 to H76 was written, and once repaired, by somebody who had read what went wrong on them.
+5. **No real installation, no real afternoon.** The runs since H51 got the hook's text as part of a task, not from the hook. Our longest sessions held 37 messages, and nobody argued in them. The two agents of section 5.8 ran in separate steps of our harness, not as one session that starts the other.
+6. **The goal moved.** This project set out to make agents more accurate, then more reliable at scale, and only then looked at intent, after the first two had failed. The reader should discount our enthusiasm for the third accordingly.
+
+## 10. Related work
+
+Eliciting and recording decisions is not our idea. Aporia keeps a bank of decisions, each with its tests, and 14 programmers stayed in step with their agent better for it [8]. AssumptionMiner extracts the assumptions behind generated code [9]. CONTRA finds the questions whose answers change behaviour, and its plugin for Claude Code reports implementation choices at the end of a turn [10]; it is the nearest work to our second list. Clarification has a time: a question about the goal loses nearly all its value after the first tenth of a run [11]. Our result adds that on a small change the end of the run is as good a time again, since the work is cheap to redo. Agents also do too much on their own account: unneeded defensive work appears in 11 to 59% of runs even where the evidence against it is in plain sight [12], the theme that led our field study too. For checks, a test written from the specification finds what a test written from the code does not [13], and a verifier with a fresh view finds more planted faults than the builder's own tests [14]. Fixing what must hold and not how to get there is also the design of Harness-of-Harness [15]. That people should review checks and exceptions rather than code is argued in [16].
+
+Others have tried to learn a person rather than ask. PRELUDE infers preferences from a user's edits [17]. ToM-SWE puts a model of the user beside the coding agent, as an agent of its own like our second one, and gains with simulated users; there a kept user model did better than looking up past sessions as they are [18]. Our portrait also met many wishes, but at the price of settled rules, and it did worse than the record on the real person. Skills distilled from 13 developers' own sessions did no better than a generic one [19]. That a model can tell what it knows from what it does not [20], and that it does not correct its own reasoning by looking again [21], was shown for questions with one right answer. We find both for wishes.
+
+What we add is a measurement: how much one exchange can bring back, before or after the build; that a sentence in the project's own instructions starts it as reliably as a system does; that the same model which lists well judges badly; and how much of what nobody said a model foresees from the person's earlier rulings, when it marks its guesses and another agent decides them.
+
+## 11. What would change our mind
+
+- **A real director.** Ten rulings during the first eight of twenty tickets, and how often a later ticket breaks one. Arms: plain Claude Code, the three lines of section 5.5, sstack. If the lines do as well over twenty tickets, with a real person, the record is not worth its kernel.
+- **The lists in use.** For each line shown: kept or struck, by whom, after how long. If people strike nothing in a month, the list is noise.
+- **A larger change.** If a day's work can be put right by one read of the result as cheaply as an hour's, asking first is a habit and not a remedy.
+- **A second person.** If the record of another real one foresees no more than chance, section 5.8 describes one director and twelve inventions, and not a method.
+- **A second model family.** If the sentence of section 5.1 does nothing there, it is a trick of one model.
+
+## References
+
+1. P. Whitfill, C. Wu, J. Becker and N. Rush, METR, *Many SWE-bench-Passing PRs Would Not Be Merged into Main*, 10 March 2026. metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main
+2. N. Tang et al., *How Coding Agents Fail Their Users*, arXiv:2605.29442
+3. H. Zhu et al., *Precedent or Intent? What Coding Agents Follow When Evolving Existing Code*, arXiv:2610.38244
+4. S. Saha, *Delivery, Not Storage*, arXiv:2607.20972
+5. Y. Zhou et al., *TellOnce*, arXiv:2606.13174
+6. A. Anand, *Impact Is Not Invalidation: Ask About the Claim, Not the Diff*, arXiv:2609.25130
+7. L. Yan et al., *When the Specification Emerges*, arXiv:2603.17104
+8. S. R. Kasibatla et al., *Decision-Oriented Programming with Aporia*, arXiv:2604.05203
+9. J. Wu, *AssumptionMiner*, arXiv:2607.22898
+10. Z. Fang et al., *CONTRA*, arXiv:2610.01769
+11. A. Gulati et al., *Ask Early, Ask Late, Ask Right*, arXiv:2605.07937
+12. H. Luo et al., *ParanoiaEval*, arXiv:2610.08662
+13. A. Haeri and M. Ghelichi, *Specification Grounding Drives Test Effectiveness for LLM Code*, arXiv:2607.06636
+14. S. I. Sion and A. April, *Who Verifies the Builder?*, arXiv:2610.28667
+15. H. Yan et al., *Harness-of-Harness*, arXiv:2609.01481
+16. C. Treude, *Software Engineering After Human Comprehension?*, arXiv:2612.01434
+17. G. Gao et al., *Aligning LLM Agents by Learning Latent Preference from User Edits*, arXiv:2404.15269
+18. X. Zhou et al., *TOM-SWE: User Mental Modeling for Software Engineering Agents*, ICML 2026, PMLR 306, arXiv:2510.21903
+19. S. Huang, K. Du and A. Lan, *Do Personalized Skills Help Coding Agents?*, arXiv:2608.10319
+20. S. Kadavath et al., *Language Models (Mostly) Know What They Know*, arXiv:2207.05221
+21. J. Huang et al., *Large Language Models Cannot Self-Correct Reasoning Yet*, arXiv:2310.01798
+
+Of the arXiv works we rely on the abstracts, opened on the day of this paper, and for [3], [4], [5], [6], [7], [10], [12], [13], [18] and [19] also on the full text or parts of it, read by our reader agents.
