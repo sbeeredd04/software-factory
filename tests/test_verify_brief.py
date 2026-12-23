@@ -47,7 +47,14 @@ def test_inconclusive_checks_are_named():
 
 def test_a_pass_names_seal_and_no_failing_list():
     brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate"}, [item("x", "pass")])
-    assert ("Next: factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
+    assert ("then factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
+
+
+def test_a_pass_asks_for_the_choices_before_seal_and_says_how_many_the_run_holds():
+    held = [{"event": "assumption", "detail": {"text": "blue"}}]
+    brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "history": held}, [item("x", "pass")], "advisory", "advisory")
+    asked = brief.index("factory assume t1 --session s <<'TEXT' (1 on the run so far; seal closes the list")
+    assert brief.index("factory:reviewer") < brief.index("factory:limits") < asked < brief.index("factory seal t1")
 
 
 def test_an_advisory_reviewer_is_named_before_seal():

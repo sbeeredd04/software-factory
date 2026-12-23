@@ -7,7 +7,7 @@ line has a number, and `factory strike` (strike.py) takes a line back by that nu
 Class-I actions are never assumed: they are asked (factory authority show).
 
 The words come on stdin: in double quotes on the command line a shell would run what stands between
-backticks, and its output would be published.
+backticks, and its output would be published. Several choices go in one call, a line `- <choice>` each.
 
 With `--limits` it records the limits the change adds and keeps, found by the `factory:limits` reader:
 a refusal, a cap or a fixed choice nobody asked for is an assumption too, listed under its own name
@@ -159,15 +159,27 @@ def _listed(words: str) -> list[str]:
     return [] if found == [NONE] else found
 
 
+def _choices(words: str) -> list[str]:
+    """One choice for each line that starts with a dash, with the lines that carry it on; without a dash, one choice."""
+    found: list[str] = []
+    for line in filter(None, (line.strip() for line in words.split("\n"))):
+        if line.startswith("- ") or not found:
+            found.append(line.removeprefix("- "))
+        else:
+            found[-1] += f" {line}"
+    return [text for text in map(ask.one_line, found) if text]
+
+
 def _assume(args: argparse.Namespace, ctx: Context) -> dict:
     if args.limits:
-        event, detail = LIMITS, {"limits": _listed(given())}
+        events = [(LIMITS, {"limits": _listed(given())})]
     else:
-        event, detail = EVENT, {"text": ask.one_line(given() if args.text is None else args.text)}
-        if not detail["text"]:
+        events = [(EVENT, {"text": text}) for text in _choices(given() if args.text is None else args.text)]
+        if not events:
             raise FactoryError("invalid_assumption", f"give the assumption on standard input: factory assume {args.ticket} "
                                f"--session {args.session} <<'TEXT', the words on the next line, then TEXT")
-    record = runs.log_event(ctx, runs._check_ticket(args.ticket), args.session, event, detail)
+    for event, detail in events:
+        record = runs.log_event(ctx, runs._check_ticket(args.ticket), args.session, event, detail)
     return {"ticket": args.ticket, "assumptions": texts(record), "limits": texts(record, "limits")}
 
 

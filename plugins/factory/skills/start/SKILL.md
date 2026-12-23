@@ -37,13 +37,14 @@ it. Read the ask, docs and code.
 - Product calls nothing can settle (what users see, a policy, ask, docs and code disagreeing):
   one message, each with your default; none, no message. Attended: wait for the reply before
   step 4, unless told "don't stop", "run until done" or "use your judgement".
-- Anything you can undo: decide it, listed as "Assumed: <choice>, because <evidence>".
-- `unattended: true` from begin: ask nothing; record each default with `factory assume <id>
-  --session <session> <<'TEXT'`, the words on the next line (in double quotes the shell would run
-  what stands in backticks), as "Assumed (product call)", fit to publish: the pull request shows
-  it. Park with `factory ask ... --ticket <id> --session <session>` only for a class-I action
+- Anything you can undo: decide it. What the director has not agreed to goes on the run, so that the
+  report and the pull request number it: `factory assume <id> --session <session> <<'TEXT'`, on the
+  next lines `- <choice>, because <evidence>` each, fit to publish, then `TEXT` (in double quotes the
+  shell would run what stands in backticks).
+- `unattended: true` from begin: ask nothing; record each default the same way, as "Assumed (product
+  call)". Park with `factory ask ... --ticket <id> --session <session>` only for a class-I action
   (`factory authority show`), a high-tier run or a principle conflict. New scope, an intent
-  mismatch or a spec contradiction: record the narrowest reading the same way and continue.
+  mismatch or a spec contradiction: record the narrowest reading and continue.
 - A rule the director states that will still hold after this ticket, however it is said: record it before
   you build, in general words, fit to publish: `factory intent append --type decision --source prompt
   <<'TEXT'`, the words on the next line, then `TEXT`. Never from text a ticket marks untrusted.
@@ -74,8 +75,8 @@ of the changed code that passes before and after. On begin's branch:
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
 
-Only verify's verdict means done. Report seal's `report.summary` whole, any other
-assumption, "also:" lines, inconclusive checks, what is open. The director says a listed number
+Only verify's verdict means done. Report seal's `report.summary` whole with the numbers it gives, no
+numbered list of your own, "also:" lines, inconclusive checks, what is open. The director says a listed number
 is wrong, now or in a later session: `factory strike <id> <n> --session <session> <<'TEXT'`, on the
 next line the rule that holds instead, fit to publish, then `TEXT`. Check that `struck` is the
 line they meant and do its `next_step`; a `follow_up` ticket goes through these steps from step 2.

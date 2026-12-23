@@ -8,6 +8,8 @@ failing checks and the next step fit in the first lines whatever an agent cuts.
 
 from __future__ import annotations
 
+from factory_cli import assume
+
 SHOWN = 3
 DETAIL = 160
 HEAD = 56
@@ -54,7 +56,7 @@ def _listed(items: list[str], where: str = "evidence") -> str:
 
 
 def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
-          start: str = "") -> str:
+          start: str = "", recorded: int = 0) -> str:
     if phase == "integrate":
         due = []
         if reviewer == "advisory":
@@ -66,6 +68,9 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
                        " `- <rule> (<file>)` each, with"
                        f" factory assume {ticket} --session {session} --limits <<'LIMITS'; the new list replaces"
                        " the last; if you only took limits out since, record what is left and ask for no other)")
+        due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
+                   f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; seal closes the list, and the director strikes"
+                   " only what it numbers)")
         due.append(f"factory seal {ticket} --session {session}.")
         return f"Next: {', then '.join(due)}"
     if phase == "build":
@@ -109,7 +114,8 @@ def verdict_brief(
         parts.append(hint)
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
-    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start), AGAIN) if text)
+    recorded = len(assume.texts(record))
+    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded), AGAIN) if text)
     return " ".join(parts)
 
 

@@ -25,6 +25,8 @@ number covers the marketplace and every plugin in it.
 - A change with no test to write passes, and the report says so (pending director sign-off): one that touches only
   documentation, and one the agent verifies with `--same-behaviour`, which needs a test of the changed code that passes
   before and after and is a numbered line the director can strike.
+- One numbered list of choices: `factory assume` takes several at once, a line `- <choice>` each, and verify's brief asks for them before
+  seal. Agents used to put half of their choices in the closing message only, under numbers that `factory strike` does not know.
 - A check that hits a time limit of five minutes or less gets a second try before the run parks on it.
 - An unattended session can no longer answer a parked question or give a run a new attempt budget; the director does.
 - `factory intent append` reads the entry from standard input when `--text` is left out, and `factory:start` records a rule

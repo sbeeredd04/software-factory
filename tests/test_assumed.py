@@ -164,6 +164,12 @@ def test_an_assumption_comes_on_standard_input_as_it_is_written(cli, project: Pa
     assert (code, data["error"]["code"]) == (1, "invalid_assumption")
 
 
+def test_several_choices_go_in_one_call_a_dash_in_front_of_each(cli, project: Path):
+    built(cli, project)
+    code, data, _ = cli(project, "assume", TICKET, "--session", SESSION, stdin="- the fee is 5 euros,\n  as in the README\n- no refund\n")
+    assert (code, data["assumptions"]) == (0, ["the fee is 5 euros, as in the README", "no refund"])
+
+
 @pytest.mark.parametrize("folder", ["plugins/factory/skills", "plugins/factory/factory_cli", "plugins/factory/agents"])
 def test_nothing_tells_the_agent_to_put_an_assumption_in_double_quotes(folder: str):
     for path in sorted((REPO / folder).rglob("*")):
