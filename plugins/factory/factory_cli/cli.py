@@ -22,7 +22,6 @@ AREA_NAMES = (
     "diagnose", "profile", "audit", "principle_checks", "findings", "ask", "authority", "queue", "preflight", "assume", "strike",
     "retire", "autopilot",
 )
-_INTERNAL = (OSError, KeyError, TypeError, ValueError)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -106,16 +105,13 @@ def main(argv: list[str]) -> int:
         project = resolve_project(args.project)
         ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project))
         result = handler(args, ctx)
+        answer = "" if result is None else dumps(result)
     except FactoryError as exc:
         sys.stdout.write(dumps({"error": {"code": exc.code, "message": exc.message}}))
         return 1
-    except OSError as exc:
-        code = "disk_full" if exc.errno == errno.ENOSPC else "internal"
+    except Exception as exc:  # never a traceback (AD-4)
+        code = "disk_full" if isinstance(exc, OSError) and exc.errno == errno.ENOSPC else "internal"
         sys.stdout.write(dumps({"error": {"code": code, "message": f"{type(exc).__name__}: {exc}"}}))
         return 1
-    except _INTERNAL as exc:
-        sys.stdout.write(dumps({"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}}))
-        return 1
-    if result is not None:
-        sys.stdout.write(dumps(result))
+    sys.stdout.write(answer)
     return 0

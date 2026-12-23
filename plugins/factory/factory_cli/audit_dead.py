@@ -22,18 +22,13 @@ import ast
 import re
 from pathlib import Path
 
-from factory_cli import audit_dead_js, facts
+from factory_cli import audit_dead_js, facts, fair_base
 
 PACKAGING = ("pyproject.toml", "setup.cfg", "setup.py")
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Pipfile.lock", "bun.lockb"}
 PLAIN_BASES = {"object", "ABC", "Protocol", "Generic", "NamedTuple", "TypedDict", "Enum", "IntEnum", "StrEnum"}
 PLAIN_DECORATORS = {"staticmethod", "classmethod", "property", "cached_property", "abstractmethod", "override"}
 HOOKS = re.compile(r"\A(?:visit_|generic_visit\Z|do_[A-Z]|setUp|tearDown|test)")
-
-
-def _is_test(rel: str) -> bool:
-    name = Path(rel).name
-    return name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py" or "/tests/" in f"/{rel}"
 
 
 def _module_name(rel: str) -> str:
@@ -190,7 +185,7 @@ def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     packaging = " ".join(facts.read_text(project / p) or "" for p in PACKAGING)
     dead, doubt = [], []
     for rel, tree in trees.items():
-        if _is_test(rel):
+        if fair_base.testish(rel):
             continue
         exported = _all_names(tree)
         for node, reason in _definitions(tree, local_classes):

@@ -86,6 +86,15 @@ def test_a_text_file_git_is_told_not_to_show_is_read_all_the_same(project: Path)
     assert principle_checks.grep(project, base, {"grep": r"eval\("}) == ["gen/a b.py:2", "gen/new.py:1"]
 
 
+@pytest.mark.parametrize(("name", "text"), [("release notes.md", "y\n"), ("Makefile", "\tpytest\n")], ids=["in a name", "in a line"])
+def test_a_change_that_holds_one_tab_is_read_to_its_end(project: Path, name: str, text: str):
+    """Git ends a name that holds a space with a tab. The one tab was taken for a renamed file, whose names never came."""
+    base = committed(project, {"a.py": "x\n"})
+    write(project, {name: text})
+    git(project, "add", "-A")
+    assert principle_checks.added_lines(project, base) == [(name, 1, text.rstrip("\n"))]
+
+
 def test_many_files_git_is_told_not_to_show_do_not_break_the_command_line(project: Path, monkeypatch: pytest.MonkeyPatch):
     base = committed(project, {".gitattributes": "gen/* -diff\n"})
     write(project, {f"gen/{n:03d}.py": f"x{n}\n" for n in range(25)})
@@ -114,6 +123,15 @@ def test_a_renamed_file_counts_whole_unless_renames_are_followed(project: Path):
     write(project, {"b.py": OLD + "new 13\n"})
     assert len(principle_checks.added_lines(project, base)) == 13
     assert principle_checks.added_lines(project, base, renames=True) == [("b.py", 13, "new 13")]
+
+
+def test_a_project_in_a_folder_of_the_repository_is_read_by_its_own_names(project: Path):
+    """Its .factory/ is no part of the change, and a scope such as src/*.py counts from the project."""
+    base = committed(project, {".gitattributes": "*.sql -diff\n", "app/src/a.py": "x\n", "app/src/b.sql": "x\n"})
+    write(project, {"app/src/a.py": "x\nprint(1)\n", "app/src/b.sql": "x\nprint(2)\n", "app/.factory/intent/log.jsonl": "print(3)\n"})
+    git(project, "add", "-A")
+    assert principle_checks.added_lines(project / "app", base) == [("src/a.py", 2, "print(1)"), ("src/b.sql", 2, "print(2)")]
+    assert principle_checks.grep(project / "app", base, {"grep": r"\bprint\(", "scope": ["src/*.py"]}) == ["src/a.py:2"]
 
 
 def test_a_blocking_check_sees_a_match_whatever_the_name_or_the_settings(project: Path):

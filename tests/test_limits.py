@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
-from factory_cli import assume
+from factory_cli import assume, principle_checks
 from factory_cli.common import Context
 from factory_cli.verify_brief import verdict_brief
 from factory_cli.verify_judge import _limits
@@ -114,6 +114,17 @@ def test_a_project_with_only_main_counts_its_own_lines_too(cli, project: Path):
 
 def test_a_change_git_cannot_show_asks_for_the_list_and_never_stops_verify(project: Path):
     assert _limits(Context(project=project, plugin_root=PLUGIN), {"base_sha": "0" * 40}) == ("advisory", "0" * 40)
+
+
+def test_no_error_while_the_limits_are_counted_costs_the_verdict(project: Path, monkeypatch: pytest.MonkeyPatch):
+    """The verdict is on the run by then: a crash would lose the answer, and verify may not run again."""
+    monkeypatch.setattr(principle_checks, "added_lines", lambda *_, **__: next(iter(())))
+    assert _limits(Context(project=project, plugin_root=PLUGIN), {"base_sha": "0" * 40})[0] == "advisory"
+
+
+def test_verify_answers_when_a_new_file_has_a_space_in_its_name(cli, project: Path):
+    data = verified(cli, project, {"release notes.md": "n\n"})
+    assert (data["verdict"], data["phase"], data["limits"]) == ("pass", "integrate", "skipped")
 
 
 def test_verify_answers_when_the_project_names_a_converter_that_fails(cli, project: Path):

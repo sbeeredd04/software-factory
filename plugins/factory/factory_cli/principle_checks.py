@@ -29,8 +29,10 @@ from factory_cli.verify_shell import clip, item, run_shell
 CHECKS = "profile/principle-checks.json"
 BREAKS = "profile/breaks"
 PREFIX = "principle "
-# What git prints must not depend on the user's settings: no color, converter, driver or prefix of their own.
-_DIFF = ("--literal-pathspecs", "-c", "core.quotePath=true", "diff", "-U0", "--no-color", "--no-ext-diff",
+# What git prints must not depend on the user's settings: no color, converter, driver or prefix of their own. -U0 stands
+# only where the lines are wanted, since it prints them after the records of --numstat too. --relative names a file from
+# the project, as a scope and the untracked files do, when the project is a folder of the repository.
+_DIFF = ("--literal-pathspecs", "-c", "core.quotePath=true", "diff", "--relative", "--no-color", "--no-ext-diff",
          "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/")
 NAMES = 500  # paths on one git command line: a vendored folder can hold more than the system allows
 _HUNK = re.compile(rb"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
@@ -95,9 +97,9 @@ def _unshown(tree: Path, base: str, renamed: str) -> Iterator[list[str]]:
 
 def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, str]]:
     renamed = "-M" if renames else "--no-renames"
-    yield from _added(_git(tree, *_DIFF, renamed, base, "--"))
+    yield from _added(_git(tree, *_DIFF, "-U0", renamed, base, "--"))
     for names in _unshown(tree, base, renamed):
-        yield from _added(_git(tree, *_DIFF, "--text", renamed, base, "--", *names))
+        yield from _added(_git(tree, *_DIFF, "-U0", "--text", renamed, base, "--", *names))
 
 
 def _added(diff: bytes) -> Iterator[tuple[str, int, str]]:

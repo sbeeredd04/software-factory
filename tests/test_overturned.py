@@ -112,12 +112,30 @@ def test_a_runner_that_cannot_be_aimed_names_the_file(cli, tmp_path: Path):
     assert verified(cli, project)["overturned"] == ["an earlier test no longer holds (web/a.test.js)"]
 
 
+def test_a_file_that_only_gained_a_test_is_not_blamed_for_a_deleted_one(cli, tmp_path: Path):
+    project = repository(tmp_path / "p", "main")
+    write(project, {"app.txt": "old\n", "run.sh": "for f in web/*.test.js; do sh $f || exit 1; done\n",
+                    "web/a.test.js": "grep -q . app.txt\n", "web/b.test.js": "grep -qx old app.txt\n"})
+    for command in (["setup"], ["config", "set-checks", "--test", "sh run.sh"], ["setup", "--commit"]):
+        assert cli(project, *command)[0] == 0
+    assert begin(cli, project)[0] == 0
+    write(project, {"app.txt": "new\n", "web/a.test.js": "grep -q . app.txt\ngrep -qx new app.txt\n", "web/b.test.js": None})
+    assert verified(cli, project)["overturned"] == ["an earlier test no longer holds (web/b.test.js)"]
+
+
 def test_a_run_that_does_not_end_is_said_and_does_not_touch_the_verdict(cli, shop: Path, monkeypatch: pytest.MonkeyPatch):
     write(shop, {"price.py": FLAT, "tests/test_price.py": HEAD + TWELVE % 1200})
     base = _Base(Context(project=shop, plugin_root=PLUGIN), "t1", git(shop, "rev-parse", "HEAD~1"))
     monkeypatch.setattr(overturned, "run_shell", lambda *_: {"result": "error", "code": None, "detail": "timeout after 1s"})
     assert overturned.found(base, ["python3 -m pytest -q"], 1) == ([], False)
     assert (shop / "price.py").read_text(encoding="utf-8") == FLAT
+
+
+def test_no_error_while_the_tests_are_compared_costs_the_verdict(shop: Path, monkeypatch: pytest.MonkeyPatch):
+    write(shop, {"price.py": FLAT, "tests/test_price.py": HEAD + TWELVE % 1200})
+    base = _Base(Context(project=shop, plugin_root=PLUGIN), "t1", git(shop, "rev-parse", "HEAD~1"))
+    monkeypatch.setattr(overturned, "_planned", lambda *_: next(iter(())))
+    assert overturned.found(base, ["python3 -m pytest -q"], 1) == ([], False)
 
 
 def test_the_report_and_the_pull_request_say_when_nothing_was_compared():

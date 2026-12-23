@@ -3,10 +3,13 @@ errors as JSON (ARCHITECTURE.md AD-4, AD-11)."""
 
 from __future__ import annotations
 
+import json
+import subprocess
 from pathlib import Path
 
 import pytest
 
+from factory_cli import cli as kernel
 from test_setup import DEFAULTS, ok, settings
 
 SHIPPED = DEFAULTS["permissions"]
@@ -119,6 +122,17 @@ def test_os_error_reported_as_internal(cli, project):
     (project / ".factory" / "intent").write_text("not a directory", encoding="utf-8")
     code, data, _ = cli(project, "intent", "append", "--type", "note", "--text", "x")
     assert code == 1 and data["error"]["code"] == "internal"
+
+
+@pytest.mark.parametrize("error", [RuntimeError("generator raised StopIteration"), AttributeError("x"), IndexError("x"),
+                                   subprocess.CalledProcessError(1, ["git"])], ids=lambda error: type(error).__name__)
+def test_any_python_error_is_reported_as_internal_and_never_as_a_traceback(monkeypatch, capsys, error):
+    def broken(_project):
+        raise error
+    monkeypatch.setattr(kernel, "resolve_project", broken)
+    assert kernel.main(["status"]) == 1
+    said = json.loads(capsys.readouterr().out)["error"]
+    assert said["code"] == "internal" and type(error).__name__ in said["message"]
 
 
 # ---------- the session marks stay out of git ----------

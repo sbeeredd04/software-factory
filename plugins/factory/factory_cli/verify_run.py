@@ -41,13 +41,12 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _needs_discrimination, _outcome, _own_start, _regression, _repro_commands, _repro_judge,
-    _reproduction, _reviewer, _testish, _without_runner,
+    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _own_start, _regression, _repro_commands, _repro_judge,
+    _reproduction, _reviewer, _without_runner,
 )
 
 
 FALLBACK = "scope fell back to the configured command (this runner cannot be aimed at files)"
-
 
 
 def _narrowed(
@@ -99,7 +98,20 @@ def _narrowed(
     return judge(command, before, after)
 
 
-# Files a test runner collects by name. A data file under tests/ is not a test to run.
+def _sides(command: str, commands: list[str], before: Callable[[str], dict], project: Path, timeout: int,
+           wholes: dict[str, dict]) -> tuple[str, dict, dict] | None:
+    """(command, its run before, its run on the change) to judge. For a pytest run of one file that is red and names no
+    failing test, the recorded command stands in, whole on both sides, when it is green on the change: a red whole run
+    proves nothing, so the failure of the file stands. None when that whole run was judged already, for another file."""
+    first, after = before(command), run_shell(command, project, timeout)
+    recorded = _names_no_test(command, commands, after)
+    if not recorded:
+        return command, first, after
+    judged = recorded in wholes
+    whole = wholes.setdefault(recorded, {} if judged else run_shell(recorded, project, timeout))
+    if whole["code"] != 0:
+        return command, first, after
+    return None if judged else (recorded, before(recorded), whole)
 
 
 def _change_test_evidence(
@@ -114,20 +126,21 @@ def _change_test_evidence(
     files = _change_tests(ctx.project, base.sha)
     if not files:
         return []
-    planned = _repro_commands(commands, files, ctx.project) if commands else [
-        f"python3 {path}" for path in files if path.endswith(".py")
-    ]
-    missed = _without_runner(commands, files) if commands else []
+    planned = _repro_commands(commands, files, ctx.project)
+    missed = _without_runner(commands, files)
     evidence = [_item("change-test", "", "skipped", f"no configured test command runs {', '.join(missed[:3])}; factory config "
                       "set-checks --test names one for each language")] if missed else []
+    wholes: dict[str, dict] = {}
     for command in planned:
         whole = _go_whole(command)
         if whole:
             evidence.append(_narrowed("change-test", command, whole, base, timeout, _judge_change))
             continue
+        sides = _sides(command, commands, lambda run: base.run(run, timeout), ctx.project, timeout, wholes)
+        if sides is None:
+            continue
+        command, before, after = sides
         is_suite = command in commands and not any(path in command for path in files)
-        before = base.run(command, timeout)
-        after = run_shell(command, ctx.project, timeout)
         judged = _judge_change(command, before, after, is_suite)
         if is_suite:
             head_runs[command] = after
@@ -152,11 +165,13 @@ def _bug_repro(
         return []
     sha = _reproduction(ctx.project, base_sha, ticket)
     if sha is None:
+        if proof.documentation(ctx.project, base_sha):
+            return []  # a slip in a document has no test to reproduce it: proof.absent says that only documentation changed
         if have_examples:
             return [_item("bug-repro", "", "skipped", "frozen examples are the discriminating check")]
         return [_item("bug-repro", "", "fail", "no reproduction commit")]
     files = _commit_files(ctx.project, sha)
-    leaked = [path for path in files if not _testish(path)]
+    leaked = [path for path in files if not path.startswith(".factory/") and not fair_base.testish(path)]
     evidence = []
     if leaked:
         evidence.append(_item(
@@ -167,14 +182,15 @@ def _bug_repro(
     if not planned:
         evidence.append(_item("bug-repro", "", "fail", "reproduction commit adds no test to run"))
         return evidence
+    wholes: dict[str, dict] = {}
     for command in _repro_commands(commands, files, ctx.project):
         whole = _go_whole(command)
         if whole:
             evidence.append(_narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha))
             continue
-        before = base.run(command, timeout, keep_tests=False, sha=sha)
-        after = run_shell(command, ctx.project, timeout)
-        evidence.append(_repro_judge(command, before, after))
+        sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
+        if sides is not None:
+            evidence.append(_repro_judge(*sides))
     return evidence
 
 

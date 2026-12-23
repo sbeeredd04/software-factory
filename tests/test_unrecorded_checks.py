@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from conftest import git
+from factory_cli import facts
 from test_first_run import begin
 from test_overturned import write
 
@@ -46,9 +47,35 @@ def test_a_python_test_is_run_by_its_runner(cli, fresh: Path, style: str, expect
     assert verify(cli, fresh, {"sums.py": ADD, "test_sums.py": style.format(expected)})["verdict"] == verdict
 
 
-def test_a_file_of_bare_asserts_is_still_run_as_a_script(cli, fresh: Path):
-    """No runner collects it, so it stays the plain script it is."""
-    assert verify(cli, fresh, {"sums.py": ADD, "test_sums.py": "from sums import add\n\nassert add(1, 2) == 3\n"})["verdict"] == "pass"
+@pytest.mark.parametrize("name", ["test_sums.py", "check scripts/test_sums.py"])
+def test_a_file_of_bare_asserts_is_still_run_as_a_script(cli, fresh: Path, name: str):
+    """No runner collects it, so it stays the plain script it is, also in a folder whose name holds a space."""
+    script = "import sys\n\nsys.path.insert(0, '.')\nfrom sums import add\n\nassert add(1, 2) == 3\n"
+    assert verify(cli, fresh, {"sums.py": ADD, name: script})["verdict"] == "pass"
+
+
+@pytest.mark.parametrize(("files", "commands"), [
+    ({"test_a.py": UNITTEST_STYLE}, ["python3 -m unittest discover -s ."]),
+    ({"sums_test.py": UNITTEST_STYLE}, ["python3 -m unittest discover -s . -p '*_test.py'"]),
+    ({"tests/test_a.py": UNITTEST_STYLE, "tests/b_test.py": UNITTEST_STYLE},
+     ["python3 -m unittest discover -s tests -p '*_test.py'", "python3 -m unittest discover -s tests"]),
+    ({"tests/test_a.py": UNITTEST_STYLE, "tests/test_b.py": PYTEST_STYLE}, ["python3 -m pytest -q"]),
+    ({"tests/test_a.py": "import unittest\n\n\nclass A(unittest.TestCase):\n    pass\n\n\ndef test_b():\n    pass\n"}, ["python3 -m pytest -q"]),
+    ({"test_a.py": "assert True\n"}, []),
+])
+def test_the_runner_is_the_one_that_sees_every_test_of_the_project(project: Path, files: dict[str, str], commands: list[str]):
+    """Chosen by the first test file, unittest never ran a test function in a second one, nor a TestCase in sums_test.py."""
+    write(project, files)
+    assert facts.test_commands(project) == commands
+
+
+@pytest.mark.parametrize(("name", "old", "new"),
+                         [("sums_test.py", UNITTEST_STYLE, UNITTEST_STYLE), ("tests/test_sub.py", UNITTEST_STYLE, PYTEST_STYLE)],
+                         ids=["a TestCase in sums_test.py", "a test function beside an older TestCase"])
+def test_a_wrong_change_with_a_red_test_does_not_pass_under_any_name_or_style(cli, fresh: Path, name: str, old: str, new: str):
+    """python3 sums_test.py runs no test and ends with 0, and unittest does not see a test function: both earned the pass."""
+    write(fresh, {"sums.py": ADD, ".gitignore": "__pycache__/\n", "tests/test_add.py" if "/" in name else "add_test.py": old.format(3)})
+    assert verify(cli, fresh, {"sums.py": ADD.replace("a + b", "a - b"), name: new.format(3)})["verdict"] == "fail"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")

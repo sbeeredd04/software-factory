@@ -138,8 +138,10 @@ def parse_time(value: str) -> datetime:
 
 
 def dumps(doc: Any) -> str:
-    """Canonical JSON: 2-space indent, sorted keys, trailing newline."""
-    return json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    """Canonical JSON: 2-space indent, sorted keys, trailing newline. A byte of a file name that is no UTF-8 is escaped, so the
+    text can always be written and gives the name back."""
+    text = json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False)
+    return text.encode("utf-8", "backslashreplace").decode("utf-8") + "\n"
 
 
 def _planted_fault(path: Path) -> None:

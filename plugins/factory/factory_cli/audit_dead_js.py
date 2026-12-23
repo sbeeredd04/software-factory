@@ -31,8 +31,8 @@ EXPORTS = re.compile(r"\bmodule\.exports\b|\bexports\.\w|^\s*export\s", re.M)
 SPECIFIER = re.compile(r"(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*|^\s*import\s+)(['\"`])([^'\"`]+)\1", re.M)
 BUILT_IMPORT = re.compile(r"\b(?:import|require)\s*\(\s*(?:(['\"])([^'\"]*)\1\s*\+|`([^`$]*)\$\{)")
 BUILT_KEY = re.compile(r"\[\s*(?:(['\"])([\w$]+)\1\s*\+|`([\w$]+)\$\{)")
-ENTRY = re.compile(r"(?:\A|/)(?:index|main|server|app|cli)\.[cm]?[jt]sx?\Z|\.config\.[cm]?[jt]s\Z|\.(?:test|spec|stories)\.|"
-                   r"(?:\A|/)(?:__tests__|tests?|bin|scripts|pages|app|routes|public|e2e)/")
+ENTRY = re.compile(r"(?:\A|/)(?:index|main|server|app|cli)\.[cm]?[jt]sx?\Z|\.config\.[cm]?[jt]s\Z|\.stories\.|"
+                   r"(?:\A|/)(?:bin|scripts|pages|app|routes|public|e2e)/")
 
 
 def strip_comments(text: str) -> str:
@@ -109,7 +109,7 @@ def collect(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     for rel, text in texts.items():
         in_dynamic = any(rel.startswith(d) or (rel + "/").startswith(d) for d in dynamic_dirs)
         named = re.search(rf"(?<![\w.-]){re.escape(Path(rel).name)}\b|{re.escape(rel)}|{re.escape(str(Path(rel).with_suffix('')))}(?![\w-])", entries)
-        is_entry = bool(ENTRY.search(rel) or named)
+        is_entry = bool(ENTRY.search(rel) or facts.is_test(rel) or named)
         if EXPORTS.search(text) and rel not in imported and not is_entry:
             item = {"path": rel, "line": 1, "rule": "unreferenced_module"}
             if in_dynamic:

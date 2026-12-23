@@ -10,28 +10,18 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, config, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, regress,
+    assume, config, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress,
+    verify_scope,
 )
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
 
 _REPRO = "reproduce "
 LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
 _PROMPTS = {"prompt", "prompts"}
+_SCRIPTS = (".py", ".sh")  # what runs by itself when the project names no test command
+_NO_TEST = "pytest collects no test there: a helper is no test"
 _GUIDES = {"agents", "skills"}  # their text files tell a product's own agent what to do; a README there does not
-_CODE = {
-    *facts.LANGUAGES, ".vue", ".svelte", ".astro", ".dart", ".scala", ".ex", ".exs", ".lua", ".pl", ".r", ".sql", ".cc",
-    ".cxx", ".hpp", ".hh", ".m", ".mm", ".mts", ".cts", ".bash", ".zsh", ".ps1", ".j2", ".jinja", ".prompt",
-}
-
-
-def _testish(path: str) -> bool:
-    name = Path(path).name
-    if name.startswith(("test_", "accept-", "reject-")):
-        return True
-    if name.endswith(("_test.py", "_test.go", ".test.js", ".test.ts", "_spec.py", ".spec.js")):
-        return True
-    return any(part in {"test", "tests", "__tests__", "spec", "specs"} for part in Path(path).parts)
 
 
 def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
@@ -47,8 +37,8 @@ def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
 
 
 def _commit_files(project: Path, sha: str) -> list[str]:
-    out = _git(project, "diff-tree", "--no-commit-id", "--name-only", "-r", sha)
-    return [line for line in out.splitlines() if line]
+    out = _git(project, "diff-tree", "--no-commit-id", "--name-only", "--relative", "-r", "-z", sha)
+    return [path for path in out.split("\0") if path]
 
 
 def _runners(commands: list[str]) -> tuple[str | None, str | None, str | None]:
@@ -59,23 +49,26 @@ def _runners(commands: list[str]) -> tuple[str | None, str | None, str | None]:
 
 
 def _without_runner(commands: list[str], files: list[str]) -> list[str]:
-    """The changed test files that no configured command runs, such as a .test.ts where only pytest is configured."""
+    """The changed test files that no configured command runs, such as a .test.ts where only pytest is configured. With no
+    command at all a Python or shell file runs as a script."""
+    if not commands:
+        return [path for path in files if not path.endswith(_SCRIPTS)]
     pytest, go, other = _runners(commands)
     return [] if other else [path for path in files if not (pytest and path.endswith(".py") or go and path.endswith(".go"))]
 
 
 def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
     """The commands that run the changed test files, each file by the runner of its language."""
-    tests = [path for path in files if _testish(path)]
+    tests = [path for path in files if facts.is_test(path)]
     if not commands:
-        return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+        return [f"{'python3' if path.endswith('.py') else 'sh'} {shlex.quote(path)}" for path in tests if path.endswith(_SCRIPTS)]
     pytest, go, other = _runners(commands)
     python = [path for path in tests if pytest and path.endswith(".py")]
     golang = [path for path in tests if go and path.endswith(".go")]
-    planned = [f"{pytest} {shlex.quote(path)}" for path in python] + (_go_change_commands(golang, root) if golang else [])
+    planned = [verify_scope.aim(pytest, [path], root) for path in python] + (_go_change_commands(golang, root) if golang else [])
     if other and len(python) + len(golang) < len(tests):
         planned.append(other)
-    return planned or ([] if tests else [commands[0]])
+    return list(dict.fromkeys(planned)) or ([] if tests else [commands[0]])
 
 
 # Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.
@@ -127,20 +120,9 @@ def _go_whole(command: str) -> str | None:
 Runner = Callable[[str], dict]
 
 
-_TEST_FILE = re.compile(
-    r"(?:(?:^|/)test_[^/]*\.py|_test\.(?:py|go)|\.(?:test|spec)\.[cm]?[jt]sx?|_spec\.(?:py|rb))\Z"
-)
-
-
 def _change_tests(project: Path, base_sha: str) -> list[str]:
     """Test files the change adds or edits, working tree against the base, factory state left out."""
-    tracked = _git(project, "diff", "--name-only", "--no-renames", "--diff-filter=AM", base_sha, "--")
-    untracked = _git(project, "ls-files", "--others", "--exclude-standard")
-    paths = {line for line in f"{tracked}\n{untracked}".splitlines() if line}
-    return sorted(
-        path for path in paths
-        if _TEST_FILE.search(path) and not path.startswith(".factory/")
-    )
+    return [path for path in fair_base.changed_paths(project, base_sha) if facts.is_test(path) and (project / path).is_file()]
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
@@ -150,6 +132,8 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
     """
     if base["result"] == "error" or head["result"] == "error":
         return _item("change-test", command, "error", f"base {base['detail']}; change {head['detail']}")
+    if _collects_none(command, head):
+        return _item("change-test", command, "skipped", _NO_TEST)
     if head["code"] != 0 and base["code"] != 0 and whole_suite:
         return _item(
             "change-test", command, "inconclusive",
@@ -166,7 +150,23 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
     return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
 
 
+def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:
+    """The recorded pytest command, when its run aimed at one file is red and names no failing test: something that counts
+    the whole run may have failed it, such as a coverage threshold, and only the whole run can say (verify_run._sides)."""
+    recorded = _runners(commands)[0]
+    aimed = recorded and command != recorded and failing_units.runner(command) == "pytest"
+    red = head["code"] not in (0, None, quick_suite.NO_TESTS)
+    return recorded if aimed and red and not failing_units.failing("pytest", head.get("output", "")) else None
+
+
+def _collects_none(command: str, head: dict) -> bool:
+    """pytest ends with 5 on a file that holds no test, such as a helper named like one: that is no failure of the change."""
+    return head["code"] == quick_suite.NO_TESTS and "pytest" in command
+
+
 def _repro_judge(command: str, before: dict, after: dict) -> dict:
+    if _collects_none(command, after):
+        return _item("bug-repro", command, "skipped", _NO_TEST)
     return _judge_pair("bug-repro", command, before, after, "before the fix")
 
 
@@ -276,7 +276,7 @@ def _holds_limits(path: str) -> bool:
     where = Path(path)
     folders = {part.lower() for part in where.parts[:-1]}
     guide = where.suffix.lower() in (".md", ".mdx", ".txt") and where.stem.lower() != "readme"
-    return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in _CODE) and not fair_base.testish(path)
+    return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in facts.CODE) and not fair_base.testish(path)
 
 
 def _own_start(ctx: Context, record: dict) -> str:
@@ -302,6 +302,6 @@ def _limits(ctx: Context, record: dict) -> tuple[str, str]:
         start = _own_start(ctx, record)
         added = sum(1 for path, _line, text in principle_checks.added_lines(ctx.project, start, renames=True)
                     if text.strip() and _holds_limits(path))
-    except (FactoryError, OSError, ValueError, subprocess.SubprocessError):
+    except Exception:  # whatever it is: the verdict is on the run already
         return "advisory", start
     return ("advisory", start) if added >= LIMIT_LINES or assume.outdated(record) else ("skipped", "")

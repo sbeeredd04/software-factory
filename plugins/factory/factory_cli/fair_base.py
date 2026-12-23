@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import signal
 import subprocess
@@ -34,17 +33,14 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
-from factory_cli import untracked
+from factory_cli import facts, untracked
 from factory_cli.common import Context, FactoryError
 
 JOURNAL = Path("cache") / "base-revert"
 MANIFEST = "manifest.json"
 _SUBMODULE = "160000"
 _SYMLINK = "120000"
-_TEST_NAME = re.compile(
-    r"(?:test_.*|accept-.*|reject-.*|conftest\.py|.*_test\.(?:py|go)|.*\.(?:test|spec)\.[cm]?[jt]sx?|.*_spec\.(?:py|rb))\Z"
-)
-_TEST_PARTS = {"test", "tests", "__tests__", "spec", "specs", "testing", "fixtures", "testdata"}
+_TEST_FOLDERS = {"test", "tests", "__tests__", "__mocks__", "__snapshots__", "spec", "specs", "testing", "testdata"}
 
 
 class Interrupted(BaseException):
@@ -56,12 +52,13 @@ _held: dict[str, int | bool] = {"restoring": False, "signal": 0}
 
 
 def testish(path: str) -> bool:
-    """A test file, fixture or test helper: it stays on the base side."""
-    parts = Path(path).parts
-    name = parts[-1] if parts else path
-    if _TEST_NAME.match(name):
-        return True
-    return any(part in _TEST_PARTS for part in parts[:-1])
+    """A test file, fixture or test helper: it stays on the base side. Put back, a helper that the new test needs would make that
+    test red for want of it, and earn a pass that nothing shows. Code in a folder called fixtures is product all the same, when
+    no test folder holds it: a league has fixtures."""
+    where = PurePosixPath(path)
+    folders = {part.lower() for part in where.parts[:-1]}
+    return (facts.is_test(path) or where.name == "conftest.py" or bool(folders & _TEST_FOLDERS)
+            or "fixtures" in folders and where.suffix.lower() not in facts.CODE)
 
 
 def _git(project: Path, *args: str, binary: bool = False) -> str | bytes:
@@ -77,8 +74,9 @@ def _git(project: Path, *args: str, binary: bool = False) -> str | bytes:
 
 def changed_paths(project: Path, sha: str) -> list[str]:
     """Paths whose working-tree state differs from sha: tracked edits and deletes, plus the untracked
-    files a change can contain (untracked.py)."""
-    tracked = _git(project, "diff", "--name-only", "--no-renames", "-z", sha, "--").split("\0")
+    files a change can contain (untracked.py). All are named from the project, also when it is a folder
+    of the repository; what changed beside that folder is not listed."""
+    tracked = _git(project, "diff", "--name-only", "--no-renames", "--relative", "-z", sha, "--").split("\0")
     paths = {path for path in tracked if path and not path.startswith(".factory/")}
     return sorted(paths | set(untracked.split(project)[0]))
 

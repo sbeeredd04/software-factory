@@ -21,12 +21,19 @@ import re
 import shlex
 from pathlib import Path, PurePosixPath
 
-from factory_cli import config, facts, fair_base
+from factory_cli import config, facts, failing_units, fair_base
 from factory_cli.common import Context, FactoryError
 
-_PY_TEST = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
 _IMPORT = re.compile(r"^\s*(?:from\s+\S+\s+import\s+.*|import\s+.*|from\s+\S+)$", re.MULTILINE)
+_IMPORT_ELSEWHERE = re.compile(r"^\s*(?:import\s+.*|.*\bfrom\s+['\"].*|.*\brequire(?:_relative)?\b.*|use\s+.*|#\s*include\s+.*)$",
+                               re.MULTILINE)  # what names another file in a language that is not Python
+_MARK = re.compile(r"\Atest[_-]|[_-]?(?:unit)?(?:tests?|spec)\Z", re.IGNORECASE)  # what makes the name of a test out of a source's
+_FOLDER = {"__init__", "index", "mod"}  # a file that stands for its folder
 _WORD = re.compile(r"\w+")
+# A pytest option that takes no next word, so that a path may follow it: letters whose last is none of -k -m -c -p -o -W -n,
+# a long option with its value, and the usual long switches. Behind any other long option a path is taken for its value.
+_SWITCH = re.compile(r"-[A-Za-z]*[^kmcpoWn\W]\Z|--[^=]+=|--(?:lf|ff|sw|co|pdb|verbose|quiet|exitfirst|last-failed|failed-first"
+                     r"|stepwise|collect-only|strict-markers|strict-config|no-header|no-summary|disable-warnings|cache-clear)\Z")
 
 
 def commands(ctx: Context, key: str) -> list[str]:
@@ -47,6 +54,21 @@ def whole_suite(ctx: Context, asked: bool) -> bool:
     if not isinstance(value, bool):
         raise FactoryError("corrupt_config", "checks.whole_suite must be true or false")
     return value
+
+
+def aim(command: str, files: list[str], root: Path | None = None) -> str:
+    """A pytest command aimed at these test files, which stand in place of the paths it names: behind `pytest -q tests` a
+    file would run with the whole folder. A command that does more than call pytest, such as `cd app && pytest`, cannot
+    be aimed and comes back as it is, to run whole."""
+    if not files or failing_units.runner(command) != "pytest":
+        return command
+    words = shlex.split(command)
+    start = max(at for at, word in enumerate(words) if Path(word).name in ("pytest", "py.test")) + 1
+    paths = [at for at in range(start, len(words)) if root and not words[at].startswith("-")
+             and (root / words[at].split("::")[0]).exists()
+             and (at == start or not words[at - 1].startswith("-") or _SWITCH.match(words[at - 1]))]
+    kept = shlex.join(word for at, word in enumerate(words) if at not in paths) if paths else command
+    return f"{kept} {shlex.join(files)}"
 
 
 def sources(project: Path, base_sha: str) -> list[str]:
@@ -76,16 +98,34 @@ def _imports(path: Path) -> set[str]:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return set()
-    return {word for line in _IMPORT.findall(text) for word in _WORD.findall(line)}
+    lines = (_IMPORT if path.suffix == ".py" else _IMPORT_ELSEWHERE).findall(text)
+    return {word for line in lines for word in _WORD.findall(line)}
 
 
 def python_related(project: Path, files: list[str], stems: set[str], exclude: set[str]) -> list[str]:
     """Test files whose name or imports name one of the stems."""
     found = []
     for path in files:
-        if path in exclude or path.startswith(".factory/") or not _PY_TEST.search(path):
+        if path in exclude or path.startswith(".factory/") or not (path.endswith(".py") and facts.is_test(path)):
             continue
         if _test_stem(PurePosixPath(path).name) in stems or _imports(project / path) & stems:
+            found.append(path)
+    return found
+
+
+def tied_tests(project: Path, code: list[str]) -> list[str]:
+    """The test files, of any language, that a name or an import ties to these changed code files: test_price.py, price.test.js
+    or PriceTest.java to price.*, a file that imports the name, and a Go test to the package it lies in."""
+    named = {(PurePosixPath(path).name.split(".")[0], PurePosixPath(path).parent.name) for path in code}
+    stems = {(folder if name in _FOLDER else name).lower() for name, folder in named} - {""}
+    packages = {PurePosixPath(path).parent for path in code if path.endswith(".go")}
+    found = []
+    for path in _listed(project):
+        where = PurePosixPath(path)
+        if path.startswith(".factory/") or not facts.is_test(path):
+            continue
+        if (_MARK.sub("", where.name.split(".")[0]).lower() in stems or path.endswith(".go") and where.parent in packages
+                or {word.lower() for word in _imports(project / path)} & stems):
             found.append(path)
     return found
 
@@ -113,7 +153,8 @@ def aimed(commands: list[str], project: Path, base_sha: str, change_tests: list[
             if py_files is None:
                 py_files = python_related(project, _listed(project), stems, set(change_tests)) if stems else []
             if py_files:
-                planned.append(f"{command} {shlex.join(py_files)}")
+                run = aim(command, py_files, project)
+                (unaimed if run == command else planned).append(run)
         elif command.startswith("go test"):
             planned.extend(
                 f"go test -count=1 {package}" for package in go_packages(changed) if (project / package).is_dir()

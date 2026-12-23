@@ -1,4 +1,4 @@
-"""Repo facts read from files alone: languages, package managers, candidate commands, CI steps.
+"""Repo facts read from files alone: languages, which file is a test, package managers, candidate commands, CI steps.
 
 Nothing here runs a project command or writes a file. `factory diagnose`, `factory profile prove`
 and the setup audit share it. A candidate is a command the repo's own files name, with the
@@ -13,13 +13,17 @@ import re
 import shlex
 import subprocess
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 LANGUAGES = {
     ".py": "python", ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript",
     ".ts": "typescript", ".tsx": "typescript", ".go": "go", ".rs": "rust", ".rb": "ruby", ".java": "java",
     ".kt": "kotlin", ".sh": "shell", ".c": "c", ".h": "c", ".cpp": "cpp", ".cs": "csharp", ".php": "php",
     ".swift": "swift",
+}
+CODE = {  # what holds code or a prompt; anything else is data or text
+    *LANGUAGES, ".vue", ".svelte", ".astro", ".dart", ".scala", ".ex", ".exs", ".lua", ".pl", ".r", ".sql", ".cc",
+    ".cxx", ".hpp", ".hh", ".m", ".mm", ".mts", ".cts", ".bash", ".bats", ".zsh", ".ps1", ".j2", ".jinja", ".prompt",
 }
 LOCKFILES = {
     "package-lock.json": "npm", "yarn.lock": "yarn", "pnpm-lock.yaml": "pnpm", "bun.lockb": "bun",
@@ -32,7 +36,12 @@ PY_DEPS = ("requirements.txt", "requirements-dev.txt", "poetry.lock", "uv.lock",
 NODE_LOCKS = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml")
 NPM_DEFAULT_TEST = "no test specified"
 _SHELL_META = re.compile(r"[;&|<>`$()\n]")
-_PY_TEST_FILE = re.compile(r"(?:\A|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
+# The names, less their suffix, that pytest, unittest, node --test, jest, vitest, cypress, cargo, RSpec and minitest collect
+_TEST_NAME = re.compile(r"(?:tests?|test[_-].+|.+[._-](?:unit)?tests?|.+[._]spec|.+\.cy)\Z")
+_TEST_CLASS = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite))\Z")  # JUnit and its kin: a file is called like its class
+_CLASS_FILES = {".java", ".kt", ".scala", ".cs", ".php", ".swift", ".m", ".mm"}
+_TEST_FOLDERS = {"test", "tests", "__tests__"}
+_PY_FUNCTION = re.compile(r"^(?:async\s+)?def test", re.M)  # a test outside a class: pytest runs it, unittest does not
 _PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
     r"\A(?:python3? -m (?:pytest|unittest)|pytest|npm (?:test|run [\w:.-]+)|yarn [\w:.-]+|pnpm (?:run )?[\w:.-]+"
@@ -56,6 +65,18 @@ def git_files(root: Path) -> list[str]:
             if path.is_file() and not SKIP_DIRS.intersection(rel.parts):
                 found.append(rel.as_posix())
         return sorted(found)
+
+
+def is_test(path: str) -> bool:
+    """Whether a test runner collects this file, by its name or its folder: the one answer for everything that asks. pytest and
+    go test go by the name alone. fair_base.testish also counts the fixtures and helpers that belong to the tests."""
+    where = PurePosixPath(path)
+    stem, suffix, folders = where.stem, where.suffix.lower(), {part.lower() for part in where.parts[:-1]}
+    if suffix not in CODE or suffix == ".go":
+        return suffix == ".go" and stem.endswith("_test")
+    if _TEST_NAME.match(stem) or suffix in _CLASS_FILES and _TEST_CLASS.match(stem):
+        return True
+    return suffix != ".py" and bool(folders & _TEST_FOLDERS or folders & {"spec", "specs"} and stem.lower().endswith("spec"))
 
 
 def read_text(path: Path) -> str | None:
@@ -157,6 +178,10 @@ def _node_tests(root: Path, files: list[str]) -> list[dict]:
     return [_candidate("test", "node --test", "node-test", f"{tests[0]}:1", [])] if tests else []
 
 
+def _python_tests(files: list[str]) -> list[str]:
+    return [name for name in files if name.endswith(".py") and is_test(name)]
+
+
 def _pytest_source(root: Path, files: list[str]) -> str | None:
     for name, marker in (("pytest.ini", "[pytest]"), ("pyproject.toml", "[tool.pytest"),
                          ("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):
@@ -165,13 +190,21 @@ def _pytest_source(root: Path, files: list[str]) -> str | None:
             return f"{name}:{line_of(text, marker)}"
     if "conftest.py" in files or any(name.endswith("/conftest.py") for name in files):
         return "conftest.py:1" if "conftest.py" in files else f"{next(n for n in files if n.endswith('/conftest.py'))}:1"
-    tests = [name for name in files if re.search(r"(?:\A|/)test_[^/]*\.py\Z|_test\.py\Z", name)]
-    if tests:
-        text = read_text(root / tests[0]) or ""
-        if "import unittest" in text and "pytest" not in text:
-            return None
-        return f"{tests[0]}:1"
-    return None
+    tests = _python_tests(files)
+    return f"{tests[0]}:1" if tests and not _unittest_alone(root, tests) else None
+
+
+def _unittest_alone(root: Path, tests: list[str]) -> bool:
+    """Whether every test file that holds a test is written for unittest alone. One test function outside a class, in any of
+    them, needs pytest, which runs the TestCase classes too: chosen by the first file, unittest never saw that function."""
+    texts = [text for text in (read_text(root / name) or "" for name in tests) if _PY_COLLECTED.search(text)]
+    return bool(texts) and all("unittest" in text and "pytest" not in text and not _PY_FUNCTION.search(text) for text in texts)
+
+
+def _unittest_patterns(tests: list[str]) -> list[str]:
+    """The option that makes discover load these files: none for its own test*.py, else the ending of the name, as *_test.py."""
+    names = [PurePosixPath(name).name for name in tests]
+    return list(dict.fromkeys("" if name.startswith("test") else f" -p '*{re.search(r'[._-][^._-]+[.]py$', name)[0]}'" for name in names))
 
 
 def _python(root: Path, files: list[str]) -> list[dict]:
@@ -183,11 +216,10 @@ def _python(root: Path, files: list[str]) -> list[dict]:
     if source:
         found.append(_candidate("test", "python3 -m pytest -q", "pytest", source, inputs))
     else:
-        tests = [n for n in files if re.search(r"(?:\A|/)test_[^/]*\.py\Z", n)]
-        if tests:
-            start = "tests" if any(n.startswith("tests/") for n in tests) else "."
-            found.append(_candidate("test", f"python3 -m unittest discover -s {start}", "unittest",
-                                    f"{tests[0]}:1", inputs))
+        tests = _python_tests(files)
+        start = "tests" if any(n.startswith("tests/") for n in tests) else "."
+        found += [_candidate("test", f"python3 -m unittest discover -s {start}{pattern}", "unittest", f"{tests[0]}:1", inputs)
+                  for pattern in _unittest_patterns(tests)]
     pyproject = read_text(root / "pyproject.toml") if "pyproject.toml" in files else None
     for name in ("ruff.toml", ".ruff.toml"):
         if name in files:
@@ -274,7 +306,7 @@ def test_commands(root: Path) -> list[str]:
     script = ((package_json(root) or {}).get("scripts") or {}).get("test")
     placeholder = isinstance(script, str) and NPM_DEFAULT_TEST in script
     files = git_files(root)
-    collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in files if _PY_TEST_FILE.search(name))
+    collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in _python_tests(files))
     found = [*(_python(root, files) if collected else []), *([] if placeholder else _node(root, files)),
              *_node_tests(root, files), *_other(root, files)]
     return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
