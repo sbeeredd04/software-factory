@@ -291,6 +291,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory begin` first")
     runs._check_session(ctx, ticket, session)
     unmerged.require_branch(ctx, record)  # before anything is judged or moved: this tree may be another run's
+    unmerged.require_ticket(ctx, ticket)
     if record["phase"] == "integrate":
         record = _reopen(ctx, ticket, session, record)
     if record["phase"] not in ("build", "verify"):

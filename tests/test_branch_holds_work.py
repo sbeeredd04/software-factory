@@ -3,11 +3,12 @@ work committed there, and begin does not take another open run's loose edits alo
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
 from conftest import git
-from test_lean import SESSION, TICKET
+from test_lean import ASK, SESSION, TICKET, begin, setup_committed
 from test_seal_completes import built, history, seal, verify
 
 
@@ -28,6 +29,48 @@ def test_verify_refuses_a_run_whose_branch_is_not_checked_out(cli, project: Path
     code, data = verify(cli, project)
     assert (code, data["error"]["code"]) == (1, "wrong_branch") and "git switch factory/t1" in data["error"]["message"]
     assert history(project) == before
+
+
+def test_a_runs_branch_that_is_gone_is_not_what_the_refusal_sends_to(cli, project: Path):
+    """After a rename git switch fails. verify says that the branch is gone and names a step that works; begin does not
+    report the run open on that branch, nor take a --branch it would not follow."""
+    built(cli, project)
+    git(project, "branch", "-m", "feat/new-value")
+    code, data = verify(cli, project)
+    assert (code, data["error"]["code"]) == (1, "wrong_branch") and "git switch -c factory/t1," in data["error"]["message"]
+    assert refusal(begin(cli, project)[:2]) == (1, "wrong_branch")
+    assert refusal(begin(cli, project, "--branch", "feat/new-value")[:2]) == (1, "invalid_branch")
+    git(project, "switch", "-q", "-c", "factory/t1")
+    assert begin(cli, project)[1]["branch"] == "factory/t1" and verify(cli, project)[1]["verdict"] == "pass"
+
+
+def taken_along(cli, project: Path) -> None:
+    """t1 with a frozen example, and t2 begun on its branch: a commit of everything there takes t1's ticket, which no
+    commit of its own holds yet, out of the tree of factory/t1."""
+    built(cli, project)
+    assert begin_next(cli, project)[1]["branch"] == "factory/t2"
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "fix: the other greeting")
+
+
+def test_begin_does_not_take_up_a_run_whose_ticket_is_on_another_branch(cli, project: Path):
+    """The lane is read from the ticket and the frozen examples bind through it: begin says which branch holds it and
+    guesses no lane from an empty ask. verify judges no run by less either."""
+    taken_along(cli, project)
+    code, data, _ = cli(project, "begin", TICKET, "--session", SESSION)
+    assert (code, data["error"]["code"]) == (1, "ticket_missing") and "branch factory/t2 holds it" in data["error"]["message"]
+    assert git(project, "branch", "--show-current") == "factory/t1" and refusal(verify(cli, project)) == (1, "ticket_missing")
+    git(project, "restore", "--source", "factory/t2", "--", ".factory/tickets/t1")
+    code, data, _ = cli(project, "begin", TICKET, "--session", SESSION)
+    assert (code, data["phase"]) == (0, "build") and verify(cli, project)[1]["verdict"] == "pass"
+
+
+def test_a_run_whose_ticket_no_branch_holds_needs_the_ask_again(cli, project: Path):
+    built(cli, project)
+    shutil.rmtree(project / ".factory" / "tickets" / TICKET)
+    assert cli(project, "begin", TICKET, "--session", SESSION)[1]["error"]["code"] == "invalid_ask"
+    code, data, _ = cli(project, "begin", TICKET, "--session", SESSION, "--ask", ASK)
+    assert (code, data["created_ticket"], data["lane"]) == (0, True, "fast")
 
 
 def test_seal_refuses_a_run_whose_branch_is_not_checked_out(cli, project: Path):
@@ -93,7 +136,6 @@ def test_byte_code_on_an_open_runs_branch_does_not_stop_the_next_begin(cli, proj
 
 def test_begin_leaves_the_users_own_files_in_the_tree(cli, project: Path):
     """Loose files stop begin only on the branch of another run."""
-    from test_lean import begin, setup_committed
     setup_committed(cli, project)
     (project / "notes.txt").write_text("mine\n", encoding="utf-8")
     assert begin(cli, project)[0] == 0

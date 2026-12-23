@@ -16,7 +16,7 @@ import re
 import shlex
 import subprocess
 
-from factory_cli import assume, config, runs, setup_commit
+from factory_cli import assume, config, runs, setup_commit, tickets
 from factory_cli.common import Context, FactoryError
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
@@ -53,11 +53,41 @@ def branch_tip(ctx: Context, branch: object) -> str | None:
 
 
 def require_branch(ctx: Context, record: dict) -> None:
-    """Refuse unless the run's branch is checked out: the checks run on this tree, and the report names that branch."""
+    """Refuse unless the run's branch is checked out: the checks run on this tree, and the report names that branch. The
+    step it names is one that works: a branch is checked out in one place, and one that was renamed or deleted is gone."""
     here, mine = checked_out(ctx), str(record.get("branch"))
-    if here != mine:
-        raise FactoryError("wrong_branch", f"this checkout is on '{here or 'a detached HEAD'}', not on '{mine}', the branch of "
-                           f"run '{record.get('ticket')}'; git switch {mine}, then run the command again")
+    if here == mine:
+        return
+    there, remote = elsewhere(ctx, mine), setup_commit.remote(ctx)
+    if there:
+        step = f"that branch is checked out in {there}, so run the command there"
+    elif _tip(ctx, f"refs/heads/{mine}"):
+        step = f"git switch {mine}, then run the command again"
+    elif branch_tip(ctx, mine):
+        step = f"git switch -c {mine} {remote}/{mine}, then run the command again"
+    else:
+        step = (f"no branch of that name is left, here or on the remote. If this checkout holds the run's work, git switch -c "
+                f"{mine}, then run the command again")
+    raise FactoryError("wrong_branch", f"this checkout is on '{here or 'a detached HEAD'}', not on '{mine}', the branch of "
+                       f"run '{record.get('ticket')}'; {step}")
+
+
+def require_ticket(ctx: Context, ticket: str) -> None:
+    """Refuse to work or judge a run by less than its ticket: the lane is read from ticket.md and the frozen examples bind
+    through examples.lock. Where the tree lacks one of them and a branch holds it, say which."""
+    folder, home = tickets.ticket_dir(ctx, ticket), ctx.home or ctx.project
+    lacking = [name for name in (tickets.TICKET_FILE, tickets.LOCK_NAME) if not (folder / name).is_file()]
+    if not lacking:
+        return
+    place = folder.relative_to(home).as_posix()
+    refs = _git(ctx, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes").stdout.split()
+    asked = [(name, ref.split("/", 2)[2]) for name in lacking for ref in refs]
+    said = _git(ctx, "cat-file", "--batch-check", given="".join(f"{ref}:./{place}/{name}\n" for name, ref in asked))
+    for (name, ref), answer in zip(asked, said.stdout.splitlines()):
+        if not answer.endswith("missing"):
+            back = shlex.join(["git", "-C", str(home), "restore", "--source", ref, "--", place])
+            raise FactoryError("ticket_missing", f"{name} of run '{ticket}' is not in this tree, and branch {ref} holds it. "
+                               f"Bring it back with `{back}`, then run the command again")
 
 
 def refresh(ctx: Context) -> None:

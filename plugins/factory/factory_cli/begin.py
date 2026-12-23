@@ -186,6 +186,23 @@ def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | Non
     _switch(ctx, *((branch,) if here else (start, "-c", branch)))
 
 
+def _take_up(ctx: Context, run: dict, session: str, ask: str) -> None:
+    """Put the checkout on the branch of a run that exists, with its ticket in the tree. A run that still takes work is
+    refused without either: begin does not guess its lane from an empty ask, nor report it open on a branch that is gone.
+    A finished one is only reported."""
+    ticket, tip, finished = run["ticket"], unmerged.branch_tip(ctx, run["branch"]), run["phase"] in ("done", "closed")
+    if tip:
+        _onto(ctx, ticket, session, run["branch"], tip)
+    elif not finished:
+        unmerged.require_branch(ctx, run)  # gone: it says so, and what can be done
+    if finished:
+        return
+    unmerged.require_ticket(ctx, ticket)
+    if _kind(ctx, ticket) is None and not ask.strip():
+        raise FactoryError("invalid_ask", f"run '{ticket}' has no ticket.md in this tree and no branch holds one; pass the "
+                           "director's ask again with --ask")
+
+
 def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | None, base_sha: str) -> str:
     """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch, nor work on the
     current one while nothing tells whether it is the branch the repository starts from."""
@@ -260,10 +277,13 @@ def _open(
     existing = runs.load(ctx, ticket)
     if existing is None:
         setup_commit.require(ctx)
+    elif branch not in (None, existing["branch"]):
+        raise FactoryError("invalid_branch", f"run '{ticket}' is on branch '{existing['branch']}'; --branch names the branch of "
+                           "a new run")
     _refuse_carry(ctx, ticket, existing and existing["branch"])
     was_on, head = _current_branch(ctx.project), _git(ctx.project, "rev-parse", "HEAD").stdout.strip()
-    if existing is not None and unmerged.branch_tip(ctx, existing["branch"]):  # before the ticket is read: it may be there only
-        _onto(ctx, ticket, session, existing["branch"], unmerged.branch_tip(ctx, existing["branch"]))
+    if existing is not None:
+        _take_up(ctx, existing, session, ask)  # before the ticket is read: its file may be on the run's branch only
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None and (existing is None or bool(ask.strip()))
