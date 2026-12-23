@@ -103,6 +103,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
         }
     binding.check(ctx.project, record)  # the working tree is the patch the pass verified
     findings.refuse_open(record)
+    assume.refuse_struck(record)
     report = _report(ctx, record, remote)
     report["trailers"] = trailers.lines(ctx, record)
     if remote:

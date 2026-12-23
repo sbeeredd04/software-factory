@@ -29,7 +29,10 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import ask, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs, tickets, trailers, unmerged, untracked, verify_run
+from factory_cli import (
+    ask, assume, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs,
+    tickets, trailers, unmerged, untracked, verify_run,
+)
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
 
@@ -120,6 +123,7 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
     _refuse_kernel_state(ctx.project, tip or into, head, ticket)  # the tip: the branch may be on the remote only
     bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
+    assume.refuse_struck(record)
     return {"binding": bound, "into": into, "target": target, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
 

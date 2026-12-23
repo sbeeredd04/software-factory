@@ -3,7 +3,9 @@
 A run's report, its pull request and `factory assumed` number what the run assumed and the limits it adds. That list
 stands in for a question only if an answer to it is carried out. strike marks the line on the run, records the rule that
 holds instead as a decision, and says where the rework goes: into the run itself while it is open, else into a follow-up
-ticket on the same branch, which takes every line struck before its own run starts. In the lab one reading of the closing
+ticket, which takes every line struck before its own run starts. That one begins where the work is: on the run's branch until
+the work is merged, whatever is checked out, then from the branch it was merged into. A line struck again has one rule, the
+last. In the lab one reading of the closing
 list by somebody who knows the rules, and one rework, took 72 unattended runs from 23 right to 58 (H51).
 
 It is the director's act, so an unattended session is refused. No claim is needed: a finished run has none.
@@ -12,7 +14,6 @@ It is the director's act, so an unattended session is refused. No claim is neede
 from __future__ import annotations
 
 import argparse
-import subprocess
 
 from factory_cli import ask, assume, intent, project, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, atomic_write, given
@@ -42,8 +43,9 @@ def _follow_up(ctx: Context, ticket: str) -> str:
 
 
 def _write_ticket(ctx: Context, record: dict, follow: str) -> None:
-    struck = [e["detail"] for e in record["history"] if e.get("event") == assume.STRUCK and e["detail"].get("ticket") == follow]
-    said = "\n".join(f"- It decided: {d['text'].rstrip('.')}. The rule is: {d['instead'].rstrip('.')}." for d in struck)
+    mine = {e["detail"]["text"] for e in record["history"] if e.get("event") == assume.STRUCK and e["detail"].get("ticket") == follow}
+    said = "\n".join(f"- It decided: {text.rstrip('.')}. The rule is: {rule.rstrip('.')}."
+                     for text, rule in assume.struck(record).items() if text in mine)
     path = tickets.ticket_dir(ctx, follow) / tickets.TICKET_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     atomic_write(path, _TICKET.format(of=record["ticket"], lines=said))
@@ -53,10 +55,32 @@ def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> 
     if follow is None:
         return (f"{record['ticket']} is still open: hold the rule on its branch {record['branch']}, commit, then "
                 f"factory verify {record['ticket']} --session {session}")
-    here = subprocess.run(["git", "-C", str(ctx.project), "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
-    waits = any(held["ticket"] == record["ticket"] for held in unmerged.held(ctx, follow, "HEAD"))
-    same = f" --branch {record['branch']}" if here == record["branch"] and waits else ""  # the same pull request
-    return f"factory begin {follow} --session {session}{same}"
+    return f"factory begin {follow} --session {session}{_where(ctx, record, follow)}"
+
+
+def _where(ctx: Context, record: dict, follow: str) -> str:
+    """What tells begin to start where the work is: the run's branch, and so the same pull request, until the work is merged.
+    Then nothing while the tree holds the work, else a branch of its own from the shared one, which begin's own choice of a base
+    would miss on any other branch and with a change that no commit has."""
+    unmerged.refresh(ctx)  # a pull request merged on the server is merged
+    ref = f"refs/heads/{record['branch']}"
+    if any(held["ticket"] == record["ticket"] for held in unmerged.held(ctx, follow, ref)):
+        return f" --branch {record['branch']}"
+    into = unmerged.shared(ctx)
+    if not into or unmerged.holds(ctx, "HEAD", unmerged._tip(ctx, ref) or into[1]):
+        return ""
+    return f" --branch factory/{follow} --base-sha {into[1]}"
+
+
+def _rule(ctx: Context, record: dict, line: str, instead: str) -> str:
+    """The id of the decision that holds instead: the entry in force with these words, else a new one. A line struck again has
+    one rule: the new one supersedes the last one, unless another struck line still rests on that."""
+    rules = assume.struck(record)
+    before = rules.pop(line, instead)
+    active = intent.current(intent.read_entries(ctx))[0]
+    gone = [e["id"] for e in active if e.get("text") == before != instead and before not in rules.values()]
+    known = [e["id"] for e in active if e.get("text") == instead]
+    return known[0] if known and not gone else intent.append(ctx, "decision", instead, supersedes=gone + known)["id"]
 
 
 def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -> dict:
@@ -73,9 +97,8 @@ def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -
         raise FactoryError("invalid_strike", f"give the rule that holds instead on standard input: factory strike {ticket} "
                            f"{number} --session {session} <<'TEXT', the rule on the next line, then TEXT")
     follow = _follow_up(ctx, ticket) if record["phase"] in FINISHED else None
+    entry = _rule(ctx, record, lines[number], instead)
     record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow})
-    known = next((e["id"] for e in intent.current(intent.read_entries(ctx))[0] if e.get("text") == instead), None)
-    entry = known or intent.append(ctx, "decision", instead)["id"]
     if follow:
         _write_ticket(ctx, record, follow)
     return {"ticket": ticket, "struck": lines[number], "instead": instead, "entry": entry, "follow_up": follow,

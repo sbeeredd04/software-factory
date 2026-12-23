@@ -3,8 +3,9 @@
 An example freezes what was wanted then, the agent's own picks included. When the director strikes such a pick or rules
 otherwise, every later verify would still defend the old one, and nobody may edit a frozen example. retire takes it out of
 the checks and names the ruling that holds instead; the run that needed it lists it for the director among the earlier tests
-it overturns. The file and its lock stay as they are. It is refused without a ruling newer than the run that froze the
-example, and in an unattended session, which parks instead.
+it overturns, and a strike of that line puts the example back into the checks. The file and its lock stay as they are. It is
+refused without a ruling newer than the run that froze the example, or one that a strike on that run named, and in an
+unattended session, which parks instead.
 """
 
 from __future__ import annotations
@@ -12,10 +13,11 @@ from __future__ import annotations
 import argparse
 import re
 
-from factory_cli import intent, project, runs, tickets
+from factory_cli import assume, intent, project, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 RETIRED = "retired"
+SHOWN = 5  # rulings the brief names
 _RULINGS = ("principle", "decision", "preference")
 _CHECK = re.compile(r"(?:^regress |/tickets/)([^/]+)/(examples/.+)$")  # a frozen example as verify names it
 
@@ -24,23 +26,36 @@ def _events(record: dict | None) -> list[dict]:
     return [entry["detail"] for entry in (record or {}).get("history") or [] if entry.get("event") == RETIRED]
 
 
+def _line(owner: str, event: dict) -> str:
+    """A retirement as the report of the run that needed it lists it."""
+    return (f"{event['example'].removeprefix('examples/')}, a frozen example of {owner}, no longer holds: "
+            f"{event['text'].rstrip('.')} ({event['entry']})")
+
+
+def _taken_back(ctx: Context, owner: str, event: dict) -> str | None:
+    """What holds instead once the director struck this retirement from the list of the run that needed it."""
+    return assume.struck(runs.load(ctx, event["by"])).get(_line(owner, event))
+
+
 def retired(ctx: Context, owner: str) -> dict[str, str]:
-    """{example: why} for the frozen examples of a ticket that no longer count."""
-    return {event["example"]: f"retired: {event['entry']} holds instead" for event in _events(runs.load(ctx, owner))}
+    """{example: why} for the frozen examples of a ticket that no longer count. A retirement the director struck is none."""
+    return {event["example"]: f"retired: {event['entry']} holds instead" for event in _events(runs.load(ctx, owner))
+            if _taken_back(ctx, owner, event) is None}
 
 
 def lines(ctx: Context, ticket: str) -> list[str]:
-    """What this run retired, as the report lists it."""
-    return [f"{event['example'].removeprefix('examples/')}, a frozen example of {record['ticket']}, no longer holds: "
-            f"{event['text'].rstrip('.')} ({event['entry']})"
-            for record in runs.list_runs(ctx) for event in _events(record) if event["by"] == ticket]
+    """What this run retired, as the report lists it; a struck one too, since a line keeps its number."""
+    return [_line(record["ticket"], event) for record in runs.list_runs(ctx) for event in _events(record) if event["by"] == ticket]
 
 
 def _newer(ctx: Context, record: dict | None) -> list[dict]:
-    """The rulings in force that were made after the run began, the latest last."""
+    """The rulings in force that an example of this run gives way to: the rule of a line that the director struck on it, however
+    long it has been on record, then those made after the run began, the latest first."""
     began = ((record or {}).get("history") or [{}])[0].get("at", "")
-    return [entry for entry in intent.current(intent.read_entries(ctx))[0]
-            if entry.get("type") in _RULINGS and entry.get("at", "") >= began]
+    struck = set(assume.struck(record).values())
+    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in _RULINGS]
+    return ([entry for entry in rulings if entry.get("text") in struck]
+            + [entry for entry in rulings if entry.get("text") not in struck and entry.get("at", "") >= began][::-1])
 
 
 def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
@@ -50,9 +65,12 @@ def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
         newer = _newer(ctx, runs.load(ctx, found[1])) if found and not project.unattended(ctx) else []
         if newer:
             name = f"{found[1]}/{found[2].removeprefix('examples/')}"
-            return (f"This change broke {name}, unless the director has ruled the opposite of what it checks since (the newest ruling "
-                    f"is {newer[-1]['id']}: {newer[-1]['text'][:120]}). Only then: factory retire {ticket} {name} --entry "
-                    f"{newer[-1]['id']} --session {session}, and verify again; the report lists it.")
+            said = "; ".join(f"{entry['id']}: {entry['text'][:120]}" for entry in newer[:SHOWN])
+            more = f"; {len(newer) - SHOWN} more in factory intent show" if len(newer) > SHOWN else ""
+            which = newer[0]["id"] if len(newer) == 1 else "ID"
+            return (f"This change broke {name}, unless the director has ruled the opposite of what it checks since (the rulings "
+                    f"since are {said}{more}). Only then: factory retire {ticket} {name} --entry {which} --session {session}"
+                    f"{'' if len(newer) == 1 else ', with the id of that ruling'}, and verify again; the report lists it.")
     return ""
 
 
@@ -69,8 +87,12 @@ def retire(ctx: Context, ticket: str, example: str, entry: str, session: str) ->
         raise FactoryError("no_ruling", f"{entry} is not a principle, decision or preference in force that is newer than the run of "
                            f"{owner}; a frozen example gives way only to what the director ruled since")
     runs._check_session(ctx, runs._check_ticket(ticket), session)  # the run at work, whose report lists it
+    event = {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket}
+    instead = _taken_back(ctx, owner, event)
+    if instead is not None:
+        raise FactoryError("no_ruling", f"the director struck this retirement from the list of {ticket}: {instead}")
     if rel not in retired(ctx, owner):
-        runs.note(ctx, owner, RETIRED, {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket})
+        runs.note(ctx, owner, RETIRED, event)
     return {"ticket": owner, "example": rel, "holds_instead": ruling["text"], "next_step": f"factory verify {ticket} --session {session}"}
 
 

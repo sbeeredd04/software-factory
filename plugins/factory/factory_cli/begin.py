@@ -124,13 +124,21 @@ def _branch_exists(project: Path, name: str) -> bool:
     return _git(project, "show-ref", "--verify", "--quiet", f"refs/heads/{name}").returncode == 0
 
 
+def _switch(ctx: Context, to: str, *new: str) -> None:
+    """Check out the branch `to`, or with -c NAME cut that one from the commit `to`, and take the intent entries that no commit
+    has yet along."""
+    if _git(ctx.project, "switch", *new, to).returncode != 0:
+        with intent.carried(ctx, to):
+            _git_ok(ctx.project, "switch", *new, to)
+
+
 def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     """HEAD, unless the fast lane left another run's branch checked out: then where that one stands (unmerged.start).
     A shared branch that is behind the remote's starts from the remote's. Unattended with a remote, a ticket that names no
-    other in `after` keeps to its own pull request."""
+    other in `after` keeps to its own pull request. A branch that --branch names starts at its own tip, wherever HEAD is."""
     head = _head(ctx.project)
     if requested:
-        return head
+        return unmerged._tip(ctx, f"refs/heads/{requested}") or head
     unmerged.refresh(ctx)
     branch = _current_branch(ctx.project)
     before = unmerged.on(ctx, ticket, branch)
@@ -158,10 +166,10 @@ def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: s
         )
     if not _branch_exists(ctx.project, branch):
         setup_commit.keeps(ctx, base_sha)
-        _git_ok(ctx.project, "switch", "-c", branch, base_sha)
+        _switch(ctx, base_sha, "-c", branch)
     elif current != branch:
         setup_commit.keeps(ctx, branch)
-        _git_ok(ctx.project, "switch", branch)
+        _switch(ctx, branch)
     return branch
 
 
@@ -236,7 +244,7 @@ def _open(
         created_run = False
         if _current_branch(ctx.project) != use_branch and _branch_exists(ctx.project, use_branch):
             setup_commit.keeps(ctx, use_branch)
-            _git_ok(ctx.project, "switch", use_branch)
+            _switch(ctx, use_branch)
     recipe = profile.ensure_fresh(ctx)  # on the run's branch: lazy re-prove when an input changed; None without one
     if chosen == "high" and record.get("tier") != "high":
         record = runs.save_tier(
@@ -291,5 +299,5 @@ def register(sub: argparse._SubParsersAction) -> None:
                         "has ticket.md, whose text is read from disk and never passed on a command line")
     parser.add_argument("--lane", metavar="LANE", help="fast, full or high; omit to infer from the ask")
     parser.add_argument("--branch", help="run branch; default factory/<id> when on the default branch")
-    parser.add_argument("--base-sha", help="base commit; default HEAD")
+    parser.add_argument("--base-sha", help="base commit; default HEAD, or the tip of the branch --branch names")
     parser.set_defaults(func=_handle)

@@ -21,9 +21,8 @@ def dozen(project: Path, unit: int) -> None:
                     "tests/test_price.py": f"{HEAD}{ONE}\n\ndef test_dozen():\n    assert price(12) == {12 * unit}\n"})
 
 
-@pytest.fixture
-def shop(cli, tmp_path: Path) -> Path:
-    """A finished run whose frozen example holds the agent's own pick."""
+def picked(cli, tmp_path: Path) -> Path:
+    """A verified run whose frozen example holds the agent's own pick."""
     project = repository(tmp_path / "p", "main")
     write(project, {"price.py": "def price(n):\n    return n * 100\n", "tests/test_price.py": HEAD + ONE})
     set_up(cli, project)
@@ -36,6 +35,13 @@ def shop(cli, tmp_path: Path) -> Path:
     assert cli(project, "assume", "t1", "--session", "s", "--text", PICK)[0] == 0
     dozen(project, 90)
     assert verify(cli, project, "t1")["verdict"] == "pass"
+    return project
+
+
+@pytest.fixture
+def shop(cli, tmp_path: Path) -> Path:
+    """That run, finished."""
+    project = picked(cli, tmp_path)
     assert cli(project, "seal", "t1", "--session", "s")[1]["phase"] == "done"
     return project
 
@@ -51,7 +57,8 @@ def retire(project: Path, entry: str = "I1", example: str = f"t1/{NAME}", ticket
 def rework(cli, project: Path) -> dict:
     """The director strikes the pick; the follow-up builds the rule that holds instead."""
     data = run_cli(project, "strike", "t1", "1", "--session", "s", stdin=f"{RULE}\n")[1]
-    assert cli(project, *data["next_step"].split()[1:])[0] == 0
+    code, begun, _ = cli(project, *data["next_step"].split()[1:])
+    assert code == 0, begun
     dozen(project, 80)
     return verify(cli, project, "t1-fix-1")
 
@@ -83,13 +90,55 @@ def test_it_takes_a_ruling_and_an_example_that_exist(cli, shop: Path, entry: str
     assert retire(shop, entry, example)[1]["error"]["code"] == code
 
 
-def test_a_ruling_from_before_the_run_or_a_note_does_not_count(cli, shop: Path):
-    rework(cli, shop)
-    assert cli(shop, "intent", "append", "--type", "note", "--text", "Dozens sell well")[1]["id"] == "I2"
-    assert retire(shop, "I2")[1]["error"]["code"] == "no_ruling"
+def before_the_run(shop: Path) -> None:
+    """Every entry of the intent record is older than the run now."""
     log = shop / ".factory/intent/log.jsonl"
     log.write_text(log.read_text(encoding="utf-8").replace('"at": "2', '"at": "1'), encoding="utf-8")
-    assert retire(shop)[1]["error"]["code"] == "no_ruling"
+    assert run_cli(shop, "intent", "render")[0] == 0
+
+
+def test_a_ruling_from_before_the_run_or_a_note_does_not_count(cli, shop: Path):
+    assert cli(shop, "intent", "append", "--type", "decision", "--text", "Prices are whole numbers")[1]["id"] == "I1"
+    rework(cli, shop)
+    assert cli(shop, "intent", "append", "--type", "note", "--text", "Dozens sell well")[1]["id"] == "I3"
+    assert retire(shop, "I3")[1]["error"]["code"] == "no_ruling"
+    before_the_run(shop)
+    assert retire(shop, "I1")[1]["error"]["code"] == "no_ruling"
+
+
+def test_the_rule_of_a_struck_line_counts_however_long_it_has_been_on_record(cli, shop: Path):
+    """strike reuses a rule that is in force already, such as one the agent overlooked; the rework must still get past the example."""
+    assert cli(shop, "intent", "append", "--type", "decision", "--text", RULE)[1]["id"] == "I1"
+    before_the_run(shop)
+    rework(cli, shop)
+    assert retire(shop)[0] == 0
+    assert verify(cli, shop, "t1-fix-1")["verdict"] == "pass"
+
+
+def test_the_brief_names_every_ruling_since_and_the_struck_lines_first(cli, shop: Path):
+    assert cli(shop, "intent", "append", "--type", "decision", "--text", "Half a dozen costs the full price")[1]["id"] == "I1"
+    brief = rework(cli, shop)["brief"]
+    assert f"(the rulings since are I2: {RULE}; I1: Half a dozen costs the full price)" in brief
+    assert f"factory retire t1-fix-1 t1/{NAME} --entry ID --session s, with the id of that ruling" in brief
+
+
+def test_a_struck_retirement_counts_again_and_keeps_its_number(cli, tmp_path: Path):
+    """The report lists a retired example by number so that strike takes it back: the example is checked again, the line stays."""
+    project = picked(cli, tmp_path)
+    assert run_cli(project, "strike", "t1", "1", "--session", "s", stdin=f"{RULE}\n")[0] == 0
+    dozen(project, 80)
+    assert verify(cli, project, "t1")["verdict"] == "fail"
+    assert retire(project, ticket="t1")[0] == 0
+    line = verify(cli, project, "t1")["overturned"][0]
+    assert run_cli(project, "strike", "t1", "2", "--session", "s", stdin=f"{PICK} after all\n")[1]["struck"] == line
+    dozen(project, 85)
+    data = verify(cli, project, "t1")
+    assert [item["result"] for item in data["evidence"] if item["check"].endswith(NAME)] == ["fail"]
+    assert retire(project, ticket="t1")[1]["error"]["code"] == "no_ruling"
+    dozen(project, 90)
+    assert verify(cli, project, "t1")["verdict"] == "pass"
+    listed = cli(project, "assumed")[1]["runs"][0]["overturned"]
+    assert [(entry["n"], entry["text"], entry["struck"]) for entry in listed] == [(2, line, f"{PICK} after all")]
 
 
 def test_an_unattended_session_parks_instead(cli, shop: Path):

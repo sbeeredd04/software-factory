@@ -110,21 +110,58 @@ def texts(record: dict, part: str = "assumptions") -> list[str]:
     return [entry["text"] for entry in _parts(record)[part]]
 
 
+def struck(record: dict | None) -> dict[str, str]:
+    """{line: the rule that holds instead} for the lines the director struck; a line struck again has the last rule."""
+    return {entry["detail"]["text"]: entry["detail"]["instead"] for entry in (record or {}).get("history") or []
+            if entry.get("event") == STRUCK}
+
+
+def unheld(record: dict) -> list[str]:
+    """The rules of the lines struck after the latest pass: nobody has checked yet that the change holds them."""
+    history = record.get("history") or []
+    return [entry["detail"]["instead"] for entry in history[runs._last_pass(history) + 1:] if entry.get("event") == STRUCK]
+
+
+def refuse_struck(record: dict) -> None:
+    """Refuse while a struck line waits for a pass, as an open finding does (findings.refuse_open)."""
+    late = unheld(record)
+    if late:
+        raise FactoryError("struck_line", f"the director struck a line after the last pass; hold what holds instead ({'; '.join(late)}), "
+                           f"commit and run factory verify {record.get('ticket')} again")
+
+
+def _kept(record: dict, part: str, entries: list[dict]) -> list[dict]:
+    """The entries with the struck lines of the part's earlier lists, each at its old place. A list is made again after every
+    verdict, and the rework takes a struck limit out of it; the line still keeps its number."""
+    gone, said = struck(record), list(entries)
+    for entry in record.get("history") or []:
+        for place, text in enumerate((entry.get("detail") or {}).get(part) or [] if entry.get("event") == part else []):
+            if text in gone and text not in [line["text"] for line in said]:
+                said.insert(place, {"at": entry.get("at", ""), "text": text})
+    return said
+
+
 def lines(record: dict) -> list[dict]:
     """What the run decided alone as {n, at, text, part}, numbered as the report shows it, in the order of PARTS. A line the
     director struck also says what holds instead."""
-    struck = {entry["detail"]["text"]: entry["detail"]["instead"] for entry in record.get("history") or []
-              if entry.get("event") == STRUCK}
-    said = [(entry, part) for part, entries in _parts(record).items() for entry in entries]
-    return [{"n": n, **entry, "part": part, **({"struck": struck[entry["text"]]} if entry["text"] in struck else {})}
+    gone = struck(record)
+    said = [(entry, part) for part, entries in _parts(record).items() for entry in _kept(record, part, entries)]
+    return [{"n": n, **entry, "part": part, **({"struck": gone[entry["text"]]} if entry["text"] in gone else {})}
             for n, (entry, part) in enumerate(said, 1)]
+
+
+def shown(line: dict) -> str:
+    """A line as the director reads it. A struck one keeps its place and its number, and says what holds instead."""
+    if "struck" not in line:
+        return line["text"]
+    return f"{line['text'].rstrip('.')} (struck; what holds instead: {line['struck'].rstrip('.')})"
 
 
 def sentence(record: dict) -> str:
     """What seal's summary says; empty when the run decided nothing alone."""
     said, unseen = "", {"limits": missing(record) and "not listed", "overturned": uncompared(record) and "not compared"}
     for part, (name, _) in PARTS.items():
-        found = [f"{line['n']}. {line['text'].rstrip('.')}" for line in lines(record) if line["part"] == part]
+        found = [f"{line['n']}. {shown(line).rstrip('.')}" for line in lines(record) if line["part"] == part]
         if not found and unseen.get(part):
             found = [unseen[part]]  # nobody looked is not nothing found
         said += f" {name}: {'; '.join(found)}." if found else ""
@@ -142,7 +179,7 @@ def paragraphs(record: dict) -> list[str]:
     """The lines a pull request body opens with; none when the run decided nothing alone."""
     body: list[str] = []
     for part, (_, name) in PARTS.items():
-        found = [f"{line['n']}. {plain(line['text'])}" for line in lines(record) if line["part"] == part]
+        found = [f"{line['n']}. {plain(shown(line))}" for line in lines(record) if line["part"] == part]
         body += [name, "", *found, ""] if found else []
     body += ["The director changes one by striking its number, in a review or in a session.", ""] if body else []
     body += ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""] * missing(record)

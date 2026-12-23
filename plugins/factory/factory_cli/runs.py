@@ -318,8 +318,8 @@ def _read_evidence(path: str) -> list:
         evidence = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FactoryError("invalid_evidence", f"cannot read evidence file {path}: {exc}") from exc
-    if not isinstance(evidence, list):
-        raise FactoryError("invalid_evidence", f"evidence file {path} must hold a JSON list")
+    if not isinstance(evidence, list) or not all(isinstance(item, dict) for item in evidence):
+        raise FactoryError("invalid_evidence", f"evidence file {path} must hold a JSON list of objects")
     return evidence
 
 

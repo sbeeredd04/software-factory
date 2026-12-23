@@ -377,13 +377,15 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
 
 
 def _reopen(ctx: Context, ticket: str, session: str, record: dict) -> dict:
-    """A verified run goes back to build only when its pass no longer covers the patch in the tree."""
+    """A verified run goes back to build only when its pass no longer covers the patch in the tree, or a line was struck since."""
     try:
         binding.check(ctx.project, record)
     except FactoryError as exc:
         if exc.code not in ("patch_changed", "unbound_verdict"):
             raise
         return runs.advance(ctx, ticket, "build", session, f"verify again: {exc.code}", None)
+    if assume.unheld(record):  # seal waits for this pass, also when the patch held the rule already
+        return runs.advance(ctx, ticket, "build", session, "verify again: a line was struck", None)
     raise FactoryError("wrong_phase", f"run '{ticket}' is in integrate and its pass covers this exact patch; "
                        f"next is factory seal {ticket} --session {session}, not another verify")
 

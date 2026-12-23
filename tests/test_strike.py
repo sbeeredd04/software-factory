@@ -9,7 +9,7 @@ import pytest
 from conftest import git, run_cli
 from test_assumed import ONE, TWO, UNATTENDED
 from test_branch_state import HOST, fast_lane
-from test_land import integration, record
+from test_land import finish, integration, land, record, start
 
 RULE = "Names are matched exactly as typed"
 
@@ -82,6 +82,119 @@ def test_merged_work_is_taken_back_from_where_it_was_merged(cli, project: Path):
     git(project, "switch", "-q", "dev")
     git(project, "merge", "-q", "--no-ff", "-m", "merge t1", "factory/t1")
     assert strike(project, 1)[1]["next_step"] == "factory begin t1-fix-1 --session h1"
+
+
+def recorded(cli, project: Path) -> None:
+    """The intent log committed on the run's branch, as the loop does for a pull request, so it differs from dev's."""
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Files end in a newline")[0] == 0
+    git(project, "add", ".factory/intent")
+    git(project, "commit", "-qm", "chore(factory): record ticket t1")
+
+
+def merged_on_the_server(project: Path, tmp_path: Path) -> str:
+    """The merge commit of t1's pull request, which nobody has fetched yet."""
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "origin", "dev", "factory/t1")
+    git(tmp_path, "clone", "-q", "-b", "dev", "origin.git", "server")
+    server = tmp_path / "server"
+    git(server, "-c", "user.name=S", "-c", "user.email=s@example.com", "merge", "-q", "--no-ff", "-m", "merge t1", "origin/factory/t1")
+    git(server, "push", "-q", "origin", "dev")
+    return git(server, "rev-parse", "HEAD")
+
+
+def reworked(cli, project: Path, next_step: str) -> dict:
+    """The follow-up begun as strike says, in a tree that holds t1's work and the rule."""
+    code, begun, _ = cli(project, *next_step.split()[1:], env=HOST)
+    assert code == 0, begun
+    assert (project / "value.txt").read_text(encoding="utf-8") == "new\n"
+    assert RULE in [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]]
+    return begun
+
+
+def test_unmerged_work_is_taken_back_on_its_branch_whatever_is_checked_out(cli, project: Path):
+    decided(cli, project, ONE)
+    recorded(cli, project)
+    git(project, "switch", "-q", "dev")
+    data = strike(project, 1)[1]
+    assert data["next_step"] == "factory begin t1-fix-1 --session h1 --branch factory/t1"
+    begun = reworked(cli, project, data["next_step"])
+    assert (begun["branch"], begun["base_sha"]) == ("factory/t1", git(project, "rev-parse", "factory/t1"))
+    assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+
+
+@pytest.mark.parametrize("here", ["dev", "factory/t1", "factory/t2", "feat/x"])
+def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, tmp_path: Path, here: str):
+    """strike asks the remote. The tree holds the work whatever is checked out, with a change of the director's own in it too."""
+    decided(cli, project, ONE)
+    recorded(cli, project)
+    merged = merged_on_the_server(project, tmp_path)
+    git(project, "switch", "-q", "dev")
+    if here == "factory/t2":
+        fast_lane(cli, project, "t2")  # cut from the merged tip, so it is put back to where dev is here
+        git(project, "reset", "-q", "--hard", "dev")
+    elif here != "dev":
+        git(project, "switch", "-q", *(["-c"] if here == "feat/x" else []), here)
+    (project / "a.txt").write_text("the director's\n", encoding="utf-8")
+    begun = reworked(cli, project, strike(project, 1)[1]["next_step"])
+    assert (begun["branch"], begun["base_sha"]) == ("factory/t1-fix-1", merged)
+    assert (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
+
+
+def test_a_line_struck_again_has_one_rule_the_last(cli, project: Path):
+    decided(cli, project, ONE, TWO)
+    strike(project, 2, "Five percent less")
+    assert strike(project, 2, "Eight percent less")[1]["entry"] == "I2"
+    assert [line for line in ticket_text(project, "t1-fix-1").splitlines() if line.startswith("- ")] == [
+        f"- It decided: {TWO}. The rule is: Eight percent less."]
+    assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == ["Eight percent less"]
+
+
+def test_a_rule_that_another_struck_line_rests_on_stays_in_force(cli, project: Path):
+    decided(cli, project, ONE, TWO)
+    strike(project, 1)
+    strike(project, 2)
+    strike(project, 2, "Eight percent less")
+    assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == [RULE, "Eight percent less"]
+
+
+def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
+    """The pass before the strike saw the old decision. Verify runs again even when the patch is the same, and the text for the
+    director then shows the struck line under its number with what holds instead."""
+    decided(cli, project, ONE, TWO, seal=False)
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    strike(project, 1)
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    code, data, _ = cli(project, "seal", "t1", "--session", "h1", env=HOST)
+    assert code == 0, data
+    struck = f"1. {ONE} (struck; what holds instead: {RULE})"
+    assert data["report"]["say"].split("\n")[2:4] == [struck, f"2. {TWO}"]
+    assert f"Assumed: {struck}; 2. {TWO}." in data["report"]["summary"]
+
+
+def test_a_struck_limit_keeps_its_number_when_the_rework_takes_it_out(cli, project: Path):
+    """The list of limits is made again after every verdict, without the limit that was struck; the line stays where it was."""
+    decided(cli, project, ONE, seal=False)
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    limits = ("assume", "t1", "--session", "h1", "--limits")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *limits, stdin="At most 50 rows (value.txt)\nNo empty file (value.txt)", env=HOST)[0] == 0
+    strike(project, 2, "No cap on rows")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *limits, stdin="No empty file (value.txt)", env=HOST)[0] == 0
+    said = cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["report"]["say"].split("\n")
+    assert said[3:5] == ["2. At most 50 rows (value.txt) (struck; what holds instead: No cap on rows)", "3. No empty file (value.txt)"]
+
+
+def test_a_lane_does_not_land_before_that_pass_either(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    assert cli(lane, "assume", "t1", "--session", "t1", "--text", ONE)[0] == 0
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    strike(project, 1)
+    assert land(cli, lane, "t1")[1]["error"]["code"] == "struck_line"
 
 
 def test_an_open_run_takes_the_line_back_itself(cli, project: Path):

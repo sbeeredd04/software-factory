@@ -129,8 +129,10 @@ def start(ctx: Context, before: dict, head: str, apart: bool) -> str:
 
 
 def newest(ctx: Context, branch: str | None, head: str) -> str:
-    """HEAD, or the remote's tip when a shared branch is checked out that is only behind it, with no change of its own."""
+    """HEAD, or the remote's tip when a shared branch is checked out that is only behind it, with no change of its own. An
+    intent entry that no commit has yet, such as a strike's rule, is no such change: begin takes it along."""
     there = _tip(ctx, f"refs/remotes/origin/{branch}") if branch in _names(ctx) else None
-    if not there or not holds(ctx, there, head) or _git(ctx, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+    changed = _git(ctx, "status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude).factory/intent").stdout.strip()
+    if not there or changed or not holds(ctx, there, head):
         return head
     return there

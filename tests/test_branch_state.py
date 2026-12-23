@@ -179,6 +179,66 @@ def test_a_shared_branch_with_a_change_of_its_own_is_worked_on_as_it_is(cli, pro
     assert (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
 
 
+def rule(cli, project: Path, text: str, *supersedes: str) -> None:
+    assert cli(project, "intent", "append", "--type", "decision", "--text", text, *supersedes)[0] == 0
+
+
+def test_a_rule_no_commit_has_is_no_change_of_the_shared_branch(cli, project, tmp_path):
+    """The director states a rule on a shared branch that is behind; the next run still starts from the remote's tip, with the rule."""
+    integration(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "commit", "-q", "--allow-empty", "-m", "newer")
+    git(project, "push", "-q", "-u", "origin", "dev")
+    newer = git(project, "rev-parse", "HEAD")
+    git(project, "reset", "-q", "--hard", "HEAD~1")
+    rule(cli, project, "Prices are whole numbers")
+    assert fast_lane(cli, project, "t1")["base_sha"] == newer
+    assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == ["Prices are whole numbers"]
+
+
+def logs_grown_apart(cli, project: Path) -> None:
+    """On factory/t1 with rules that no commit has, while dev holds t1's work, a rule of its own and another a.txt."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    git(project, "switch", "-q", "dev")
+    git(project, "merge", "-q", "--no-ff", "-m", "merge t1", "factory/t1")
+    rule(cli, project, "Prices are whole numbers")
+    (project / "a.txt").write_text("2\n", encoding="utf-8")
+    git(project, "add", ".factory/intent", "a.txt")
+    git(project, "commit", "-qm", "chore: a rule and a change")
+    git(project, "switch", "-q", "factory/t1")
+    rule(cli, project, "A dozen costs five percent less")
+    rule(cli, project, "A dozen costs eight percent less", "--supersedes", "I1")
+    rule(cli, project, "Prices are whole numbers")
+
+
+def test_rules_no_commit_has_go_along_where_the_log_has_grown_too(cli, project):
+    """git refuses such a switch, and no session may commit, stash or edit the log. The ids that are taken there move on, and a
+    rule that is in force there already is not repeated."""
+    logs_grown_apart(cli, project)
+    assert fast_lane(cli, project, "t2")["base_sha"] == git(project, "rev-parse", "dev")
+    active = cli(project, "intent", "show")[1]["active"]
+    assert [(entry["id"], entry["text"], entry["supersedes"]) for entry in active] == [
+        ("I1", "Prices are whole numbers", []), ("I3", "A dozen costs eight percent less", ["I2"])]
+    assert "**I3**" in (project / ".factory" / "intent" / "INTENT.md").read_text(encoding="utf-8")
+
+
+def test_a_switch_that_something_else_stops_leaves_the_rules_as_they_were(cli, project):
+    logs_grown_apart(cli, project)
+    (project / "a.txt").write_text("the director's\n", encoding="utf-8")
+
+    def seen() -> list:
+        folder = project / ".factory" / "intent"
+        return [git(project, "status", "--porcelain", "--", folder.as_posix())] + [path.read_bytes() for path in sorted(folder.iterdir())]
+
+    before = seen()
+    code, data, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2.", env=HOST)
+    assert (code, data["error"]["code"]) == (1, "git_failed") and "a.txt" in data["error"]["message"]
+    assert "log.jsonl" not in data["error"]["message"]
+    assert seen() == before and git(project, "branch", "--show-current") == "factory/t1"
+
+
 def test_the_report_names_the_branch_and_the_unmerged_work_it_holds(cli, project):
     integration(cli, project)
     one = done(cli, project, "t1")["report"]

@@ -2,13 +2,18 @@
 
 Each line of .factory/intent/log.jsonl is one entry. Lines are never edited:
 a change appends an entry that supersedes earlier ones. The version is the
-line count. INTENT.md is rendered from the log and never edited by hand.
+line count. INTENT.md is rendered from the log and never edited by hand. An id
+is an entry's own once a commit holds it: until then a switch to a branch whose
+log has grown too gives it the next one there (carried).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import IO, Any
 
@@ -104,6 +109,12 @@ def _lock(handle: IO[str]) -> None:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
 
 
+def _behind(existing: str, entries: list[dict]) -> str:
+    """The lines that add these entries to a log with this text."""
+    prefix = "\n" if existing and not existing.endswith("\n") else ""
+    return prefix + "".join(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n" for entry in entries)
+
+
 def append(
     ctx: Context, kind: str, text: str, source: str = "developer",
     supersedes: list[str] | None = None, pending: bool = False,
@@ -124,11 +135,62 @@ def append(
             "source": source, "supersedes": olds,
             "status": "pending" if pending else "active",
         }
-        prefix = "\n" if existing and not existing.endswith("\n") else ""
-        handle.write(prefix + json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+        handle.write(_behind(existing, [entry]))
         handle.flush()
         atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one
     return {"id": entry["id"], "version": len(entries) + 1}
+
+
+def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, encoding="utf-8", check=False)
+
+
+def _committed(ctx: Context) -> str:
+    """The log as the checked-out commit has it; empty when it has none."""
+    found = _git(ctx, "show", f"HEAD:./{log_path(ctx).relative_to(ctx.project).as_posix()}")
+    return found.stdout if found.returncode == 0 else ""
+
+
+def _moved(left: list[dict], here: list[dict], there: list[dict]) -> list[dict]:
+    """The entries here that the log left behind does not have, as the log there takes them: each under its next id. What one
+    supersedes is found by its words, and one that is in force there already is not repeated."""
+    old = {(entry["id"], entry["text"]) for entry in left}
+    words = {entry["id"]: entry["text"] for entry in here}
+    ids = {entry["text"]: entry["id"] for entry in current(there)[0]}
+    moved: list[dict] = []
+    for entry in here:
+        gone = [ids[words[past]] for past in entry.get("supersedes") or [] if words.get(past) in ids]
+        if (entry["id"], entry["text"]) in old or (entry["text"] in ids and not gone):
+            continue
+        ids[entry["text"]] = _next_id([*there, *moved])
+        moved.append({**entry, "id": ids[entry["text"]], "supersedes": gone})
+    return moved
+
+
+@contextmanager
+def carried(ctx: Context, to: str) -> Iterator[None]:
+    """Around a switch to the branch or commit `to`: the entries that no commit has yet go along, behind the log found there. git
+    refuses such a switch once the log has grown there too, and no session may commit, stash or edit it. The log never leaves
+    the disk: with the index as it is there, git keeps the file as it is here."""
+    if ctx.lane:  # the log is the main checkout's, which this switch does not touch
+        yield
+        return
+    log, page, left, here = log_path(ctx), render_path(ctx), _committed(ctx), read_entries(ctx)
+    folder = log.parent.relative_to(ctx.project).as_posix()
+    shown = page.read_bytes() if page.is_file() else None
+    page.unlink(missing_ok=True)  # git would not overwrite it; it is rendered again
+    _git(ctx, "reset", "--quiet", to, "--", folder)
+    try:
+        yield
+    except BaseException:
+        _git(ctx, "reset", "--quiet", "--", folder)
+        if shown is not None:
+            page.write_bytes(shown)
+        raise
+    there = _committed(ctx)
+    if there != left:
+        atomic_write(log, there + _behind(there, _moved(_parse(left, log), here, _parse(there, log))))
+    atomic_write(page, render(ctx))
 
 
 def _bullet(entry: dict, flag: str = "") -> list[str]:

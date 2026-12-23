@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import git, run_cli
+from conftest import PLUGIN, git, run_cli
 from factory_cli import say
+from factory_cli.common import Context
 from test_first_run import APP, TEST, begin, repository, set_up
 from test_land import finish, integration, start
 from test_overturned import write
@@ -78,6 +79,46 @@ def test_a_pull_request_opens_with_the_same_and_ends_with_the_trailers(cli, desk
     body = sealed(cli, desk, BYE, "ask @someone about #12")["body"].split("\n")
     assert body[:3] == ["Assumed, instead of asking:", "", "1. ask @&#8203;someone about #&#8203;12"]
     assert CHECKED in body and body[-2].startswith("Factory-Verify: pass ") and body[-1] == "Factory-Feature: none"
+
+
+def test_a_struck_line_keeps_its_number_in_the_pull_request_and_says_what_holds_instead(cli, desk: Path, tmp_path: Path):
+    git(tmp_path, "init", "-q", "--bare", str(tmp_path / "origin.git"))
+    git(desk, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    sealed(cli, desk, BYE, "guests are greeted too", "the greeting has no comma")
+    assert run_cli(desk, "strike", "t1", "1", "--session", "s", stdin="Guests get no greeting\n")[0] == 0
+    assert cli(desk, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    body = cli(desk, "seal", "t1", "--session", "s")[1]["report"]["body"].split("\n")
+    assert body[2:4] == ["1. guests are greeted too (struck; what holds instead: Guests get no greeting)", "2. the greeting has no comma"]
+
+
+def passed(desk: Path, *items: dict) -> dict:
+    """A run whose last verdict saw these items."""
+    return {"ticket": "t1", "history": [{"event": "verdict", "detail": {"verdict": "pass", "evidence": list(items)}}]}
+
+
+def test_the_whole_suite_passes_only_when_every_test_command_ran_whole_and_passed(cli, desk: Path):
+    """One green command of two is named; the other, which did not end, is named as not checked."""
+    quick, slow = "python3 -m pytest -q unit", "python3 -m pytest -q e2e"
+    assert cli(desk, "config", "set-checks", "--test", quick, "--test", slow)[0] == 0
+    ctx = Context(project=desk, plugin_root=PLUGIN)
+    late = {"check": "suite", "command": slow, "result": "skipped", "detail": "does not end within 3 s, so only the tests related to the change ran"}
+    green = {"check": "suite", "command": quick, "result": "pass", "detail": ""}
+    assert say.checked(ctx, passed(desk, green, late)) == ([f"{quick} passes"], [f"{slow}, which does not end within 3 s"])
+    assert say.checked(ctx, passed(desk, green, {**green, "check": "test", "command": slow}))[0] == ["the whole test suite passes"]
+
+
+def test_a_verdict_recorded_by_hand_without_results_still_seals(cli, desk: Path, tmp_path: Path):
+    """factory run verdict takes items that lack a key. They say nothing, and seal must not end in a KeyError over them."""
+    write(desk, BYE)
+    assert cli(desk, "run", "advance", "t1", "verify", "--session", "s")[0] == 0
+    evidence = tmp_path / "evidence.json"
+    evidence.write_text('["a note"]', encoding="utf-8")
+    verdict = ("run", "verdict", "t1", "--verdict", "pass", "--session", "s", "--evidence-file", str(evidence))
+    assert cli(desk, *verdict)[1]["error"]["code"] == "invalid_evidence"
+    evidence.write_text('[{"check": "test"}, {"detail": "looked at it"}]', encoding="utf-8")
+    assert cli(desk, *verdict)[1]["phase"] == "integrate"
+    code, data, _ = cli(desk, "seal", "t1", "--session", "s")
+    assert code == 0 and data["report"]["say"] == "The work is on branch factory/t1, not merged into main.", data
 
 
 def test_the_run_keeps_the_report_without_the_texts_made_from_it(cli, desk: Path):
