@@ -48,19 +48,24 @@ def absent(project: Path, start: str) -> dict:
         return _item(assume.UNTESTED, "", "skipped", f"only documentation changed ({_named(docs)})")
     files = _changed(project, start)
     tests = [path for path in files if facts.is_test(path, project)]
+    inside = [path for path in files if verify_scope.inline_tests(project, path, start) is not None]
     return _item(assume.UNTESTED, "", "fail", "no frozen example, reproduction commit or change test failed on the base and passed"
-                 f" on the change. Changed: {_named(files) or 'nothing'}; test files among them: {_named(tests) or 'none'}. A change"
-                 " that nobody can notice, such as a refactoring, is verified with --same-behaviour")
+                 f" on the change. Changed: {_named(files) or 'nothing'}; test files among them: {_named(tests) or 'none'}."
+                 + (f" A test inside a source file ({_named(inside)}) goes back with the code on the base side and shows nothing:"
+                    " put it in a file of its own, as tests/<name>.rs or src/tests.rs." if inside else "")
+                 + " A change that nobody can notice, such as a refactoring, is verified with --same-behaviour")
 
 
 def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     """The evidence for a change said to keep the behaviour: a test of the changed code that is green on both sides. A test
-    is of the changed code when a name or an import ties it to a changed code file (verify_scope.tied_tests): a suite that
-    never touches the code is green before and after whatever the change does to it."""
+    is of the changed code when a name or an import ties it to a changed code file (verify_scope.tied_tests), or when it
+    stands in that file and did not change with it: a suite that never touches the code is green before and after whatever
+    the change does to it."""
     project = base.ctx.project
     code = [path for path in verify_scope.sources(project, base.sha) if PurePosixPath(path).suffix.lower() in facts.CODE]
-    tied = verify_scope.tied_tests(project, code)
-    stray = [path for path in _change_tests(project, base.sha) if code and path not in tied]
+    inside = {path: verify_scope.inline_tests(project, path, base.sha) for path in code}
+    tied = verify_scope.tied_tests(project, code) + [path for path, same in inside.items() if same]
+    stray = [path for path in _change_tests(project, base.sha) if path not in tied]
 
     def of_the_code(command: str) -> bool:
         return bool(tied or not code) and not any(path in command for path in stray)
@@ -73,6 +78,8 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     if held:
         return _item(assume.SAME, "", "skipped", f"nobody notices a difference; `{_named(list(dict.fromkeys(held)))}` passes"
                      " before and after, and no test fails without the change")
-    looked = f"the tests tied to it are {_named(tied)}" if tied else "no test file is named after it or imports it"
-    return _item(assume.SAME, "", "fail", f"no test of the changed code ({_named(code) or 'none changed'}) passes before and after"
-                 f" the change; {looked}. Add one that holds what it does today")
+    looked = f"the tests tied to it are {_named(tied)}" if tied else "no test file is named after it, and no import in one ends at it"
+    rewritten = [path for path, same in inside.items() if same is False]
+    looked += f"; the tests inside {_named(rewritten)} changed with the code, so they do not say what it did" if rewritten else ""
+    return _item(assume.SAME, "", "fail", f"no test of the changed code ({_named(code) or 'none changed'}) passes before and after the change;"
+                 f" {looked}. Add one that holds what it does today")
