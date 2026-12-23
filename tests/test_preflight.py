@@ -98,7 +98,7 @@ def test_a_crash_mid_preflight_leaves_no_older_pass(project, cli):
 TOOL = ".venv/bin/check"
 
 
-def tooled(project: Path, cli, greeting: str = "hello") -> None:
+def tooled(project: Path, cli, greeting: str = "hello", test: str = TOOL) -> None:
     """A project whose test command lies in a folder that git ignores, as after python -m venv or npm install."""
     (project / ".gitignore").write_text(".venv/\n", encoding="utf-8")
     (project / "greeting.txt").write_text(f"{greeting}\n", encoding="utf-8")
@@ -106,7 +106,7 @@ def tooled(project: Path, cli, greeting: str = "hello") -> None:
     tool.parent.mkdir(parents=True)
     tool.write_text("#!/bin/sh\necho ran >> README.md\ngrep -qx hello greeting.txt\n", encoding="utf-8")
     tool.chmod(0o755)
-    ready(project, cli, test=TOOL)
+    ready(project, cli, test=test)
 
 
 def moved(project: Path) -> str:
@@ -153,6 +153,18 @@ def test_a_base_that_could_not_be_tested_is_not_called_red_and_starts_nothing(pr
     assert cli(project, "preflight")[1]["ok"] is True
     code, data = begin_alone(project, cli)
     assert (code, data["base_sha"]) == (0, tip), data
+
+
+def test_a_lane_lacks_what_git_ignores_too(project, cli, tmp_path):
+    """The step named there is one for the main checkout, and what passes in it counts for the lane."""
+    tooled(project, cli, test=f"cat {TOOL}")  # exits 1, not 127, where the folder is missing
+    lane = tmp_path / "lane"
+    git(project, "worktree", "add", "-q", "-b", "factory/t1", str(lane))
+    data = cli(lane, "preflight")[1]
+    assert (data["ok"], data["smoke"]["status"]) == (False, "untested") and f"cd {project}" in data["smoke"]["help"], data
+    assert cli(project, "preflight")[1]["smoke"]["ran_in"] == "checkout"
+    code, data = begin_alone(lane, cli)
+    assert code == 0, data
 
 
 def test_an_edit_in_the_checkout_does_not_turn_a_red_base_green(project, cli):

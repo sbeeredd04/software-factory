@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -92,21 +93,23 @@ def _smoke_cache(ctx: Context) -> Path:
     return ctx.state / "cache" / "smoke.json"
 
 
-def _lacking(ctx: Context) -> list[str]:
-    """What git ignores in the checkout, so that a scratch worktree lacks it; caches and state are no loss."""
-    listed = run_git(ctx.project, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z").split("\0")
+def _lacking(ctx: Context, tree: Path) -> list[str]:
+    """What git ignores in the main checkout and tree has not, be it a scratch worktree or a lane; caches and state are no
+    loss."""
+    main = ctx.home or ctx.project
+    listed = run_git(main, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z").split("\0")
     return [name for name in listed if name and not name.startswith((".factory/", ".claude/")) and "cache" not in name.rstrip("/").rpartition("/")[2]
-            and not name.endswith((".pyc", ".DS_Store"))]
+            and not name.endswith((".pyc", ".DS_Store")) and not (tree / name).exists()]
 
 
-def _untested(outcome: dict, sha: str, lacking: list[str]) -> str | None:
-    """What helps a command that could not start, or did not end; None when it did its work. lacking: what the place it ran in
-    has not and the checkout has."""
+def _untested(ctx: Context, outcome: dict, sha: str, lacking: list[str]) -> str | None:
+    """What helps a command that could not start, or did not end; None when it did its work."""
     if outcome["result"] == "error":
         return f"did not end ({outcome['detail']}): factory preflight --timeout SECONDS gives it longer"
     if lacking and (outcome["code"] in (126, 127) or _NOT_THERE.search(outcome.get("output", ""))):
-        return (f"ran in a scratch worktree, which lacks what git ignores here ({', '.join(lacking[:3])}). It runs in the checkout "
-                f"when that is clean at the base: commit what is open, git switch --detach {sha[:12]}, then factory preflight again")
+        there = f"cd {shlex.quote(str(ctx.home))}, " if ctx.lane else ""
+        return (f"ran in a worktree that lacks what git ignores in the main checkout ({', '.join(lacking[:3])}). It runs in that one "
+                f"when it is clean at the base: {there}commit what is open, git switch --detach {sha[:12]}, then factory preflight again")
     if outcome["code"] in (126, 127):
         return "is not there or cannot be run: install what it needs, or name another with factory config set-checks --test"
     return None
@@ -116,12 +119,12 @@ def _run_on(ctx: Context, sha: str, commands: list[str], limit: int) -> dict:
     """{status, commands[], ran_in, help?} of the commands on sha."""
     ran, helps, red = [], [], False
     with leftovers.quietly(ctx), prove_tree.tree_of(ctx, sha) as (tree, where):  # a test that writes in the checkout leaves it as it was
-        lacking = _lacking(ctx) if where == "scratch" else []
+        lacking = _lacking(ctx, tree)
         env = fair_base.base_env(ctx) if where == "checkout" else None
         for command in commands:
             outcome = run_shell(command, tree, limit, env)
             ran.append({"command": command, "result": outcome["result"], "detail": outcome["detail"]})
-            why = _untested(outcome, sha, lacking) if outcome["result"] != "pass" else None
+            why = _untested(ctx, outcome, sha, lacking) if outcome["result"] != "pass" else None
             red = red or (outcome["result"] != "pass" and why is None)
             helps += [f"`{command}` {why}"] if why else []
     status = "fail" if red else "untested" if helps else "pass"
