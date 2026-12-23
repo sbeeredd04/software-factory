@@ -152,7 +152,7 @@ def python_related(project: Path, files: list[str], stems: set[str], exclude: se
     run too many costs time and a test not run costs a regression."""
     found = []
     for path in files:
-        if path in exclude or path.startswith(".factory/") or not (path.endswith(".py") and facts.is_test(path)):
+        if path in exclude or path.startswith(".factory/") or not (path.endswith(".py") and facts.is_test(path, project)):
             continue
         if _test_stem(PurePosixPath(path).name) in stems or stems & {name for names, _ in _imports(project / path, stems) for name in names}:
             found.append(path)

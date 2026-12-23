@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from conftest import git, run_cli
-from factory_cli import facts, fair_base, overturned, verify_run
+from factory_cli import facts, fair_base, overturned, planted, verify_run, verify_scope
 from test_overturned import write
 
 
@@ -98,6 +98,19 @@ def test_what_only_sounds_like_a_test_counts_when_the_file_says_itself_that_it_i
     (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / path).write_text(text)
     assert (facts.is_test(path, tmp_path), fair_base.testish(path, tmp_path)) == (test, kept)
+
+
+def test_those_who_ask_with_the_file_at_hand_get_the_same_answer(tmp_path: Path):
+    """A helper in integration_tests/ that names pytest belongs to the tests for the base side. So no break is planted in it to
+    prove the test command, and a test with a name that only sounds like one is still related to the code it imports."""
+    files = {"shop/price.py": "def price(n):\n    return n * 2 if n > 1 else n\n",
+             "integration_tests/helpers.py": "import pytest\n\n\ndef two(n):\n    return n * 2 if n > 1 else n\n",
+             "checks/price_checks_spec.py": "import pytest\nfrom shop.price import price\n"}
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    assert {mutant["file"] for mutant in planted.plan(tmp_path, sorted(files), "pytest")} == {"shop/price.py"}
+    assert verify_scope.python_related(tmp_path, sorted(files), {"price"}, set()) == ["checks/price_checks_spec.py"]
 
 
 def opened(project: Path, command: str, files: dict[str, str], kind: str | None = None) -> Path:

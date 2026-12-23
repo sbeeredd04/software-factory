@@ -109,7 +109,7 @@ def collect(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     for rel, text in texts.items():
         in_dynamic = any(rel.startswith(d) or (rel + "/").startswith(d) for d in dynamic_dirs)
         named = re.search(rf"(?<![\w.-]){re.escape(Path(rel).name)}\b|{re.escape(rel)}|{re.escape(str(Path(rel).with_suffix('')))}(?![\w-])", entries)
-        is_entry = bool(ENTRY.search(rel) or facts.is_test(rel) or named)
+        is_entry = bool(ENTRY.search(rel) or facts.is_test(rel, project) or named)
         if EXPORTS.search(text) and rel not in imported and not is_entry:
             item = {"path": rel, "line": 1, "rule": "unreferenced_module"}
             if in_dynamic:
