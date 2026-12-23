@@ -171,7 +171,7 @@ def _bug_repro(
             return [_item("bug-repro", "", "skipped", "frozen examples are the discriminating check")]
         return [_item("bug-repro", "", "fail", "no reproduction commit")]
     files = _commit_files(ctx.project, sha)
-    leaked = [path for path in files if not path.startswith(".factory/") and not fair_base.testish(path)]
+    leaked = [path for path in files if not path.startswith(".factory/") and not fair_base.testish(path, ctx.project)]
     evidence = []
     if leaked:
         evidence.append(_item(

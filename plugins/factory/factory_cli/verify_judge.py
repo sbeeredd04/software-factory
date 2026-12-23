@@ -58,7 +58,7 @@ def _without_runner(commands: list[str], files: list[str]) -> list[str]:
 
 def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
     """The commands that run the changed test files, each file by the runner of its language."""
-    tests = [path for path in files if facts.is_test(path)]
+    tests = [path for path in files if facts.is_test(path, root)]
     if not commands:
         return [f"{'python3' if path.endswith('.py') else 'sh'} {shlex.quote(path)}" for path in tests if path.endswith(_SCRIPTS)]
     pytest, go, other = _runners(commands)
@@ -121,7 +121,7 @@ Runner = Callable[[str], dict]
 
 def _change_tests(project: Path, base_sha: str) -> list[str]:
     """Test files the change adds or edits, working tree against the base, factory state left out."""
-    return [path for path in fair_base.changed_paths(project, base_sha) if facts.is_test(path) and (project / path).is_file()]
+    return [path for path in fair_base.changed_paths(project, base_sha) if facts.is_test(path, project) and (project / path).is_file()]
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:

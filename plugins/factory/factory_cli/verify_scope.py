@@ -73,7 +73,7 @@ def aim(command: str, files: list[str], root: Path | None = None) -> str:
 
 def sources(project: Path, base_sha: str) -> list[str]:
     """The change's files that are not tests, fixtures or helpers, .factory/ left out."""
-    return [path for path in fair_base.changed_paths(project, base_sha) if not fair_base.testish(path)]
+    return [path for path in fair_base.changed_paths(project, base_sha) if not fair_base.testish(path, project)]
 
 
 def _stems(paths: list[str]) -> set[str]:
@@ -122,7 +122,7 @@ def tied_tests(project: Path, code: list[str]) -> list[str]:
     found = []
     for path in _listed(project):
         where = PurePosixPath(path)
-        if path.startswith(".factory/") or not facts.is_test(path):
+        if path.startswith(".factory/") or not facts.is_test(path, project):
             continue
         if (_MARK.sub("", where.name.split(".")[0]).lower() in stems or path.endswith(".go") and where.parent in packages
                 or {word.lower() for word in _imports(project / path)} & stems):

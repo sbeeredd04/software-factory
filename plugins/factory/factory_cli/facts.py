@@ -38,9 +38,16 @@ NPM_DEFAULT_TEST = "no test specified"
 _SHELL_META = re.compile(r"[;&|<>`$()\n]")
 # The names, less their suffix, that pytest, unittest, node --test, jest, vitest, cypress, cargo, RSpec and minitest collect
 _TEST_NAME = re.compile(r"(?:tests?|test[_-].+|.+[._-](?:unit)?tests?|.+[._]spec|.+\.cy)\Z")
-_TEST_CLASS = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite))\Z")  # JUnit and its kin: a file is called like its class
-_CLASS_FILES = {".java", ".kt", ".scala", ".cs", ".php", ".swift", ".m", ".mm"}
-_TEST_FOLDERS = {"test", "tests", "__tests__"}
+# What sounds like a test and may as well be product, as JobSpec, HotelSuite, ABTest or the folder app/testing: such a
+# name counts only with a second witness, a test folder of its language or a test framework that the file names.
+_WEAK_NAME = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite)|.+spec)\Z")
+_WEAK_FOLDERS = {"spec", "specs", "testing"}
+_TEST_FOLDER = re.compile(r"(?:(?:.*[._-])?tests?|.*Tests?|__tests__)\Z")  # tests, unit_tests, Shop.Tests, ShopTests, androidTest
+_SPEC_SUFFIXES = {".rb", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}  # RSpec and Jasmine keep theirs in spec/
+_FRAMEWORK = re.compile(
+    r"\b(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest|org\.scalatest|org\.specs2|spock\.lang|Xunit"
+    r"|NUnit\.Framework|VisualStudio\.TestTools|PHPUnit|PhpSpec|XCTest|pytest|unittest|node:test|jest|vitest|mocha|R[Ss]pec"
+    r"|[Mm]initest)\b|@Test\b|^import Testing\b", re.M)
 _PY_FUNCTION = re.compile(r"^(?:async\s+)?def test", re.M)  # a test outside a class: pytest runs it, unittest does not
 _PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
@@ -67,16 +74,36 @@ def git_files(root: Path) -> list[str]:
         return sorted(found)
 
 
-def is_test(path: str) -> bool:
-    """Whether a test runner collects this file, by its name or its folder: the one answer for everything that asks. pytest and
-    go test go by the name alone. fair_base.testish also counts the fixtures and helpers that belong to the tests."""
+def test_folder(path: str, root: Path | None = None) -> bool:
+    """Whether the file lies in a folder that holds tests: one called so, spec/ for Ruby and JavaScript, or a folder that only
+    sounds like one (spec, testing) when the file names a test framework. root is where the file can be read; without it
+    such a folder does not count."""
     where = PurePosixPath(path)
-    stem, suffix, folders = where.stem, where.suffix.lower(), {part.lower() for part in where.parts[:-1]}
+    if any(_TEST_FOLDER.match(part) for part in where.parts[:-1]):
+        return True
+    weak = {part.lower() for part in where.parts[:-1]} & _WEAK_FOLDERS
+    return bool(weak) and (bool(weak - {"testing"}) and where.suffix.lower() in _SPEC_SUFFIXES or _names_framework(path, root))
+
+
+def _names_framework(path: str, root: Path | None) -> bool:
+    return root is not None and bool(_FRAMEWORK.search(read_text(root / path) or ""))
+
+
+def is_test(path: str, root: Path | None = None) -> bool:
+    """Whether a test runner collects this file: the one answer for everything that asks. pytest and go test go by the name
+    alone; any other code file in a test folder counts. A name that only sounds like a test (_WEAK_NAME) needs the folder or
+    a test framework named in the file, read under root. fair_base.testish also counts the fixtures and helpers of the tests."""
+    where = PurePosixPath(path)
+    stem, suffix = where.stem, where.suffix.lower()
     if suffix not in CODE or suffix == ".go":
         return suffix == ".go" and stem.endswith("_test")
-    if _TEST_NAME.match(stem) or suffix in _CLASS_FILES and _TEST_CLASS.match(stem):
+    if _TEST_NAME.match(stem):
         return True
-    return suffix != ".py" and bool(folders & _TEST_FOLDERS or folders & {"spec", "specs"} and stem.lower().endswith("spec"))
+    if suffix == ".py":
+        return False
+    if any(_TEST_FOLDER.match(part) for part in where.parts[:-1]):
+        return True
+    return bool(_WEAK_NAME.match(stem)) and (test_folder(path, root) or _names_framework(path, root))
 
 
 def read_text(path: Path) -> str | None:

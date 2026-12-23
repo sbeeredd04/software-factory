@@ -47,7 +47,7 @@ def absent(project: Path, start: str) -> dict:
     if docs:
         return _item(assume.UNTESTED, "", "skipped", f"only documentation changed ({_named(docs)})")
     files = _changed(project, start)
-    tests = [path for path in files if facts.is_test(path)]
+    tests = [path for path in files if facts.is_test(path, project)]
     return _item(assume.UNTESTED, "", "fail", "no frozen example, reproduction commit or change test failed on the base and passed"
                  f" on the change. Changed: {_named(files) or 'nothing'}; test files among them: {_named(tests) or 'none'}. A change"
                  " that nobody can notice, such as a refactoring, is verified with --same-behaviour")

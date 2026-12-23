@@ -27,7 +27,7 @@ class _Unfinished(Exception):
 def _changed_tests(project: Path, sha: str) -> list[str]:
     """The test files of the base that the change edits or deletes."""
     changed = _git(project, "diff", "--name-only", "-z", "--no-renames", "--relative", "--diff-filter=MD", sha, "--")
-    return sorted(path for path in changed.split("\0") if facts.is_test(path) and not path.startswith(".factory/"))
+    return sorted(path for path in changed.split("\0") if facts.is_test(path, project) and not path.startswith(".factory/"))
 
 
 def _planned(commands: list[str], files: list[str], view: Path, project: Path | None = None) -> list[tuple[str | None, str, list[str]]]:
@@ -80,7 +80,7 @@ def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bo
         if not files:
             return [], True
         everything = fair_base.plan(project, base.sha, keep_tests=False)
-        tests = [path for path in everything if fair_base.testish(path)]
+        tests = [path for path in everything if fair_base.testish(path, project)]
         lines: list[str] = []
         with fair_base.base_view(project, base.sha, frozenset([*files, "go.mod"])) as view:
             trees = failing_units.Trees(view, view, frozenset(files))
