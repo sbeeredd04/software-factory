@@ -42,7 +42,7 @@ def test_freeze_writes_lock_with_stable_hashes(project, cli):
     expected = hashlib.sha256(RED.encode()).hexdigest()
     assert data["files"]["examples/accept-basic.md"] == expected
     lock = json.loads((examples.parent / "examples.lock").read_text(encoding="utf-8"))
-    assert lock == {"schema": 1, "files": data["files"], "red_at_freeze": data["fails_today"]}
+    assert lock == {"schema": 1, "kind": "feature", "files": data["files"], "red_at_freeze": data["fails_today"]}
 
 
 def test_hashes_are_stable_across_runs(project):

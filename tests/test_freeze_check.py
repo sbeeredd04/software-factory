@@ -163,6 +163,31 @@ def test_a_spike_passes_once_its_decision_is_recorded(cli, shop: Path):
     assert data["verdict"] == "pass", data["evidence"]
 
 
+@pytest.mark.parametrize("later", ["spike", "refactor", "chore"])
+def test_how_an_example_is_judged_is_fixed_when_it_is_frozen(cli, shop: Path, later: str):
+    """ticket.md stays open to edits. Another kind written there after the freeze does not switch the base side off."""
+    write(shop, {".gitignore": "build/\n"})
+    draft(shop, {"accept-a.sh": "# run: test -f build/out.txt\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "full")[0] == 0
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert cli(shop, "run", "advance", "t1", "build", "--session", "s")[0] == 0
+    (shop / "build").mkdir()
+    (shop / "build/out.txt").write_text("made by hand\n")
+    (shop / ".factory/tickets/t1/ticket.md").write_text(f"---\nkind: {later}\n---\n\nShip it.\n")
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    judged = {item["check"]: (item["result"], item["detail"]) for item in data["evidence"]}[f"{HERE}/accept-a.sh"]
+    assert data["verdict"] == "fail" and judged[0] == "fail" and "passes on the base" in judged[1], data["evidence"]
+
+
+def test_a_ticket_frozen_again_is_judged_by_its_kind_then(cli, shop: Path):
+    draft(shop, {"accept-a.sh": RED})
+    assert cli(shop, "freeze", "t1")[0] == 0
+    write(shop, {".factory/tickets/t1/ticket.md": "---\nkind: bug\n---\n\nShip it.\n"})
+    assert cli(shop, "ticket", "show", "t1")[1]["kind"] == "feature"
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert cli(shop, "ticket", "show", "t1")[1]["kind"] == "bug"
+
+
 def test_a_refactoring_is_held_by_an_example_that_passes_before_and_after(cli, shop: Path):
     draft(shop, {"accept-same.py": "# run: python3 -c 'import price; assert price.price(1) == 100'\n"}, "refactor")
     assert cli(shop, "freeze", "t1")[0] == 0

@@ -157,11 +157,7 @@ def _bug_repro(
     The "before" side is the project with every changed file put back to the reproduction commit.
     """
     ticket, base_sha = base.ticket, base.sha
-    try:
-        kind = tickets.meta(ctx, ticket)["kind"]
-    except FactoryError:
-        return []
-    if kind != "bug":
+    if tickets.judged_as(ctx, ticket) != "bug":
         return []
     sha = _reproduction(ctx.project, base_sha, ticket)
     if sha is None:

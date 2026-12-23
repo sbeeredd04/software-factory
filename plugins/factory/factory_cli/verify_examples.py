@@ -110,16 +110,9 @@ def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[st
         return run_shell(command, tree, timeout, env)
 
 
-def _kind(ctx: Context, ticket: str) -> str | None:
-    try:
-        return tickets.meta(ctx, ticket)["kind"]
-    except FactoryError:
-        return None
-
-
 def keeps_behaviour(ctx: Context, ticket: str) -> bool:
     """Whether the ticket is a refactoring: its examples hold before and after, and no test can fail without it."""
-    return _kind(ctx, ticket) == "refactor"
+    return tickets.judged_as(ctx, ticket) == "refactor"
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
@@ -165,7 +158,7 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
     ticket, evidence = base.ticket, []
     folder = tickets.ticket_dir(ctx, ticket)
     gone, keeps = retire.retired(ctx, ticket), keeps_behaviour(ctx, ticket)
-    red = tickets.red_at_freeze(ctx, ticket) if _kind(ctx, ticket) == "spike" else {}
+    red = tickets.red_at_freeze(ctx, ticket) if tickets.judged_as(ctx, ticket) == "spike" else {}
     for path in tickets.cases(ctx, ticket):
         rel, name, command = _state_rel(ctx, path), path.relative_to(folder).as_posix(), _example_command(ctx, path)
         if name in gone:
