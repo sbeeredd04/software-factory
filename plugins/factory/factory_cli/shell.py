@@ -121,6 +121,28 @@ def _takes_next(option: str, valued: set[str]) -> bool:
     return next((i for i, letter in enumerate(option, 1) if f"-{letter}" in valued), None) == len(option)
 
 
+def operands(args: list[str], valued: set[str]) -> list[str]:
+    """The arguments that are neither an option nor the value of one."""
+    found, index = [], 0
+    while index < len(args) and args[index] != "--":
+        if args[index].startswith("-"):
+            index += _takes_next(args[index], valued)
+        else:
+            found.append(args[index])
+        index += 1
+    return found + args[index + 1:]
+
+
+def option_value(args: list[str], short: str, *long: str) -> str | None:
+    """What an option names in any of its forms: -B x, -Bx, -qB x, --create x, --create=x. None without the option."""
+    for i, arg in enumerate(args):
+        name, _, value = arg.partition("=") if arg.startswith("--") else ("", "", "")
+        found = re.fullmatch(rf"-[a-zA-Z]*?[{short}](.*)", arg, re.DOTALL)
+        if name in long or found:
+            return (found[1] if found else value) or "".join(args[i + 1:i + 2])
+    return None
+
+
 def _options(words: list[str], valued: set[str]) -> int:
     """How many words from the first on are options of a wrapper, or the value of one."""
     index = 0

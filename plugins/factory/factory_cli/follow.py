@@ -11,16 +11,23 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli.shell import Segment, absolute, command_name, command_words, git_args, inner, negated, resolvable, segments
+from factory_cli.shell import (
+    Segment, absolute, command_name, command_words, git_args, inner, negated, operands, option_value, resolvable, segments,
+)
 
 NEST_DEPTH = 4
 World = frozenset[tuple[str, "str | None", "str | None"]]  # (checkout, its branch, the one before) of each one switched
 Worlds = frozenset[World]  # every state the commands before may have left
 Step = tuple[list[str], "Path | None", Worlds]
 AS_IS: Worlds = frozenset({frozenset()})
-_NEW = re.compile(r"-[a-zA-Z]*?[bBcC](.*)|--(?:(?:force-)?create|orphan)(?:=(.*))?")
 _DETACH = re.compile(r"--detach|-[a-zA-Z]*d[a-zA-Z]*")
-_PUSH_VALUE_OPTS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+_VALUED = {  # the options of a git command that take the next word as their value
+    "push": {"-o", "--push-option", "--repo", "--receive-pack", "--exec"},
+    "fetch": {"-o", "--server-option", "--depth", "--deepen", "--shallow-since", "--shallow-exclude", "--upload-pack", "--refmap", "-j",
+              "--jobs", "--negotiation-tip", "-s", "--strategy", "-X", "--strategy-option"},  # and pull
+    "rebase": {"--onto", "-s", "--strategy", "-X", "--strategy-option", "-x", "--exec"},
+    "update-ref": {"-m"},
+}
 
 
 def ask_git(where: Path | None, *args: str) -> str | None:
@@ -49,10 +56,11 @@ def _is_branch(where: Path | None, name: str) -> bool:
 
 
 def _target(world: World, sub: str, args: list[str], where: Path | None) -> str | None:
-    """The branch this git switch or git checkout goes to; "" for none (a detached HEAD), None when it stays."""
+    """The branch this git switch, checkout or rebase goes to; "" for none (a detached HEAD), None when it stays."""
+    if sub == "rebase":
+        return _rebased(args)
     plain = [arg for arg in args if not arg.startswith("-") or arg == "-"]
-    made = next((found[1] or found[2] or "".join(args[i + 1:i + 2]) for i, arg in enumerate(args)
-                 if (found := _NEW.fullmatch(arg))), None)
+    made = option_value(args, "bBcC", "--create", "--force-create", "--orphan")
     if made:
         return made
     if "--" in args[:-1] or sub == "checkout" and len(plain) > 1:
@@ -67,7 +75,7 @@ def _target(world: World, sub: str, args: list[str], where: Path | None) -> str 
 
 
 def _switched(world: World, sub: str, args: list[str], where: Path | None) -> World:
-    """world after this git switch or git checkout worked."""
+    """world after this git switch, checkout or rebase worked."""
     target = _target(world, sub, args, where)
     if target is None:
         return world
@@ -79,7 +87,7 @@ def _switched(world: World, sub: str, args: list[str], where: Path | None) -> Wo
 def _after(worlds: Worlds, tokens: list[str], cwd: Path | None) -> Worlds:
     """worlds after the command worked."""
     sub, args, where = git_args(tokens, cwd) or ("", [], None)
-    if sub not in ("switch", "checkout"):
+    if sub not in ("switch", "checkout", "rebase"):
         return worlds
     return frozenset(_switched(world, sub, args, where) for world in worlds)
 
@@ -123,20 +131,63 @@ def follow(command: str, cwd: Path | None) -> list[Step]:
 
 def push_specs(args: list[str]) -> list[str]:
     """What a push names after the remote."""
-    valued = [arg in _PUSH_VALUE_OPTS for arg in args]
-    return [arg for i, arg in enumerate(args) if not arg.startswith("-") and not (i and valued[i - 1])][1:]
+    return operands(args, _VALUED["push"])[1:]
 
 
-def _push_targets(args: list[str], branch: str | None) -> list[str | None]:
-    """The branches a push changes on the remote, "*" for all of them; the current one when it names none."""
-    if {"--all", "--mirror", "--branches"}.intersection(args):
-        return ["*"]
-    named = [dst or src for src, _, dst in (spec.lstrip("+").partition(":") for spec in push_specs(args))]
-    return [(branch or name) if name == "HEAD" else name.removeprefix("refs/heads/") for name in named] or [branch]
+def _rebased(args: list[str]) -> str | None:
+    """The branch that git rebase <upstream> <branch> goes to and moves; None for the one checked out."""
+    plain = operands(args, _VALUED["rebase"])
+    return next(iter(plain[0 if "--root" in args else 1:]), None)
 
 
-def changed(parsed: tuple[str, list[str], Path | None], worlds: Worlds) -> set[str | None]:
-    """The branches that a commit, merge or push may change; None stands for one that cannot be told, "*" for all."""
+def _rebasing(where: Path | None) -> str | None:
+    """The branch that a rebase under way will move: HEAD stands on none until it ends, or is called off."""
+    for folder in ("rebase-merge", "rebase-apply"):
+        kept = ask_git(where, "rev-parse", "--git-path", f"{folder}/head-name")
+        if where and kept and (where / kept).is_file():
+            return (where / kept).read_text(encoding="utf-8").strip().removeprefix("refs/heads/")
+    return None
+
+
+def _forced(args: list[str]) -> list[str]:
+    """What git branch moves, renames or deletes; HEAD for the one checked out."""
+    plain = operands(args, set())
+    flags = {arg[2] for arg in args if arg in ("--delete", "--move", "--copy", "--force")}
+    flags.update(letter for arg in args if arg[:1] == "-" and arg[1:].isalpha() for letter in arg[1:].lower())
+    if "d" in flags:
+        return plain
+    if "m" in flags:
+        return plain if len(plain) > 1 else ["HEAD", *plain]
+    return plain[-1:] if "c" in flags else plain[:1] if "f" in flags else []
+
+
+def moved(parsed: tuple[str, list[str], Path | None], worlds: Worlds) -> set[str | None]:
+    """The branches a git command moves, here or on the remote, read from git's own grammar. None stands for one that
+    cannot be told, "*" for all. The one place that answers it: every rule about a branch asks here."""
     sub, args, where = parsed
+    refs: list[str] = []
+    if sub in ("commit", "merge", "cherry-pick", "reset", "revert", "am"):
+        refs = ["HEAD"]
+    elif sub == "rebase":
+        refs = [_rebased(args) or "HEAD"]
+    elif sub == "push":
+        pushed = [spec.lstrip("+").partition(":") for spec in push_specs(args)]
+        refs = ["*"] if {"--all", "--mirror", "--branches"}.intersection(args) else [dst or src or "*" for src, _, dst in pushed] or ["HEAD"]
+    elif sub in ("fetch", "pull"):
+        specs = operands(args, _VALUED["fetch"])[1:]
+        refs = [*(["HEAD"] if sub == "pull" else []), *(dst for _, _, dst in (spec.partition(":") for spec in specs) if dst)]
+    elif sub == "branch":
+        refs = _forced(args)
+    elif sub in ("switch", "checkout"):
+        refs = [option_value(args, "BC", "--force-create") or ""]
+    elif sub == "worktree" and args[:1] == ["add"]:
+        refs = [option_value(args, "bB") or ""]
+    elif sub == "update-ref":
+        if "--stdin" in args:
+            return {None}
+        refs = operands(args, _VALUED["update-ref"])[:1]
+    named: set[str | None] = {ref.removeprefix("refs/").removeprefix("heads/") for ref in refs if ref not in ("HEAD", "@", "")}
+    if not {"HEAD", "@"}.intersection(refs):
+        return named
     on = {_here(world, where)[1] for world in worlds}
-    return {name for branch in on for name in _push_targets(args, branch)} if sub == "push" else on
+    return named | ({name or _rebasing(where) for name in on} if sub == "rebase" else on)
