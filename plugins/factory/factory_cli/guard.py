@@ -37,6 +37,8 @@ RM_REASON = (
     "rm with -r or -f on {path} reaches outside the project and the temp directory. "
     "Remove only paths inside the repo or the temp directory, by their exact path."
 )
+# factory assume reading a quoted heredoc, alone on its line: the shell hands the body over unread.
+_ASSUME = re.compile(r"(factory assume(?: [\w.:-]+)+) ?<< ?(['\"])(\w+)\2 *")
 _FAULTS = (
     FactoryError, OSError, ValueError, TypeError, KeyError, AttributeError,
     IndexError, re.error, subprocess.SubprocessError, RuntimeError,
@@ -215,8 +217,18 @@ def destructive_block(rules: list[dict], tokens: list[str]) -> str | None:
     return None
 
 
+def _without_words(command: str) -> str:
+    """The command without the words it gives to factory assume, which no shell reads: "; git push --force stays off" in
+    an assumption is no push. What stands after the end mark is a command again."""
+    first, *body = command.split("\n")
+    head = _ASSUME.fullmatch(first)
+    if not head or head[3] not in body:
+        return command
+    return "\n".join([head[1], *body[body.index(head[3]) + 1:]])
+
+
 def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None) -> str | None:
-    steps = nested(with_cwd(segments(command), cwd))
+    steps = nested(with_cwd(segments(_without_words(command)), cwd))
     reason = protect.bash_block(ctx, steps) or next(filter(None, (force_block(t, c) for t, c in steps)), None)
     reason = reason or guard_unattended.block(ctx, steps, host)
     if reason:

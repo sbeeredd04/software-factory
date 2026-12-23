@@ -36,6 +36,34 @@ def test_a_nested_agent_cli_is_denied(cli, project):
     assert guard(cli, project, "claude -p hi") is None  # attended: not this rule
 
 
+SAID = ("Notes keep their markup (script tags are stripped).", "Kept the cap at five; expect no complaints below that.",
+        "Kept the retry at one; git push --force stays off.", "git push --force is not used", "sudo is never needed")
+
+
+def test_the_words_of_an_assumption_are_not_read_as_commands(cli, project):
+    """The heredoc is quoted and feeds factory assume alone, so the shell runs none of its lines."""
+    integration(cli, project)
+    for line in SAID:
+        for head in ("factory assume t1 --session s1 <<'TEXT'", "factory assume t1 --session s1 --limits << 'TEXT'"):
+            assert guard(cli, project, f"{head}\n{line}\nTEXT", env=UNATTENDED) is None, line
+
+
+def test_what_the_shell_would_run_around_an_assumption_is_still_checked(cli, project):
+    integration(cli, project)
+    force = "git push --force origin factory/t1"
+    head = "factory assume t1 --session s1"
+    for command in (f"{head} <<'TEXT'\nfine\nTEXT\n{force}",            # after the end mark
+                    f"{head} <<'TEXT'\nfine\nTEXT\nmore\nTEXT\n{force}",  # the first end mark counts
+                    f"{head} <<TEXT\n{force}\nTEXT",                   # unquoted: the shell expands the body
+                    f"{head} <<'TEXT' | sh\n{force}\nTEXT",            # piped on
+                    f"{head} <<'TEXT'; {force}\nfine\nTEXT",           # a second command on the line
+                    f"factory() {{ sh; }}\n{head} <<'TEXT'\n{force}\nTEXT",  # another factory
+                    f"PATH=. {head} <<'TEXT'\n{force}\nTEXT",
+                    f"bash <<'TEXT'\n{force}\nTEXT",
+                    f"{head} <<'TEXT'\n{force}"):                       # no end mark
+        assert guard(cli, project, command, env=UNATTENDED), command
+
+
 def test_a_worktree_add_that_resets_the_integration_branch_is_denied(cli, project):
     integration(cli, project)
     for command in ("git worktree add -B dev ../x factory/t1", "git worktree add -f -b dev ../x HEAD",
