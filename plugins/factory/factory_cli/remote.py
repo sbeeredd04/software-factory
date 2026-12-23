@@ -35,7 +35,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    authority, autopilot, claims, ending, land_approve, pr_tend, project, runs, say, secret_paths, setup_commit, unmerged,
+    assume, authority, autopilot, claims, ending, findings, land_approve, pr_tend, project, runs, say, secret_paths, setup_commit,
+    trailers, unmerged,
 )
 from factory_cli.common import Context, FactoryError, git_names
 
@@ -93,23 +94,36 @@ def _push(ctx: Context, branch: str) -> None:
                            f"{_said(proc)}")
 
 
-def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
-    """The open pull request from the run's branch into the integration branch, else the one merged at the
-    lane head, else a new one: a pull request merged at an older head does not hold this head. A new one says
-    what the run decided alone and what was checked, and ends with the trailers."""
-    lane = ctx.project
-    listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "all",
-                 "--json", "number,state,headRefOid")
+def _listed(ctx: Context, branch: str, into: str) -> list[dict]:
+    """The pull requests from branch into the integration branch, in any state."""
+    listed = _gh(ctx.project, "pr", "list", "--head", branch, "--base", into, "--state", "all", "--json", "number,state,headRefOid")
     try:
         found = json.loads(listed.stdout or "[]") if listed.returncode == 0 else []
     except json.JSONDecodeError:
         found = []
-    for wanted in ("OPEN", "MERGED"):  # a closed one is not reused
-        for entry in found:
-            if not isinstance(entry, dict) or entry.get("state") != wanted:
-                continue
-            if wanted == "OPEN" or entry.get("headRefOid") == plan["head"]:  # merged at this head: landed
-                return int(entry["number"])
+    return [entry for entry in found if isinstance(entry, dict)] if isinstance(found, list) else []
+
+
+def _merged_at(found: list[dict], heads: list[str]) -> tuple[int, str] | None:
+    """(number, head) of the listed pull request that was merged at one of the heads: one merged at an older head does not
+    hold the work that passed."""
+    return next(((int(entry["number"]), entry["headRefOid"]) for entry in found
+                 if entry.get("state") == "MERGED" and entry.get("headRefOid") in heads), None)
+
+
+def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
+    """The pull request merged at the lane head, for which nothing is pushed, since the server may have deleted its branch;
+    else the open one from the run's branch into the integration branch, else a new one, with the lane's branch pushed
+    first. A new one says what the run decided alone and what was checked, and ends with the trailers. A closed one is not
+    reused."""
+    lane, found = ctx.project, _listed(ctx, plan["branch"], plan["into"])
+    merged = _merged_at(found, [plan["head"]])
+    if merged:
+        return merged[0]
+    _push(ctx, plan["branch"])
+    known = next((entry for entry in found if entry.get("state") == "OPEN"), None)
+    if known:
+        return int(known["number"])
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
                "--title", f"{record['ticket']}: {subject}",
@@ -248,17 +262,51 @@ def _refuse_secrets(ctx: Context, into: str, head: str) -> None:
                            "the lane's history and gitignore them before landing")
 
 
-def land(ctx: Context, ticket: str, session: str) -> dict:
-    """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
+def _merged_already(ctx: Context, ticket: str, session: str, report: dict | None) -> dict | None:
+    """The server's answer, asked before anything is asked of this checkout: the run's pull request was merged at a commit
+    that seal or land had bound to the pass (unmerged.bound). Then the run is landed, from any branch or lane, with its
+    branch here or gone, and nothing is pushed. None when the server says nothing of the kind."""
+    from factory_cli import land as local  # land imports this module for --remote
+    record = runs.load(ctx, ticket)
+    heads = unmerged.bound(record) if record and record["phase"] == "integrate" and land_approve.has_remote(ctx) else []
+    if not heads:
+        return None
+    runs._check_session(ctx, ticket, session)
+    into = unmerged.into(ctx)[0]
+    merged = _merged_at(_listed(ctx, str(record["branch"]), into), heads)
+    if not merged:
+        return None
+    findings.refuse_open(record)
+    assume.refuse_struck(record)
+    history = record["history"]
+    plan = {"into": into, "branch": record["branch"], "head": merged[1], "pr": merged[0], "remote": _name(ctx), "external": True,
+            "binding": (history[runs._last_pass(history)].get("detail") or {}).get("binding"),
+            "trailers": trailers.lines(ctx, record, merged[1])}
+    tip = _remote_tip(ctx, into)
+    merge = pr_tend.merged_oid(pr_tend.view(ctx.project, merged[0])) or tip
+    if report is not None:
+        runs.log_event(ctx, ticket, session, "report", report)
+    local._mark_landed(ctx, ticket, session, plan, tip or "", {"merge": merge, "evidence": [], "already": True})
+    return _result(plan, ticket, session, "done", landed=True, merge=merge, check="pass", next_step="landed; run factory next")
+
+
+def land(ctx: Context, ticket: str, session: str, report: dict | None = None) -> dict:
+    """Ask the server first (_merged_already); else push, open the pull request, and merge it only on a green factory/verify
+    with the authority to. report: seal's, kept on the run once the patch at the lane head is known to be the one that
+    passed, so that every commit the record names is one (unmerged.bound)."""
     from factory_cli import land as local  # land imports this module for --remote
     ticket = runs._check_ticket(ticket)
+    done = _merged_already(ctx, ticket, session, report)
+    if done:
+        return done
     plan = local._prepare(ctx, ticket, session, merges=False) | {"remote": _name(ctx)}
+    if report is not None:
+        runs.log_event(ctx, ticket, session, "report", report)
     lane, head, into = ctx.project, plan["head"], plan["into"]
     _refuse_secrets(ctx, into, head)
     if not land_approve.has_remote(ctx):
         record = runs.load(ctx, ticket) or {}
         raise FactoryError("no_remote", f"this project has no remote to push to: {ending.advice(ctx, record, session)}")
-    _push(ctx, plan["branch"])
     plan["pr"] = _pull_request(ctx, plan, runs.load(ctx, ticket) or {"ticket": ticket})
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:
         runs.log_event(ctx, ticket, session, "pr_opened", {"pr": plan["pr"], "lane_head": head})

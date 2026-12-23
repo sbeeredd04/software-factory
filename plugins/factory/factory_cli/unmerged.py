@@ -66,8 +66,10 @@ def require_branch(ctx: Context, record: dict) -> None:
     elif branch_tip(ctx, mine):
         step = f"git switch -c {mine} {remote}/{mine}, then run the command again"
     else:
-        step = (f"no branch of that name is left, here or on the remote. If this checkout holds the run's work, git switch -c "
-                f"{mine}, then run the command again")
+        at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit)), None)
+        step = "no branch of that name is left, here or on the remote. " + (
+            f"The commit that passed is still here: git switch -c {mine} {at[:12]}, then run the command again" if at else
+            f"If this checkout holds the run's work, git switch -c {mine}, then run the command again")
     raise FactoryError("wrong_branch", f"this checkout is on '{here or 'a detached HEAD'}', not on '{mine}', the branch of "
                        f"run '{record.get('ticket')}'; {step}")
 
@@ -182,15 +184,23 @@ def _begun(record: dict) -> str:
     return next((str(e.get("at", "")) for e in record.get("history") or [] if e.get("event") == "created"), "")
 
 
+SAW = ("report", "landed", "pr_opened", "merge_ready", "ci_pending", "check_rerun", "merge_queued")  # each names a commit seal or land bound
+
+
+def bound(record: dict) -> list[str]:
+    """The commits that the latest pass was seen to cover, oldest first: seal and land check the patch at a commit against
+    the verdict before they name it in the record."""
+    history = record.get("history") or []
+    told = [e.get("detail") for e in history[runs._last_pass(history) + 1:] if e.get("event") in SAW]
+    return list(filter(None, (said.get("head") or said.get("lane_head") for said in told if isinstance(said, dict))))
+
+
 def _passed(record: dict, here: dict[str, str]) -> str | None:
-    """The commit that passed: the one the run's report or its landing names, since a follow-up may have moved the branch on;
-    the tip of its branch for a run that has neither yet. None while no verify passed."""
+    """The commit that passed: the one the run's report or its landing names (bound), since a follow-up may have moved the
+    branch on; the tip of its branch for a run that has neither yet. None while no verify passed."""
     if record.get("phase") not in VERIFIED:
         return None
-    history = record.get("history") or []
-    told = [e.get("detail") for e in history[runs._last_pass(history) + 1:] if e.get("event") in ("report", "landed")]
-    named = [said.get("head") or said.get("lane_head") for said in told if isinstance(said, dict)]
-    return next(filter(None, reversed(named)), None) or here.get(str(record.get("branch")))
+    return next(reversed(bound(record)), None) or here.get(str(record.get("branch")))
 
 
 def on(ctx: Context, ticket: str, branch: str | None) -> dict | None:
@@ -365,10 +375,12 @@ def require_own(ctx: Context, record: dict, changed: list[str]) -> None:
     if changed or not where or holds(ctx, str(record.get("base_sha")), "HEAD"):
         return
     name = where.removeprefix("refs/heads/").removeprefix("refs/remotes/")
+    at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit) and not holds(ctx, where, commit)), None)
+    step = (f"The run passed at {at[:12]}, which {mine} has left: git switch -C {mine} {at[:12]}, then factory verify {ticket} again" if at else
+            f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
+            f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
     raise FactoryError("already_merged", f"{name} holds every commit of {mine} and the tree adds no change, so nothing of run "
-                       f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. "
-                       f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
-                       f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
+                       f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. {step}")
 
 
 def start(ctx: Context, before: dict, apart: bool) -> str:

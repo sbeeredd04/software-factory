@@ -96,8 +96,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     if ending.merges(ctx, record):
         report = _report(ctx, record, step, remote, lane=True)
         if step == ending.REMOTE:  # unattended landing is remote-only
-            runs.log_event(ctx, ticket, session, "report", _kept(report))
-            landing = land_remote.land(ctx, ticket, session)
+            landing = land_remote.land(ctx, ticket, session, report=_kept(report))
         else:
             landing = land.land(ctx, ticket, session, report=_kept(report))
         if landing["landed"]:
