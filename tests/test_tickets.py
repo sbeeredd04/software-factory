@@ -24,7 +24,7 @@ def add_run(root: Path, ticket: str, phase: str) -> None:
     runs_dir = root / ".factory" / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     record = {
-        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0",
+        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0000",
         "intent_version": 0, "tier": "low", "attempts": 0, "budget": {"max_attempts": 3},
         "question": None, "claim": None, "history": [],
     }
