@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -229,7 +230,8 @@ def begin(
     known = (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file() or runs.load(ctx, ticket) is not None
     if not ask.strip() and not known:  # a run taken up again has its ticket on its own branch
         raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
-    with runs.checkout(ctx, ticket, session):  # before any branch switch: the checkout may be another session's
+    given = "".join(f" {name} {shlex.quote(value)}" for name, value in (("--ask", ask), ("--lane", lane)) if value)
+    with runs.checkout(ctx, ticket, session, given):  # before any branch switch: the checkout may be another session's
         return _open(ctx, ticket, session, ask, lane, branch, base_sha)
 
 

@@ -13,7 +13,7 @@ import re
 import shlex
 import subprocess
 
-from factory_cli import config, runs, setup_commit
+from factory_cli import config, runs, setup_commit, tickets
 from factory_cli.common import Context, FactoryError
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
@@ -135,11 +135,15 @@ def lands(ctx: Context) -> bool:
     return not named or (bool(found) and found[0] == named)
 
 
-def lane_start(ctx: Context) -> str:
-    """What a new lane is cut from: the branch finished work goes into, by name when its tip is here, else that commit."""
-    found = shared(ctx)
-    if not found:
-        return "HEAD"
+def lane_start(ctx: Context, ticket: str) -> str:
+    """What a new lane is cut from: the work of the tickets that this one comes after, as begin has it; else the branch finished work goes into, by name when its tip is here, else that commit. Where
+    that lacks the set-up, begin would refuse the lane, so it starts where the run in this checkout was cut, else at HEAD."""
+    named, found = below(ctx, ticket, tickets.meta(ctx, ticket)["after"]), shared(ctx)
+    if named:
+        return named
+    if not found or setup_commit.lost(ctx, found[1]):
+        here = on(ctx, "", checked_out(ctx))
+        return str(here["base_sha"]) if here else _tip(ctx, "HEAD") or "HEAD"
     return found[0] if _tip(ctx, f"refs/heads/{found[0]}") == found[1] else found[1]
 
 
