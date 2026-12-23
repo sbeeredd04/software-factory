@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(factory *)",
+      "Edit(/.factory/audit/drafts/**)",
       "Bash(git status *)",
       "Bash(git status)",
       "Bash(git diff *)",
