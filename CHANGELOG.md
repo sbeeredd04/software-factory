@@ -10,6 +10,12 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
+- The agent stands in for the director before it builds (pending director sign-off): `factory:start` reads the whole record for how the
+  director decides, looks at the ticket as if finished with their eyes, and picks what they would. Each pick names the entries that make it
+  expect that, or says guess, and guesses come first. On 24 one-line requests with nobody to ask, the finished code met 39 of 58 unspoken
+  wishes that a past can lead to, against 31 with the record alone and 27 without one (H68).
+- Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
+  lasting rules. `factory intent append` takes several at once, a line `- <entry>` each.
 - Every session with a person says a request back (pending director sign-off): the line a session starts with now asks the
   agent to list the choices a request leaves open, each with its pick, before the first edit, and to wait; with nothing open it
   builds at once. No ticket and no command needed. On 24 one-line asks 20 came out right, against 7 without the

@@ -224,9 +224,25 @@ def _split_ids(raw: str | None) -> list[str]:
     return [part.strip() for part in (raw or "").split(",") if part.strip()]
 
 
+def _said(words: str) -> list[str]:
+    """One entry; or, when the words open with a dash, one for each line `- <entry>` with the lines that carry it on."""
+    if not words.lstrip().startswith("- "):
+        return [" ".join(words.split())]
+    found: list[str] = []
+    for line in filter(None, (line.strip() for line in words.split("\n"))):
+        if line.startswith("- "):
+            found.append(line[2:].strip())
+        else:
+            found[-1] += f" {line}"
+    return found
+
+
 def cmd_append(args: argparse.Namespace, ctx: Context) -> dict:
-    text = " ".join(given().split()) if args.text is None else args.text
-    return append(ctx, args.type, text, args.source, _split_ids(args.supersedes), args.pending)
+    texts, olds = _said(given()) if args.text is None else [args.text], _split_ids(args.supersedes)
+    if len(texts) > 1 and olds:
+        raise FactoryError("invalid_text", "--supersedes goes with one entry; append the others in a call of their own")
+    done = [append(ctx, args.type, text, args.source, olds, args.pending) for text in texts]
+    return done[0] if len(done) == 1 else {"ids": [entry["id"] for entry in done], "version": done[-1]["version"]}
 
 
 def cmd_render(args: argparse.Namespace, ctx: Context) -> dict:
@@ -247,7 +263,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add `intent append|render|show`."""
     parser = sub.add_parser("intent", help="append to, render or show the intent record")
     verbs = parser.add_subparsers(dest="intent_command", required=True, parser_class=type(parser))
-    add = verbs.add_parser("append", help="append one intent entry")
+    add = verbs.add_parser("append", help="append an intent entry; from standard input, one for each line that starts with a dash")
     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
     add.add_argument("--text", help="the entry, when it is not on standard input; in double quotes a shell runs what stands between backticks")
     add.add_argument("--source", default="developer", help=f"one of {', '.join(SOURCES)}")

@@ -163,6 +163,7 @@ Dependency rules:
   - **No edits:** lines are never edited.
     - A change appends a line that supersedes an earlier one.
     - A pending entry is resolved by appending an active entry that supersedes it.
+  - **What goes in:** everything the director settles while a ticket is worked, as a `decision` in one line with its case: each answer, each correction, each wish that came up once they saw the work, each struck line (`factory strike` writes that one). A rule for more than the ticket is written in general words. The next ticket reads the whole record twice over: for what holds, and for how the director decides (factory:start step 2). Before it picks what nobody has ruled on, the agent looks at the finished ticket with the director's eyes, and names for each pick the entries that make it expect that, or says guess. In the lab this brought the finished code from 53 to 67% of such points, and a short profile written from the record instead did not hold (H67 to H70).
   - **Lessons:** `type: lesson` entries record what a run taught (`--source event` when the loop learns it, `--source developer` when the director says it). The loop's report step writes one after a hard run (retries, a park, a rerun or a mismatch); `factory:improve` promotes repeats into principles, checks or factory issues. INTENT.md shows them under Lessons.
   - **Versions:** the version is the line count, and every run record stores the `intent_version` it read.
   - **Known gap, open for the director:** a run commits the log on its own branch, so a ruling given during one ticket is missing from the log of the next until the first one lands, and two runs that each add a line conflict when the second one lands. Closing it takes a record written when the ruling is given and ids that cannot collide; reading the logs of other branches does not do it, since a branch carries no proof of who wrote a line.
@@ -404,7 +405,7 @@ Every command accepts `--session`: one that takes no session ignores it, since a
 | `module check [--root DIR]` | static manifest check | `modules[]`, `problems[]` |
 | `config show` / `config get KEY` | effective config | `config` / `value`, `unknown_keys[]` |
 | `config set-checks [--test CMD]... [--lint CMD]...` | rewrite only `[checks]` in overrides | `path`, `checks{test, lint}`, `changed` |
-| `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append entry; `--type lesson` records a lesson (AD-6) | `id`, `version` |
+| `intent append --type --text [--source] [--supersedes I1,I2] [--pending]` | append an entry, or one for each line `- <entry>` on standard input; `--type lesson` records a lesson (AD-6) | `id` (several: `ids[]`), `version` |
 | `intent render` / `intent show` | write INTENT.md / read | `version`, `active[]`, `pending[]`, `path` / `version`, `active[]`, `pending[]` |
 | `freeze ID [--undo]` / `verify-lock ID` | run each example once without the change, then lock them; `--undo` unlocks until code changes / check the lock | `files{}`, `fails_today{}` / `ok`, `mismatches[]` |
 | `ticket show ID` | read `ticket.md` frontmatter (AD-5) | `ticket`, `kind`, `after[]`, `frozen` |
