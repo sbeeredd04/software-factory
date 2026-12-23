@@ -111,10 +111,10 @@ def texts(record: dict, part: str = "assumptions") -> list[str]:
     return [entry["text"] for entry in _parts(record)[part]]
 
 
-def struck(record: dict | None) -> dict[str, str]:
+def struck(record: dict | None, since: str = "") -> dict[str, str]:
     """{line: the rule that holds instead} for the lines the director struck; a line struck again has the last rule."""
     return {entry["detail"]["text"]: entry["detail"]["instead"] for entry in (record or {}).get("history") or []
-            if entry.get("event") == STRUCK}
+            if entry.get("event") == STRUCK and entry.get("at", "") >= since}
 
 
 def unheld(record: dict) -> list[str]:
