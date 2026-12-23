@@ -78,7 +78,7 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
             and (entry["check"] == "change-test" and of_the_code(entry["command"])
                  or entry["check"].startswith(".factory/"))]  # its tests, a refactoring's examples
     held += [entry["command"] for entry in evidence if entry["check"] == "test" and entry["result"] == "pass"
-             and of_the_code(entry["command"]) and base.run(entry["command"], timeout, keep_tests=False)["code"] == 0]
+             and of_the_code(entry["command"]) and base.run(entry["command"], timeout, keep_tests=False, check=True)["code"] == 0]
     if held:
         return _item(assume.SAME, "", "skipped", f"nobody notices a difference; `{_named(list(dict.fromkeys(held)))}` passes"
                      " before and after, and no test fails without the change")

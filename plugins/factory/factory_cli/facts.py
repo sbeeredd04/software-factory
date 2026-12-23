@@ -194,14 +194,32 @@ def _node_runner(script: str) -> str:
 
 
 def package_json(root: Path) -> dict | None:
-    text = read_text(root / "package.json")
-    if text is None:
-        return None
+    return _package(read_text(root / "package.json"))
+
+
+def _package(text: str | None) -> dict | None:
     try:
-        doc = json.loads(text)
+        doc = json.loads(text or "")
     except json.JSONDecodeError:
         return None
     return doc if isinstance(doc, dict) else None
+
+
+def _has_test_script(doc: dict | None) -> bool:
+    """Whether a package.json names a test script that runs something: npm's placeholder does not."""
+    scripts = (doc or {}).get("scripts")
+    script = scripts.get("test") if isinstance(scripts, dict) else None
+    return isinstance(script, str) and NPM_DEFAULT_TEST not in script
+
+
+def first_test_script(root: Path, path: str, rev: str) -> bool:
+    """Whether path is a package.json whose test script comes with the change: at rev it names none, or npm's placeholder.
+    Such a file stays on the base side as the change has it (fair_base.plan). Put back, `npm test` runs no test there at
+    all and is red whatever the tests hold, so a test with an empty body would count as failing without the change."""
+    if PurePosixPath(path).name != "package.json" or not _has_test_script(_package(read_text(root / path))):
+        return False
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{rev}:./{path}"], capture_output=True, check=False)
+    return not _has_test_script(_package(shown.stdout.decode("utf-8", "replace") if shown.returncode == 0 else None))
 
 
 def _node(root: Path, files: list[str]) -> list[dict]:
@@ -225,8 +243,7 @@ def _node(root: Path, files: list[str]) -> list[dict]:
 
 def _node_tests(root: Path, files: list[str]) -> list[dict]:
     """Node's own runner, for tests written for it in a project whose package.json names no test script."""
-    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
-    if isinstance(script, str) and NPM_DEFAULT_TEST not in script:
+    if _has_test_script(package_json(root)):
         return []
     tests = [name for name in files if re.search(r"\.test\.[cm]?js\Z|(?:\A|/)test/[^/]+\.[cm]?js\Z", name)
              and "node:test" in (read_text(root / name) or "")]
@@ -391,11 +408,9 @@ def candidates(root: Path, files: list[str] | None = None) -> list[dict]:
 def test_commands(root: Path) -> list[str]:
     """What runs the project's tests by its own files, when no command is on record. A make target or a CI step may do more
     than test, npm's placeholder script does nothing, and a Python file of bare asserts is a script: none of them counts."""
-    script = ((package_json(root) or {}).get("scripts") or {}).get("test")
-    placeholder = isinstance(script, str) and NPM_DEFAULT_TEST in script
     files = git_files(root)
     collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in _python_tests(files))
-    found = [*(_python(root, files) if collected else []), *([] if placeholder else _node(root, files)),
+    found = [*(_python(root, files) if collected else []), *(_node(root, files) if _has_test_script(package_json(root)) else []),
              *_node_tests(root, files), *_other(root, files)]
     return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
 
@@ -420,14 +435,37 @@ def runner_of(command: str, root: Path | None = None) -> str:
     for word in ("jest", "vitest", "mocha", "eslint", "ruff", "flake8"):
         if re.search(rf"(?:\A|\s|/){word}(?:\s|\Z)", text):
             return word
-    if root is not None and words and words[0] in ("npm", "yarn", "pnpm"):
-        doc = package_json(root) or {}
-        scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
-        key = words[1] if len(words) > 1 and words[1] != "run" else (words[2] if len(words) > 2 else "")
-        script = scripts.get(key)
-        if isinstance(script, str):
-            return _node_runner(script)
-    return "unknown"
+    script = _npm_script(command, root)
+    return _node_runner(script) if script is not None else "unknown"
+
+
+def _npm_script(command: str, root: Path | None) -> str | None:
+    """The package.json script that an npm, yarn or pnpm command runs; None for any other command, or when it names none."""
+    words = command.split()
+    if root is None or not words or words[0] not in ("npm", "yarn", "pnpm"):
+        return None
+    doc = package_json(root) or {}
+    scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
+    script = scripts.get(words[1] if len(words) > 1 and words[1] != "run" else (words[2] if len(words) > 2 else ""))
+    return script if isinstance(script, str) else None
+
+
+_JS_SUFFIXES = {suffix for suffix, language in LANGUAGES.items() if language in ("javascript", "typescript")} | {".mts", ".cts"}
+_TAKES = {"pytest": {".py"}, "unittest": {".py"}, "go": {".go"}, "cargo": {".rs"},
+          **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _JS_SUFFIXES)}
+_CHAIN = re.compile(r"&&|\|\||[;|]|(?<![<>])&(?!>)")  # what puts a second command behind the first; 2>&1 does not
+_CD = re.compile(r"\A\s*cd\s+\S+\s*&&\s*")  # a folder first is still one runner
+
+
+def takes(command: str, path: str, root: Path | None = None) -> bool:
+    """Whether the runner of a test command takes test files of this language: node --test loads no .py file, so its green
+    run says nothing of one. A command that may run anything stands for every file: one whose words do not name its runner,
+    as make or a script, and one that calls more than its runner, as `jest && sh test/run.sh`, itself or in its npm script."""
+    command = _CD.sub("", command)
+    if _CHAIN.search(command) or _CHAIN.search(_npm_script(command, root) or ""):
+        return True
+    suffixes = _TAKES.get(runner_of(command, root))
+    return suffixes is None or PurePosixPath(path).suffix.lower() in suffixes
 
 
 def inputs_for(root: Path, command: str, files: list[str] | None = None) -> list[str]:

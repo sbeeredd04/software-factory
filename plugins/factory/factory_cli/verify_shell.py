@@ -61,6 +61,17 @@ def run_shell(command: str, cwd: Path, timeout: int, env: dict[str, str] | None 
     return {**outcome, "detail": f"{outcome['detail']}, twice"} if outcome["result"] == "error" else outcome
 
 
+def strict(command: str) -> str:
+    """A recorded check as the kernel runs it: a pipe is as red as its reddest program, where /bin/sh knows pipefail. Not for
+    an example's run line: there `... | grep -q` is common, and it may end the writer early."""
+    return f"(set -o pipefail) 2>/dev/null && set -o pipefail\n{command}"
+
+
+def run_check(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
+    """Run one recorded test or lint command (strict)."""
+    return run_shell(strict(command), cwd, timeout, env)
+
+
 def run_once(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     proc = subprocess.Popen(
         command,

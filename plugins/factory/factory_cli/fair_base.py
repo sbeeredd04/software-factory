@@ -104,8 +104,10 @@ def changed_paths(project: Path, sha: str) -> list[str]:
 
 
 def plan(project: Path, sha: str, keep_tests: bool) -> list[str]:
-    """The paths to put back to sha: every changed path, less tests when keep_tests."""
-    return [path for path in changed_paths(project, sha) if not (keep_tests and testish(path, project))]
+    """The paths to put back to sha: every changed path, less tests when keep_tests, and less a package.json that brings
+    the project's first test script: without it no test runs on the base side at all."""
+    return [path for path in changed_paths(project, sha)
+            if not (keep_tests and testish(path, project)) and not facts.first_test_script(project, path, sha)]
 
 
 def journal_dir(ctx: Context) -> Path:

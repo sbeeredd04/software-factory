@@ -10,7 +10,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, runs,
-    unmerged, verify_scope,
+    tally, unmerged, verify_scope,
 )
 from factory_cli.common import Context
 from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
@@ -21,6 +21,7 @@ _PROMPTS = {"prompt", "prompts"}
 _SCRIPTS = (".py", ".sh")  # what runs by itself when the project names no test command
 _NO_TEST = "the runner collects no test there: a helper is no test"
 _GUIDES = {"agents", "skills"}  # their text files tell a product's own agent what to do; a README there does not
+SKIPPED = "skipped"  # on a change test that earned the pass: how many tests of the change its run skipped (say.py)
 
 
 def _reproduction(project: Path, base_sha: str, ticket: str) -> str | None:
@@ -45,7 +46,10 @@ _UNITTEST = "-m unittest"
 
 def _form(command: str, path: str, root: Path | None) -> str | None:
     """How a recorded command runs one test file: aimed at it where the runner takes a path (pytest; go test is aimed at
-    the package, in _tries), whole where it takes none, and None where it does not load the file at all."""
+    the package, in _tries), whole where it takes none, and None where it does not load the file at all, as the runner of
+    another language."""
+    if not facts.takes(command, path, root):
+        return None
     if "pytest" in command:
         return verify_scope.aim(command, [path], root) if path.endswith(".py") else None
     if command.startswith("go test"):
@@ -82,20 +86,23 @@ def _tries(commands: list[str], files: list[str], root: Path | None = None) -> d
     return found
 
 
-def _unrun(tries: dict[str, list[str]], check: str, root: Path | None) -> list[dict]:
+def _unrun(tries: dict[str, list[str]], check: str, root: Path | None, commands: list[str]) -> list[dict]:
     """What to say of the test files that nothing can run. One whose name makes it a test fails the check: it may be red.
-    A file that only lies in a test folder may be a helper, so it is named and earns nothing."""
-    missed = [path for path, commands in tries.items() if not commands]
+    A file that only lies in a test folder may be a helper, so it is named and earns nothing. The message names the step
+    that is the agent's own: recording a command writes a protected file, and verify would park on it."""
+    missed = [path for path, forms in tries.items() if not forms]
     named = [path for path in missed if facts.named_test(path, root)]
     rest = [path for path in missed if path not in named]
-    how = "no recorded test command runs {}{}; factory config set-checks --test names one for each language"
+    how = ("no recorded test command runs {}{}. Recording one (factory config set-checks --test) changes the checks, so it is the"
+           f" director's and parks this run; your own way on is a test in a file that a recorded command runs ({', '.join(commands) or 'none is recorded'})")
     return ([_item(check, "", "fail", how.format(", ".join(named[:3]), ", and it cannot be run by its own path"))] if named else []) \
         + ([_item(check, "", "skipped", how.format(", ".join(rest[:3]), ""))] if rest else [])
 
 
 def _tried(tries: dict[str, list[str]], judge: Callable[[str], dict | None]) -> list[dict]:
-    """Try each file's commands until one shows it red before and green on the change: that one counts for the file, and
-    where none does, all that were tried. A command is judged once; judge gives None for a run that was judged with another."""
+    """Each file has an answer of its own: its commands are tried until one shows it red before and green on the change.
+    That one counts for the file, beside every run that was red on the change, which no other command takes back; where
+    none shows it, all that were tried count. A command is judged once; judge gives None for a run that was judged with another."""
     judged: dict[str, dict | None] = {}
     kept: dict[str, dict | None] = {}
     for commands in tries.values():
@@ -105,7 +112,7 @@ def _tried(tries: dict[str, list[str]], judge: Callable[[str], dict | None]) -> 
                 judged[command] = judge(command)
             tried.append(command)
             if (judged[command] or {}).get("result") == "pass":
-                tried = [command]
+                tried = [run for run in tried if run == command or (judged[run] or {}).get("result") in ("fail", "error")]
                 break
         kept.update((command, judged[command]) for command in tried)
     return [entry for entry in kept.values() if entry]
@@ -181,7 +188,8 @@ def _own_tests(base: _Base) -> list[str]:
 
 
 def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = False) -> dict:
-    """A change test must pass on the change. It discriminates only when it fails on the base.
+    """A change test must pass on the change. It discriminates only when it fails on the base, and a test passes on the
+    change that did not before (tally.unearned): a run in which every test was skipped is green too.
 
     A whole suite that fails on both sides says nothing about the changed files: inconclusive.
     """
@@ -202,7 +210,12 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
         )
     if base["code"] == 0:
         return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
-    return _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0")
+    unearned = tally.unearned(base, head, same_tests=True)  # the base side keeps the test files of the change
+    if unearned:
+        return _item("change-test", command, "skipped", f"{unearned}; not discrimination")
+    skipped = 0 if whole_suite else (tally.of(head) or tally.Tally(0, 0, 0)).skipped  # of a whole suite, nobody knows whose
+    earned = _item("change-test", command, "pass", f"base exit {base['code']}; change exit 0" + f", {skipped} skipped" * bool(skipped))
+    return {**earned, SKIPPED: skipped} if skipped else earned
 
 
 def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:

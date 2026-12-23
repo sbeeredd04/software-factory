@@ -16,12 +16,14 @@ from pathlib import Path
 
 from factory_cli.common import Context, FactoryError, atomic_write, shown
 from factory_cli.settings import broad_rules
+from factory_cli.shell import tokenize
 
 KEYS = ("test", "lint")
 _LINE = re.compile(r"[^\n]*\n|[^\n]+")
 _HEADER = re.compile(r"[ \t]*\[[ \t]*([A-Za-z0-9_.-]+)[ \t]*\][ \t]*(?:#.*)?")
 _ARRAY_HEADER = re.compile(r"[ \t]*\[\[.*\]\][ \t]*(?:#.*)?")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+_MARKS = re.compile(r">\||[<>]&|&>|&&|\|\||[;|&]")  # a redirect such as 2>&1 or >| is none of the marks that end a command
 
 
 def check_command(command: str) -> str:
@@ -31,6 +33,18 @@ def check_command(command: str) -> str:
     if not command.strip() or command.strip() == "*" or broad_rules([f"Bash({command})"]):
         raise FactoryError("unsafe_permission", f"check command {command!r} is too broad; name the exact command, "
                            "for example \"python3 -m pytest -q\"")
+    return command
+
+
+def own_exit(command: str) -> str:
+    """Refuse a test or lint command whose exit code is not its runner's: behind a pipe, || or ; it can end green on a red
+    run, and then it passes every ticket. && stays: what stands before it must succeed. Quoted text is not read."""
+    marks = [mark for token in tokenize(command) if set(token) <= set("();<>|&") for mark in _MARKS.findall(token)]
+    masks = sorted({mark for mark in marks if mark in ("|", "||", ";", "&")})
+    if masks:
+        raise FactoryError("masked_exit", f"check command {command!r} does not end with the exit code of its runner: behind "
+                           f"{' and '.join(masks)} a red run can end green. Record the command without that, for example "
+                           "\"python3 -m pytest -q\", and a second command as a second --test or --lint")
     return command
 
 
@@ -100,8 +114,8 @@ def set_checks(ctx: Context, path: Path, test: list[str] | None, lint: list[str]
         raise FactoryError("corrupt_config", f"{path} is not valid UTF-8: {exc}") from exc
     old = _parse(text, path)
     want = {
-        "test": [check_command(c) for c in test] if test is not None else _current(old, "test", path),
-        "lint": [check_command(c) for c in lint] if lint is not None else _current(old, "lint", path),
+        "test": [own_exit(check_command(c)) for c in test] if test is not None else _current(old, "test", path),
+        "lint": [own_exit(check_command(c)) for c in lint] if lint is not None else _current(old, "lint", path),
     }
     set_already = old.get("checks")
     checks = {**(set_already if isinstance(set_already, dict) else {}), **want}

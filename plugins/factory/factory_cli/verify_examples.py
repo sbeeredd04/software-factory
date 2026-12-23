@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, example_files, fair_base, retire, tickets,
+    config, example_files, fair_base, retire, tally, tickets,
 )
-from factory_cli.verify_shell import item, run_shell
+from factory_cli.verify_shell import item, run_check, run_shell
 from factory_cli.common import Context, FactoryError
 
 # Frozen examples are small scripts. A minute is enough; a hang is environment,
@@ -59,9 +59,10 @@ class _Base:
         paths = fair_base.plan(self.ctx.project, at, keep_tests)
         return fair_base.reverted(self.ctx, self.ticket, at, paths)
 
-    def run(self, command: str, timeout: int, keep_tests: bool = True, sha: str | None = None) -> dict:
+    def run(self, command: str, timeout: int, keep_tests: bool = True, sha: str | None = None, check: bool = False) -> dict:
+        """One command in the window; check says that it is a recorded test or lint command (verify_shell.strict)."""
         with self.window(keep_tests, sha):
-            return run_shell(command, self.ctx.project, timeout, env=fair_base.base_env(self.ctx))
+            return (run_check if check else run_shell)(command, self.ctx.project, timeout, env=fair_base.base_env(self.ctx))
 
     def has_go(self, package: str, sha: str | None = None) -> bool:
         """Whether the package holds .go files at sha, read from git."""
@@ -117,8 +118,9 @@ def keeps_behaviour(ctx: Context, ticket: str) -> bool:
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
-    """Fail when the base side passes or the change side does not. Do not edit the example. In a refactoring (keeps) an
-    example that passes on both sides is what it should be, and earns no pass (proof.py)."""
+    """Fail when the base side passes or the change side does not, or when no test passed on the change that did not
+    before (tally.unearned). Do not edit the example. In a refactoring (keeps) an example that passes on both sides is
+    what it should be, and earns no pass (proof.py)."""
     if base["result"] == "error" or head["result"] == "error":
         detail = f"{before} {base['detail']}; change {head['detail']}"
         return _item(check, command, "error", detail)
@@ -132,8 +134,11 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, k
     if head["code"] != 0:
         return _item(
             check, command, "fail",
-            f"fails on the change (base exit {base['code']}, change exit {head['code']})",
+            f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
         )
+    unearned = tally.unearned(base, head)
+    if unearned:
+        return _item(check, command, "fail", f"{unearned}; does not discriminate (base exit {base['code']}, change exit 0)")
     return _item(check, command, "pass", f"base exit {base['code']}; change exit 0")
 
 
@@ -150,7 +155,7 @@ def _judge_spike(check: str, command: str, red: str, head: dict) -> dict:
     if head["result"] == "error":
         return _item(check, command, "error", f"change {head['detail']}")
     if head["code"] != 0:
-        return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']})")
+        return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']}): {head['detail']}")
     return _item(check, command, "pass", f"at freeze {red}; change exit 0")
 
 

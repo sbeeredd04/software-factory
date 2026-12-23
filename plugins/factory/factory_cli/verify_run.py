@@ -34,7 +34,8 @@ from factory_cli import (
     principle_checks, profile, proof, quick_suite, retire, runs, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
-from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
+from factory_cli.verify_shell import item  # noqa: F401 (regress reads verify_run.item)
+from factory_cli.verify_shell import run_check as run_shell  # every command that verify runs itself is a recorded check
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regress, findings, tests)
     EXAMPLE_TIMEOUT, _Base, _frozen_examples, _item, _timeout, example_command, keeps_behaviour, run_example,
@@ -132,7 +133,7 @@ def _change_test_evidence(
         whole = _go_whole(command)
         if whole:
             return _narrowed("change-test", command, whole, base, timeout, _judge_change)
-        sides = _sides(command, commands, lambda run: base.run(run, timeout), ctx.project, timeout, wholes)
+        sides = _sides(command, commands, lambda run: base.run(run, timeout, check=True), ctx.project, timeout, wholes)
         if sides is None:
             return None
         command, before, after = sides
@@ -143,7 +144,7 @@ def _change_test_evidence(
             judged["detail"] = f"{FALLBACK}; {judged['detail']}"
         return judged
 
-    return _unrun(tries, "change-test", ctx.project) + _tried(tries, judge)
+    return _unrun(tries, "change-test", ctx.project, commands) + _tried(tries, judge)
 
 
 def _bug_repro(
@@ -181,10 +182,10 @@ def _bug_repro(
         whole = _go_whole(command)
         if whole:
             return _narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha)
-        sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
+        sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha, check=True), ctx.project, timeout, wholes)
         return _repro_judge(*sides) if sides is not None else None
 
-    return evidence + _unrun(tries, "bug-repro", ctx.project) + _tried(tries, judge)
+    return evidence + _unrun(tries, "bug-repro", ctx.project, commands) + _tried(tries, judge)
 
 
 def _scoped_tests(
@@ -356,6 +357,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         if _outcome(evidence) == "pass":  # a list for the report, never part of the verdict
             undone, compared = overturned.found(base, test_commands, project_timeout)
             undone = retire.lines(ctx, ticket) + undone, compared
+    _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
@@ -368,6 +370,14 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             result["brief"] += (f" Advisory, not a gate: checks never seen failing on a planted break: "
                                 f"{', '.join(result['unproven_checks'])}.")
     return result
+
+
+def _lifts(evidence: list[dict], limit: int, ticket: str, session: str) -> None:
+    """A check that ran out of time says what lifts the limit: the park's question quotes it (runs._apply_verdict), and an
+    answer alone leads to the same park."""
+    for entry in evidence:
+        if entry["result"] == "error" and f"timeout after {limit}s" in entry["detail"]:
+            entry["detail"] += f"; a longer limit: factory verify {ticket} --session {session} --timeout N, or checks.timeout_seconds"
 
 
 def _reopen(ctx: Context, ticket: str, session: str, record: dict) -> dict:

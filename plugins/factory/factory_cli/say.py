@@ -11,7 +11,7 @@ import re
 
 from factory_cli import assume, quick_suite, regress, verify_scope, verify_shell
 from factory_cli.common import Context
-from factory_cli.verify_judge import _earned
+from factory_cli.verify_judge import SKIPPED, _earned
 
 _LABEL = re.compile(r"\AAssumed(?: \([^)]*\))?:\s*")
 LIST = "Decided without you. To change one, say its number and what holds instead:"
@@ -45,6 +45,8 @@ def checked(ctx: Context, record: dict) -> tuple[list[str], list[str]]:
     unseen = [f"{item['command'] if len(suite) > 1 else 'the whole test suite'}, which {item['detail'].partition(',')[0]}" for item in evidence
               if item["check"] == quick_suite.CHECK and item["detail"].startswith(quick_suite.LATE)]
     unseen += [f"{item['command'] or item['check']}, which fails without this change too" for item in evidence if item["result"] == "inconclusive"]
+    skipped = sum(item.get(SKIPPED, 0) for item in passed if isinstance(item.get(SKIPPED, 0), int))
+    unseen += [f"{skipped} test{'s' * (skipped > 1)} of this change, which {'were' if skipped > 1 else 'was'} skipped"] * bool(skipped)
     return seen, unseen
 
 
