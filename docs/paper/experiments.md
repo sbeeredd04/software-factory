@@ -100,6 +100,10 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H74 | Does a fresh agent decide a builder's guesses better than the builder did? (lists) | points as the person wants them: 44% before, 72% after, 55% with the record of another person | held | L 14:28, 14:35 |
 | H75 | Does that reach finished code? | 65% with the builder's own list, 72% after the second look (12 points to 5, p = 0.11); what the projects had settled 96 and 97% | refuted: ten percentage points were predicted. Kept by the rule for five | L 14:49, 15:09 |
 | H76 | And when that agent sees the whole list, not only the guesses? | 74% against 65% (12 points to 1, p = 0.003); none of 83 right picks spoiled, four before | refuted by its size: ten percentage points were asked for, 9.2 came; 13 picks turned to the person's way where 15 were asked for. Held for the spoiled picks | L 15:12, 15:26 |
+| H77 | May that agent also name what the list leaves out? (used requests, lists) | two wordings found the same 5 of 15 wishes that stood on no line, where 6 were asked for, and added 33 and 51 lines; the person strikes 15 and 10% of them | refuted, not built | L 16:37, 17:02 |
+| H78 | Does everyday work still get through the repaired gate? | 28 of 28 small requests end as done, 27 were asked for; no wrong use of the ways through | held | L 16:41, 16:44 |
+| H79 | Does a larger model decide the guesses better? (used requests, lists) | with the same text 106 of 130 points as wanted against 96 (8 points to 0, p = 0.008), none of 83 right picks spoiled | held | L 17:00, 17:36 |
+| H80 | Does the finished step hold on new requests? (lists) | 48 new points: own list 34%, second look by the same model 39%, by the larger one 49% (10 points to 1, p = 0.007) | held for the gain (ten percentage points were asked for, 14.6 came) and for the larger model; missed by a hair for the harm (1 of 33 right picks spoiled, 3% allowed) | L 17:33, 18:16 |
 
 ## Comparisons without a registration
 

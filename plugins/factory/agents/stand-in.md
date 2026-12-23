@@ -8,6 +8,8 @@ description: >-
   factory:start hands over the list of a ticket, before anything is asked or built. It never edits
   files.
 tools: Read, Grep, Glob, Bash
+model: opus
+effort: high
 ---
 
 # Stand-in

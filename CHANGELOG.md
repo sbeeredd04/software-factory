@@ -12,9 +12,11 @@ number covers the marketplace and every plugin in it.
 
 - The agent says which of its picks are guesses, and a fresh reader decides those again (pending director sign-off): in `factory:start` each pick
   on the list of choices names the entries of the record that make it expect that, or says guess, guesses first. Before anything is asked or built
-  the guesses go to `factory:stand-in`, which reads the whole record for how the director decides and puts the other way beside each one. On
-  the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's record (H74).
-  In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76).
+  the list goes to `factory:stand-in`, which reads the whole record for how the director decides, puts the other way beside each guess and
+  decides it again. On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
+  record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76), on the lists for 31 new requests from 34 to 49%
+  (H80). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% there. One look takes about half
+  a minute and reads some 45,000 tokens.
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
