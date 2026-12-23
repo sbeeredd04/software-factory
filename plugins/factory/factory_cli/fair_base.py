@@ -75,8 +75,8 @@ kept: list[dict] = []  # the windows of this process that found something newer 
 def testish(path: str, root: Path | None = None) -> bool:
     """A test file, fixture or test helper: it stays on the base side. Put back, a helper that the new test needs would make that
     test red for want of it, and earn a pass that nothing shows. Code in a folder called fixtures is product all the same, when
-    no test folder holds it: a league has fixtures. So is a file in app/testing or spec/ that names no test framework
-    (facts.test_folder, which reads it under root)."""
+    no test folder holds it: a league has fixtures. So is a file in a folder that only sounds like a test folder (src/ab-test,
+    app/testing, spec/) and does not say itself that it is a test (facts.test_folder, which reads it under root)."""
     where = PurePosixPath(path)
     folders = {part.lower() for part in where.parts[:-1]}
     return (facts.is_test(path, root) or where.name == "conftest.py" or facts.test_folder(path, root) or bool(folders & _BESIDE_TESTS)
