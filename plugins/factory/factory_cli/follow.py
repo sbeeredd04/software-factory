@@ -1,8 +1,9 @@
 """Where each command of a compound command works: its folder and the branch it finds there (ARCHITECTURE.md AD-11).
 
-The guard judges a command before the shell runs any of it, so it follows a literal cd, git switch and git checkout. The
-switch has surely worked only for what stands behind it and `&&`. Behind `;`, a new line or a pipe it may have failed, so
-the branch from before counts as well. Where the target cannot be read ($VAR, `...`) the branch checked out counts.
+The guard judges a command before the shell runs any of it, so it follows a literal cd, git switch, git checkout and
+git rebase <upstream> <branch>. The switch has surely worked only for what stands behind it and `&&`, or then or do. Behind
+`;`, a new line or a pipe it may have failed, so the branch from before counts as well. Where the target cannot be read
+($VAR, `...`) the branch checked out counts.
 """
 
 from __future__ import annotations
