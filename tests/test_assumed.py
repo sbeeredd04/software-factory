@@ -96,7 +96,7 @@ def assumed(cli, project: Path, *args: str):
 def test_assumed_lists_every_run_the_latest_first(cli, project: Path):
     integration(cli, project)
     for ticket, at in (("t1", "2026-01-01T00:05:00Z"), ("t2", "2026-01-01T00:10:00Z")):
-        assume(cli, start(cli, project, ticket, "true"), f"{ticket} choice", ticket, ticket, at)
+        assume(cli, start(cli, project, ticket, "test -f built.txt"), f"{ticket} choice", ticket, ticket, at)
     code, data = assumed(cli, project)
     assert code == 0 and [run["ticket"] for run in data["runs"]] == ["t2", "t1"], data
     assert data["runs"][0]["assumptions"] == [{"n": 1, "at": "2026-01-01T00:10:00Z", "text": "t2 choice"}]
@@ -104,7 +104,7 @@ def test_assumed_lists_every_run_the_latest_first(cli, project: Path):
 
 def test_assumed_since_a_time_leaves_out_what_came_before(cli, project: Path):
     integration(cli, project)
-    lane = start(cli, project, "t1", "true")
+    lane = start(cli, project, "t1", "test -f built.txt")
     assume(cli, lane, ONE, "t1", "t1", "2026-01-01T00:05:00Z")
     assume(cli, lane, TWO, "t1", "t1", "2026-01-01T00:10:00Z")
     data = assumed(cli, project, "--since", "2026-01-01T00:07:00Z")[1]
@@ -113,14 +113,14 @@ def test_assumed_since_a_time_leaves_out_what_came_before(cli, project: Path):
 
 def test_assumed_since_a_day_starts_at_midnight(cli, project: Path):
     integration(cli, project)
-    assume(cli, start(cli, project, "t1", "true"), ONE, "t1", "t1")
+    assume(cli, start(cli, project, "t1", "test -f built.txt"), ONE, "t1", "t1")
     found = [len(assumed(cli, project, "--since", day)[1]["runs"]) for day in ("2026-01-01", "2026-01-02")]
     assert found == [1, 0]
 
 
 def test_assumed_since_a_time_with_an_offset_means_that_moment(cli, project: Path):
     integration(cli, project)
-    assume(cli, start(cli, project, "t1", "true"), ONE, "t1", "t1", "2026-01-01T00:10:00Z")
+    assume(cli, start(cli, project, "t1", "test -f built.txt"), ONE, "t1", "t1", "2026-01-01T00:10:00Z")
     found = [len(assumed(cli, project, "--since", since)[1]["runs"])
              for since in ("2026-01-01T02:05:00+02:00", "2025-12-31T22:15:00-02:00", "2026-01-01T00:05:00")]
     assert found == [1, 0, 1]

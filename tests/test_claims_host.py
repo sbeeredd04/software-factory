@@ -67,7 +67,7 @@ def test_another_host_session_cannot_write_or_release_under_the_same_label(cli, 
 
 def test_the_claims_own_lane_keeps_it_after_the_host_session_changes(cli, project):
     integration(cli, project)
-    lane = start(cli, project, "t1", "true")
+    lane = start(cli, project, "t1", "test -f built.txt")
     assert cli(lane, "run", "claim", "t1", "--session", "t1", env=A)[0] == 0
     code, data, _ = cli(lane, "run", "claim", "t1", "--session", "t1", env=B)  # /clear in the lane
     assert code == 0 and data["taken_over"] is False, data

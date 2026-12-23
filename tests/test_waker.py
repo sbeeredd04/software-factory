@@ -48,7 +48,7 @@ def wake(cli, project: Path, command: str, env: dict, *extra: str) -> dict:
 
 def with_work(cli, project: Path) -> None:
     integration(cli, project)
-    start(cli, project, "t1", "true")
+    start(cli, project, "t1", "test -f built.txt")
 
 
 def beat(cli, project: Path, env: dict) -> None:

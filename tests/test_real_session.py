@@ -38,7 +38,7 @@ def test_next_names_the_given_session_or_this_claude_code_session(cli, project):
 
 def test_a_precompact_note_names_the_session(cli, project):
     integration(cli, project)
-    lane = start(cli, project, "t1", "true")
+    lane = start(cli, project, "t1", "test -f built.txt")
     code, data = precompact(cli, lane)
     assert code == 0 and "--session s" in data["resume"] and "<session>" not in data["resume"], data
 
@@ -55,7 +55,7 @@ def test_an_unattended_note_for_a_run_in_integrate_says_remote(cli, project):
 
 def test_a_relaunched_unattended_session_resumes_the_dead_launchs_expired_claim(cli, project):
     integration(cli, project)
-    start(cli, project, "t1", "true")
+    start(cli, project, "t1", "test -f built.txt")
     assert cli(project, "run", "claim", "t1", "--session", "t1",
                env={**UNATTENDED, "CLAUDE_CODE_SESSION_ID": DEAD})[0] == 0
     later = {**UNATTENDED, "FACTORY_NOW": "2099-01-01T00:00:00Z"}
@@ -66,7 +66,7 @@ def test_a_relaunched_unattended_session_resumes_the_dead_launchs_expired_claim(
 
 def test_the_waker_ends_the_dead_launchs_claims(cli, project, tmp_path):
     integration(cli, project)
-    start(cli, project, "t1", "true")
+    start(cli, project, "t1", "test -f built.txt")
     assert cli(project, "run", "claim", "t1", "--session", "t1",
                env={**LATE, "CLAUDE_CODE_SESSION_ID": DEAD})[0] == 0
     gone = subprocess.Popen(["true"])
