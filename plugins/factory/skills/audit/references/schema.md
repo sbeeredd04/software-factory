@@ -1,6 +1,7 @@
 # Saved audit JSON
 
-Draft shape (`collect` creates the folder):
+Draft shape (`collect` creates the folder). A chunk agent writes the same shape to
+`.factory/audit/drafts/<kind>.chunk-<n>.json`; the final `save` merges every stored chunk.
 
 ```json
 {
@@ -31,11 +32,15 @@ Draft shape (`collect` creates the folder):
 - `covered` (hybrid kinds): the files read in full, each `{path, lines, last}`: the line count
   and the last non-empty line (or 8+ characters of it); `save` checks both. In-scope files
   missing from it are refused unless you pass `--partial "<reason>"`, which marks them
-  `uncovered`; `--partial` is refused when `covered` holds no in-scope file.
+  `uncovered`; `--partial` is refused until one whole chunk is covered.
 - `path` is relative to the project and must exist; `line` is 1-based, 0 for the whole file.
 - `quote` is required when `line` is above 0: the cited line's text, or a distinctive part of
-  it (8 characters or more, or the whole line), copied exactly; whitespace runs count as one
-  space. Findings from `collect` carry it already.
+  it (8 characters or more, the whole line, or its whole comment such as `# exit`), copied
+  exactly; whitespace runs count as one space. Findings from `collect` carry it already.
 - `confidence` is `high`, `medium`, `low` or `doubt`.
 - `contradiction` and `duplicate_rule` need `cites` with at least two entries.
 - `fix` is optional one-line advice; it is not applied.
+- What does not hold (a quote not on its line, a line past the end, a missing path, a
+  contradiction with one cite, a candidate nobody judged) is not saved but listed under
+  `rejected` with why; the rest is saved. A kept candidate whose finding is rejected is saved
+  from the kernel's own record, marked `finding_rejected`.

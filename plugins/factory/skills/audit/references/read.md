@@ -4,7 +4,8 @@
 
 1. One candidate at a time: open the cited line and the code it depends on, then keep it as a
    finding or list its `id` in `dropped` with a one-line reason (TODO and suppression drops
-   need `quote`; see `dropped` below).
+   need `quote`; see `dropped` below). One that gets neither is listed under `rejected`, and
+   the report is incomplete.
 2. A kept candidate keeps its `path`, `line`, `rule` and `quote`; to change its rule or
    line, add `"candidate": "<id>"`.
 3. Report a finding only when you can say, from what you read, why it is a problem; when
@@ -13,9 +14,12 @@
    definition line) as Read shows it, with `quote` copied exactly.
 ## How to read (hybrid)
 
-1. Read every file `factory audit next <kind>` names in full, first line to last; do not
-   sample, skim or stop early. Name `scope.skipped_large` files in `notes` instead.
+1. Read every file that `factory audit next <kind>` names (`--chunk <n>` for your chunk) in
+   full, first line to last; do not sample, skim or stop early. Name `scope.skipped_large`
+   files in `notes` instead.
 2. Open the other files a problem depends on before you decide.
+3. Write the draft (a chunk agent writes `chunk_draft`) with those files in `covered`, and save
+   it (`factory audit save <kind> --chunk <n>` for a chunk).
 
 ## Before you call a name stale or dead
 

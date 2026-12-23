@@ -1,4 +1,4 @@
-"""`audit save` refuses citations that do not hold; `audit collect` gives quotes and a chunked scope."""
+"""`audit save` rejects citations that do not hold and keeps the rest; `audit collect` gives quotes and a chunked scope."""
 
 from __future__ import annotations
 
@@ -45,9 +45,13 @@ def test_a_quote_on_the_cited_line_is_saved(repo):
     assert (code, data["findings"]) == (0, 1)
 
 
-def test_a_quote_that_is_on_another_line_is_refused_with_its_line(repo):
+def rejected(data: dict) -> list[str]:
+    return [r["why"] for r in data["rejected"]["items"]]
+
+
+def test_a_quote_that_is_on_another_line_is_rejected_with_its_line(repo):
     code, data = save(repo, "comments", [item(path="lib/shapes.py", line=3, quote="multiply width by height")])
-    assert code == 1 and "on line 2" in data["error"]["message"]
+    assert (code, data["findings"]) == (0, 0) and "on line 2" in rejected(data)[0]
 
 
 @pytest.mark.parametrize("cite", [
@@ -57,15 +61,16 @@ def test_a_quote_that_is_on_another_line_is_refused_with_its_line(repo):
     {"path": "lib/missing.py", "line": 1, "quote": "def"},
     {"path": "lib/shapes.py", "line": 2, "quote": "# mul"},
 ])
-def test_a_citation_that_does_not_hold_is_refused(repo, cite):
-    code, data = save(repo, "comments", [item(**cite)])
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+def test_a_citation_that_does_not_hold_is_rejected_and_the_save_goes_on(repo, cite):
+    good = item(path="lib/shapes.py", line=2, quote="multiply width by height")
+    code, data = save(repo, "comments", [item(**cite), good])
+    assert (code, data["findings"], data["rejected"]["count"]) == (0, 1, 1)
 
 
-def test_a_bad_second_citation_is_refused(repo):
+def test_a_bad_second_citation_is_rejected(repo):
     cites = [{"path": "notes.md", "line": 1, "quote": "# Notes"}, {"path": "notes.md", "line": 2, "quote": "parser"}]
     finding = {**item(path="notes.md", line=1, quote="Notes"), "rule": "contradiction", "cites": cites}
-    assert save(repo, "instructions", [finding])[0] == 1
+    assert save(repo, "instructions", [finding])[1]["rejected"]["count"] == 1
 
 
 @pytest.mark.parametrize("cites", [[{"path": "lib/shapes.py"}], None, [{"path": "/etc/hosts", "line": 0}],
@@ -73,7 +78,7 @@ def test_a_bad_second_citation_is_refused(repo):
 def test_extra_citations_of_any_rule_are_checked(repo, cites):
     finding = {**item(path="notes.md", line=1, quote="# Notes"), "rule": "wrong_fact", "cites": cites}
     code, data = save(repo, "docs", [finding])
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+    assert (code, data["findings"], data["rejected"]["count"]) == (0, 0, 1)
 
 
 def test_lines_are_counted_like_the_read_tool(tmp_path):
@@ -86,8 +91,8 @@ def test_whole_file_citations_need_no_quote(repo):
     assert code == 0
 
 
-def test_a_whole_file_citation_of_a_missing_file_is_refused(repo):
-    assert save(repo, "docs", [item(path="lib/gone.py", line=0)])[0] == 1
+def test_a_whole_file_citation_of_a_missing_file_is_rejected(repo):
+    assert "does not exist" in rejected(save(repo, "docs", [item(path="lib/gone.py", line=0)])[1])[0]
 
 
 def test_setup_may_cite_the_repo_or_an_absent_settings_file(repo):
@@ -95,8 +100,8 @@ def test_setup_may_cite_the_repo_or_an_absent_settings_file(repo):
     assert code == 0
 
 
-def test_a_harness_finding_that_quotes_a_line_is_refused(repo):
-    assert save(repo, "harness", [item(path="notes.md", line=1, quote="# Notes")])[0] == 1
+def test_a_harness_finding_that_quotes_a_line_is_rejected(repo):
+    assert "line 0" in rejected(save(repo, "harness", [item(path="notes.md", line=1, quote="# Notes")])[1])[0]
 
 
 def test_collect_findings_carry_quotes_and_save_as_they_are(repo):

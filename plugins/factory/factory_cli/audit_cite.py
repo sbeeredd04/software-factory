@@ -2,12 +2,14 @@
 
 A model that reads files can cite a line that is not there. `check` refuses such a finding: the
 file must exist in the project, a line above 0 must be in range, and the finding's `quote` must
-appear on that exact line (whitespace collapsed). Line 0 cites a whole file and takes no quote.
+appear on that exact line (whitespace collapsed): 8 characters or more, the whole line, or the
+line's whole comment (`# exit`). Line 0 cites a whole file and takes no quote.
 `attach_quotes` fills `quote` from the file for findings the kernel itself produced.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from factory_cli import facts
@@ -15,6 +17,8 @@ from factory_cli import facts
 MIN_QUOTE = 8
 QUOTE_LIMIT = 160
 NO_FILE_KINDS = ("setup", "harness")
+COMMENT_MARK = re.compile(r"<!--|/\*|//|#|--|\A\s*\*")
+COMMENT_END = re.compile(r"\s*(?:\*/|-->)\s*\Z")
 
 
 def _norm(text: str) -> str:
@@ -28,7 +32,18 @@ def _lines(project: Path, rel: str, cache: dict) -> list[str] | None:
     return cache[rel]
 
 
-def _problem(project: Path, kind: str, cite: dict, cache: dict) -> str | None:
+def _whole_comment(wanted: str, actual: str) -> bool:
+    """The quote is the line's whole trailing comment, with or without its marker."""
+    for mark in COMMENT_MARK.finditer(actual):
+        tail = COMMENT_END.sub("", actual[mark.start():]).strip()
+        body = COMMENT_END.sub("", actual[mark.end():]).strip()
+        if body and wanted in (tail, body):
+            return True
+    return False
+
+
+def problem(project: Path, kind: str, cite: dict, cache: dict) -> str | None:
+    """Why one citation does not hold, or None."""
     rel, line, quote = cite["path"], cite["line"], cite.get("quote")
     if kind == "harness" and (line != 0 or quote):
         return "harness findings cite line 0 with no quote, so no setting value is copied"
@@ -46,10 +61,10 @@ def _problem(project: Path, kind: str, cite: dict, cache: dict) -> str | None:
     if not isinstance(quote, str) or not quote.strip():
         return "needs a quote: the text of the cited line, or part of it"
     wanted, actual = _norm(quote), _norm(lines[line - 1])
-    if wanted in actual and (len(wanted) >= MIN_QUOTE or wanted == actual):
+    if wanted in actual and (len(wanted) >= MIN_QUOTE or wanted == actual or _whole_comment(wanted, actual)):
         return None
     if wanted in actual:
-        return f"the quote for {rel}:{line} is too short; give {MIN_QUOTE} characters or the whole line"
+        return f"the quote for {rel}:{line} is too short; give {MIN_QUOTE} characters, the whole line or the whole comment"
     elsewhere = [n for n, text in enumerate(lines, 1) if wanted and wanted in _norm(text)]
     hint = f"; the quote is on line {elsewhere[0]}" if len(elsewhere) == 1 else ""
     return f"{rel}:{line} does not contain the quote{hint}"
@@ -61,9 +76,9 @@ def check(project: Path, kind: str, findings: list[dict]) -> list[str]:
     problems = []
     for index, item in enumerate(findings, 1):
         for cite in [item, *item.get("cites", [])]:
-            problem = _problem(project, kind, cite, cache)
-            if problem:
-                problems.append(f"finding {index}: {problem}")
+            why = problem(project, kind, cite, cache)
+            if why:
+                problems.append(f"finding {index}: {why}")
     return problems
 
 
