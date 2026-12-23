@@ -36,9 +36,9 @@ with `--lane` only when the director names one.
 meeting it. Read the ask, docs and code, and `.factory/intent/INTENT.md`: what the director has settled.
 - List what the ask leaves open and the director would notice, with your pick for each. The evidence of a pick is
   the entries that make you expect it (I12) or the word guess. In a list, guesses come first.
-- Once the record holds anything, hand the ask and your guesses, numbered and without your reasons, to one fresh
-  `factory:stand-in` before you ask or build. What it says holds is your pick now, with its evidence; only the ask
-  itself beats it.
+- Once the record holds anything, hand the ask and this list, numbered, without your reasons but with each guess
+  marked, to one fresh `factory:stand-in` before you ask or build. What it says of a guess is your pick now, with
+  its evidence; only the ask itself beats it.
 - A fork you can settle by running something: prototype it, don't ask.
 - Product calls nothing can settle (what users see, a policy, ask, docs and code disagreeing):
   one message, each with your default; none, no message. Attended: wait for the reply before
