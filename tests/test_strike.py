@@ -364,6 +364,59 @@ def test_no_command_takes_a_run_out_of_integrate_while_a_struck_line_waits(cli, 
     assert strike(project, 1, "Case is kept")[1]["follow_up"] == "t1-fix-1"
 
 
+def verified_and_merged(cli, project: Path) -> None:
+    """t1 passed on its branch, and the director merged that branch into dev before the run was sealed."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    git(project, "branch", "-f", "dev", "factory/t1")
+
+
+def test_a_line_struck_on_work_that_is_merged_already_goes_to_a_follow_up(cli, project: Path):
+    """Verify judges what a branch adds to the shared one. Merged work adds nothing, so the run cannot earn another pass:
+    the rework is a ticket of its own, as for a finished run, and the run ends on the pass it has."""
+    verified_and_merged(cli, project)
+    code, data = strike(project, 1)
+    assert (code, data["follow_up"], data["next_step"]) == (0, "t1-fix-1", "factory begin t1-fix-1 --session h1"), data
+    code, sealed, _ = cli(project, "seal", "t1", "--session", "h1", env=HOST)
+    assert (code, sealed.get("phase")) == (0, "done"), sealed
+    assert f"1. {ONE} (struck; what holds instead: {RULE})" in sealed["report"]["say"]
+    assert reworked(cli, project, data["next_step"])["branch"] == "factory/t1-fix-1"
+
+
+def test_a_pass_that_no_commit_holds_yet_is_not_merged_work(cli, project: Path):
+    """The branch of a run that passed uncommitted stands where the shared one does. Its work is in the tree only."""
+    integration(cli, project)
+    fast_lane(cli, project, "t1")
+    assert cli(project, "assume", "t1", "--session", "h1", "--text", ONE, env=HOST)[0] == 0
+    (project / "value.txt").write_text("new\n", encoding="utf-8")
+    (project / "test_value.py").write_text("assert open('value.txt').read() == 'new\\n'\n", encoding="utf-8")
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    assert strike(project, 1)[1]["follow_up"] is None
+
+
+def test_a_verify_that_refuses_leaves_the_pass_as_it_was(cli, project: Path):
+    """The line was struck first and the branch merged after it: verify has nothing left to judge and says so. The run
+    keeps its pass and its phase."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    assert strike(project, 1)[1]["follow_up"] is None
+    git(project, "branch", "-f", "dev", "factory/t1")
+    before = record(project, "t1")
+    code, data, _ = cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)
+    assert (code, data["error"]["code"]) == (1, "already_merged"), data
+    assert record(project, "t1") == before
+
+
+def test_the_line_struck_again_once_the_work_is_merged_frees_the_run(cli, project: Path):
+    """A line struck again has one rule and one place for its rework, the last."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    strike(project, 1)
+    git(project, "branch", "-f", "dev", "factory/t1")
+    assert strike(project, 1)[1]["follow_up"] == "t1-fix-1"
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["phase"] == "done"
+
+
 def test_an_open_run_takes_the_line_back_itself(cli, project: Path):
     decided(cli, project, ONE, seal=False)
     code, data = strike(project, 1)

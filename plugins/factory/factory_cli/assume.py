@@ -120,11 +120,13 @@ def struck(record: dict | None, since: str = "") -> dict[str, str]:
 
 def unheld(record: dict) -> list[str]:
     """The rules of the lines struck since the verify of the latest pass began: nobody has checked yet that the change holds
-    them. A line struck while the checks run is one of them, since they may have read the code before."""
+    them. A line struck while the checks run is one of them, since they may have read the code before. A line whose rework
+    went to a follow-up ticket (strike.py) is none: that ticket's run answers for it. Struck again, a line counts as last struck."""
     history = record.get("history") or []
     began = max((i for i, entry in enumerate(history[:max(runs._last_pass(history), 0)]) if entry.get("phase") == "verify"
                  and entry.get("event") in ("advanced", VERIFYING)), default=-1)
-    return [entry["detail"]["instead"] for entry in history[began + 1:] if entry.get("event") == STRUCK]
+    last = {entry["detail"]["text"]: entry["detail"] for entry in history[began + 1:] if entry.get("event") == STRUCK}
+    return [detail["instead"] for detail in last.values() if not detail.get("ticket")]
 
 
 def waiting(record: dict) -> str:

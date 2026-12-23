@@ -2,8 +2,8 @@
 
 A run's report, its pull request and `factory assumed` number what the run assumed and the limits it adds. That list
 stands in for a question only if an answer to it is carried out. strike marks the line on the run, records the rule that
-holds instead as a decision, and says where the rework goes: into the run itself while it is open, else into a follow-up
-ticket, which takes every line struck before its own run starts. That one begins where the work is (unmerged.begins): on the
+holds instead as a decision, and says where the rework goes: into the run itself while it is open and the shared branch
+does not hold its work, else into a follow-up ticket, which takes every line struck before its own run starts. That one begins where the work is (unmerged.begins): on the
 run's branch until the work is merged, whatever is checked out, then from the branch it was merged into. A line struck again
 has one rule, the last; what the director ruled in any other way stays. In the lab one reading of the closing
 list by somebody who knows the rules, and one rework, took 72 unattended runs from 23 right to 58 (H51).
@@ -32,6 +32,17 @@ too, or name the place and why it stays.
 
 lane: fast
 """
+
+
+def _over(ctx: Context, record: dict) -> bool:
+    """Whether the run takes no more work: it is finished, or the shared branch holds its verified commits already. Verify
+    judges what a branch adds to the shared one (unmerged.require_own), so such a run can earn no other pass. A pass that
+    no commit holds yet is no merged work: the branch still stands where it was cut."""
+    if record["phase"] in FINISHED:
+        return True
+    unmerged.refresh(ctx)  # a pull request merged on the server is merged
+    done = unmerged.work(ctx, record)
+    return bool(done and done["merged"] and not unmerged.holds(ctx, str(record["base_sha"]), done["commit"]))
 
 
 def _follow_up(ctx: Context, ticket: str) -> str:
@@ -95,7 +106,7 @@ def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -
     if not instead:
         raise FactoryError("invalid_strike", f"give the rule that holds instead on standard input: factory strike {ticket} "
                            f"{number} --session {session} <<'TEXT', the rule on the next line, then TEXT")
-    follow = _follow_up(ctx, ticket) if record["phase"] in FINISHED else None
+    follow = _follow_up(ctx, ticket) if _over(ctx, record) else None
     rule = _rule(ctx, record, lines[number], instead)
     record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow, "wrote": rule.pop("wrote")})
     if follow:
