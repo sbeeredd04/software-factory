@@ -110,6 +110,9 @@ def test_the_state_of_a_project_is_guarded_wherever_the_session_stands(cli, app:
     assert denied(app, app, run) and denied(app.parent, app.parent, run) and denied(tmp_path, app, run)
     assert cli(other, "setup")[0] == 0
     assert denied(other, other, run) and not denied(other, other, app / "app.py")
+    away = repository(tmp_path / "away", "main")
+    set_up(cli, away)
+    assert denied(away, app, run) and not denied(away, away, run)
 
 
 @pytest.mark.parametrize("name", [".github/workflows/ci.yml", "lib/.factory/overrides.toml", "my app/.claude/settings.json"])
