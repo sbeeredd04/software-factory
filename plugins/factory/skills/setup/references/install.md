@@ -3,8 +3,8 @@
 `factory setup` is idempotent; it only adds what is missing:
 
 - `.factory/` with `intent/`, `tickets/`, `runs/`, `cache/`, an empty
-  `intent/log.jsonl`, a `.gitignore` (locks, cache, autopilot session marks; reruns add
-  missing lines) and `overrides.toml`, created once and never rewritten except its
+  `intent/log.jsonl`, a `.gitignore` (run records and locks, cache, autopilot's state; reruns
+  add missing lines) and `overrides.toml`, created once and never rewritten except its
   `[checks]` table by `factory config set-checks`.
 - the permission profile and factory marketplace, merged into `.claude/settings.json`
   without removing project entries, and recorded in `.factory/installed.json` under
@@ -48,11 +48,13 @@ It prints `{"error": {"code", "message"}}` and exits 1.
 and `.claude/settings.json` belong in git. Verify holds a change that touches the settings or the
 overrides for a person, so while they are uncommitted `factory begin` refuses
 (`setup_uncommitted`). `factory setup --commit` commits exactly these files, once, as
-`chore(factory): set up`, also as a repository's first commit. Say which branch it is on and that
-nothing was pushed.
+`chore(factory): set up`, also as the first commit of an empty repository. Say which branch it is on
+and that nothing was pushed.
 
 - `committed.files` empty: already committed, or ignored by git. A later change to these files is
   the director's to approve; do not work around that.
+- `no_commit`: the project's own files are in no commit yet. Ask the director to commit the project
+  as it is, then run it again.
 - `not_setups`: the named file also holds the director's own uncommitted lines. Show them and ask
   the director to commit that file; do not take their lines out.
 - `git_failed`: a commit hook, a missing git identity, or a repository git does not work in, such

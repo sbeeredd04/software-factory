@@ -49,7 +49,8 @@ Setup ends with one local commit of its own files on your current branch
 What each plugin adds:
 
 - `factory`: the kernel CLI (`bin/factory`, on the agent's `PATH` while the plugin is
-  enabled), the core skills, the verifier, reviewer and limits agents, and four hooks.
+  enabled), the core skills, the verifier, reviewer, limits and stand-in agents, and four
+  hooks.
 - `factory-design`: design review and code-slop cleanup. With it installed, the loop runs
   `factory-design:unslop` on each change before verify.
 - `factory-ship`: says ship or hold for a change, with evidence.
@@ -60,12 +61,15 @@ What each plugin adds:
 `/factory:setup` runs `factory setup`. It is safe to run again; it only adds what is missing.
 
 - **Creates `.factory/`** in the project:
-  - `overrides.toml`, the project's settings. Setup creates it once and never rewrites it.
+  - `overrides.toml`, the project's settings. Setup creates it once and never rewrites it. It names
+    the branch the repository starts from when that is not `main`; setup says which one it took and
+    how to change it.
   - `intent/log.jsonl`, the append-only intent record: specs, principles, decisions and
     lessons. `intent/INTENT.md` is rendered from it by `factory intent render`.
   - `tickets/` and `runs/` for tickets and run records, and `cache/`.
   - `installed.json`, which records exactly what setup added to the settings.
-  - A `.gitignore` for run locks and the cache. Everything else in `.factory/` is committed.
+  - A `.gitignore` for run records and locks, the cache and autopilot's state. Everything else that
+    setup creates in `.factory/` is committed.
 - **Merges into `.claude/settings.json`** (project settings, not user settings):
   - `permissions.allow`: narrow rules for routine git and gh commands, the `factory` CLI, and
     the test and lint commands recorded under `[checks]` with `factory config set-checks`.
@@ -84,7 +88,10 @@ The hooks, active while the plugin is enabled:
   It only denies; it never asks.
 - **SessionStart status line:** one line with the run summary. Once the intent record has
   entries, it ends with "Read .factory/intent/INTENT.md before changing behaviour."
-- **Stop:** keeps the session from ending while background work is still running.
+- **Stop:** keeps the session from ending while background work is still running or a run it works
+  on is not finished. A question asked before the first edit may end the turn.
+- **PreCompact:** puts where the open runs stand into the summary; in an unattended session it
+  commits the work so far first.
 
 To check the project later, run `/factory:setup` again or ask Claude Code to run
 `factory doctor`.
