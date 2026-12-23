@@ -54,6 +54,37 @@ def denied(where: Path, began: Path, target: Path) -> bool:
     return "deny" in json.dumps(call(where, "guard", event=event, began=began))
 
 
+def test_the_whole_way_in_a_folder_of_the_repository(cli, app: Path, tmp_path: Path):
+    """setup, a principle with a scope, begin, change, verify and seal, then a change of a protected path."""
+    pid = principle(cli, app, "Product code never prints.")
+    (app / "app.py").write_text("print(1)\n" + APP, encoding="utf-8")
+    patch = tmp_path / "break.patch"
+    patch.write_text(git(app, "diff", "--", "app.py") + "\n", encoding="utf-8")
+    git(app, "checkout", "-q", "app.py")
+    prove = ("principle", "prove", pid, "--grep", r"\bprint\(", "--scope", "app.py", "--break", str(patch))
+    code, data, _ = cli(app, *prove)
+    assert (code, data["proven"], data["broken"]["detail"]) == (0, True, "app.py:1"), data
+    git(app, "add", "-A")
+    git(app, "commit", "-q", "-m", "principle")
+
+    assert begin(cli, app)[0] == 0
+    (app / "app.py").write_text("print(1)\n" + APP.replace("hi ", "hello "), encoding="utf-8")
+    (app / "test_app.py").write_text(TEST % "hello", encoding="utf-8")
+    code, data, _ = cli(app, "verify", "t1", "--session", "s")
+    found = {entry["check"]: entry["detail"] for entry in data["evidence"] if entry["result"] == "fail"}
+    assert (data["verdict"], found) == ("fail", {f"principle {pid}": "violates at app.py:1"}), data
+    (app.parent / "beside.txt").write_text("somebody else's\n", encoding="utf-8")
+    assert change_and_finish(cli, app)["phase"] == "done"
+
+    assert cli(app, "begin", "t2", "--session", "s", "--ask", "fix the greeting so that it says hey")[0] == 0
+    with (app / ".factory" / "overrides.toml").open("a", encoding="utf-8") as settings:
+        settings.write("\n[tier]\nhigh_lines = 100000\n")
+    (app / "app.py").write_text(APP.replace("hi ", "hey "), encoding="utf-8")
+    (app / "test_app.py").write_text(TEST % "hey", encoding="utf-8")
+    code, data, _ = cli(app, "verify", "t2", "--session", "s")
+    assert (code, data["phase"], data["tier"]) == (0, "parked", "high"), data
+
+
 @pytest.mark.parametrize("below", ["", "my app", "my app/src/deep", "lib"])
 def test_a_hook_and_a_command_find_the_same_project(app: Path, below: str):
     """The hook read CLAUDE_PROJECT_DIR and the command the git top level: one said set up, the other set up a second project."""
@@ -167,3 +198,12 @@ def test_work_that_was_squashed_into_the_shared_branch_counts_as_merged(app: Pat
 def test_a_committed_file_is_read_from_the_project(app: Path):
     """The recipe is proven again when an input changes at HEAD; none was ever found there."""
     assert facts.committed_sha256(app, "app.py") == facts.sha256(app / "app.py")
+
+
+def test_a_break_that_names_no_file_of_the_project_is_refused(app: Path):
+    """git apply passes over it and says nothing, so the break was never planted."""
+    (app / "app.py").write_text("a = 1\n", encoding="utf-8")
+    patches = [git(app, "diff", *how) + "\n" for how in ((), ("--relative",))]
+    git(app, "checkout", "-q", "app.py")
+    assert planted._touched(app, patches[0]) == ["app.py"]
+    assert "names no file of the project" in planted._touched(app, patches[1])

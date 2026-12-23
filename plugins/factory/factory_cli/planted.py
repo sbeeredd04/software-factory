@@ -31,6 +31,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import code_rows, fair_base, failing_units
+from factory_cli.common import from_project
 from factory_cli.verify_shell import clip, run_shell
 
 K = 6
@@ -246,7 +247,8 @@ def _note(journal: tuple[Path, dict] | None, source: Path, path: str, planted: b
 
 
 def _touched(tree: Path, patch: str) -> list[str] | str:
-    """The paths a patch writes (both sides of a rename), or why git cannot read it."""
+    """The files a patch writes (both sides of a rename), named from the project, or why git cannot apply it there: git passes
+    over what a patch names outside the folder it runs in, and says nothing."""
     proc = subprocess.run(["git", "-C", str(tree), "apply", "--numstat", "-z", "-"], input=patch.encode("utf-8"),
                           capture_output=True, check=False)
     if proc.returncode != 0:
@@ -261,7 +263,8 @@ def _touched(tree: Path, patch: str) -> list[str] | str:
         else:  # a rename: the numstat record is followed by the old and new paths
             paths += fields[index + 1:index + 3]
             index += 3
-    return sorted(set(paths))
+    return sorted(set(from_project(tree, paths))) or (
+        "it names no file of the project; make it with git diff, which names files from the top of the repository")
 
 
 def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str, str],

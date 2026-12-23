@@ -174,7 +174,8 @@ def prove(ctx: Context, principle: str, check: dict, patch_file: Path, timeout: 
     limit = profile._timeout(ctx, timeout)
     with profile.Scratch(ctx.project) as tree:
         untouched = _run(tree, check, limit)
-        problem = planted._apply(tree, patch)
+        touched = planted._touched(tree, patch)
+        problem = touched if isinstance(touched, str) else planted._apply(tree, patch)
         broken = {"result": "error", "detail": f"break patch does not apply: {problem}"} if problem else _run(tree, check, limit)
         if not problem:
             planted._apply(tree, patch, reverse=True)
