@@ -60,6 +60,7 @@ def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dic
         "limits_missing": assume.missing(record),
         "overturned": assume.texts(record, "overturned"),
         "builds_on": builds_on,
+        "into": unmerged.target(ctx) if remote and not lane else None,
         "remote": remote,
         "summary": summary,
     }

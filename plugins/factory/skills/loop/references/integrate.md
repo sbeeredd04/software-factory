@@ -4,7 +4,8 @@ The verified branch on the integration tip, with an open pull request against it
 
 ## 1. Look
 
-`factory config get run.integration_branch`, `git fetch origin <integration_branch>`. Pushed
+`<integration_branch>` here is seal's `report.into`: the integration branch, or the default branch when the
+remote has no such branch. `git fetch origin <integration_branch>`. Pushed
 before: `git rev-parse --verify origin/<branch>` succeeds. Base moved:
 `git log --oneline HEAD..origin/<integration_branch>` is not empty.
 

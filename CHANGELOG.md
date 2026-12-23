@@ -86,6 +86,8 @@ director sign-off.
 
 ### Fixed
 
+- A pull request goes into the branch the remote has: `factory seal` names it (`into`), the integration branch, or the default one
+  when there is no such branch on the remote, as in most projects. The loop used to ask for `dev` there and fail.
 - A verified run can always finish. One untracked file git cannot add (a dotfile Claude Code's Linux
   sandbox masks, an unreadable file, a nested repository) made the patch binding fail silently, so
   `factory verify` passed with no binding, `factory seal` refused it (`unbound_verdict`) and

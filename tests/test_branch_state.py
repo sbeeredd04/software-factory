@@ -188,6 +188,22 @@ def test_the_report_names_the_branch_and_the_unmerged_work_it_holds(cli, project
     assert two["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
 
 
+def test_the_report_names_the_branch_a_pull_request_goes_into(cli, project, tmp_path):
+    """Most projects have no integration branch on the remote: the pull request then goes into the default one."""
+    integration(cli, project)
+    assert done(cli, project, "t1")["report"]["into"] is None  # no remote, so no pull request
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "origin", "dev:main")
+    git(project, "fetch", "-q", "origin")
+    assert done(cli, project, "t2")["report"]["into"] == "main"
+    git(project, "push", "-q", "origin", "dev:dev")
+    git(project, "update-ref", "-d", "refs/remotes/origin/dev")  # made there since the last fetch
+    assert done(cli, project, "t3")["report"]["into"] == "dev"
+    git(project, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    assert done(cli, project, "t4")["report"]["into"] == "main"  # no answer: what the last fetch knew
+
+
 def test_a_shipped_example_that_is_red_without_the_change_does_not_block_it(cli, project):
     integration(cli, project)
     done(cli, project, "t1", example=True)

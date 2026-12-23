@@ -11,7 +11,7 @@ import contextlib
 import os
 import subprocess
 
-from factory_cli import config, runs
+from factory_cli import config, runs, setup_commit
 from factory_cli.common import Context
 
 VERIFIED = ("integrate", "report", "done")  # the phases only a passed verify leads to
@@ -52,6 +52,22 @@ def shared(ctx: Context) -> tuple[str, str] | None:
         if here or there:
             return name, there if there and (not here or holds(ctx, there, here)) else here
     return None
+
+
+def target(ctx: Context) -> str:
+    """The branch a pull request goes into: the integration branch, or the one the repository starts from when the remote has
+    no such branch, as in most projects. The remote is asked; when it does not answer, the last fetch counts."""
+    into, trunk = config.load(ctx)["run"].get("integration_branch"), setup_commit.trunk(ctx)
+    if not into:
+        return trunk
+    asked = None
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        asked = subprocess.run(["git", "-C", str(ctx.project), "ls-remote", "--exit-code", "origin", f"refs/heads/{into}"],
+                               capture_output=True, timeout=FETCH_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode
+    if asked in (0, 2):  # git's own answer: 2 is no such branch
+        return into if asked == 0 else trunk
+    fetched = _tip(ctx, f"refs/remotes/origin/{into}") or not _tip(ctx, f"refs/remotes/origin/{trunk}")
+    return into if fetched else trunk
 
 
 def _begun(record: dict) -> str:
