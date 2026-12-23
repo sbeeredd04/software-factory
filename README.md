@@ -1,87 +1,135 @@
-# Software Factory
+# sstack
 
-Software Factory is a set of Claude Code plugins that take an ask to a verified, merged change
-and then keep going through the backlog. You act as the director: you say what you want and
-settle product calls. The agent owns the codebase: it decides the rest, builds, proves the
-change against the code as it was before, and lands it.
+sstack is a set of Claude Code plugins that lets an agent own a codebase while you stay its director. You say what you
+want. The agent says back what it would decide for you, builds on a branch of its own, proves the change against the code
+as it was before, and ends with a numbered list of what it decided. You strike a line; you do not have to read the diff.
 
-It ships as a Claude Code plugin marketplace with one core plugin and three optional modules.
+The packages still carry the project's first name: the marketplace is `software-factory`, the core plugin and its command
+are `factory`.
 
-## Why
+## What it looks like
 
-- **Done means verified, not claimed.** A change ends only through `factory verify`. Verify
-  runs the tests the change adds on the base and on the change, so a test that already passed
-  before the change does not count as proof. Frozen acceptance examples cannot be edited by
-  the agent that builds against them.
-- **It keeps going.** After one ticket, the loop asks `factory next` for the next workable one
-  and carries on until the backlog is empty or every remaining ticket waits on you.
-- **You are asked only what only you can answer.** The agent asks about product calls (what
-  users see, a policy, a conflict between the ask, the docs and the code) and about risky,
-  hard-to-undo changes. It decides everything else and lists each choice as an assumption.
-- **Memory lives in your repository.** Specs, principles, decisions and lessons go into an
-  append-only intent record under `.factory/`, next to the run records. Any session on any
-  machine picks up where the last one stopped.
-- **Few permission prompts.** Setup adds narrow allow rules for routine commands and deny rules
-  for real risk. Hooks only deny; they never ask you to run a command.
+You type one line:
 
-## Install in 60 seconds
+> After the last ferry of the night, the app says there are no more sailings. It should show the next one.
 
-You need Claude Code with plugin support, Python 3.11 or later on `PATH` as `python3`, and a
-git repository. Inside Claude Code, at the root of your project:
+The agent answers before it changes a file (a reply from our tests, shortened):
+
+> I reproduced it: `python3 -m ferryfare next HAV --at 2027-03-01T23:00` prints "No more sailings from HAV today." I haven't
+> edited anything yet, because the fix leaves some choices you'd notice:
+>
+> 1. **Later-day sailing:** show its day and date, as in `HAV Tue 2 Mar 06:40 -> TAR 07:25`.
+> 2. **Days with no service:** skip ahead to the next sailing, however many days away.
+> 3. **Ports with no departures at all:** say "No sailings from OSP."
+>
+> Strike or change any of these, or say "go" and I'll build it as listed.
+
+After the build it reports in the same way: which branch holds the work, what it assumed, the limits it added, the
+older tests that no longer hold, each with a number. "Number 2 is wrong, a lost DVD costs 10 euros" is enough to have it
+changed.
+
+## What it does
+
+- **It says your request back.** In a project you have set up, every session with a person starts with one instruction:
+  before the first edit, list the choices the request leaves open, each with the agent's pick, and wait. With nothing open
+  it builds at once. You need no command for this.
+- **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Each
+  pick names the entries that speak for it, or says "guess". A second agent, which has made none of the picks, then writes the
+  other way beside each guess and decides it again from your record. Guesses come first: they are the lines to read.
+- **It lists what it decided, by number.** Assumptions, limits nobody asked for, earlier tests the change overturns, and a
+  claim that nothing changed for the user. You take a line back by its number, now or next week.
+- **It keeps what you settle.** "From now on, infants never count as passengers", said in passing, goes into the project's
+  intent record, and so does every answer and correction, each with the case it came from. Later sessions read the record
+  before they change behaviour.
+- **Done means checked.** A change ends only through `factory verify`: its test must fail on the code as it was and pass
+  on the change, and the examples of every finished ticket are run again. The agent that builds cannot edit the examples it
+  builds against. A change with no test to write (only documentation, or a refactoring) passes with that said in the report.
+- **It keeps going.** After one ticket it takes the next workable one, until the backlog is empty or everything left waits
+  for you.
+- **It asks little.** Product calls that nothing in the project settles, and risky or irreversible steps. It decides the
+  rest and lists it.
+
+"Verified" means the checks ran and hold. It does not mean that the agent understood you: that is what the two lists are for.
+
+## What we measured
+
+| Question | Result |
+| --- | --- |
+| Does saying the request back help? | 24 one-line requests, one session each: 20 came out right with it, 7 without |
+| Does the list at the end help? | 72 runs that nobody could answer: 23 right. After the person read the list once and struck what was wrong: 58 |
+| Is a recorded rule followed later? | in 92 of 92 later runs |
+| Do everyday changes pass the gate? | 28 of 28, after we found that a corrected README, a refactoring and a struck line could not |
+| How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. After the person read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
+| Do you need a stack for that? | No. Three lines in `CLAUDE.md` got 18 of 24, and kept a rule given once in 12 of 12 cases, as sstack did |
+| Can an agent foresee what nobody said? | In part, once you have settled things before. Of the wishes that 31 one-line requests left out, finished code met 26% without a past and 53% with your earlier rulings on record. When a second agent decides the guesses again it was 72 and 74% in two runs, but against runs that had listed their choices in a step of their own (65%), so part of that gain is the list |
+| Does it know when it is guessing? | Mostly. A pick for which it names a ruling was right in 9 of 10 cases, one it calls a guess in 4 of 10 |
+| Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost |
+
+One model family, small projects, a simulated person who knows what they want, and tests that we wrote. The paper has the
+method, every experiment that failed, and the comparison with other stacks: [List, don't judge](docs/paper/README.md).
+
+## The three lines, without sstack
+
+On a small project this is all it takes to be asked before and told after. Put it into your `CLAUDE.md`:
+
+```markdown
+- Before the first edit for a request, list the choices it leaves open that I would notice, numbered, each with your pick, and wait for my answer. No such choice: build at once. If I tell you to go on alone, build, and end with that list.
+- End with a numbered list of what you decided that I did not agree to: assumptions, limits you added, earlier tests that no longer hold.
+- When I state a rule that will still hold after this request, write it into RULES.md in general words before you build. Read RULES.md before you change behaviour: it wins over existing code.
+```
+
+sstack is for what sentences cannot promise: a change is not done before a test has failed without it, a number on the list can
+still be struck next week, and the list is there when a backlog was worked through and nobody was watching. For one small change that you can
+describe completely you need neither: plain Claude Code does as well for a half to a fifth of the cost.
+
+## Install
+
+You need Claude Code with plugin support, Python 3.11 or later on `PATH` as `python3`, and a git repository. Inside Claude
+Code, at the root of your project:
 
 ```text
 /plugin marketplace add sbeeredd04/software-factory
 /plugin install factory@software-factory
-/plugin install factory-design@software-factory
 /factory:setup
 ```
 
-`factory-design` is optional but recommended. Setup creates `.factory/`, merges a permission
-profile into `.claude/settings.json` and records your test and lint commands. Commit both.
-[INSTALL.md](INSTALL.md) covers project scope, the optional modules, updates and uninstall.
+If `/factory:setup` is not known yet, run `/reload-plugins` first. Setup finds your test and lint commands, creates
+`.factory/`, adds permission rules to `.claude/settings.json` and commits its own files, once, on the branch you are on. It
+never pushes.
 
-## Quick start
+`/plugin install` enables a plugin for you in every project on this machine, and the plugin's guard then works in every
+project too, also where you never ran setup: it refuses force pushes, commits and pushes on the default branch, and `rm -rf` outside the
+repository. To keep it to one project, install with `--scope project` or `--scope local`: see [INSTALL.md](INSTALL.md).
+
+Optional modules: `factory-design` (design review; the loop runs its clean-up of generated code before verify),
+`factory-ship` (says ship or hold, with the evidence) and `factory-bugs` (turns a report into an issue with a failing check).
+
+## Use
+
+In a project that is set up, ask for what you want. To have it built as a ticket, with the gate and the record:
 
 ```text
 /factory:start add a --version flag to the CLI that prints the package version
 ```
 
-The agent opens a run, asks at most one message of product questions (each with the default it
-would take), builds, adds a test that fails before the change and passes after it, runs
-`factory verify`, and seals the run. Then it moves to the next ticket, if there is one.
+`/factory:start what's running?` gives the status, and `/factory:start pick up the next ticket` works through the backlog.
 
-Ask for status at any time:
+What happens to a ticket:
 
-```text
-/factory:start what's running?
-```
+1. **Begin.** The ask is stored word for word. The run works on the feature branch you are on, or gets one of its own,
+   `factory/<ticket>`. When the last ticket's verified work is not merged yet, the new branch starts from it. The run also
+   gets a lane: `fast` (edit, verify, seal), `full` (a plan and frozen examples first) or `high` (stops for you before it builds).
+2. **Say it back,** and wait for you when something is open.
+3. **Build and verify.** The new tests run on the code before and after the change. The examples of every finished ticket run
+   too, the tests of each feature the changed files reach, and the whole suite when it ends within a minute. The size of the diff and the paths it touches set the risk tier; above `low` a second agent
+   reviews it.
+4. **Seal.** The report lists what was decided, by number. Without a remote the work stays on its branch. With one the agent opens a pull request, into
+   `dev` when the remote has it, else into the default branch. **It does not merge.** Only parallel lanes merge, into the integration branch, and an unattended
+   run only when you grant it.
+5. **Go on** with the next ticket. A run that needs a decision from you parks with one question, a recommendation and the evidence.
 
-## The core loop
-
-1. **Start.** `factory:start` takes the ask word for word and opens a run with
-   `factory begin` on a lane: `fast` (edit, verify, seal), `full` (adds a plan and frozen
-   acceptance examples) or `high` (stops for you before build). The lane comes from the ask
-   and the ticket; a diff that touches a protected path raises the risk tier later.
-2. **Feature map.** When the change touches shared code, `.factory/features.json` says which
-   existing features it can reach. Verify runs their tests too, so a change that breaks an
-   older feature through a shared file or shared data does not pass unnoticed.
-3. **Verify on a fair base.** `factory verify` checks the frozen examples' lock, runs the new
-   tests on the base and on the change in your own checkout (with your ignored files, such as
-   installed dependencies, in place), reruns the frozen examples of every ticket already done,
-   and computes a risk tier from the diff. A test that is red on the base too is reported as
-   inconclusive, not as a pass.
-4. **Land.** `factory seal` records the result. In a parallel lane (a git worktree), seal
-   merges the lane into the integration branch, checks the merged tree, and only then marks the
-   run done. With a remote, the loop opens or updates the pull request.
-5. **Continue.** After a run is done or parked, `factory next` names the next workable
-   ticket: an open run, then a frozen ticket, then an imported backlog ticket. Tickets with
-   `after:` dependencies wait for them. The loop stops when nothing is left and lists every
-   ticket it touched.
-6. **Escalate only when needed.** A run parks with one question, a recommendation and the
-   evidence when it hits a product call or a risky change (a protected path, a high tier).
-   Unattended sessions never wait: they park only for a class-I action, a high-tier run or a
-   principle conflict; new scope, an intent mismatch or a spec contradiction is recorded on the
-   narrowest reading with `factory assume` and the run goes on.
+Unattended sessions never wait: they park only for an action that is yours alone (a deploy, deleted data, a force push, secrets, spending over
+the cap), a high-risk change, or a conflict with one of your principles. Everything else is decided on the narrowest reading and listed.
 
 ## Commands
 
@@ -111,53 +159,38 @@ You rarely call a skill by name: describe what you want and Claude Code picks th
 kernel CLI, `factory`, is on the agent's `PATH` while the plugin is enabled. Every command
 prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#kernel-cli).
 
-## How it adapts to your repository
+## What it keeps, and where
 
-- **Checks.** Setup finds your test and lint commands and records them in
-  `.factory/overrides.toml` with `factory config set-checks`, so verify runs the commands
-  your project already uses, without prompts.
-- **Settings.** `.factory/overrides.toml` overrides any default in the plugin's
-  `defaults.toml`. Updates never rewrite it.
-- **Principles.** Product values you record with `factory:principles` settle later product
-  calls without asking you again.
-- **Risk.** The tier comes from the diff and the paths your project protects, outside the
-  agent's reach.
-- **Lessons.** A hard run (retries, a park, a mismatch) leaves a lesson in the intent record;
-  later runs read it, and `factory:improve` turns repeats into a principle, a check or an issue.
-- **Modules.** Add only the plugins you need. Each depends on `factory` and reaches project
-  state only through the CLI.
+- **In your repository:** `.factory/overrides.toml` (your settings; updates never rewrite it), `.factory/intent/` (rules, principles and
+  decisions, an append-only log), `.factory/tickets/` (each ask in your words, with its examples). Read a ticket before you push it to a public repository.
+- **On this machine only:** run records, claims and caches (`runs/`, `cache/`, `autopilot/`; git ignores them).
+- **Yours alone:** `.factory/authority.toml`. What an unattended run may do, and the branch work goes into. The agent cannot write it.
+- To leave the first message as Claude Code would write it, set `say_back = false` under `[session]` in `overrides.toml`. It is off by
+  itself in `claude -p` and when `FACTORY_UNATTENDED=1` is set.
 
 ## Status
 
-Version 1.0.0. What is checked in this repository, on every change, by
-[`scripts/check.sh`](scripts/check.sh) and CI:
+Version 1.0.0, in daily development. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+[docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
-- The kernel CLI, covered by the pytest suite.
-- Every skill, against the skill linter and the line budgets in
-  [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md).
-- The plugin manifests and the dependency graph, with `factory module check`.
+Not yet verified:
 
-Not yet verified end to end:
+- An install from this marketplace into a fresh project, and `claude plugin validate`.
+- The say-back sentence in a live Claude Code session: our runs gave the model the line that the hook prints, the hook itself was not in the loop.
+- A whole ticket without one permission prompt.
+- The behaviour evals under `plugins/*/evals/`. Of the 27 trigger evals, 25 ran on 2026-12-15 and all passed.
+- Everything above with a second model family, a large codebase or a second director.
 
-- Install from this marketplace with dependency enforcement, and `claude plugin validate`.
-- The plugin eval suites under `plugins/*/evals/`. They are written and have not been run.
-- Whether a full ticket runs from ask to merge with no permission prompt in a session a person
-  drives.
-
-Head-to-head results against other setups are not published yet. This README makes no claim
-about accuracy or speed beyond the checks listed above.
-
-Known limit: the `factory` plugin ships a `bin/` directory, and claude.ai and Cowork do not
-install plugins that have one. Use it in Claude Code.
+Known limit: the `factory` plugin ships a `bin/` directory, and claude.ai and Cowork do not install plugins that have one. Use it in Claude Code.
 
 ## Learn more
 
-- [INSTALL.md](INSTALL.md): install, update and uninstall
-- [CONTRIBUTING.md](CONTRIBUTING.md): how the skills and the kernel are maintained
+- [The paper](docs/paper/README.md): what we tested, what failed, and what we may claim
+- [INSTALL.md](INSTALL.md): scopes, what setup changes, updates and uninstall
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the binding architecture contract
 - [docs/PRINCIPLES.md](docs/PRINCIPLES.md): what the factory upholds
-- [CHANGELOG.md](CHANGELOG.md): release notes
-- [SECURITY.md](SECURITY.md): reporting a vulnerability
+- [CONTRIBUTING.md](CONTRIBUTING.md): how the skills and the kernel are maintained
+- [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md)
 
 ## License
 
