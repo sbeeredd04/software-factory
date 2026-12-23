@@ -37,7 +37,7 @@ def _held_by_other(ctx: Context, ticket: str, session: str | None) -> bool:
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     if lock is None or claims.expired(lock):
         return False
-    return session is None or lock.get("session") != session
+    return session is None or not claims.usable(lock, session, str(ctx.project.resolve()), ctx.lane)
 
 
 def _frozen_without_run(ctx: Context, have_run: set[str]) -> list[str]:
