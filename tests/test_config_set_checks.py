@@ -133,3 +133,21 @@ def test_corrupt_overrides_refused(cli, project):
     write(project, "[checks\n")
     code, data, _ = set_checks(cli, project, "--test", "make test")
     assert (code, data["error"]["code"]) == (1, "corrupt_config")
+
+
+@pytest.mark.parametrize("command", ["python3 -m pytest -q | tail -3", "npm test || true", "make lint; make test", "pytest -q &",
+                                     "pytest -q 2>&1 |tee log", "(cd web && npm test); echo done"])
+def test_a_command_whose_exit_code_is_not_its_runners_is_refused(cli, project, command: str):
+    """Behind a pipe, || or ; the check can end green on a red run, and then it passes every ticket."""
+    for key in ("--test", "--lint"):
+        code, data, _ = set_checks(cli, project, key, command)
+        assert code != 0 and data["error"]["code"] == "masked_exit" and "without it" in data["error"]["message"], data
+    assert not overrides(project).exists()
+
+
+@pytest.mark.parametrize("command", ["cd web && npm test", "python3 -m pytest -q 2>&1", "pytest -k 'a or b|c; d'", "(cd web && npm test)",
+                                     "CI=1 npm test -- --coverage >/dev/null"])
+def test_a_command_that_ends_with_its_runners_exit_code_is_recorded(cli, project, command: str):
+    """The right commands that look alike: a folder first, a redirect, a | or ; inside quotes."""
+    code, data, _ = set_checks(cli, project, "--test", command)
+    assert code == 0 and data["checks"]["test"] == [command], data

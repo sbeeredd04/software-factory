@@ -22,6 +22,19 @@ TEST_MEAN = "import pytest\nfrom price import mean\n\n\n%sdef test_mean():\n    
 RIGHT, WRONG = "sum(items) / len(items)", "0"
 
 
+EXAMPLE = ".factory/tickets/t1/examples/accept-mean.py"
+
+
+def frozen(project: Path, mark: str = "") -> None:
+    """A frozen example for t1: mean, tested with pytest."""
+    for name, text in ((EXAMPLE, f"# run: python3 -m pytest -q {EXAMPLE}\n" + TEST_MEAN % mark),
+                       (".factory/tickets/t1/examples/NO_REJECT.md", "it refuses nothing\n")):
+        (project / name).parent.mkdir(parents=True, exist_ok=True)
+        (project / name).write_text(text)
+    code, data, _ = run_cli(project, "freeze", "t1")
+    assert code == 0, data
+
+
 def detail(data: dict, check: str = "change-test") -> str:
     return " | ".join(entry["detail"] for entry in data["evidence"] if entry["check"] == check)
 
@@ -51,16 +64,10 @@ def test_a_new_test_that_passes_beside_a_skipped_one_earns_the_pass_and_the_repo
 def test_a_frozen_example_whose_only_test_is_skipped_fails_and_says_so(project: Path):
     """An example is judged as a change test is: red before for the missing import and green now with nothing run shows nothing."""
     opened(project, PYTEST, {**INI, "price.py": PRICE, "tests/test_price.py": TEST_TOTAL})
-    example = ".factory/tickets/t1/examples/accept-mean.py"
-    for name, text in ((example, f"# run: python3 -m pytest -q {example}\n" + TEST_MEAN % "@pytest.mark.skip\n"),
-                       (".factory/tickets/t1/examples/NO_REJECT.md", "it refuses nothing\n")):
-        (project / name).parent.mkdir(parents=True, exist_ok=True)
-        (project / name).write_text(text)
-    code, data, _ = run_cli(project, "freeze", "t1")
-    assert code == 0, data
+    frozen(project, "@pytest.mark.skip\n")
     write(project, {"price.py": PRICE + MEAN % WRONG})
     data = verified(project)
-    assert data["verdict"] == "fail" and "no test passed on the change (1 skipped); does not discriminate" in detail(data, example), data["evidence"]
+    assert data["verdict"] == "fail" and "no test passed on the change (1 skipped); does not discriminate" in detail(data, EXAMPLE), data["evidence"]
 
 
 PACKAGE = '{"name": "shop", "version": "1.0.0", "scripts": {%s}}\n'
@@ -150,3 +157,23 @@ def test_a_test_that_no_recorded_command_runs_says_whose_step_recording_one_is(p
     said = detail(data)
     assert data["verdict"] == "fail" and said.startswith("no recorded test command runs web/label.test.js"), data["evidence"]
     assert "is the director's and parks this run" in said and f"a recorded command runs ({PYTEST})" in said, said
+
+
+def test_a_recorded_command_with_a_pipe_is_red_when_its_runner_is(project: Path):
+    """Recorded by an older version, or by hand: the exit code of the pipe was that of tail, so a red suite passed every
+    ticket and the report said that the whole test suite passes."""
+    write(project, {**INI, "price.py": PRICE, "tests/test_price.py": TEST_TOTAL})
+    for args in (("setup",), ("config", "set-checks", "--test", PYTEST)):
+        assert run_cli(project, *args)[0] == 0
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text().replace(PYTEST, f"{PYTEST} | tail -3"))
+    assert run_cli(project, "setup")[0] == 0
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "chore(factory): set up, and show the end of the test run")
+    code, data, _ = run_cli(project, "begin", "t1", "--session", "s", "--lane", "fast", "--ask", "add mean, the average of a list")
+    assert code == 0, data
+    frozen(project)
+    write(project, {"price.py": PRICE.replace("sum(items)", "0") + MEAN % RIGHT})
+    data = verified(project)
+    test = [(entry["result"], entry["command"]) for entry in data["evidence"] if entry["check"] == "test"]
+    assert (data["verdict"], test) == ("fail", [("fail", f"{PYTEST} | tail -3")]), data["evidence"]

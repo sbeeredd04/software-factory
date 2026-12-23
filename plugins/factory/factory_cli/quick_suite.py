@@ -53,13 +53,14 @@ def evidence(ctx: Context, ran: dict[str, dict], judge: Callable[[str], dict]) -
     for command in verify_scope.commands(ctx, "test") if limit else []:
         if command in ran:
             continue
-        outcome = None if late.get(command, {}).get("seconds", 0) >= limit else verify_shell.run_once(command, ctx.project, limit)
+        strict = verify_shell.strict(command)
+        outcome = None if late.get(command, {}).get("seconds", 0) >= limit else verify_shell.run_once(strict, ctx.project, limit)
         if outcome is None or outcome["result"] == "error":
             if outcome is not None:
                 write_json(_late_file(ctx), {**late, command: {"seconds": limit, "at": now()}})
             found.append(verify_shell.item(CHECK, command, "skipped", f"{LATE} {limit} s, so only the tests related to the change ran"))
             continue
-        if outcome["code"] and verify_shell.run_once(command, ctx.project, limit)["code"] == 0:
+        if outcome["code"] and verify_shell.run_once(strict, ctx.project, limit)["code"] == 0:
             found.append(verify_shell.item(CHECK, command, "pass", f"passes when run again; the first run: {outcome['detail']}"))
         elif outcome["code"] == NO_TESTS and "pytest" in command:
             found.append(verify_shell.item(CHECK, command, "skipped", "the project has no test"))

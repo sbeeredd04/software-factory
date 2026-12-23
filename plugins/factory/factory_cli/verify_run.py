@@ -34,7 +34,8 @@ from factory_cli import (
     principle_checks, profile, proof, quick_suite, retire, runs, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
-from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
+from factory_cli.verify_shell import item  # noqa: F401 (regress reads verify_run.item)
+from factory_cli.verify_shell import run_check as run_shell  # every command that verify runs itself is a recorded check
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regress, findings, tests)
     EXAMPLE_TIMEOUT, _Base, _frozen_examples, _item, _timeout, example_command, keeps_behaviour, run_example,
@@ -132,7 +133,7 @@ def _change_test_evidence(
         whole = _go_whole(command)
         if whole:
             return _narrowed("change-test", command, whole, base, timeout, _judge_change)
-        sides = _sides(command, commands, lambda run: base.run(run, timeout), ctx.project, timeout, wholes)
+        sides = _sides(command, commands, lambda run: base.run(run, timeout, check=True), ctx.project, timeout, wholes)
         if sides is None:
             return None
         command, before, after = sides
@@ -181,7 +182,7 @@ def _bug_repro(
         whole = _go_whole(command)
         if whole:
             return _narrowed("bug-repro", command, whole, base, timeout, _repro_judge, before_sha=sha)
-        sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha), ctx.project, timeout, wholes)
+        sides = _sides(command, commands, lambda run: base.run(run, timeout, keep_tests=False, sha=sha, check=True), ctx.project, timeout, wholes)
         return _repro_judge(*sides) if sides is not None else None
 
     return evidence + _unrun(tries, "bug-repro", ctx.project, commands) + _tried(tries, judge)
