@@ -14,10 +14,15 @@ than keep a build of the window's content. SIGTERM and SIGHUP raise inside the w
 restore too.
 
 SIGKILL cannot be caught: the journal stays on disk, and the next verify, freeze, land, repair or
-profile prove recovers it. Somebody may have worked on by then, so a copy goes back only where the
+profile prove recovers it. Somebody may have worked on by then, or may save a file while a window
+is open. So every restore, on the way out and after a kill alike, puts a copy back only where the
 tree still holds what the window wrote. Anything newer stays, its older copy is set aside under
 .factory/cache/, and both are named. A journal is never written over: that would record the
 reverted tree as the change.
+
+A file that an earlier test run of the kernel left in the tree (untracked.py) is no part of the
+base either. It is taken out for the window and goes back after it, whatever the base run left
+in its place.
 
 Files under .factory/ are never reverted. Test files, fixtures and test helpers stay unless the
 caller asks for a clean base (keep_tests=False). The base side runs with
@@ -61,6 +66,7 @@ class Interrupted(BaseException):
 
 # While the restore runs, a signal is held and raised once the tree is back.
 _held: dict[str, int | bool] = {"restoring": False, "signal": 0}
+kept: list[dict] = []  # what the restores of this process left alone as newer work, for the watch to name (leftovers.py)
 
 
 def testish(path: str) -> bool:
@@ -230,21 +236,6 @@ def _drop(project: Path, made: list[str]) -> None:
             (project / folder).rmdir()
 
 
-def _restore(project: Path, folder: Path, manifest: dict) -> None:
-    """Every path as it was before the window, whatever the run in it left there."""
-    for entry in manifest["paths"]:
-        if not entry["existed"] and _present(project, entry["path"]):
-            (project / entry["path"]).unlink()
-    _drop(project, manifest["made_dirs"])
-    for path in (entry["path"] for entry in manifest["paths"] if entry["existed"]):
-        above, target = _in_the_way(project, path), project / path
-        if above is not None:
-            (project / above).unlink()
-        elif target.is_dir() and not target.is_symlink():
-            shutil.rmtree(target)
-        _put(folder / _OURS / path, target, folder)
-
-
 def pending(ctx: Context) -> dict | None:
     """The journal a reverted tree left behind, or None."""
     path = journal_dir(ctx) / MANIFEST
@@ -283,14 +274,16 @@ def _set_aside(ctx: Context, folder: Path, kept: list[str]) -> str | None:
 
 
 def _put_back(project: Path, folder: Path, manifest: dict) -> tuple[list[str], list[str]]:
-    """(restored, kept): a path goes back only where the tree still holds what the window wrote, on the same branch."""
+    """(restored, kept): a path goes back only where the tree still holds what the window wrote, on the same branch.
+    Whatever a run left where an earlier run's file was is no newer work: that file goes back over it."""
     ours, here = folder / _OURS, manifest.get("where") in (None, _where(project))
     paths = [entry["path"] for entry in manifest["paths"] if _is_file(ours / entry["path"]) or not entry["existed"]]
+    left = set(manifest.get("left") or [])
     restored: list[str] = []
     kept: list[str] = []
     for path in paths:
         if not _holds(project, path, ours / path):
-            (restored if here and _holds(project, path, folder / _WROTE / path) else kept).append(path)
+            (restored if here and (path in left or _holds(project, path, folder / _WROTE / path)) else kept).append(path)
     for path in restored:
         if not _is_file(ours / path):
             (project / path).unlink()
@@ -304,9 +297,22 @@ def _put_back(project: Path, folder: Path, manifest: dict) -> tuple[list[str], l
     return restored, kept
 
 
+def _close(ctx: Context, folder: Path, manifest: dict, killed: bool) -> dict | None:
+    """End a window, a killed one as one that ran: the change goes back, and nothing over newer work. {ticket, restored,
+    kept, aside, killed}: aside is the folder with the older copies of what was kept. None when nothing was to do."""
+    restored, newer = _put_back(ctx.project, folder, manifest)
+    aside = _set_aside(ctx, folder, newer)
+    shutil.rmtree(folder, ignore_errors=True)
+    if not restored and not newer:
+        return None
+    found = {"ticket": manifest.get("ticket"), "restored": restored, "kept": newer, "aside": aside, "killed": killed}
+    if killed or newer:
+        sys.stderr.write(f"factory: {told(found)}\n")
+    return found
+
+
 def recover(ctx: Context) -> dict | None:
-    """Put back what a run that died inside the window left reverted, and nothing over newer work. Refuse while its owner
-    lives. {ticket, restored, kept, aside}: aside is the folder with the older copies of what was kept."""
+    """Put back what a run that died inside the window left reverted. Refuse while its owner lives."""
     folder = journal_dir(ctx)
     manifest = pending(ctx)
     if manifest is None:
@@ -317,29 +323,23 @@ def recover(ctx: Context) -> dict | None:
             "base_revert_busy",
             f"process {manifest.get('pid')} has the project's change reverted for a base run; wait for it",
         )
-    restored, kept = _put_back(ctx.project, folder, manifest)
-    aside = _set_aside(ctx, folder, kept)
-    shutil.rmtree(folder, ignore_errors=True)
-    if not restored and not kept:
-        return None
-    found = {"ticket": manifest.get("ticket"), "restored": restored, "kept": kept, "aside": aside}
-    sys.stderr.write(f"factory: {told(found)}\n")
-    return found
+    return _close(ctx, folder, manifest, killed=True)
 
 
 def told(found: dict) -> str:
-    """What a recovery did, in one line."""
-    restored, kept = len(found["restored"]), found["kept"]
-    said = [f"restored {restored} file{'s' * (restored != 1)} that a killed base run had left reverted"] if restored else []
-    if kept:
-        more = f" and {len(kept) - _SHOWN} more" if len(kept) > _SHOWN else ""
-        said.append(f"kept {', '.join(kept[:_SHOWN])}{more}, changed after a base run was killed")
+    """What a restore did beyond putting the change back, in one line."""
+    restored, newer, killed = len(found["restored"]), found["kept"], found.get("killed", True)
+    said = [f"restored {restored} file{'s' * (restored != 1)} that a killed base run had left reverted"] if restored and killed else []
+    if newer:
+        more = f" and {len(newer) - _SHOWN} more" if len(newer) > _SHOWN else ""
+        when = "after a base run was killed" if killed else "while a base run had the tree"
+        said.append(f"kept {', '.join(newer[:_SHOWN])}{more}, changed {when}")
     if found["aside"]:
         said.append(f"the copies from before that run are in {found['aside']}")
     return "; ".join(said)
 
 
-def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str]) -> tuple[Path, dict]:
+def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str], left: set[str]) -> tuple[Path, dict]:
     folder = journal_dir(ctx)
     held = pending(ctx)
     if held is not None and held.get("pid") == os.getpid():
@@ -351,7 +351,7 @@ def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str]) -> tuple[Pa
     for path in (entry["path"] for entry in entries if entry["existed"]):
         _copy(ctx.project / path, folder / _OURS / path)
     manifest = {"schema": 1, "ticket": ticket, "sha": sha, "pid": os.getpid(), "where": _where(ctx.project), "paths": entries,
-                "made_dirs": []}
+                "left": sorted(left), "made_dirs": []}
     _write_manifest(folder, manifest)
     return folder, manifest
 
@@ -444,28 +444,31 @@ def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[
     base = {path: found for path in paths if (found := _entry(sha, path, ctx.project))}
     obstacles = {more for path in base for more in _obstacles(ctx.project, path)}
     left = untracked.left_by_runs(ctx.project)  # what the change side wrote in an earlier run is not the base's
-    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles, *left})) as (folder, manifest):
+    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles, *left}), left) as (folder, manifest):
         _apply(ctx.project, base, folder, manifest)
         yield ctx.project
 
 
 @contextmanager
-def journaled(ctx: Context, owner: str, sha: str, paths: list[str]) -> Iterator[tuple[Path, dict]]:
+def journaled(ctx: Context, owner: str, sha: str, paths: list[str], left: frozenset[str] | set[str] = frozenset(),
+              ) -> Iterator[tuple[Path, dict]]:
     """A window in which the caller may rewrite paths in the checkout: journaled first, restored always.
 
     The restore runs on the way out, on SIGINT, SIGTERM and SIGHUP, and, after a SIGKILL, on the
     next verify, repair or profile prove. `reverted` and the planted mutants of `profile prove` use it.
-    What it writes, the caller notes (note), or a recovery takes it for newer work and leaves it.
+    What it writes, the caller notes (note), or the restore takes it for newer work and leaves it. left names the
+    paths that hold a file from an earlier run, which nobody works on.
     """
     with signals():
-        folder, manifest = _snapshot(ctx, owner, sha, paths)
+        folder, manifest = _snapshot(ctx, owner, sha, paths, set(left))
         try:
             yield folder, manifest
         finally:
             _held["restoring"], _held["signal"] = True, 0
             try:
-                _restore(ctx.project, folder, manifest)
-                shutil.rmtree(folder, ignore_errors=True)
+                found = _close(ctx, folder, manifest, killed=False)
+                if found and found["kept"]:
+                    kept.append(found)
             finally:
                 _held["restoring"] = False
             if _held["signal"]:

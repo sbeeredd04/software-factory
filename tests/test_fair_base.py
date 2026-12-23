@@ -112,14 +112,14 @@ def test_an_error_inside_the_window_still_restores_the_change(project: Path):
 def test_a_signal_during_the_restore_waits_until_the_change_is_back(project: Path, monkeypatch, sig, raised):
     base = changed_project(project)
     ctx, before = ctx_for(project), snapshot(project)
-    restore = fair_base._restore
+    restore = fair_base._put_back
 
     def signalled_restore(*args):
         os.kill(os.getpid(), sig)
         time.sleep(0.1)  # the handler runs here, mid-restore
-        restore(*args)
+        return restore(*args)
 
-    monkeypatch.setattr(fair_base, "_restore", signalled_restore)
+    monkeypatch.setattr(fair_base, "_put_back", signalled_restore)
     with pytest.raises(raised):
         with fair_base.reverted(ctx, TICKET, base, fair_base.plan(project, base, True)):
             pass

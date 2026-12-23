@@ -24,7 +24,7 @@ from factory_cli import binding, fair_base, untracked
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import item
 
-CHECK = "own-runs"
+CHECK, NEWER = "own-runs", "base-revert"
 _SHOWN = 5
 
 
@@ -67,15 +67,18 @@ def _named(paths: list[str]) -> str:
 def _settle(ctx: Context, before: str) -> list[dict]:
     """Put back what the runs changed, and say what they left: at every verify, since each pass is read alone."""
     project, after = ctx.project, _tree(ctx.project)
+    newer, fair_base.kept[:] = list(fair_base.kept), []
+    stays = {path for one in newer for path in one["kept"]}  # work from during a base run: not the runs', so not put back
     listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-status", before, after)
     fields = listed.decode("utf-8", "surrogateescape").split("\0")
-    gone = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"}
-    changed = {path for status, path in zip(fields[0::2], fields[1::2]) if status != "A"}
+    gone = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"} - stays
+    changed = {path for status, path in zip(fields[0::2], fields[1::2]) if status != "A"} - stays
     for path in gone:  # tracked, and gone before the first run: the change removes it
         (project / path).unlink(missing_ok=True)
     back = {path for path in changed if _put(project, before, path)}
     stay = untracked.noted(project)
-    found = []
+    found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; a test that writes there must write elsewhere, and any other "
+                  "work was not checked: verify again") for one in newer]
     if changed - back:
         found.append(item(CHECK, "", "error", f"could not put back {_named(sorted(changed - back))}, which a run of this gate "
                           "changed; put it back by hand and verify again"))

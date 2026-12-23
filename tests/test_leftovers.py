@@ -24,15 +24,20 @@ def own_runs(data: dict) -> str:
     return " ".join(item["detail"] for item in data["evidence"] if item["check"] == "own-runs")
 
 
-@pytest.fixture
-def shop(cli, tmp_path: Path) -> Path:
-    """A project with a settings file and a test that sets it to trial and never back, and a run open on it."""
-    project = repository(tmp_path / "p", "main")
-    write(project, {"settings.ini": "mode = live\n", "tests/test_trial.py": LEAVES.format("settings.ini", "mode = trial"),
-                    ".gitignore": IGNORED})
+def begun(cli, path: Path, files: dict[str, str]) -> Path:
+    """A project that holds files, and a run open on it."""
+    project = repository(path, "main")
+    write(project, {".gitignore": IGNORED, **files})
     set_up(cli, project)
     assert begin(cli, project)[0] == 0
     return project
+
+
+@pytest.fixture
+def shop(cli, tmp_path: Path) -> Path:
+    """A project with a settings file and a test that sets it to trial and never back, and a run open on it."""
+    return begun(cli, tmp_path / "p", {"settings.ini": "mode = live\n",
+                                       "tests/test_trial.py": LEAVES.format("settings.ini", "mode = trial")})
 
 
 def test_a_tracked_file_that_a_test_run_changed_is_put_back(cli, shop: Path):
@@ -45,11 +50,12 @@ def test_a_tracked_file_that_a_test_run_changed_is_put_back(cli, shop: Path):
     assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
 
 
-def test_a_file_goes_back_as_a_checkout_writes_it(cli, shop: Path):
+def test_a_file_goes_back_as_a_checkout_writes_it(cli, tmp_path: Path):
     """Byte for byte where git changes the ends of lines: put back as the raw blob, the file reads as an edit nobody
     can commit, and seal refuses the verified change."""
-    write(shop, {".gitattributes": "*.bat text eol=crlf\n", "run.bat": "echo one\r\n", **CHANGE,
-                 "tests/test_trial.py": LEAVES.format("run.bat", "echo trial")})
+    shop = begun(cli, tmp_path / "p", {".gitattributes": "*.bat text eol=crlf\n", "run.bat": "echo one\r\n",
+                                       "tests/test_trial.py": LEAVES.format("run.bat", "echo trial")})
+    write(shop, CHANGE)
     assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
     assert (shop / "run.bat").read_bytes() == b"echo one\r\n" and git(shop, "status", "--short", "run.bat") == ""
     assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
@@ -94,13 +100,25 @@ def test_a_file_that_a_test_run_made_stays_and_is_in_no_patch(cli, project: Path
     assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
 
 
+def test_work_saved_while_the_base_side_is_in_the_tree_stays_and_earns_no_pass(cli, shop: Path):
+    """The kernel cannot tell an edit that was saved in those seconds from what a test wrote there. So the work stays,
+    the copy from before is kept and named, and no pass is given on checks that did not see it."""
+    saved = CHANGE["app.py"] + "# saved from an editor\n"
+    saves = ("from pathlib import Path\n\nfrom app import greet\n\n\ndef test_greet():\n    if greet('a') == 'hi a':\n"
+             f"        Path('app.py').write_text({saved!r})\n    assert greet('a') == 'hello a'\n")
+    write(shop, {**CHANGE, "test_app.py": saves})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    newer = [item for item in data["evidence"] if item["check"] == "base-revert"]
+    assert data["verdict"] == "fail" and [item["result"] for item in newer] == ["fail"], data["evidence"]
+    assert "kept app.py, changed while a base run had the tree" in newer[0]["detail"] and (shop / "app.py").read_text() == saved
+    aside = newer[0]["detail"].split("are in ")[1].split(";")[0]
+    assert (shop / aside / "app.py").read_text() == CHANGE["app.py"]
+
+
 def test_a_file_from_an_earlier_verify_is_not_on_the_base_side(cli, tmp_path: Path):
     """The base side holds nothing that the changed code wrote in an earlier verify. With it there, the test that
     needs the file passes on the base too, and a right change fails until the run parks."""
-    shop = repository(tmp_path / "p", "main")
-    write(shop, {"main.py": "def run():\n    pass\n"})
-    set_up(cli, shop)
-    assert begin(cli, shop)[0] == 0
+    shop = begun(cli, tmp_path / "p", {"main.py": "def run():\n    pass\n"})
     writes = "from pathlib import Path\n\n\ndef run():\n    Path('prices.csv').write_text('1,100')\n"
     needs = "from pathlib import Path\n\nimport main\n\n\ndef test_run():\n    main.run()\n    assert Path('prices.csv').is_file()\n"
     write(shop, {"main.py": writes, "tests/test_main.py": needs, "tests/test_slip.py": "def test_slip():\n    assert 0\n"})
