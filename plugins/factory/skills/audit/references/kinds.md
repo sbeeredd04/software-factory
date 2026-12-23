@@ -32,5 +32,6 @@ rules; see "docs and instructions" below.
 
 ## deadcode
 
-Candidates cover Python functions, classes and methods, JavaScript functions, classes and
-modules, and package.json dependencies. `doubt` lists names reached at run time.
+Candidates cover functions, classes, methods and modules in Python and JavaScript, and package.json
+dependencies. A Python entry point, test, `__init__` or `__main__` is no candidate. `doubt` lists
+names reached at run time.

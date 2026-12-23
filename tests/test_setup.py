@@ -408,3 +408,10 @@ def test_doctor_reports_removed_deny_rule_and_repair_restores_it(project, cli):
     assert any(f["code"] == "settings_drift" and "git push --force" in f["message"] for f in out["faults"])
     cli(project, "repair")
     assert cli(project, "doctor")[1]["healthy"] is True
+
+
+def test_default_allow_lets_audit_chunk_agents_run_factory_and_write_drafts():
+    """Subagents may not get a skill's allowed-tools, so the settings allow list carries both.
+    An Edit(path) rule covers Write too; a bare Write would pre-approve every file."""
+    allow = DEFAULTS["permissions"]["allow"]
+    assert {"Bash(factory *)", "Edit(/.factory/audit/drafts/**)"} <= set(allow) and "Write" not in allow

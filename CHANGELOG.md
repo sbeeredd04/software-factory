@@ -113,6 +113,21 @@ number covers the marketplace and every plugin in it.
   needs one; the error code alone does not); otherwise `save` keeps it as
   a finding marked `drop_refused`. Each hybrid `covered` entry is `{path, lines, last}`, and
   `save` refuses one whose line count or last non-empty line does not match the file.
+  `audit save` keeps the findings that hold and lists each one that does not (a quote not on
+  its line, a candidate left unjudged) under `rejected` with why; only a draft of the wrong
+  shape, a false covered entry or unread chunks refuse the whole save. A quote may be a line's
+  whole comment however short. Hybrid kinds can be read one chunk per agent:
+  `audit next <kind> --chunk N` gives the chunk's files and candidates, `audit save <kind>
+  --chunk N` checks and stores that chunk's draft, and the final `audit save <kind>` merges
+  them, keeping the drafts and chunks when items were rejected so a fixed save can follow.
+  `--partial` needs at least one whole chunk read. The default permission profile allows
+  `Edit(/.factory/audit/drafts/**)` (an `Edit` path rule also covers `Write`), so chunk agents
+  can write their drafts without the skill's pre-approval. When a kind has more than one chunk,
+  the final save is refused until every chunk is stored with `--chunk N`, so one draft cannot
+  stand in for the fan-out. `audit wait <kind> [--timeout S]` blocks until every chunk is
+  stored, so the lead waits for its chunk agents with one factory command. Once the report
+  for a kind is saved complete at HEAD, `audit save <kind> --chunk N` is refused with
+  `report_final` and `audit wait` returns done with `final`; a new commit reopens the audit.
 - Skills `factory:help` (front door: diagnose, answer, route; asks once before running a
   project command) and `factory:audit` (judge, save, and turn picked findings into tickets
   through `factory:start`; unattended runs only report).

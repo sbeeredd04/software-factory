@@ -209,3 +209,43 @@ def test_unused_method_of_an_exception_class_is_dead(gaps):
 
 def test_a_script_name_does_not_make_a_module_an_entry(gaps):
     assert ("web/format.js", 1) in gaps["dead"]
+
+
+MODULES_REPO = {
+    "pyproject.toml": '[project]\nname = "kit"\n\n[project.scripts]\nkit = "kit.cli:run"\n',
+    "README.md": "Run `python -m kit.report` or `python tools/seed.py`.\n",
+    "kit/__init__.py": "from .core import retry\n",
+    "kit/core.py": "def retry(f):\n    return f\n",
+    "kit/compat.py": "def old_retry(f):\n    return f\n",
+    "kit/cli.py": "def run():\n    return 0\n",
+    "kit/report.py": "def make():\n    return 1\n",
+    "kit/job.py": "def go():\n    return 2\n\n\nif __name__ == \"__main__\":\n    go()\n",
+    "kit/plugins/__init__.py": "import importlib\n\n\ndef load(n):\n    return importlib.import_module(f\"kit.plugins.{n}\")\n",
+    "kit/plugins/csv.py": "def read():\n    return 3\n",
+    "kit/util.py": "def helper():\n    return 4\n",
+    "kit/svc.py": "from . import util\n\n\ndef serve():\n    return util.helper()\n",
+    "tests/test_svc.py": "from kit.svc import serve\n\n\ndef test_serve():\n    assert serve() == 4\n",
+    "tools/seed.py": "def seed():\n    return 5\n",
+}
+
+
+@pytest.fixture(scope="module")
+def modules(tmp_path_factory) -> dict:
+    root = make_repo(tmp_path_factory.mktemp("modules") / "repo", MODULES_REPO)
+    out = audit_dead.collect(root, facts.git_files(root))
+    pick = lambda items: {f["path"] for f in items if f["rule"] == "unreferenced_module"}  # noqa: E731
+    return {"dead": pick(out["findings"]), "doubt": pick(out["doubt"])}
+
+
+def test_a_python_module_nothing_imports_is_dead(modules):
+    assert modules["dead"] == {"kit/compat.py"}
+
+
+@pytest.mark.parametrize("rel", ["kit/__init__.py", "kit/core.py", "kit/cli.py", "kit/report.py", "kit/job.py",
+                                 "kit/util.py", "kit/svc.py", "tests/test_svc.py", "tools/seed.py"])
+def test_imported_modules_and_entry_points_are_not_dead(modules, rel):
+    assert rel not in modules["dead"] | modules["doubt"]
+
+
+def test_a_module_a_run_time_import_can_load_is_doubt(modules):
+    assert "kit/plugins/csv.py" in modules["doubt"]

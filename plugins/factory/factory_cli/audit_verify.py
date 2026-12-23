@@ -87,20 +87,27 @@ def covered_problems(project: Path, entries: object) -> list[str]:
     return problems
 
 
-def dropped(doc: dict) -> dict[str, dict]:
-    """Candidate id -> {reason, quote}, from `dropped` entries ({"id" or "ids", "reason", "quote"?})."""
+def dropped(doc: dict) -> tuple[dict[str, dict], list[dict]]:
+    """Candidate id -> {reason, quote}, from `dropped` entries ({"id" or "ids", "reason", "quote"?}).
+
+    An entry without ids or a reason is returned as rejected; its candidates stay unjudged."""
     dropped = doc.get("dropped", [])
     if not isinstance(dropped, list):
         raise FactoryError("invalid_report", "dropped must be a list")
-    reasons = {}
+    reasons, rejected = {}, []
     for index, item in enumerate(dropped, 1):
         item = item if isinstance(item, dict) else {}
         ids = [item["id"]] if "id" in item else item.get("ids")
         reason = item.get("reason")
         if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids) or not isinstance(reason, str) or not reason.strip():
-            raise FactoryError("invalid_report", f"dropped {index} needs id (or ids) and a reason")
+            rejected.append({"dropped": index, "why": "a dropped entry needs id (or ids) and a reason"})
+            continue
         reasons.update({i: {"reason": reason, "quote": item.get("quote")} for i in ids})
-    return reasons
+    return reasons, rejected
+
+
+def candidate_fields(item: dict) -> dict:
+    return {k: item[k] for k in ("path", "line", "rule", "confidence", "summary", "quote") if k in item}
 
 
 def refused_drops(project: Path, candidates: list[dict], ids: list[str], kept: set[str],
@@ -114,6 +121,5 @@ def refused_drops(project: Path, candidates: list[dict], ids: list[str], kept: s
             continue
         why = drop_problem(project, item, dropped[cid]["quote"], cache)
         if why:
-            fields = {k: item[k] for k in ("path", "line", "rule", "confidence", "summary", "quote") if k in item}
-            refused.append({**fields, "id": cid, "candidate": cid, "drop_refused": why})
+            refused.append({**candidate_fields(item), "id": cid, "candidate": cid, "drop_refused": why})
     return refused

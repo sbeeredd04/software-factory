@@ -1,4 +1,4 @@
-"""`audit save` refuses unjudged candidates and unread files; `guide` and `next` keep the flow single-command."""
+"""`audit save` rejects unjudged candidates and refuses unread files; `guide` and `next` keep the flow single-command."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ def repo(tmp_path) -> Path:
 
 
 ALL = ["lib/a.py", "lib/b.py", "web/c.js"]
+LIB = ["lib/a.py", "lib/b.py"]
 JUDGED = {"findings": [], "dropped": [{"ids": [TODO, BARE, CODE], "reason": "r"}]}
 
 
@@ -38,8 +39,25 @@ def write_draft(root: Path, kind: str, draft: dict) -> Path:
     return path
 
 
+def store_chunks(root: Path, kind: str, draft: dict) -> dict:
+    """With more than one chunk the kernel takes covered files only from stored chunks, so move
+    each chunk's covered entries into its chunk draft and save it; the rest stays in the draft."""
+    if kind not in ("instructions", "comments", "docs") or not isinstance(draft.get("covered"), list):
+        return draft
+    count = run_cli(root, "audit", "next", kind)[1]["chunks"]
+    if count < 2:
+        return draft
+    for n in range(1, count + 1):
+        files = run_cli(root, "audit", "next", kind, "--chunk", str(n))[1]["files"]
+        mine = [c for c in draft["covered"] if isinstance(c, dict) and c.get("path") in files]
+        if mine:
+            write_draft(root, f"{kind}.chunk-{n}", {"covered": mine}).write_text(json.dumps({"kind": kind, "covered": mine}))
+            assert run_cli(root, "audit", "save", kind, "--chunk", str(n))[0] == 0
+    return {k: v for k, v in draft.items() if k != "covered"}
+
+
 def save(root: Path, kind: str, draft: dict, *extra: str) -> tuple[int, dict]:
-    path = write_draft(root, kind, draft)
+    path = write_draft(root, kind, store_chunks(root, kind, draft))
     code, data, _ = run_cli(root, "audit", "save", kind, "--draft", str(path.relative_to(root)), *extra)  # project-relative
     return code, data
 
@@ -56,14 +74,17 @@ def test_every_suppression_and_ticketless_todo_is_a_candidate(repo):
     assert set(candidates(repo)) == {TODO, BARE, CODE}
 
 
-def test_a_report_that_leaves_a_candidate_unjudged_is_refused_with_its_id(repo):
-    code, data = save(repo, "comments", {"findings": [], "dropped": [{"ids": [TODO, BARE], "reason": "ok"}]})
-    assert code == 1 and CODE in data["error"]["message"]
+def test_a_candidate_left_unjudged_is_rejected_by_id_and_the_report_is_incomplete(repo):
+    code, data = save(repo, "comments", {"findings": [], "dropped": [{"ids": [TODO, BARE], "reason": "ok"}],
+                                         "covered": covered(repo, ALL)})
+    assert (code, data["complete"], data["candidates"]["unjudged"]) == (0, False, 1)
+    assert [(r["id"], r["why"][:11]) for r in data["rejected"]["items"]] == [(CODE, "not judged:")]
 
 
-def test_a_drop_without_a_reason_is_refused(repo):
-    code, data = save(repo, "comments", {"findings": [], "dropped": [{"ids": [TODO, BARE, CODE]}]})
-    assert (code, data["error"]["code"]) == (1, "invalid_report")
+def test_a_drop_without_a_reason_is_rejected_and_its_candidates_stay_unjudged(repo):
+    code, data = save(repo, "comments", {"findings": [], "dropped": [{"ids": [TODO, BARE, CODE]}],
+                                         "covered": covered(repo, ALL)})
+    assert (code, data["rejected"]["count"], data["candidates"]["unjudged"]) == (0, 4, 3)
 
 
 def test_candidates_kept_by_id_or_candidate_field_and_dropped_are_counted(repo):
@@ -72,24 +93,29 @@ def test_candidates_kept_by_id_or_candidate_field_and_dropped_are_counted(repo):
     code, data = save(repo, "comments", {"findings": findings, "dropped": [{"id": CODE, "reason": "import order",
                                                                      "quote": "must load after the path hook"}],
                                          "covered": covered(repo, ALL)})
-    assert (code, data["candidates"], data["uncovered"]["count"]) == (0, {"candidates": 3, "kept": 2, "dropped": 1, "drops_refused": 0}, 0)
+    assert (code, data["candidates"], data["uncovered"]["count"]) == (0, {"candidates": 3, "kept": 2, "dropped": 1, "drops_refused": 0, "unjudged": 0}, 0)
 
 
 def test_a_hybrid_save_with_unread_files_is_refused_and_names_them(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])})
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py", "web/c.js"])})
     assert (code, data["error"]["code"]) == (1, "invalid_report")
-    assert "lib/b.py, web/c.js" in data["error"]["message"] and "--partial" in data["error"]["message"]
+    assert "lib/b.py." in data["error"]["message"] and "--partial" in data["error"]["message"]
 
 
 def test_a_partial_save_is_kept_and_shown_incomplete(repo):
-    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "ran out of time")
-    assert (code, data["uncovered"], data["complete"]) == (0, {"count": 2, "files": ["lib/b.py", "web/c.js"]}, False)
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, LIB)}, "--partial", "ran out of time")
+    assert (code, data["uncovered"], data["complete"]) == (0, {"count": 1, "files": ["web/c.js"]}, False)
     shown = run_cli(repo, "audit", "show", "comments")[1]["reports"]["comments"]
-    assert (shown["uncovered"], shown["incomplete"], shown["partial"], shown["read"]) == (2, True, "ran out of time", "1 of 3 files read")
+    assert (shown["uncovered"], shown["incomplete"], shown["partial"], shown["read"]) == (1, True, "ran out of time", "2 of 3 files read")
+
+
+def test_a_partial_save_needs_one_whole_chunk_read(repo):
+    code, data = save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "out of time")
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "one whole chunk" in data["error"]["message"]
 
 
 def test_a_relative_draft_path_is_read_from_the_project_root(repo):
-    write_draft(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)})
+    write_draft(repo, "comments", store_chunks(repo, "comments", {**JUDGED, "covered": covered(repo, ALL)}))
     out = subprocess.run([sys.executable, str(CLI), "--project", str(repo), "audit", "save", "comments", "--draft",
                           ".factory/audit/drafts/comments.json"], cwd=repo / "lib", capture_output=True, text=True)
     assert out.returncode == 0, out.stdout
@@ -106,14 +132,14 @@ def test_a_full_save_is_complete_and_not_marked_incomplete(repo):
 
 
 def test_diagnose_carries_the_incomplete_mark_and_the_files_read(repo):
-    save(repo, "comments", {**JUDGED, "covered": covered(repo, ["lib/a.py"])}, "--partial", "large repo")
+    save(repo, "comments", {**JUDGED, "covered": covered(repo, LIB)}, "--partial", "large repo")
     shown = run_cli(repo, "diagnose")[1]["audits"]["comments"]
-    assert (shown["incomplete"], shown["read"]) == (True, "1 of 3 files read")
+    assert (shown["incomplete"], shown["read"]) == (True, "2 of 3 files read")
 
 
 def test_a_partial_save_with_nothing_read_is_refused(repo):
     code, data = save(repo, "comments", {**JUDGED, "covered": []}, "--partial", "large repo")
-    assert (code, data["error"]["code"]) == (1, "invalid_report") and "never instead of reading" in data["error"]["message"]
+    assert (code, data["error"]["code"]) == (1, "invalid_report") and "chunks 1, 2 are not stored" in data["error"]["message"]
 
 
 def test_collect_names_the_draft_path_and_creates_its_folder(repo):
