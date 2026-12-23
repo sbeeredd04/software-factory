@@ -95,6 +95,12 @@ def _says_so(path: str, root: Path | None) -> bool:
     return root is not None and bool(_SAYS_SO.search(read_text(root / path) or ""))
 
 
+def sounds(path: str) -> bool:
+    """Whether the file's name or a folder on the way to it only sounds like a test's, so that what the file says decides."""
+    where = PurePosixPath(path)
+    return bool(_SOUNDS.match(where.stem)) or any(_SOUNDS_FOLDER.match(part) for part in where.parts[:-1])
+
+
 def _in_folder(path: str, root: Path | None, sure: tuple[str, ...]) -> bool:
     """Whether a folder on the way to the file is called as one of sure, or only sounds like a test folder while the file
     itself is the second witness."""

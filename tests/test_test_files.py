@@ -159,7 +159,8 @@ def test_a_changed_test_is_found_whatever_letters_its_name_holds(project: Path, 
     assert verify_run._change_tests(project, start) == verify_run._commit_files(project, "HEAD") == [f"tests/{name}"]
     added = git(project, "rev-parse", "HEAD")
     write(project, {f"tests/{name}": None})
-    assert (verify_run._change_tests(project, added), overturned._changed_tests(project, added)) == ([], [f"tests/{name}"])
+    edited = overturned._theirs(project, added, fair_base.plan(project, added, keep_tests=False))[0]
+    assert (verify_run._change_tests(project, added), edited) == ([], [f"tests/{name}"])
 
 
 SIZE = "def size(n):\n    return n * %d\n"
