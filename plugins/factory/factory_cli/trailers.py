@@ -17,6 +17,8 @@ from factory_cli import features, untracked
 from factory_cli.common import Context
 
 DIGEST_CHARS = 12
+EMPTY = hashlib.sha256().hexdigest()[:DIGEST_CHARS]  # no patch at all
+UNKNOWN = "unknown"  # git could not read it
 
 
 def _git(ctx: Context, *args: str) -> bytes | None:
@@ -30,14 +32,15 @@ def patch_digest(ctx: Context, base: str, head: str | None = None) -> str:
     digest = hashlib.sha256()
     diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory")
     if diff is None:
-        return "unknown"
+        return UNKNOWN
     digest.update(diff)
     if head is None:
         for name in untracked.split(ctx.project)[0]:
             path = ctx.project / name
             digest.update(b"\0" + name.encode("utf-8", "surrogateescape") + b"\0")
             if path.is_file():
-                digest.update(path.read_bytes())
+                with path.open("rb") as handle:  # in parts: a person's untracked file can be large
+                    hashlib.file_digest(handle, lambda: digest)
     return digest.hexdigest()[:DIGEST_CHARS]
 
 

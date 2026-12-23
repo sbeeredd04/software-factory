@@ -8,6 +8,8 @@ unattended ask that parks nothing is refused.
 
 from __future__ import annotations
 
+import pytest
+
 from factory_cli import ask
 
 T = "t1"
@@ -43,3 +45,30 @@ def test_an_ask_with_a_ticket_needs_the_claiming_session(cli, project):
     claimed_in_intake(cli, project)
     code, data, _ = cli(project, "ask", *ARGS, "--ticket", T, "--session", "s1", env={**UNATTENDED, "CLAUDE_CODE_SESSION_ID": "host-b"})
     assert (code, data["error"]["code"]) == (1, "claimed_by_other"), data
+
+
+def parked(cli, project) -> str:
+    """The question of a run that an unattended session parked."""
+    claimed_in_intake(cli, project)
+    code, data, _ = cli(project, "ask", *ARGS, "--ticket", T, "--session", "s1", env=UNATTENDED)
+    assert code == 0, data
+    return data["text"]
+
+
+@pytest.mark.parametrize("phase", ["ground", "closed"])
+def test_an_unattended_session_moves_no_run_out_of_parked(cli, project, phase):
+    """With no --answer the move went through: it erased the question, and a run over its budget had no end."""
+    question = parked(cli, project)
+    code, data, _ = cli(project, "run", "advance", T, phase, "--session", "s1", env=UNATTENDED)
+    assert (code, data["error"]["code"]) == (1, "attended_only"), data
+    _, record, _ = cli(project, "run", "show", T)
+    assert (record["phase"], record["question"]) == ("parked", question)
+
+
+def test_the_director_answers_a_run_that_an_unattended_session_parked(cli, project):
+    parked(cli, project)
+    assert cli(project, "run", "release", T, "--session", "s1", env=UNATTENDED)[0] == 0
+    person = {"CLAUDE_CODE_SESSION_ID": "host-b"}
+    assert cli(project, "run", "claim", T, "--session", "s2", env=person)[0] == 0
+    code, data, _ = cli(project, "run", "advance", T, "ground", "--session", "s2", "--answer", "yes", env=person)
+    assert (code, data["phase"]) == (0, "ground"), data

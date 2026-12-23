@@ -14,12 +14,12 @@ import argparse
 import sys
 
 from factory_cli import continuation, fuel, project, resume, stop_hook, waker
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, event_text
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
     del args
-    event = stop_hook._parse(sys.stdin.read())
+    event = stop_hook._parse(event_text())
     try:
         spent = fuel.at_stop(ctx, event)
         resume.at_hook(ctx, event)  # unattended: the lane's edits survive a crash as a wip commit

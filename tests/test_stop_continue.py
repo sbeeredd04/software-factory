@@ -5,13 +5,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from conftest import git
+from factory_cli import continuation
 from test_lean import ASK, SESSION, TICKET, setup_committed
 
 HOST = "cc-1"
 OWNER = {"CLAUDE_CODE_SESSION_ID": HOST}
 ALONE = {"FACTORY_UNATTENDED": "1"}
 QUESTION = {"last_assistant_message": "Done with step one.\n\nShould I use the new parser?"}
+CHOICES = {"last_assistant_message": "Your ask leaves two choices open:\n1. \"1.5\" is refused, not rounded.\n"
+                                     "2. An empty string counts as 0.\nStrike what is wrong, then I build."}
 
 
 def stop(cli, project: Path, event: dict | None = None, env: dict | None = None, host: str = HOST):
@@ -119,6 +124,40 @@ def test_an_attended_question_before_the_first_edit_waits_for_the_answer(cli, pr
     assert stop(cli, project, {"last_assistant_message": "I will start now."})["decision"] == "block"  # nothing to wait for
 
 
+def test_an_attended_list_of_choices_before_the_first_edit_waits_for_the_answer(cli, project):
+    """The start line asks for exactly this turn: list the choices, "numbered, and wait: the user strikes what is wrong"."""
+    setup_committed(cli, project)
+    own(cli, project)
+    assert stop(cli, project, CHOICES) is None
+    (project / "work.txt").write_text("begun\n", encoding="utf-8")
+    assert stop(cli, project, CHOICES)["decision"] == "block"
+
+
+@pytest.mark.parametrize("message", [
+    "**1.** round\n**2.** refuse", "Open:\n\n  1) round", "| # | choice |\n|---|---|\n| 1 | round |", "(1) round", "1、四捨五入"])
+def test_a_numbered_list_is_known_however_it_is_written(message: str):
+    assert continuation.waits(message)
+
+
+@pytest.mark.parametrize("message", [
+    "I will start now.", "1.5 is refused.", "3 files changed.", "100% of the tests pass.", "2026-01-31 is the last day.", "", None])
+def test_a_line_with_a_number_in_front_is_no_list(message: str | None):
+    assert not continuation.waits(message)
+
+
+@pytest.mark.parametrize("message", [
+    "sub は a - b を返しますか？", "「a - b ですか？」", "هل ترجع a - b؟", "Say so.\n\n**Shall I (or not?)**", "Really?!"])
+def test_a_question_is_known_in_any_script(message: str):
+    assert continuation.ends_on_question(message)
+
+
+def test_an_unattended_report_with_a_list_is_no_question(cli, project):
+    """seal's text for the director is a numbered list; the session that says it is done must be able to end."""
+    setup_committed(cli, project)
+    assert stop(cli, project, CHOICES, env=ALONE) is None
+    assert "factory assume" in stop(cli, project, {"last_assistant_message": "a - b ですか？"}, env=ALONE)["reason"]
+
+
 def test_an_attended_question_after_an_edit_does_not_end_the_turn(cli, project):
     setup_committed(cli, project)
     own(cli, project)
@@ -136,6 +175,32 @@ def test_a_commit_counts_as_an_edit_and_kernel_files_do_not(cli, project):
     (project / "work.txt").write_text("begun\n", encoding="utf-8")
     git(project, "add", "work.txt")
     git(project, "commit", "-q", "-m", "feat: begun")
+    assert stop(cli, project, QUESTION)["decision"] == "block"
+
+
+def test_files_that_differed_before_the_run_began_are_not_its_edits(cli, project):
+    """A person asks for work with notes and half an edit of their own in the tree: the run has still changed nothing."""
+    setup_committed(cli, project)
+    (project / "README.md").write_text("half an edit\n", encoding="utf-8")
+    (project / "notes.txt").write_text("mine\n", encoding="utf-8")
+    own(cli, project)
+    assert stop(cli, project, QUESTION) is None
+    assert stop(cli, project)["decision"] == "block"  # nothing asked, so the open run still holds the turn
+    git(project, "stash", "-q", "-u")
+    assert stop(cli, project, QUESTION) is None  # the person put their own work away: nothing differs at all
+
+
+@pytest.mark.parametrize("edit", ["changed", "removed"])
+def test_a_run_that_touches_a_file_from_before_has_begun(cli, project, edit: str):
+    setup_committed(cli, project)
+    for name in ("notes.txt", "todo.txt"):
+        (project / name).write_text("mine\n", encoding="utf-8")
+    own(cli, project)
+    if edit == "changed":
+        (project / "notes.txt").write_text("mine, and the run's\n", encoding="utf-8")
+    else:
+        (project / "notes.txt").unlink()
+    own(cli, project)  # begin again takes no new picture of the tree
     assert stop(cli, project, QUESTION)["decision"] == "block"
 
 

@@ -37,8 +37,14 @@ RM_REASON = (
     "rm with -r or -f on {path} reaches outside the project and the temp directory. "
     "Remove only paths inside the repo or the temp directory, by their exact path."
 )
-# factory assume, strike or intent append reading a quoted heredoc, alone on its line: the shell hands the body over unread.
-_ASSUME = re.compile(r"(factory (?:assume|strike|intent append)(?: [\w.:,-]+)+) ?<< ?(['\"])(\w+)\2 *")
+# One call that only reads its standard input, fed by a quoted heredoc and alone on its line: the shell hands the body over
+# unread. Its arguments are plain words, quoted words the shell expands nothing in, or the session id, so the shell runs
+# nothing inside the call.
+_PLAIN = r"(?:[\w.:,@%+=/-]+|'[^'\n]*'|\"[^\"$`\\\n]*\")"
+_SESSION = r"\$CLAUDE_CODE_SESSION_ID|\$\{CLAUDE_CODE_SESSION_ID\}"
+_READER = re.compile(
+    rf"((?:cd {_PLAIN} && )?(?:factory (?:assume|strike|intent append)|gh (?:pr|issue) (?:create|edit|comment))"
+    rf"(?: (?:{_PLAIN}|{_SESSION}|\"(?:{_SESSION})\"))+) ?<< ?(['\"])(\w+)\2 *")
 _FAULTS = (
     FactoryError, OSError, ValueError, TypeError, KeyError, AttributeError,
     IndexError, re.error, subprocess.SubprocessError, RuntimeError,
@@ -216,13 +222,18 @@ def destructive_block(rules: list[dict], tokens: list[str]) -> str | None:
 
 
 def _without_words(command: str) -> str:
-    """The command without the words it gives to factory assume, strike or intent append, which no shell reads: "; git push --force
-    stays off" in an assumption is no push. What stands after the end mark is a command again."""
-    first, *body = command.split("\n")
-    head = _ASSUME.fullmatch(first)
-    if not head or head[3] not in body:
-        return command
-    return "\n".join([head[1], *body[body.index(head[3]) + 1:]])
+    """The command without the words it gives to factory assume, strike or intent append, or to gh as the body of a pull
+    request or an issue: no shell reads them, so "; git push --force stays off" in an assumption is no push. Only calls that
+    lead the command count, one after the other: below any other line the guard cannot know what reads a line, so from
+    there all of it is commands."""
+    kept, lines = [], command.split("\n")
+    while lines:
+        head = _READER.fullmatch(lines[0])
+        if lines[0].strip() and (not head or head[3] not in lines[1:]):
+            break
+        kept.append(head[1] if head else lines[0])
+        lines = lines[lines.index(head[3], 1) + 1 if head else 1:]
+    return "\n".join(kept + lines)
 
 
 def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None) -> str | None:

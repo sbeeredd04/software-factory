@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
+from conftest import CLI
 from factory_cli import common
 
 
@@ -35,3 +38,39 @@ def test_atomic_write_replaces_content(tmp_path: Path) -> None:
     common.atomic_write(target, "x\n")
     assert target.read_text(encoding="utf-8") == "x\n"
     assert sorted(p.name for p in target.parent.iterdir()) == ["b.txt"]
+
+
+def started_in(folder: Path) -> str:
+    """The line a session gets that Claude Code started in folder: no --project, the folder in CLAUDE_PROJECT_DIR."""
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(folder)}
+    env.pop("FACTORY_UNATTENDED", None)
+    out = subprocess.run([sys.executable, str(CLI), "status"], capture_output=True, text=True, env=env, cwd=folder, check=True)
+    return json.loads(out.stdout)["line"]
+
+
+@pytest.mark.parametrize("below", ["app", "app/src/deep"])
+def test_a_session_started_in_a_subfolder_finds_the_project(cli, project: Path, below: str) -> None:
+    """It took the subfolder for a project that is not set up, so the guard protected nothing there."""
+    assert cli(project, "setup")[0] == 0
+    (project / below).mkdir(parents=True)
+    assert "set up;" in started_in(project / below)
+    assert common._set_up_above(project / below) == project
+
+
+def test_a_project_set_up_in_a_subfolder_is_found_from_below_it_and_wins_there(cli, project: Path) -> None:
+    (project / "app" / "src").mkdir(parents=True)
+    assert cli(project / "app", "setup")[0] == 0
+    assert common._set_up_above(project / "app" / "src") == project / "app"
+    assert cli(project, "setup")[0] == 0
+    assert common._set_up_above(project / "app") == project / "app"
+
+
+def test_a_folder_a_hook_only_left_its_notes_in_is_no_project(cli, project: Path) -> None:
+    """Before the project was found from there, a hook could leave a .factory/ of its own in the subfolder."""
+    assert cli(project, "setup")[0] == 0
+    (project / "app" / ".factory" / "autopilot").mkdir(parents=True)
+    assert common._set_up_above(project / "app") == project
+
+
+def test_a_folder_outside_any_repository_is_its_own_project(tmp_path: Path) -> None:
+    assert common._set_up_above(tmp_path) == tmp_path

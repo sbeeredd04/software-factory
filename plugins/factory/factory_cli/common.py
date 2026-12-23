@@ -6,6 +6,7 @@ Every area module uses these so stored documents and CLI output share one shape
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import json
 import os
@@ -26,6 +27,7 @@ except ImportError:  # pragma: no cover - non-POSIX platforms
     fcntl = None  # type: ignore[assignment]
 
 STATE_DIR = ".factory"
+INSTALLED_FILE = "installed.json"
 MIN_PYTHON = (3, 11)
 
 
@@ -81,7 +83,9 @@ def state_home(project: Path) -> Path:
     A linked worktree (its git dir differs from the common dir) shares the main worktree's
     state, which `git worktree list --porcelain` lists first, when that worktree has a
     .factory/. Anything else (the main worktree, a bare repository's worktree, no git, a main
-    worktree with no .factory/) keeps its own.
+    worktree with no .factory/) keeps its own. So does a linked worktree that holds run records
+    of its own, which git does not track: it was set up before the main worktree was, and a merge
+    of the set-up commit into the main worktree must not hide them. A lane never holds any.
     """
     dirs = _git_out(project, "rev-parse", "--git-dir", "--git-common-dir")
     lines = (dirs or "").splitlines()
@@ -92,7 +96,14 @@ def state_home(project: Path) -> Path:
     if not first or not first[0].startswith("worktree ") or "bare" in first[1:]:
         return project
     main = Path(first[0][len("worktree "):]).resolve()
-    return main if (main / STATE_DIR).is_dir() else project
+    return main if (main / STATE_DIR).is_dir() and not _own_records(project) else project
+
+
+def _own_records(project: Path) -> bool:
+    """True when project holds run records that git does not track there: made in it, not checked out with a branch."""
+    found = {path.name for path in (project / STATE_DIR / "runs").glob("*.json")}
+    tracked = (_git_out(project, "ls-files", "--", f"{STATE_DIR}/runs") or "").splitlines() if found else []
+    return bool(found - {Path(name).name for name in tracked})
 
 
 def shown(ctx: Context, path: Path) -> str:
@@ -108,21 +119,26 @@ def plugin_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _set_up_above(start: Path) -> Path:
+    """start when it is set up, else the nearest folder above it in its repository that is, else the repository's top
+    level: a session started in a subfolder works on the same project as one started at the top."""
+    top = (_git_out(start, "rev-parse", "--show-toplevel") or "").strip()
+    inside = [start, *start.parents]
+    if not top or Path(top).resolve() not in inside:
+        return start
+    upto = inside[:inside.index(Path(top).resolve()) + 1]
+    return next((folder for folder in upto if (folder / STATE_DIR / INSTALLED_FILE).is_file()), upto[-1])
+
+
 def resolve_project(explicit: str | None) -> Path:
-    """--project, else CLAUDE_PROJECT_DIR, else the git top level of the cwd, else the cwd."""
+    """--project, else the project CLAUDE_PROJECT_DIR lies in, else the git top level of the cwd, else the cwd."""
     if explicit:
         return Path(explicit).resolve()
     env = os.environ.get("CLAUDE_PROJECT_DIR")
     if env:
-        return Path(env).resolve()
-    try:
-        out = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, check=True,
-        )
-        return Path(out.stdout.strip()).resolve()
-    except (OSError, subprocess.CalledProcessError):
-        return Path.cwd().resolve()
+        return _set_up_above(Path(env).resolve())
+    top = (_git_out(Path.cwd(), "rev-parse", "--show-toplevel") or "").strip()
+    return Path(top).resolve() if top else Path.cwd().resolve()
 
 
 def now() -> str:
@@ -195,8 +211,32 @@ def file_lock(path: Path) -> Iterator[None]:
 
 
 def given() -> str:
-    """The words on standard input, which no shell reads; none at a terminal."""
-    return "" if sys.stdin.isatty() else sys.stdin.read()
+    """The words on standard input, which no shell reads; none at a terminal or when it is closed."""
+    if sys.stdin is None or sys.stdin.isatty():
+        return ""
+    try:
+        words = sys.stdin.read()
+    except UnicodeDecodeError:
+        words = None
+    if words is None or not is_text(words):  # some locales hand such bytes on instead of refusing them
+        raise FactoryError("invalid_text", "standard input must be UTF-8 text")
+    return words
+
+
+def is_text(words: str) -> bool:
+    """False when words carry bytes that were not UTF-8: no stored document and no answer can hold them."""
+    try:
+        words.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def event_text() -> str:
+    """What a hook gets on standard input; nothing when that is closed or is no text: a hook never fails on its input."""
+    with contextlib.suppress(FactoryError):
+        return given()
+    return ""
 
 
 def python_version() -> tuple[int, int]:

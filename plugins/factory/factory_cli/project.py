@@ -16,9 +16,8 @@ import sys
 from pathlib import Path
 
 from factory_cli import autopilot, config
-from factory_cli.common import Context, FactoryError, read_json
+from factory_cli.common import INSTALLED_FILE, Context, FactoryError, read_json
 
-INSTALLED_FILE = "installed.json"
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
 READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
@@ -178,9 +177,9 @@ def hook_output(line: str) -> dict:
 
 
 def _hook_event() -> dict:
-    """The SessionStart event on stdin, or {} when none arrives within a second."""
+    """The SessionStart event on stdin, or {} when stdin is closed or none arrives within a second."""
     try:
-        if sys.stdin.isatty() or not select.select([sys.stdin], [], [], 1.0)[0]:
+        if sys.stdin is None or sys.stdin.isatty() or not select.select([sys.stdin], [], [], 1.0)[0]:
             return {}
         event = json.loads(sys.stdin.read() or "{}")
     except (OSError, ValueError):

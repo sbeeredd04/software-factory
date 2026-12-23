@@ -23,11 +23,10 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 from factory_cli import authority, claims, continuation, project, runs, secret_paths, unmerged, untracked
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, event_text
 
 
 def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[tuple[dict, Path | None]]:
@@ -168,7 +167,7 @@ def at_hook(ctx: Context, event: dict) -> list[dict]:
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
     if args.hook:
         try:
-            event = json.loads(sys.stdin.read() or "{}")
+            event = json.loads(event_text() or "{}")
         except ValueError:
             event = {}
         event = event if isinstance(event, dict) else {}

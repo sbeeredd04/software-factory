@@ -13,7 +13,7 @@ import importlib
 import sys
 
 from factory_cli.common import (
-    MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project, state_home,
+    MIN_PYTHON, Context, FactoryError, dumps, is_text, plugin_root, python_version, resolve_project, state_home,
 )
 
 AREA_NAMES = (
@@ -96,6 +96,10 @@ def main(argv: list[str]) -> int:
         if gated[1] is not None:
             sys.stdout.write(dumps(gated[1]))
         return gated[0]
+    place = next((place for place, word in enumerate(argv, 1) if not is_text(word)), None)
+    if place is not None:  # before any command runs, so nothing is half written
+        sys.stdout.write(dumps({"error": {"code": "invalid_text", "message": f"argument {place} must be UTF-8 text"}}))
+        return 1
     parser = build_parser()
     args = parser.parse_args(argv)
     handler = getattr(args, "func", None)

@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import binding, claims, config, fuel, intent, project, tickets
+from factory_cli import binding, claims, config, fuel, intent, project, tickets, trailers
 from factory_cli.common import Context, FactoryError, now, read_json, write_json
 
 SCHEMA = 1
@@ -189,7 +189,8 @@ def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: 
             "attempts": 0, "budget": {"max_attempts": max_attempts}, "question": None,
             "claim": None, "history": [],
         }
-        _event(record, "created", {"branch": branch, "base_sha": base_sha})
+        found = trailers.patch_digest(ctx, base_sha)  # what differs from the base already is not the run's
+        _event(record, "created", {"branch": branch, "base_sha": base_sha, "found": found})
         return _save(ctx, record)
 
 
@@ -298,6 +299,9 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
     with _open_record(ctx, ticket) as record:
         _check_session(ctx, ticket, session)
         current = record["phase"]
+        if current == "parked" and project.unattended(ctx):
+            raise FactoryError("attended_only", f"only the director moves a run out of parked, in their own session: leave '{ticket}' "
+                               f"parked and run `factory next --session {session}`")
         allowed = TRANSITIONS.get(current, ())
         if target not in allowed:
             names = ", ".join(allowed) or "none"
@@ -305,9 +309,6 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
         if current == "verify":
             raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
         _check_gates(ctx, record, current, target)
-        if (answer, max_attempts) != (None, None) and project.unattended(ctx):
-            raise FactoryError("attended_only", f"the director answers a parked run and gives it a new budget, in their own session: leave "
-                               f"'{ticket}' parked and run `factory next --session {session}`")
         extra = _resume(record, current, target, answer, max_attempts)
         _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
         return _save(ctx, record)

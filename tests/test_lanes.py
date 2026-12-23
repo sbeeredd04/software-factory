@@ -68,6 +68,31 @@ def test_a_lane_keeps_its_own_state_when_the_main_worktree_has_none(project: Pat
     assert state_home(lane) == lane
 
 
+def test_runs_made_in_a_worktree_stay_when_the_main_worktree_is_set_up_later(cli, project: Path):
+    """The set-up commit, merged into the main checkout, gave that one a .factory/ and hid the worktree's runs, the open one too."""
+    lone = add_lane(project, "lone", "feat/lone")
+    setup_main(cli, lone)
+    assert cli(lone, "begin", TICKET, "--session", "s", "--ask", "Fix: the value is 1")[0] == 0
+    git(project, "merge", "-q", "feat/lone")
+    assert (project / ".factory").is_dir() and state_home(lone) == lone
+    assert [run["ticket"] for run in cli(lone, "run", "list")[1]["runs"]] == [TICKET]
+    code, data, _ = cli(project, "begin", "t2", "--session", "s2", "--ask", "Fix: the value is 2")
+    assert code == 0, data
+    assert state_home(lone) == lone  # a first run in the main checkout does not hide them either
+    assert cli(lone, "run", "show", TICKET)[1]["phase"] == "build"
+
+
+def test_a_lane_whose_branch_carries_run_records_still_shares_the_main_state(lanes, project: Path):
+    """A project set up by an older version may track its records: a lane gets them with its branch and made none."""
+    lane_a, _ = lanes
+    record = lane_a / ".factory" / "runs" / "old.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("{}\n", encoding="utf-8")
+    git(lane_a, "add", "-f", ".factory/runs/old.json")
+    git(lane_a, "commit", "-q", "-m", "an older record")
+    assert state_home(lane_a) == project.resolve()
+
+
 def test_a_run_begun_in_a_lane_is_seen_and_held_everywhere(cli, lanes, project: Path):
     lane_a, lane_b = lanes
     code, data, _ = cli(lane_a, "begin", TICKET, "--session", SESSION, "--ask", ASK)

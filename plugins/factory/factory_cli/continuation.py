@@ -8,7 +8,8 @@ session, so a person working beside an agent is never held by the agent's claims
    default on), unless every owned run is high tier: the agent records an assumption with
    `factory assume` and goes on;
 2. while an owned run is unparked in build, verify or integrate (not merge-ready); attended, not when the turn ends on a
-   question and the run has changed nothing yet: the agent asked before its first edit and waits for the director;
+   question or lists numbered choices and the run has changed nothing yet: the agent asked before its first edit and
+   waits for the director;
 3. unattended, when `factory next` returns a ticket or the queue holds a new workable ticket.
 The session id changes on /clear and may differ after --continue, so a session working inside a
 claimed run's lane (the claim's worktree, or a worktree on the run's branch) also owns it; the
@@ -27,21 +28,36 @@ a live session; the cap tests of AUTOPILOT-DESIGN 3.3 run only in the isolated r
 from __future__ import annotations
 
 import hashlib
+import re
 import subprocess
+import unicodedata
+from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import authority, claims, config, next as next_mod, project, queue, runs
+from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers
 from factory_cli.common import Context, read_json, write_json
 
 ACTIVE = ("build", "verify", "integrate")
 OPEN = ("ground", "intake", "plan", "build", "verify", "integrate")
-_TRAIL = " \t*_`)\"'"
+# A line that opens with a number and the mark of a list, whatever dresses it up: "1. a", "**2)** b", "| 3 | c |"; not "1.5 is".
+_NUMBERED = re.compile(r"^[^\w\n]*\d+ ?[-.:)\]|*`、．）](?!\d)", re.MULTILINE)
 
 
 def ends_on_question(message: object) -> bool:
-    """True when the last non-empty line of the message ends with a question mark."""
-    lines = [line.strip() for line in str(message or "").splitlines() if line.strip()]
-    return bool(lines) and lines[-1].rstrip(_TRAIL).endswith("?")
+    """True when a question mark, of any script, stands after the last word of the message's last line."""
+    lines = [line for line in str(message or "").splitlines() if line.strip()]
+    for char in reversed(lines[-1] if lines else ""):
+        if "QUESTION MARK" in unicodedata.name(char, ""):
+            return True
+        if char.isalnum():
+            break
+    return False
+
+
+def waits(message: object) -> bool:
+    """True when the turn leaves a choice to the person: it ends on a question, or lists numbered choices to strike, as the
+    line a session starts with asks (project.SAY_BACK)."""
+    return ends_on_question(message) or bool(_NUMBERED.search(str(message or "")))
 
 
 def _main_checkout(ctx: Context) -> Path:
@@ -93,16 +109,11 @@ def _queue_work(ctx: Context) -> str | None:
 
 
 def _untouched(ctx: Context, record: dict) -> bool:
-    """True when nothing outside .factory/ differs from the run's base yet."""
+    """True when nothing outside .factory/ differs from the run's base, or only what differed when the run was created."""
     tree = next(iter(_worktrees(ctx, {str(record.get("branch"))})), ctx.project)
-    listed = []
-    for args in (("diff", "--name-only", "-z", str(record.get("base_sha")), "--"),
-                 ("ls-files", "--others", "--exclude-standard", "-z")):
-        done = subprocess.run(["git", "-C", str(tree), *args], capture_output=True, text=True, check=False)
-        if done.returncode != 0:
-            return False
-        listed += done.stdout.split("\0")
-    return not any(name and not name.startswith(".factory/") for name in listed)
+    created = next(iter(record.get("history") or []), {})
+    now = trailers.patch_digest(replace(ctx, project=tree), str(record.get("base_sha")))
+    return now != trailers.UNKNOWN and now in (trailers.EMPTY, runs._detail(created).get("found"))
 
 
 def reason(ctx: Context, event: dict) -> str | None:
@@ -123,7 +134,7 @@ def reason(ctx: Context, event: dict) -> str | None:
     active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]
     host = str(event.get("session_id") or "")
     claimed = [r for r in active if _host_owns(ctx, r, host)]
-    if claimed and not alone and ends_on_question(event.get("last_assistant_message")) and all(
+    if claimed and not alone and waits(event.get("last_assistant_message")) and all(
             _untouched(ctx, record) for record in claimed):
         return None  # asked before the first edit: the answer is the director's
     if claimed or (active and alone):
