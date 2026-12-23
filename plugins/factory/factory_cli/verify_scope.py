@@ -108,13 +108,16 @@ def _python_imports(text: str) -> list[tuple[list[str], bool]]:
 
 
 def _imports(path: Path) -> list[tuple[list[str], bool]]:
-    """What a file imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
-    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts."""
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        return imports(path.read_text(encoding="utf-8", errors="replace"), path.suffix == ".py")
     except OSError:
         return []
-    if path.suffix == ".py":
+
+
+def imports(text: str, python: bool) -> list[tuple[list[str], bool]]:
+    """What a file's text imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
+    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts."""
+    if python:
         return _python_imports(text)
     paths = [([part.split(".")[0] for part in re.split(r"[/\\]", spec)], False) for spec in _PATH.findall(text)]
     return paths + [(re.split(r"\.|::|\\", spec), True) for spec in _DOTTED.findall(text)]
