@@ -43,7 +43,7 @@ def own_exit(command: str) -> str:
     masks = sorted({mark for mark in marks if mark in ("|", "||", ";", "&")})
     if masks:
         raise FactoryError("masked_exit", f"check command {command!r} does not end with the exit code of its runner: behind "
-                           f"{' and '.join(masks)} a red run can end green. Record it without it, for example "
+                           f"{' and '.join(masks)} a red run can end green. Record the command without that, for example "
                            "\"python3 -m pytest -q\", and a second command as a second --test or --lint")
     return command
 

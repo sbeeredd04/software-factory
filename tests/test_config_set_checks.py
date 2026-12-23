@@ -141,7 +141,7 @@ def test_a_command_whose_exit_code_is_not_its_runners_is_refused(cli, project, c
     """Behind a pipe, || or ; the check can end green on a red run, and then it passes every ticket."""
     for key in ("--test", "--lint"):
         code, data, _ = set_checks(cli, project, key, command)
-        assert code != 0 and data["error"]["code"] == "masked_exit" and "without it" in data["error"]["message"], data
+        assert code != 0 and data["error"]["code"] == "masked_exit" and "without that" in data["error"]["message"], data
     assert not overrides(project).exists()
 
 
