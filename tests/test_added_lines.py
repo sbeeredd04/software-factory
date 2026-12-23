@@ -86,6 +86,14 @@ def test_a_text_file_git_is_told_not_to_show_is_read_all_the_same(project: Path)
     assert principle_checks.grep(project, base, {"grep": r"eval\("}) == ["gen/a b.py:2", "gen/new.py:1"]
 
 
+def test_many_files_git_is_told_not_to_show_do_not_break_the_command_line(project: Path, monkeypatch: pytest.MonkeyPatch):
+    base = committed(project, {".gitattributes": "gen/* -diff\n"})
+    write(project, {f"gen/{n:03d}.py": f"x{n}\n" for n in range(25)})
+    git(project, "add", "-A")
+    monkeypatch.setattr(principle_checks, "NAMES", 10)
+    assert len(principle_checks.added_lines(project, base)) == 25
+
+
 def test_a_file_with_no_newline_at_the_end(project: Path):
     base = committed(project, {"a.py": "x"})
     write(project, {"a.py": "x\ny", "new.py": "z"})

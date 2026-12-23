@@ -31,7 +31,7 @@ DUE = "limits_due"  # verify asked for a list of limits
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 _MARKUP = re.compile(r"([\\`*_\[\]<>~|$&])")
 _LINKS = re.compile(r"@|#|\bGH-(?=\d)|:(?=//)")
-_HOME = re.compile(r"(?:(?<=file://)|(?<![\w.~/-]))/(?:Users|home)/[^/\s]+")  # not a folder of the project's own
+_HOME = re.compile(r"(^|[^\w.~/-]|://\w*|/mnt/\w)/(?:Users|home)/[^/\s]+")  # not a folder of the project's own
 
 
 def _assumptions(record: dict) -> list[dict]:
@@ -88,7 +88,7 @@ def sentence(record: dict) -> str:
 def _plain(text: str) -> str:
     """The words as they are, with nothing GitHub acts on: no markup, nobody named, no issue linked or closed (a
     zero-width space breaks those, as Renovate's release notes do), and no home folder."""
-    words = _HOME.sub("~", text.replace(str(Path.home()), "~"))
+    words = _HOME.sub(r"\1~", text.replace(str(Path.home()), "~"))
     return _LINKS.sub(lambda match: f"{match[0]}&#8203;", _MARKUP.sub(r"\\\1", words))
 
 

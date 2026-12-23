@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from conftest import REPO
+from factory_cli import assume as assume_module
 from test_authority import UNATTENDED
 from test_land import finish, integration, start
 from test_land_remote import GREEN, calls, remote_land, remote_lane
@@ -136,6 +137,13 @@ def test_what_a_pull_request_says_is_plain_text(cli, project: Path, tmp_path: Pa
         assert live not in line
     assert line == ("- fixes #&#8203;45 as @&#8203;octocat asked \\<!-- hidden --\\> in \\`a\\_b\\` of \\~/app, "
                     "see https:&#8203;//github.com/o/r/issues/9")
+
+
+@pytest.mark.parametrize("before", ["", "/mnt/c", "vscode://file", "file://", "("])
+def test_a_home_folder_is_shortened_wherever_it_is_mounted(before: str):
+    folder = "/".join(("", "Users", "ana"))
+    said = assume_module._plain(f"runs in {before}{folder}/shop")
+    assert "ana" not in said and said.endswith("\\~/shop")
 
 
 def test_a_file_name_is_not_a_home_folder(cli, project: Path, tmp_path: Path):

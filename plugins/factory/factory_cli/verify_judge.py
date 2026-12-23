@@ -17,7 +17,8 @@ from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_
 
 _REPRO = "reproduce "
 LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
-_PROMPTS = {"prompt", "prompts", "agents", "skills"}  # folders whose files tell a product's own agent what to do
+_PROMPTS = {"prompt", "prompts"}
+_GUIDES = {"agents", "skills"}  # their text files tell a product's own agent what to do; a README there does not
 _CODE = {
     *facts.LANGUAGES, ".vue", ".svelte", ".astro", ".dart", ".scala", ".ex", ".exs", ".lua", ".pl", ".r", ".sql", ".cc",
     ".cxx", ".hpp", ".hh", ".m", ".mm", ".mts", ".cts", ".bash", ".zsh", ".ps1", ".j2", ".jinja", ".prompt",
@@ -253,8 +254,9 @@ def _reviewer(stored: str) -> str:
 def _holds_limits(path: str) -> bool:
     """Product code, or a prompt: what a product tells its own agent limits it too. Tests, docs and data do not count."""
     where = Path(path)
-    prompt = any(part.lower() in _PROMPTS for part in where.parts[:-1])
-    return (prompt or where.suffix.lower() in _CODE) and not fair_base.testish(path)
+    folders = {part.lower() for part in where.parts[:-1]}
+    guide = where.suffix.lower() in (".md", ".mdx", ".txt") and where.stem.lower() != "readme"
+    return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in _CODE) and not fair_base.testish(path)
 
 
 def _own_start(ctx: Context, record: dict) -> str:

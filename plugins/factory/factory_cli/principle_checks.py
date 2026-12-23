@@ -32,6 +32,7 @@ PREFIX = "principle "
 # What git prints must not depend on the user's settings: no color, converter, driver or prefix of their own.
 _DIFF = ("--literal-pathspecs", "-c", "core.quotePath=true", "diff", "-U0", "--no-color", "--no-ext-diff",
          "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/")
+NAMES = 500  # paths on one git command line: a vendored folder can hold more than the system allows
 _HUNK = re.compile(rb"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -75,8 +76,8 @@ def _is_text(path: Path) -> bool:
         return False
 
 
-def _unshown(tree: Path, base: str, renamed: str) -> list[str]:
-    """The names of the text files git only says differ, because an attribute calls them `-diff` or `binary`."""
+def _unshown(tree: Path, base: str, renamed: str) -> Iterator[list[str]]:
+    """The text files git only says differ, because an attribute calls them `-diff` or `binary`: their names, some at a time."""
     names: list[str] = []
     fields = iter(_git(tree, *_DIFF, "--numstat", "-z", renamed, base, "--").split(b"\0"))
     for field in fields:
@@ -85,13 +86,17 @@ def _unshown(tree: Path, base: str, renamed: str) -> list[str]:
         both = [name] if name or not rest else [next(fields), next(fields)]  # a renamed file names its old path first
         if added == b"-" and _is_text(tree / both[-1].decode("utf-8", "surrogateescape")):
             names += [one.decode("utf-8", "surrogateescape") for one in both]
-    return names
+        if len(names) >= NAMES:
+            yield names
+            names = []
+    if names:
+        yield names
 
 
 def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, str]]:
     renamed = "-M" if renames else "--no-renames"
     yield from _added(_git(tree, *_DIFF, renamed, base, "--"))
-    if names := _unshown(tree, base, renamed):
+    for names in _unshown(tree, base, renamed):
         yield from _added(_git(tree, *_DIFF, "--text", renamed, base, "--", *names))
 
 
