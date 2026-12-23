@@ -92,6 +92,15 @@ def test_a_second_ask_starts_with_the_first_ones_work_in_the_tree(cli, project):
     assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
 
 
+def test_a_ruling_recorded_in_the_first_run_holds_in_the_second(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1")
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Infants are not passengers")[0] == 0
+    fast_lane(cli, project, "t2")
+    assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == ["Infants are not passengers"]
+    assert "Infants are not passengers" in (project / ".factory" / "intent" / "INTENT.md").read_text(encoding="utf-8")
+
+
 def test_work_the_integration_branch_holds_is_not_built_on_a_second_time(cli, project):
     integration(cli, project)
     done(cli, project, "t1")

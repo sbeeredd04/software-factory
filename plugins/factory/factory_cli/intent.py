@@ -107,7 +107,8 @@ def append(
     ctx: Context, kind: str, text: str, source: str = "developer",
     supersedes: list[str] | None = None, pending: bool = False,
 ) -> dict:
-    """Validate and append one entry; return {id, version}. The log is opened in append mode only."""
+    """Validate and append one entry, and render INTENT.md, which sessions are told to read; return {id, version}. The
+    log is opened in append mode only."""
     olds = list(dict.fromkeys(supersedes or []))
     path = log_path(ctx)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -124,6 +125,8 @@ def append(
         }
         prefix = "\n" if existing and not existing.endswith("\n") else ""
         handle.write(prefix + json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+        handle.flush()
+        atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one
     return {"id": entry["id"], "version": len(entries) + 1}
 
 

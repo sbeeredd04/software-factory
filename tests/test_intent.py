@@ -91,6 +91,14 @@ def test_render_writes_file_and_is_deterministic(project: Path) -> None:
     assert (code, data["version"], Path(data["path"]) == target, target.read_text()) == (0, 3, True, first)
 
 
+def test_an_appended_entry_is_in_the_file_that_sessions_read(project: Path) -> None:
+    run_cli(project, "intent", "append", "--type", "decision", "--text", "Names are matched exactly as typed")
+    text = (project / ".factory" / "intent" / "INTENT.md").read_text()
+    assert "Names are matched exactly as typed" in text
+    run_cli(project, "intent", "render")
+    assert (project / ".factory" / "intent" / "INTENT.md").read_text() == text
+
+
 def test_render_layout(project: Path) -> None:
     _append(project, kind="note", text="a note")
     _append(project, kind="principle", text="small diffs")

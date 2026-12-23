@@ -169,7 +169,7 @@ Dependency rules:
   - **Principles:**
     - Project principles are `type: principle` entries.
     - The factory's own principles ship in the plugin (`references/principles.md`) and are cited, not copied.
-  - **Rendering:** `factory intent render` rewrites INTENT.md: active entries grouped by type, with pending ones flagged. It prints `version`, `active[]`, `pending[]` and the `path` it wrote. Doctor flags an INTENT.md that differs from its render.
+  - **Rendering:** `factory intent append` and `factory intent render` rewrite INTENT.md: active entries grouped by type, with pending ones flagged. It prints `version`, `active[]`, `pending[]` and the `path` it wrote. Doctor flags an INTENT.md that differs from its render.
 
 ### AD-7: Frozen acceptance examples
 
