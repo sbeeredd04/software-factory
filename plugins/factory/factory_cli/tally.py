@@ -123,14 +123,16 @@ def said(found: Tally) -> str:
     return ", ".join(f"{count} {word}" for count, word in words if count) or "no test ran"
 
 
-def unearned(base: dict, head: dict) -> str | None:
+def unearned(base: dict, head: dict, same_tests: bool = False) -> str | None:
     """Why a run that is red on the base and green on the change shows no test that fails without the change and passes
-    with it. None when it shows one, and when a summary cannot be read: then the exit codes are all there is."""
+    with it. None when it shows one, and when a summary cannot be read: then the exit codes are all there is. same_tests:
+    both sides ran the same test files, so more of them must pass on the change; a whole suite is green too when the
+    tests of the change are skipped and the others pass."""
     before, now = of(base), of(head)
     if now and not now.passed:
         return f"no test passed on the change ({said(now)})"
     if before and not before.red:
         return f"no test failed on the base, which is red for another reason (exit {base['code']}; {said(before)})"
-    if before and now and now.passed <= before.passed:
+    if same_tests and before and now and now.passed <= before.passed:
         return f"no more tests pass on the change than on the base ({now.passed} and {before.passed})"
     return None

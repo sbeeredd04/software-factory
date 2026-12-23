@@ -60,7 +60,14 @@ def run(code: int, output: str) -> dict:
      "no more tests pass on the change than on the base (3 and 3)"),
 ])
 def test_a_green_run_in_which_no_test_went_from_failing_to_passing_earns_nothing(base: dict, head: dict, why: str):
-    assert tally.unearned(base, head) == why
+    assert tally.unearned(base, head, same_tests=True) == why
+
+
+def test_a_reproduction_whose_fix_takes_an_old_test_out_keeps_its_pass():
+    """Its two sides are two commits with tests of their own: a test that held the fault to be right goes with the fix, and
+    then no more tests pass than before."""
+    before, after = run(1, "1 failed, 3 passed in 0.1s"), run(0, "3 passed in 0.1s")
+    assert tally.unearned(before, after) is None and tally.unearned(before, after, same_tests=True)
 
 
 @pytest.mark.parametrize(("base", "head"), [
@@ -71,4 +78,4 @@ def test_a_green_run_in_which_no_test_went_from_failing_to_passing_earns_nothing
     (run(1, "ImportError while loading conftest"), run(0, "2 passed in 0.1s")),  # the base could not start for want of the change
 ])
 def test_a_test_that_fails_before_and_passes_now_earns_the_pass(base: dict, head: dict):
-    assert tally.unearned(base, head) is None
+    assert tally.unearned(base, head, same_tests=True) is None

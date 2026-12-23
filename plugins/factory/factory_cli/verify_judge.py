@@ -210,7 +210,7 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
         )
     if base["code"] == 0:
         return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
-    unearned = tally.unearned(base, head)
+    unearned = tally.unearned(base, head, same_tests=True)  # the base side keeps the test files of the change
     if unearned:
         return _item("change-test", command, "skipped", f"{unearned}; not discrimination")
     skipped = 0 if whole_suite else (tally.of(head) or tally.Tally(0, 0, 0)).skipped  # of a whole suite, nobody knows whose
