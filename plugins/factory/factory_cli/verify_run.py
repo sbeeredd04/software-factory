@@ -29,8 +29,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, planted, principle_checks, profile,
-    runs, tickets, tier, verify_scope,
+    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, overturned, planted, principle_checks,
+    profile, runs, tickets, tier, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -40,8 +40,8 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge, _without_runner,
-    _reproduction, _reviewer, _testish,
+    _judge_units, _limits, _needs_discrimination, _outcome, _own_start, _regression, _repro_commands, _repro_judge,
+    _reproduction, _reviewer, _testish, _without_runner,
 )
 
 
@@ -341,7 +341,10 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
     evidence.extend(enforced)
     evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
-    result = _finish(ctx, ticket, session, _outcome(evidence), evidence, list(tier_result["reasons"]))
+    outcome, undone = _outcome(evidence), None
+    if outcome == "pass":  # a list for the report, never part of the verdict
+        undone = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
+    result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
     if recipe is not None:
         result["recipe"] = {**recipe, "backstop": profile.backstop(ctx, head_runs)}
@@ -379,7 +382,8 @@ def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
             Path(path).unlink(missing_ok=True)
 
 
-def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str]) -> dict:
+def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str],
+            undone: tuple[list[str], bool] | None = None) -> dict:
     try:
         record = _record(ctx, ticket, session, outcome, evidence)
     except FactoryError as exc:
@@ -392,14 +396,17 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
     limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")
     if limits == "advisory":
         runs.log_event(ctx, ticket, session, assume.DUE, {"base": start})  # so a list nobody makes is reported as missing
+    earlier, compared = undone if undone and record["phase"] == "integrate" else ([], True)
+    if earlier or not compared:
+        runs.log_event(ctx, ticket, session, assume.OVERTURNED, {assume.OVERTURNED: earlier, "compared": compared})
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
     return {
-        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits, start),
+        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits, start, earlier),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
         "tier": stored, "reviewer": _reviewer(stored), "limits": limits, "limits_base": start,
-        "reasons": reasons, "inconclusive": inconclusive, "evidence": evidence,
+        "reasons": reasons, "inconclusive": inconclusive, "overturned": earlier, "evidence": evidence,
     }
 
 

@@ -46,10 +46,10 @@ def _label(item: dict) -> str:
     return _clip(check, LABEL + 20)
 
 
-def _listed(items: list[str]) -> str:
+def _listed(items: list[str], where: str = "evidence") -> str:
     shown = items[:SHOWN]
     if len(items) > SHOWN:
-        shown.append(f"{len(items) - SHOWN} more in evidence")
+        shown.append(f"{len(items) - SHOWN} more in {where}")
     return "; ".join(shown)
 
 
@@ -80,9 +80,9 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
 
 def verdict_brief(
     ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
-    limits: str = "skipped", start: str = "",
+    limits: str = "skipped", start: str = "", overturned: list[str] | None = None,
 ) -> str:
-    """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
+    """Verdict, phase, tier, attempts, failing and inconclusive checks, overturned earlier tests, and the next step."""
     phase = record["phase"]
     limit = record.get("budget", {}).get("max_attempts")
     used = record.get("attempts", 0)
@@ -102,6 +102,9 @@ def verdict_brief(
     inconclusive = [_label(item) for item in evidence if item["result"] == "inconclusive"]
     if inconclusive:
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
+    if overturned:
+        parts.append(f"Earlier tests this change overturns: {_listed(overturned, 'overturned')}. If the ticket does not ask for that,"
+                     " keep the old behaviour, commit and verify again; if it does, go on: the report shows them to the director.")
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
     parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start), AGAIN) if text)

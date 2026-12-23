@@ -192,6 +192,11 @@ def file_lock(path: Path) -> Iterator[None]:
         yield
 
 
+def given() -> str:
+    """The words on standard input, which no shell reads; none at a terminal."""
+    return "" if sys.stdin.isatty() else sys.stdin.read()
+
+
 def python_version() -> tuple[int, int]:
     """The running Python version; tests pin it with FACTORY_FAKE_PYTHON=3.10."""
     fake = os.environ.get("FACTORY_FAKE_PYTHON", "")

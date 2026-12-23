@@ -10,8 +10,8 @@ From `factory run show <id>`, the last `verdict` evidence and integrate's PR, fi
 - **Done**: what changed in one to three lines, "PR open: <link>" and its CI state
   (`passing`, `pending`, `failing`) from `gh pr checks <number>`. Say merged only when
   seal's or land's JSON has `landed: true` or `gh pr view <number> --json state` says `MERGED`.
-- **Assumed**: each line of seal's `report.assumptions` and `report.limits` with its number, or
-  "nothing"; with `report.limits_missing`, "limits: not listed". Nobody was asked, so this list is
+- **Assumed**: each line of seal's `report.assumptions`, `report.limits` and
+  `report.overturned` with its number, or "nothing"; with `report.limits_missing`, "limits: not listed". Nobody was asked, so this list is
   where the director can object: a number they call wrong is struck (`factory:start`, step 5).
 - **Next**: the one next thing and who does it.
 - **Blocked**: what and why (a parked run's question, shaped as in `escalate.md`), or "nothing".

@@ -30,6 +30,9 @@ again only after a change; each run reruns every check and a fail spends an atte
   - A verify that only took limits out needs no second reader: record what is left.
 - `limits` `skipped`: under five added lines of product code or prompt text, so no list. Moved
   files, tests, docs and what other tickets landed do not count.
+- `overturned` not empty: earlier tests that passed before this change and fail now, read by their old
+  text; you rewrote or deleted them. If the ticket does not ask for that, keep the old behaviour,
+  commit and verify again. If it does, go on: the report shows each line by number.
 - `test` `skipped` with `--whole-suite` in the detail: only the change's and related tests
   ran; add `--whole-suite` only when the ticket asks for a full run.
 - Detail "scope fell back to the configured command": the runner cannot be aimed at files and

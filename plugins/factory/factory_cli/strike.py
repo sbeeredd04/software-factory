@@ -15,7 +15,7 @@ import argparse
 import subprocess
 
 from factory_cli import ask, assume, intent, project, runs, tickets, unmerged
-from factory_cli.common import Context, FactoryError, atomic_write
+from factory_cli.common import Context, FactoryError, atomic_write, given
 
 FINISHED = ("report", "done", "closed")  # a run here takes no more work; the follow-up does
 _TICKET = """---
@@ -89,4 +89,4 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("ticket")
     parser.add_argument("number", type=int, help="the line's number in the report, the pull request or factory assumed")
     parser.add_argument("--session", required=True, help="this session's id, used in the next command")
-    parser.set_defaults(func=lambda args, ctx: strike(ctx, args.ticket, args.number, ask.one_line(assume.given()), args.session))
+    parser.set_defaults(func=lambda args, ctx: strike(ctx, args.ticket, args.number, ask.one_line(given()), args.session))
