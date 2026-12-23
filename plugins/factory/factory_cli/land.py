@@ -30,8 +30,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs,
-    tickets, trailers, unmerged, untracked, verify_run,
+    ask, assume, authority, binding, claims, land_approve, leftovers, queue_local, remote, config, fair_base, feature_select, findings,
+    regress, runs, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
 from factory_cli.verify_shell import item
@@ -197,7 +197,9 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
     tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
-    evidence = _checks(tctx, ticket, tip, timeout)
+    evidence: list[dict] = []
+    with leftovers.watched(tctx, evidence):  # what the checks change there is put back before the merge ends, either way
+        evidence.extend(_checks(tctx, ticket, tip, timeout))
     outcome = verify_run._outcome(evidence)
     if outcome != "pass":
         _abort(target)
@@ -226,7 +228,8 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
             _abort(target, check=False)
         raise
     finally:
-        journal.unlink(missing_ok=True)
+        if _merge_head(target) != head:  # else the next land finds the merge and knows it for its own
+            journal.unlink(missing_ok=True)
 
 
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:

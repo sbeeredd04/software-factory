@@ -29,7 +29,7 @@ def test_an_edit_saved_while_the_base_side_is_in_the_tree_stays_too(project: Pat
     assert (project / "app.py").read_text() == "VALUE = 1\nMORE = 1\n" and found["kept"] == ["app.py"]
     assert (project / found["aside"] / "app.py").read_text() == "VALUE = 2\n"
     assert (project / "new_module.py").read_text() == "NEW = 1\n" and not (project / "gone.py").exists()
-    assert "kept app.py, changed while a base run had the tree" in fair_base.told(found)
+    assert "did not write over app.py, changed while a base run had the tree" in fair_base.told(found)
 
 
 def test_a_file_from_an_earlier_run_goes_back_whatever_the_base_run_left_there(project: Path):

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from conftest import CLI, git
 from test_first_run import APP, TEST, begin, repository, set_up
-from test_land import finish, land, start
+from test_land import finish, land, settled, start
 from test_overturned import write
 
 LEAVES = "from pathlib import Path\n\n\ndef test_it():\n    Path('{}').write_text('{}')\n"
@@ -112,9 +112,10 @@ def test_a_file_that_a_test_run_made_stays_and_is_in_no_patch(cli, project: Path
     assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
 
 
-def test_work_saved_while_the_base_side_is_in_the_tree_stays_and_earns_no_pass(cli, shop: Path):
-    """The kernel cannot tell an edit that was saved in those seconds from what a test wrote there. So the work stays,
-    the copy from before is kept and named, and no pass is given on checks that did not see it."""
+def test_work_saved_while_the_base_side_is_in_the_tree_is_kept_and_earns_no_pass(cli, shop: Path):
+    """The kernel cannot tell an edit that was saved in those seconds from what a test wrote there. So the base window
+    writes nothing over it, the checks that follow count for nothing, and in the end the tree is the change again with
+    the other version in a file that the evidence names."""
     saved = CHANGE["app.py"] + "# saved from an editor\n"
     saves = ("from pathlib import Path\n\nfrom app import greet\n\n\ndef test_greet():\n    if greet('a') == 'hi a':\n"
              f"        Path('app.py').write_text({saved!r})\n    assert greet('a') == 'hello a'\n")
@@ -122,9 +123,9 @@ def test_work_saved_while_the_base_side_is_in_the_tree_stays_and_earns_no_pass(c
     data = cli(shop, "verify", "t1", "--session", "s")[1]
     newer = [item for item in data["evidence"] if item["check"] == "base-revert"]
     assert data["verdict"] == "fail" and [item["result"] for item in newer] == ["fail"], data["evidence"]
-    assert "kept app.py, changed while a base run had the tree" in newer[0]["detail"] and (shop / "app.py").read_text() == saved
-    aside = newer[0]["detail"].split("are in ")[1].split(";")[0]
-    assert (shop / aside / "app.py").read_text() == CHANGE["app.py"]
+    assert "did not write over app.py, changed while a base run had the tree" in newer[0]["detail"]
+    kept = shop / own_runs(data).split("which is kept in ")[1].split(";")[0]
+    assert (kept / "app.py").read_text() == saved and (shop / "app.py").read_text() == CHANGE["app.py"]
 
 
 def test_a_file_from_an_earlier_verify_is_not_on_the_base_side(cli, tmp_path: Path):
@@ -139,6 +140,43 @@ def test_a_file_from_an_earlier_verify_is_not_on_the_base_side(cli, tmp_path: Pa
     data = cli(shop, "verify", "t1", "--session", "s")[1]
     assert data["verdict"] == "pass", data["evidence"]
     assert (shop / "prices.csv").read_text() == "1,100"
+
+
+COUNTS = "from pathlib import Path\n\n\ndef test_count():\n    Path('count.txt').write_text(str(int(Path('count.txt').read_text()) + 1))\n"
+
+
+def lanes_project(cli, project: Path, files: dict[str, str]) -> None:
+    """The main checkout on dev, set up, with a.txt, a counter, and a test that counts its runs there."""
+    write(project, {"a.txt": "1\n", "count.txt": "0\n", "tests/test_count.py": COUNTS, ".gitignore": IGNORED, **files})
+    set_up(cli, project)
+    git(project, "switch", "-q", "-c", "dev")
+
+
+def test_a_landing_leaves_the_integration_checkout_as_it_found_it(cli, project: Path):
+    """The suite that a landing runs on the merged tree writes there as it does in a lane. Left as the tests leave it,
+    the checkout holds changes that are nobody's, and the next verified lane is refused as integration_dirty."""
+    lanes_project(cli, project, {"b.txt": "1\n", "tests/test_report.py": LEAVES.format("report.txt", "ok")})
+    for ticket, name in (("t1", "a.txt"), ("t2", "b.txt")):
+        lane = start(cli, project, ticket, f"grep -q 2 {name}")
+        finish(cli, lane, ticket, {name: "2\n"}, commit=False)
+        git(lane, "commit", "-q", "-am", f"feat: {ticket}")
+        code, data = land(cli, lane, ticket)
+        assert code == 0 and data["landed"], data
+        assert git(project, "status", "--short", "--", ".", ":!.factory") == "?? report.txt"
+    assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
+
+
+def test_a_red_landing_puts_back_what_its_tests_changed_and_then_aborts_the_merge(cli, project: Path):
+    """git aborts no merge over a file that differs from it. So a test that wrote to a file of the lane left a red merge
+    in the integration checkout, one commit from being on the branch, and no verdict on the run."""
+    lanes_project(cli, project, {})
+    lane = start(cli, project, "t1", "grep -q 2 a.txt")
+    finish(cli, lane, "t1", {"a.txt": "2\n", "count.txt": "100\n"}, commit=False)
+    git(lane, "commit", "-q", "-am", "feat: t1")
+    write(project, {"tests/test_old.py": "from pathlib import Path\n\n\ndef test_old():\n    assert Path('a.txt').read_text() == '1\\n'\n"})
+    code, data = land(cli, lane, "t1")
+    assert (code, data["landed"], data["phase"]) == (0, False, "build"), data
+    assert settled(project) and (project / "count.txt").read_text() == "0\n"
 
 
 def test_a_file_from_a_test_run_becomes_the_agents_once_git_tracks_it(cli, shop: Path):

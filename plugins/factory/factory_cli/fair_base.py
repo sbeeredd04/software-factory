@@ -332,8 +332,8 @@ def told(found: dict) -> str:
     said = [f"restored {restored} file{'s' * (restored != 1)} that a killed base run had left reverted"] if restored and killed else []
     if newer:
         more = f" and {len(newer) - _SHOWN} more" if len(newer) > _SHOWN else ""
-        when = "after a base run was killed" if killed else "while a base run had the tree"
-        said.append(f"kept {', '.join(newer[:_SHOWN])}{more}, changed {when}")
+        said.append(f"kept {', '.join(newer[:_SHOWN])}{more}, changed after a base run was killed" if killed else
+                    f"did not write over {', '.join(newer[:_SHOWN])}{more}, changed while a base run had the tree")
     if found["aside"]:
         said.append(f"the copies from before that run are in {found['aside']}")
     return "; ".join(said)

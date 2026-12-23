@@ -9,8 +9,9 @@ So every such run happens under one watch. It notes the tree before the first ru
 note is a tree object written through a throwaway index, so the real index is never touched. A file that is different
 after the runs is put back as it was. The kernel cannot tell what a test wrote from an edit that somebody saved in
 the meantime, so the other version is kept as a file under .factory/cache/ and the evidence says where. A file that is
-new stays where it is, and untracked.py keeps it out of every patch while git does not track it. Work that a base
-window found and left alone (fair_base.py) is not touched here either: it earns a fail, since no check saw it.
+new stays where it is, and untracked.py keeps it out of every patch while git does not track it. What a base window
+found in place of its own files and did not write over (fair_base.py) is put back here like the rest, and earns a
+fail: the checks after that window did not run on the change.
 """
 
 from __future__ import annotations
@@ -90,14 +91,13 @@ def _settle(ctx: Context, before: str) -> list[dict]:
     """Put back what is different after the runs, and say what they left: at every watch, since each pass is read alone."""
     project, after = ctx.project, _tree(ctx.project)
     newer, fair_base.kept[:] = list(fair_base.kept), []
-    stays = {path for one in newer for path in one["kept"]}
     listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-only", before, after)
-    changed = {path for path in listed.decode("utf-8", "surrogateescape").split("\0") if path} - stays
+    changed = {path for path in listed.decode("utf-8", "surrogateescape").split("\0") if path}
     where = _keep(ctx, after, sorted(changed))
     back = {path for path in changed if _put(project, before, path)}
     left = untracked.noted(project)
-    found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; a test that writes there must write elsewhere, and any other "
-                  "work was not checked: verify again") for one in newer]
+    found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; the checks after that did not run on the change, so verify "
+                  "again, and have a test that writes there write elsewhere") for one in newer]
     if changed - back:
         found.append(item(CHECK, "", "error", f"could not put back {_named(changed - back)}, different after the runs of this "
                           "gate; put it back by hand and verify again"))
