@@ -30,9 +30,10 @@ default_branch = {}
 """
 
 
-def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(ctx: Context, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
     try:
-        return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False)
+        return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, text=True, check=False,
+                              env={**os.environ, **env})
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
 
@@ -132,11 +133,20 @@ def _not_setups(ctx: Context) -> list[str]:
     return found
 
 
+def _refusal(ctx: Context) -> str:
+    """What git says when it does not work here; "" when it does."""
+    done = _git(ctx, "rev-parse", "--git-dir", LC_ALL="C")
+    return "" if done.returncode == 0 else done.stderr.strip()
+
+
 def _startable(ctx: Context) -> None:
     """Refuse where no run can start, even after setup's commit: without a repository, and where no commit holds the
     project's own files. Setup's commit would be the first one and leave them out, so every one of them would count as the
     first run's change and an old test as its proof."""
-    if _git(ctx, "rev-parse", "--git-dir").returncode != 0:
+    refused = _refusal(ctx)
+    if refused and "not a git repository (or any" not in refused:
+        raise FactoryError("git_failed", f"git does not work in {ctx.project}: {refused}")
+    if refused:
         raise FactoryError("no_repository", f"{ctx.project} is no git repository, and a run starts from a commit and ends in "
                            "one. Ask the director to run git init there and to commit the project as it is, then factory "
                            "begin again")
