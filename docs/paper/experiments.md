@@ -1,7 +1,8 @@
 # Register of experiments
 
-Every experiment of the [paper](README.md) that had a prediction or a bar written down first, with what came out. The numbers are ours; the scripts, rows and full
-write-ups are on the research branch `feat/factory-lab-losses` under `docs/research/factory-v2/lab/experiments/`.
+Every experiment of the [paper](README.md) that had a prediction or a bar written down first, with what came out. The numbers are ours. The scripts, rows and full
+write-ups of H7 to H45 are on the research branch `feat/factory-lab-losses` under `docs/research/factory-v2/lab/experiments/`. Those of H46 and later are not
+public yet.
 
 **Verdict** is on the claim being tested: held, refuted, or open (mixed, inconclusive, not finished). A held claim is not always good news: H10 predicted a defect of ours.
 
@@ -9,7 +10,7 @@ write-ups are on the research branch `feat/factory-lab-losses` under `docs/resea
 
 - `P`: the prediction is public and older than the result.
 - `S`: prediction and result became public together, in one squashed or shared commit. The order rests on our word and on a private branch.
-- `L`: committed locally before the run and published later with the result, with the times given here (UTC, 2026-12-22 and 23).
+- `L`: committed locally before the run, at the times given here (UTC, 2026-12-22 and 23). Those commits are not public yet, so the order rests on our word.
 
 Only the five marked `P` meet the usual meaning of *pre-registered*.
 
@@ -107,8 +108,8 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 
 ## Comparisons without a registration
 
-The runs on SWE-bench Pro (9 and 9 of 10, 36 and 38 of 46, 39 and 36 of 51; sstack first) and on new small projects (12 and 12 of 12), and every count that the paper calls counted afterwards, are explained in
-[lab/experiments/counts](https://github.com/sbeeredd04/software-factory/tree/feat/factory-lab-losses/docs/research/factory-v2/lab/experiments/counts).
+The runs on SWE-bench Pro (9 and 9 of 10, 36 and 38 of 46, 39 and 36 of 51; sstack first), those on new small projects (12 and 12 of 12), and the counts over saved
+runs and labels in sections 4, 5.7 and 9 of the paper are explained in the [notes on counts](counts.md).
 
 ## Benches that could not show a difference
 
