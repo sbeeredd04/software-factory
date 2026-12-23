@@ -10,6 +10,12 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
+- Every session with a person says a request back (pending director sign-off): the line a session starts with now asks the
+  agent to list the choices a request leaves open, each with its pick, before the first edit, and to wait; with nothing open it
+  builds at once. No ticket and no command needed. On 24 one-line asks 20 came out right, against 7 without the
+  sentence (H55). `[session] say_back = false` turns it off.
+- The session line says so when `.factory/authority.toml` cannot be read, and `factory land --remote` says so when no workflow reports
+  the `factory/verify` check it waits for.
 - Overturned tests (pending director sign-off): when a change rewrites or deletes a test that was there before,
   `factory verify` runs its old text on the new code and lists each test that passed before and fails now. The report, the
   pull request and `factory assumed` number these lines; the director strikes one with `factory strike`. It never

@@ -272,9 +272,11 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     plan.update(approved=approved, external=external)
     state = "pass" if external else check_state(lane, plan["pr"])
     if state == "pending":
+        why = (f"{CHECK} has not finished on pull request {plan['pr']}" if _checks(lane, plan["pr"]) else
+               f"pull request {plan['pr']} has no {CHECK} check: the director adds the workflow on the default branch that "
+               "reports it (docs/ARCHITECTURE.md, Remote land gate), and until then nothing lands")
         return _wait(ctx, plan, ticket, session, "ci_pending", (
-            f"{CHECK} has not finished on pull request {plan['pr']}; the claim is released: factory pr sync sees "
-            "when it finishes, and factory next picks the run then"))
+            f"{why}; the claim is released: factory pr sync sees when it finishes, and factory next picks the run then"))
     merge = merged or tip
     if not external:
         done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)

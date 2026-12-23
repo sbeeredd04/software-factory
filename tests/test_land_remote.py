@@ -113,6 +113,13 @@ def test_a_pending_check_waits_in_integrate_without_merging(cli, project, tmp_pa
     assert "--remote" in data["next_step"]
 
 
+def test_a_check_that_nothing_reports_is_said_and_not_only_waited_for(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, ["no checks reported on the 'factory/t1' branch", 1])
+    code, data = remote_land(cli, lane, env)
+    assert (code, data["landed"], data["check"]) == (0, False, "pending"), data
+    assert "has no factory/verify check" in data["next_step"] and "has not finished" not in data["next_step"]
+
+
 def test_a_red_check_sends_the_run_back_to_build_even_beside_a_green_one(cli, project, tmp_path):
     lane, env = remote_lane(cli, project, tmp_path, RED)
     code, data = remote_land(cli, lane, env)

@@ -22,6 +22,13 @@ INSTALLED_FILE = "installed.json"
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
 READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
+# In a session with a person, ticket or not. H55: 22 of 24 vague asks got this list before the first edit, 5 of 24 without it;
+# of 20 asks with nothing open one did.
+SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
+            "each, numbered, and wait: the user strikes what is wrong. No such choice: build at once. Told to go on alone: "
+            "build, and end with that list.")
+GRANTS_UNREADABLE = ("The director's .factory/authority.toml cannot be read, so every session counts as unattended and nothing is "
+                     "granted: say so first; factory doctor names the line.")
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
 UNATTENDED = ("Unattended: decide what you can undo, record it with factory assume and continue. Park only for a "
               "class-I action (factory authority show), a high-tier run or a principle conflict; for new scope, an "
@@ -109,6 +116,26 @@ def unattended(ctx: Context, host: str | None = None) -> bool:
     return bool(host) and host in sessions
 
 
+def _grants_unreadable(ctx: Context) -> bool:
+    try:
+        config.director_table(ctx)
+    except (FactoryError, OSError):
+        return True
+    return False
+
+
+def _says_back(ctx: Context) -> bool:
+    """Whether the line asks for the list of open choices: not when the project turned it off, nor in a `claude -p` run, where
+    nobody answers. Claude Code documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it
+    does not mark gets the sentence, whose last part covers a prompt that says to go on alone."""
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":
+        return False
+    try:
+        return config.load(ctx)["session"]["say_back"] is not False
+    except (FactoryError, OSError, KeyError, TypeError):
+        return True  # broken settings are doctor's to name; the line stays
+
+
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     """One line for SessionStart. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
@@ -124,7 +151,10 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     if unreadable:
         line += f" {unreadable} unreadable run records; run factory doctor."
     if unattended_mode:
+        line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
+    elif _says_back(ctx):
+        line += f" {SAY_BACK}"
     if intent_version > 0:
         line += f" {READ_INTENT}"
     return line

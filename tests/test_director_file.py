@@ -20,7 +20,9 @@ def test_a_malformed_grants_file_does_not_break_commands(cli, project):
 def test_a_malformed_grants_file_means_no_grants_and_unattended(cli, project):
     cli(project, "setup")
     grant(project, BROKEN)
-    assert cli(project, "status")[1]["unattended"] is True
+    data = cli(project, "status")[1]
+    assert data["unattended"] is True
+    assert "authority.toml cannot be read" in data["line"]  # a person at the keyboard would not know why it asks nothing
     assert cli(project, "authority", "check", "merge-integration")[1]["allowed"] is False
     assert cli(project, "authority", "check", "status-writeback")[1]["allowed"] is False
 

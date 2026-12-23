@@ -9,6 +9,7 @@ from pathlib import Path
 
 from factory_cli import project as project_mod
 from factory_cli.common import Context, dumps
+from factory_cli.project import SAY_BACK
 from conftest import PLUGIN
 
 
@@ -48,7 +49,7 @@ def test_populated_project_summarises(project, cli):
     code, data, _ = cli(project, "status")
     assert code == 0
     assert data["line"] == (
-        "Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. "
+        f"Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. {SAY_BACK} "
         "Read .factory/intent/INTENT.md before changing behaviour."
     )
 
@@ -57,7 +58,7 @@ def test_set_up_without_runs_or_intent(project, cli):
     set_up(project)
     _, data, _ = cli(project, "status")
     assert data["line"] == (
-        "Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0."
+        f"Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0. {SAY_BACK}"
     )
 
 
@@ -67,7 +68,7 @@ def test_read_intent_hint_is_last_even_after_unreadable_note(project, cli):
     (state / "runs" / "T9.json").write_text("not json", encoding="utf-8")
     _, data, _ = cli(project, "status")
     assert data["line"].endswith(
-        "1 unreadable run records; run factory doctor. Read .factory/intent/INTENT.md before changing behaviour."
+        f"1 unreadable run records; run factory doctor. {SAY_BACK} Read .factory/intent/INTENT.md before changing behaviour."
     )
 
 
@@ -102,7 +103,7 @@ def test_corrupt_run_record_is_counted_not_fatal(project, cli):
     assert code == 0
     assert data["line"] == (
         "Factory 0.1.0: set up; intent v0; runs: build 1; parked questions: 0. "
-        "2 unreadable run records; run factory doctor."
+        f"2 unreadable run records; run factory doctor. {SAY_BACK}"
     )
 
 
@@ -112,6 +113,30 @@ def test_read_installed_api(project):
     set_up(project)
     assert project_mod.installed_path(ctx) == project / ".factory" / "installed.json"
     assert project_mod.read_installed(ctx)["core_version"] == "0.1.0"
+
+
+def test_every_session_with_a_person_is_asked_to_say_the_request_back(project, cli):
+    set_up(project)
+    assert SAY_BACK in cli(project, "status")[1]["line"]
+    assert SAY_BACK in hook_context(cli(project, "status", "--hook", env={"CLAUDE_CODE_ENTRYPOINT": "cli"})[1])
+
+
+def test_nobody_answers_in_an_unattended_or_a_print_run(project, cli):
+    set_up(project)
+    for env in ({"FACTORY_UNATTENDED": "1"}, {"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}):
+        assert SAY_BACK not in cli(project, "status", env=env)[1]["line"], env
+
+
+def test_a_project_can_turn_it_off_and_broken_settings_do_not(project, cli):
+    overrides = set_up(project) / "overrides.toml"
+    overrides.write_text("[session]\nsay_back = false\n", encoding="utf-8")
+    assert SAY_BACK not in cli(project, "status")[1]["line"]
+    overrides.write_text("[session\n", encoding="utf-8")
+    assert SAY_BACK in cli(project, "status")[1]["line"]
+
+
+def test_a_project_that_is_not_set_up_is_left_alone(project, cli):
+    assert SAY_BACK not in cli(project, "status")[1]["line"]
 
 
 # ---------- status --hook (SessionStart hook shape) ----------

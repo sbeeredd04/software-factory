@@ -52,6 +52,11 @@ min_free_gb = 2
 # An unattended claim or begin re-runs the probes when the last pass is older (capped at 240).
 preflight_max_age_minutes = 30
 
+[session]
+# In a session with a person, the line it starts with asks the agent to list the choices a request leaves open, each with
+# its pick, before the first edit, and to wait. false leaves that sentence out.
+say_back = true
+
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]
 medium_lines = 150
