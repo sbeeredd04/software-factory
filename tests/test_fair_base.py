@@ -77,6 +77,19 @@ def test_the_window_puts_non_test_files_back_and_keeps_tests_and_factory_state(p
     assert not fair_base.journal_dir(ctx).exists()
 
 
+def test_the_base_side_holds_a_file_as_a_checkout_writes_it(project: Path):
+    """End of lines and filters apply. With the raw blob a test that passes on the base branch is red on the base side,
+    and earns a pass that shows nothing about the change."""
+    (project / ".gitattributes").write_text("*.bat text eol=crlf\n")
+    (project / "run.bat").write_bytes(b"echo one\r\n")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "base")
+    (project / "run.bat").write_bytes(b"echo two\r\n")
+    with fair_base.reverted(ctx_for(project), TICKET, "HEAD", ["run.bat"]):
+        assert (project / "run.bat").read_bytes() == b"echo one\r\n"
+    assert (project / "run.bat").read_bytes() == b"echo two\r\n"
+
+
 def test_a_clean_window_puts_the_tests_back_too(project: Path):
     base = changed_project(project)
     ctx, before = ctx_for(project), snapshot(project)
@@ -99,14 +112,14 @@ def test_an_error_inside_the_window_still_restores_the_change(project: Path):
 def test_a_signal_during_the_restore_waits_until_the_change_is_back(project: Path, monkeypatch, sig, raised):
     base = changed_project(project)
     ctx, before = ctx_for(project), snapshot(project)
-    restore = fair_base._restore
+    restore = fair_base._put_back
 
     def signalled_restore(*args):
         os.kill(os.getpid(), sig)
         time.sleep(0.1)  # the handler runs here, mid-restore
-        restore(*args)
+        return restore(*args)
 
-    monkeypatch.setattr(fair_base, "_restore", signalled_restore)
+    monkeypatch.setattr(fair_base, "_put_back", signalled_restore)
     with pytest.raises(raised):
         with fair_base.reverted(ctx, TICKET, base, fair_base.plan(project, base, True)):
             pass

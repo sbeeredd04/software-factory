@@ -133,6 +133,33 @@ def test_a_product_module_that_does_not_parse_is_not_blamed_on_the_example(cli, 
     assert cli(shop, "freeze", "t1")[0] == 0
 
 
+def test_what_the_trial_run_writes_into_the_project_is_no_part_of_the_change(cli, shop: Path):
+    """The trial run is a test run of the kernel's own, as verify's are: a file it changes goes back, and one it makes
+    is in no patch. Else what the code without the change printed counts as the agent's work, and seal asks for a
+    commit of it."""
+    write(shop, {"settings.ini": "mode = live\n"})
+    draft(shop, {"accept-a.sh": f"# run: sh {HERE}/accept-a.sh\necho trial > settings.ini\ndate > prices.csv\ntest -f shipped.txt\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "fast")[0] == 0
+    assert cli(shop, "freeze", "t1")[0] == 0
+    assert (shop / "settings.ini").read_text() == "mode = live\n" and (shop / "prices.csv").is_file()
+    write(shop, {"shipped.txt": "yes\n"})
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
+
+
+def test_a_trial_run_is_watched_in_a_repository_with_no_commit_yet(cli, tmp_path: Path):
+    """A project that begins empty has no commit to compare with. Every file is new there, and one that the trial run
+    changed goes back all the same."""
+    project = repository(tmp_path / "p", "main", commit=False)
+    assert cli(project, "setup")[0] == 0
+    (project / HERE).mkdir(parents=True)
+    for name, text in {f"{HERE}/NO_REJECT.md": "Nothing is refused.\n", ".factory/tickets/t1/ticket.md": "---\nkind: feature\n---\n\nShip it.\n",
+                       f"{HERE}/accept-a.sh": f"# run: sh {HERE}/accept-a.sh\necho trial > app.py\ntest -f shipped.txt\n"}.items():
+        (project / name).write_text(text)
+    code, data = cli(project, "freeze", "t1")[:2]
+    assert code == 0 and "greet" in (project / "app.py").read_text(), data
+
+
 def test_freeze_says_how_each_example_fails_today(cli, shop: Path):
     draft(shop, {"accept-a.py": f"# run: python3 {HERE}/accept-a.py\nraise SystemExit('nothing is shipped yet')\n"})
     code, data = cli(shop, "freeze", "t1")[:2]

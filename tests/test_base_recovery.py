@@ -19,6 +19,29 @@ from test_land import finish, integration, land, start
 from test_regress import shipped
 
 
+def test_an_edit_saved_while_the_base_side_is_in_the_tree_is_kept_beside_the_change(project: Path):
+    """The change goes back, since the checks that follow run on it. An edit saved in those seconds was gone without a
+    word; now it is a file that the message names."""
+    base = changed_project(project)
+    with fair_base.reverted(ctx_for(project), TICKET, base, fair_base.plan(project, base, True)):
+        (project / "app.py").write_text("VALUE = 1\nMORE = 1\n")
+        (project / "gone.py").unlink()  # the base side had it, the change does not: nothing to keep
+    found = fair_base.kept.pop()
+    assert (project / "app.py").read_text() == "VALUE = 2\n" and (found["kept"], found["instead"]) == ([], ["app.py"])
+    assert (project / "new_module.py").read_text() == "NEW = 1\n" and not (project / "gone.py").exists()
+    assert (project / found["saved"] / "app.py").read_text() == "VALUE = 1\nMORE = 1\n"
+    assert f"put back app.py, different after a base run: a test wrote there, or somebody saved an edit, which is kept in {found['saved']}" == fair_base.told(found)
+
+
+def test_a_file_from_an_earlier_run_goes_back_whatever_the_base_run_left_there(project: Path):
+    """A report that every test run writes is no newer work, though the base run wrote it again."""
+    base = changed_project(project)
+    (project / "report.txt").write_text("from the change side\n")
+    with fair_base.journaled(ctx_for(project), TICKET, base, ["app.py", "report.txt"], {"report.txt"}):
+        (project / "report.txt").write_text("from the base side\n")
+    assert (project / "report.txt").read_text() == "from the change side\n" and not fair_base.kept
+
+
 def test_an_edit_made_after_the_kill_stays_and_the_older_copy_is_set_aside(project: Path):
     base = changed_project(project)
     kill_inside_the_window(project, base)
@@ -124,8 +147,6 @@ def test_a_path_that_changes_its_kind_is_the_old_one_in_the_window_and_the_new_o
     ctx, change = ctx_for(project), snapshot(project)
     with fair_base.reverted(ctx, TICKET, base, fair_base.plan(project, base, keep_tests=False)):
         assert git(project, "status", "--porcelain", "--untracked-files=all") == ""  # exactly the base
-        if before == "folder":
-            (project / "conf" / "out.txt").write_text("a run in the window wrote this\n")
     assert snapshot(project) == change
 
 
@@ -146,6 +167,15 @@ def test_ignored_files_of_a_folder_that_replaced_a_file_come_back_too(project: P
         assert (project / "conf").read_text() == "a file\n"
     assert (project / "conf" / "cache.tmp").read_text() == "built\n"
     assert (project / "conf" / "app.ini").read_text() == "in a folder\n"
+
+
+def test_a_file_that_appeared_where_the_change_has_no_folder_stays_in_a_window_that_ended_too(project: Path):
+    base = replaced(project, "folder", "file")
+    with fair_base.reverted(ctx_for(project), TICKET, base, fair_base.plan(project, base, keep_tests=False)):
+        (project / "conf" / "out.txt").write_text("written while the base side was in the tree\n")
+    found = fair_base.kept.pop()
+    assert (project / "conf" / "out.txt").is_file() and found["kept"] == ["conf"]
+    assert (project / found["aside"] / "conf").read_text() == "a file\n"
 
 
 def test_a_newer_file_in_place_of_the_changes_folder_stays(project: Path):

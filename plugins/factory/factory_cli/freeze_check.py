@@ -16,7 +16,7 @@ from collections.abc import Callable
 from contextlib import nullcontext, suppress
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, follow, lanes, runs, shell, tickets, unmerged
+from factory_cli import example_files, fair_base, follow, lanes, leftovers, runs, shell, tickets, unmerged
 from factory_cli.common import Context, FactoryError, git_names, read_json, shown
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example, state_rel
 from factory_cli.verify_shell import clip
@@ -165,7 +165,7 @@ def fails_today(ctx: Context, ticket: str) -> dict[str, str]:
     cases, kept, seen = tickets.cases(ctx, ticket), _bytes(base), {}
     fair_base.recover(ctx)  # before the paths of the change are listed: a killed base run hides them
     before = _Base(ctx, ticket, start).window() if start else nullcontext()
-    with lanes.mirrored(ctx, [ticket]), before:
+    with leftovers.quietly(ctx), lanes.mirrored(ctx, [ticket]), before:  # a trial run writes as any test run does
         for path in cases:
             why, today = _unusable(ctx, path, keeps, fair_base.base_env(ctx))
             wrote = _put_back(base, kept)
