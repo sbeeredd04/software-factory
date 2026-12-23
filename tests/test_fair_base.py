@@ -227,7 +227,10 @@ def test_a_restored_file_is_newer_than_anything_built_inside_the_window(project:
     assert (project / "mod.py").stat().st_mtime >= built - 1
 
 
-SLOW_BASE_TEST = "import time\nimport app\n\nif app.VALUE == 1:\n    time.sleep(60)\nassert app.VALUE == 2\n"
+SLOW_BASE_TEST = (
+    "import os\nimport sys\nimport time\n\nsys.path.insert(0, os.getcwd())\nimport app\n"
+    "\nif app.VALUE == 1:\n    time.sleep(60)\nassert app.VALUE == 2\n"
+)
 
 
 def test_sigterm_to_verify_during_a_base_run_restores_the_change_and_stops_the_command(cli, project: Path):
