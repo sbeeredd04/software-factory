@@ -5,12 +5,11 @@ from __future__ import annotations
 
 import re
 import shlex
-import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, config, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress,
+    assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, unmerged,
     verify_scope,
 )
 from factory_cli.common import Context
@@ -279,27 +278,13 @@ def _holds_limits(path: str) -> bool:
     return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in facts.CODE) and not fair_base.testish(path)
 
 
-def _own_start(ctx: Context, record: dict) -> str:
-    """base_sha, or the commit of the integration or default branch merged in since: what another ticket landed is
-    not this change's."""
-    start = record["base_sha"]
-    shared = dict.fromkeys((config.integration_branch(ctx), config.load(ctx)["run"].get("default_branch")))
-    for ref in (f"{where}/{name}" for name in shared if name and name != record.get("branch")
-                for where in ("refs/heads", "refs/remotes/origin")):
-        merged = subprocess.run(["git", "-C", str(ctx.project), "merge-base", "HEAD", ref], capture_output=True, text=True).stdout.strip()
-        newer = ["git", "-C", str(ctx.project), "merge-base", "--is-ancestor", start, merged]
-        if merged and subprocess.run(newer, capture_output=True).returncode == 0:
-            start = merged
-    return start
-
-
 def _limits(ctx: Context, record: dict) -> tuple[str, str]:
     """(advisory, the commit the change's own lines start from) when it adds enough to hold a limit or the run's list
     is from before this verdict, else (skipped, ""). Advisory too when git cannot show the change: a needless question
     costs one reader, a crash here the verdict."""
     start = record["base_sha"]
     try:
-        start = _own_start(ctx, record)
+        start = unmerged.own_start(ctx, record)
         added = sum(1 for path, _line, text in principle_checks.added_lines(ctx.project, start, renames=True)
                     if text.strip() and _holds_limits(path))
     except Exception:  # whatever it is: the verdict is on the run already

@@ -85,7 +85,8 @@ def state_home(project: Path) -> Path:
     .factory/. Anything else (the main worktree, a bare repository's worktree, no git, a main
     worktree with no .factory/) keeps its own. So does a linked worktree that holds run records
     of its own, which git does not track: it was set up before the main worktree was, and a merge
-    of the set-up commit into the main worktree must not hide them. A lane never holds any.
+    of the set-up commit into the main worktree must not hide them. Where the main worktree holds a
+    run on the branch checked out here, this is that run's lane, whatever was written into it.
     """
     dirs = _git_out(project, "rev-parse", "--git-dir", "--git-common-dir")
     lines = (dirs or "").splitlines()
@@ -96,7 +97,8 @@ def state_home(project: Path) -> Path:
     if not first or not first[0].startswith("worktree ") or "bare" in first[1:]:
         return project
     main = Path(first[0][len("worktree "):]).resolve()
-    return main if (main / STATE_DIR).is_dir() and not _own_records(project) else project
+    shared = (main / STATE_DIR).is_dir() and (not _own_records(project) or _begun_in(main, project))
+    return main if shared else project
 
 
 def _own_records(project: Path) -> bool:
@@ -104,6 +106,17 @@ def _own_records(project: Path) -> bool:
     found = {path.name for path in (project / STATE_DIR / "runs").glob("*.json")}
     tracked = (_git_out(project, "ls-files", "--", f"{STATE_DIR}/runs") or "").splitlines() if found else []
     return bool(found - {Path(name).name for name in tracked})
+
+
+def _begun_in(main: Path, project: Path) -> bool:
+    """True when the main worktree holds a run on the branch that is checked out in project."""
+    branch = (_git_out(project, "branch", "--show-current") or "").strip()
+    for path in (main / STATE_DIR / "runs").glob("*.json") if branch else ():
+        with contextlib.suppress(OSError, ValueError):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(record, dict) and record.get("branch") == branch:
+                return True
+    return False
 
 
 def shown(ctx: Context, path: Path) -> str:

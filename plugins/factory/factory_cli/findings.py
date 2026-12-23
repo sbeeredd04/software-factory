@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import facts, fair_base, override_checks, planted, profile, runs
+from factory_cli import facts, fair_base, override_checks, planted, profile, runs, unmerged
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import clip, item, run_shell
 
@@ -58,7 +58,7 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
     head = run_shell(command, ctx.project, limit)
     status, base_detail = "unreproduced", ""
     if _reproduced(head):
-        on_base = _Base(ctx, ticket, str(record["base_sha"])).run(command, limit)
+        on_base = _Base(ctx, ticket, unmerged.own_start(ctx, record)).run(command, limit)
         status = "pre-existing" if _reproduced(on_base) else "blocking"
         base_detail = clip(on_base.get("output", "") or on_base.get("detail", ""))
     detail = {"n": len(recorded(record)) + 1, "session": session, "command": command, "claim": claim.strip(),

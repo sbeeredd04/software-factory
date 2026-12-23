@@ -25,6 +25,13 @@ ALONE = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "s"}
 A, B = {"CLAUDE_CODE_SESSION_ID": "host-a"}, {"CLAUDE_CODE_SESSION_ID": "host-b"}
 
 
+def roomy(project: Path) -> None:
+    """The director's own line: preflight passes however full this machine's disk is."""
+    overrides = project / ".factory" / "overrides.toml"
+    overrides.write_text(overrides.read_text(encoding="utf-8") + "\n[autopilot]\nmin_free_gb = 0\n", encoding="utf-8")
+    git(project, "commit", "-q", "-m", "chore: no disk probe", "--", ".factory/overrides.toml")
+
+
 def default_branch(cli, project: Path) -> str:
     return cli(project, "config", "get", "run.default_branch")[1]["value"]
 
@@ -168,6 +175,7 @@ def test_the_next_unattended_run_does_not_start_where_the_set_up_is_missing(cli,
     bare = server(project, "main")
     git(project, "push", "-q", "origin", "main:dev")
     set_up(cli, project)
+    roomy(project)
     git(project, "push", "-q", "origin", "main")
     assert cli(project, "preflight", env=ALONE)[1]["ok"]
     first = begin(cli, project, ALONE)[1]
@@ -283,6 +291,7 @@ def test_preflight_smokes_the_trunk_and_not_the_run_that_is_checked_out(cli, tmp
     """A run that parked with a red commit leaves its branch checked out. main is green, so the next ticket may begin."""
     project = repository(tmp_path / "p", "main")
     set_up(cli, project)
+    roomy(project)
     server(project, "main")
     assert cli(project, "preflight", env=ALONE)[1]["ok"]
     assert begin(cli, project, ALONE)[0] == 0
@@ -311,6 +320,7 @@ def test_a_pull_request_into_main_waits_for_a_person_also_with_the_grant(cli, tm
     """land --remote opens the pull request into the branch the repository starts from and stops at merge-ready."""
     project = repository(tmp_path / "p", "main")
     set_up(cli, project)
+    roomy(project)
     server(project, "main")
     grant(project)
     assert cli(project, "preflight", env=ALONE)[1]["ok"]

@@ -47,7 +47,7 @@ def begin(cli, project: Path, env: dict | None = None):
 def change_and_finish(cli, project: Path) -> dict:
     (project / "app.py").write_text(APP.replace("hi ", "hello "), encoding="utf-8")
     (project / "test_app.py").write_text(TEST % "hello", encoding="utf-8")
-    git(project, "add", "app.py", "test_app.py")
+    git(project, "add", "app.py", "test_app.py", "conftest.py", ".gitignore")  # all of it: seal reports what the branch holds
     git(project, "commit", "-q", "-m", "fix: say hello")
     code, data = cli(project, "verify", "t1", "--session", "s")[:2]
     assert (code, data["verdict"]) == (0, "pass"), data["brief"]

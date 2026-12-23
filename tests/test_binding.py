@@ -85,5 +85,7 @@ def test_a_non_lane_seal_refuses_an_edit_after_verify(cli, project: Path):
     code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
     assert code == 1 and data["error"]["code"] == "patch_changed", data
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
     assert code == 0 and data["phase"] == "done", data

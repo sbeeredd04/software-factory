@@ -53,7 +53,7 @@ class _Base:
         self.ctx, self.ticket, self.sha = ctx, ticket, sha
 
     def window(self, keep_tests: bool = True, sha: str | None = None):
-        """The project with the change's files at sha (default base_sha); tests kept unless asked."""
+        """The project with the change's files at sha (default: where the change starts); tests kept unless asked."""
         at = sha or self.sha
         paths = fair_base.plan(self.ctx.project, at, keep_tests)
         return fair_base.reverted(self.ctx, self.ticket, at, paths)

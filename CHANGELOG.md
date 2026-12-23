@@ -111,6 +111,33 @@ director sign-off.
 
 ### Fixed
 
+- **32 faults that an outside look at the changes above found in the kernel, 19 of them serious.** Its own 1,700 tests had not. Each is repaired with a test that failed before:
+  - *Which change is judged.* `factory verify` counted everything since a run was cut, so another ticket's landed test could earn the
+    pass for a change nobody had tested. It now starts after what the run's branch took in since. `verify` and `seal` refuse while another
+    branch is checked out (`wrong_branch`), and `seal` while a file of the change is in no commit (`uncommitted`).
+  - *Where a run starts.* `factory begin` starts from the work a ticket comes after, from a named branch's own tip, and after a squash or
+    rebase merge from the shared branch. It no longer takes an open run's loose edits along, says how many commits of the branch
+    it was called on the new run lacks, and takes a run up again whose ticket is committed only on its own branch.
+  - *Where work goes.* In a project with only a default branch, preflight, the unattended guard, lanes and landing now use the branch that
+    `begin` and `seal` use. The kernel merges only into an integration branch: without one `seal` ends a lane's run on its branch, `land`
+    refuses (`no_integration_branch`) and `land --remote` stops at a pull request that is ready to merge.
+  - *A project's first hour.* `factory setup --commit` no longer makes a first commit that leaves the project's code out, nor refuses a
+    settings file the director committed or git ignores. `begin` names the way out where there is no repository or no commit, and refuses a
+    base that lacks the set-up (`base_without_setup`).
+  - *Which file is a test.* One answer everywhere, also for names git quotes, other languages' test names, a project in a subfolder of its
+    repository, a test path the recorded command names, a coverage threshold, and a helper named like a test. With no test command on
+    record a wrong change could pass while its own test was red.
+  - *What verify's own runs leave.* It is no part of the pass. After a killed run newer work is never overwritten. What a command started
+    stops when the command ends, and SIGTERM or SIGHUP stops the test run and puts the tree back.
+  - *Frozen examples.* A helper file beside them is locked and not judged, a spike passes once its decision is recorded, `--undo` judges the
+    run and not the checkout, and an example is no longer refused for a script or an export that the change will add.
+  - *Struck lines.* `seal` and `land` wait for a pass after a strike (`struck_line`). A struck line stays under its number with the rule that
+    holds instead, a line struck again has one rule, and the follow-up starts where the work is. A struck retirement puts the example back.
+  - *Sessions.* A turn with a person may end on a numbered list or a question in any script before the first edit. No unattended session
+    moves a parked run. Hooks find the project from a subfolder, and the guard no longer reads the words of a ruling or a pull request as
+    commands.
+  - *Input.* Text that is not UTF-8 is refused before anything is written (`invalid_text`), and no error ends in a traceback.
+  - *What the report claims.* It says "the whole test suite passes" only when every configured test command ran whole and passed.
 - A wrong test no longer passes in a project with no test command on record, as in one that began empty. `factory verify` ran a pytest or
   unittest file as a plain script there, which tests nothing and exits 0, and ran no JavaScript test at all, so right work could never
   pass. It now uses the runner the project's own files name.

@@ -1,8 +1,8 @@
 """Risk tier computed from the change, outside the agent's reach (ARCHITECTURE.md AD-10, R14).
 
-`factory tier ID` diffs the working tree against the run's base_sha
-(`git diff --numstat`), adds untracked files that git does not ignore, and
-classifies the change. The stored tier only ever rises (runs.save_tier).
+`factory tier ID` diffs the working tree against the commit the run's own change
+starts from (`git diff --numstat`, unmerged.own_start), adds untracked files that
+git does not ignore, and classifies the change. The stored tier only ever rises (runs.save_tier).
 `factory verify` reports the tier and uses it for the advisory reviewer; only a protected path parks.
 """
 
@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, runs
+from factory_cli import config, runs, unmerged
 from factory_cli.common import Context, FactoryError
 
 # Kernel bookkeeping the CLI writes itself; it is not part of the change.
@@ -25,7 +25,6 @@ _BOOKKEEPING = re.compile(r"\.factory/(?:runs/[^/]+\.(?:json|lock)|profile/.*|au
 _UNCOUNTED = re.compile(r"\A\.factory/(?:tickets|intent)/|(?:\A|/)__pycache__/|\.py[co]\Z")
 # The tier settings live here, so the change must not be able to edit them unseen.
 ALWAYS_PROTECTED = (".factory/overrides.toml",)
-_SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -153,12 +152,9 @@ def compute(ctx: Context, ticket: str) -> dict:
     record = runs.load(ctx, ticket)
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
-    base_sha = record.get("base_sha")
-    if not isinstance(base_sha, str) or not _SHA.match(base_sha):
-        raise FactoryError("invalid_base", f"run '{ticket}' has no valid hex base_sha; recreate the run with --base-sha")
     settings = config.load(ctx)["tier"]
     binary_lines = _limits(settings)[0] + 1
-    changes = changed_files(ctx, base_sha, binary_lines)
+    changes = changed_files(ctx, unmerged.own_start(ctx, record), binary_lines)
     computed, reasons = classify(changes, settings)
     saved = runs.save_tier(ctx, ticket, computed, reasons)
     if saved["tier"] != computed:

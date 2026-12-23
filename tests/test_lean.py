@@ -341,6 +341,8 @@ def test_seal_without_a_remote_finishes_and_does_not_push(cli, project):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0 and data["verdict"] == "pass", data
     code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
@@ -361,6 +363,8 @@ def test_seal_with_a_remote_does_not_push(cli, project, tmp_path: Path):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     assert cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")[0] == 0
     bare = tmp_path / "origin.git"
     git(project, "init", "--bare", "-q", str(bare))

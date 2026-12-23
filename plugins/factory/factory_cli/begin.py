@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, intent, land_approve, preflight, profile, project, runs, setup, setup_commit, tickets, unmerged,
+    config, intent, land_approve, preflight, profile, project, runs, seal, setup, setup_commit, tickets, unmerged,
 )
 from factory_cli.common import Context, FactoryError, atomic_write
 
@@ -134,18 +134,45 @@ def _switch(ctx: Context, to: str, *new: str) -> None:
 
 def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     """HEAD, unless the fast lane left another run's branch checked out: then where that one stands (unmerged.start).
-    A shared branch that is behind the remote's starts from the remote's. Unattended with a remote, a ticket that names no
-    other in `after` keeps to its own pull request. A branch that --branch names starts at its own tip, wherever HEAD is."""
+    A shared branch that is behind the remote's starts from the remote's. A branch that --branch names starts at its own
+    tip, wherever HEAD is. A ticket starts from the unmerged work of those it names in `after` (unmerged.below);
+    unattended with a remote, it keeps to its own pull request apart from a run it does not name."""
     head = _head(ctx.project)
+    unmerged.refresh(ctx)
     if requested:
         return unmerged._tip(ctx, f"refs/heads/{requested}") or head
-    unmerged.refresh(ctx)
+    after = tickets.meta(ctx, ticket)["after"]
+    named = unmerged.below(ctx, ticket, after)
+    if named:
+        return named
     branch = _current_branch(ctx.project)
     before = unmerged.on(ctx, ticket, branch)
     if before is None:
         return unmerged.newest(ctx, branch, head)
-    apart = project.unattended(ctx) and land_approve.has_remote(ctx) and not tickets.meta(ctx, ticket)["after"]
+    apart = project.unattended(ctx) and land_approve.has_remote(ctx) and before["ticket"] not in after
     return unmerged.start(ctx, before, head, apart)
+
+
+def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
+    """Refuse to leave the branch of another run that is still open with its loose edits in the tree: git would take
+    them along, and this run would answer for work nobody verified. Anywhere else the tree is the user's own."""
+    here = _current_branch(ctx.project)
+    open_run = None if here == to else unmerged.on(ctx, ticket, here)
+    if open_run is None or open_run["phase"] in (*unmerged.VERIFIED, "closed"):
+        return
+    loose = seal.loose(ctx)
+    if loose:
+        raise FactoryError("uncommitted", f"run '{open_run['ticket']}' is open on {here} and the tree holds uncommitted work: "
+                           f"{', '.join(loose[:5])}. Commit it there, or put it away, then factory begin {ticket} again")
+
+
+def _left_behind(ctx: Context, was_on: str | None, head: str, branch: str, base_sha: str) -> dict | None:
+    """The commits of the branch begin was called on whose work the new run does not start from, so nobody takes them
+    for held."""
+    count = _git(ctx.project, "rev-list", "--count", f"{base_sha}..{head}").stdout.strip()
+    if was_on in (None, branch) or count in ("", "0") or unmerged.merged(ctx, base_sha, head):
+        return None
+    return {"branch": was_on, "commits": int(count)}
 
 
 def _ensure_branch(ctx: Context, ticket: str, requested: str | None, base_sha: str) -> str:
@@ -199,7 +226,8 @@ def begin(
     runs._check_ticket(ticket)
     if not session.strip():
         raise FactoryError("invalid_session", "--session must name the claiming session")
-    if not ask.strip() and not (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file():
+    known = (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file() or runs.load(ctx, ticket) is not None
+    if not ask.strip() and not known:  # a run taken up again has its ticket on its own branch
         raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
     with runs.checkout(ctx, ticket, session):  # before any branch switch: the checkout may be another session's
         return _open(ctx, ticket, session, ask, lane, branch, base_sha)
@@ -224,9 +252,14 @@ def _open(
     existing = runs.load(ctx, ticket)
     if existing is None:
         setup_commit.require(ctx)
+    _refuse_carry(ctx, ticket, existing and existing["branch"])
+    was_on, head = _current_branch(ctx.project), _git(ctx.project, "rev-parse", "HEAD").stdout.strip()
+    if existing is not None and was_on != existing["branch"] and _branch_exists(ctx.project, existing["branch"]):
+        setup_commit.keeps(ctx, existing["branch"])
+        _switch(ctx, existing["branch"])  # before the ticket is read: its file may be on that branch only
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
-    created_ticket = kind is None
+    created_ticket = kind is None and (existing is None or bool(ask.strip()))
     if created_ticket:
         _write_ticket(ctx, ticket, ask, chosen)
     if base_sha is None:
@@ -242,9 +275,6 @@ def _open(
         use_branch = record["branch"]
         base_sha = record["base_sha"]
         created_run = False
-        if _current_branch(ctx.project) != use_branch and _branch_exists(ctx.project, use_branch):
-            setup_commit.keeps(ctx, use_branch)
-            _switch(ctx, use_branch)
     recipe = profile.ensure_fresh(ctx)  # on the run's branch: lazy re-prove when an input changed; None without one
     if chosen == "high" and record.get("tier") != "high":
         record = runs.save_tier(
@@ -281,6 +311,9 @@ def _open(
     builds_on = unmerged.held(ctx, ticket, base_sha)
     if builds_on:
         result["builds_on"] = builds_on  # verified, not merged yet, and in this tree
+    left = _left_behind(ctx, was_on, head, use_branch, base_sha) if created_run and not branch else None  # --branch: chosen
+    if left:
+        result["left_behind"] = left
     return result
 
 

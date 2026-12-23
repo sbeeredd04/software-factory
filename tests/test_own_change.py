@@ -1,0 +1,147 @@
+"""What counts as a run's own change (unmerged.own_start): what its branch adds, never what others landed and it took in."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from conftest import PLUGIN, git
+from factory_cli import unmerged
+from factory_cli.common import Context
+from test_first_run import APP, TEST, begin, repository, set_up
+from test_overturned import write
+
+HELLO = {"app.py": APP.replace("hi ", "hello "), "test_app.py": TEST % "hello"}
+UNTESTED = {"app.py": APP + "\n\ndef part(name):\n    return 'bye ' + name\n"}
+RENAMED = {"app.py": APP.replace("name", "who")}
+MUL = {"mul.py": "def mul(a, b):\n    return a * b\n",
+       "test_mul.py": "from mul import mul\n\n\ndef test_mul():\n    assert mul(2, 3) == 6\n"}
+MIGRATION = {"db/migrations/0001.sql": "select 1;\n"}
+MERGED, REBASED = ("merge", "-q", "--no-edit", "main"), ("rebase", "-q", "main")
+TAKEN_IN = pytest.mark.parametrize("how", [MERGED, REBASED], ids=["merged in", "rebased"])
+
+
+@pytest.fixture
+def desk(cli, tmp_path: Path) -> Path:
+    """A project set up as factory:setup does it, with t1 open on factory/t1."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert begin(cli, project)[0] == 0
+    return project
+
+
+def landed(project: Path, files: dict[str, str]) -> None:
+    """Another ticket's work reaches main."""
+    own = git(project, "branch", "--show-current")
+    git(project, "switch", "-q", "main")
+    write(project, files, "feat: theirs")
+    git(project, "switch", "-q", own)
+
+
+def verify(cli, project: Path, *more: str) -> tuple[dict, dict[str, str]]:
+    code, data = cli(project, "verify", "t1", "--session", "s", *more)[:2]
+    assert code == 0, data
+    return data, {item["check"]: item["result"] for item in data["evidence"]}
+
+
+@TAKEN_IN
+def test_a_test_that_another_ticket_landed_earns_no_pass(cli, desk: Path, how: tuple):
+    """It is red on the old base and green now, and says nothing about this change."""
+    write(desk, UNTESTED)
+    landed(desk, MUL)
+    git(desk, *how)
+    data, results = verify(cli, desk)
+    assert (data["verdict"], results["discriminate"]) == ("fail", "fail") and "change-test" not in results
+
+
+def test_a_claim_that_nobody_notices_stays_a_numbered_line_once_the_base_moved(cli, desk: Path):
+    write(desk, RENAMED)
+    landed(desk, MUL)
+    git(desk, *REBASED)
+    data, results = verify(cli, desk, "--same-behaviour")
+    assert (data["verdict"], results["same-behaviour"]) == ("pass", "skipped")
+
+
+def test_a_protected_file_that_others_landed_does_not_park_the_run(cli, desk: Path):
+    write(desk, HELLO)
+    landed(desk, MIGRATION)
+    git(desk, *REBASED)
+    data, _ = verify(cli, desk)
+    assert (data["verdict"], data["tier"]) == ("pass", "low")
+
+
+def test_a_failure_that_others_landed_does_not_reopen_the_run(cli, tmp_path: Path):
+    project = repository(tmp_path / "p", "main")
+    write(project, {"check.py": "def test_it():\n    pass\n"})  # not collected, so verify does not see it broken
+    set_up(cli, project)
+    assert begin(cli, project)[0] == 0
+    write(project, HELLO)
+    landed(project, {"check.py": "def test_it():\n    assert False\n"})
+    git(project, *MERGED)
+    assert verify(cli, project)[0]["verdict"] == "pass"
+    data = cli(project, "finding", "add", "t1", "--session", "reviewer", "--command", "python3 -m pytest -q check.py",
+               "--claim", "it is broken")[1]
+    assert (data["finding"]["status"], data["phase"]) == ("pre-existing", "integrate")
+
+
+def test_an_example_can_be_corrected_until_the_run_itself_changes_the_code(cli, desk: Path):
+    """What the branch took in is no code that the example could be bent to fit."""
+    here = ".factory/tickets/t1/examples"
+    write(desk, {f"{here}/accept-a.sh": "# run: test -f shiped.txt\n", f"{here}/NO_REJECT.md": "Nothing is refused.\n"})
+    assert cli(desk, "freeze", "t1")[0] == 0
+    landed(desk, MUL)
+    git(desk, *MERGED)
+    assert cli(desk, "freeze", "t1", "--undo")[:2] == (0, {"ticket": "t1", "frozen": False})
+
+
+def test_a_run_on_a_branch_with_older_commits_answers_for_none_of_the_others(cli, tmp_path: Path):
+    """The user's own branch: neither its older commits nor what main brought in are this run's."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    git(project, "switch", "-q", "-c", "feature-x")
+    write(project, MUL)
+    assert begin(cli, project)[1]["branch"] == "feature-x"
+    landed(project, MIGRATION)
+    write(project, UNTESTED)
+    git(project, *MERGED)
+    data, results = verify(cli, project)
+    assert (data["verdict"], data["tier"]) == ("fail", "low") and "change-test" not in results
+
+
+def own(project: Path, base: str) -> list[str]:
+    """The files that differ from where the change of t2, cut from base, starts."""
+    record = {"ticket": "t2", "branch": "t2", "base_sha": base}
+    start = unmerged.own_start(Context(project=project, plugin_root=PLUGIN), record)
+    return git(project, "diff", "--name-only", start).split()
+
+
+def stacked(project: Path) -> str:
+    """t2 cut from t1, which is not merged, each with a file of its own; main has moved on. Returns where t2 was cut."""
+    git(project, "switch", "-q", "-c", "t1")
+    write(project, {"one.txt": "1\n"})
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "-c", "t2")
+    write(project, {"two.txt": "2\n"})
+    landed(project, {"theirs.txt": "x\n"})
+    return base
+
+
+@TAKEN_IN
+def test_a_run_cut_from_unmerged_work_answers_for_neither_that_nor_what_landed(project: Path, how: tuple):
+    base = stacked(project)
+    assert own(project, base) == ["two.txt"]
+    git(project, *how)
+    assert own(project, base) == ["two.txt"]
+
+
+def test_what_the_ticket_below_added_since_is_not_this_runs(project: Path):
+    """t1 went on after t2 was cut from it, and t2 took that in."""
+    base = stacked(project)
+    runs = project / ".factory" / "runs"
+    runs.mkdir(parents=True)
+    (runs / "t1.json").write_text('{"ticket": "t1", "branch": "t1", "phase": "integrate", "history": []}\n', encoding="utf-8")
+    git(project, "switch", "-q", "t1")
+    write(project, {"more.txt": "1\n"})
+    git(project, "switch", "-q", "t2")
+    git(project, "merge", "-q", "--no-edit", "t1")
+    assert own(project, base) == ["two.txt"]

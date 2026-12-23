@@ -14,7 +14,7 @@ import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, lanes, runs, tickets
+from factory_cli import example_files, fair_base, lanes, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, read_json
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example
 from factory_cli.verify_shell import clip
@@ -84,7 +84,8 @@ def _unusable(ctx: Context, path: Path, keeps: bool, env: dict[str, str]) -> tup
 
 def _start(ctx: Context, ticket: str) -> str | None:
     """The commit the change starts from: the run's own, else HEAD. None when git has no such commit: the tree as it is."""
-    named = (runs.load(ctx, ticket) or {}).get("base_sha") or "HEAD"
+    record = runs.load(ctx, ticket) or {}
+    named = unmerged.own_start(ctx, record) if record.get("base_sha") else "HEAD"
     found = subprocess.run(["git", "-C", str(ctx.project), "rev-parse", "--verify", "-q", f"{named}^{{commit}}"], capture_output=True, text=True)
     return found.stdout.strip() or None
 
@@ -124,8 +125,9 @@ def fails_today(ctx: Context, ticket: str) -> dict[str, str]:
 
 
 def _committed(ctx: Context, record: dict) -> list[str]:
-    """The files outside .factory/ that the commits of the run's branch past its base change."""
-    span = f"{record.get('base_sha')}..refs/heads/{record.get('branch')}"
+    """The files outside .factory/ that the run's own commits change, whatever branch is checked out."""
+    branch = f"refs/heads/{record.get('branch')}"
+    span = f"{unmerged.own_start(ctx, record, branch)}..{branch}"
     found = subprocess.run(["git", "-C", str(ctx.project), "log", "--format=", "--name-only", span, "--", ".", ":(exclude).factory"],
                            capture_output=True, text=True, errors="surrogateescape")
     return sorted(set(found.stdout.split("\n")) - {""}) if found.returncode == 0 else []  # no such branch: no commit

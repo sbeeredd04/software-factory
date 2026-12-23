@@ -1,9 +1,9 @@
 """`factory verify`: blocking gate. Lock, fail-on-base, project checks, then the verdict.
 
 Every base side runs on the fair base (fair_base.py): the project's own checkout with the
-change's files put back to base_sha for the length of one command, then restored. Frozen
-examples and change tests keep the change's test files there; a project check's base run and
-the clean base of a narrowed Go test put the tests back too.
+change's files put back, for the length of one command, to the commit the run's own change starts
+from (unmerged.own_start), then restored. Frozen examples and change tests keep the change's test
+files there; a project check's base run and the clean base of a narrowed Go test put the tests back too.
 
 By default pytest and go test commands are aimed at the change's tests and the tests related
 to the changed files (verify_scope.py); their whole suite runs last, when it is quick (quick_suite.py),
@@ -31,8 +31,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, leftovers, overturned, planted,
-    principle_checks,
-    profile, proof, quick_suite, retire, runs, tickets, tier, verify_scope,
+    principle_checks, profile, proof, quick_suite, retire, runs, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -42,7 +41,7 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _own_start, _regression, _repro_commands, _repro_judge,
+    _judge_units, _limits, _names_no_test, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge,
     _reproduction, _reviewer, _without_runner,
 )
 
@@ -62,7 +61,7 @@ def _narrowed(
     on a clean base (the changed tests put back too), since the changed tests are red on the
     "before" side by design. Green or missing on that clean base is a fail; red there too, the
     narrowed result stands. before_sha names the "before" side's commit (a reproduction commit);
-    the clean base is always base_sha.
+    the clean base is always base.sha.
     """
     project = base.ctx.project
     keep = before_sha is None
@@ -291,6 +290,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory begin` first")
     runs._check_session(ctx, ticket, session)
+    unmerged.require_branch(ctx, record)  # before anything is judged or moved: this tree may be another run's
     if record["phase"] == "integrate":
         record = _reopen(ctx, ticket, session, record)
     if record["phase"] not in ("build", "verify"):
@@ -323,13 +323,10 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         evidence.append(_item("verify-lock", f"factory verify-lock {ticket}", "fail", mismatches or "mismatch"))
         return _finish(ctx, ticket, session, "mismatch", evidence, list(tier_result["reasons"]))
 
-    base_sha = record.get("base_sha")
-    if not isinstance(base_sha, str):
-        raise FactoryError("invalid_base", f"run '{ticket}' has no base_sha")
     with leftovers.watched(ctx, evidence):  # the gate's own runs change no file of the change
         recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
-        base = _Base(ctx, ticket, base_sha)
-        change_tests = _change_tests(ctx.project, base_sha)
+        base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
+        change_tests = _change_tests(ctx.project, base.sha)
         with lanes.mirrored(ctx, [ticket]):
             examples = _frozen_examples(ctx, base, example_timeout)
         evidence.extend(examples)
@@ -345,7 +342,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
         unproven = _needs_discrimination(evidence)
         if unproven and not same_behaviour:
-            evidence.append(proof.absent(ctx.project, _own_start(ctx, record)))
+            evidence.append(proof.absent(ctx.project, base.sha))
         if whole_suite:
             evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
         else:
@@ -360,7 +357,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
         undone = None
         if _outcome(evidence) == "pass":  # a list for the report, never part of the verdict
-            undone, compared = overturned.found(_Base(ctx, ticket, _own_start(ctx, record)), test_commands, project_timeout)
+            undone, compared = overturned.found(base, test_commands, project_timeout)
             undone = retire.lines(ctx, ticket) + undone, compared
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)

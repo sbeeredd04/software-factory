@@ -26,7 +26,8 @@ with `--lane` only when the director names one.
 - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.
 - `claimed_by_other` or `exists`: step 6. `checkout_in_use`: open the lane the error names and
   begin there.
-- `setup_uncommitted` or `no_commit`: `factory setup --commit`, then begin once more.
+- `setup_uncommitted`, or `no_commit` in an empty repository: `factory setup --commit`, then begin once more.
+- Any other refusal says what to do: do it, then begin once more. What it leaves to the director, ask them.
 - Phase `plan`: steps 2 and 3, then invoke `factory:loop` with the id and session, then
   step 6. Phase `build`: step 2. Any other phase: report it and its question from
   `factory run show <id>`, step 6.

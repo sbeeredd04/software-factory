@@ -136,9 +136,14 @@ def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, 
     elif here != "dev":
         git(project, "switch", "-q", *(["-c"] if here == "feat/x" else []), here)
     (project / "a.txt").write_text("the director's\n", encoding="utf-8")
-    begun = reworked(cli, project, strike(project, 1)[1]["next_step"])
+    step = strike(project, 1)[1]["next_step"]
+    if here == "factory/t2":  # t2 is open there, so a loose file may be its work: begin takes none along
+        assert cli(project, *step.split()[1:], env=HOST)[1]["error"]["code"] == "uncommitted"
+        git(project, "add", "a.txt")
+        git(project, "commit", "-q", "-m", "wip: t2")
+    begun = reworked(cli, project, step)
     assert (begun["branch"], begun["base_sha"]) == ("factory/t1-fix-1", merged)
-    assert (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
+    assert here == "factory/t2" or (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
 
 
 def test_a_line_struck_again_has_one_rule_the_last(cli, project: Path):

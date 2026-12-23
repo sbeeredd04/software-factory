@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import assume, binding, findings, land, land_approve, runs, say, trailers, unmerged
+from factory_cli import assume, binding, findings, land, land_approve, runs, say, tier, trailers, unmerged
 from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
 
@@ -32,6 +32,21 @@ def _has_remote(ctx: Context) -> bool:
         detail = (exc.stderr or "").strip()
         raise FactoryError("git_failed", f"git remote failed: {detail}") from exc
     return bool(proc.stdout.strip())
+
+
+def loose(ctx: Context) -> list[str]:
+    """The paths the tree holds and no commit does, outside .factory/. Byte code that a project does not ignore is no
+    work (tier.py)."""
+    return [path for path in land._dirty(ctx.project) if not tier._UNCOUNTED.search(path.strip('"'))]
+
+
+def _require_committed(ctx: Context, record: dict) -> None:
+    """Refuse while the tree holds work no commit does: the report says the work is on the branch."""
+    left = loose(ctx)
+    if left:
+        raise FactoryError("uncommitted", f"the verified change is not all in the commits of {record['branch']}; uncommitted: "
+                           f"{', '.join(left[:5])}. Commit it there, then factory seal {record['ticket']} again. A file that "
+                           "is no part of the change must be out of the tree, or ignored by git, when verify runs")
 
 
 def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
@@ -101,7 +116,9 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
             "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
         }
+    unmerged.require_branch(ctx, record)
     binding.check(ctx.project, record)  # the working tree is the patch the pass verified
+    _require_committed(ctx, record)
     findings.refuse_open(record)
     assume.refuse_struck(record)
     report = _report(ctx, record, remote)

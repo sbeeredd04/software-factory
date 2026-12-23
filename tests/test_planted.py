@@ -5,7 +5,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from conftest import run_cli
+from conftest import git, run_cli
 from dynrepos import PYTHON_PYTEST, commit, make_repo
 from factory_cli import planted
 
@@ -184,6 +184,8 @@ def _verify_with_a_check_never_seen_failing(cli, project):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     return cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "60")
 
 

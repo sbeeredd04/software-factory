@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
 from conftest import PLUGIN, git
 from test_land import integration, record
 
@@ -165,6 +166,103 @@ def test_work_merged_on_the_server_is_in_the_next_runs_tree(cli, project, tmp_pa
     git(project, "switch", "-q", "dev")
     assert fast_lane(cli, project, "t3")["base_sha"] == merged
     assert (project / "t1.txt").is_file()
+
+
+def test_a_run_is_taken_up_again_from_another_branch_without_the_ask(cli, project):
+    """Its ticket is committed on its own branch, so begin goes there before it reads it, and writes none."""
+    integration(cli, project)
+    fast_lane(cli, project, "t1")
+    git(project, "add", ".factory/tickets/t1")
+    git(project, "commit", "-qm", "chore(factory): record ticket t1")
+    git(project, "switch", "-q", "dev")
+    code, begun, _ = cli(project, "begin", "t1", "--session", "h1", env=HOST)
+    assert (code, begun["branch"], begun["created_ticket"]) == (0, "factory/t1", False), begun
+    assert git(project, "branch", "--show-current") == "factory/t1"
+    assert git(project, "status", "--porcelain", ".factory/tickets") == ""
+
+
+def squash(server: Path) -> None:
+    git(server, "merge", "-q", "--squash", "origin/factory/t1")
+    git(server, "commit", "-q", "-m", "feat: t1 (#1)")
+
+
+def again(server: Path) -> None:
+    git(server, "cherry-pick", "origin/factory/t1")
+
+
+@pytest.mark.parametrize("merge", [squash, again], ids=["squash merge", "rebase merge"])
+def test_work_the_server_merged_as_commits_of_its_own_counts_as_merged(cli, project, tmp_path, merge):
+    """The shared branch holds the work, though no commit of the run's branch, and has changed the same file since."""
+    integration(cli, project)
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    git(project, "push", "-q", "-u", "origin", "dev")
+    done(cli, project, "t1")
+    git(project, "push", "-q", "origin", "factory/t1")
+    git(tmp_path, "clone", "-q", "-b", "dev", "origin.git", "server")
+    server = tmp_path / "server"
+    git(server, "config", "user.name", "S")
+    git(server, "config", "user.email", "s@example.com")
+    merge(server)
+    (server / "t1.txt").write_text("t1, and more\n", encoding="utf-8")
+    git(server, "commit", "-q", "-am", "feat: more")
+    git(server, "push", "-q", "origin", "dev")
+    begun = fast_lane(cli, project, "t2")
+    assert begun["base_sha"] == git(server, "rev-parse", "HEAD") and "builds_on" not in begun and "left_behind" not in begun
+
+
+def comes_after(project: Path, ticket: str, after: str) -> None:
+    (project / ".factory" / "tickets" / ticket).mkdir()
+    (project / ".factory" / "tickets" / ticket / "ticket.md").write_text(
+        f"---\nafter: [{after}]\n---\n\nDo {ticket}.\n\nlane: fast\n", encoding="utf-8")
+
+
+def test_a_ticket_starts_from_the_work_it_comes_after_not_from_the_branch_checked_out(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1")
+    first = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "dev")
+    done(cli, project, "t3")
+    comes_after(project, "t2", "t1")
+    code, begun, _ = cli(project, "begin", "t2", "--session", "h1", env=HOST)
+    assert (code, begun["base_sha"]) == (0, first), begun
+    assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
+    assert (project / "t1.txt").is_file() and not (project / "t3.txt").exists()
+
+
+def test_a_ticket_that_comes_after_work_on_two_branches_is_not_begun_on_one_of_them(cli, project):
+    integration(cli, project)
+    done(cli, project, "t1")
+    git(project, "switch", "-q", "dev")
+    done(cli, project, "t3")
+    comes_after(project, "t2", "t1, t3")
+    code, data, _ = cli(project, "begin", "t2", "--session", "h1", env=HOST)
+    assert (code, data["error"]["code"]) == (1, "after_apart"), data
+    assert "t1, t3" in data["error"]["message"]
+
+
+def test_a_branch_named_at_begin_is_worked_on_from_its_own_tip(cli, project):
+    """Its older commits are not this run's change."""
+    integration(cli, project)
+    git(project, "switch", "-q", "-c", "feature-x")
+    (project / "a.txt").write_text("older\n", encoding="utf-8")
+    git(project, "commit", "-qam", "feat: older work")
+    tip = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "dev")
+    code, begun, _ = cli(project, "begin", "t1", "--session", "h1", "--ask", "Do t1.", "--branch", "feature-x", env=HOST)
+    assert (code, begun["base_sha"], begun["branch"]) == (0, tip, "feature-x"), begun
+
+
+def test_begin_says_which_commits_of_the_branch_it_was_called_on_the_run_does_not_hold(cli, project):
+    """t1 is open on the user's branch and the user commits there by hand: t2 starts where t1 did, and says so."""
+    integration(cli, project)
+    git(project, "switch", "-q", "-c", "feature-x")
+    base = fast_lane(cli, project, "t1")["base_sha"]
+    (project / "a.txt").write_text("by hand\n", encoding="utf-8")
+    git(project, "commit", "-qam", "feat: by hand")
+    begun = fast_lane(cli, project, "t2")
+    assert (begun["base_sha"], begun["left_behind"]) == (base, {"branch": "feature-x", "commits": 1})
+    assert "left_behind" not in fast_lane(cli, project, "t3")
 
 
 def test_a_shared_branch_with_a_change_of_its_own_is_worked_on_as_it_is(cli, project, tmp_path):
