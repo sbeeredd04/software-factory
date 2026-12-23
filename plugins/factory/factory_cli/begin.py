@@ -157,7 +157,7 @@ def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
     answer for work that is not its own. The phase of that run does not tell whose they are: a pass commits nothing.
     Anywhere else the tree is the user's own."""
     here = _current_branch(ctx.project)
-    other = None if here == to else unmerged.on(ctx, ticket, here)
+    other = None if here and here == to else unmerged.on(ctx, ticket, here)
     loose = seal.loose(ctx) if other else []
     if loose:
         raise FactoryError("uncommitted", f"{here or other['branch']} is the branch of run '{other['ticket']}' and the tree holds uncommitted "

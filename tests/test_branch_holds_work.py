@@ -127,6 +127,14 @@ def test_begin_does_not_carry_loose_edits_off_a_verified_runs_branch_either(cli,
     assert git(project, "branch", "--show-current") == "factory/t1" and not (project / ".factory/runs/t2.json").exists()
 
 
+def test_begin_does_not_carry_loose_edits_off_a_detached_head_at_a_runs_commit(cli, project: Path):
+    """No branch is checked out there, and the tree is that run's all the same."""
+    built(cli, project)
+    git(project, "switch", "-q", "--detach")
+    (project / "more.txt").write_text("new\n", encoding="utf-8")
+    assert refusal(begin_next(cli, project)) == (1, "uncommitted")
+
+
 def test_byte_code_on_an_open_runs_branch_does_not_stop_the_next_begin(cli, project: Path):
     built(cli, project)
     (project / "__pycache__").mkdir()
