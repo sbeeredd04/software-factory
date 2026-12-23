@@ -191,11 +191,35 @@ def test_an_unattended_session_parks_instead(cli, shop: Path):
     assert retire(shop, env=UNATTENDED)[1]["error"]["code"] == "attended_only"
 
 
-def test_a_broken_example_without_a_newer_ruling_is_a_plain_fail(cli, shop: Path):
-    assert cli(shop, "begin", "t2", "--session", "s", "--ask", "fix the price of a dozen", "--branch", "factory/t1")[0] == 0
+def test_a_broken_example_of_an_earlier_ticket_names_how_a_ruling_is_recorded_and_used(cli, shop: Path):
+    """The new ask may say the opposite of what the earlier ticket froze. No ruling is on record yet, so the brief says how the
+    director's words get there, and that it is for their words only; the commands work as they are written."""
+    assert cli(shop, "begin", "t2", "--session", "s", "--ask", "a dozen costs 960 from now on", "--branch", "factory/t1")[0] == 0
     dozen(shop, 80)
+    brief = verify(cli, shop, "t2")["brief"]
+    assert "factory intent append --type decision <<'TEXT'" in brief and "Only for words the director gave" in brief
+    assert f"factory retire t2 t1/{NAME} --entry <the id it prints> --session s" in brief
+    said = run_cli(shop, "intent", "append", "--type", "decision", stdin="- A dozen costs 960 from now on\n")[1]
+    assert f"factory retire t2 t1/{NAME} --entry {said['id']} --session s" in verify(cli, shop, "t2")["brief"]
+    assert retire(shop, said["id"], ticket="t2")[0] == 0
     data = verify(cli, shop, "t2")
-    assert data["verdict"] == "fail" and "factory retire" not in data["brief"]
+    assert data["verdict"] == "pass" and data["overturned"][0].startswith(f"{NAME}, a frozen example of t1, no longer holds")
+
+
+def test_a_runs_own_broken_example_without_a_ruling_is_a_plain_fail(cli, tmp_path: Path):
+    """The examples of the ticket at work say what it asks for. Nothing invites the run to take them out."""
+    project = picked(cli, tmp_path)
+    dozen(project, 80)
+    data = verify(cli, project, "t1")
+    assert data["verdict"] == "fail" and "retire" not in data["brief"] and "intent append" not in data["brief"]
+
+
+def test_an_unattended_run_is_told_of_no_way_around_an_earlier_example(cli, shop: Path):
+    assert cli(shop, "begin", "t2", "--session", "s", "--ask", "a dozen costs 960 from now on", "--branch", "factory/t1")[0] == 0
+    dozen(shop, 80)
+    code, data, _ = cli(shop, "verify", "t2", "--session", "s", env=UNATTENDED)
+    assert code == 0 and data["verdict"] == "fail", data
+    assert "retire" not in data["brief"] and "intent append" not in data["brief"]
 
 
 def test_an_open_run_takes_back_its_own_example(cli, shop: Path):

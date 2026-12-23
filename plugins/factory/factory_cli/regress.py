@@ -14,6 +14,7 @@ from pathlib import Path
 
 from factory_cli import fair_base, lanes, leftovers, retire, runs, tickets
 from factory_cli.common import Context, FactoryError
+from factory_cli.verify_shell import item
 
 ACTIVE_PHASE = "done"
 PREFIX = "regress "
@@ -73,16 +74,15 @@ def run_cases(ctx: Context, active: list[str], timeout: int, base=None) -> list[
                 rel = path.relative_to(tickets.ticket_dir(ctx, ticket)).as_posix()
                 name = f"{PREFIX}{ticket}/{rel}"
                 if rel in gone:
-                    evidence.append(verify_run.item(name, "", "skipped", gone[rel]))
+                    evidence.append(item(name, "", "skipped", gone[rel]))
                     continue
                 command = verify_run.example_command(ctx, path)
                 if command is None:
-                    evidence.append(verify_run.item(name, "", "skipped", "no runnable command"))
+                    evidence.append(item(name, "", "skipped", "no runnable command"))
                     continue
                 outcome = verify_run.run_example(path, command, ctx.project, timeout)
                 why = _red_before(path, command, outcome, timeout, base)
-                evidence.append(verify_run.item(name, command, "inconclusive" if why else outcome["result"],
-                                                why or outcome["detail"]))
+                evidence.append(item(name, command, "inconclusive" if why else outcome["result"], why or outcome["detail"]))
     return evidence
 
 
@@ -99,10 +99,10 @@ def regress(ctx: Context, exclude: tuple[str, ...], timeout: int) -> dict:
     fair_base.recover(ctx)  # a killed base run left the old code in the tree
     with leftovers.quietly(ctx):  # the examples write into the tree as any test run does
         evidence = run_cases(ctx, active, timeout)
-    ran = [item for item in evidence if item["result"] != "skipped"]
-    failed = [item for item in ran if item["result"] != "pass"]
+    ran = [entry for entry in evidence if entry["result"] != "skipped"]
+    failed = [entry for entry in ran if entry["result"] != "pass"]
     if failed:
-        names = ", ".join(f"{item['check'][len(PREFIX):]} ({item['result']}: {item['detail']})" for item in failed)
+        names = ", ".join(f"{entry['check'][len(PREFIX):]} ({entry['result']}: {entry['detail']})" for entry in failed)
         raise FactoryError("regression", f"{len(failed)} of {len(ran)} regression cases failed: {names}")
     result = {"ok": True, "active": active, "pending": pending, "cases": len(ran),
               "skipped": len(evidence) - len(ran), "evidence": evidence}

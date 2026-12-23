@@ -32,7 +32,7 @@ def _changed(project: Path, start: str) -> list[str]:
 def documentation(project: Path, start: str) -> list[str]:
     """The files changed since start when every one is documentation, else none. A prompt is product, whatever its suffix."""
     files = _changed(project, start)
-    return files if all(Path(path).suffix.lower() in _DOCS and not _holds_limits(path) for path in files) else []
+    return files if all(Path(path).suffix.lower() in _DOCS and not _holds_limits(path, project) for path in files) else []
 
 
 def _beside(project: Path, start: str) -> list[str]:

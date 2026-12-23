@@ -340,12 +340,12 @@ def _reviewer(stored: str) -> str:
     return "advisory" if stored in ("medium", "high") else "skipped"
 
 
-def _holds_limits(path: str) -> bool:
+def _holds_limits(path: str, root: Path) -> bool:
     """Product code, or a prompt: what a product tells its own agent limits it too. Tests, docs and data do not count."""
     where = Path(path)
     folders = {part.lower() for part in where.parts[:-1]}
     guide = where.suffix.lower() in (".md", ".mdx", ".txt") and where.stem.lower() != "readme"
-    return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in facts.CODE) and not fair_base.testish(path)
+    return bool(folders & _PROMPTS or (folders & _GUIDES and guide) or where.suffix.lower() in facts.CODE) and not fair_base.testish(path, root)
 
 
 def _limits(ctx: Context, record: dict) -> tuple[str, str]:
@@ -356,7 +356,7 @@ def _limits(ctx: Context, record: dict) -> tuple[str, str]:
     try:
         start = unmerged.own_start(ctx, record)
         added = sum(1 for path, _line, text in principle_checks.added_lines(ctx.project, start, renames=True)
-                    if text.strip() and _holds_limits(path))
+                    if text.strip() and _holds_limits(path, ctx.project))
     except Exception:  # whatever it is: the verdict is on the run already
         return "advisory", start
     return ("advisory", start) if added >= LIMIT_LINES or assume.outdated(record) else ("skipped", "")

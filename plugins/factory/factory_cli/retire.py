@@ -60,18 +60,27 @@ def _newer(ctx: Context, record: dict | None) -> list[dict]:
 
 
 def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
-    """What to do about a failing frozen example when a newer ruling may be the reason; empty when none can be."""
-    for entry in evidence:
+    """What to do about a failing frozen example when a ruling of the director may be the reason: the rulings since, and the
+    command. For an earlier ticket's example with no ruling since, how one is recorded: the new ask may be what says the
+    opposite. Empty in an unattended session, which parks, and for the run's own example with no ruling since."""
+    for entry in evidence if not project.unattended(ctx) else []:
         found = _CHECK.search(entry["check"]) if entry["result"] == "fail" else None
-        newer = _newer(ctx, runs.load(ctx, found[1])) if found and not project.unattended(ctx) else []
+        newer = _newer(ctx, runs.load(ctx, found[1])) if found else []
+        name = f"{found[1]}/{found[2].removeprefix('examples/')}" if found else ""
+        retire = f"factory retire {ticket} {shlex.quote(name)} --entry %s --session {session}"
         if newer:
-            name = f"{found[1]}/{found[2].removeprefix('examples/')}"
             said = "; ".join(f"{entry['id']}: {entry['text'][:120]}" for entry in newer[:SHOWN])
             more = f"; {len(newer) - SHOWN} more in factory intent show" if len(newer) > SHOWN else ""
             which = newer[0]["id"] if len(newer) == 1 else "ID"
             return (f"This change broke {name}, unless the director has ruled the opposite of what it checks since (the rulings "
-                    f"since are {said}{more}). Only then: factory retire {ticket} {shlex.quote(name)} --entry {which} --session {session}"
+                    f"since are {said}{more}). Only then: {retire % which}"
                     f"{'' if len(newer) == 1 else ', with the id of that ruling'}, and verify again; the report lists it.")
+        if found and found[1] != ticket:
+            return (f"This change broke {name}, a frozen example of the earlier ticket {found[1]}. Fix the change, unless the director "
+                    "has said the opposite of what the example checks, as the ask of this ticket may. Then record their words: factory "
+                    "intent append --type decision <<'TEXT', a line `- <the director's words>`, then TEXT; then "
+                    f"{retire % '<the id it prints>'}, and verify again; the report lists it for the director. Only for words the "
+                    "director gave, never for a reading of your own.")
     return ""
 
 
@@ -81,14 +90,15 @@ def retire(ctx: Context, ticket: str, example: str, entry: str, session: str) ->
     owner, _, name = example.partition("/")
     rel = f"{tickets.EXAMPLES}/{name.removeprefix(f'{tickets.EXAMPLES}/')}"
     record = runs.load(ctx, tickets.validate_id(owner))
-    if record is None or rel not in tickets.hash_examples(tickets.ticket_dir(ctx, owner)):
+    lock = tickets.lock_id(ctx, owner)
+    if record is None or not lock or rel not in tickets.hash_examples(tickets.ticket_dir(ctx, owner)):
         raise FactoryError("not_found", f"no run of {owner} has a frozen example {rel}; name it as <ticket>/<file>")
     ruling = {known["id"]: known for known in _newer(ctx, record)}.get(entry)
     if ruling is None:
         raise FactoryError("no_ruling", f"{entry} is not a principle, decision or preference in force that is newer than the run of "
                            f"{owner}; a frozen example gives way only to what the director ruled since")
     runs._check_session(ctx, runs._check_ticket(ticket), session)  # the run at work, whose report lists it
-    event = {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket}
+    event = {"example": rel, "entry": entry, "text": ruling["text"], "by": ticket, "lock": lock}  # the lock holds, less this one
     instead = _taken_back(ctx, owner, event)
     if instead is not None:
         raise FactoryError("no_ruling", f"the director struck this retirement from the list of {ticket}: {instead}")

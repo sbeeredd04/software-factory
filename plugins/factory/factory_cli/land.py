@@ -31,8 +31,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, binding, config, ending, fair_base, feature_select, findings, land_approve, leftovers, queue_local, regress, remote,
-    runs, status_line, tickets, trailers, unmerged, verify_run,
+    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, land_approve, leftovers, queue_local, regress,
+    remote, runs, status_line, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
@@ -115,6 +115,7 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     dirty = _dirty(ctx.project)
     if dirty:
         raise FactoryError("lane_dirty", f"commit the change in the lane before landing; uncommitted: {', '.join(dirty[:5])}")
+    ignored.refuse(ctx, record, session)  # code the change imports and git ignores is in no commit either
     head = _out(ctx.project, "rev-parse", "HEAD")
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "

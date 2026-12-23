@@ -108,18 +108,20 @@ def _python_imports(text: str) -> list[tuple[list[str], bool]]:
 
 
 def _imports(path: Path, wanted: set[str]) -> list[tuple[list[str], bool]]:
-    """What a file imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
-    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts.
-    A file whose text holds none of the wanted names, in any case of letters, imports none of them and is not parsed: that
-    took seconds at every verify of a repository with thousands of tests."""
+    """What a file imports. A file whose text holds none of the wanted names, in any case of letters, imports none of them and
+    is not parsed: that took seconds at every verify of a repository with thousands of tests."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
     low = text.lower()
-    if not any(name.lower() in low for name in wanted):
-        return []
-    if path.suffix == ".py":
+    return imports(text, path.suffix == ".py") if any(name.lower() in low for name in wanted) else []
+
+
+def imports(text: str, python: bool) -> list[tuple[list[str], bool]]:
+    """What a file's text imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
+    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts."""
+    if python:
         return _python_imports(text)
     paths = [([part.split(".")[0] for part in re.split(r"[/\\]", spec)], False) for spec in _PATH.findall(text)]
     return paths + [(re.split(r"\.|::|\\", spec), True) for spec in _DOTTED.findall(text)]

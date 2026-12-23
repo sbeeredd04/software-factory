@@ -34,7 +34,6 @@ from factory_cli import (
     principle_checks, profile, proof, quick_suite, retire, runs, setup_commit, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
-from factory_cli.verify_shell import item  # noqa: F401 (regress reads verify_run.item)
 from factory_cli.verify_shell import run_check as run_shell  # every command that verify runs itself is a recorded check
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regress, findings, tests)
@@ -287,14 +286,17 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     runs._check_session(ctx, ticket, session)
     unmerged.require_branch(ctx, record)  # before anything is judged or moved: this tree may be another run's
     unmerged.require_ticket(ctx, ticket)
-    if record["phase"] == "integrate":
-        record = _reopen(ctx, ticket, session, record)
-    if record["phase"] not in ("build", "verify"):
+    tickets.require_lock(ctx, record)
+    again = _again(ctx, ticket, session, record) if record["phase"] == "integrate" else None
+    if record["phase"] not in ("build", "verify", "integrate"):
         raise FactoryError(
             "wrong_phase",
             f"run '{ticket}' is in {record['phase']}; factory verify runs from build, after the edit",
         )
     unmerged.require_own(ctx, record, proof._changed(ctx.project, "HEAD"))
+    locked = _lock_item(ctx, ticket)
+    if again:  # every question that can refuse is answered: only now the pass goes, and a refusal changes nothing
+        record = runs.advance(ctx, ticket, "build", session, again, None)
     tier_result = tier.compute(ctx, ticket)  # reported, sets the reviewer; only a protected path parks
     record = runs.load(ctx, ticket) or record
     protected = [reason for reason in tier_result["reasons"] if reason.startswith("protected path")]
@@ -308,18 +310,9 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     evidence: list[dict] = []
     if recovered is not None:
         evidence.append(_item("base-revert", "", "skipped", fair_base.told(recovered)))
-    try:
-        lock = tickets.verify(ctx, ticket)
-    except FactoryError as exc:
-        if exc.code != "no_lock":
-            raise
-        evidence.append(_item("verify-lock", f"factory verify-lock {ticket}", "skipped", "no examples.lock"))
-        lock = {"ok": True}
-    if not lock["ok"]:
-        mismatches = ", ".join(
-            f"{item.get('path')} {item.get('reason')}" for item in lock.get("mismatches", [])
-        )
-        evidence.append(_item("verify-lock", f"factory verify-lock {ticket}", "fail", mismatches or "mismatch"))
+    if locked:
+        evidence.append(locked)
+    if locked and locked["result"] == "fail":
         return _finish(ctx, ticket, session, "mismatch", evidence, list(tier_result["reasons"]))
 
     with leftovers.watched(ctx, evidence):  # the gate's own runs change no file of the change
@@ -381,16 +374,31 @@ def _lifts(evidence: list[dict], limit: int, ticket: str, session: str) -> None:
             entry["detail"] += f"; a longer limit: factory verify {ticket} --session {session} --timeout N, or checks.timeout_seconds"
 
 
-def _reopen(ctx: Context, ticket: str, session: str, record: dict) -> dict:
-    """A verified run goes back to build only when its pass no longer covers the patch in the tree, or a line was struck since."""
+def _lock_item(ctx: Context, ticket: str) -> dict | None:
+    """What the lock says: skipped for a ticket with no frozen examples, a fail when they are not what was frozen, None
+    when they are. Asked before the run moves, since a lock that cannot be read is a refusal."""
+    command = f"factory verify-lock {ticket}"
+    try:
+        lock = tickets.verify(ctx, ticket)
+    except FactoryError as exc:
+        if exc.code != "no_lock":
+            raise
+        return _item("verify-lock", command, "skipped", "no examples.lock")
+    mismatches = ", ".join(f"{found.get('path')} {found.get('reason')}" for found in lock.get("mismatches", []))
+    return None if lock["ok"] else _item("verify-lock", command, "fail", mismatches or "mismatch")
+
+
+def _again(ctx: Context, ticket: str, session: str, record: dict) -> str:
+    """Why a verified run is verified again: its pass no longer covers the patch in the tree or the examples frozen for it,
+    or a line was struck since. Refused when none of that is so. It moves nothing: verify may still refuse."""
     try:
         binding.check(ctx.project, record)
     except FactoryError as exc:
         if exc.code not in ("patch_changed", "unbound_verdict"):
             raise
-        return runs.advance(ctx, ticket, "build", session, f"verify again: {exc.code}", None)
+        return f"verify again: {exc.code}"
     if assume.unheld(record):  # seal waits for this pass, also when the patch held the rule already
-        return runs.advance(ctx, ticket, "build", session, "verify again: a line was struck", None)
+        return "verify again: a line was struck"
     raise FactoryError("wrong_phase", f"run '{ticket}' is in integrate and its pass covers this exact patch; "
                        f"next is factory seal {ticket} --session {session}, not another verify")
 
