@@ -14,7 +14,7 @@ from pathlib import Path
 
 from factory_cli import config, fair_base, intent, modules, project, settings, setup_commit
 from factory_cli.common import (
-    MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
+    LIVE, MIN_PYTHON, Context, FactoryError, atomic_write, python_version, read_json, shown, write_json,
 )
 from factory_cli.settings import ENTRY_KEYS, MARKETPLACE_NAME, SETTINGS_DIR, SETTINGS_REL, settings_path
 
@@ -22,7 +22,7 @@ INSTALLED_SCHEMA = 1
 PROTECTED_ERRNOS = (errno.EBUSY, errno.EPERM, errno.EROFS, errno.EACCES)  # a write-protected settings file
 DEFAULT_REPO = "sbeeredd04/software-factory"
 DIRS = ("intent", "tickets", "runs", "cache")
-GITIGNORE = "runs/\ncache/\nautopilot/\n"
+GITIGNORE = "".join(f"{name}\n" for name in LIVE)
 OVERRIDES_TEMPLATE = """\
 # Project overrides for the Software Factory (ARCHITECTURE.md AD-5).
 # This file belongs to the project. Setup creates it once and never rewrites it.

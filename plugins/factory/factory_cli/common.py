@@ -28,6 +28,10 @@ except ImportError:  # pragma: no cover - non-POSIX platforms
     fcntl = None  # type: ignore[assignment]
 
 STATE_DIR = ".factory"
+# The one list of the folders under .factory/ that only the kernel writes. LIVE is its state: set-up has git ignore it, and land takes
+# none of it from a lane. A project may commit the reports. Neither is anybody's change (tier.py), nor open to other hands (protect.py).
+LIVE = ("runs/", "cache/", "autopilot/", "queue/")
+REPORTS = ("audit/", "profile/")
 INSTALLED_FILE = "installed.json"
 MIN_PYTHON = (3, 11)
 

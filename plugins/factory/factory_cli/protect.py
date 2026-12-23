@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from factory_cli import runs, shell, tickets
-from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, above, state_home, worktrees
+from factory_cli.common import INSTALLED_FILE, LIVE, REPORTS, STATE_DIR, Context, FactoryError, above, state_home, worktrees
 from factory_cli.follow import Step
 
 FROZEN_REASON = (
@@ -36,8 +36,8 @@ KERNEL_WAYS = (
 )
 KERNEL_FILES = ("installed.json", "intent/log.jsonl", "intent/INTENT.md", "features.json", "profile/recipe.toml",
                 "profile/principle-checks.json", "profile/breaks", "authority.toml")
-KERNEL_DIRS = ("", "runs", "intent", "profile", "audit", "cache", "queue", "autopilot")  # "" is .factory itself
-KERNEL_TREES = ("runs/", "audit/", "cache/", "queue/", "autopilot/")  # everything inside is kernel-written
+KERNEL_DIRS = ("", "intent", *(name.rstrip("/") for name in (*LIVE, *REPORTS)))  # "" is .factory itself
+KERNEL_TREES = (*LIVE, "audit/")  # everything inside is kernel-written
 DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kernel
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
