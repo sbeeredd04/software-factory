@@ -56,9 +56,13 @@ def left_by_runs(project: Path) -> set[str]:
     return now & earlier | (now - before if before is not None else set())
 
 
-def watch(project: Path) -> None:
-    """From here on a new untracked file in this checkout is a run's, until noted()."""
+def watch(project: Path) -> bool:
+    """From here on a new untracked file in this checkout is a run's, until noted(). False when a watch is open
+    there already: that one covers this one too."""
+    if project in _before:
+        return False
     _before[project] = _listed(project)
+    return True
 
 
 def noted(project: Path) -> set[str]:

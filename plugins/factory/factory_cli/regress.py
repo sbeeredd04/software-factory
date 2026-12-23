@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from factory_cli import fair_base, lanes, retire, runs, tickets
+from factory_cli import fair_base, lanes, leftovers, retire, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 ACTIVE_PHASE = "done"
@@ -97,7 +97,8 @@ def regress(ctx: Context, exclude: tuple[str, ...], timeout: int) -> dict:
     if bad:
         raise FactoryError("mismatch", "frozen examples changed after freeze; nothing ran: " + "; ".join(bad))
     fair_base.recover(ctx)  # a killed base run left the old code in the tree
-    evidence = run_cases(ctx, active, timeout)
+    with leftovers.quietly(ctx):  # the examples write into the tree as any test run does
+        evidence = run_cases(ctx, active, timeout)
     ran = [item for item in evidence if item["result"] != "skipped"]
     failed = [item for item in ran if item["result"] != "pass"]
     if failed:

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import facts, fair_base, override_checks, planted, profile, runs, unmerged
+from factory_cli import facts, fair_base, leftovers, override_checks, planted, profile, runs, unmerged
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import clip, item, run_shell
 
@@ -55,12 +55,13 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
         raise FactoryError("unrecognised_command", f"{command!r} is not a recognised runner call and not a recorded check")
     limit = _timeout(ctx, timeout)
     fair_base.recover(ctx)  # a killed base run left the old code in the tree
-    head = run_shell(command, ctx.project, limit)
     status, base_detail = "unreproduced", ""
-    if _reproduced(head):
-        on_base = _Base(ctx, ticket, unmerged.own_start(ctx, record)).run(command, limit)
-        status = "pre-existing" if _reproduced(on_base) else "blocking"
-        base_detail = clip(on_base.get("output", "") or on_base.get("detail", ""))
+    with leftovers.quietly(ctx):  # the pass is bound to the tree, and the reviewer's command writes there as any test does
+        head = run_shell(command, ctx.project, limit)
+        if _reproduced(head):
+            on_base = _Base(ctx, ticket, unmerged.own_start(ctx, record)).run(command, limit)
+            status = "pre-existing" if _reproduced(on_base) else "blocking"
+            base_detail = clip(on_base.get("output", "") or on_base.get("detail", ""))
     detail = {"n": len(recorded(record)) + 1, "session": session, "command": command, "claim": claim.strip(),
               "status": status, "change": clip(head.get("output", "") or head.get("detail", "")), "base": base_detail}
     with runs._open_record(ctx, ticket) as live:

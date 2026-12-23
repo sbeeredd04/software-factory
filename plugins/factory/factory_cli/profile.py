@@ -30,7 +30,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from factory_cli import config, facts, failing_units, fair_base, override_checks, planted
+from factory_cli import config, facts, failing_units, fair_base, leftovers, override_checks, planted
 from factory_cli.prove_tree import DEP_DIRS, Scratch, tree_for  # noqa: F401 (principle_checks reads profile.Scratch)
 from factory_cli.common import Context, FactoryError, atomic_write, now, shown
 from factory_cli.verify_shell import clip, run_shell
@@ -155,7 +155,7 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
     earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
     if plant:  # only the explicit prove: the lazy one may run while verify holds its own window
         fair_base.recover(ctx)  # a mutant that a killed prove left in the checkout
-    with tree_for(ctx) as (tree, where):
+    with leftovers.quietly(ctx), tree_for(ctx) as (tree, where):  # in the checkout a test run writes as verify's do
         head = _git(ctx.project, "rev-parse", "HEAD").strip()
         env = fair_base.base_env(ctx) if where == "checkout" else {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
         window = planted.no_window if where == "scratch" else (

@@ -20,6 +20,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -115,10 +116,26 @@ def _settle(ctx: Context, before: str) -> list[dict]:
 
 @contextmanager
 def watched(ctx: Context, evidence: list[dict]) -> Iterator[None]:
-    """The block runs the kernel's commands. On the way out, also after an interrupt, the tree is the change again."""
-    untracked.watch(ctx.project)
+    """The block runs the kernel's commands. On the way out, also after an interrupt, the tree is the change again.
+    Inside another watch of the same checkout this one does nothing: the outer one answers for both."""
+    if not untracked.watch(ctx.project):
+        yield
+        return
     before = _tree(ctx.project)
     try:
         yield
     finally:
         evidence.extend(_settle(ctx, before))
+
+
+@contextmanager
+def quietly(ctx: Context) -> Iterator[None]:
+    """The watch for a command that writes no verdict (freeze, regress, finding add, profile prove): what it has to
+    say goes to stderr, and a tree that is not back, or was not the change all the time, is an error."""
+    found: list[dict] = []
+    with watched(ctx, found):
+        yield
+    wrong = [one["detail"] for one in found if one["result"] != "skipped"]
+    if wrong:
+        raise FactoryError("tree_changed", "; ".join(wrong))
+    sys.stderr.writelines(f"factory: {one['detail']}\n" for one in found)

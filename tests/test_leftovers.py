@@ -191,6 +191,24 @@ def test_a_file_from_a_test_run_becomes_the_agents_once_git_tracks_it(cli, shop:
     assert (code, data["error"]["code"]) == (1, "patch_changed")
 
 
+def test_a_command_that_a_reviewer_files_leaves_the_tree_as_the_pass_found_it(cli, shop: Path):
+    """Every test run of the kernel is watched, not only those of verify. The pass is bound to the tree, and a command
+    that writes there made seal refuse the patch, or the next verify take the test's output for the change."""
+    write(shop, CHANGE)
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    filed = cli(shop, "finding", "add", "t1", "--session", "r", "--command", "python3 -m pytest -q tests/test_trial.py",
+                "--claim", "the trial mode sticks")
+    assert filed[0] == 0 and (shop / "settings.ini").read_text() == "mode = live\n", filed[1]
+    assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
+
+
+def test_a_proof_of_the_recipe_leaves_the_checkout_as_it_was(cli, shop: Path):
+    """profile prove runs the tests in the checkout when it is clean, and it is clean again after."""
+    code, data = cli(shop, "profile", "prove", "--test", "python3 -m pytest -q")[:2]
+    assert code == 0 and data["recipe"]["proven_in"] == "checkout", data
+    assert (shop / "settings.ini").read_text() == "mode = live\n" and git(shop, "status", "--short", "--", ".", ":!.factory") == ""
+
+
 def test_a_verify_that_is_ended_takes_its_test_run_with_it(cli, shop: Path):
     """A tool's time limit sends SIGTERM. The test run must not go on alone in a tree that the agent works in again."""
     waits = "import os\nimport time\nfrom pathlib import Path\n\n\ndef test_slow():\n    Path('pid').write_text(str(os.getpid()))\n    time.sleep(60)\n"
