@@ -3,8 +3,8 @@
 A second ask usually builds on the first. Until somebody merges it, verified work is on its run's branch and nowhere
 else, so a run begun there starts from it, and begin and seal name the tickets whose work a tree holds. One function says
 where the verified work of a run is (work): the commit that passed, which its branch may have left behind, and whether the
-shared branch holds it. That is asked by merging (merged), so a rebase and a squash count, and the server's answer does:
-begin asks the remote for its shared branches first. One says on which branch a run is, or where the follow-up of a struck
+shared branch holds it. That is asked in one place (has), by merging, so a rebase and a squash count, also the squash of a
+later run that went on from this one, and the server's answer does: begin asks the remote for its shared branches first. One says on which branch a run is, or where the follow-up of a struck
 line begins (begins), and begin, strike, next and the refusal that names a lane all ask it. A branch also takes others' work
 in while its run is open. That is not the run's change, so verify and the tier start after it (own_start).
 """
@@ -217,16 +217,35 @@ def elsewhere(ctx: Context, branch: object) -> str | None:
     return there if there and os.path.realpath(there) != os.path.realpath(ctx.project) else None
 
 
+def _beyond(ctx: Context, commit: str, shas: set[str]) -> set[str]:
+    """Those of the commits that hold commit, asked at once."""
+    real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
+    path = _git(ctx, "rev-list", "--ancestry-path", "--stdin", given="\n".join([*real, f"^{commit}"])) if real else None
+    return real.intersection(path.stdout.split()) if path and path.returncode == 0 else set()
+
+
+def has(ctx: Context, into: str, commit: str) -> bool:
+    """Whether the shared branch holds the work of the run that passed at commit, asked here and nowhere else: merging
+    that commit in changes nothing (merged), or the branch holds a later verified commit that contains it. The follow-up of
+    a struck line and the next ask go on from a run's commit, so a squash of their branch carries later edits of the same
+    files, and the older commit alone no longer merges clean."""
+    if merged(ctx, into, commit):
+        return True
+    here = setup_commit.branches(ctx)[0]
+    later = {_passed(record, here) for record in runs.list_runs(ctx)} - {commit, None}
+    return any(merged(ctx, into, other) for other in _beyond(ctx, commit, later))
+
+
 def work(ctx: Context, record: dict | None) -> dict | None:
     """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
     not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
-    that the shared branch holds the work. None for a run with no verified work, or whose commit git no longer has."""
+    that the shared branch holds the work (has). None for a run with no verified work, or whose commit git no longer has."""
     commit = _passed(record, setup_commit.branches(ctx)[0]) if record else None
     if not commit or not _tip(ctx, commit):
         return None
     into, branch = shared(ctx), record.get("branch")
     return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
-            "merged": bool(into) and merged(ctx, into[1], commit)}
+            "merged": bool(into) and has(ctx, into[1], commit)}
 
 
 def follows(ctx: Context, ticket: str) -> dict | None:

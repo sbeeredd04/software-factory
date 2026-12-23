@@ -151,6 +151,26 @@ def test_a_branch_that_is_only_on_the_remote_is_brought_back(cli, project: Path,
     assert (begun["branch"], begun["base_sha"]) == ("factory/t1", git(project, "rev-parse", "origin/factory/t1"))
 
 
+def test_a_second_follow_up_begins_from_the_shared_branch_once_a_squash_holds_the_first(cli, project: Path):
+    """The first rework went on in the run's own files, on its branch. One squash of that branch holds the run and the
+    rework, so the next follow-up is a branch of its own from the shared tip, not the old branch at the old commit."""
+    decided(cli, project, ONE, TWO)
+    reworked(cli, project, strike(project, 1)[1]["next_step"])
+    (project / "value.txt").write_text("new, exactly\n", encoding="utf-8")
+    (project / "test_value.py").write_text("assert open('value.txt').read() == 'new, exactly\\n'\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "fix: hold the rule")
+    assert cli(project, "verify", "t1-fix-1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, "seal", "t1-fix-1", "--session", "h1", env=HOST)[1]["phase"] == "done"
+    git(project, "switch", "-q", "dev")
+    git(project, "merge", "-q", "--squash", "factory/t1")
+    git(project, "commit", "-qm", "t1 with its rework")
+    git(project, "branch", "-q", "-D", "factory/t1")
+    code, begun, _ = cli(project, *strike(project, 2, "Eight percent less")[1]["next_step"].split()[1:], env=HOST)
+    assert (code, begun["branch"], begun["base_sha"]) == (0, "factory/t1-fix-2", git(project, "rev-parse", "dev")), begun
+    assert "builds_on" not in begun and (project / "value.txt").read_text(encoding="utf-8") == "new, exactly\n"
+
+
 def test_the_follow_up_is_begun_in_the_checkout_that_has_the_runs_branch(cli, project: Path):
     """git lets a branch be checked out in one place. Where a lane has it, strike and next name the lane, and begin
     anywhere else says so in the kernel's words, not in git's."""

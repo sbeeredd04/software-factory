@@ -12,7 +12,7 @@ import pytest
 from conftest import PLUGIN, git
 from factory_cli import begin, project as marks, runs, unmerged
 from factory_cli.common import Context
-from test_branch_state import HOST, comes_after, done
+from test_branch_state import HOST, comes_after, done, fast_lane
 from test_land import finish, integration, start
 from test_overturned import write
 
@@ -151,3 +151,56 @@ def test_a_detached_head_at_a_runs_commit_is_that_runs_branch(cli, project: Path
         assert begin._default_base(ctx(project), "t2", None) == dev
     finally:
         marks.unattended = was
+
+
+def changed(cli, project: Path, ticket: str, files: dict[str, str], seal: bool = True) -> dict:
+    """A fast run on top of whatever is checked out, which changes files and passes; sealed unless told otherwise."""
+    begun = fast_lane(cli, project, ticket)
+    write(project, files)
+    assert cli(project, "verify", ticket, "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    return cli(project, "seal", ticket, "--session", "h1", env=HOST)[1] if seal else begun
+
+
+def test_the_shared_branch_holds_a_run_once_it_holds_a_later_run_that_went_on_in_its_files(cli, project: Path):
+    """One squash of the upper branch carries both, with later edits of the lower one's files: merging the lower commit
+    alone no longer changes nothing, and its work is held all the same. Until then it is not."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    changed(cli, project, "t2", {"t1.txt": "t1\nand more\n", "test_t1.py": "import pathlib\nassert 'more' in pathlib.Path('t1.txt').read_text()\n"})
+    lower = runs.load(ctx(project), "t1")
+    assert not unmerged.work(ctx(project), lower)["merged"]
+    git(project, "switch", "-q", "dev")
+    git(project, "merge", "-q", "--squash", "factory/t2")
+    git(project, "commit", "-qm", "t1 and t2 as one")
+    git(project, "branch", "-q", "-D", "factory/t1", "factory/t2")
+    assert not unmerged.merged(ctx(project), "dev", unmerged.work(ctx(project), lower)["commit"])
+    assert unmerged.work(ctx(project), lower)["merged"]
+    begun = fast_lane(cli, project, "t3")
+    assert (begun["base_sha"], begun.get("builds_on")) == (git(project, "rev-parse", "dev"), None)
+
+
+def test_a_later_run_that_is_not_merged_makes_nothing_held(cli, project: Path):
+    """The wrong reading to keep out: the upper run exists, and the shared branch holds neither."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    changed(cli, project, "t2", {"t2.txt": "t2\n", "test_t2.py": "import pathlib\nassert pathlib.Path('t2.txt').is_file()\n"})
+    write(project, {"README.md": "something else\n"})
+    assert not unmerged.work(ctx(project), runs.load(ctx(project), "t1"))["merged"]
+    assert fast_lane(cli, project, "t3")["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}, {"ticket": "t2", "branch": "factory/t2"}]
+
+
+@pytest.mark.parametrize("how", ["not merged", "fast-forward", "merge commit", "squash"])
+def test_seal_says_whether_the_shared_branch_holds_the_work(cli, project: Path, how: str):
+    """Verified in the evening, merged by the director, sealed the next day: the text for the director says what is so."""
+    integration(cli, project)
+    changed(cli, project, "t1", {"t1.txt": "t1\n", "test_t1.py": "import pathlib\nassert pathlib.Path('t1.txt').is_file()\n"}, seal=False)
+    if how == "fast-forward":
+        git(project, "branch", "-f", "dev", "HEAD")
+    elif how != "not merged":
+        git(project, "switch", "-q", "dev")
+        git(project, "merge", "-q", *(("--squash",) if how == "squash" else ("--no-ff", "-m", "merge t1")), "factory/t1")
+        git(project, "commit", "-qm", "t1 as one", *(() if how == "squash" else ("--allow-empty",)))
+        git(project, "switch", "-q", "factory/t1")
+    report = cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["report"]
+    said = "on branch factory/t1, not merged into dev." if how == "not merged" else "on branch factory/t1, and dev holds it already."
+    assert report["say"].endswith(said) and said in report["summary"]
