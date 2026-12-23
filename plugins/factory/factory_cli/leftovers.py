@@ -45,11 +45,10 @@ def _tree(project: Path) -> str:
 
 def _put(project: Path, tree: str, path: str) -> bool:
     """The file at path as tree has it. False when something else stands there now, which is left alone."""
-    found, target = fair_base._entry(tree, path, project), project / path
-    if found is None or (target.is_dir() and not target.is_symlink()) or fair_base._in_the_way(project, path):
+    mode, target = fair_base._entry(tree, path, project), project / path
+    if mode is None or (target.is_dir() and not target.is_symlink()) or fair_base._in_the_way(project, path):
         return False
-    mode, obj = found
-    data = binding._git(project, "cat-file", "blob", obj)
+    data = fair_base.checked_out(project, tree, path, mode)
     target.unlink(missing_ok=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     if mode == fair_base._SYMLINK:

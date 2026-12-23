@@ -103,17 +103,24 @@ def journal_dir(ctx: Context) -> Path:
     return ctx.local_state / JOURNAL
 
 
-def _entry(sha: str, path: str, project: Path) -> tuple[str, str] | None:
-    """(mode, object) of the file or link at path in sha; None when sha has none there, or a folder or a submodule."""
+def _entry(sha: str, path: str, project: Path) -> str | None:
+    """The mode of the file or link at path in sha; None when sha has none there, or a folder or a submodule."""
     out = _git(project, "ls-tree", "-z", sha, "--", path)
     for record in str(out).split("\0"):
         if not record:
             continue
         meta, name = record.split("\t", 1)
-        mode, kind, obj = meta.split(" ")
+        mode, kind, _obj = meta.split(" ")
         if name == path and kind == "blob":
-            return mode, obj
+            return mode
     return None
+
+
+def checked_out(project: Path, sha: str, path: str, mode: str) -> bytes:
+    """The file at path in sha as a checkout writes it, ends of lines and filters applied: the raw blob is not what the
+    project's tests read on the base branch. A link is its target."""
+    how = "blob" if mode == _SYMLINK else "--filters"
+    return bytes(_git(project, "cat-file", how, f"{sha}:./{path}", binary=True))
 
 
 def _is_file(path: Path) -> bool:
@@ -349,11 +356,11 @@ def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str]) -> tuple[Pa
     return folder, manifest
 
 
-def _apply(project: Path, base: dict[str, tuple[str, str]], folder: Path, manifest: dict) -> None:
+def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict) -> None:
     """The base's files in place of the change's. What the base lacks goes first, so that a folder can make room for a
     file or a link, and the other way round."""
-    for path, (mode, obj) in base.items():
-        note(folder, path, bytes(_git(project, "cat-file", "blob", obj, binary=True)), mode)
+    for path, mode in base.items():
+        note(folder, path, checked_out(project, manifest["sha"], path, mode), mode)
     for path in (entry["path"] for entry in manifest["paths"] if entry["path"] not in base and entry["existed"]):
         (project / path).unlink()
         _prune(project, (project / path).parent)
@@ -382,12 +389,12 @@ def base_view(project: Path, sha: str, files: frozenset[str]) -> Iterator[Path]:
                 if not record:
                     continue
                 meta, name = record.split("\t", 1)
-                mode, kind, obj = meta.split(" ")
+                mode, kind, _obj = meta.split(" ")
                 if kind != "blob" or mode == _SYMLINK:
                     continue
                 dest = tmp / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(bytes(_git(project, "cat-file", "blob", obj, binary=True)))
+                dest.write_bytes(checked_out(project, sha, name, mode))
         yield tmp
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

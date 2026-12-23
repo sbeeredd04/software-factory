@@ -45,6 +45,16 @@ def test_a_tracked_file_that_a_test_run_changed_is_put_back(cli, shop: Path):
     assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
 
 
+def test_a_file_goes_back_as_a_checkout_writes_it(cli, shop: Path):
+    """Byte for byte where git changes the ends of lines: put back as the raw blob, the file reads as an edit nobody
+    can commit, and seal refuses the verified change."""
+    write(shop, {".gitattributes": "*.bat text eol=crlf\n", "run.bat": "echo one\r\n", **CHANGE,
+                 "tests/test_trial.py": LEAVES.format("run.bat", "echo trial")})
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert (shop / "run.bat").read_bytes() == b"echo one\r\n" and git(shop, "status", "--short", "run.bat") == ""
+    assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
+
+
 def test_work_that_is_not_committed_yet_goes_back_as_it_was(cli, shop: Path):
     """Put back means as before the first run, not as in the last commit."""
     write(shop, CHANGE)
