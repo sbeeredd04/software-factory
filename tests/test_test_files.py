@@ -113,7 +113,7 @@ def test_a_project_in_a_folder_of_the_repository_is_verified_like_any_other(proj
     data = verified(app)
     changed = [(e["command"], e["result"], e["detail"]) for e in data["evidence"] if e["check"] == "change-test"]
     assert changed == [("python3 -m pytest -q tests/test_size.py", "pass", "base exit 1; change exit 0")], data["evidence"]
-    assert (data["verdict"], data["overturned"]) == ("pass", ["test_size no longer holds (tests/test_size.py)"])
+    assert (data["verdict"], data["overturned"]) == ("pass", ["the earlier test test_size no longer holds (tests/test_size.py)"])
 
 
 def test_a_new_helper_and_a_test_about_nothing_else_do_not_pass(project: Path):

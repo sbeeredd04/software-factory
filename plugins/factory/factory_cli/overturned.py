@@ -61,15 +61,16 @@ def _blamed(base: _Base, command: str, timeout: int, files: list[str]) -> list[s
 
 
 def _lines(units: list[str]) -> list[str]:
-    """One line for each test file or package: the tests in it that no longer hold."""
+    """One line for each test file or package: the tests in it that no longer hold. Each line is a whole sentence, as is the
+    one for a runner that names no test (found): the report numbers them among lines of other kinds."""
     found: dict[str, list[str]] = {}
     for unit in units:
         where, _, name = unit.partition("::")
         names, name = found.setdefault(where, []), name.split("[", 1)[0]
         if name and name not in names:
             names.append(name)
-    return [f"{_names(names)} no longer hold{'s' * (len(names) == 1)} ({where})" if names else f"its tests no longer load ({where})"
-            for where, names in found.items()]
+    return [f"the earlier test{'s' * (len(names) > 1)} {_names(names)} no longer hold{'s' * (len(names) == 1)} ({where})" if names
+            else f"the earlier tests no longer load ({where})" for where, names in found.items()]
 
 
 def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bool]:
