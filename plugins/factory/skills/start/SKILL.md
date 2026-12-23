@@ -86,5 +86,5 @@ line they meant and do its `next_step`; a `follow_up` ticket goes through these 
 **6. Continue.** After `done` or a park, run `factory next --session <session>`. An id: say so,
 take it from step 1 with `factory begin <id> --session <session>` and no `--ask` (begin reads
 ticket.md itself; never put ticket text on a command line). Stop at `ticket: null`
-or a ticket you handled whose phase did not change; list every ticket you touched with its
+or a ticket you handled whose phase did not change; after more than one ticket, list each with its
 phase and any open question.

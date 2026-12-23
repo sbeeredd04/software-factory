@@ -52,7 +52,7 @@ before the first edit.
 6. **Continue.** Seal's `done`: say what is different now in one to three lines, then its `report.say` as it is, no
    list of your own; an open PR or a park: `references/report.md`. Then run `factory next --session <session>` and work its ticket
    from step 1. Stop at `ticket: null` or a ticket you handled whose phase did not change,
-   then list every ticket you touched: phase, PR link and CI state, what it assumed, open question.
+   then, after more than one, list each: phase, PR link and CI state, what it assumed, open question.
 
 "Resume X", "X is answered, carry on", a moved base or a run begin did not open:
 `references/ground.md`. "Fix CI on X", "address review comments on X":
