@@ -18,7 +18,7 @@ from factory_cli.common import Context, FactoryError
 
 RETIRED = "retired"
 SHOWN = 5  # rulings the brief names
-_RULINGS = ("principle", "decision", "preference")
+RULINGS = ("principle", "decision", "preference")
 _CHECK = re.compile(r"(?:^regress |/tickets/)([^/]+)/(examples/.+)$")  # a frozen example as verify names it
 
 
@@ -53,7 +53,7 @@ def _newer(ctx: Context, record: dict | None) -> list[dict]:
     long it has been on record, then those made after the run began, the latest first."""
     began = ((record or {}).get("history") or [{}])[0].get("at", "")
     struck = set(assume.struck(record).values())
-    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in _RULINGS]
+    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in RULINGS]
     return ([entry for entry in rulings if entry.get("text") in struck]
             + [entry for entry in rulings if entry.get("text") not in struck and entry.get("at", "") >= began][::-1])
 

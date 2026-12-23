@@ -164,6 +164,58 @@ def test_a_rule_that_another_struck_line_rests_on_stays_in_force(cli, project: P
     assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == [RULE, "Eight percent less"]
 
 
+def in_force(cli, project: Path) -> list[str]:
+    return [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]]
+
+
+@pytest.mark.parametrize("kind", ["principle", "decision", "preference"])
+def test_a_ruling_the_director_made_otherwise_outlives_a_corrected_strike(cli, project: Path, kind: str):
+    """strike only found it by its words. Putting one line of one run right does not repeal it, and the answer says so."""
+    decided(cli, project, ONE)
+    assert cli(project, "intent", "append", "--type", kind, "--text", RULE)[1]["id"] == "I1"
+    assert strike(project, 1)[1]["entry"] == "I1"
+    said = strike(project, 1, "Eight percent less")[1]
+    assert (said["entry"], said["supersedes"], said["stays"]) == ("I2", [], ["I1"])
+    assert in_force(cli, project) == [RULE, "Eight percent less"]
+    said = strike(project, 1, "Five percent less")[1]
+    assert (said["entry"], said["supersedes"], said["stays"]) == ("I3", ["I2"], ["I1"])
+    assert strike(project, 1)[1]["supersedes"] == ["I3"]
+    assert in_force(cli, project) == [RULE, RULE]
+
+
+def test_a_note_with_the_words_of_the_rule_is_no_ruling(cli, project: Path):
+    """An example gives way to a ruling only, so the rework needs one."""
+    decided(cli, project, ONE)
+    assert cli(project, "intent", "append", "--type", "note", "--text", RULE)[1]["id"] == "I1"
+    assert strike(project, 1)[1]["entry"] == "I2"
+
+
+def test_a_rule_that_a_struck_line_of_another_run_rests_on_stays_in_force(cli, project: Path):
+    decided(cli, project, ONE)
+    fast_lane(cli, project, "t2")
+    assert cli(project, "assume", "t2", "--session", "h1", "--text", TWO, env=HOST)[0] == 0
+    strike(project, 1)
+    assert strike(project, 1, ticket="t2")[1]["entry"] == "I1"
+    assert strike(project, 1, "Eight percent less")[1]["stays"] == ["I1"]
+    assert in_force(cli, project) == [RULE, "Eight percent less"]
+
+
+def test_a_corrected_strike_finds_its_rule_under_another_number(cli, project: Path):
+    """An entry that no commit has gets the next free id on a branch whose log has grown."""
+    decided(cli, project, ONE)
+    git(project, "switch", "-q", "dev")
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Files end in a newline")[0] == 0
+    git(project, "add", ".factory/intent")
+    git(project, "commit", "-qm", "chore: intent")
+    git(project, "switch", "-q", "factory/t1")
+    strike(project, 1)
+    git(project, "branch", "-q", "-f", "factory/t1-fix-1", "dev")
+    code, begun, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2", "--branch", "factory/t1-fix-1", env=HOST)
+    assert code == 0, begun
+    assert [entry["id"] for entry in cli(project, "intent", "show")[1]["active"]] == ["I1", "I2"]
+    assert strike(project, 1, "Eight percent less")[1]["supersedes"] == ["I2"]
+
+
 def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     """The pass before the strike saw the old decision. Verify runs again even when the patch is the same, and the text for the
     director then shows the struck line under its number with what holds instead."""
