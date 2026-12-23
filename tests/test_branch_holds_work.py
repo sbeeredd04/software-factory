@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from conftest import git
 from test_lean import SESSION, TICKET
 from test_seal_completes import built, history, seal, verify
@@ -69,6 +70,20 @@ def test_begin_does_not_carry_the_loose_edits_of_an_open_run_into_the_next(cli, 
     assert git(project, "branch", "--show-current") == "factory/t1" and not (project / ".factory/runs/t2.json").exists()
 
 
+@pytest.mark.parametrize("sealed", [False, True])
+def test_begin_does_not_carry_loose_edits_off_a_verified_runs_branch_either(cli, project: Path, sealed: bool):
+    """A pass commits nothing, so the loose file may be the work that passed: taken along it would earn the next ticket its
+    pass and be lost to its own. After the seal nothing tells whose it is, so begin asks there too."""
+    built(cli, project)
+    if sealed:
+        assert verify(cli, project)[1]["verdict"] == "pass" and seal(cli, project)[1]["phase"] == "done"
+    (project / "more.txt").write_text("new\n", encoding="utf-8")
+    assert sealed or verify(cli, project)[1]["verdict"] == "pass"
+    code, data = begin_next(cli, project)
+    assert (code, data["error"]["code"]) == (1, "uncommitted") and "more.txt" in data["error"]["message"]
+    assert git(project, "branch", "--show-current") == "factory/t1" and not (project / ".factory/runs/t2.json").exists()
+
+
 def test_byte_code_on_an_open_runs_branch_does_not_stop_the_next_begin(cli, project: Path):
     built(cli, project)
     (project / "__pycache__").mkdir()
@@ -77,7 +92,7 @@ def test_byte_code_on_an_open_runs_branch_does_not_stop_the_next_begin(cli, proj
 
 
 def test_begin_leaves_the_users_own_files_in_the_tree(cli, project: Path):
-    """Loose files stop begin only on the branch of a run that is still open."""
+    """Loose files stop begin only on the branch of another run."""
     from test_lean import begin, setup_committed
     setup_committed(cli, project)
     (project / "notes.txt").write_text("mine\n", encoding="utf-8")

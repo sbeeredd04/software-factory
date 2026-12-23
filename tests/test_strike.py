@@ -125,7 +125,8 @@ def test_unmerged_work_is_taken_back_on_its_branch_whatever_is_checked_out(cli, 
 
 @pytest.mark.parametrize("here", ["dev", "factory/t1", "factory/t2", "feat/x"])
 def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, tmp_path: Path, here: str):
-    """strike asks the remote. The tree holds the work whatever is checked out, with a change of the director's own in it too."""
+    """strike asks the remote. The tree holds the work whatever is checked out, with a change of the director's own in it too
+    where no run's branch is checked out."""
     decided(cli, project, ONE)
     recorded(cli, project)
     merged = merged_on_the_server(project, tmp_path)
@@ -137,13 +138,13 @@ def test_work_merged_on_the_server_is_taken_back_from_there(cli, project: Path, 
         git(project, "switch", "-q", *(["-c"] if here == "feat/x" else []), here)
     (project / "a.txt").write_text("the director's\n", encoding="utf-8")
     step = strike(project, 1)[1]["next_step"]
-    if here == "factory/t2":  # t2 is open there, so a loose file may be its work: begin takes none along
+    if here.startswith("factory/"):  # a run's branch, so a loose file may be that run's work: begin takes none along
         assert cli(project, *step.split()[1:], env=HOST)[1]["error"]["code"] == "uncommitted"
         git(project, "add", "a.txt")
-        git(project, "commit", "-q", "-m", "wip: t2")
+        git(project, "commit", "-q", "-m", "wip")
     begun = reworked(cli, project, step)
     assert (begun["branch"], begun["base_sha"]) == ("factory/t1-fix-1", merged)
-    assert here == "factory/t2" or (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
+    assert here.startswith("factory/") or (project / "a.txt").read_text(encoding="utf-8") == "the director's\n"
 
 
 def test_a_line_struck_again_has_one_rule_the_last(cli, project: Path):

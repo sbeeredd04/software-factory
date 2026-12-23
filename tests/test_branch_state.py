@@ -324,6 +324,7 @@ def test_rules_no_commit_has_go_along_where_the_log_has_grown_too(cli, project):
 
 def test_a_switch_that_something_else_stops_leaves_the_rules_as_they_were(cli, project):
     logs_grown_apart(cli, project)
+    git(project, "switch", "-q", "-c", "feat/x")  # no run's branch: on one, begin refuses a loose file before it switches
     (project / "a.txt").write_text("the director's\n", encoding="utf-8")
 
     def seen() -> list:
@@ -331,10 +332,11 @@ def test_a_switch_that_something_else_stops_leaves_the_rules_as_they_were(cli, p
         return [git(project, "status", "--porcelain", "--", folder.as_posix())] + [path.read_bytes() for path in sorted(folder.iterdir())]
 
     before = seen()
-    code, data, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2.", env=HOST)
+    place = ("--branch", "factory/t2", "--base-sha", git(project, "rev-parse", "dev"))
+    code, data, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2.", *place, env=HOST)
     assert (code, data["error"]["code"]) == (1, "git_failed") and "a.txt" in data["error"]["message"]
     assert "log.jsonl" not in data["error"]["message"]
-    assert seen() == before and git(project, "branch", "--show-current") == "factory/t1"
+    assert seen() == before and git(project, "branch", "--show-current") == "feat/x"
 
 
 def test_the_report_names_the_branch_and_the_unmerged_work_it_holds(cli, project):

@@ -154,16 +154,15 @@ def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
 
 
 def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
-    """Refuse to leave the branch of another run that is still open with its loose edits in the tree: git would take
-    them along, and this run would answer for work nobody verified. Anywhere else the tree is the user's own."""
+    """Refuse to leave another run's branch with loose edits in the tree: git would take them along, and this run would
+    answer for work that is not its own. The phase of that run does not tell whose they are: a pass commits nothing.
+    Anywhere else the tree is the user's own."""
     here = _current_branch(ctx.project)
-    open_run = None if here == to else unmerged.on(ctx, ticket, here)
-    if open_run is None or open_run["phase"] in (*unmerged.VERIFIED, "closed"):
-        return
-    loose = seal.loose(ctx)
+    other = None if here == to else unmerged.on(ctx, ticket, here)
+    loose = seal.loose(ctx) if other else []
     if loose:
-        raise FactoryError("uncommitted", f"run '{open_run['ticket']}' is open on {here or open_run['branch']} and the tree holds uncommitted work: "
-                           f"{', '.join(loose[:5])}. Commit it there, or put it away, then factory begin {ticket} again")
+        raise FactoryError("uncommitted", f"{here or other['branch']} is the branch of run '{other['ticket']}' and the tree holds uncommitted "
+                           f"work: {', '.join(loose[:5])}. Commit it there, or put it away, then factory begin {ticket} again")
 
 
 def _left_behind(ctx: Context, was_on: str | None, head: str, branch: str, base_sha: str) -> dict | None:
