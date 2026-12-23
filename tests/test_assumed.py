@@ -83,10 +83,10 @@ def test_the_trailers_stay_the_last_lines_of_the_pull_request(cli, project: Path
     assert body(tmp_path).splitlines()[-2:] == data["trailers"]
 
 
-def test_a_pull_request_with_nothing_assumed_holds_only_the_trailers(cli, project: Path, tmp_path: Path):
+def test_a_pull_request_with_nothing_assumed_says_what_was_checked(cli, project: Path, tmp_path: Path):
     lane, env = remote_lane(cli, project, tmp_path, GREEN)
     data = remote_land(cli, lane, env)[1]
-    assert body(tmp_path).splitlines() == data["trailers"]
+    assert body(tmp_path).splitlines() == ["Checked: a test fails without the change and passes with it.", "", *data["trailers"]]
 
 
 def assumed(cli, project: Path, *args: str):
@@ -142,7 +142,7 @@ def test_what_a_pull_request_says_is_plain_text(cli, project: Path, tmp_path: Pa
 @pytest.mark.parametrize("before", ["", "/mnt/c", "vscode://file", "file://", "("])
 def test_a_home_folder_is_shortened_wherever_it_is_mounted(before: str):
     folder = "/".join(("", "Users", "ana"))
-    said = assume_module._plain(f"runs in {before}{folder}/shop")
+    said = assume_module.plain(f"runs in {before}{folder}/shop")
     assert "ana" not in said and said.endswith("\\~/shop")
 
 

@@ -131,7 +131,7 @@ def sentence(record: dict) -> str:
     return said + (" The director changes one by striking its number." if lines(record) else "")
 
 
-def _plain(text: str) -> str:
+def plain(text: str) -> str:
     """The words as they are, with nothing GitHub acts on: no markup, nobody named, no issue linked or closed (a
     zero-width space breaks those, as Renovate's release notes do), and no home folder."""
     words = _HOME.sub(r"\1~", text.replace(str(Path.home()), "~"))
@@ -142,11 +142,11 @@ def paragraphs(record: dict) -> list[str]:
     """The lines a pull request body opens with; none when the run decided nothing alone."""
     body: list[str] = []
     for part, (_, name) in PARTS.items():
-        found = [f"{line['n']}. {_plain(line['text'])}" for line in lines(record) if line["part"] == part]
+        found = [f"{line['n']}. {plain(line['text'])}" for line in lines(record) if line["part"] == part]
         body += [name, "", *found, ""] if found else []
     body += ["The director changes one by striking its number, in a review or in a session.", ""] if body else []
     body += ["Limits this change adds: not listed. Verify asked for the list and none was recorded.", ""] * missing(record)
-    body += [part for said in instead_of_a_test(record) for part in (f"No test covers this change: {_plain(said['text'])}.", "")]
+    body += [part for said in instead_of_a_test(record) for part in (f"No test covers this change: {plain(said['text'])}.", "")]
     return body + ["Earlier tests this change overturns: not compared, because a test run did not finish.", ""] * uncompared(record)
 
 

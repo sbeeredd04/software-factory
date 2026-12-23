@@ -230,7 +230,8 @@ def test_a_pull_request_lists_limits_under_their_own_heading(cli, project: Path,
     data = remote_land(cli, lane, env)[1]
     assert body(tmp_path).splitlines() == [
         "Limits this change adds:", "", f"1. {CAP}", "",
-        "The director changes one by striking its number, in a review or in a session.", "", *data["trailers"]]
+        "The director changes one by striking its number, in a review or in a session.", "",
+        "Checked: a test fails without the change and passes with it.", "", *data["trailers"]]
 
 
 def test_assumed_lists_limits_apart(cli, project: Path):

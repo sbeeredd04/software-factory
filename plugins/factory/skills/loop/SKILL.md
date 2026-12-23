@@ -49,7 +49,7 @@ before the first edit.
    phase `build` is a merged-tree failure (`git merge <integration branch>` in the lane, fix,
    commit, verify); `parked` is a conflict. A remote leaves `integrate`:
    `references/integrate.md`.
-6. **Continue.** Seal's `done`: say its `report.summary` whole with the numbers it gives, no numbered
+6. **Continue.** Seal's `done`: say what is different now in one to three lines, then its `report.say` as it is, no
    list of your own; an open PR or a park: `references/report.md`. Then run `factory next --session <session>` and work its ticket
    from step 1. Stop at `ticket: null` or a ticket you handled whose phase did not change,
    then list every ticket you touched: phase, PR link and CI state, what it assumed, open question.

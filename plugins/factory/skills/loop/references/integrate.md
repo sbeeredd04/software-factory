@@ -40,11 +40,9 @@ Tier `medium` or `high` with commits a reviewer reads apart: invoke `factory:sta
    <number> --body-file -` the same way. Never a body in double quotes.
    When seal's `report.builds_on` names a ticket whose pull request is still open, `--base` is that
    ticket's branch and the body says so; merged: `gh pr edit <number> --base <integration_branch>`.
-3. Body: what the change does, what the run assumed, the limits it adds and the earlier tests it
-   overturns (seal's `report.assumptions`, `report.limits` and `report.overturned`, a line each, with
-   no `@name`, `#number` or link that GitHub would act on), ticket id, intent version, tier,
-   verdict evidence in short; no secrets or home paths; end with seal's `report.trailers` lines
-   (`Factory-Verify`, `Factory-Feature`) as they are.
+3. Body: what the change does, in one to three lines with no secrets or home paths, a blank line, then seal's
+   `report.body` as it is: the numbered list, what was checked and the `Factory-` trailers, with nothing in it that
+   GitHub acts on.
 4. `gh pr checks <number>` once: `passing`, `pending` (fine) or `failing` (report it).
 
 A push or `gh pr create` with no clear result: check `git ls-remote origin <branch>` and

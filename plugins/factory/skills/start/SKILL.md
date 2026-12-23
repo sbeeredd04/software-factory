@@ -51,7 +51,8 @@ it. Read the ask, docs and code.
 - Never ask about the factory itself.
 
 **3. Sweep (before the first edit).** Grep for functions that read or write the records the
-ask changes; make the new rule hold in each or say why not, as "also: <function>, <decision>". A contract the repo states (docs, types, tests) beats your reading.
+ask changes; make the new rule hold in each or say why not, as "also: <function>, <decision>" lines in the commit message.
+A contract the repo states (docs, types, tests) beats your reading.
 
 **4. Build** as you judge best, with the project's verification recipe (write one when the
 change shows only in a running app), feature map (test every feature shared code reaches),
@@ -75,8 +76,9 @@ of the changed code that passes before and after. On begin's branch:
 - Else: report the question from `factory run show <id>`, then `factory run release <id>
   --session <session>`.
 
-Only verify's verdict means done. Report seal's `report.summary` whole with the numbers it gives, no
-numbered list of your own, "also:" lines, inconclusive checks, what is open. The director says a listed number
+Only verify's verdict means done. Then one short message: what is different now and how to see it, in one to
+three lines; seal's `report.say` as it is, once, and no list of your own; last what only the director can settle, such as
+sources that disagree. Leave out what they agreed to, what stayed as it was and the factory's own records. The director says a listed number
 is wrong, now or in a later session: `factory strike <id> <n> --session <session> <<'TEXT'`, on the
 next line the rule that holds instead, fit to publish, then `TEXT`. Check that `struck` is the
 line they meant and do its `next_step`; a `follow_up` ticket goes through these steps from step 2.

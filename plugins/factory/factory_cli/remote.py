@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    assume, authority, autopilot, claims, config, land_approve, pr_tend, project, runs, secret_paths,
+    authority, autopilot, claims, config, land_approve, pr_tend, project, runs, say, secret_paths,
 )
 from factory_cli.common import Context, FactoryError
 
@@ -89,10 +89,11 @@ def _push(lane: Path, branch: str) -> None:
                            f"{_said(proc)}")
 
 
-def _pull_request(lane: Path, plan: dict, record: dict) -> int:
+def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
     """The open pull request from the run's branch into the integration branch, else the one merged at the
-    lane head, else a new one: a pull request merged at an older head does not hold this head. A new one opens
-    with what the run assumed and the limits it adds, and ends with the trailers."""
+    lane head, else a new one: a pull request merged at an older head does not hold this head. A new one says
+    what the run decided alone and what was checked, and ends with the trailers."""
+    lane = ctx.project
     listed = _gh(lane, "pr", "list", "--head", plan["branch"], "--base", plan["into"], "--state", "all",
                  "--json", "number,state,headRefOid")
     try:
@@ -108,7 +109,7 @@ def _pull_request(lane: Path, plan: dict, record: dict) -> int:
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
                "--title", f"{record['ticket']}: {subject}",
-               "--body", "\n".join([*assume.paragraphs(record), *plan["trailers"]]))
+               "--body", say.body(ctx, record, plan["trailers"]))
     number = re.search(r"/pull/(\d+)", made.stdout)
     if made.returncode != 0 or not number:
         raise FactoryError("gh_failed", f"gh pr create failed: {_said(made)}")
@@ -247,7 +248,7 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     lane, head, into = ctx.project, plan["head"], plan["into"]
     _refuse_secrets(lane, into, head)
     _push(lane, plan["branch"])
-    plan["pr"] = _pull_request(lane, plan, runs.load(ctx, ticket) or {"ticket": ticket})
+    plan["pr"] = _pull_request(ctx, plan, runs.load(ctx, ticket) or {"ticket": ticket})
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:
         runs.log_event(ctx, ticket, session, "pr_opened", {"pr": plan["pr"], "lane_head": head})
     tip = _remote_tip(lane, into)

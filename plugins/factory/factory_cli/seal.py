@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from factory_cli import assume, binding, findings, land, land_approve, runs, trailers, unmerged
+from factory_cli import assume, binding, findings, land, land_approve, runs, say, trailers, unmerged
 from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
 
@@ -63,7 +63,13 @@ def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dic
         "into": unmerged.target(ctx) if remote and not lane else None,
         "remote": remote,
         "summary": summary,
+        "say": say.text(ctx, record, "" if lane else _where(ctx, record, builds_on).strip()),
     }
+
+
+def _kept(report: dict) -> dict:
+    """The report as the run keeps it: the texts made from it are made again when somebody needs them."""
+    return {key: value for key, value in report.items() if key not in ("say", "body")}
 
 
 def seal(ctx: Context, ticket: str, session: str) -> dict:
@@ -80,10 +86,12 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     if runs.lane_run(ctx, record):
         report = _report(ctx, record, remote, lane=True)
         if remote and land_approve.remote_only(ctx, ticket):  # unattended landing is remote-only
-            runs.log_event(ctx, ticket, session, "report", report)
+            runs.log_event(ctx, ticket, session, "report", _kept(report))
             landing = land_remote.land(ctx, ticket, session)
         else:
-            landing = land.land(ctx, ticket, session, report=report)
+            landing = land.land(ctx, ticket, session, report=_kept(report))
+        if landing["landed"]:
+            report["say"] += f"\nMerged into {landing['into']}."
         return {
             "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
             "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
@@ -92,7 +100,9 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     findings.refuse_open(record)
     report = _report(ctx, record, remote)
     report["trailers"] = trailers.lines(ctx, record)
-    runs.log_event(ctx, ticket, session, "report", report)
+    if remote:
+        report["body"] = say.body(ctx, record, report["trailers"])
+    runs.log_event(ctx, ticket, session, "report", _kept(report))
     phase = "integrate"
     if not remote:
         runs.advance(ctx, ticket, "report", session, report["summary"], None)
