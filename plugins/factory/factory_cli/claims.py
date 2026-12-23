@@ -109,6 +109,13 @@ def label(lock: dict | None, me: str | None) -> str | None:
     return str(lock["session"]) if lock and me and lock.get("host_session") == me and lock.get("session") else None
 
 
+def labels(folder: Path, me: str) -> dict[str, str]:
+    """{ticket: the --session value} of every claim that the Claude Code session me made."""
+    found = {path.name[: -len(".lock")]: label(read_lock(folder, path.name[: -len(".lock")]), me)
+             for path in sorted(folder.glob("[!.]*.lock"))}
+    return {ticket: name for ticket, name in found.items() if name}
+
+
 def refusal(lock: dict, ticket: str, session: str) -> FactoryError:
     """Whose the claim is, and what this session can do: pass the name it claimed under, take over what ran out, or work elsewhere."""
     until, me = lock["lease_until"], shlex.quote(session)
