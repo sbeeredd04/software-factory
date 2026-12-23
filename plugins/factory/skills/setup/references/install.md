@@ -47,12 +47,12 @@ It prints `{"error": {"code", "message"}}` and exits 1.
 `.factory/overrides.toml`, `.factory/installed.json`, `.factory/intent/`, `.factory/.gitignore`
 and `.claude/settings.json` belong in git. Verify holds a change that touches the settings or the
 overrides for a person, so while they are uncommitted `factory begin` refuses
-(`setup_uncommitted`). `factory setup --commit` commits exactly these files, once, as
-`chore(factory): set up`, also as the first commit of an empty repository. Say which branch it is on
-and that nothing was pushed.
+(`setup_uncommitted`). `factory setup --commit` commits exactly these files as
+`chore(factory): set up`, also as the first commit of an empty repository, and again after
+`factory config set-checks`. Say which branch it is on and that nothing was pushed.
 
-- `committed.files` empty: already committed, or ignored by git. A later change to these files is
-  the director's to approve; do not work around that.
+- `committed.files` empty: already committed, or ignored by git. A change to these files inside a
+  run is the director's to approve; do not work around that.
 - `no_commit`: the project's own files are in no commit yet. Ask the director to commit the project
   as it is, then run it again.
 - `not_setups`: the named file also holds the director's own uncommitted lines. Show them and ask

@@ -31,7 +31,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, leftovers, overturned, planted,
-    principle_checks, profile, proof, quick_suite, retire, runs, tickets, tier, unmerged, verify_scope,
+    principle_checks, profile, proof, quick_suite, retire, runs, setup_commit, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import item, run_shell  # noqa: F401 (item: regress reads verify_run.item)
@@ -261,7 +261,8 @@ def _base_run(key: str, command: str, tree: Path, timeout: int, env: dict[str, s
 
 def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
     """A diff that touches a protected path parks for approval. Size alone never parks."""
-    question = f"The diff touches a protected path ({'; '.join(reasons)[:400]}). Approve the change, or say to rescope."
+    question = (f"The diff touches a protected path ({'; '.join(reasons)[:400]}). Approve the change, or say to rescope."
+                + setup_commit.for_good(ctx))
     record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff", question)
     return {
         "brief": park_brief(ticket, session, question), "ticket": ticket, "session": session,

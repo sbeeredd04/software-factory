@@ -150,7 +150,7 @@ def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     if before is None:
         return unmerged.newest(ctx, branch, head)
     apart = project.unattended(ctx) and land_approve.has_remote(ctx) and before["ticket"] not in after
-    return unmerged.start(ctx, before, apart)
+    return setup_commit.beyond(ctx, unmerged.start(ctx, before, apart), head)
 
 
 def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
