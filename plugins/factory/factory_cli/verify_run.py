@@ -293,7 +293,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             "wrong_phase",
             f"run '{ticket}' is in {record['phase']}; factory verify runs from build, after the edit",
         )
-    unmerged.require_own(ctx, record, proof._changed(ctx.project, "HEAD"))
+    unmerged.require_own(ctx, record, proof._changed(ctx.project, "HEAD"), session)
     locked = _lock_item(ctx, ticket)
     if again:  # every question that can refuse is answered: only now the pass goes, and a refusal changes nothing
         record = runs.advance(ctx, ticket, "build", session, again, None)

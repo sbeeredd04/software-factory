@@ -28,6 +28,7 @@ with `--lane` only when the director names one.
   begin there.
 - `setup_uncommitted`, or `no_commit` in an empty repository: `factory setup --commit`, then begin once more.
 - Any other refusal says what to do: do it, then begin once more. What it leaves to the director, ask them.
+- `goes_on_from`: the branch came with commits of another checkout, which this run does not check. Say so in the last message.
 - Phase `plan`: steps 2 and 3, then invoke `factory:loop` with the id and session, then
   step 6. Phase `build`: step 2. Any other phase: report it and its question from
   `factory run show <id>`, step 6.

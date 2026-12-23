@@ -481,7 +481,7 @@ def test_a_branch_that_is_gone_is_put_back_on_the_commit_that_passed(cli, projec
 
 def test_verify_names_the_commit_that_passed_when_the_branch_was_put_on_the_shared_one(cli, project, tmp_path):
     """dev holds the work as a squash, and the branch was made again at dev: nothing is left to judge there. The work did
-    pass, so the refusal says where, and from there it passes again."""
+    pass, so the refusal says where and which command ends it from there: the refusal took nothing from the run."""
     lane, env, head = waiting_for_its_check(cli, project, tmp_path)
     git(project, "merge", "-q", "--squash", "factory/t1")
     git(project, "commit", "-q", "-m", "t1 as one")
@@ -493,6 +493,6 @@ def test_verify_names_the_commit_that_passed_when_the_branch_was_put_on_the_shar
     git(project, "switch", "-q", "-c", "factory/t1")
     code, data, _ = cli(project, "verify", "t1", "--session", "t1", "--timeout", "30")
     assert (code, data["error"]["code"]) == (1, "already_merged"), data
-    assert f"git switch -C factory/t1 {head[:12]}" in data["error"]["message"] and "no pass can be earned" not in data["error"]["message"]
+    assert f"git switch -C factory/t1 {head[:12]}, then factory land t1 --session t1" in data["error"]["message"]
     git(project, "switch", "-q", "-C", "factory/t1", head[:12])
-    assert cli(project, "verify", "t1", "--session", "t1", "--timeout", "30")[1]["verdict"] == "pass"
+    assert remote_land(cli, project, env)[1]["check"] == "pending"

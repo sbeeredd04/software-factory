@@ -379,7 +379,7 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     return start
 
 
-def require_own(ctx: Context, record: dict, changed: list[str]) -> None:
+def require_own(ctx: Context, record: dict, changed: list[str], session: str) -> None:
     """Refuse to judge a run of which nothing is left to tell apart: a shared branch holds every commit of its branch, and
     the tree adds no change. Which of the two took the other's commits git does not record, and own_start reads it the
     strict way, as the run's branch taking them in, so none of them is the run's."""
@@ -389,9 +389,14 @@ def require_own(ctx: Context, record: dict, changed: list[str]) -> None:
         return
     name = where.removeprefix("refs/heads/").removeprefix("refs/remotes/")
     at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit) and not holds(ctx, where, commit)), None)
-    step = (f"The run passed at {at[:12]}, which {mine} has left: git switch -C {mine} {at[:12]}, then factory verify {ticket} again" if at else
-            f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
-            f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
+    if at:
+        from factory_cli import ending  # it imports this module
+        stands = record.get("phase") == "integrate" and at == bound(record)[-1] and not assume.unheld(record)
+        then = ending.command(ctx, record, session) if stands else f"factory verify {ticket} --session {session}"
+        step = f"The run passed at {at[:12]}, which {mine} has left: git switch -C {mine} {at[:12]}, then {then}"
+    else:
+        step = (f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
+                f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
     raise FactoryError("already_merged", f"{name} holds every commit of {mine} and the tree adds no change, so nothing of run "
                        f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. {step}")
 
