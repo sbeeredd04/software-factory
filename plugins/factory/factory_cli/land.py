@@ -121,7 +121,7 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
-    _refuse_kernel_state(ctx.project, tip or into, head, ticket)  # the tip: the branch may be on the remote only
+    _refuse_kernel_state(ctx, record, tip or into, head)  # the tip: the branch may be on the remote only
     bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
     assume.refuse_struck(record)
@@ -129,17 +129,24 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
             "trailers": trailers.lines(ctx, record, head)}
 
 
-def _refuse_kernel_state(lane: Path, into: str, head: str, ticket: str) -> None:
-    """Refuse a lane whose commits change the director's grants, kernel state or another run's record,
-    which the merge would carry into the integration branch."""
-    changed = _out(lane, "diff", "--name-only", "--no-renames", f"{into}...{head}").splitlines()
-    own = f".factory/runs/{ticket}.json"
-    hits = [path for path in changed if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])
+def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> None:
+    """Refuse a lane that would bring a change of the director's grants, kernel state or another run's record into the
+    integration branch, when this run made it or a verified one that it builds on. What into lacks and the director committed
+    elsewhere, such as on the branch the lane was cut from, is not the lane's."""
+    lane, own = ctx.project, f".factory/runs/{record['ticket']}.json"
+    brought = _out(lane, "diff", "--name-only", "--no-renames", f"{into}...{head}").splitlines()
+    hits = [path for path in brought if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])
             or (path.startswith(".factory/runs/") and path != own)]
+    if not hits:
+        return
+    below = [(runs.load(ctx, held["ticket"]) or {}, held["branch"]) for held in unmerged.held(ctx, record["ticket"], head)]
+    made = {path for run, tip in ((record, head), *below) for path in
+            _out(lane, "diff", "--name-only", "--no-renames", unmerged.own_start(ctx, run, tip), tip).splitlines()}
+    hits = [path for path in hits if path in made]
     if hits:
         raise FactoryError("kernel_state_in_lane", (
             f"the lane's commits change files that are the director's or the kernel's: {', '.join(hits[:5])}; "
-            "take those changes out of the lane's commits, then land again"))
+            f"take those changes out of the lane's commits, then run factory verify {record['ticket']} and land again"))
 
 
 def _recover(ctx: Context, target: Path) -> str | None:
