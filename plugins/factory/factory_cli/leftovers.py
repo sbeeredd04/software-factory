@@ -69,20 +69,18 @@ def _settle(ctx: Context, before: str) -> list[dict]:
     project, after = ctx.project, _tree(ctx.project)
     listed = binding._git(project, "diff-tree", "-r", "--no-renames", "--relative", "-z", "--name-status", before, after)
     fields = listed.decode("utf-8", "surrogateescape").split("\0")
-    made = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"}
+    gone = {path for status, path in zip(fields[0::2], fields[1::2]) if status == "A"}
     changed = {path for status, path in zip(fields[0::2], fields[1::2]) if status != "A"}
-    if made or (project / untracked.LEFT).is_file():
-        untracked.leave(project, sorted(made))
-    stay = untracked.left_by_runs(project)
-    for path in made - stay:  # tracked, and gone before the first run: the change removes it
+    for path in gone:  # tracked, and gone before the first run: the change removes it
         (project / path).unlink(missing_ok=True)
     back = {path for path in changed if _put(project, before, path)}
+    stay = untracked.noted(project)
     found = []
     if changed - back:
         found.append(item(CHECK, "", "error", f"could not put back {_named(sorted(changed - back))}, which a run of this gate "
                           "changed; put it back by hand and verify again"))
-    said = [f"put back {_named(sorted(back | made - stay))}, which a run of this gate had changed; as the run left it: "
-            f"git show {after[:12]}:<path>"] if back | made - stay else []
+    said = [f"put back {_named(sorted(back | gone))}, which a run of this gate had changed; as the run left it: "
+            f"git show {after[:12]}:<path>"] if back | gone else []
     if stay:
         said.append(f"{_named(sorted(stay))} is from a run of this gate and no part of the change; name it in .gitignore, "
                     "or git add it when it belongs to the change")
@@ -92,6 +90,7 @@ def _settle(ctx: Context, before: str) -> list[dict]:
 @contextmanager
 def watched(ctx: Context, evidence: list[dict]) -> Iterator[None]:
     """The block runs the gate's commands. On the way out, also after an interrupt, the tree is the change again."""
+    untracked.watch(ctx.project)
     before = _tree(ctx.project)
     try:
         yield

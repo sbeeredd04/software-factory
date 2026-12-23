@@ -94,6 +94,23 @@ def test_a_file_that_a_test_run_made_stays_and_is_in_no_patch(cli, project: Path
     assert "report.txt" not in git(project, "ls-tree", "-r", "--name-only", "dev")
 
 
+def test_a_file_from_an_earlier_verify_is_not_on_the_base_side(cli, tmp_path: Path):
+    """The base side holds nothing that the changed code wrote in an earlier verify. With it there, the test that
+    needs the file passes on the base too, and a right change fails until the run parks."""
+    shop = repository(tmp_path / "p", "main")
+    write(shop, {"main.py": "def run():\n    pass\n"})
+    set_up(cli, shop)
+    assert begin(cli, shop)[0] == 0
+    writes = "from pathlib import Path\n\n\ndef run():\n    Path('prices.csv').write_text('1,100')\n"
+    needs = "from pathlib import Path\n\nimport main\n\n\ndef test_run():\n    main.run()\n    assert Path('prices.csv').is_file()\n"
+    write(shop, {"main.py": writes, "tests/test_main.py": needs, "tests/test_slip.py": "def test_slip():\n    assert 0\n"})
+    assert cli(shop, "verify", "t1", "--session", "s")[1]["verdict"] == "fail" and (shop / "prices.csv").is_file()
+    write(shop, {"tests/test_slip.py": "def test_slip():\n    assert 1\n"})
+    data = cli(shop, "verify", "t1", "--session", "s")[1]
+    assert data["verdict"] == "pass", data["evidence"]
+    assert (shop / "prices.csv").read_text() == "1,100"
+
+
 def test_a_file_from_a_test_run_becomes_the_agents_once_git_tracks_it(cli, shop: Path):
     """Each pass names the file, also a later one that finds it there already. git add ends that."""
     write(shop, {**CHANGE, "tests/test_report.py": LEAVES.format("report.txt", "ok")})

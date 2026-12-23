@@ -443,7 +443,8 @@ def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[
     """The project with paths put back to their content at sha; restored on the way out, always."""
     base = {path: found for path in paths if (found := _entry(sha, path, ctx.project))}
     obstacles = {more for path in base for more in _obstacles(ctx.project, path)}
-    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles})) as (folder, manifest):
+    left = untracked.left_by_runs(ctx.project)  # what the change side wrote in an earlier run is not the base's
+    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles, *left})) as (folder, manifest):
         _apply(ctx.project, base, folder, manifest)
         yield ctx.project
 
