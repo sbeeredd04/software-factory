@@ -253,6 +253,8 @@ def begin(
     known = (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file() or runs.load(ctx, ticket) is not None
     if not ask.strip() and not known:  # a run taken up again has its ticket on its own branch
         raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
+    if not project.installed_path(ctx).is_file():
+        setup.require_healthy(ctx)  # before the lock, which would be the first file of a .factory/
     given = "".join(f" {name} {shlex.quote(value)}" for name, value in (("--ask", ask), ("--lane", lane)) if value)
     with runs.checkout(ctx, ticket, session, given):  # before any branch switch: the checkout may be another session's
         return _open(ctx, ticket, session, ask, lane, branch, base_sha)
@@ -265,15 +267,8 @@ def _open(
     """begin, under the checkout's claim lock."""
     if project.unattended(ctx):
         preflight.require(ctx)  # unattended work starts only after a fresh, passing preflight
-    if project.installed_path(ctx).is_file():
-        setup.ensure_dirs(ctx)
-    report = setup.diagnose(ctx)
-    if not report["healthy"]:
-        codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
-        raise FactoryError(
-            "unhealthy",
-            f"project is not healthy ({codes}); run factory:setup, then factory begin again.{project.elsewhere(ctx)}",
-        )
+    setup.ensure_dirs(ctx)
+    setup.require_healthy(ctx)
     if base_sha is not None and not _SHA.fullmatch(base_sha):
         raise FactoryError("invalid_base", "--base-sha must be a hex commit")
     existing = runs.load(ctx, ticket)

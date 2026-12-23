@@ -330,6 +330,16 @@ def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
 
 
+def require_healthy(ctx: Context) -> None:
+    """Refuse where the set-up is missing or broken. A command that asks this before its first write leaves nothing behind in a
+    folder that is no project."""
+    report = diagnose(ctx)
+    if not report["healthy"]:
+        codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
+        raise FactoryError("unhealthy", f"project is not healthy ({codes}); run factory:setup, then this command again."
+                           f"{project.elsewhere(ctx)}")
+
+
 def _readable_installed(ctx: Context) -> dict | None:
     try:
         return project.read_installed(ctx)

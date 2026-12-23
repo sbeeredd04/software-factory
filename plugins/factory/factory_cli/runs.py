@@ -157,6 +157,7 @@ def checkout(ctx: Context, ticket: str, session: str, given: str = "") -> Iterat
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
     _require_host(ctx)
+    _require(ctx, ticket)  # before the locks: a refusal leaves no file behind
     with checkout(ctx, ticket, session), _open_record(ctx, ticket) as record:
         fuel.refuse_claim(ctx, record)
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
