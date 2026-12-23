@@ -47,13 +47,20 @@ def _late(ctx: Context) -> dict[str, dict]:
             if isinstance(entry, dict) and "at" in entry and parse_time(entry["at"]) > recent}
 
 
+def allowed(ctx: Context, command: str) -> int:
+    """The seconds a whole run of this test command may take here: checks.suite_seconds, and 0 when it did not end within
+    that during the last day."""
+    limit = _seconds(ctx)
+    return 0 if _late(ctx).get(command, {}).get("seconds", 0) >= limit else limit
+
+
 def evidence(ctx: Context, ran: dict[str, dict], judge: Callable[[str], dict]) -> list[dict]:
     """One item for each test command that has not run whole yet; ran keeps its run, which judge reads."""
     limit, late, found = _seconds(ctx), _late(ctx), []
     for command in verify_scope.commands(ctx, "test") if limit else []:
         if command in ran:
             continue
-        outcome = None if late.get(command, {}).get("seconds", 0) >= limit else verify_shell.run_once(command, ctx.project, limit)
+        outcome = verify_shell.run_once(command, ctx.project, limit) if allowed(ctx, command) else None
         if outcome is None or outcome["result"] == "error":
             if outcome is not None:
                 write_json(_late_file(ctx), {**late, command: {"seconds": limit, "at": now()}})

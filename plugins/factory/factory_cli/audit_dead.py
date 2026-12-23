@@ -185,7 +185,7 @@ def _python(project: Path, files: list[str], other_text: str) -> tuple[list[dict
     packaging = " ".join(facts.read_text(project / p) or "" for p in PACKAGING)
     dead, doubt = [], []
     for rel, tree in trees.items():
-        if fair_base.testish(rel):
+        if fair_base.testish(rel, project):
             continue
         exported = _all_names(tree)
         for node, reason in _definitions(tree, local_classes):

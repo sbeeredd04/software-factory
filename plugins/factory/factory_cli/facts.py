@@ -37,19 +37,28 @@ PY_DEPS = ("requirements.txt", "requirements-dev.txt", "poetry.lock", "uv.lock",
 NODE_LOCKS = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml")
 NPM_DEFAULT_TEST = "no test specified"
 _SHELL_META = re.compile(r"[;&|<>`$()\n]")
-# The names, less their suffix, that pytest, unittest, node --test, jest, vitest, cypress, cargo, RSpec and minitest collect
-_TEST_NAME = re.compile(r"(?:tests?|test[_-].+|.+[._-](?:unit)?tests?|.+[._]spec|.+\.cy)\Z")
-# What sounds like a test and may as well be product, as JobSpec, HotelSuite, ABTest or the folder app/testing: such a
-# name counts only with a second witness, a test folder of its language or a test framework that the file names.
-_WEAK_NAME = re.compile(r"(?:Test[A-Z].*|.+(?:Tests?|TestCase|Spec|Suite)|.+spec)\Z")
-_SPEC_FOLDERS = {"spec", "specs"}  # where RSpec and Jasmine keep their tests: a test folder for these endings alone
-_SPEC_SUFFIXES = {".rb", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
-_WEAK_FOLDERS = _SPEC_FOLDERS | {"testing"}
-_TEST_FOLDER = re.compile(r"(?:(?:.*[._-])?tests?|.*Tests?|__tests__)\Z")  # tests, unit_tests, Shop.Tests, ShopTests, androidTest
-_FRAMEWORK = re.compile(
+_JS = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
+_TEST_FOLDERS = ("test", "tests", "__tests__")
+# What the usual runners of a language collect by default: its suffixes, the names, less the suffix and with the letters as
+# written, that make a file a test wherever it lies, and the folders where its tests are kept besides _TEST_FOLDERS.
+_COLLECTED = (
+    ((".py",), ("test_*", "*_test", "test", "tests"), ()),  # pytest; unittest and Django take tests.py too
+    ((".go",), ("*_test",), ()),  # go test
+    (_JS, ("*.test", "*.spec", "*.cy"), ("spec", "specs")),  # jest, vitest, node --test, mocha, Jasmine, Cypress
+    ((".rb",), ("*_spec", "*_test"), ("spec", "specs")),  # RSpec, minitest
+    ((".java", ".kt", ".cs", ".php", ".swift"), ("?*Test", "?*Tests"), ()),  # JUnit, NUnit, xUnit, PHPUnit, XCTest
+    ((".rs",), ("tests",), ()),  # cargo: the mod tests of a module, in a file of its own
+    ((".bats",), ("*",), ()),
+)
+# What only sounds like a test and is product as often: job_spec.py, ab-test.js, JobSpec, HotelSuite, TestFlightClient, and
+# the folders src/ab-test, load_test, SpeedTest, spec or app/testing. It counts with a second witness: a name of this kind in
+# a test folder, or a file that says itself that it is a test (_SAYS_SO).
+_SOUNDS = re.compile(r"(?:tests?|test[_-].+|Test[A-Z].*|.+[._-](?:unit)?tests?|.+(?:Tests?|TestCase|Spec|Suite|spec))\Z")
+_SOUNDS_FOLDER = re.compile(r"(?:(?:.*[._-])?(?:tests?|specs?|testing)|.*(?:Tests?|Specs?))\Z")
+_SAYS_SO = re.compile(  # a test framework that the file names, or the calls that hold a test in JavaScript
     r"\b(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest|org\.scalatest|org\.specs2|spock\.lang|Xunit"
     r"|NUnit\.Framework|VisualStudio\.TestTools|PHPUnit|PhpSpec|XCTest|pytest|unittest|node:test|jest|vitest|mocha|R[Ss]pec"
-    r"|[Mm]initest)\b|@Test\b|^import Testing\b", re.M)
+    r"|[Mm]initest)\b|@Test\b|^import Testing\b|^\s*(?:describe|it|test)\(\s*['\"`]", re.M)
 _PY_FUNCTION = re.compile(r"^(?:async\s+)?def test", re.M)  # a test outside a class: pytest runs it, unittest does not
 _PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
@@ -76,42 +85,53 @@ def git_files(root: Path) -> list[str]:
         return sorted(found)
 
 
-def test_folder(path: str, root: Path | None = None) -> bool:
-    """Whether the file lies in a folder that holds tests: one called so, spec/ for Ruby and JavaScript, or a folder that only
-    sounds like one (spec, testing) when the file names a test framework. root is where the file can be read; without it
-    such a folder does not count."""
+def _row(suffix: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(the names, the folders besides _TEST_FOLDERS) of the language that has this suffix."""
+    return next((row[1:] for row in _COLLECTED if suffix in row[0]), ((), ()))
+
+
+def _says_so(path: str, root: Path | None) -> bool:
+    """The second witness: the file itself, read under root, says that it is a test. Without root nothing says so."""
+    return root is not None and bool(_SAYS_SO.search(read_text(root / path) or ""))
+
+
+def sounds(path: str) -> bool:
+    """Whether the file's name or a folder on the way to it only sounds like a test's, so that what the file says decides."""
     where = PurePosixPath(path)
-    folders = {part.lower() for part in where.parts[:-1]}
-    if _called_tests(where) or folders & _SPEC_FOLDERS and where.suffix.lower() in _SPEC_SUFFIXES:
-        return True
-    return bool(folders & _WEAK_FOLDERS) and _names_framework(path, root)
+    return bool(_SOUNDS.match(where.stem)) or any(_SOUNDS_FOLDER.match(part) for part in where.parts[:-1])
 
 
-def _called_tests(where: PurePosixPath) -> bool:
-    return any(_TEST_FOLDER.match(part) for part in where.parts[:-1])
+def _in_folder(path: str, root: Path | None, sure: tuple[str, ...]) -> bool:
+    """Whether a folder on the way to the file is called as one of sure, or only sounds like a test folder while the file
+    itself is the second witness."""
+    folders = PurePosixPath(path).parts[:-1]
+    return any(part.lower() in sure for part in folders) or any(_SOUNDS_FOLDER.match(part) for part in folders) and _says_so(path, root)
 
 
-def _names_framework(path: str, root: Path | None) -> bool:
-    return root is not None and bool(_FRAMEWORK.search(read_text(root / path) or ""))
+def test_folder(path: str, root: Path | None = None) -> bool:
+    """Whether the file lies in a folder that holds tests: test, tests or __tests__, spec/ for Ruby and JavaScript, or a
+    folder that only sounds like one (unit_tests, Shop.Tests, src/ab-test, testing) when the file says itself that it is
+    a test. root is where the file can be read; without it such a folder does not count."""
+    return _in_folder(path, root, _TEST_FOLDERS + _row(PurePosixPath(path).suffix.lower())[1])
 
 
 def named_test(path: str, root: Path | None = None) -> bool:
-    """Whether the file's own name makes it a test, as pytest and go test have it. A name that only sounds like one (_WEAK_NAME)
-    needs a test folder or a test framework named in the file, read under root."""
+    """Whether the file's own name makes it a test: one that a runner of its language collects by default (_COLLECTED), or
+    one that only sounds like it (_SOUNDS) with a second witness, a test folder or what the file says itself."""
     where = PurePosixPath(path)
     stem, suffix = where.stem, where.suffix.lower()
-    if suffix not in CODE or suffix == ".go":
-        return suffix == ".go" and stem.endswith("_test")
-    return bool(_TEST_NAME.match(stem) or suffix != ".py" and _WEAK_NAME.match(stem)
-                and (test_folder(path, root) or _names_framework(path, root)))
+    if any(fnmatch.fnmatchcase(stem, name) for name in _row(suffix)[0]):
+        return True
+    return suffix in CODE and bool(_SOUNDS.match(stem)) and (test_folder(path, root) or _says_so(path, root))
 
 
 def is_test(path: str, root: Path | None = None) -> bool:
     """Whether a test runner collects this file: the one answer for everything that asks. Its name says so, or it is code in a
-    test folder, where node --test, cargo and their kin take every file; Python and Go go by the name alone.
+    test folder, where node --test, cargo and their kin take every file; Python and Go go by the name alone. In doubt it is
+    product code: then the base side takes its change away, and a right test is still red there.
     fair_base.testish also counts the fixtures and helpers of the tests."""
-    where = PurePosixPath(path)
-    return named_test(path, root) or where.suffix.lower() in CODE - {".py", ".go"} and _called_tests(where)
+    suffix = PurePosixPath(path).suffix.lower()
+    return named_test(path, root) or suffix in CODE - {".py", ".go"} and _in_folder(path, root, _TEST_FOLDERS)
 
 
 def read_text(path: Path) -> str | None:

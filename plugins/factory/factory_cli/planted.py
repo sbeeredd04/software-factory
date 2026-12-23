@@ -162,9 +162,9 @@ def mutants_of(text: str, py: bool, rust: bool = False) -> list[dict]:
     return found
 
 
-def _source(path: str, exts: tuple[str, ...]) -> bool:
+def _source(tree: Path, path: str, exts: tuple[str, ...]) -> bool:
     parts = Path(path).parts
-    return (path.endswith(exts) and not fair_base.testish(path) and not _SKIP_PARTS & set(parts[:-1])
+    return (path.endswith(exts) and not fair_base.testish(path, tree) and not _SKIP_PARTS & set(parts[:-1])
             and not _CONFIG_NAME.match(parts[-1]))
 
 
@@ -182,8 +182,8 @@ def plan(tree: Path, files: list[str], runner: str, k: int = K) -> list[dict]:
     exts = LANGS.get(runner)
     if not exts:
         return []
-    named = {_stem(path) for path in files if fair_base.testish(path)} - {""}
-    sources = sorted((p for p in files if _source(p, exts)), key=lambda p: (Path(p).stem not in named, p))
+    named = {_stem(path) for path in files if fair_base.testish(path, tree)} - {""}
+    sources = sorted((p for p in files if _source(tree, p, exts)), key=lambda p: (Path(p).stem not in named, p))
     queues = []
     for path in sources:
         try:

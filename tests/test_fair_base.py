@@ -283,6 +283,20 @@ def test_related_python_tests_are_found_by_name_and_by_import(tmp_path: Path):
     assert found == ["tests/test_cart.py", "tests/test_report.py"]
 
 
+def test_a_test_file_is_parsed_only_when_its_text_holds_a_changed_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Every Python test file of the repository was parsed at each verify: seconds, where there are thousands of them."""
+    files = {"tests/test_report.py": "from shop.billing import (\n    total,\n)\n", "tests/test_cart.py": "import shop.cart\n",
+             "tests/test_till.py": "from shop import till\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    parsed, parse = [], verify_scope._python_imports
+    monkeypatch.setattr(verify_scope, "_python_imports", lambda text: parsed.append(text) or parse(text))
+    assert verify_scope.python_related(tmp_path, sorted(files), {"billing"}, set()) == ["tests/test_report.py"]
+    assert verify_scope._ends(tmp_path / "tests/test_till.py", {"till"}, {"billing"}) == set()
+    assert parsed == [files["tests/test_report.py"]]
+
+
 def test_go_packages_are_the_folders_of_changed_non_test_files():
     paths = ["main.go", "a/x.go", "a/y.go", "a/x_test.go", "b/only_test.go", "c/notes.md"]
     assert verify_scope.go_packages(paths) == ["./", "./a"]
