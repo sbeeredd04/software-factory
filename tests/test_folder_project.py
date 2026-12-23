@@ -179,7 +179,7 @@ def test_the_lane_a_refusal_names_lies_beside_the_repository(cli, app: Path):
     assert begin(cli, app, env=A)[0] == 0
     asked = ("begin", "t2", "--session", "b", "--ask", "fix the other greeting")
     message = cli(app, *asked, env=B)[1]["error"]["message"]
-    command, there = re.search(r"`(git -C [^`]+)`, cd '([^']+)'", message).groups()
+    command, there = re.search(r"`(git -C [^`]+) && cd '([^']+)'`", message).groups()
     subprocess.run(command, shell=True, check=True, capture_output=True)
     assert app.parent.resolve() not in Path(there).parents
     assert cli(Path(there), *asked, env=B)[0] == 0
@@ -192,10 +192,11 @@ def test_kernel_state_and_secrets_in_a_lanes_commits_are_named_from_the_project(
     git(app.parent, "add", "-f", "my app/.factory/authority.toml", "lib/.env")
     git(app, "commit", "-q", "-m", "grants")
     git(app, "branch", "before", base)
+    ctx, run = Context(project=app, plugin_root=PLUGIN), {"ticket": "t1", "branch": git(app, "branch", "--show-current"), "base_sha": base}
     with pytest.raises(FactoryError, match=r"kernel's: \.factory/authority\.toml"):
-        land._refuse_kernel_state(app, base, "HEAD", "t1")
+        land._refuse_kernel_state(ctx, run, base, "HEAD")
     with pytest.raises(FactoryError, match=r"\.\./lib/\.env"):
-        remote._refuse_secrets(app, "before", "HEAD")
+        remote._refuse_secrets(ctx, "before", "HEAD")
 
 
 def test_work_that_was_squashed_into_the_shared_branch_counts_as_merged(app: Path):

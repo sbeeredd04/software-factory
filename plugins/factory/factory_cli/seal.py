@@ -1,37 +1,20 @@
 """`factory seal`: one call after verify passes.
 
-It records the report. In a lane (approved by the director, 2026-12-13) done means landed: seal hands the
-run to `factory land` (land.py), which merges it into the integration branch, checks the merged
-tree and only then marks it done; an unattended run with a remote goes to `factory land --remote`
-(remote.py) instead, since unattended landing is remote-only. That holds where there is an integration branch
-(unmerged.lands): the kernel merges nothing into the branch a repository starts from, so without one a lane ends as the
-main checkout does. Otherwise, when the project has no git remote, it moves the
-run to done and releases the claim. It does not push, it does not open a pull request, and it
-does not call `factory next`; the loop does (AD-16). A remote leaves the run in integrate.
+It records the report. A lane that the kernel merges (ending.merges; approved by the director, 2026-12-13) is done only once
+it has landed: seal hands the run to `factory land` (land.py), which merges it into the integration branch, checks the
+merged tree and only then marks it done; an unattended run with a remote goes to `factory land --remote` (remote.py)
+instead, since unattended landing is remote-only. Every other run seal ends itself, as done with its claim released, or,
+with a remote, it leaves the run in integrate and names the command that opens the pull request (ending.py). It does not
+push, it does not open a pull request, and it does not call `factory next`; the loop does (AD-16).
 """
 
 from __future__ import annotations
 
 import argparse
-import subprocess
 
-from factory_cli import assume, binding, findings, land, land_approve, runs, say, tier, trailers, unmerged
+from factory_cli import assume, binding, ending, findings, land, land_approve, runs, say, tier, trailers, unmerged
 from factory_cli import remote as land_remote
 from factory_cli.common import Context, FactoryError
-
-
-def _has_remote(ctx: Context) -> bool:
-    try:
-        proc = subprocess.run(
-            ["git", "-C", str(ctx.project), "remote"],
-            capture_output=True, text=True, check=True,
-        )
-    except FileNotFoundError as exc:
-        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
-    except subprocess.CalledProcessError as exc:
-        detail = (exc.stderr or "").strip()
-        raise FactoryError("git_failed", f"git remote failed: {detail}") from exc
-    return bool(proc.stdout.strip())
 
 
 def loose(ctx: Context) -> list[str]:
@@ -53,21 +36,24 @@ def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
     """Which branch the work is on, and what else a merge of it brings."""
     into = unmerged.shared(ctx)
     also = ", ".join(held["ticket"] for held in builds_on)
+    if ending.spike(ctx, record["ticket"]):
+        tried = unmerged.holds(ctx, str(record["base_sha"]), "HEAD")
+        return " A spike ends with its decision." + ("" if tried else f" What it tried is on branch {record['branch']}, not merged.")
     return (f" The work is on branch {record['branch']}, not merged" + (f" into {into[0]}" if into else "")
             + (f"; that branch also holds {also}, not merged either" if also else "") + ".")
 
 
-def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dict:
+def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = False) -> dict:
     into = unmerged.shared(ctx)
     untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
     summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
     if lane:
         summary += " Worked in a lane, so it lands on the integration branch before done."
-    elif remote:
+    elif step == ending.REMOTE:
         summary += _where(ctx, record, builds_on) + " A remote exists, so integrate is still open."
     else:
-        summary += _where(ctx, record, builds_on) + " No remote, so no pull request; the loop moves on with factory next."
+        summary += _where(ctx, record, builds_on) + " No pull request is due; the loop moves on with factory next."
     return {
         "ticket": record["ticket"],
         "verdict": "pass",
@@ -78,7 +64,7 @@ def _report(ctx: Context, record: dict, remote: bool, lane: bool = False) -> dic
         "limits_missing": assume.missing(record),
         "overturned": assume.texts(record, "overturned"),
         "builds_on": builds_on,
-        "into": into[0] if into and remote and not lane else None,
+        "into": into[0] if into and step == ending.REMOTE and not lane else None,
         "remote": remote,
         "summary": summary,
         "say": say.text(ctx, record, "" if lane else _where(ctx, record, builds_on).strip()),
@@ -100,12 +86,13 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             "wrong_phase",
             f"run '{ticket}' is in {record['phase']}; factory seal runs after verify passes (phase integrate)",
         )
-    remote = _has_remote(ctx)
+    remote = land_approve.has_remote(ctx)
     if remote:
         unmerged.refresh(ctx)
-    if runs.lane_run(ctx, record) and unmerged.lands(ctx):
-        report = _report(ctx, record, remote, lane=True)
-        if remote and land_approve.remote_only(ctx, ticket):  # unattended landing is remote-only
+    step = ending.step(ctx, record)
+    if ending.merges(ctx, record):
+        report = _report(ctx, record, step, remote, lane=True)
+        if step == ending.REMOTE:  # unattended landing is remote-only
             runs.log_event(ctx, ticket, session, "report", _kept(report))
             landing = land_remote.land(ctx, ticket, session)
         else:
@@ -114,24 +101,26 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             report["say"] += f"\nMerged into {landing['into']}."
         return {
             "ticket": ticket, "session": session, "sealed": True, "phase": landing["phase"], "remote": remote,
-            "integrated": landing["landed"], "pushed": False, "next": None, "report": report, "land": landing,
+            "integrated": landing["landed"], "pushed": False, "next": None, "next_step": landing["next_step"],
+            "report": report, "land": landing,
         }
     unmerged.require_branch(ctx, record)
     binding.check(ctx.project, record)  # the working tree is the patch the pass verified
     _require_committed(ctx, record)
     findings.refuse_open(record)
     assume.refuse_struck(record)
-    report = _report(ctx, record, remote)
+    report = _report(ctx, record, step, remote)
     report["trailers"] = trailers.lines(ctx, record)
-    if remote:
+    if step == ending.REMOTE:
         report["body"] = say.body(ctx, record, report["trailers"])
     runs.log_event(ctx, ticket, session, "report", _kept(report))
-    phase = "integrate"
-    if not remote:
+    phase, only_here = "integrate", ending.only_here(ctx)
+    next_step = ending.advice(ctx, record, session) + (f"; {only_here}" if only_here else "")
+    if step == ending.SEAL:
         runs.advance(ctx, ticket, "report", session, report["summary"], None)
-        record = runs.advance(ctx, ticket, "done", session, "no remote", None)
+        record = runs.advance(ctx, ticket, "done", session, "nothing to merge here", None)
         runs.release(ctx, ticket, session)
-        phase = record["phase"]
+        phase, next_step = record["phase"], "run factory next"
     return {
         "ticket": ticket,
         "session": session,
@@ -141,6 +130,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
         "integrated": False,
         "pushed": False,
         "next": None,
+        "next_step": next_step,
         "report": report,
     }
 

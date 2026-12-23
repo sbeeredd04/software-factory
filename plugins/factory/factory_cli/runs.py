@@ -112,24 +112,28 @@ def _save(ctx: Context, record: dict) -> dict:
 IDLE = ("parked", "done", "closed")  # a claim on such a run does no work in its checkout
 
 
-def lane_command(ctx: Context, ticket: str) -> tuple[str, Path]:
-    """The git command that gives ticket its own lane, a sibling of the main checkout, never inside one; and the project there."""
+def lane_command(ctx: Context, ticket: str) -> tuple[str | None, Path]:
+    """The git command that gives ticket its own lane, a sibling of the main checkout, never inside one, or None when it has
+    one; and the project there."""
+    from factory_cli import continuation, unmerged  # they import this module
+
     home = above((ctx.home or ctx.project).resolve())[-1]
     place = home.parent / f"{home.name}.lanes" / ticket
     project_there = place / folder(ctx.project)
     record = load(ctx, ticket)
     branch = (record or {}).get("branch") or f"factory/{ticket}"
+    lane = next((path for path in continuation._worktrees(ctx, {branch}) if path.resolve() != ctx.project.resolve()), None)
+    if lane:
+        return None, lane
     known = subprocess.run(["git", "-C", str(home), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"],
                            capture_output=True, text=True).returncode == 0
     if known:
         return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}", project_there
-    from factory_cli import unmerged  # it imports this module
-
     return (f"git -C {shlex.quote(str(home))} worktree add -b {shlex.quote(branch)} "
-            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx))}"), project_there
+            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx, ticket))}"), project_there
 
 
-def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
+def _require_checkout(ctx: Context, ticket: str, session: str, given: str) -> None:
     """Refuse a second Claude Code session in a checkout where another one's run is at work: both would
     switch the one HEAD and commit on each other's branches (live test i6)."""
     place = str(ctx.project.resolve())
@@ -140,15 +144,16 @@ def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
         raise FactoryError("checkout_in_use", (
             f"another Claude Code session holds run '{other}' in this checkout until {lock['lease_until']}; two "
             f"sessions in one checkout switch each other's branches, so work '{ticket}' in its own lane: run "
-            f"`{command}`, cd {shlex.quote(str(there))}, then run "
-            f"`factory begin {ticket} --session {session}` there"))
+            f"`{f'{command} && ' if command else ''}cd {shlex.quote(str(there))}`, then "
+            f"`factory begin {ticket} --session {session}{given}` there"))
 
 
 @contextmanager
-def checkout(ctx: Context, ticket: str, session: str) -> Iterator[None]:
-    """Hold this checkout's claim lock and refuse it while another session's run works here."""
+def checkout(ctx: Context, ticket: str, session: str, given: str = "") -> Iterator[None]:
+    """Hold this checkout's claim lock and refuse it while another session's run works here. given: the other options of the
+    begin that asks, for the one the refusal names."""
     with claims.checkout_lock(runs_dir(ctx), str(ctx.project.resolve())):
-        _require_checkout(ctx, ticket, session)
+        _require_checkout(ctx, ticket, session, given)
         yield
 
 
@@ -245,12 +250,6 @@ def lane_run(ctx: Context, record: dict) -> bool:
     return ctx.lane or (last >= 0 and bool(_detail(history[last]).get("lane")))
 
 
-def _lands(ctx: Context) -> bool:
-    from factory_cli import unmerged  # it imports this module
-
-    return unmerged.lands(ctx)
-
-
 def landed(record: dict) -> bool:
     """True when a `landed` event (factory land) follows the latest pass verdict."""
     history = record.get("history") or []
@@ -264,19 +263,19 @@ def _frozen(ctx: Context, ticket: str) -> bool:
         return False
 
 
-def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
+def _check_gates(ctx: Context, record: dict, current: str, target: str, session: str) -> None:
     """The AD-8 'When' conditions the kernel can check itself (AD-7, AD-10)."""
+    from factory_cli import assume, ending  # they import this module
+
     ticket = record["ticket"]
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
     if current == "integrate" and target == "report":
-        from factory_cli import assume  # it imports this module
-
         assume.refuse_struck(record)
-    if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record) and _lands(ctx):
+    if current == "integrate" and target == "report" and not landed(record) and ending.merges(ctx, record):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
-                           f"landed: run `factory land {ticket} --session <session>` in the lane")
+                           f"landed: run `{ending.command(ctx, record, session)}` in the lane")
     if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):
         raise FactoryError("approval_required", f"run '{ticket}' is tier high, so the director approves the plan first: "
                            f"run `factory run advance {ticket} parked --session <session> --question \"<what to approve>\"`, "
@@ -316,7 +315,7 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
             raise FactoryError("illegal_transition", f"cannot move run '{ticket}' from {current} to {target}; allowed: {names}")
         if current == "verify":
             raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
-        _check_gates(ctx, record, current, target)
+        _check_gates(ctx, record, current, target, session)
         extra = _resume(record, current, target, answer, max_attempts)
         _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
         return _save(ctx, record)

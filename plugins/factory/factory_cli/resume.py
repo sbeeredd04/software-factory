@@ -15,7 +15,7 @@ over. What remains is the lane's uncommitted work and the agent's sense of where
   run the session works on (by its claim's host session, or by working inside the run's lane even
   after its claim expired, and, unattended, any run whose unattended claim expired, as after a
   waker relaunch): phase, branch, attempts, last verdict, claim state and the next command, with
-  the session's real id and --remote for a remote-only run in integrate. A run that stands in the
+  the session's real id; in integrate it is the one that ends the run (ending.py). A run that stands in the
   main checkout gets one too, whoever claimed it: it names the command that takes it over, and from when.
 """
 
@@ -63,18 +63,15 @@ def _last_verdict(record: dict) -> str:
 def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None = None, own: bool = True) -> str:
     """One resume note; <session> becomes the --session value of host when that is known. The step it names is one the kernel takes from the
     session host in lane. own: the session is known to work on the run."""
-    from factory_cli import land_approve  # land_approve imports modules that import this one
+    from factory_cli import ending  # it imports modules that import this one
 
     ticket, phase = record["ticket"], record["phase"]
-    remote = " --remote" if land_approve.remote_only(ctx, ticket) else ""
-    # land merges a lane or tends a pull request; anywhere else it refuses, and seal ends the run
-    lands = (runs.lane_run(ctx, record) and unmerged.lands(ctx)) or (remote and land_approve.has_remote(ctx))
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     live = lock is not None and not claims.expired(lock)
     label = lock["session"] if lock and host and lock.get("host_session") == host else host  # what it was claimed under
     steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
              "verify": f"factory verify {ticket} --session <session>",
-             "integrate": f"factory land {ticket} --session <session>{remote}" if lands else f"factory seal {ticket} --session <session>"}
+             "integrate": ending.command(ctx, record, "<session>")}
     step = steps.get(phase, f"factory run show {ticket}, then go on with phase {phase}")
     if phase == "integrate" and authority.merge_ready(record):
         step = "it waits at merge-ready for merge authority; run factory next"

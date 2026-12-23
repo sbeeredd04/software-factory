@@ -16,7 +16,7 @@ from collections.abc import Callable
 from contextlib import nullcontext, suppress
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, lanes, runs, shell, tickets, unmerged
+from factory_cli import example_files, fair_base, follow, lanes, runs, shell, tickets, unmerged
 from factory_cli.common import Context, FactoryError, git_names, read_json, shown
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example, state_rel
 from factory_cli.verify_shell import clip
@@ -35,8 +35,8 @@ def _torn(command: str) -> str:
 
 def _steps(command: str, project: Path) -> list[tuple[list[str], Path]]:
     """The words of each command on the run line, with the folder it runs in."""
-    steps = shell.nested(shell.with_cwd(shell.segments(command), project))
-    return [([word for word in shell.strip_prefix(tokens) if not shell.is_operator(word)], cwd) for tokens, cwd in steps if cwd]
+    return [([word for word in shell.strip_prefix(tokens) if not shell.is_operator(word)], cwd)
+            for tokens, cwd, _worlds in follow.follow(command, project) if cwd]
 
 
 def _reader(words: list[str], handed: Callable[[str], bool], suffix: str, placed: bool) -> list[str]:

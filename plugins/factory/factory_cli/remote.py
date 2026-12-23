@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    authority, autopilot, claims, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
+    authority, autopilot, claims, ending, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
 )
 from factory_cli.common import Context, FactoryError, git_names
 
@@ -222,14 +222,17 @@ def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -
             "merge": None, "check": None, "trailers": plan["trailers"], **extra}
 
 
-def _refuse_secrets(lane: Path, into: str, head: str) -> None:
+def _refuse_secrets(ctx: Context, into: str, head: str) -> None:
     """Never push a lane any of whose commits adds or changes a secret file name (secret_paths), even
     one a later commit removed: the push carries every commit. --cc lists what a merge commit itself
     adds beyond its parents, so a secret slipped into a merge is seen, and a file one parent already had is not. Commits the local or the remote
-    integration branch already holds are not the lane's, so an upstream key fixture blocks nothing."""
-    bases = [f"^{into}"] if _git(lane, "rev-parse", "-q", "--verify", f"refs/heads/{into}").returncode == 0 else []
+    integration branch already holds are not the lane's, nor are those of the branch the repository starts from once the
+    remote has them, so an upstream key fixture blocks nothing."""
+    lane = ctx.project
+    bases = [f"^{into}"] if unmerged._tip(ctx, f"refs/heads/{into}") else []
     if _git(lane, "fetch", "-q", REMOTE, into).returncode == 0:
         bases.append("^FETCH_HEAD")
+    bases += [f"^{ref}" for ref in (f"refs/remotes/{REMOTE}/{name}" for name in unmerged._names(ctx)) if unmerged._tip(ctx, ref)]
     try:
         hits = sorted(set(secret_paths.secrets_in(git_names(
             lane, "log", "--format=", "--name-only", "--no-renames", "-z", "--cc", "--diff-filter=AMR", head, *bases))))
@@ -244,9 +247,12 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
     from factory_cli import land as local  # land imports this module for --remote
     ticket = runs._check_ticket(ticket)
-    plan = local._prepare(ctx, ticket, session, local=False)
+    plan = local._prepare(ctx, ticket, session)
     lane, head, into = ctx.project, plan["head"], plan["into"]
-    _refuse_secrets(lane, into, head)
+    _refuse_secrets(ctx, into, head)
+    if not land_approve.has_remote(ctx):
+        record = runs.load(ctx, ticket) or {}
+        raise FactoryError("no_remote", f"this project has no remote to push to: {ending.advice(ctx, record, session)}")
     _push(lane, plan["branch"])
     plan["pr"] = _pull_request(ctx, plan, runs.load(ctx, ticket) or {"ticket": ticket})
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:

@@ -198,10 +198,10 @@ def _config_faults(ctx: Context) -> list[dict]:
 
 def _trunk_faults(ctx: Context) -> list[dict]:
     try:
-        lost = setup_commit.lost(ctx)
+        gone = setup_commit.trunk_gone(ctx)
     except FactoryError:
         return []  # reported as corrupt_config, or no git
-    return [_fault("missing_trunk", _rel(ctx, config.overrides_path(ctx)), lost, False)] if lost else []
+    return [_fault("missing_trunk", _rel(ctx, config.overrides_path(ctx)), gone, False)] if gone else []
 
 
 def _director_faults(ctx: Context) -> list[dict]:

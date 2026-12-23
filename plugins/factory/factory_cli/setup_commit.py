@@ -123,7 +123,7 @@ def trunk(ctx: Context) -> dict:
             f"pushes to it. If it is another one: {_NAME_IT}"}
 
 
-def lost(ctx: Context) -> str | None:
+def trunk_gone(ctx: Context) -> str | None:
     """What doctor says about a recorded default branch that is neither here nor on the server; None while the server does
     not answer."""
     run = config.overrides(ctx).get("run")
@@ -227,12 +227,17 @@ def _tracked(ctx: Context, name: str) -> bool:
     return _git(ctx, "cat-file", "-e", f"HEAD:./{name}").returncode == 0
 
 
+def lost(ctx: Context, commit: str) -> list[str]:
+    """Setup's files that the commit checked out here holds and that one does not."""
+    held = [set(_git(ctx, "ls-tree", "-r", "--name-only", where, "--", *FILES).stdout.splitlines()) for where in ("HEAD", commit)]
+    return sorted(held[0] - held[1])
+
+
 def keeps(ctx: Context, commit: str) -> None:
     """Refuse to move the checkout to a commit that lacks setup's files this one holds: the run would lose its checks and
     the session its settings, and verify would pass what the project's own lint refuses."""
-    held = [set(_git(ctx, "ls-tree", "-r", "--name-only", where, "--", *FILES).stdout.splitlines()) for where in ("HEAD", commit)]
-    if lost := sorted(held[0] - held[1]):
-        raise FactoryError("base_without_setup", f"{commit[:12]} does not hold {', '.join(lost)}, which the commit checked "
+    if missing := lost(ctx, commit):
+        raise FactoryError("base_without_setup", f"{commit[:12]} does not hold {', '.join(missing)}, which the commit checked "
                            "out here does, so a run that works there would lose the set-up. The checkout was not moved. Start "
                            "from a commit that holds them, or ask the director to merge the set-up into that branch")
 
