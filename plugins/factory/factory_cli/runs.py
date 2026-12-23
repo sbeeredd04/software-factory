@@ -344,7 +344,9 @@ def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:
                         f"attempts is spent. Resume with a new attempt budget (run advance ground --answer ... --max-attempts N), rescope, or close the run?")
             _move(record, "parked", "verdict", detail, question)
     else:
-        question = (f"Verify returned '{outcome}'. Check the evidence in the run history, "
+        errors = [item for item in detail.get("evidence") or [] if item.get("result") == "error"]
+        why = f" ({errors[0].get('check')}: {str(errors[0].get('detail'))[-240:]})" if errors else ""
+        question = (f"Verify returned '{outcome}'{why}. Check the evidence in the run history, "
                     f"then answer to resume or close the run.")
         _move(record, "parked", "verdict", detail, question)
 

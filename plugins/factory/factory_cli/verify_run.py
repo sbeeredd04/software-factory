@@ -357,6 +357,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         if _outcome(evidence) == "pass":  # a list for the report, never part of the verdict
             undone, compared = overturned.found(base, test_commands, project_timeout)
             undone = retire.lines(ctx, ticket) + undone, compared
+    _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
     result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
@@ -369,6 +370,14 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             result["brief"] += (f" Advisory, not a gate: checks never seen failing on a planted break: "
                                 f"{', '.join(result['unproven_checks'])}.")
     return result
+
+
+def _lifts(evidence: list[dict], limit: int, ticket: str, session: str) -> None:
+    """A check that ran out of time says what lifts the limit: the park's question quotes it (runs._apply_verdict), and an
+    answer alone leads to the same park."""
+    for entry in evidence:
+        if entry["result"] == "error" and f"timeout after {limit}s" in entry["detail"]:
+            entry["detail"] += f"; a longer limit: factory verify {ticket} --session {session} --timeout N, or checks.timeout_seconds"
 
 
 def _reopen(ctx: Context, ticket: str, session: str, record: dict) -> dict:

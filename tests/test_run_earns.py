@@ -177,3 +177,28 @@ def test_a_recorded_command_with_a_pipe_is_red_when_its_runner_is(project: Path)
     data = verified(project)
     test = [(entry["result"], entry["command"]) for entry in data["evidence"] if entry["check"] == "test"]
     assert (data["verdict"], test) == ("fail", [("fail", f"{PYTEST} | tail -3")]), data["evidence"]
+
+
+def test_a_frozen_example_that_fails_on_the_change_shows_the_end_of_its_output(project: Path):
+    """As a failing test does: the exit codes alone leave the agent to run the example by hand to see what it said."""
+    opened(project, PYTEST, {**INI, "price.py": PRICE, "tests/test_price.py": TEST_TOTAL})
+    frozen(project)
+    write(project, {"price.py": PRICE + MEAN % WRONG})
+    data = verified(project)
+    said = detail(data, EXAMPLE)
+    assert data["verdict"] == "fail" and said.startswith("fails on the change (base exit 2, change exit 1): "), said
+    assert "assert 0 == 2" in said and "1 failed" in said, said
+
+
+def test_a_check_that_ran_out_of_time_names_what_lifts_the_limit(project: Path):
+    """The park only said 'environment', and answering it led to the same park: the evidence and the question name
+    --timeout, which is the agent's, and the setting, which is the director's."""
+    opened(project, "python3 -c 'import time; time.sleep(30)'", {"price.py": PRICE})
+    write(project, {"price.py": PRICE + MEAN % RIGHT})
+    code, data, _ = run_cli(project, "verify", "t1", "--session", "s", "--timeout", "1")
+    lifts = "a longer limit: factory verify t1 --session s --timeout N, or checks.timeout_seconds"
+    assert code == 0 and (data["verdict"], data["phase"]) == ("environment", "parked"), data
+    assert detail(data, "test").endswith("timeout after 1s, twice; " + lifts), data["evidence"]
+    code, shown, _ = run_cli(project, "run", "show", "t1")
+    assert code == 0 and "timeout after 1s" in shown["question"] and lifts in shown["question"], shown["question"]
+    assert lifts in data["brief"], data["brief"]
