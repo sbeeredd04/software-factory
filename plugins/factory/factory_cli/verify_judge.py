@@ -51,16 +51,31 @@ def _commit_files(project: Path, sha: str) -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
+def _runners(commands: list[str]) -> tuple[str | None, str | None, str | None]:
+    """The first configured pytest, go test and other command: the last cannot be aimed at files and runs whole."""
+    pytest = next((c for c in commands if "pytest" in c), None)
+    go = next((c for c in commands if c.startswith("go test")), None)
+    return pytest, go, next((c for c in commands if "pytest" not in c and not c.startswith("go test")), None)
+
+
+def _without_runner(commands: list[str], files: list[str]) -> list[str]:
+    """The changed test files that no configured command runs, such as a .test.ts where only pytest is configured."""
+    pytest, go, other = _runners(commands)
+    return [] if other else [path for path in files if not (pytest and path.endswith(".py") or go and path.endswith(".go"))]
+
+
 def _repro_commands(commands: list[str], files: list[str], root: Path | None = None) -> list[str]:
+    """The commands that run the changed test files, each file by the runner of its language."""
     tests = [path for path in files if _testish(path)]
-    if commands:
-        cmd = commands[0]
-        if "pytest" in cmd and tests:
-            return [f"{cmd} {path}" for path in tests]
-        if cmd.startswith("go test") and tests:
-            return _go_change_commands(tests, root)
-        return [cmd]
-    return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+    if not commands:
+        return [f"python3 {path}" if path.endswith(".py") else f"sh {path}" for path in tests]
+    pytest, go, other = _runners(commands)
+    python = [path for path in tests if pytest and path.endswith(".py")]
+    golang = [path for path in tests if go and path.endswith(".go")]
+    planned = [f"{pytest} {shlex.quote(path)}" for path in python] + (_go_change_commands(golang, root) if golang else [])
+    if other and len(python) + len(golang) < len(tests):
+        planned.append(other)
+    return planned or ([] if tests else [commands[0]])
 
 
 # Functions `go test -run` selects in a _test.go file. TestMain sets up a package; it is not a test.

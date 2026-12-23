@@ -40,7 +40,7 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 )
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
-    _judge_units, _limits, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge,
+    _judge_units, _limits, _needs_discrimination, _outcome, _regression, _repro_commands, _repro_judge, _without_runner,
     _reproduction, _reviewer, _testish,
 )
 
@@ -114,12 +114,14 @@ def _change_test_evidence(
     command. Its change-side run is kept in head_runs so the test check does not run it again.
     """
     files = _change_tests(ctx.project, base.sha)
+    if not files:
+        return []
     planned = _repro_commands(commands, files, ctx.project) if commands else [
         f"python3 {path}" for path in files if path.endswith(".py")
     ]
-    if not files or not planned:
-        return []
-    evidence = []
+    missed = _without_runner(commands, files) if commands else []
+    evidence = [_item("change-test", "", "skipped", f"no configured test command runs {', '.join(missed[:3])}; factory config "
+                      "set-checks --test names one for each language")] if missed else []
     for command in planned:
         whole = _go_whole(command)
         if whole:
