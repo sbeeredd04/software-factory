@@ -191,12 +191,16 @@ def above(start: Path) -> list[Path]:
 
 def _set_up_above(start: Path) -> Path | None:
     """The set-up project that start lies in: start itself, else the nearest folder above it in the repository. In a lane the
-    same folder of the main worktree counts too, since git may ignore .factory/."""
+    same folder of the main worktree counts too, since git may ignore .factory/. Git is asked at the top of the checkout, which
+    is there when start is gone."""
+    inside = above(start)
+    top = inside[-1]
+
     def found(place: Path) -> Path | None:
-        pairs = zip(above(start), [place, *place.parents])
+        pairs = zip(inside, [place, *place.parents])
         return next((mine for mine, there in pairs if (there / STATE_DIR / INSTALLED_FILE).is_file()), None)
 
-    return found(start) or next((found(main) for main, _branch in worktrees(start)[:1]), None)
+    return found(start) or next((found(main / start.relative_to(top)) for main, _branch in worktrees(top)[:1]), None)
 
 
 def resolve_project(explicit: str | None) -> Path:
