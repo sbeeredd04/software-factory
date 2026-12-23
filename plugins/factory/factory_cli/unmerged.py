@@ -151,8 +151,15 @@ def _passed(record: dict, here: dict[str, str]) -> str | None:
 
 
 def on(ctx: Context, ticket: str, branch: str | None) -> dict | None:
-    """The latest run of another ticket on this branch; None when it is no other run's."""
-    found = [r for r in runs.list_runs(ctx) if branch and r.get("branch") == branch and r.get("ticket") != ticket]
+    """The latest run of another ticket on this branch; on a detached HEAD, the latest whose branch or verified work ends
+    at the commit checked out. None when it is no other run's."""
+    here, at = setup_commit.branches(ctx)[0], _tip(ctx, "HEAD")
+
+    def there(record: dict) -> bool:
+        ends = (here.get(str(record.get("branch"))), _passed(record, here))
+        return record.get("branch") == branch if branch else bool(at) and at in ends
+
+    found = [record for record in runs.list_runs(ctx) if record.get("ticket") != ticket and there(record)]
     return max(found, key=_begun, default=None)
 
 

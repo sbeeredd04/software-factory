@@ -162,7 +162,7 @@ def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
         return
     loose = seal.loose(ctx)
     if loose:
-        raise FactoryError("uncommitted", f"run '{open_run['ticket']}' is open on {here} and the tree holds uncommitted work: "
+        raise FactoryError("uncommitted", f"run '{open_run['ticket']}' is open on {here or open_run['branch']} and the tree holds uncommitted work: "
                            f"{', '.join(loose[:5])}. Commit it there, or put it away, then factory begin {ticket} again")
 
 

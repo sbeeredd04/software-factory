@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
-from factory_cli import runs, unmerged
+from factory_cli import begin, project as marks, runs, unmerged
 from factory_cli.common import Context
 from test_branch_state import HOST, comes_after, done
 from test_land import finish, integration, start
@@ -136,3 +136,18 @@ def test_a_ticket_starts_only_where_the_merged_work_it_comes_after_is_too(cli, p
     else:
         assert (code, data["error"]["code"]) == (1, "after_apart"), data
         assert "t1 is in dev, t3 on factory/t3" in data["error"]["message"]
+
+
+def test_a_detached_head_at_a_runs_commit_is_that_runs_branch(cli, project: Path, tmp_path: Path):
+    """Unattended with a remote, the next ticket does not build on a run it does not name, however HEAD got there."""
+    integration(cli, project)
+    dev = git(project, "rev-parse", "dev")
+    git(tmp_path, "init", "-q", "--bare", "origin.git")
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    done(cli, project, "t1")
+    git(project, "switch", "-q", "--detach")
+    was, marks.unattended = marks.unattended, lambda _ctx: True
+    try:
+        assert begin._default_base(ctx(project), "t2", None) == dev
+    finally:
+        marks.unattended = was
