@@ -153,17 +153,19 @@ def _committed(ctx: Context) -> str:
 
 def _moved(left: list[dict], here: list[dict], there: list[dict]) -> list[dict]:
     """The entries here that the log left behind does not have, as the log there takes them: each under its next id. What one
-    supersedes is found by its words, and one that is in force there already is not repeated."""
+    supersedes is found by its words, which it keeps (replaces): a log on the way may lack the entry, and the next one has
+    it again. One that is in force there already is not repeated."""
     old = {(entry["id"], entry["text"]) for entry in left}
     words = {entry["id"]: entry["text"] for entry in here}
     ids = {entry["text"]: entry["id"] for entry in current(there)[0]}
     moved: list[dict] = []
     for entry in here:
-        gone = [ids[words[past]] for past in entry.get("supersedes") or [] if words.get(past) in ids]
+        said = [*entry.get("replaces", []), *(words[past] for past in entry.get("supersedes") or [] if past in words)]
+        gone = list(dict.fromkeys(ids[text] for text in said if text in ids))
         if (entry["id"], entry["text"]) in old or (entry["text"] in ids and not gone):
             continue
         ids[entry["text"]] = _next_id([*there, *moved])
-        moved.append({**entry, "id": ids[entry["text"]], "supersedes": gone})
+        moved.append({**entry, "id": ids[entry["text"]], "supersedes": gone, **({"replaces": list(dict.fromkeys(said))} if said else {})})
     return moved
 
 

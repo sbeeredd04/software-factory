@@ -322,6 +322,23 @@ def test_rules_no_commit_has_go_along_where_the_log_has_grown_too(cli, project):
     assert "**I3**" in (project / ".factory" / "intent" / "INTENT.md").read_text(encoding="utf-8")
 
 
+def test_a_rule_that_travels_keeps_what_it_supersedes(cli, project):
+    """The log on the way lacks the rule it replaced, so there it supersedes nothing. Back where that rule is, it supersedes
+    it again: else the rule the director took back would be in force beside the one that replaced it."""
+    integration(cli, project)
+    fast_lane(cli, project, "t1")
+    rule(cli, project, "Indent with tabs")
+    git(project, "add", ".factory/intent")
+    git(project, "commit", "-qm", "chore(factory): record ticket t1")
+    rule(cli, project, "Indent with spaces", "--supersedes", "I1")
+
+    def in_force() -> list:
+        return [(entry["id"], entry["text"], entry["supersedes"]) for entry in cli(project, "intent", "show")[1]["active"]]
+
+    assert fast_lane(cli, project, "t2")["branch"] == "factory/t2" and in_force() == [("I1", "Indent with spaces", [])]
+    assert fast_lane(cli, project, "t1")["branch"] == "factory/t1" and in_force() == [("I2", "Indent with spaces", ["I1"])]
+
+
 def test_a_switch_that_something_else_stops_leaves_the_rules_as_they_were(cli, project):
     logs_grown_apart(cli, project)
     git(project, "switch", "-q", "-c", "feat/x")  # no run's branch: on one, begin refuses a loose file before it switches
