@@ -95,3 +95,20 @@ def test_a_lane_that_builds_on_a_run_refused_for_the_grants_is_refused_too(cli, 
     finish(cli, two, "t2", {"two.txt": "two\n"})
     code, data, _ = cli(two, "land", "t2", "--session", "t2", *TIMEOUT)
     assert (code, data["error"]["code"]) == (1, "kernel_state_in_lane") and GRANTS in data["error"]["message"], data
+
+
+def test_grants_committed_in_the_lane_before_begin_are_the_lanes(cli, project):
+    """The run is cut from that commit, but no shared branch holds it, so the merge would put it in force unseen."""
+    integration(cli, project)
+    lane = project.parent / "lane-t1"
+    git(project, "worktree", "add", "-q", "-b", "factory/t1", str(lane), "dev")
+    carry(project, lane, "chore: grants", {GRANTS: "[authority]\nmerge_integration = true\n"})
+    assert cli(lane, "begin", "t1", "--session", "t1", "--ask", "Do t1.")[0] == 0
+    folder = project / ".factory" / "tickets" / "t1" / "examples"
+    folder.mkdir(parents=True)
+    (folder / "accept-it.sh").write_text("# run: grep -qx new value.txt\n", encoding="utf-8")
+    (folder / "NO_REJECT.md").write_text("Nothing to refuse.\n", encoding="utf-8")
+    assert cli(lane, "freeze", "t1")[0] == 0
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", *TIMEOUT)
+    assert (code, data["error"]["code"]) == (1, "kernel_state_in_lane") and not (project / GRANTS).exists(), data

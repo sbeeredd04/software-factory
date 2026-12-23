@@ -131,8 +131,9 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
 
 def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> None:
     """Refuse a lane that would bring a change of the director's grants, kernel state or another run's record into the
-    integration branch, when this run made it or a verified one that it builds on. What into lacks and the director committed
-    elsewhere, such as on the branch the lane was cut from, is not the lane's."""
+    integration branch, when this run made it or a verified one that it builds on. What into lacks and another shared branch
+    holds, such as the one the lane was cut from, is not the lane's. A commit made on the run's branch before begin is, so
+    the change starts where the branch left the shared ones."""
     lane, own = ctx.project, f".factory/runs/{record['ticket']}.json"
     brought = _out(lane, "diff", "--name-only", "--no-renames", f"{into}...{head}").splitlines()
     hits = [path for path in brought if path == KERNEL_STATE[0] or path.startswith(KERNEL_STATE[1:])
@@ -140,8 +141,11 @@ def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> No
     if not hits:
         return
     below = [(runs.load(ctx, held["ticket"]) or {}, held["branch"]) for held in unmerged.held(ctx, record["ticket"], head)]
-    made = {path for run, tip in ((record, head), *below) for path in
-            _out(lane, "diff", "--name-only", "--no-renames", unmerged.own_start(ctx, run, tip), tip).splitlines()}
+    made: set[str] = set()
+    for run, tip in ((record, head), *below):
+        fork = _git(lane, "merge-base", into, tip, check=False).stdout.strip() or run["base_sha"]
+        start = unmerged.own_start(ctx, {**run, "base_sha": fork}, tip)
+        made.update(_out(lane, "diff", "--name-only", "--no-renames", start, tip).splitlines())
     hits = [path for path in hits if path in made]
     if hits:
         raise FactoryError("kernel_state_in_lane", (
