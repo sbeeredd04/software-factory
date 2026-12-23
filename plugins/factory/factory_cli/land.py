@@ -1,9 +1,8 @@
 """`factory land`: merge a verified lane into the integration branch; done means landed.
 
 Approved by the director, 2026-12-13 (ARCHITECTURE.md AD-8). A run verified in a lane (AD-4) leaves integrate only
-through land. That holds where an integration branch exists: into the branch a repository starts from the kernel merges
-nothing (unmerged.lands), so there land refuses (no_integration_branch), seal ends the run with the work on its branch,
-and land --remote stops at the pull request, ready to merge. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
+through land. Any other run ends another way (ending.py), and land refuses and names it: into the branch a repository
+starts from the kernel merges nothing (unmerged.lands), and a spike has nothing to land. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
 worktree that has the integration branch checked out (normally the main checkout), so the merged
 tree is checked before the branch moves. The check is the T1 set on the merged tree (every done
 ticket's frozen examples and this ticket's own) plus the tests of every mapped feature the merge
@@ -30,7 +29,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, authority, binding, claims, land_approve, queue_local, remote, config, fair_base, feature_select, findings, regress, runs,
+    ask, assume, binding, config, ending, fair_base, feature_select, findings, land_approve, queue_local, regress, remote, runs,
     tickets, trailers, unmerged, untracked, verify_run,
 )
 from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
@@ -94,7 +93,7 @@ def integration_checkout(ctx: Context, into: str) -> Path:
                        f"other session works there, else open a worktree of it (git worktree add <path> {into}), then land again")
 
 
-def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dict:
+def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     """Refuse before any merge unless the run is in integrate and the lane's change is committed."""
     record = runs.load(ctx, ticket)
     if record is None:
@@ -103,12 +102,14 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
     if record["phase"] != "integrate":
         raise FactoryError("wrong_phase",
                            f"run '{ticket}' is in {record['phase']}; factory land runs after verify passes (phase integrate)")
+    if ending.spike(ctx, ticket):
+        raise FactoryError("nothing_to_land", f"'{ticket}' is a spike, so there is nothing to land: "
+                           f"{ending.advice(ctx, record, session)}")
     into, tip = unmerged.into(ctx)
-    target = integration_checkout(ctx, into) if local else None
-    if target == ctx.project.resolve():
+    branch = _out(ctx.project, "branch", "--show-current")
+    if branch == into:
         raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
                            "that holds the run's branch")
-    branch = _out(ctx.project, "branch", "--show-current")
     if branch != record.get("branch"):
         raise FactoryError("wrong_branch", f"this lane is on '{branch or 'a detached HEAD'}', "
                            f"not the run's branch '{record.get('branch')}'")
@@ -124,7 +125,7 @@ def _prepare(ctx: Context, ticket: str, session: str, local: bool = True) -> dic
     bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
     findings.refuse_open(record)
     assume.refuse_struck(record)
-    return {"binding": bound, "into": into, "target": target, "branch": branch, "head": head,
+    return {"binding": bound, "into": into, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
 
 
@@ -217,8 +218,6 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
 
 def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeout: int) -> dict:
     target, head = plan["target"], plan["head"]
-    if _ancestor(target, head, tip):
-        return {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
     _require_clean(ctx, target, plan["into"])
     journal = ctx.state / "cache" / JOURNAL
     write_json(journal, {"schema": 1, "ticket": ticket, "lane_head": head, "into": plan["into"], "tip": tip})
@@ -243,6 +242,21 @@ def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, 
     land_approve.clear(ctx, ticket)
 
 
+def _refuse_other_end(ctx: Context, record: dict, session: str, into: str) -> None:
+    """Refuse a run that does not end in a local merge, and name the command that ends it (ending.py)."""
+    if ending.step(ctx, record) == ending.LAND:
+        return
+    ticket, advice = record["ticket"], ending.advice(ctx, record, session)
+    if land_approve.remote_only(ctx, ticket) and land_approve.has_remote(ctx):  # a local merge of the lane does not count either
+        raise FactoryError("remote_required", f"run '{ticket}' is unattended, or autopilot has a marked session, "
+                           f"so it lands only through a pull request: {advice}")
+    if not unmerged.lands(ctx):
+        why = ending.only_here(ctx) or "this project has no integration branch"
+        raise FactoryError("no_integration_branch", f"{why}. The kernel merges nothing into '{into}', the branch the repository "
+                           f"starts from: {advice}")
+    raise FactoryError("not_a_lane", f"run '{ticket}' was not verified in a lane, and land merges only lanes: {advice}")
+
+
 def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None) -> dict:
     """Merge the lane, check the merged tree, and only then mark the run done."""
     ticket = runs._check_ticket(ticket)
@@ -252,35 +266,26 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             f"overrides.toml sets run.integration_branch = '{ignored}', but only the director's .factory/authority.toml "
             f"sets it, so land would merge into '{config.integration_branch(ctx)}' instead; park the run with the "
             "mismatch as its question"))
-    into = unmerged.into(ctx)[0]  # refused while the director's file cannot be read
-    if not unmerged.lands(ctx):
-        raise FactoryError("no_integration_branch", (
-            f"this project has no integration branch, and the kernel merges nothing into '{into}', the "
-            f"branch it starts from: run factory seal {ticket} --session {session}, which ends the run with the work on its "
-            "branch. Land merges only into a branch that exists and that .factory/authority.toml or the defaults name "
-            "([run] integration_branch)"))
+    unmerged.into(ctx)  # refused while the director's file cannot be read
     plan = _prepare(ctx, ticket, session)
+    _refuse_other_end(ctx, runs.load(ctx, ticket) or {}, session, plan["into"])
     timeout = verify_run._timeout(ctx, timeout)
-    remote_only = land_approve.remote_only(ctx, ticket)
-    if remote_only and land_approve.has_remote(ctx):  # a local merge of the lane does not count either
-        raise FactoryError("remote_required", f"run '{ticket}' is unattended, or autopilot has a marked session, "
-                           f"so it lands only through a pull request: factory land {ticket} --session {session} --remote")
     external = land_approve.contained(ctx, plan["head"], plan["into"])
-    remote_only = remote_only and not external
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    approved = land_approve.approved(ctx, ticket, plan["head"])
-    if remote_only:
-        return _merge_ready(ctx, ticket, session, plan)  # no remote: the director merges the lane
-    if not (approved or external or authority.merge_allowed(ctx, claims.read_lock(runs.runs_dir(ctx), ticket), runs.load(ctx, ticket))):
+    if not external and land_approve.remote_only(ctx, ticket):  # no remote here: the director merges the lane
         return _merge_ready(ctx, ticket, session, plan)
-    plan.update(approved=approved, external=external)
-    target = plan["target"]
+    plan.update(approved=land_approve.approved(ctx, ticket, plan["head"]), external=external)
     with file_lock(ctx.state / "cache" / LOCK):
-        fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
-        recovered = _recover(ctx, target)
-        tip = _out(target, "rev-parse", "HEAD")
-        result = _attempt(ctx, ticket, session, plan, tip, timeout)
+        if external:  # nothing to merge, so no checkout to merge in
+            recovered, tip = None, _out(ctx.project, "rev-parse", f"refs/heads/{plan['into']}")
+            result = {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
+        else:
+            target = plan["target"] = integration_checkout(ctx, plan["into"])
+            fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
+            recovered = _recover(ctx, target)
+            tip = _out(target, "rev-parse", "HEAD")
+            result = _attempt(ctx, ticket, session, plan, tip, timeout)
         if result["landed"]:
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}
@@ -303,7 +308,7 @@ def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
                       f"waits in integrate for the director's merge commit; for a queue ticket run factory queue status {ticket} "
                       f"merge-ready --session {session}, then factory next"),
         "ticket": ticket, "session": session, "landed": False, "merge_ready": True, "phase": "integrate",
-        "into": plan["into"], "merge": None, "tip_before": _out(plan["target"], "rev-parse", "HEAD"),
+        "into": plan["into"], "merge": None, "tip_before": _out(ctx.project, "rev-parse", f"refs/heads/{plan['into']}"),
         "lane_head": plan["head"], "binding": plan["binding"], "conflicts": [], "question": None,
         "recovered": None, "trailers": plan["trailers"], "evidence": [],
     }

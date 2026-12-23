@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 
 from factory_cli import config, runs, setup_commit
@@ -42,10 +43,14 @@ def checked_out(ctx: Context) -> str:
 
 def require_branch(ctx: Context, record: dict) -> None:
     """Refuse unless the run's branch is checked out: the checks run on this tree, and the report names that branch."""
+    from factory_cli import continuation  # it imports modules that import this one
+
     here, mine = checked_out(ctx), str(record.get("branch"))
     if here != mine:
+        lane = next(iter(continuation._worktrees(ctx, {mine})), None)  # git switches to no branch another worktree has
         raise FactoryError("wrong_branch", f"this checkout is on '{here or 'a detached HEAD'}', not on '{mine}', the branch of "
-                           f"run '{record.get('ticket')}'; git switch {mine}, then run the command again")
+                           f"run '{record.get('ticket')}'; {f'cd {shlex.quote(str(lane))}' if lane else f'git switch {mine}'}, then "
+                           "run the command again")
 
 
 def refresh(ctx: Context) -> None:

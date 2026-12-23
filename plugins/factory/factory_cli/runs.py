@@ -241,12 +241,6 @@ def lane_run(ctx: Context, record: dict) -> bool:
     return ctx.lane or (last >= 0 and bool(_detail(history[last]).get("lane")))
 
 
-def _lands(ctx: Context) -> bool:
-    from factory_cli import unmerged  # it imports this module
-
-    return unmerged.lands(ctx)
-
-
 def landed(record: dict) -> bool:
     """True when a `landed` event (factory land) follows the latest pass verdict."""
     history = record.get("history") or []
@@ -260,15 +254,17 @@ def _frozen(ctx: Context, ticket: str) -> bool:
         return False
 
 
-def _check_gates(ctx: Context, record: dict, current: str, target: str) -> None:
+def _check_gates(ctx: Context, record: dict, current: str, target: str, session: str) -> None:
     """The AD-8 'When' conditions the kernel can check itself (AD-7, AD-10)."""
+    from factory_cli import ending  # it imports this module
+
     ticket = record["ticket"]
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
-    if current == "integrate" and target == "report" and lane_run(ctx, record) and not landed(record) and _lands(ctx):
+    if current == "integrate" and target == "report" and not landed(record) and ending.merges(ctx, record):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
-                           f"landed: run `factory land {ticket} --session <session>` in the lane")
+                           f"landed: run `{ending.command(ctx, record, session)}` in the lane")
     if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):
         raise FactoryError("approval_required", f"run '{ticket}' is tier high, so the director approves the plan first: "
                            f"run `factory run advance {ticket} parked --session <session> --question \"<what to approve>\"`, "
@@ -308,7 +304,7 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
             raise FactoryError("illegal_transition", f"cannot move run '{ticket}' from {current} to {target}; allowed: {names}")
         if current == "verify":
             raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
-        _check_gates(ctx, record, current, target)
+        _check_gates(ctx, record, current, target, session)
         extra = _resume(record, current, target, answer, max_attempts)
         _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
         return _save(ctx, record)

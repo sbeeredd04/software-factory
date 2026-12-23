@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    authority, autopilot, claims, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
+    authority, autopilot, claims, ending, land_approve, pr_tend, project, runs, say, secret_paths, unmerged,
 )
 from factory_cli.common import Context, FactoryError
 
@@ -244,9 +244,12 @@ def land(ctx: Context, ticket: str, session: str) -> dict:
     """Push, open the pull request, and merge it only on a green factory/verify with the authority to."""
     from factory_cli import land as local  # land imports this module for --remote
     ticket = runs._check_ticket(ticket)
-    plan = local._prepare(ctx, ticket, session, local=False)
+    plan = local._prepare(ctx, ticket, session)
     lane, head, into = ctx.project, plan["head"], plan["into"]
     _refuse_secrets(lane, into, head)
+    if not land_approve.has_remote(ctx):
+        record = runs.load(ctx, ticket) or {}
+        raise FactoryError("no_remote", f"this project has no remote to push to: {ending.advice(ctx, record, session)}")
     _push(lane, plan["branch"])
     plan["pr"] = _pull_request(ctx, plan, runs.load(ctx, ticket) or {"ticket": ticket})
     if pr_tend.pr_of(runs.load(ctx, ticket) or {}) != plan["pr"]:
