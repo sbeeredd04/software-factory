@@ -30,7 +30,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from factory_cli import config, facts, failing_units, fair_base, leftovers, override_checks, planted
+from factory_cli import config, facts, failing_units, fair_base, leftovers, override_checks, planted, tally
 from factory_cli.prove_tree import DEP_DIRS, Scratch, tree_for  # noqa: F401 (principle_checks reads profile.Scratch)
 from factory_cli.common import Context, FactoryError, atomic_write, now, shown
 from factory_cli.verify_shell import clip, run_shell
@@ -48,42 +48,13 @@ def recipe_path(ctx: Context) -> Path:
     return ctx.state / RECIPE
 
 
-def _sum(pattern: str, text: str) -> int:
-    return sum(int(n) for n in re.findall(pattern, text))
-
-
 def count_tests(runner: str, output: str, code: int | None) -> int | None:
-    """Tests the run reports, or None when this runner's output cannot be counted."""
-    if runner == "pytest":
-        if code == 5 or "no tests ran" in output:
-            return 0
-        tallies = re.findall(r"^=*\s*(\d+ [a-z].*?) in \d+(?:\.\d+)?s", output, re.M)
-        if not tallies:
-            return None
-        return _sum(r"(\d+) (?:passed|failed|skipped|xfailed|xpassed)", tallies[-1])
-    if runner == "unittest":
-        found = re.findall(r"^Ran (\d+) tests?", output, re.M)
-        return int(found[-1]) if found else None
-    if runner == "node-test":
-        found = re.findall(r"^(?:#|\S) tests (\d+)", output, re.M)
-        return int(found[-1]) if found else None
-    if runner == "jest":
-        found = re.findall(r"^Tests:.*?(\d+) total", output, re.M)
-        return int(found[-1]) if found else (0 if "No tests found" in output else None)
-    if runner == "vitest":
-        found = re.findall(r"Tests\s+.*\((\d+)\)", output)
-        return int(found[-1]) if found else None
-    if runner == "mocha":
-        return _sum(r"(?m)^\s*(\d+) (?:passing|failing|pending)", output) if re.search(r"\d+ passing", output) else None
-    if runner == "go":
-        packages = re.findall(r"^(ok  |FAIL|\?   )\t", output, re.M)
-        if packages and all(p.startswith("?") for p in packages):
-            return 0
-        return sum(1 for p in packages if not p.startswith("?")) or None
-    if runner == "cargo":
-        found = re.findall(r"test result: \w+\. (\d+) passed; (\d+) failed", output)
-        return sum(int(a) + int(b) for a, b in found) if found else None
-    return None
+    """Tests the run reports, skipped ones too, as tally.py reads them; None when its output cannot be counted. A file that
+    could not be loaded is no test."""
+    if runner == "pytest" and code == 5:
+        return 0
+    found = tally.read(output)
+    return None if found is None else found.passed + found.failed + found.skipped
 
 
 def judge(kind: str, runner: str, outcome: dict) -> dict:
