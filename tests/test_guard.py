@@ -122,7 +122,6 @@ def test_other_ticket_files_silent(project, cli):
     f"sed -i.bak s/a/b/ {EXAMPLE}",
     f"mv {EXAMPLE} /tmp/x.md",
     f"cp /tmp/x.md {EXAMPLE}",
-    f"cp {EXAMPLE} /tmp/copy.md",
     f"rm {EXAMPLE}",
     f"truncate -s 0 {EXAMPLE}",
     f"git status && rm -f {LOCK}",
@@ -138,6 +137,7 @@ def test_bash_writes_to_frozen_example_denied(project, cli, command):
 
 @pytest.mark.parametrize("command", [
     f"cat {EXAMPLE}",
+    f"cp {EXAMPLE} /tmp/copy.md",
     f"grep accept {EXAMPLE} > /tmp/out.txt",
     f"factory verify-lock {TICKET}",
     f"python3 -m pytest -q {EXAMPLE}",
