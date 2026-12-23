@@ -79,10 +79,12 @@ def split(project: Path, env: dict[str, str] | None = None) -> tuple[list[str], 
     return usable, sorted(set(names) - set(usable))
 
 
-def stage(project: Path, env: dict[str, str] | None = None) -> list[str]:
-    """Stage every edit, deletion and usable untracked file outside .factory/; return what was left out."""
-    subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory"],
-                   capture_output=True, env=env, check=True)
+def stage(project: Path, env: dict[str, str] | None = None, edits: bool = True) -> list[str]:
+    """Stage every edit, deletion and usable untracked file outside .factory/; return what was left out. An index that
+    holds nothing has no edits to stage, and git refuses to look for them."""
+    if edits:
+        subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory"],
+                       capture_output=True, env=env, check=True)
     usable, left_out = split(project, env)
     if usable:
         subprocess.run(["git", "-C", str(project), "update-index", "--add", "--remove", "-z", "--stdin"],

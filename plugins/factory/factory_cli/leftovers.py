@@ -38,9 +38,11 @@ def _tree(project: Path) -> str:
     """The working tree outside .factory/, untracked files included, as a tree object."""
     holder = Path(tempfile.mkdtemp(prefix="factory-tree-"))
     env = {**os.environ, "GIT_INDEX_FILE": str(holder / "index")}
+    born = subprocess.run(["git", "-C", str(project), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True).returncode == 0
     try:
-        binding._git(project, "read-tree", "HEAD", env=env)
-        untracked.stage(project, env)
+        if born:  # else no commit yet, as in a project that begins empty: every file is new
+            binding._git(project, "read-tree", "HEAD", env=env)
+        untracked.stage(project, env, edits=born)
         return binding._git(project, "write-tree", env=env).decode("ascii").strip()
     except subprocess.CalledProcessError as exc:
         detail = exc.stderr.decode("utf-8", "replace").strip()
@@ -96,11 +98,11 @@ def _settle(ctx: Context, before: str) -> list[dict]:
     where = _keep(ctx, after, sorted(changed))
     back = {path for path in changed if _put(project, before, path)}
     left = untracked.noted(project)
-    found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; the checks after that did not run on the change, so verify "
-                  "again, and have a test that writes there write elsewhere") for one in newer]
+    found = [item(NEWER, "", "fail", f"{fair_base.told(one)}; the checks after that did not run on the change, so run "
+                  "this again, and have a test that writes there write elsewhere") for one in newer]
     if changed - back:
         found.append(item(CHECK, "", "error", f"could not put back {_named(changed - back)}, different after the runs of this "
-                          "gate; put it back by hand and verify again"))
+                          "gate; put it back by hand and run this again"))
     said = []
     if back:
         whose = f": a test wrote there, or somebody saved an edit, which is kept in {where}" if where else ""

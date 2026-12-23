@@ -11,10 +11,11 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+import sys
 from contextlib import nullcontext
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, lanes, runs, tickets, unmerged
+from factory_cli import example_files, fair_base, lanes, leftovers, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, read_json
 from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example
 from factory_cli.verify_shell import clip
@@ -111,13 +112,18 @@ def fails_today(ctx: Context, ticket: str) -> dict[str, str]:
     cases, kept, seen = tickets.cases(ctx, ticket), _bytes(base), {}
     fair_base.recover(ctx)  # before the paths of the change are listed: a killed base run hides them
     before = _Base(ctx, ticket, start).window() if start else nullcontext()
-    with lanes.mirrored(ctx, [ticket]), before:
+    left: list[dict] = []
+    with leftovers.watched(ctx, left), lanes.mirrored(ctx, [ticket]), before:  # a trial run writes as any test run does
         for path in cases:
             why, today = _unusable(ctx, path, keeps, fair_base.base_env(ctx))
             wrote = _put_back(base, kept)
             seen[path] = (f"writes {', '.join(wrote)} into the examples, so its next run would break the lock; "
                           "a temporary folder is the place", "") if wrote and not why else (why, today)
     wrong = [f"{path.name} {why}" for path, (why, _today) in seen.items() if why]
+    unsure = [found["detail"] for found in left if found["result"] != "skipped"]
+    if unsure:
+        raise FactoryError("tree_changed", "nothing is frozen, because the trial run did not see the tree it should: " + "; ".join(unsure))
+    sys.stderr.writelines(f"factory: {found['detail']}\n" for found in left)
     if wrong:
         raise FactoryError("unusable_example", "nothing is frozen, because a frozen example cannot be edited and verify would never pass: "
                            + "; ".join(wrong) + ". Correct it and freeze again")
