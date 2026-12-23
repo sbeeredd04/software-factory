@@ -134,7 +134,7 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, k
     if head["code"] != 0:
         return _item(
             check, command, "fail",
-            f"fails on the change (base exit {base['code']}, change exit {head['code']})",
+            f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
         )
     unearned = None if base["code"] == 0 else tally.unearned(base, head)
     if unearned:
@@ -155,7 +155,7 @@ def _judge_spike(check: str, command: str, red: str, head: dict) -> dict:
     if head["result"] == "error":
         return _item(check, command, "error", f"change {head['detail']}")
     if head["code"] != 0:
-        return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']})")
+        return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']}): {head['detail']}")
     return _item(check, command, "pass", f"at freeze {red}; change exit 0")
 
 
