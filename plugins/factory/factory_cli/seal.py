@@ -37,7 +37,7 @@ def _has_remote(ctx: Context) -> bool:
 def loose(ctx: Context) -> list[str]:
     """The paths the tree holds and no commit does, outside .factory/. Byte code that a project does not ignore is no
     work (tier.py)."""
-    return [path for path in land._dirty(ctx.project) if not tier._UNCOUNTED.search(path.strip('"'))]
+    return [path for path in land._dirty(ctx.project) if not tier._UNCOUNTED.search(path)]
 
 
 def _require_committed(ctx: Context, record: dict) -> None:

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from factory_cli import autopilot, config
-from factory_cli.common import INSTALLED_FILE, Context, FactoryError, read_json
+from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, git_names, read_json
 
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
@@ -84,6 +84,18 @@ def _run_counts(ctx: Context) -> tuple[dict[str, int], int, int]:
     return counts, questions, unreadable
 
 
+def elsewhere(ctx: Context) -> str:
+    """Which set-up projects lie in folders of this repository, said where this folder is none: else an agent sets up a second one."""
+    if installed_path(ctx).is_file():
+        return ""
+    try:
+        listed = git_names(ctx.project, "ls-files", "-z", "--full-name", "--", f":(top,glob)**/{STATE_DIR}/{INSTALLED_FILE}")
+    except FactoryError:
+        return ""  # no repository
+    names = [name.removesuffix(f"/{STATE_DIR}/{INSTALLED_FILE}") for name in listed]
+    return f" Set up in this repository: {', '.join(names[:5])}. To work there, cd to it or pass --project." if names else ""
+
+
 def _format_counts(counts: dict[str, int]) -> str:
     if not counts:
         return "no active runs"
@@ -139,7 +151,7 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     """One line for SessionStart. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
-        return NOT_SET_UP
+        return NOT_SET_UP + elsewhere(ctx)
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
     intent_version = _intent_version(ctx)
@@ -166,7 +178,7 @@ def status(ctx: Context, host: str | None = None) -> dict:
         line = status_line(ctx, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
         line = NOT_SET_UP
-    if mode and line == NOT_SET_UP:
+    if mode and line.startswith(NOT_SET_UP):
         line += f" {UNATTENDED}"
     return {"line": line, "unattended": mode}
 

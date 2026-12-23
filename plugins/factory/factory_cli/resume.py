@@ -26,7 +26,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import authority, claims, continuation, project, runs, secret_paths, unmerged, untracked
-from factory_cli.common import Context, FactoryError, event_text
+from factory_cli.common import Context, FactoryError, event_text, git_names
 
 
 def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[tuple[dict, Path | None]]:
@@ -96,9 +96,8 @@ IN_PROGRESS = ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "
 
 
 def _staged(lane: Path) -> list[str]:
-    """Staged paths, NUL-separated so no name is quoted or escaped (core.quotePath)."""
-    out = _git(lane, "diff", "--cached", "--name-only", "--no-renames", "-z").stdout
-    return [name for name in out.split("\0") if name]
+    """Staged paths, in the whole repository: the commit takes all of them."""
+    return git_names(lane, "diff", "--cached", "--name-only", "--no-renames", "-z")
 
 
 def _in_progress(lane: Path) -> str | None:

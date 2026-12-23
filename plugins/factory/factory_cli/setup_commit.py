@@ -14,7 +14,7 @@ import os
 import subprocess
 
 from factory_cli import config, project, settings
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, changes
 
 INSTALLED = ".factory/installed.json"
 OVERRIDES = ".factory/overrides.toml"
@@ -142,8 +142,7 @@ def _startable(ctx: Context) -> None:
                            "begin again")
     if has_commit(ctx):
         return
-    listed = _git(ctx, "status", "--porcelain", "-z", "--untracked-files=all").stdout.split("\0")
-    own = [entry[3:] for entry in listed if entry[3:] and entry[3:] not in FILES and not entry[3:].startswith(".factory/")]
+    own = [name for _state, name in changes(ctx.project) if name not in FILES and not name.startswith(".factory/")]
     if own:
         raise FactoryError("no_commit", f"the project has no commit yet, and its own files are in none: {', '.join(own[:5])}"
                            f"{' and others' if len(own) > 5 else ''}. Setup commits only its own files, so ask the director "

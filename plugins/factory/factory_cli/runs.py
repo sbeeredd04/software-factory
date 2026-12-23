@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from factory_cli import binding, claims, config, fuel, intent, project, tickets, trailers
-from factory_cli.common import Context, FactoryError, now, read_json, write_json
+from factory_cli.common import Context, FactoryError, above, folder, now, read_json, write_json
 
 SCHEMA = 1
 RUNS_DIR = "runs"
@@ -112,20 +112,21 @@ def _save(ctx: Context, record: dict) -> dict:
 IDLE = ("parked", "done", "closed")  # a claim on such a run does no work in its checkout
 
 
-def lane_command(ctx: Context, ticket: str) -> str:
-    """The git command that gives ticket its own lane: a sibling of the main checkout, never inside one."""
-    home = (ctx.home or ctx.project).resolve()
+def lane_command(ctx: Context, ticket: str) -> tuple[str, Path]:
+    """The git command that gives ticket its own lane, a sibling of the main checkout, never inside one; and the project there."""
+    home = above((ctx.home or ctx.project).resolve())[-1]
     place = home.parent / f"{home.name}.lanes" / ticket
+    project_there = place / folder(ctx.project)
     record = load(ctx, ticket)
     branch = (record or {}).get("branch") or f"factory/{ticket}"
     known = subprocess.run(["git", "-C", str(home), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"],
                            capture_output=True, text=True).returncode == 0
     if known:
-        return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}"
+        return f"git -C {shlex.quote(str(home))} worktree add {shlex.quote(str(place))} {shlex.quote(branch)}", project_there
     from factory_cli import unmerged  # it imports this module
 
     return (f"git -C {shlex.quote(str(home))} worktree add -b {shlex.quote(branch)} "
-            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx))}")
+            f"{shlex.quote(str(place))} {shlex.quote(unmerged.lane_start(ctx))}"), project_there
 
 
 def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
@@ -135,10 +136,11 @@ def _require_checkout(ctx: Context, ticket: str, session: str) -> None:
     for other, lock in claims.occupants(runs_dir(ctx), ticket, place):
         if (load(ctx, other) or {}).get("phase") in IDLE:
             continue
+        command, there = lane_command(ctx, ticket)
         raise FactoryError("checkout_in_use", (
             f"another Claude Code session holds run '{other}' in this checkout until {lock['lease_until']}; two "
             f"sessions in one checkout switch each other's branches, so work '{ticket}' in its own lane: run "
-            f"`{lane_command(ctx, ticket)}`, cd into that lane, then run "
+            f"`{command}`, cd {shlex.quote(str(there))}, then run "
             f"`factory begin {ticket} --session {session}` there"))
 
 

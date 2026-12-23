@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from factory_cli import fair_base
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, folder
 
 DEP_DIRS = ("node_modules", ".venv", "venv")
 
@@ -29,7 +29,7 @@ def _git(project: Path, *args: str) -> str:
 
 
 class Scratch:
-    """A detached worktree of HEAD outside the project, removed and pruned on exit."""
+    """The project in a detached worktree of HEAD outside it, removed and pruned on exit."""
 
     def __init__(self, project: Path) -> None:
         self.project = project
@@ -43,11 +43,13 @@ class Scratch:
         except FactoryError as exc:
             shutil.rmtree(self.holder, ignore_errors=True)
             raise FactoryError("no_commit", f"cannot open a scratch worktree of HEAD; commit first ({exc.message})") from exc
+        place = self.tree / folder(self.project)
+        place.mkdir(parents=True, exist_ok=True)  # HEAD may lack the folder
         for name in DEP_DIRS:  # ignored dependency folders the scratch tree would lack
             source = self.project / name
-            if source.is_dir() and not (self.tree / name).exists():
-                (self.tree / name).symlink_to(source, target_is_directory=True)
-        return self.tree
+            if source.is_dir() and not (place / name).exists():
+                (place / name).symlink_to(source, target_is_directory=True)
+        return place
 
     def __exit__(self, *exc: object) -> None:
         removed = subprocess.run(["git", "-C", str(self.project), "worktree", "remove", "--force", str(self.tree)],

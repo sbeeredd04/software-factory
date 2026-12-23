@@ -247,7 +247,7 @@ def _open(
         codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
         raise FactoryError(
             "unhealthy",
-            f"project is not healthy ({codes}); run factory:setup, then factory begin again",
+            f"project is not healthy ({codes}); run factory:setup, then factory begin again.{project.elsewhere(ctx)}",
         )
     existing = runs.load(ctx, ticket)
     if existing is None:

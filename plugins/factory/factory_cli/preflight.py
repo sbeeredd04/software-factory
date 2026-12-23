@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 from factory_cli import ask, config, setup, unmerged
-from factory_cli.common import Context, FactoryError, now, parse_time, read_json, write_json
+from factory_cli.common import Context, FactoryError, folder, now, parse_time, read_json, write_json
 from factory_cli.verify_shell import run_shell
 
 SCHEMA = 1
@@ -108,8 +108,10 @@ def smoke(ctx: Context, sha: str, timeout: int | None = None) -> dict:
             ok, detail = _run(["git", "worktree", "add", "--detach", "--quiet", str(tree), sha], ctx.project)
             if not ok:
                 raise FactoryError("git_failed", f"cannot open a scratch worktree of {sha[:12]}: {detail}")
+            place = tree / folder(ctx.project)
+            place.mkdir(parents=True, exist_ok=True)  # that commit may lack the folder
             for command in commands:
-                outcome = run_shell(command, tree, limit)
+                outcome = run_shell(command, place, limit)
                 result["commands"].append({"command": command, "result": outcome["result"], "detail": outcome["detail"]})
         finally:
             _run(["git", "worktree", "remove", "--force", str(tree)], ctx.project)

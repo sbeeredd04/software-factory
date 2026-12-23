@@ -9,11 +9,13 @@ protected_block, and Bash commands through bash_block.
 
 from __future__ import annotations
 
+import os
 import re
+from dataclasses import replace
 from pathlib import Path
 
 from factory_cli import runs, shell, tickets
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, above, state_home, worktrees
 
 FROZEN_REASON = (
     "Examples for ticket {ticket} are frozen. To change one, append an intent entry "
@@ -98,9 +100,22 @@ def _kernel_rel(ctx: Context, path: Path) -> str | None:
     return None
 
 
+def _owner(ctx: Context, path: Path) -> Context:
+    """The project whose .factory/ path lies in, when it is in this repository or in the one the session started in: a session
+    can stand in one project and reach the state of another, or name it with --project."""
+    states = [place for place in (path, *path.parents) if place.name == STATE_DIR and (place / INSTALLED_FILE).is_file()]
+    if not states or states[0] in (ctx.state.resolve(), ctx.local_state.resolve()):
+        return ctx
+    project = states[0].parent
+    began = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ctx.project).resolve()
+    near = [above(place)[-1] for start in (ctx.project, began) for place, _branch in worktrees(start)]
+    return replace(ctx, project=project, home=state_home(project)) if any(map(project.is_relative_to, near)) else ctx
+
+
 def protected_block(ctx: Context, path: Path) -> str | None:
     """The deny reason when writing, moving or deleting path would change protected state."""
     resolved = path.resolve(strict=False)
+    ctx = _owner(ctx, resolved)
     rel = _kernel_rel(ctx, resolved)
     if rel is not None:
         return KERNEL_REASON.format(path=path, way=_way(rel))

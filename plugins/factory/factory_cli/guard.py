@@ -176,7 +176,7 @@ def git_toplevel(cwd: Path) -> Path | None:
 
 def allowed_roots(ctx: Context, cwd: Path) -> tuple[list[Path], list[Path]]:
     """(repo roots where the root itself is allowed, temp roots needing a child path)."""
-    repos = [ctx.project.resolve()]
+    repos = [ctx.project.resolve(), ctx.state.parent.resolve()]
     top = git_toplevel(cwd)
     if top is not None:
         repos.append(top)

@@ -72,5 +72,6 @@ def test_a_folder_a_hook_only_left_its_notes_in_is_no_project(cli, project: Path
     assert common._set_up_above(project / "app") == project
 
 
-def test_a_folder_outside_any_repository_is_its_own_project(tmp_path: Path) -> None:
-    assert common._set_up_above(tmp_path) == tmp_path
+def test_a_folder_outside_any_repository_is_its_own_project(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert common.resolve_project(None) == tmp_path.resolve()

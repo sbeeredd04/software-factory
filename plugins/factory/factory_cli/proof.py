@@ -12,7 +12,8 @@ from __future__ import annotations
 from pathlib import Path, PurePosixPath
 
 from factory_cli import assume, facts, fair_base, tier, verify_scope
-from factory_cli.verify_examples import _Base, _git, _item
+from factory_cli.common import git_names
+from factory_cli.verify_examples import _Base, _item
 from factory_cli.verify_judge import _change_tests, _holds_limits
 
 _DOCS = (".md", ".rst", ".adoc")
@@ -36,9 +37,7 @@ def documentation(project: Path, start: str) -> list[str]:
 
 def _beside(project: Path, start: str) -> list[str]:
     """The tracked files changed beside the project, when it is a folder of the repository: code there is no documentation."""
-    prefix = _git(project, "rev-parse", "--show-prefix").strip()
-    listed = _git(project, "diff", "--name-only", "--no-renames", "-z", start, "--").split("\0") if prefix else []
-    return [f"../{path}" for path in listed if path and not path.startswith(prefix)]
+    return [path for path in git_names(project, "diff", "--name-only", "--no-renames", "-z", start, "--") if path.startswith("../")]
 
 
 def absent(project: Path, start: str) -> dict:
