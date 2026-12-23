@@ -171,6 +171,17 @@ def test_a_lane_finds_the_project_where_git_ignores_the_state(cli, project: Path
     assert ": set up;" in call(project.parent / "lane" / "app", "status")["line"]
 
 
+def test_the_lane_a_refusal_names_lies_beside_the_repository(cli, app: Path):
+    """It was named inside the checkout, and begin at its top found no project."""
+    assert begin(cli, app, env=A)[0] == 0
+    asked = ("begin", "t2", "--session", "b", "--ask", "fix the other greeting")
+    message = cli(app, *asked, env=B)[1]["error"]["message"]
+    command, there = re.search(r"`(git -C [^`]+)`, cd '([^']+)'", message).groups()
+    subprocess.run(command, shell=True, check=True, capture_output=True)
+    assert app.parent.resolve() not in Path(there).parents
+    assert cli(Path(there), *asked, env=B)[0] == 0
+
+
 def test_kernel_state_and_secrets_in_a_lanes_commits_are_named_from_the_project(app: Path):
     base = git(app, "rev-parse", "HEAD")
     (app / ".factory" / "authority.toml").write_text("[authority]\nmerge_integration = true\n", encoding="utf-8")
