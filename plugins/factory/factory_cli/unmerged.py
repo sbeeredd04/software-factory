@@ -213,13 +213,14 @@ def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
 
 def _joined(ctx: Context, one: str, two: str) -> str:
     """A commit that holds the work of both, only to compare with: no branch names it. Where the two conflict, two's lines
-    stand, and a file that only one of them still has stays. two itself when this git cannot merge without a checkout."""
-    tree = _git(ctx, "merge-tree", "--write-tree", "--no-messages", "-X", "theirs", one, two)
-    if tree.returncode not in (0, 1):
-        return two
-    made = _git(ctx, "commit-tree", tree.stdout.split()[0], "-p", one, "-p", two, "-m", "what a run starts from",
-                env={**os.environ, **_JOINER})
-    return made.stdout.strip() or two
+    stand, and a file that only one of them still has stays. two itself when this git cannot merge that way."""
+    for favour in ((), ("-X", "theirs")):  # an older git joins what does not conflict, and knows no -X here
+        tree = _git(ctx, "merge-tree", "--write-tree", "--no-messages", *favour, one, two)
+        if tree.returncode == 0 or (favour and tree.returncode == 1):
+            made = _git(ctx, "commit-tree", tree.stdout.split()[0], "-p", one, "-p", two, "-m", "what a run starts from",
+                        env={**os.environ, **_JOINER})
+            return made.stdout.strip() or two
+    return two
 
 
 def _shared_refs(ctx: Context, mine: object) -> list[str]:
