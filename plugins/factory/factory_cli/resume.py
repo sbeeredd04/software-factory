@@ -61,7 +61,7 @@ def _last_verdict(record: dict) -> str:
 
 
 def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None = None, own: bool = True) -> str:
-    """One resume note; <session> becomes host when it is known. The step it names is one the kernel takes from the
+    """One resume note; <session> becomes the --session value of host when that is known. The step it names is one the kernel takes from the
     session host in lane. own: the session is known to work on the run."""
     from factory_cli import land_approve  # land_approve imports modules that import this one
 
@@ -71,6 +71,7 @@ def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None 
     lands = (runs.lane_run(ctx, record) and unmerged.lands(ctx)) or (remote and land_approve.has_remote(ctx))
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     live = lock is not None and not claims.expired(lock)
+    label = lock["session"] if lock and host and lock.get("host_session") == host else host  # what it was claimed under
     steps = {"build": f"finish the change, commit it, then factory verify {ticket} --session <session>",
              "verify": f"factory verify {ticket} --session <session>",
              "integrate": f"factory land {ticket} --session <session>{remote}" if lands else f"factory seal {ticket} --session <session>"}
@@ -79,7 +80,7 @@ def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None 
         step = "it waits at merge-ready for merge authority; run factory next"
     if not live:
         step = f"factory run claim {ticket} --session <session> (it takes over the expired claim), then {step}"
-    elif host and not claims.usable(lock, host, str(lane.resolve()) if lane else None,
+    elif host and not claims.usable(lock, label, str(lane.resolve()) if lane else None,
                                     lane is not None and lane.resolve() != continuation._main_checkout(ctx), host):
         step = (f"another session holds it until {lock['lease_until']}; if that was this one before /clear, from then on factory "
                 f"run claim {ticket} --session <session> takes it over, and until then only factory run show {ticket} works")
@@ -88,7 +89,7 @@ def note(ctx: Context, record: dict, host: str | None = None, lane: Path | None 
     text = (f"{'Resume' if own else 'Open'} run {ticket}: phase {phase}, branch {record.get('branch')}, attempts {record.get('attempts', 0)}/"
             f"{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
             f"claim {'live' if live else 'expired'}; next: {step}.")
-    return text.replace("<session>", host) if host else text
+    return text.replace("<session>", label) if label else text
 
 
 def notes(ctx: Context, host: str, cwd: str | None) -> str:

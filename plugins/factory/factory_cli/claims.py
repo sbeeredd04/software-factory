@@ -94,14 +94,12 @@ def foreign(lock: dict, me: str | None = None) -> bool:
 
 
 def usable(lock: dict, session: str, worktree: str | None = None, lane: bool = False, me: str | None = None) -> bool:
-    """Whether a session may use this claim: the one answer for the commands, factory next and the resume note. In the
-    claim's own lane (a linked worktree) every session may, since /clear changes the id and the lane stays. Elsewhere the
-    Claude Code session that made it may, whatever --session label it passes: two sessions can pick the same label, so the
-    label decides only where one of the two has no such id."""
-    if lane and worktree is not None and lock.get("worktree") == worktree:
-        return True
-    if (me or host()) and lock.get("host_session"):
-        return not foreign(lock, me)
+    """Whether a session may use this claim: the one answer for the commands, factory next and the resume note. The label
+    tells the workers of one Claude Code session apart; it never proves ownership to another one, since two sessions can
+    pick the same. Another one may use the claim only in its own lane (a linked worktree), under any label: /clear changes
+    the id, the lane stays."""
+    if foreign(lock, me):
+        return lane and worktree is not None and lock.get("worktree") == worktree
     return lock.get("session") == session
 
 

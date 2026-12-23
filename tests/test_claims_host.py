@@ -81,7 +81,7 @@ def test_after_clear_every_command_takes_the_new_id_in_the_claims_own_lane(cli, 
     """The note told the session to pass its new id, and the kernel refused that id until the lease ran out."""
     integration(cli, project)
     lane = start(cli, project, "t1", "test -f built.txt")
-    assert cli(lane, "run", "claim", "t1", "--session", "host-a", env=A)[0] == 0
+    assert cli(lane, "run", "claim", "t1", "--session", "t1", env=A)[0] == 0
     assert cli(lane, "assume", "t1", "--session", "host-b", "--text", "Keep it.", env=B)[0] == 0
     assert cli(lane, "next", "--session", "host-b", env=B)[1]["ticket"] == "t1"
     assert cli(project, "next", "--session", "host-b", env=B)[1]["ticket"] is None  # not the lane
@@ -89,12 +89,15 @@ def test_after_clear_every_command_takes_the_new_id_in_the_claims_own_lane(cli, 
     assert cli(lane, "run", "release", "t1", "--session", "host-b", env=B)[0] == 0
 
 
-def test_the_session_that_made_a_claim_keeps_it_under_its_own_id(cli, project):
-    """begin was given a label, and the note after a compaction names the id."""
-    created(cli, project)
-    assert cli(project, "run", "advance", T, "plan", "--session", "host-a", env=A)[0] == 0
-    code, data, _ = cli(project, "run", "advance", T, "build", "--session", "other")  # no id: the label decides
-    assert code == 1 and data["error"]["code"] == "claimed_by_other", data
+def test_the_label_tells_the_workers_of_one_session_apart_and_the_note_names_the_claims_own(cli, tmp_path: Path):
+    """The note after a compaction named the session's id, and the claim was made under another label."""
+    project = repository(tmp_path / "p", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "s1", "--ask", "fix the greeting", env=A)[0] == 0
+    assert cli(project, "run", "claim", "t1", "--session", "s2", env=A)[1]["error"]["code"] == "claimed_by_other"
+    said = resume_note(cli, project, A)
+    assert "factory verify t1 --session s1" in said
+    assert cli(project, "assume", "t1", "--session", "s1", "--text", "Keep it.", env=A)[0] == 0
 
 
 def resume_note(cli, where: Path, env: dict) -> str:
