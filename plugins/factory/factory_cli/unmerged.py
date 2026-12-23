@@ -248,6 +248,21 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     return start
 
 
+def require_own(ctx: Context, record: dict, changed: list[str]) -> None:
+    """Refuse to judge a run of which nothing is left to tell apart: a shared branch holds every commit of its branch, and
+    the tree adds no change. Which of the two took the other's commits git does not record, and own_start reads it the
+    strict way, as the run's branch taking them in, so none of them is the run's."""
+    mine, ticket = record.get("branch"), record.get("ticket")
+    where = next((ref for ref in _shared_refs(ctx, mine) if holds(ctx, ref, "HEAD")), None)
+    if changed or not where or holds(ctx, str(record.get("base_sha")), "HEAD"):
+        return
+    name = where.removeprefix("refs/heads/").removeprefix("refs/remotes/")
+    raise FactoryError("already_merged", f"{name} holds every commit of {mine} and the tree adds no change, so nothing of run "
+                       f"'{ticket}' is left to verify: verify judges what a branch adds to the shared one, before it is merged. "
+                       f"If the work went into {name} before it passed, set {name} back to the commit it was at, then factory "
+                       f"verify {ticket} again; if it is to stay there, no pass can be earned for it any more")
+
+
 def start(ctx: Context, before: dict, apart: bool) -> str:
     """The commit a run begun on another run's branch starts from: that run's verified work (work), else what it was cut
     from; the shared branch's tip when that holds it already. When pull requests are to stay apart: the shared branch's tip

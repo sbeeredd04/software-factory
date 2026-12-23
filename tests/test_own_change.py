@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -188,3 +189,23 @@ def test_what_a_branch_takes_in_from_a_remote_is_not_its_own_whatever_the_remote
     write(project, {"two.txt": "2\n"})
     git(project, "rebase", "-q", f"{remotes[-1]}/main")
     assert own(project, base) == ["two.txt"]
+
+
+def test_verify_says_so_when_a_shared_branch_already_holds_every_commit_of_the_run(cli, desk: Path):
+    """git does not record which of the two took the other's commits, so nothing is left to tell apart. No attempt is spent."""
+    write(desk, HELLO)
+    git(desk, "branch", "-f", "main", "HEAD")
+    code, data = cli(desk, "verify", "t1", "--session", "s")[:2]
+    assert (code, data["error"]["code"]) == (1, "already_merged"), data
+    assert "main holds every commit of factory/t1" in data["error"]["message"]
+    assert json.loads((desk / ".factory" / "runs" / "t1.json").read_text(encoding="utf-8"))["attempts"] == 0
+
+
+def test_a_branch_brought_up_to_the_shared_one_is_judged_on_what_the_tree_adds(cli, desk: Path):
+    """The branch has no commit that main lacks, and its work is in the tree."""
+    landed(desk, MUL)
+    git(desk, *MERGED)
+    for name, text in HELLO.items():
+        (desk / name).write_text(text, encoding="utf-8")
+    data, results = verify(cli, desk)
+    assert (data["verdict"], results["change-test"]) == ("pass", "pass") and "test_mul" not in json.dumps(data["evidence"])
