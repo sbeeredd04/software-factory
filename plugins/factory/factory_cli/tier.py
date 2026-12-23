@@ -12,7 +12,7 @@ import argparse
 import re
 from pathlib import Path
 
-from factory_cli import config, runs, unmerged
+from factory_cli import config, runs, status_line, unmerged
 from factory_cli.common import LIVE, REPORTS, Context, FactoryError, from_project, run_git
 
 # What the CLI writes itself is not part of the change. runs/ and queue/ hold records and locks: any other file there is somebody's.
@@ -86,13 +86,11 @@ def _untracked_changes(project: Path, binary_lines: int) -> dict[str, int]:
 
 
 def changed_files(ctx: Context, base_sha: str, binary_lines: int) -> dict[str, int]:
-    """Every changed path with its line count, kernel bookkeeping left out."""
+    """Every changed path with its line count, what the kernel wrote left out."""
     changes = _tracked_changes(ctx.project, base_sha, binary_lines)
     changes.update(_untracked_changes(ctx.project, binary_lines))
-    return {
-        path: lines for path, lines in changes.items()
-        if not _BOOKKEEPING.match(path)
-    }
+    marked = status_line.marked(ctx.project, base_sha)
+    return {path: lines for path, lines in changes.items() if path not in marked and not _BOOKKEEPING.match(path)}
 
 
 def _limits(settings: dict) -> tuple[int, int]:

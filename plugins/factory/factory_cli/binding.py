@@ -1,6 +1,7 @@
 """A verify verdict is bound to one patch (pending director sign-off).
 
-The patch is the diff from the run's base_sha to the change, outside .factory/. At verify it is
+The patch is the diff from the run's base_sha to the change, outside .factory/ and less the queue's
+status lines (status_line.py). At verify it is
 the working tree with untracked files (read through a temporary index, so the real index is never
 touched); at land it is base_sha..the lane head. Both ends use the same diff flags, so a change
 verified uncommitted and then committed unchanged has the same id. The binding is:
@@ -28,7 +29,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from factory_cli import untracked
+from factory_cli import status_line, untracked
 from factory_cli.common import FactoryError
 
 SKIPPED_SHOWN = 20
@@ -66,7 +67,7 @@ def _worktree_diff(project: Path, base: str) -> tuple[bytes, list[str]]:
         except subprocess.CalledProcessError as exc:
             detail = exc.stderr.decode("utf-8", "replace").strip()
             raise FactoryError("git_failed", f"git cannot stage the working tree: {detail}") from exc
-        return _git(project, "diff", "--cached", *_FLAGS, base, *_PATHS, env=env), skipped
+        return _git(project, "diff", "--cached", *_FLAGS, base, *_PATHS, *status_line.less(project, base), env=env), skipped
     finally:
         shutil.rmtree(holder, ignore_errors=True)
 
@@ -75,7 +76,7 @@ def bind(project: Path, base: str, head: str | None = None) -> dict:
     """{patch_id, diff_sha256, head, skipped?} of base..head, or of base against the working tree when
     head is None; patch_id is None for an empty diff."""
     text, skipped = (_worktree_diff(project, base) if head is None
-                     else (_git(project, "diff", *_FLAGS, base, head, *_PATHS), []))
+                     else (_git(project, "diff", *_FLAGS, base, head, *_PATHS, *status_line.less(project, base, head)), []))
     out = _git(project, "patch-id", "--stable", stdin=text).decode("utf-8").split() if text else []
     commit = head or _git(project, "rev-parse", "HEAD").decode("utf-8").strip()
     bound = {"patch_id": out[0] if out else None, "diff_sha256": hashlib.sha256(text).hexdigest(), "head": commit}

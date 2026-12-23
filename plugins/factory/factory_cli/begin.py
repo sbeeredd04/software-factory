@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, intent, land_approve, preflight, profile, project, runs, seal, setup, setup_commit, tickets, unmerged,
+    config, intent, land_approve, preflight, profile, project, runs, seal, setup, setup_commit, status_line, tickets, unmerged,
 )
 from factory_cli.common import Context, FactoryError, atomic_write
 
@@ -126,10 +126,10 @@ def _branch_exists(project: Path, name: str) -> bool:
 
 
 def _switch(ctx: Context, to: str, *new: str) -> None:
-    """Check out the branch `to`, or with -c NAME cut that one from the commit `to`, and take the intent entries that no commit
-    has yet along."""
+    """Check out the branch `to`, or with -c NAME cut that one from the commit `to`, and take along what the kernel wrote and no
+    commit has yet: intent entries and the status lines of tickets."""
     if _git(ctx.project, "switch", *new, to).returncode != 0:
-        with intent.carried(ctx, to):
+        with intent.carried(ctx, to), status_line.carried(ctx.project):
             _git_ok(ctx.project, "switch", *new, to)
 
 

@@ -16,7 +16,7 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
-from factory_cli import facts
+from factory_cli import facts, status_line
 from factory_cli.common import STATE_DIR, write_json
 
 LEFT = Path(STATE_DIR) / "cache" / "left-by-runs.json"  # per checkout, as untracked files are
@@ -99,10 +99,10 @@ def split(project: Path, env: dict[str, str] | None = None, less: Sequence[str] 
 
 
 def stage(project: Path, env: dict[str, str] | None = None, edits: bool = True) -> list[str]:
-    """Stage every edit, deletion and usable untracked file outside .factory/; return what was left out. An index that
-    holds nothing has no edits to stage, and git refuses to look for them."""
+    """Stage every edit, deletion and usable untracked file outside .factory/, less the queue's status lines; return what was
+    left out. An index that holds nothing has no edits to stage, and git refuses to look for them."""
     if edits:
-        subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory"],
+        subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory", *status_line.less(project, "HEAD")],
                        capture_output=True, env=env, check=True)
     usable, left_out = split(project, env)
     if usable:

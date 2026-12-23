@@ -14,7 +14,7 @@ import hashlib
 import subprocess
 from collections.abc import Sequence
 
-from factory_cli import features, untracked
+from factory_cli import features, status_line, untracked
 from factory_cli.common import Context
 
 DIGEST_CHARS = 12
@@ -31,7 +31,8 @@ def patch_digest(ctx: Context, base: str, head: str | None = None, less: Sequenc
     """sha256 prefix of `git diff --binary base [head]`, outside .factory/. With no head the
     working tree is the patch, so untracked files count too (path, then bytes). less: more pathspecs."""
     digest = hashlib.sha256()
-    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory", *less)
+    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory", *less,
+                *status_line.less(ctx.project, base, head))
     if diff is None:
         return UNKNOWN
     digest.update(diff)

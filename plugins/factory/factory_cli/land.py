@@ -32,7 +32,7 @@ from pathlib import Path
 
 from factory_cli import (
     ask, assume, binding, config, ending, fair_base, feature_select, findings, land_approve, leftovers, queue_local, regress, remote,
-    runs, tickets, trailers, unmerged, verify_run,
+    runs, status_line, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
@@ -298,7 +298,8 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
             recovered = _recover(ctx, target)
             tip = _out(target, "rev-parse", "HEAD")
-            result = _attempt(ctx, ticket, session, plan, tip, timeout)
+            with status_line.carried(target):  # the lane may bring one for the same ticket
+                result = _attempt(ctx, ticket, session, plan, tip, timeout)
         if result["landed"]:
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}
