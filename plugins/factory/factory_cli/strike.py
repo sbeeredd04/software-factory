@@ -53,8 +53,12 @@ def _write_ticket(ctx: Context, record: dict, follow: str) -> None:
 
 def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> str:
     if follow is None:
-        return (f"{record['ticket']} is still open: hold the rule on its branch {record['branch']}, commit, then "
-                f"factory verify {record['ticket']} --session {session}")
+        ticket, mine = record["ticket"], f"--session {session}"
+        where = f"is still open: hold the rule on its branch {record['branch']}, commit, then factory verify {ticket} {mine}"
+        if record["phase"] == "parked":  # verify and the rework wait for the answer
+            where = (f"is parked, so its question comes first: factory run claim {ticket} {mine}, factory run advance {ticket} ground "
+                     f"{mine} --answer \"<the director's answer>\", factory begin {ticket} {mine}. Then it {where}")
+        return f"{ticket} {where}"
     return f"factory begin {follow} --session {session}{_where(ctx, record, follow)}"
 
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -314,6 +316,22 @@ def test_an_open_run_takes_the_line_back_itself(cli, project: Path):
     assert (code, data["follow_up"]) == (0, None)
     assert "factory verify t1 --session h1" in data["next_step"]
     assert not (project / ".factory" / "tickets" / "t1-fix-1").exists()
+
+
+@pytest.mark.parametrize("held", [True, False], ids=["still claimed", "released"])
+def test_a_parked_run_is_answered_before_the_rework(cli, project: Path, held: bool):
+    """verify is refused on a parked run, so the next step names the way out; its commands work as they are written."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "run", "advance", "t1", "parked", "--session", "h1", "--question", "Which case?", env=HOST)[0] == 0
+    if not held:
+        assert cli(project, "run", "release", "t1", "--session", "h1", env=HOST)[0] == 0
+    step = strike(project, 1)[1]["next_step"]
+    commands = [shlex.split(found) for found in re.findall(r"factory ((?:run|begin|verify) [^,.]*)", step)]
+    assert [words[0] for words in commands] == ["run", "run", "begin", "verify"]
+    for words in commands:
+        code, data, _ = cli(project, *words, env=HOST)
+        assert code == 0, data
+    assert data["verdict"] == "pass"
 
 
 def test_the_list_says_which_lines_were_struck(cli, project: Path):
