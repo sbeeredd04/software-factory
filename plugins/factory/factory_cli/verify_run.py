@@ -305,6 +305,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         return _park_protected(ctx, ticket, session, protected, record["tier"])
     if record["phase"] == "build":
         record = runs.advance(ctx, ticket, "verify", session, "factory verify", None)
+    else:
+        record = runs.log_event(ctx, ticket, session, assume.VERIFYING, None)
 
     evidence: list[dict] = []
     if recovered is not None:

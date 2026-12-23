@@ -114,6 +114,9 @@ def verdict_brief(
         parts.append(hint)
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
+    struck = assume.waiting(record) if phase == "integrate" else ""
+    if struck:
+        return " ".join([*parts, f"Next: {struck}."])
     recorded = len(assume.texts(record))
     parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded), AGAIN) if text)
     return " ".join(parts)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import git, run_cli
+from conftest import CLI, git, run_cli
 from test_assumed import ONE, TWO, UNATTENDED
 from test_branch_state import HOST, fast_lane
 from test_land import finish, integration, land, record, start
@@ -177,6 +177,33 @@ def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     struck = f"1. {ONE} (struck; what holds instead: {RULE})"
     assert data["report"]["say"].split("\n")[2:4] == [struck, f"2. {TWO}"]
     assert f"Assumed: {struck}; 2. {TWO}." in data["report"]["summary"]
+
+
+STRIKES = """
+import subprocess, sys
+subprocess.run([sys.executable, %r, "strike", "t1", "1", "--session", "d"], input=%r, text=True, check=True)
+"""
+
+
+def test_a_line_struck_while_verify_runs_waits_for_the_next_one(cli, project: Path):
+    """The checks of a verify may have read the code before the strike, so its pass says nothing about that line."""
+    decided(cli, project, ONE, seal=False)
+    with (project / "test_value.py").open("a", encoding="utf-8") as test:
+        test.write(STRIKES % (str(CLI), RULE))
+    git(project, "commit", "-qam", "test: strike a line")
+    data = cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]
+    assert data["verdict"] == "pass" and f"hold what holds instead ({RULE})" in data["brief"], data
+    assert "factory seal" not in data["brief"]
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
+
+
+def test_a_verify_begun_again_after_the_strike_answers_for_it(cli, project: Path):
+    """A verify that was stopped leaves the run in phase verify; the strike comes before the next one, which sees it."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "run", "advance", "t1", "verify", "--session", "h1", env=HOST)[0] == 0
+    strike(project, 1)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["phase"] == "done"
 
 
 def test_a_struck_limit_keeps_its_number_when_the_rework_takes_it_out(cli, project: Path):

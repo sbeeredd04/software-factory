@@ -30,6 +30,7 @@ from factory_cli.common import Context, FactoryError, given, parse_time
 EVENT = "assumption"
 LIMITS = "limits"
 STRUCK = "struck"  # the director took a line back (strike.py)
+VERIFYING = "verifying"  # verify began again on a run that an earlier one had left in phase verify
 DUE = "limits_due"  # verify asked for a list of limits
 NONE = "none"  # said, not left out: a forgotten list must not empty the last one
 OVERTURNED = "overturned"  # the earlier tests that no longer hold, listed by verify (overturned.py)
@@ -117,17 +118,25 @@ def struck(record: dict | None) -> dict[str, str]:
 
 
 def unheld(record: dict) -> list[str]:
-    """The rules of the lines struck after the latest pass: nobody has checked yet that the change holds them."""
+    """The rules of the lines struck since the verify of the latest pass began: nobody has checked yet that the change holds
+    them. A line struck while the checks run is one of them, since they may have read the code before."""
     history = record.get("history") or []
-    return [entry["detail"]["instead"] for entry in history[runs._last_pass(history) + 1:] if entry.get("event") == STRUCK]
+    began = max((i for i, entry in enumerate(history[:max(runs._last_pass(history), 0)]) if entry.get("phase") == "verify"
+                 and entry.get("event") in ("advanced", VERIFYING)), default=-1)
+    return [entry["detail"]["instead"] for entry in history[began + 1:] if entry.get("event") == STRUCK]
+
+
+def waiting(record: dict) -> str:
+    """What to do first while a struck line waits for a pass; empty when none does."""
+    late = "; ".join(unheld(record))
+    return (f"the director struck a line since the last verify began; hold what holds instead ({late}), commit and run factory verify "
+            f"{record.get('ticket')} again") if late else ""
 
 
 def refuse_struck(record: dict) -> None:
     """Refuse while a struck line waits for a pass, as an open finding does (findings.refuse_open)."""
-    late = unheld(record)
-    if late:
-        raise FactoryError("struck_line", f"the director struck a line after the last pass; hold what holds instead ({'; '.join(late)}), "
-                           f"commit and run factory verify {record.get('ticket')} again")
+    if waiting(record):
+        raise FactoryError("struck_line", waiting(record))
 
 
 def _kept(record: dict, part: str, entries: list[dict]) -> list[dict]:
