@@ -12,11 +12,18 @@ import json
 import os
 import stat
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 from factory_cli.common import STATE_DIR, write_json
 
 LEFT = Path(STATE_DIR) / "cache" / "left-by-runs.json"  # per checkout, as untracked files are
+# What tests, installs and builds leave where no .gitignore names it. Only the Stop hook goes by these names, to tell the
+# agent's first edit: a file under one of them can be the agent's own, so no gate may leave it out.
+_MADE = ("__pycache__/**", "*.py[co]", ".*cache/**", "node_modules/**", "coverage/**", "htmlcov/**", ".nyc_output/**", ".tox/**",
+         ".venv/**", "venv/**", "target/**", "*.egg-info/**", "test-results/**", "playwright-report/**", ".coverage*", "coverage.xml",
+         "coverage.json", "coverage.out", "lcov.info", "*junit*.xml", ".DS_Store")
+NOT_MADE = [f":(exclude,glob)**/{name}" for name in _MADE]
 
 
 def _addable(path: Path) -> bool:
@@ -51,10 +58,10 @@ def outside(project: Path) -> set[str]:
     return set(split(project)[1]) | left_by_runs(project)
 
 
-def split(project: Path, env: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
-    """(usable, left_out): untracked, non-ignored paths outside .factory/. env can name another index."""
+def split(project: Path, env: dict[str, str] | None = None, less: Sequence[str] = ()) -> tuple[list[str], list[str]]:
+    """(usable, left_out): untracked, non-ignored paths outside .factory/. env can name another index, less more pathspecs."""
     proc = subprocess.run(
-        ["git", "-C", str(project), "ls-files", "--others", "--exclude-standard", "-z", "--", ".", ":(exclude).factory"],
+        ["git", "-C", str(project), "ls-files", "--others", "--exclude-standard", "-z", "--", ".", ":(exclude).factory", *less],
         capture_output=True, env=env, check=True,
     )
     names = {name for name in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if name}

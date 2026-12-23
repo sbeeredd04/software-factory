@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
+from collections.abc import Sequence
 
 from factory_cli import features, untracked
 from factory_cli.common import Context
@@ -26,16 +27,16 @@ def _git(ctx: Context, *args: str) -> bytes | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
-def patch_digest(ctx: Context, base: str, head: str | None = None) -> str:
+def patch_digest(ctx: Context, base: str, head: str | None = None, less: Sequence[str] = ()) -> str:
     """sha256 prefix of `git diff --binary base [head]`, outside .factory/. With no head the
-    working tree is the patch, so untracked files count too (path, then bytes)."""
+    working tree is the patch, so untracked files count too (path, then bytes). less: more pathspecs."""
     digest = hashlib.sha256()
-    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory")
+    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory", *less)
     if diff is None:
         return UNKNOWN
     digest.update(diff)
     if head is None:
-        for name in untracked.split(ctx.project)[0]:
+        for name in untracked.split(ctx.project, less=less)[0]:
             path = ctx.project / name
             digest.update(b"\0" + name.encode("utf-8", "surrogateescape") + b"\0")
             if path.is_file():

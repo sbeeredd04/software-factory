@@ -34,7 +34,7 @@ import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers
+from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers, untracked
 from factory_cli.common import Context, read_json, write_json
 
 ACTIVE = ("build", "verify", "integrate")
@@ -116,10 +116,11 @@ def _queue_work(ctx: Context) -> str | None:
 
 
 def _untouched(ctx: Context, record: dict) -> bool:
-    """True when nothing outside .factory/ differs from the run's base, or only what differed when the run was created."""
+    """True when nothing outside .factory/ differs from the run's base, or only what differed when the run was created.
+    What the tests leave behind is no difference: an agent that looks before it asks runs them."""
     tree = next(iter(_worktrees(ctx, {str(record.get("branch"))})), ctx.project)
     created = next(iter(record.get("history") or []), {})
-    now = trailers.patch_digest(replace(ctx, project=tree), str(record.get("base_sha")))
+    now = trailers.patch_digest(replace(ctx, project=tree), str(record.get("base_sha")), less=untracked.NOT_MADE)
     return now != trailers.UNKNOWN and now in (trailers.EMPTY, runs._detail(created).get("found"))
 
 

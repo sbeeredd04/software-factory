@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import binding, claims, config, fuel, intent, project, tickets, trailers
+from factory_cli import binding, claims, config, fuel, intent, project, tickets, trailers, untracked
 from factory_cli.common import Context, FactoryError, now, read_json, write_json
 
 SCHEMA = 1
@@ -189,7 +189,8 @@ def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: 
             "attempts": 0, "budget": {"max_attempts": max_attempts}, "question": None,
             "claim": None, "history": [],
         }
-        found = trailers.patch_digest(ctx, base_sha)  # what differs from the base already is not the run's
+        # what differs from the base already is not the run's (continuation._untouched)
+        found = trailers.patch_digest(ctx, base_sha, less=untracked.NOT_MADE)
         _event(record, "created", {"branch": branch, "base_sha": base_sha, "found": found})
         return _save(ctx, record)
 

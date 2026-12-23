@@ -202,6 +202,29 @@ def test_files_that_differed_before_the_run_began_are_not_its_edits(cli, project
     assert stop(cli, project, QUESTION) is None  # the person put their own work away: nothing differs at all
 
 
+LEFT_BY_TESTS = ("__pycache__/calc.cpython-311.pyc", "tests/__pycache__/x.pyc", ".pytest_cache/v/ids", ".coverage", "coverage.xml",
+                 "web/node_modules/a/index.js", "junit.xml")
+
+
+@pytest.mark.parametrize("before", [(), LEFT_BY_TESTS[:3]])
+def test_what_a_test_run_leaves_is_not_the_first_edit(cli, project, before: tuple):
+    """An agent that looks before it asks runs the tests, and not every project has a .gitignore."""
+    setup_committed(cli, project)
+
+    def leave(names: tuple, text: str) -> None:
+        for name in names:
+            (project / name).parent.mkdir(parents=True, exist_ok=True)
+            (project / name).write_text(text, encoding="utf-8")
+
+    leave(before, "from before\n")
+    own(cli, project)
+    leave(LEFT_BY_TESTS, "from this run\n")
+    assert stop(cli, project, QUESTION) is None
+    (project / "tests").mkdir(exist_ok=True)
+    (project / "tests" / "coverage.py").write_text("x = 1\n", encoding="utf-8")
+    assert stop(cli, project, QUESTION)["decision"] == "block"
+
+
 @pytest.mark.parametrize("edit", ["changed", "removed"])
 def test_a_run_that_touches_a_file_from_before_has_begun(cli, project, edit: str):
     setup_committed(cli, project)
