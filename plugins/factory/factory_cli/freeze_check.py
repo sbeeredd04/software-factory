@@ -9,20 +9,22 @@ today: that should be the missing behaviour, not a slip in the example.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
+from collections.abc import Callable
 from contextlib import nullcontext, suppress
 from pathlib import Path
 
-from factory_cli import example_files, fair_base, lanes, runs, tickets, unmerged
-from factory_cli.common import Context, FactoryError, git_names, read_json
-from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example
+from factory_cli import example_files, fair_base, lanes, runs, shell, tickets, unmerged
+from factory_cli.common import Context, FactoryError, git_names, read_json, shown
+from factory_cli.verify_examples import EXAMPLE_TIMEOUT, _Base, example_command, run_example, state_rel
 from factory_cli.verify_shell import clip
 
 _NO_TEST = 5  # what pytest exits with when it collects none
-_PYTHON = ["python3", "-c", "import ast, sys; ast.parse(open(sys.argv[1], 'rb').read(), sys.argv[1])"]
-_PARSERS = {".py": _PYTHON, ".sh": ["sh", "-n"], ".bash": ["bash", "-n"], ".rb": ["ruby", "-c"], ".go": ["gofmt", "-e", "-l"],
-            ".js": ["node", "--check"], ".mjs": ["node", "--check"], ".cjs": ["node", "--check"]}
+_PYTHON = re.compile(r"python[\d.]*")
+_PYTHON_READS = ["-c", "import ast, sys; ast.parse(open(sys.argv[1], 'rb').read(), sys.argv[1])"]
+_READS = {**dict.fromkeys(shell.SHELLS, ["-n"]), "ruby": ["-c"], "node": ["--check"]}  # how a program reads a file without running it
 
 
 def _torn(command: str) -> str:
@@ -31,27 +33,76 @@ def _torn(command: str) -> str:
     return clip(read.stderr) if read.returncode else ""
 
 
-def _unparsed(path: Path) -> str:
-    """What the language's own parser says against the example file. Nothing when it parses, or when no parser for it is
-    here: the words "syntax error" in a run's output also come from a name the change will export, or from JSON it will
-    print."""
-    parser = _PARSERS.get(path.suffix)
-    try:
-        read = subprocess.run([*parser, str(path)], capture_output=True, text=True, errors="replace") if parser else None
-    except OSError:
-        return ""
-    return clip(read.stderr) or f"exit {read.returncode}" if read and read.returncode else ""
+def _steps(command: str, project: Path) -> list[tuple[list[str], Path]]:
+    """The words of each command on the run line, with the folder it runs in."""
+    steps = shell.nested(shell.with_cwd(shell.segments(command), project))
+    return [([word for word in shell.strip_prefix(tokens) if not shell.is_operator(word)], cwd) for tokens, cwd in steps if cwd]
 
 
-def _to_come(project: Path, output: str) -> bool:
-    """Whether what could not be started is a path inside the project that is not there yet, so the change can add it.
-    The shell names it on its last line; a bare name that was looked up on PATH is none."""
-    last = (output.strip().splitlines() or [""])[-1]
+def _reader(words: list[str], handed: Callable[[str], bool], suffix: str, placed: bool) -> list[str]:
+    """The program of this command, told to read the example without running it. Empty for a program that cannot, for one that
+    is handed another file first, and for an option with a value, such as a loader that lets node read more than its own."""
+    name, rest = shell.command_name(words), words[1:]
+    python = bool(_PYTHON.fullmatch(name))
+    if name in ("pytest", "py.test") or (python and rest[:2] == ["-m", "pytest"]):
+        return [words[0] if python else "python3", *_PYTHON_READS] if suffix == ".py" and (placed or any(map(handed, rest))) else []
+    if name == "go":
+        return ["gofmt", "-e", "-l"] if suffix == ".go" and (placed or any(map(handed, rest))) else []
+    first = next((i for i, word in enumerate(rest) if not word.startswith("-")), len(rest))
+    if not any(map(handed, rest[first:first + 1])) or any("=" in option for option in rest[:first]):
+        return []
+    if name == "node" and suffix not in (".js", ".mjs", ".cjs"):
+        return []
+    return [words[0], *_PYTHON_READS] if python else [words[0], *_READS[name]] if name in _READS else []
+
+
+def _unparsed(ctx: Context, path: Path, command: str) -> str:
+    """What the program that the run line hands the example to says when it only reads it. Nothing when it parses, or when no
+    such program is there: the words "syntax error" in a run's output also come from a name the change will export, or from
+    JSON it will print."""
+    place = example_files.place(path, tickets.NO_REJECT)
+    known = {ctx.project / name for name in (state_rel(ctx, path), place) if name}
+    for words, cwd in _steps(command, ctx.project):
+        reader = _reader(words, lambda word, cwd=cwd: _at(cwd, word) in known, path.suffix, bool(place))
+        try:
+            read = subprocess.run([*reader, str(path)], cwd=cwd, capture_output=True, text=True, errors="replace") if reader else None
+        except OSError:
+            continue
+        if read and read.returncode:
+            return clip(read.stderr) or f"exit {read.returncode}"
+    return ""
+
+
+def _at(cwd: Path, word: str) -> Path:
+    return Path(os.path.normpath(cwd / word.split("::")[0]))
+
+
+def _slip(ctx: Context, path: Path, command: str) -> str:
+    """A path under .factory/ on the run line that is not there. The change is what lies outside .factory/, so nothing will add
+    it. Only a spike writes there, its decision, and never into the examples."""
+    spike = tickets.meta(ctx, path.relative_to(tickets.tickets_root(ctx)).parts[0])["kind"] == "spike"
+    for words, cwd in _steps(command, ctx.project):
+        for word in words:
+            named = _at(cwd, word)
+            fixed = shell.resolvable(word) and not any(mark in word for mark in shell.GLOB_CHARS)
+            if fixed and ctx.local_state in named.parents and not named.exists() and not (spike and tickets.EXAMPLES not in named.parts):
+                return shown(ctx, named)
+    return ""
+
+
+def _to_come(ctx: Context, output: str, place: str | None) -> bool:
+    """Whether what could not be started is a path inside the project that is not there yet, so the change can add it. The
+    shell, or a script it runs, names it on the last line that is theirs, since a trap may print after it. A bare name that
+    was looked up on PATH is none, and neither is a path under .factory/."""
+    project, starters = ctx.project, {*shell.SHELLS, *shell.WRAPPERS, "xargs"}
+    said = [rest for who, _, rest in (line.partition(":") for line in output.splitlines())
+            if Path(who).name in starters or who == place or (project / who).is_file()]
+    last = said[-1] if said else ""
     for word in re.split(r"[\s:'\"`]+", last):
-        path = project / word
+        path = (project / word).resolve()
         named = "/" in word or (Path(word).suffix and "not found" not in last)
-        if named and project.resolve() in path.resolve().parents and not path.exists():
-            ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", "--", str(path)], capture_output=True)
+        if named and project.resolve() in path.parents and ctx.local_state.resolve() not in path.parents and not path.exists():
+            ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", "--", str(project / word)], capture_output=True)
             return ignored.returncode != 0  # an ignored path is installed or built, not written by the change
     return False
 
@@ -72,11 +123,14 @@ def _unusable(ctx: Context, path: Path, keeps: bool, env: dict[str, str]) -> tup
         return f"does not end: {seen['detail']}", ""
     if seen["code"] == 0:
         return ("", "") if keeps else ("passes without the change, so it shows nothing about it", "")
-    if seen["code"] in (126, 127) and not _to_come(ctx.project, seen.get("output", "")):
+    slip = _slip(ctx, path, command)
+    if slip:
+        return f"names {slip} on its run line, which is not there; the change adds nothing under .factory/", ""
+    if seen["code"] in (126, 127) and not _to_come(ctx, seen.get("output", ""), place):
         return f"cannot run here: {seen['detail']}", ""
     if seen["code"] == _NO_TEST and "pytest" in command:
         return "holds no test that pytest finds", ""
-    broken = _unparsed(path)
+    broken = _unparsed(ctx, path, command)
     if broken:
         return f"does not parse: {broken}", ""
     return "", f"exit {seen['code']}: {seen['detail']}"

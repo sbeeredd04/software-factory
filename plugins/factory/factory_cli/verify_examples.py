@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -69,7 +70,7 @@ class _Base:
         return any(line.endswith(".go") for line in out.splitlines())
 
 
-def _state_rel(ctx: Context, path: Path) -> str:
+def state_rel(ctx: Context, path: Path) -> str:
     """A ticket file's path as the checkout sees it: .factory/tickets/... (a lane gets a mirror, lanes.py)."""
     return path.relative_to(ctx.state.parent).as_posix()
 
@@ -83,11 +84,11 @@ def _example_command(ctx: Context, path: Path) -> str | None:
         return example_files.directive(lines[0], "run")
     if path.suffix == ".md":
         return None
-    rel = _state_rel(ctx, path)
-    if path.suffix == ".sh" or os.access(path, os.X_OK):
-        return f"sh {rel}"
+    rel = shlex.quote(state_rel(ctx, path))
     if path.suffix == ".py":
         return f"python3 {rel}"
+    if path.suffix == ".sh" or os.access(path, os.X_OK):
+        return f"sh {rel}"
     return None
 
 
@@ -110,16 +111,9 @@ def run_example(path: Path, command: str, tree: Path, timeout: int, env: dict[st
         return run_shell(command, tree, timeout, env)
 
 
-def _kind(ctx: Context, ticket: str) -> str | None:
-    try:
-        return tickets.meta(ctx, ticket)["kind"]
-    except FactoryError:
-        return None
-
-
 def keeps_behaviour(ctx: Context, ticket: str) -> bool:
     """Whether the ticket is a refactoring: its examples hold before and after, and no test can fail without it."""
-    return _kind(ctx, ticket) == "refactor"
+    return tickets.judged_as(ctx, ticket) == "refactor"
 
 
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
@@ -165,9 +159,9 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
     ticket, evidence = base.ticket, []
     folder = tickets.ticket_dir(ctx, ticket)
     gone, keeps = retire.retired(ctx, ticket), keeps_behaviour(ctx, ticket)
-    red = tickets.red_at_freeze(ctx, ticket) if _kind(ctx, ticket) == "spike" else {}
+    red = tickets.red_at_freeze(ctx, ticket) if tickets.judged_as(ctx, ticket) == "spike" else {}
     for path in tickets.cases(ctx, ticket):
-        rel, name, command = _state_rel(ctx, path), path.relative_to(folder).as_posix(), _example_command(ctx, path)
+        rel, name, command = state_rel(ctx, path), path.relative_to(folder).as_posix(), _example_command(ctx, path)
         if name in gone:
             evidence.append(_item(rel, "", "skipped", gone[name]))
             continue

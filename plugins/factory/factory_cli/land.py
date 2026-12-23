@@ -203,6 +203,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
         _abort(target)
         runs.land_failed(ctx, ticket, session, outcome, {"evidence": evidence, "into": plan["into"], "tip": tip})
         return {"landed": False, "conflicts": [], "evidence": evidence}
+    assume.refuse_struck(runs.load(ctx, ticket) or {})  # the director may have struck a line while the checks ran
     body = "\n".join(plan["trailers"])
     subject = f"Merge {plan['branch']} ({ticket}) into {plan['into']}"
     committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)

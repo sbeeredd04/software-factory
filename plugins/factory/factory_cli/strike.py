@@ -5,7 +5,7 @@ stands in for a question only if an answer to it is carried out. strike marks th
 holds instead as a decision, and says where the rework goes: into the run itself while it is open, else into a follow-up
 ticket, which takes every line struck before its own run starts. That one begins where the work is: on the run's branch until
 the work is merged, whatever is checked out, then from the branch it was merged into. A line struck again has one rule, the
-last. In the lab one reading of the closing
+last; what the director ruled in any other way stays. In the lab one reading of the closing
 list by somebody who knows the rules, and one rework, took 72 unattended runs from 23 right to 58 (H51).
 
 It is the director's act, so an unattended session is refused. No claim is needed: a finished run has none.
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import ask, assume, intent, project, runs, tickets, unmerged
+from factory_cli import ask, assume, intent, project, retire, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, atomic_write, given
 
 FINISHED = ("report", "done", "closed")  # a run here takes no more work; the follow-up does
@@ -53,8 +53,12 @@ def _write_ticket(ctx: Context, record: dict, follow: str) -> None:
 
 def _next_step(ctx: Context, record: dict, follow: str | None, session: str) -> str:
     if follow is None:
-        return (f"{record['ticket']} is still open: hold the rule on its branch {record['branch']}, commit, then "
-                f"factory verify {record['ticket']} --session {session}")
+        ticket, mine = record["ticket"], f"--session {session}"
+        where = f"is still open: hold the rule on its branch {record['branch']}, commit, then factory verify {ticket} {mine}"
+        if record["phase"] == "parked":  # verify and the rework wait for the answer
+            where = (f"is parked, so its question comes first: factory run claim {ticket} {mine}, factory run advance {ticket} ground "
+                     f"{mine} --answer \"<the director's answer>\", factory begin {ticket} {mine}. Then it {where}")
+        return f"{ticket} {where}"
     return f"factory begin {follow} --session {session}{_where(ctx, record, follow)}"
 
 
@@ -72,15 +76,23 @@ def _where(ctx: Context, record: dict, follow: str) -> str:
     return f" --branch factory/{follow} --base-sha {into[1]}"
 
 
-def _rule(ctx: Context, record: dict, line: str, instead: str) -> str:
-    """The id of the decision that holds instead: the entry in force with these words, else a new one. A line struck again has
-    one rule: the new one supersedes the last one, unless another struck line still rests on that."""
-    rules = assume.struck(record)
-    before = rules.pop(line, instead)
+def _rule(ctx: Context, record: dict, line: str, instead: str) -> dict:
+    """The ruling that holds instead: the one in force with these words, else a new decision. Only what an earlier strike of
+    this line wrote goes out of force, and not while another struck line rests on it: whatever else says the same is the
+    director's own. An entry is known by its time and words, since its id may be another one on another branch."""
+    earlier = [e["detail"] for e in record["history"] if e.get("event") == assume.STRUCK and e["detail"]["text"] == line]
+    wrote = {(detail["instead"], detail.get("wrote")) for detail in earlier}
+    others = {rule for run in runs.list_runs(ctx) for text, rule in assume.struck(run).items()
+              if (run["ticket"], text) != (record["ticket"], line)}
     active = intent.current(intent.read_entries(ctx))[0]
-    gone = [e["id"] for e in active if e.get("text") == before != instead and before not in rules.values()]
-    known = [e["id"] for e in active if e.get("text") == instead]
-    return known[0] if known and not gone else intent.append(ctx, "decision", instead, supersedes=gone + known)["id"]
+    past = [e for e in active if e["text"] != instead and e["text"] in {detail["instead"] for detail in earlier}]
+    gone = [e["id"] for e in past if (e["text"], e.get("at")) in wrote and e["text"] not in others]
+    known = [e["id"] for e in active if e["text"] == instead and e.get("type") in retire.RULINGS]
+    said = {"supersedes": gone, "stays": [e["id"] for e in past if e["id"] not in gone]}
+    if known and not gone:
+        return {"entry": known[0], "wrote": None, **said}
+    entry = intent.append(ctx, "decision", instead, supersedes=gone)["id"]
+    return {"entry": entry, "wrote": next(e["at"] for e in intent.read_entries(ctx) if e["id"] == entry), **said}
 
 
 def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -> dict:
@@ -97,11 +109,11 @@ def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -
         raise FactoryError("invalid_strike", f"give the rule that holds instead on standard input: factory strike {ticket} "
                            f"{number} --session {session} <<'TEXT', the rule on the next line, then TEXT")
     follow = _follow_up(ctx, ticket) if record["phase"] in FINISHED else None
-    entry = _rule(ctx, record, lines[number], instead)
-    record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow})
+    rule = _rule(ctx, record, lines[number], instead)
+    record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow, "wrote": rule.pop("wrote")})
     if follow:
         _write_ticket(ctx, record, follow)
-    return {"ticket": ticket, "struck": lines[number], "instead": instead, "entry": entry, "follow_up": follow,
+    return {"ticket": ticket, "struck": lines[number], "instead": instead, **rule, "follow_up": follow,
             "next_step": _next_step(ctx, record, follow, session)}
 
 

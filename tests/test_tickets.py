@@ -24,7 +24,7 @@ def add_run(root: Path, ticket: str, phase: str) -> None:
     runs_dir = root / ".factory" / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     record = {
-        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0",
+        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0000",
         "intent_version": 0, "tier": "low", "attempts": 0, "budget": {"max_attempts": 3},
         "question": None, "claim": None, "history": [],
     }
@@ -42,7 +42,7 @@ def test_freeze_writes_lock_with_stable_hashes(project, cli):
     expected = hashlib.sha256(RED.encode()).hexdigest()
     assert data["files"]["examples/accept-basic.md"] == expected
     lock = json.loads((examples.parent / "examples.lock").read_text(encoding="utf-8"))
-    assert lock == {"schema": 1, "files": data["files"], "red_at_freeze": data["fails_today"]}
+    assert lock == {"schema": 1, "kind": "feature", "files": data["files"], "red_at_freeze": data["fails_today"]}
 
 
 def test_hashes_are_stable_across_runs(project):

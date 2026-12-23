@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import re
+import shlex
+import sys
 from pathlib import Path
 
 import pytest
 
-from conftest import git, run_cli
+from conftest import CLI, git, run_cli
 from test_assumed import ONE, TWO, UNATTENDED
 from test_branch_state import HOST, fast_lane
-from test_land import finish, integration, land, record, start
+from test_land import finish, integration, land, record, settled, start
 
 RULE = "Names are matched exactly as typed"
 
@@ -163,6 +166,58 @@ def test_a_rule_that_another_struck_line_rests_on_stays_in_force(cli, project: P
     assert [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]] == [RULE, "Eight percent less"]
 
 
+def in_force(cli, project: Path) -> list[str]:
+    return [entry["text"] for entry in cli(project, "intent", "show")[1]["active"]]
+
+
+@pytest.mark.parametrize("kind", ["principle", "decision", "preference"])
+def test_a_ruling_the_director_made_otherwise_outlives_a_corrected_strike(cli, project: Path, kind: str):
+    """strike only found it by its words. Putting one line of one run right does not repeal it, and the answer says so."""
+    decided(cli, project, ONE)
+    assert cli(project, "intent", "append", "--type", kind, "--text", RULE)[1]["id"] == "I1"
+    assert strike(project, 1)[1]["entry"] == "I1"
+    said = strike(project, 1, "Eight percent less")[1]
+    assert (said["entry"], said["supersedes"], said["stays"]) == ("I2", [], ["I1"])
+    assert in_force(cli, project) == [RULE, "Eight percent less"]
+    said = strike(project, 1, "Five percent less")[1]
+    assert (said["entry"], said["supersedes"], said["stays"]) == ("I3", ["I2"], ["I1"])
+    assert strike(project, 1)[1]["supersedes"] == ["I3"]
+    assert in_force(cli, project) == [RULE, RULE]
+
+
+def test_a_note_with_the_words_of_the_rule_is_no_ruling(cli, project: Path):
+    """An example gives way to a ruling only, so the rework needs one."""
+    decided(cli, project, ONE)
+    assert cli(project, "intent", "append", "--type", "note", "--text", RULE)[1]["id"] == "I1"
+    assert strike(project, 1)[1]["entry"] == "I2"
+
+
+def test_a_rule_that_a_struck_line_of_another_run_rests_on_stays_in_force(cli, project: Path):
+    decided(cli, project, ONE)
+    fast_lane(cli, project, "t2")
+    assert cli(project, "assume", "t2", "--session", "h1", "--text", TWO, env=HOST)[0] == 0
+    strike(project, 1)
+    assert strike(project, 1, ticket="t2")[1]["entry"] == "I1"
+    assert strike(project, 1, "Eight percent less")[1]["stays"] == ["I1"]
+    assert in_force(cli, project) == [RULE, "Eight percent less"]
+
+
+def test_a_corrected_strike_finds_its_rule_under_another_number(cli, project: Path):
+    """An entry that no commit has gets the next free id on a branch whose log has grown."""
+    decided(cli, project, ONE)
+    git(project, "switch", "-q", "dev")
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Files end in a newline")[0] == 0
+    git(project, "add", ".factory/intent")
+    git(project, "commit", "-qm", "chore: intent")
+    git(project, "switch", "-q", "factory/t1")
+    strike(project, 1)
+    git(project, "branch", "-q", "-f", "factory/t1-fix-1", "dev")
+    code, begun, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2", "--branch", "factory/t1-fix-1", env=HOST)
+    assert code == 0, begun
+    assert [entry["id"] for entry in cli(project, "intent", "show")[1]["active"]] == ["I1", "I2"]
+    assert strike(project, 1, "Eight percent less")[1]["supersedes"] == ["I2"]
+
+
 def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     """The pass before the strike saw the old decision. Verify runs again even when the patch is the same, and the text for the
     director then shows the struck line under its number with what holds instead."""
@@ -177,6 +232,33 @@ def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     struck = f"1. {ONE} (struck; what holds instead: {RULE})"
     assert data["report"]["say"].split("\n")[2:4] == [struck, f"2. {TWO}"]
     assert f"Assumed: {struck}; 2. {TWO}." in data["report"]["summary"]
+
+
+STRIKES = """
+import subprocess, sys
+subprocess.run([sys.executable, %r, "strike", "t1", "1", "--session", "d"], input=%r, text=True, check=True)
+"""
+
+
+def test_a_line_struck_while_verify_runs_waits_for_the_next_one(cli, project: Path):
+    """The checks of a verify may have read the code before the strike, so its pass says nothing about that line."""
+    decided(cli, project, ONE, seal=False)
+    with (project / "test_value.py").open("a", encoding="utf-8") as test:
+        test.write(STRIKES % (str(CLI), RULE))
+    git(project, "commit", "-qam", "test: strike a line")
+    data = cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]
+    assert data["verdict"] == "pass" and f"hold what holds instead ({RULE})" in data["brief"], data
+    assert "factory seal" not in data["brief"]
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
+
+
+def test_a_verify_begun_again_after_the_strike_answers_for_it(cli, project: Path):
+    """A verify that was stopped leaves the run in phase verify; the strike comes before the next one, which sees it."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "run", "advance", "t1", "verify", "--session", "h1", env=HOST)[0] == 0
+    strike(project, 1)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["phase"] == "done"
 
 
 def test_a_struck_limit_keeps_its_number_when_the_rework_takes_it_out(cli, project: Path):
@@ -202,12 +284,54 @@ def test_a_lane_does_not_land_before_that_pass_either(cli, project: Path):
     assert land(cli, lane, "t1")[1]["error"]["code"] == "struck_line"
 
 
+def test_a_line_struck_while_the_merged_tree_is_checked_does_not_land(cli, project: Path):
+    """The checks of a landing take a while. The merge is taken back, and the lane holds the rework."""
+    integration(cli, project)
+    main_only = f"test -f .git || echo '{RULE}' | {sys.executable} {CLI} strike t1 1 --session d"
+    lane = start(cli, project, "t1", f"grep -qx new value.txt || exit 1\n{main_only}")
+    assert cli(lane, "assume", "t1", "--session", "t1", "--text", ONE)[0] == 0
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    tip = git(project, "rev-parse", "HEAD")
+    assert land(cli, lane, "t1")[1]["error"]["code"] == "struck_line"
+    assert (git(project, "rev-parse", "HEAD"), settled(project), record(project, "t1")["phase"]) == (tip, True, "integrate")
+
+
+def test_no_command_takes_a_run_out_of_integrate_while_a_struck_line_waits(cli, project: Path):
+    """With a remote, seal leaves the run in integrate and the loop moves it on by hand. Done, it would leave the strike with
+    no work and no ticket."""
+    decided(cli, project, ONE, seal=False)
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    report = ("run", "advance", "t1", "report", "--session", "h1")
+    assert cli(project, *verify, env=HOST)[1]["phase"] == "integrate"
+    strike(project, 1)
+    assert cli(project, *report, env=HOST)[1]["error"]["code"] == "struck_line"
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *report, env=HOST)[1]["phase"] == "report"
+    assert strike(project, 1, "Case is kept")[1]["follow_up"] == "t1-fix-1"
+
+
 def test_an_open_run_takes_the_line_back_itself(cli, project: Path):
     decided(cli, project, ONE, seal=False)
     code, data = strike(project, 1)
     assert (code, data["follow_up"]) == (0, None)
     assert "factory verify t1 --session h1" in data["next_step"]
     assert not (project / ".factory" / "tickets" / "t1-fix-1").exists()
+
+
+@pytest.mark.parametrize("held", [True, False], ids=["still claimed", "released"])
+def test_a_parked_run_is_answered_before_the_rework(cli, project: Path, held: bool):
+    """verify is refused on a parked run, so the next step names the way out; its commands work as they are written."""
+    decided(cli, project, ONE, seal=False)
+    assert cli(project, "run", "advance", "t1", "parked", "--session", "h1", "--question", "Which case?", env=HOST)[0] == 0
+    if not held:
+        assert cli(project, "run", "release", "t1", "--session", "h1", env=HOST)[0] == 0
+    step = strike(project, 1)[1]["next_step"]
+    commands = [shlex.split(found) for found in re.findall(r"factory ((?:run|begin|verify) [^,.]*)", step)]
+    assert [words[0] for words in commands] == ["run", "run", "begin", "verify"]
+    for words in commands:
+        code, data, _ = cli(project, *words, env=HOST)
+        assert code == 0, data
+    assert data["verdict"] == "pass"
 
 
 def test_the_list_says_which_lines_were_struck(cli, project: Path):

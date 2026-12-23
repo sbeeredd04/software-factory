@@ -1,9 +1,10 @@
 """Frozen acceptance examples (ARCHITECTURE.md AD-7): freeze, verify-lock, and the guard's path test.
 
 A ticket lives at .factory/tickets/<id>/ with examples/ and, once frozen, examples.lock
-shaped {"schema": 1, "files": {"<relpath>": "<sha256>"}}. Paths in the lock are relative
-to the ticket directory, POSIX style, for example "examples/accept-basic.md". "red_at_freeze"
-keeps how each example failed in freeze's trial run; a spike is judged by it.
+shaped {"schema": 1, "kind": "feature", "files": {"<relpath>": "<sha256>"}}. Paths in the lock are
+relative to the ticket directory, POSIX style, for example "examples/accept-basic.md". "red_at_freeze"
+keeps how each example failed in freeze's trial run; a spike is judged by it. "kind" is the ticket's
+at the freeze: it says how verify judges the examples, whatever ticket.md says later.
 
 ticket.md frontmatter may carry `kind: feature|bug|refactor|spike` (default feature) and
 `after: [id, ...]`, the tickets whose runs must be done first (ARCHITECTURE.md AD-5, AD-16).
@@ -95,11 +96,25 @@ def cases(ctx: Context, ticket: str) -> list[Path]:
     return [base / rel for rel in sorted(hash_examples(base)) if is_example(base / rel)]
 
 
+def _locked(ctx: Context, ticket: str, key: str) -> Any:
+    path = lock_path(ctx, ticket)
+    lock = read_json(path) if path.is_file() else None
+    return lock.get(key) if isinstance(lock, dict) else None
+
+
 def red_at_freeze(ctx: Context, ticket: str) -> dict[str, str]:
     """How each example failed when it was frozen, by its path in the ticket; empty for a lock that did not keep it."""
-    path = lock_path(ctx, ticket)
-    found = read_json(path).get("red_at_freeze") if path.is_file() else None
+    found = _locked(ctx, ticket, "red_at_freeze")
     return found if isinstance(found, dict) else {}
+
+
+def judged_as(ctx: Context, ticket: str) -> str | None:
+    """The kind that says how the ticket's work is judged: the one its examples were frozen with, since ticket.md stays open to
+    edits; else, and for a lock that did not keep it, the one in ticket.md. None when that cannot be read."""
+    try:
+        return _locked(ctx, ticket, "kind") or meta(ctx, ticket)["kind"]
+    except FactoryError:
+        return None
 
 
 def _check_cases(ticket: str, files: dict[str, str]) -> None:
@@ -177,7 +192,8 @@ def show(ctx: Context, ticket: str) -> dict[str, Any]:
     """The ticket's kind, after and whether it is frozen."""
     if not ticket_dir(ctx, ticket).is_dir():
         raise FactoryError("not_found", f"ticket {ticket} has no directory under .factory/tickets/")
-    return {"ticket": ticket, **meta(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
+    said = meta(ctx, ticket)
+    return {"ticket": ticket, **said, "kind": judged_as(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
 
 
 def freezable(ctx: Context, ticket: str) -> dict[str, str]:
@@ -196,7 +212,8 @@ def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict
     """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed."""
     files = freezable(ctx, ticket)
     seen = {} if red is None else {"red_at_freeze": red}
-    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files, **seen})
+    kind = meta(ctx, ticket)["kind"]
+    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "kind": kind, "files": files, **seen})
     return {"ticket": ticket, "files": files}
 
 

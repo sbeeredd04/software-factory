@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
-from conftest import run_cli
+from conftest import PLUGIN, run_cli
+from factory_cli import retire as retirement
+from factory_cli.common import Context
 from test_assumed import UNATTENDED
 from test_first_run import begin, repository, set_up
 from test_overturned import HEAD, ONE, write
@@ -97,6 +100,13 @@ def before_the_run(shop: Path) -> None:
     assert run_cli(shop, "intent", "render")[0] == 0
 
 
+def test_the_command_in_the_brief_holds_a_name_with_a_space(cli, shop: Path):
+    rework(cli, shop)
+    failing = [{"check": "regress t1/examples/accept-a dozen.sh", "result": "fail"}]
+    said = retirement.hint(Context(project=shop, plugin_root=PLUGIN), "t1-fix-1", "s", failing)
+    assert "factory retire t1-fix-1 't1/accept-a dozen.sh' --entry I1 --session s" in said
+
+
 def test_a_ruling_from_before_the_run_or_a_note_does_not_count(cli, shop: Path):
     assert cli(shop, "intent", "append", "--type", "decision", "--text", "Prices are whole numbers")[1]["id"] == "I1"
     rework(cli, shop)
@@ -113,6 +123,41 @@ def test_the_rule_of_a_struck_line_counts_however_long_it_has_been_on_record(cli
     rework(cli, shop)
     assert retire(shop)[0] == 0
     assert verify(cli, shop, "t1-fix-1")["verdict"] == "pass"
+
+
+def struck_on_a_later_run(cli, shop: Path) -> dict:
+    """A second run on the same branch keeps the pick of the first, and the director strikes it there with a rule that is older
+    than both; the verify of its follow-up."""
+    assert cli(shop, "intent", "append", "--type", "decision", "--text", RULE)[1]["id"] == "I1"
+    before_the_run(shop)
+    assert cli(shop, "begin", "t2", "--session", "s", "--lane", "fast", "--ask", "price of six", "--branch", "factory/t1")[0] == 0
+    assert cli(shop, "assume", "t2", "--session", "s", "--text", f"{PICK}, as t1 has it")[0] == 0
+    write(shop, {"price.py": "def price(n):\n    return n * {12: 90, 6: 95}.get(n, 100)\n",
+                 "tests/test_six.py": f"{HEAD}def test_six():\n    assert price(6) == 570\n"})
+    assert verify(cli, shop, "t2")["verdict"] == "pass"
+    assert cli(shop, "seal", "t2", "--session", "s")[1]["phase"] == "done"
+    data = run_cli(shop, "strike", "t2", "1", "--session", "s", stdin=f"{RULE}\n")[1]
+    assert data["entry"] == "I1"
+    assert cli(shop, *data["next_step"].split()[1:])[0] == 0
+    write(shop, {"price.py": "def price(n):\n    return n * {12: 80, 6: 95}.get(n, 100)\n",
+                 "tests/test_price.py": f"{HEAD}{ONE}\n\ndef test_dozen():\n    assert price(12) == 960\n"})
+    return verify(cli, shop, "t2-fix-1")
+
+
+def test_the_example_of_an_earlier_run_gives_way_to_a_line_struck_on_a_later_one(cli, shop: Path):
+    """The director ruled when they struck the line, whichever run it stands on and however old the entry with the rule is."""
+    assert f"factory retire t2-fix-1 t1/{NAME} --entry I1 --session s" in struck_on_a_later_run(cli, shop)["brief"]
+    assert retire(shop, ticket="t2-fix-1")[0] == 0
+    assert verify(cli, shop, "t2-fix-1")["verdict"] == "pass"
+
+
+def test_a_line_struck_before_the_run_began_retires_none_of_its_examples(cli, shop: Path):
+    struck_on_a_later_run(cli, shop)
+    path = shop / ".factory/runs/t2.json"
+    kept = json.loads(path.read_text(encoding="utf-8"))
+    next(entry for entry in kept["history"] if entry["event"] == "struck")["at"] = "1026-01-01T00:00:00Z"
+    path.write_text(json.dumps(kept), encoding="utf-8")
+    assert retire(shop, ticket="t2-fix-1")[1]["error"]["code"] == "no_ruling"
 
 
 def test_the_brief_names_every_ruling_since_and_the_struck_lines_first(cli, shop: Path):

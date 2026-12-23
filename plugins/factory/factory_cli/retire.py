@@ -4,7 +4,7 @@ An example freezes what was wanted then, the agent's own picks included. When th
 otherwise, every later verify would still defend the old one, and nobody may edit a frozen example. retire takes it out of
 the checks and names the ruling that holds instead; the run that needed it lists it for the director among the earlier tests
 it overturns, and a strike of that line puts the example back into the checks. The file and its lock stay as they are. It is
-refused without a ruling newer than the run that froze the example, or one that a strike on that run named, and in an
+refused without a ruling since the run that froze the example began, a rule that a strike named since included, and in an
 unattended session, which parks instead.
 """
 
@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import argparse
 import re
+import shlex
 
 from factory_cli import assume, intent, project, runs, tickets
 from factory_cli.common import Context, FactoryError
 
 RETIRED = "retired"
 SHOWN = 5  # rulings the brief names
-_RULINGS = ("principle", "decision", "preference")
+RULINGS = ("principle", "decision", "preference")
 _CHECK = re.compile(r"(?:^regress |/tickets/)([^/]+)/(examples/.+)$")  # a frozen example as verify names it
 
 
@@ -49,11 +50,11 @@ def lines(ctx: Context, ticket: str) -> list[str]:
 
 
 def _newer(ctx: Context, record: dict | None) -> list[dict]:
-    """The rulings in force that an example of this run gives way to: the rule of a line that the director struck on it, however
-    long it has been on record, then those made after the run began, the latest first."""
+    """The rulings in force that the director made since this run began, so that its examples give way to them: the rule of a
+    line struck since, on whichever run and however long the rule has been on record, then the later entries, the latest first."""
     began = ((record or {}).get("history") or [{}])[0].get("at", "")
-    struck = set(assume.struck(record).values())
-    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in _RULINGS]
+    struck = {rule for run in runs.list_runs(ctx) for rule in assume.struck(run, began).values()}
+    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in RULINGS]
     return ([entry for entry in rulings if entry.get("text") in struck]
             + [entry for entry in rulings if entry.get("text") not in struck and entry.get("at", "") >= began][::-1])
 
@@ -69,7 +70,7 @@ def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
             more = f"; {len(newer) - SHOWN} more in factory intent show" if len(newer) > SHOWN else ""
             which = newer[0]["id"] if len(newer) == 1 else "ID"
             return (f"This change broke {name}, unless the director has ruled the opposite of what it checks since (the rulings "
-                    f"since are {said}{more}). Only then: factory retire {ticket} {name} --entry {which} --session {session}"
+                    f"since are {said}{more}). Only then: factory retire {ticket} {shlex.quote(name)} --entry {which} --session {session}"
                     f"{'' if len(newer) == 1 else ', with the id of that ruling'}, and verify again; the report lists it.")
     return ""
 
