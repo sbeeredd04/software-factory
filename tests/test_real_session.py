@@ -43,14 +43,15 @@ def test_a_precompact_note_names_the_session(cli, project):
     assert code == 0 and "--session s" in data["resume"] and "<session>" not in data["resume"], data
 
 
-def test_an_unattended_note_for_a_run_in_integrate_says_remote(cli, project):
+def test_an_unattended_note_for_a_run_in_integrate_names_the_land_that_works(cli, project):
+    """With no remote land records merge-ready; the name to pass is the one the claim was made under."""
     integration(cli, project)
     lane = start(cli, project, "t1", "grep -qx new value.txt")
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     env = {**UNATTENDED, "CLAUDE_CODE_SESSION_ID": "cc-1"}
     assert cli(lane, "run", "claim", "t1", "--session", "t1", env=env)[0] == 0
     text = session_start(cli, lane, "cc-1", env)
-    assert "factory land t1 --session cc-1 --remote" in text, text
+    assert "next: factory land t1 --session t1." in text, text
 
 
 def test_a_relaunched_unattended_session_resumes_the_dead_launchs_expired_claim(cli, project):

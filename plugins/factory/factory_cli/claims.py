@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -103,15 +104,38 @@ def usable(lock: dict, session: str, worktree: str | None = None, lane: bool = F
     return lock.get("session") == session
 
 
+def label(lock: dict | None, me: str | None) -> str | None:
+    """The --session value of a claim that the Claude Code session me made: the name it was made under. None when me made none."""
+    return str(lock["session"]) if lock and me and lock.get("host_session") == me and lock.get("session") else None
+
+
+def labels(folder: Path, me: str) -> dict[str, str]:
+    """{ticket: the --session value} of every claim that the Claude Code session me made."""
+    found = {path.name[: -len(".lock")]: label(read_lock(folder, path.name[: -len(".lock")]), me)
+             for path in sorted(folder.glob("[!.]*.lock"))}
+    return {ticket: name for ticket, name in found.items() if name}
+
+
+def refusal(lock: dict, ticket: str, session: str) -> FactoryError:
+    """Whose the claim is, and what this session can do: pass the name it claimed under, take over what ran out, or work elsewhere."""
+    until, me = lock["lease_until"], shlex.quote(session)
+    if expired(lock):
+        why = f"run '{ticket}' was claimed by another session until {until}; factory run claim {ticket} --session {me} takes it over"
+    elif label(lock, host()):
+        why = (f"this Claude Code session claimed run '{ticket}' under another name: to go on with it pass --session "
+               f"{shlex.quote(label(lock, host()))}, else pick another ticket with factory next --session {me}")
+    else:
+        why = f"run '{ticket}' is claimed by another session until {until}; pick another ticket with factory next --session {me}"
+    return FactoryError("claimed_by_other", why)
+
+
 def check_session(folder: Path, ticket: str, session: str, worktree: str | None = None, lane: bool = False) -> None:
-    """Refuse a write unless `session` holds a live claim on the ticket, made from this Claude Code session."""
+    """Refuse a write unless the claim is this session's own. One that ran out is still its own while nobody took it over."""
     lock = read_lock(folder, ticket)
     if lock is None:
-        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session ...` first")
+        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session {session}` first")
     if not usable(lock, session, worktree, lane):
-        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket with factory next --session {session}")
-    if expired(lock):
-        raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
+        raise refusal(lock, ticket, session)
 
 
 def take(folder: Path, ticket: str, session: str, minutes: int,
@@ -142,7 +166,7 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     event, previous = "claimed", None
     if existing is not None:
         if not expired(existing):
-            raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed until {existing['lease_until']}; pick another ticket or wait")
+            raise refusal(existing, ticket, session)
         lock_path(folder, ticket).unlink(missing_ok=True)
         event, previous = "taken_over", existing.get("session")
     if not create_lock(folder, ticket, new):
@@ -204,13 +228,3 @@ def sticky(record: dict, unattended: bool) -> bool:
     if unattended:
         record["unattended"] = True
     return record.get("unattended") is True
-
-
-def drop(folder: Path, ticket: str, session: str, worktree: str | None = None, lane: bool = False) -> None:
-    """Remove the caller's own claim; call under record_lock."""
-    lock = read_lock(folder, ticket)
-    if lock is None:
-        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed")
-    if not usable(lock, session, worktree, lane):
-        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; release only your own claims")
-    lock_path(folder, ticket).unlink(missing_ok=True)

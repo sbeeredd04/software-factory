@@ -58,6 +58,6 @@ before the first edit.
 `references/ground.md`. "Fix CI on X", "address review comments on X":
 `references/feedback.md`. Before any park: `references/escalate.md`.
 
-`lease_expired`: claim again, retry once. `claimed_by_other` or `exists`: `factory next
+`claimed_by_other`: pass the name the message gives, if it gives one; else, as for `exists`, `factory next
 --session <session>`, take its ticket. `approval_required`: park, never retry build. Stopping:
 `factory run release <id> --session <session>` (`not_claimed` is fine).

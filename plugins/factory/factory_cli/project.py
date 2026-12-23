@@ -12,10 +12,11 @@ import contextlib
 import json
 import os
 import select
+import shlex
 import sys
 from pathlib import Path
 
-from factory_cli import autopilot, config
+from factory_cli import autopilot, claims, config
 from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, git_names, read_json
 
 TERMINAL_PHASES = frozenset({"done", "closed"})
@@ -218,16 +219,18 @@ def _status(args: argparse.Namespace, ctx: Context) -> dict:
 
         extra = resume.notes(ctx, host or "", event.get("cwd"))
         line = f"{line} {extra}" if extra else line
-    return hook_output(with_session(line, host))
+    return hook_output(with_session(ctx, line, host))
 
 
-def with_session(text: str, host: str | None) -> str:
-    """Name this session's id as the --session value, so the agent never invents a label: a claim
-    is checked against the Claude Code session that made it (claims.foreign)."""
+def with_session(ctx: Context, text: str, host: str | None) -> str:
+    """Name the --session value, so the agent never invents a label: this session's id, and for a run it claimed under
+    another name that one, since the kernel takes no other for it (claims.usable)."""
     if not host:
         return text
+    other = "".join(f", but --session {shlex.quote(name)} for run {ticket}" for ticket, name in
+                    claims.labels(ctx.state / "runs", host).items() if name != host)
     return (f"{text.replace('<session>', host)} This session's id is {host}: "
-            f"pass --session {host} to every factory command.")
+            f"pass --session {host} to every factory command{other}.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:

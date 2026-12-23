@@ -35,7 +35,7 @@ import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import authority, claims, config, next as next_mod, project, queue, runs, trailers, untracked
+from factory_cli import claims, config, next as next_mod, next_step, project, queue, runs, trailers, untracked
 from factory_cli.common import Context, FactoryError, changes, read_json, worktrees, write_json
 
 ACTIVE = ("build", "verify", "integrate")
@@ -100,9 +100,15 @@ def owned(ctx: Context, host: str, cwd: str | None = None) -> list[dict]:
     return found
 
 
+def where(ctx: Context, record: dict, cwd: str | None) -> Context:
+    """ctx in the run's lane when the session works there: a hook stands where the session was started."""
+    lanes, main = _worktrees(ctx, {str(record.get("branch"))}), _main_checkout(ctx)
+    inside = next((lane for lane in lanes if cwd and _inside(Path(cwd).resolve(), [lane], main)), None)
+    return replace(ctx, project=inside, home=ctx.home or ctx.project) if inside else ctx
+
+
 def _host_owns(ctx: Context, record: dict, host: str) -> bool:
-    lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"]) or {}
-    return bool(host) and lock.get("host_session") == host
+    return claims.label(claims.read_lock(runs.runs_dir(ctx), record["ticket"]), host) is not None
 
 
 def _queue_work(ctx: Context) -> str | None:
@@ -125,29 +131,31 @@ def _untouched(ctx: Context, record: dict) -> bool:
 def reason(ctx: Context, event: dict) -> str | None:
     """The continuation reason, or None to allow the stop."""
     cfg = config.load(ctx).get("autopilot") or {}
-    held = owned(ctx, str(event.get("session_id") or ""), event.get("cwd"))
-    alone = project.unattended(ctx, str(event.get("session_id") or ""))
+    host = str(event.get("session_id") or "")
+    held = owned(ctx, host, event.get("cwd"))
+    alone = project.unattended(ctx, host)
     if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
         if held and not low:
             return None  # every owned run is high tier: the director is asked
-        ticket = low[0]["ticket"] if low else "<id>"
+        ticket, name = (low[0]["ticket"], next_step.name(ctx, low[0], host, host)) if low else ("<id>", "<session>")
+        park = (" Park only for a class-I action (factory authority show), a high-tier run or a principle "
+                "conflict, with a question rendered by factory ask.") if not low or next_step.parks(low[0]) else ""
         return (f"Unattended, so do not end the turn on a question. Pick the answer you would recommend, record "
-                f"it with `factory assume {ticket} --session <session> <<'TEXT'` (the words on the next line), list it "
+                f"it with `factory assume {ticket} --session {name} <<'TEXT'` (the words on the next line), list it "
                 "in the report, and continue; new scope, an intent mismatch or a spec contradiction takes the narrowest "
-                "reading. Park only for a class-I action (factory authority show), a high-tier run or a principle "
-                "conflict, with a question rendered by factory ask.")
-    active = [r for r in held if r["phase"] in ACTIVE and not authority.merge_ready(r)]
-    host = str(event.get("session_id") or "")
+                f"reading.{park}")
+    active = [r for r in held if r["phase"] in ACTIVE and not next_step.waits(ctx, r)]
     claimed = [r for r in active if _host_owns(ctx, r, host)]
     if claimed and not alone and waits(event.get("last_assistant_message")) and all(
             _untouched(ctx, record) for record in claimed):
         return None  # asked before the first edit: the answer is the director's
     if claimed or (active and alone):
         run = (claimed or active)[0]
-        return (f"Run {run['ticket']} is claimed and in {run['phase']}; continue it with the loop "
-                f"(factory run show {run['ticket']}), or park it: `factory ask --ticket {run['ticket']} --session <session> "
-                "--action ... --cost ... --risk ... --default ... --yes-no ...` records the park.")
+        at = where(ctx, run, event.get("cwd"))
+        park = (f" Or park it: `factory ask --ticket {run['ticket']} --session {next_step.name(at, run, host, host)} --action ... "
+                "--cost ... --risk ... --default ... --yes-no ...` records the park.") if next_step.parks(run) else ""
+        return f"Run {run['ticket']} is claimed and in {run['phase']}; next: {next_step.step(at, run, host, host)}.{park}"
     if active:  # held only by working in the lane, and not marked: a person's session, at most once a turn
         if event.get("stop_hook_active"):
             return None

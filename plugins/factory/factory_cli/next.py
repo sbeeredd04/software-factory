@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import os
 
-from factory_cli import authority, claims, fuel, land_approve, pr_tend, runs, tickets, unmerged
+from factory_cli import assume, claims, fuel, next_step, pr_tend, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
@@ -99,23 +99,20 @@ def _pick(ctx: Context, session: str | None) -> dict:
 
     open_runs: list[dict] = []
     tended: list[tuple[dict, str]] = []
-    try:
-        into = unmerged.into(ctx)[0]
-    except FactoryError:
-        into = None  # an unreadable authority.toml: no merge-ready run counts as cleared
     for record in records:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES:
             continue
-        tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" else None
+        struck = assume.unheld(record)  # work of its own: no pull request is waited for, and none lands
+        tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" and not struck else None
         if tend and not _held_by_other(ctx, record["ticket"], session):
             tended.append((record, tend))
             continue
-        if pr_tend.waiting(record):
+        if pr_tend.waiting(record) and not struck:
             skipped["waiting"].append(record["ticket"])
             continue
-        if authority.merge_ready(record) and not (into and land_approve.cleared(ctx, record, into)):
+        if next_step.waits(ctx, record):
             skipped["merge_ready"].append(record["ticket"])
             continue
         if fuel.binds(ctx, record) and fuel.run_over(ctx, record["ticket"]):
@@ -131,8 +128,7 @@ def _pick(ctx: Context, session: str | None) -> dict:
     if open_runs:
         best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
         return {"ticket": best["ticket"],
-                "reason": f"oldest workable run, in phase {best['phase']}; claim it with factory run claim "
-                          f"{best['ticket']} --session {session or '<session>'} and continue"}
+                "reason": f"oldest workable run, in phase {best['phase']}; next: {next_step.step(ctx, best, session, claims.host())}"}
     have_run = {r["ticket"] for r in records}
     fresh = [t for t in _frozen_without_run(ctx, have_run) if workable(t)]
     if fresh:
