@@ -10,8 +10,10 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
-from factory_cli import unmerged
+from factory_cli import runs, unmerged
 from factory_cli.common import Context
+from test_branch_state import HOST, comes_after, done
+from test_land import finish, integration, start
 from test_overturned import write
 
 LINES = "one\ntwo\nthree\nfour\nfive\nsix\n"
@@ -69,3 +71,68 @@ def test_a_squash_counts_after_the_shared_branch_went_on_in_the_same_lines(forke
 def test_a_merge_that_changed_the_work_holds_something_else(forked: Path):
     squashed(forked, "t1", {"f.txt": LINES.replace("six", "SIX, as reviewed")})
     assert not unmerged.merged(ctx(forked), "main", "t1")
+
+
+def test_the_work_of_a_run_is_the_commit_that_passed_wherever_its_branch_went(cli, project: Path):
+    """Somebody commits on the branch after the seal, as a follow-up does."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    passed = git(project, "rev-parse", "HEAD")
+    write(project, {"a.txt": "verified by nobody\n"})
+    found = unmerged.work(ctx(project), runs.load(ctx(project), "t1"))
+    assert found == {"ticket": "t1", "commit": passed, "branch": "factory/t1", "worktree": str(project.resolve()), "merged": False}
+    git(project, "branch", "-f", "dev", passed)
+    assert unmerged.work(ctx(project), runs.load(ctx(project), "t1"))["merged"]
+
+
+def test_the_work_of_a_lane_names_the_checkout_that_has_its_branch(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "test -f built.txt")
+    finish(cli, lane, "t1", {"built.txt": "x\n"})
+    found = unmerged.work(ctx(project), runs.load(ctx(project), "t1"))
+    assert (found["worktree"], found["commit"]) == (str(lane.resolve()), git(lane, "rev-parse", "HEAD"))
+
+
+def test_a_ticket_that_comes_after_starts_from_the_commit_that_passed(cli, project: Path):
+    """Not from the commits a follow-up has made on that branch since, which nobody verified."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    passed = git(project, "rev-parse", "HEAD")
+    write(project, {"a.txt": "verified by nobody\n"})
+    comes_after(project, "t2", "t1")
+    code, begun, _ = cli(project, "begin", "t2", "--session", "h1", env=HOST)
+    assert (code, begun["base_sha"]) == (0, passed), begun
+    assert (project / "a.txt").read_text(encoding="utf-8") == "1\n"
+
+
+def test_the_report_of_a_follow_up_does_not_name_the_merged_ticket_whose_branch_it_is_on(cli, project: Path):
+    """The director merges t1 as it was sealed while the follow-up goes on, on the same branch."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    git(project, "branch", "-f", "dev", "HEAD")
+    code, begun, _ = cli(project, "begin", "t1-more", "--session", "h1", "--ask", "Do more.", "--branch", "factory/t1", env=HOST)
+    assert (code, begun["branch"]) == (0, "factory/t1"), begun
+    write(project, {"more.txt": "more\n", "test_more.py": "import pathlib\nassert pathlib.Path('more.txt').is_file()\n"})
+    assert cli(project, "verify", "t1-more", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    report = cli(project, "seal", "t1-more", "--session", "h1", env=HOST)[1]["report"]
+    assert report["builds_on"] == [] and "not merged either" not in report["summary"]
+
+
+@pytest.mark.parametrize("merged_first", [False, True], ids=["cut before the merge", "cut after the merge"])
+def test_a_ticket_starts_only_where_the_merged_work_it_comes_after_is_too(cli, project: Path, merged_first: bool):
+    """t1 is merged and t3 is not: the branch of t3 is a start only when it holds the work of t1 as well."""
+    integration(cli, project)
+    done(cli, project, "t1")
+    if merged_first:
+        git(project, "branch", "-f", "dev", "HEAD")
+    git(project, "switch", "-q", "dev")
+    done(cli, project, "t3")
+    third = git(project, "rev-parse", "HEAD")
+    git(project, "branch", "-f", "dev", "factory/t1")
+    comes_after(project, "t4", "t1, t3")
+    code, data, _ = cli(project, "begin", "t4", "--session", "h1", env=HOST)
+    if merged_first:
+        assert (code, data["base_sha"]) == (0, third) and (project / "t1.txt").is_file(), data
+    else:
+        assert (code, data["error"]["code"]) == (1, "after_apart"), data
+        assert "t1 is in dev, t3 on factory/t3" in data["error"]["message"]

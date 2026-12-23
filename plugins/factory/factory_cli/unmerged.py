@@ -1,9 +1,11 @@
-"""Verified work that is not merged yet: which branch holds it, where the next run starts, and where a run's own change does.
+"""Verified work that is not merged yet: where it is, where the next run starts, and where a run's own change does.
 
 A second ask usually builds on the first. Until somebody merges it, verified work is on its run's branch and nowhere
-else, so a run begun there starts from it, and begin and seal name the tickets whose work a branch holds. Work merged on
-the server counts as merged: begin asks the remote for its shared branches first. A branch also takes others' work in while
-its run is open. That is not the run's change, so verify and the tier start after it (own_start).
+else, so a run begun there starts from it, and begin and seal name the tickets whose work a tree holds. One function says
+where the verified work of a run is (work): the commit that passed, which its branch may have left behind, and whether the
+shared branch holds it. That is asked by merging (merged), so a rebase and a squash count, and the server's answer does:
+begin asks the remote for its shared branches first. A branch also takes others' work in while its run is open. That is
+not the run's change, so verify and the tier start after it (own_start).
 """
 
 from __future__ import annotations
@@ -137,22 +139,69 @@ def _begun(record: dict) -> str:
     return next((str(e.get("at", "")) for e in record.get("history") or [] if e.get("event") == "created"), "")
 
 
+def _passed(record: dict, here: dict[str, str]) -> str | None:
+    """The commit that passed: the one the run's report or its landing names, since a follow-up may have moved the branch on;
+    the tip of its branch for a run that has neither yet. None while no verify passed."""
+    if record.get("phase") not in VERIFIED:
+        return None
+    history = record.get("history") or []
+    told = [e.get("detail") for e in history[runs._last_pass(history) + 1:] if e.get("event") in ("report", "landed")]
+    named = [said.get("head") or said.get("lane_head") for said in told if isinstance(said, dict)]
+    return next(filter(None, reversed(named)), None) or here.get(str(record.get("branch")))
+
+
 def on(ctx: Context, ticket: str, branch: str | None) -> dict | None:
     """The latest run of another ticket on this branch; None when it is no other run's."""
     found = [r for r in runs.list_runs(ctx) if branch and r.get("branch") == branch and r.get("ticket") != ticket]
     return max(found, key=_begun, default=None)
 
 
+def _checkouts(ctx: Context) -> dict[str, str]:
+    """{branch: the checkout that has it checked out}, over the main checkout and every lane."""
+    found, place = {}, ""
+    for line in _git(ctx, "worktree", "list", "--porcelain").stdout.splitlines():
+        if line.startswith("worktree "):
+            place = line.removeprefix("worktree ")
+        elif line.startswith("branch refs/heads/"):
+            found[line.removeprefix("branch refs/heads/")] = place
+    return found
+
+
+def work(ctx: Context, record: dict | None) -> dict | None:
+    """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
+    not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
+    that the shared branch holds the work. None for a run with no verified work, or whose commit git no longer has."""
+    commit = _passed(record, setup_commit.branches(ctx)[0]) if record else None
+    if not commit or not _tip(ctx, commit):
+        return None
+    into, branch = shared(ctx), record.get("branch")
+    return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
+            "merged": bool(into) and merged(ctx, into[1], commit)}
+
+
+def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:
+    """Those of the commits that commit holds, asked at once: a project has as many as it had runs."""
+    real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
+    beyond = _git(ctx, "rev-list", "--stdin", given="\n".join([*real, f"^{commit}"])) if real else None
+    return real.difference(beyond.stdout.split()) if beyond and beyond.returncode == 0 else set()
+
+
+def _held(ctx: Context, ticket: str, commit: str) -> list[dict]:
+    """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first."""
+    others = [record for record in sorted(runs.list_runs(ctx), key=_begun) if record.get("ticket") != ticket]
+    here = setup_commit.branches(ctx)[0]
+    passed = {record["ticket"]: _passed(record, here) for record in others}
+    inside = _within(ctx, commit, set(filter(None, passed.values())))
+    into = shared(ctx) if inside else None
+    apart = inside - _within(ctx, into[1], inside) if into else inside  # less what the shared branch has as it is
+    found = [work(ctx, record) for record in others if passed[record["ticket"]] in apart]
+    return [where for where in found if where and not where["merged"]]
+
+
 def held(ctx: Context, ticket: str, commit: str) -> list[dict]:
     """[{ticket, branch}] of the other tickets' verified work that commit holds and the shared branch does not, oldest
     first."""
-    listed = _git(ctx, "for-each-ref", f"--merged={commit}", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads")
-    tips = dict(line.rsplit(" ", 1) for line in listed.stdout.splitlines())
-    found = [record for record in sorted(runs.list_runs(ctx), key=_begun)
-             if record.get("phase") in VERIFIED and record["ticket"] != ticket and record.get("branch") in tips]
-    into = shared(ctx) if found else None
-    return [{"ticket": record["ticket"], "branch": record["branch"]} for record in found
-            if not (into and merged(ctx, into[1], tips[record["branch"]]))]
+    return [{"ticket": where["ticket"], "branch": where["branch"]} for where in _held(ctx, ticket, commit)]
 
 
 def _joined(ctx: Context, one: str, two: str) -> str | None:
@@ -185,30 +234,30 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     return start
 
 
-def start(ctx: Context, before: dict, head: str, apart: bool) -> str:
-    """The commit a run begun on another run's branch starts from: that branch once its work is verified, else what it
-    was cut from; the shared branch's tip when that holds it already. When pull requests are to stay apart: the shared
-    branch's tip when it holds what that run was cut from, else that commit, never a branch that lags behind it."""
+def start(ctx: Context, before: dict, apart: bool) -> str:
+    """The commit a run begun on another run's branch starts from: that run's verified work (work), else what it was cut
+    from; the shared branch's tip when that holds it already. When pull requests are to stay apart: the shared branch's tip
+    when it holds what that run was cut from, else that commit, never a branch that lags behind it."""
+    done, into = None if apart else work(ctx, before), shared(ctx)
+    if done:
+        return into[1] if done["merged"] else done["commit"]
     base = str(before["base_sha"])
-    stands = base if apart or before["phase"] not in VERIFIED else head
-    into = shared(ctx)
-    return into[1] if into and merged(ctx, into[1], stands) else stands
+    return into[1] if into and merged(ctx, into[1], base) else base
 
 
 def below(ctx: Context, ticket: str, after: list[str]) -> str | None:
-    """The branch tip that holds the verified work, not merged yet, of the tickets this one comes after. None when
-    there is none; refused when no one of their branches holds all of it."""
+    """The commit that holds the verified work of every ticket this one comes after, while the shared branch lacks some of
+    it: one of theirs. None when the shared branch holds all of it; refused when no one of their commits does."""
+    found = [where for where in (work(ctx, runs.load(ctx, name)) for name in after) if where]
+    top = [one["commit"] for one in found if not one["merged"] and all(merged(ctx, one["commit"], other["commit"]) for other in found)]
+    if top or all(where["merged"] for where in found):
+        return top[0] if top else None
     into = shared(ctx)
-    tips = {}
-    for record in filter(None, (runs.load(ctx, name) for name in after)):
-        tip = _tip(ctx, f"refs/heads/{record.get('branch')}") if record.get("phase") in VERIFIED else None
-        if tip and not (into and merged(ctx, into[1], tip)):
-            tips[record["ticket"]] = tip
-    top = [tip for tip in tips.values() if all(holds(ctx, tip, other) for other in tips.values())]
-    if tips and not top:
-        raise FactoryError("after_apart", f"ticket '{ticket}' comes after {', '.join(tips)}, whose verified work is on branches "
-                           "that stand apart; merge them, or name the commit that holds them all with --base-sha")
-    return top[0] if top else None
+    places = ", ".join(f"{where['ticket']} is in {into[0]}" if where["merged"] and into else f"{where['ticket']} on {where['branch']}"
+                       for where in found)
+    raise FactoryError("after_apart", f"ticket '{ticket}' comes after {', '.join(where['ticket'] for where in found)}, and no one "
+                       f"commit holds the verified work of them all: {places}. Merge them, then name the commit that holds "
+                       "them all with --base-sha")
 
 
 def newest(ctx: Context, branch: str | None, head: str) -> str:

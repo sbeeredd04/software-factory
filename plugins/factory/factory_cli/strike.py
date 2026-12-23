@@ -63,11 +63,12 @@ def _where(ctx: Context, record: dict, follow: str) -> str:
     Then nothing while the tree holds the work, else a branch of its own from the shared one, which begin's own choice of a base
     would miss on any other branch and with a change that no commit has."""
     unmerged.refresh(ctx)  # a pull request merged on the server is merged
-    ref = f"refs/heads/{record['branch']}"
-    if any(held["ticket"] == record["ticket"] for held in unmerged.held(ctx, follow, ref)):
+    done = unmerged.work(ctx, record)
+    if done and not done["merged"]:
         return f" --branch {record['branch']}"
     into = unmerged.shared(ctx)
-    if not into or unmerged.holds(ctx, "HEAD", unmerged._tip(ctx, ref) or into[1]):
+    stands = done["commit"] if done else unmerged._tip(ctx, f"refs/heads/{record['branch']}")
+    if not into or unmerged.merged(ctx, "HEAD", stands or into[1]):
         return ""
     return f" --branch factory/{follow} --base-sha {into[1]}"
 
