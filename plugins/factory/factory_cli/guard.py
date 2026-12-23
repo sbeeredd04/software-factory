@@ -2,7 +2,7 @@
 
 Reads one hook event from stdin. Prints a deny decision, or nothing. Any internal
 error stays silent and writes one line to stderr, so a guard fault never blocks work.
-Shell parsing lives in shell.py and the protected paths in protect.py.
+Shell parsing lives in shell.py, where each command runs in follow.py and the protected paths in protect.py.
 """
 
 from __future__ import annotations
@@ -18,20 +18,19 @@ from typing import Any
 
 from factory_cli import config, guard_unattended, protect, setup_commit
 from factory_cli.common import Context, FactoryError
-from factory_cli.shell import (  # noqa: F401  re-exported for callers and tests
-    Step, absolute, command_name, expand, git_args, glob_child, is_operator, nested, resolvable, segments,
-    strip_prefix, tokenize, with_cwd,
+from factory_cli.follow import Worlds, ask_git, changed, follow, push_specs
+from factory_cli.shell import (  # noqa: F401  segments is for the tests
+    absolute, command_name, command_words, expand, git_args, glob_child, resolvable, segments,
 )
 
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 TEMP_ROOTS = ("/tmp", "/private/tmp", "/var/folders")
-_PUSH_VALUE_OPTS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
 
 FROZEN_REASON = protect.FROZEN_REASON
 FORCE_REASON = "Push without force; rebase onto the remote branch or open a new branch instead."
 BRANCH_REASON = (
-    "Do not commit or push to the default branch '{branch}'. Create a branch "
-    "(git switch -c <name>) and commit there, then push that branch and open a pull request."
+    "Do not commit or push to the default branch '{branch}'. Create a branch and commit there (git switch -c <name> && "
+    "git commit; without the && the switch may have failed), then push that branch and open a pull request."
 )
 RM_REASON = (
     "rm with -r or -f on {path} reaches outside the project and the temp directory. "
@@ -63,22 +62,10 @@ def deny(reason: str) -> dict[str, Any]:
 
 # ---------- force push (AD-11) ----------
 
-def _push_parts(args: list[str]) -> tuple[bool, list[str]]:
-    """(whether any option forces, the positional arguments) of a git push."""
-    positional: list[str] = []
-    skip = False
-    for arg in args:
-        if skip:
-            skip = False
-        elif arg in _PUSH_VALUE_OPTS:
-            skip = True
-        elif arg == "--force" or arg.startswith(("--force-with-lease", "--force-if-includes")):
-            return True, positional
-        elif arg.startswith("-") and not arg.startswith("--") and "f" in arg[1:]:
-            return True, positional
-        elif not arg.startswith("-"):
-            positional.append(arg)
-    return False, positional
+def _forces(arg: str) -> bool:
+    if arg.startswith("--"):
+        return arg == "--force" or arg.startswith(("--force-with-lease", "--force-if-includes"))
+    return arg.startswith("-") and "f" in arg[1:]
 
 
 def force_block(tokens: list[str], cwd: Path | None) -> str | None:
@@ -86,60 +73,18 @@ def force_block(tokens: list[str], cwd: Path | None) -> str | None:
     parsed = git_args(tokens, cwd)
     if parsed is None or parsed[0] != "push":
         return None
-    forced, positional = _push_parts(parsed[1])
-    if forced or any(spec.startswith("+") for spec in positional[1:]):
-        return FORCE_REASON
-    return None
+    forced = any(map(_forces, parsed[1])) or any(spec.startswith("+") for spec in push_specs(parsed[1]))
+    return FORCE_REASON if forced else None
 
 
 # ---------- default branch (AD-11) ----------
 
-def current_branch(workdir: Path) -> str | None:
-    """The checked-out branch, also on an unborn branch; None when detached."""
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(workdir), "symbolic-ref", "--short", "-q", "HEAD"],
-            capture_output=True, text=True, timeout=5, check=True,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return out.stdout.strip() or None
-
-
-def push_targets(args: list[str], branch: str | None) -> list[str] | None:
-    """Destination branches a push names, or None when it names none (pushes the current)."""
-    positional: list[str] = []
-    skip = False
-    for arg in args:
-        if skip:
-            skip = False
-        elif arg in _PUSH_VALUE_OPTS:
-            skip = True
-        elif arg in ("--all", "--mirror", "--branches"):
-            return ["*"]
-        elif not arg.startswith("-"):
-            positional.append(arg)
-    if len(positional) < 2:
-        return None
-    targets = []
-    for spec in positional[1:]:
-        src, _, dst = spec.lstrip("+").partition(":")
-        name = dst or src
-        if name == "HEAD":
-            name = branch or "HEAD"
-        targets.append(name.removeprefix("refs/heads/"))
-    return targets
-
-
-def branch_block(ctx: Context, tokens: list[str], cwd: Path | None) -> str | None:
+def branch_block(ctx: Context, tokens: list[str], cwd: Path | None, worlds: Worlds) -> str | None:
     parsed = git_args(tokens, cwd)
     if parsed is None or parsed[0] not in ("commit", "push"):
         return None
-    sub, args, workdir = parsed
-    branch = current_branch(workdir) if workdir is not None else None
-    targets = push_targets(args, branch) if sub == "push" else None
-    changed = [branch] if targets is None else targets
-    hit = next((name for name in setup_commit.trunks(ctx) if name in changed or "*" in changed), None)
+    names = changed(parsed, worlds)
+    hit = next((name for name in setup_commit.trunks(ctx) if name in names or "*" in names), None)
     return BRANCH_REASON.format(branch=hit) if hit else None
 
 
@@ -147,11 +92,11 @@ def branch_block(ctx: Context, tokens: list[str], cwd: Path | None) -> str | Non
 
 def rm_targets(tokens: list[str]) -> list[str] | None:
     """Targets of an rm that uses -r or -f, else None."""
-    words = strip_prefix([t for t in tokens if not is_operator(t)])
-    if command_name(words) != "rm":
+    found = command_words(tokens)
+    if command_name(found) != "rm":
         return None
     forceful, targets, options_done = False, [], False
-    for word in words[1:]:
+    for word in found[1:]:
         if options_done or not word.startswith("-") or word == "-":
             targets.append(word)
         elif word == "--":
@@ -163,23 +108,12 @@ def rm_targets(tokens: list[str]) -> list[str] | None:
     return targets if forceful else None
 
 
-def git_toplevel(cwd: Path) -> Path | None:
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(cwd), "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, timeout=5, check=True,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return Path(out.stdout.strip()).resolve() if out.stdout.strip() else None
-
-
 def allowed_roots(ctx: Context, cwd: Path) -> tuple[list[Path], list[Path]]:
     """(repo roots where the root itself is allowed, temp roots needing a child path)."""
     repos = [ctx.project.resolve()]
-    top = git_toplevel(cwd)
+    top = ask_git(cwd, "rev-parse", "--show-toplevel")
     if top is not None:
-        repos.append(top)
+        repos.append(Path(top).resolve())
     temps = {Path(tempfile.gettempdir()).resolve(), *(Path(t) for t in TEMP_ROOTS)}
     temps |= {t.resolve() for t in list(temps)}
     return repos, sorted(temps)
@@ -237,17 +171,17 @@ def _without_words(command: str) -> str:
 
 
 def bash_decision(ctx: Context, command: str, cwd: Path, host: str | None = None) -> str | None:
-    steps = nested(with_cwd(segments(_without_words(command)), cwd))
-    reason = protect.bash_block(ctx, steps) or next(filter(None, (force_block(t, c) for t, c in steps)), None)
+    steps = follow(_without_words(command), cwd)
+    reason = protect.bash_block(ctx, steps) or next(filter(None, (force_block(t, c) for t, c, _worlds in steps)), None)
     reason = reason or guard_unattended.block(ctx, steps, host)
     if reason:
         return reason  # none needs config to deny, so a broken overrides.toml cannot switch them off
     effective = config.load(ctx)
     guard_cfg = effective.get("guard", {})
-    for tokens, step_cwd in steps:
+    for tokens, step_cwd, worlds in steps:
         reason = destructive_block(guard_cfg.get("destructive", []), tokens)
         if not reason and guard_cfg.get("protect_default_branch", True):
-            reason = branch_block(ctx, tokens, step_cwd)
+            reason = branch_block(ctx, tokens, step_cwd, worlds)
         if not reason and guard_cfg.get("rm_outside_repo", True):
             reason = rm_block(ctx, tokens, step_cwd, cwd)
         if reason:
