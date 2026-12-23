@@ -19,8 +19,9 @@ allowed-tools: >-
 # Loop
 
 Finish the ticket `factory begin` opened, with its session id. Change `.factory/` only through
-`factory`. Skip `factory doctor`, `status`, `intent show`, `tier`, `verify-lock` and
-`run verdict`: begin, verify and seal run them.
+`factory`. Skip `factory doctor`, `status`, `tier`, `verify-lock` and `run verdict`: begin,
+verify and seal run them. What `.factory/intent/INTENT.md` rules wins over existing code: read it
+before the first edit.
 
 1. **Fast, phase `build`.** On begin's branch. Ask names behaviour (an input and what must
    happen): write and freeze an example first (`references/examples.md`); a rename, docs or
