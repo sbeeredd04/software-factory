@@ -82,17 +82,19 @@ def _dirty(where: Path) -> list[str]:
 
 
 def integration_checkout(ctx: Context, into: str) -> Path:
-    """The project in the worktree that has the integration branch checked out."""
+    """The project in the worktree that has the integration branch checked out. Where none has, the step that works from
+    here: the main checkout can be switched only while the run's branch is in a lane, not while it holds that branch itself."""
     for place, branch in worktrees(ctx.project):
         if branch == into:
             return place
-    raise FactoryError("no_integration_checkout",
-                       f"no worktree has {into} checked out, and land merges in one: switch the main checkout to {into} when no "
-                       f"other session works there, else open a worktree of it (git worktree add <path> {into}), then land again")
+    add = f"open a worktree of it (git worktree add <path> {into})"
+    step = f"switch the main checkout to {into} when no other session works there, else {add}" if ctx.lane else add
+    raise FactoryError("no_integration_checkout", f"no worktree has {into} checked out, and land merges in one: {step}, then land again")
 
 
-def _prepare(ctx: Context, ticket: str, session: str) -> dict:
-    """Refuse before any merge unless the run is in integrate and the lane's change is committed."""
+def _prepare(ctx: Context, ticket: str, session: str, merges: bool = True) -> dict:
+    """Refuse before any merge unless the run is in integrate and the lane's change is committed. merges: a local merge is
+    asked for, which needs the integration branch checked out in one place and the run's branch in another."""
     record = runs.load(ctx, ticket)
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
@@ -104,13 +106,14 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
         raise FactoryError("nothing_to_land", f"'{ticket}' is a spike, so there is nothing to land: "
                            f"{ending.advice(ctx, record, session)}")
     into, tip = unmerged.into(ctx)
-    branch = _out(ctx.project, "branch", "--show-current")
-    if branch == into:
-        raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
-                           "that holds the run's branch")
-    if branch != record.get("branch"):
-        raise FactoryError("wrong_branch", f"this lane is on '{branch or 'a detached HEAD'}', "
-                           f"not the run's branch '{record.get('branch')}'")
+    branch = unmerged.checked_out(ctx)
+    if merges:
+        _refuse_other_end(ctx, record, session, into)
+    if merges and branch == into != record.get("branch"):  # a switch would take the integration branch out of its checkout
+        raise FactoryError("not_a_lane", f"this checkout has {into} checked out, where land merges, so the run's branch needs a "
+                           f"checkout of its own: {runs.lane_step(ctx, ticket, session)}, then factory land {ticket} --session "
+                           f"{session}")
+    unmerged.require_branch(ctx, record)  # which branch, where it is, and the step that works from here
     fair_base.recover(ctx)  # else the files a killed base run left at the base look like uncommitted work
     dirty = _dirty(ctx.project)
     if dirty:
@@ -281,7 +284,6 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             "mismatch as its question"))
     unmerged.into(ctx)  # refused while the director's file cannot be read
     plan = _prepare(ctx, ticket, session)
-    _refuse_other_end(ctx, runs.load(ctx, ticket) or {}, session, plan["into"])
     timeout = verify_run._timeout(ctx, timeout)
     external = land_approve.contained(ctx, plan["head"], plan["into"])
     if report is not None:
