@@ -27,6 +27,10 @@ READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
 SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
             "each, numbered, and wait: the user strikes what is wrong. No such choice: build at once. Told to go on alone: "
             "build, and end with that list.")
+# Behind it, once the record holds anything to decide from. H97: 36 of 36 sessions without a command had the second agent read the list
+# first, 0 of 36 without this sentence, and of 70 wishes nobody had said the list then had 45 as the person wants them against 31.
+SECOND_LOOK = ("Before you show that list or build on it, give it and the request, with `(guess)` behind every pick, to one "
+               "fresh factory:stand-in agent: what it says of a pick is your pick.")
 GRANTS_UNREADABLE = ("The director's .factory/authority.toml cannot be read, so every session counts as unattended and nothing is "
                      "granted: say so first; factory doctor names the line.")
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
@@ -166,7 +170,7 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
     elif _says_back(ctx):
-        line += f" {SAY_BACK}"
+        line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "")
     if intent_version > 0:
         line += f" {READ_INTENT}"
     return line

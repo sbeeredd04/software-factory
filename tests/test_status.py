@@ -9,7 +9,7 @@ from pathlib import Path
 
 from factory_cli import project as project_mod
 from factory_cli.common import Context, dumps
-from factory_cli.project import SAY_BACK
+from factory_cli.project import SAY_BACK, SECOND_LOOK
 from conftest import PLUGIN
 
 
@@ -49,7 +49,7 @@ def test_populated_project_summarises(project, cli):
     code, data, _ = cli(project, "status")
     assert code == 0
     assert data["line"] == (
-        f"Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. {SAY_BACK} "
+        f"Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. {SAY_BACK} {SECOND_LOOK} "
         "Read .factory/intent/INTENT.md before changing behaviour."
     )
 
@@ -68,7 +68,7 @@ def test_read_intent_hint_is_last_even_after_unreadable_note(project, cli):
     (state / "runs" / "T9.json").write_text("not json", encoding="utf-8")
     _, data, _ = cli(project, "status")
     assert data["line"].endswith(
-        f"1 unreadable run records; run factory doctor. {SAY_BACK} Read .factory/intent/INTENT.md before changing behaviour."
+        f"1 unreadable run records; run factory doctor. {SAY_BACK} {SECOND_LOOK} Read .factory/intent/INTENT.md before changing behaviour."
     )
 
 
@@ -119,6 +119,17 @@ def test_every_session_with_a_person_is_asked_to_say_the_request_back(project, c
     set_up(project)
     assert SAY_BACK in cli(project, "status")[1]["line"]
     assert SAY_BACK in hook_context(cli(project, "status", "--hook", env={"CLAUDE_CODE_ENTRYPOINT": "cli"})[1])
+
+
+def test_the_list_goes_to_the_second_agent_once_the_record_holds_anything(project, cli):
+    """A session without a command never asked it, though the README said so (H97)."""
+    state = set_up(project)
+    assert SECOND_LOOK not in cli(project, "status")[1]["line"]
+    (state / "intent" / "log.jsonl").write_text('{"id": "I1", "type": "decision", "text": "t"}\n', encoding="utf-8")
+    assert f"{SAY_BACK} {SECOND_LOOK}" in cli(project, "status")[1]["line"]
+    assert SECOND_LOOK not in cli(project, "status", env={"FACTORY_UNATTENDED": "1"})[1]["line"]
+    (state / "overrides.toml").write_text("[session]\nsay_back = false\n", encoding="utf-8")
+    assert SECOND_LOOK not in cli(project, "status")[1]["line"]
 
 
 def test_nobody_answers_in_an_unattended_or_a_print_run(project, cli):
