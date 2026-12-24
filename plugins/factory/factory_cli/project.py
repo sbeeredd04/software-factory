@@ -31,6 +31,10 @@ SAY_BACK = ("Before the first edit for a request, list the choices it leaves ope
 # first, 0 of 36 without this sentence, and of 70 wishes nobody had said the list then had 45 as the person wants them against 31.
 SECOND_LOOK = ("Before you show that list or build on it, give it and the request, with `(guess)` behind every pick, to one "
                "fresh factory:stand-in agent: what it says of a pick is your pick.")
+# H98: without it 57 of the 91 entries that 24 sessions wrote were the agent's own picks, with it 0 of 31, and all 31 things the person had
+# settled stood there. Later sessions obey what stands on the record, so a guess nobody objected to would become a rule.
+RULINGS = ("On the record (`factory intent append`) goes, before you build, what the user settles beyond the request itself: by striking a line, "
+           "by an answer or in passing. A pick they only let stand is not theirs and stays off it.")
 GRANTS_UNREADABLE = ("The director's .factory/authority.toml cannot be read, so every session counts as unattended and nothing is "
                      "granted: say so first; factory doctor names the line.")
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
@@ -170,7 +174,7 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
     elif _says_back(ctx):
-        line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "")
+        line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
         line += f" {READ_INTENT}"
     return line

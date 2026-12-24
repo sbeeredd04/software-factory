@@ -9,7 +9,7 @@ from pathlib import Path
 
 from factory_cli import project as project_mod
 from factory_cli.common import Context, dumps
-from factory_cli.project import SAY_BACK, SECOND_LOOK
+from factory_cli.project import RULINGS, SAY_BACK, SECOND_LOOK
 from conftest import PLUGIN
 
 
@@ -49,7 +49,7 @@ def test_populated_project_summarises(project, cli):
     code, data, _ = cli(project, "status")
     assert code == 0
     assert data["line"] == (
-        f"Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. {SAY_BACK} {SECOND_LOOK} "
+        f"Factory 0.1.0: set up; intent v3; runs: build 2, parked 1; parked questions: 1. {SAY_BACK} {SECOND_LOOK} {RULINGS} "
         "Read .factory/intent/INTENT.md before changing behaviour."
     )
 
@@ -58,7 +58,7 @@ def test_set_up_without_runs_or_intent(project, cli):
     set_up(project)
     _, data, _ = cli(project, "status")
     assert data["line"] == (
-        f"Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0. {SAY_BACK}"
+        f"Factory 0.1.0: set up; intent v0; runs: no active runs; parked questions: 0. {SAY_BACK} {RULINGS}"
     )
 
 
@@ -68,7 +68,7 @@ def test_read_intent_hint_is_last_even_after_unreadable_note(project, cli):
     (state / "runs" / "T9.json").write_text("not json", encoding="utf-8")
     _, data, _ = cli(project, "status")
     assert data["line"].endswith(
-        f"1 unreadable run records; run factory doctor. {SAY_BACK} {SECOND_LOOK} Read .factory/intent/INTENT.md before changing behaviour."
+        f"1 unreadable run records; run factory doctor. {SAY_BACK} {SECOND_LOOK} {RULINGS} Read .factory/intent/INTENT.md before changing behaviour."
     )
 
 
@@ -103,7 +103,7 @@ def test_corrupt_run_record_is_counted_not_fatal(project, cli):
     assert code == 0
     assert data["line"] == (
         "Factory 0.1.0: set up; intent v0; runs: build 1; parked questions: 0. "
-        f"2 unreadable run records; run factory doctor. {SAY_BACK}"
+        f"2 unreadable run records; run factory doctor. {SAY_BACK} {RULINGS}"
     )
 
 
@@ -130,6 +130,16 @@ def test_the_list_goes_to_the_second_agent_once_the_record_holds_anything(projec
     assert SECOND_LOOK not in cli(project, "status", env={"FACTORY_UNATTENDED": "1"})[1]["line"]
     (state / "overrides.toml").write_text("[session]\nsay_back = false\n", encoding="utf-8")
     assert SECOND_LOOK not in cli(project, "status")[1]["line"]
+
+
+def test_a_session_with_a_person_is_told_whose_decision_goes_on_the_record(project, cli):
+    """Without it 57 of 91 entries were the agent's own picks (H98). It needs no record yet: the first ruling is one too."""
+    state = set_up(project)
+    line = cli(project, "status")[1]["line"]
+    assert RULINGS in line and "A pick they only let stand is not theirs" in RULINGS
+    assert RULINGS not in cli(project, "status", env={"FACTORY_UNATTENDED": "1"})[1]["line"]
+    (state / "overrides.toml").write_text("[session]\nsay_back = false\n", encoding="utf-8")
+    assert RULINGS not in cli(project, "status")[1]["line"]
 
 
 def test_nobody_answers_in_an_unattended_or_a_print_run(project, cli):
