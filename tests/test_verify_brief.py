@@ -61,7 +61,7 @@ def test_a_pass_asks_for_the_choices_then_for_the_limits_they_do_not_say_before_
 def test_an_advisory_reviewer_is_named_before_seal():
     brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "tier": "medium"}, [item("x", "pass")],
                           "advisory")
-    assert "factory:reviewer" in brief and "factory finding add" in brief and "factory seal t1 --session s." in brief
+    assert "one fresh factory:reviewer" in brief and "factory review t1 --session s" in brief and "factory seal t1 --session s." in brief
 
 
 def test_a_budget_park_quotes_the_question_and_names_release():

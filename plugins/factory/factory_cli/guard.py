@@ -12,19 +12,17 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
 from factory_cli import config, guard_unattended, protect, setup_commit
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, temporary_folders
 from factory_cli.follow import Worlds, ask_git, follow, moved, push_specs
 from factory_cli.shell import (  # noqa: F401  segments is for the tests
     absolute, command_name, command_words, expand, git_args, glob_child, resolvable, segments,
 )
 
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
-TEMP_ROOTS = ("/tmp", "/private/tmp", "/var/folders")
 
 FROZEN_REASON = protect.FROZEN_REASON
 FORCE_REASON = "Push without force; rebase onto the remote branch or open a new branch instead."
@@ -114,9 +112,7 @@ def allowed_roots(ctx: Context, cwd: Path) -> tuple[list[Path], list[Path]]:
     top = ask_git(cwd, "rev-parse", "--show-toplevel")
     if top is not None:
         repos.append(Path(top).resolve())
-    temps = {Path(tempfile.gettempdir()).resolve(), *(Path(t) for t in TEMP_ROOTS)}
-    temps |= {t.resolve() for t in list(temps)}
-    return repos, sorted(temps)
+    return repos, temporary_folders()
 
 
 def outside(path: Path, repos: list[Path], temps: list[Path]) -> bool:

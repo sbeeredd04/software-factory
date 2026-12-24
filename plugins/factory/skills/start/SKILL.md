@@ -75,9 +75,10 @@ none; a change nobody can notice, such as a refactoring, takes `--same-behaviour
 when it changes code, a test of that code that passes before and after. On begin's branch:
 `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets (unstage with
 `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
-- Pass: if `reviewer` is `advisory`, one `factory:reviewer` first, given the ticket id, branch,
-  base sha and tier from `factory run show <id>` (a `blocking` finding it files returns the run
-  to build). After the reviewer, if `limits` is `advisory`, one `factory:limits` with the base
+- Pass: if `reviewer` is `advisory`, first the fresh `factory:reviewer` agents `brief` names, all in one
+  message, each given the ticket id, branch, base sha and tier from `factory run show <id>` and its
+  part or `since`; then `factory review <id> --session <session>` (what blocks returns the run to
+  build). After the review, if `limits` is `advisory`, one `factory:limits` with the base
   `brief` names, its list handled as `brief` says. Then `factory seal <id> --session <session>`; with a remote,
   invoke `factory:loop` with the id to integrate; in a lane, follow `land.next_step`.
 - Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,

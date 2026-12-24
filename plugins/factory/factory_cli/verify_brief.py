@@ -8,6 +8,8 @@ failing checks and the next step fit in the first lines whatever an agent cuts.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from factory_cli import assume
 
 SHOWN = 3
@@ -56,12 +58,17 @@ def _listed(items: list[str], where: str = "evidence") -> str:
 
 
 def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
-          start: str = "", recorded: int = 0) -> str:
+          start: str = "", recorded: int = 0, since: str = "", shares: Sequence[str] = ()) -> str:
     if phase == "integrate":
         due = []
         if reviewer == "advisory":
-            due.append("one fresh factory:reviewer (its blocking finding, filed with factory finding add,"
-                       " sends the run back to build)")
+            who, over = "one fresh factory:reviewer", "it is"
+            if since:
+                who += f", given since {since[:12]}, for what changed after the last review"
+            elif shares:
+                who, over = f"{len(shares)} fresh factory:reviewer agents at the same time, each given its part ({', '.join(shares)})", "all are"
+            due.append(f"{who}; when {over} done, factory review {ticket} --session {session} (what blocks sends the run back to build,"
+                       " all of it one repair)")
         due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
                    f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
                    " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")
@@ -85,7 +92,8 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
 
 def verdict_brief(
     ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
-    limits: str = "skipped", start: str = "", overturned: list[str] | None = None, hint: str = "",
+    limits: str = "skipped", start: str = "", overturned: list[str] | None = None, hint: str = "", since: str = "",
+    shares: Sequence[str] = (),
 ) -> str:
     """Verdict, phase, tier, attempts, failing and inconclusive checks, overturned earlier tests, and the next step."""
     phase = record["phase"]
@@ -104,9 +112,14 @@ def verdict_brief(
     ]
     if failing:
         parts.append(f"Failing: {_listed(failing)}.")
-    inconclusive = [_label(item) for item in evidence if item["result"] == "inconclusive"]
+    unclear = [item for item in evidence if item["result"] == "inconclusive"]
+    inconclusive = [_label(item) for item in unclear if not item["check"].startswith("finding ")]
     if inconclusive:
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
+    unrun = [_label(item) for item in unclear if item["check"].startswith("finding ")]
+    if unrun:
+        parts.append(f"Could not be run on the change as it is now, so nothing shows that it is repaired: {_listed(unrun)}. Name it to the"
+                     " next reviewer and in the report.")
     if overturned:
         parts.append(f"Earlier tests this change overturns: {_listed(overturned, 'overturned')}. If the ticket does not ask for that,"
                      " keep the old behaviour, commit and verify again; if it does, go on: the report shows them to the director.")
@@ -118,7 +131,7 @@ def verdict_brief(
     if struck:
         return " ".join([*parts, f"Next: {struck}."])
     recorded = len(assume.texts(record))
-    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded), AGAIN) if text)
+    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded, since, shares), AGAIN) if text)
     return " ".join(parts)
 
 

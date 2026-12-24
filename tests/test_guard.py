@@ -232,9 +232,7 @@ def test_rm_can_be_turned_off(project, cli):
 
 
 def test_rm_parent_of_repo_denied_in_process(project, monkeypatch):
-    # tmp_path itself sits under the system temp dir, so hide the temp roots here.
-    monkeypatch.setattr(guard, "TEMP_ROOTS", ())
-    monkeypatch.setattr(guard.tempfile, "gettempdir", lambda: "/nonexistent-temp-root")
+    _no_temp(monkeypatch)  # tmp_path itself sits under the system temp dir
     ctx = Context(project=project, plugin_root=PLUGIN)
     tokens = guard.segments("rm -rf ../sibling")[0]
     assert "inside the repo" in guard.rm_block(ctx, tokens, project, project)
@@ -310,8 +308,7 @@ def test_segments_split_compound_commands():
 
 
 def _no_temp(monkeypatch) -> None:
-    monkeypatch.setattr(guard, "TEMP_ROOTS", ())
-    monkeypatch.setattr(guard.tempfile, "gettempdir", lambda: "/nonexistent-temp-root")
+    monkeypatch.setattr(guard, "temporary_folders", list)
 
 
 @pytest.mark.parametrize("command,sub", [

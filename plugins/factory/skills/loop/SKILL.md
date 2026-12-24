@@ -35,9 +35,10 @@ before the first edit.
 3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one
    question (`references/escalate.md`); the kernel refuses build until a person answers.
 4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
-   - `pass`: `reviewer` `advisory`: first one `factory:reviewer`, not in the background, given
-     the ticket id, branch, base sha and tier from `factory run show <id>` (a `blocking` finding
-     it files returns the run to build). After the reviewer, `limits` `advisory`: one
+   - `pass`: `reviewer` `advisory`: first the fresh `factory:reviewer` agents `brief` names, all in
+     one message, not in the background, each given the ticket id, branch, base sha and tier from
+     `factory run show <id>` and its part or `since`; then `factory review <id> --session <session>`
+     (what blocks returns the run to build). After the review, `limits` `advisory`: one
      `factory:limits` with `limits_base` as its base, its list handled as `references/verify.md` says. Then seal.
    - `fail`, phase `build`: fix the named root cause, never with a guard, retry, swallowed
      error, clamp or weaker example; commit, verify again, only after a change

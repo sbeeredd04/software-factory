@@ -133,8 +133,8 @@ What happens to a ticket:
    gets a lane: `fast` (edit, verify, seal), `full` (a plan and frozen examples first) or `high` (stops for you before it builds).
 2. **Say it back,** and wait for you when something is open.
 3. **Build and verify.** The new tests run on the code before and after the change. The examples of every finished ticket run
-   too, the tests of each feature the changed files reach, and the whole suite when it ends within a minute. The size of the diff and the paths it touches set the risk tier; above `low` a second agent
-   reviews it.
+   too, the tests of each feature the changed files reach, and the whole suite when it ends within a minute. The size of the diff and the paths it touches set the risk tier; above `low` fresh agents
+   review it, and what they prove with a test holds it up until it is repaired.
 4. **Seal.** The report lists what was decided, by number. Without a remote the work stays on its branch. With one the agent opens a pull request, into
    `dev` when the remote has it, else into the default branch. **It does not merge.** Only parallel lanes merge, into the integration branch, and an unattended
    run only when you grant it.

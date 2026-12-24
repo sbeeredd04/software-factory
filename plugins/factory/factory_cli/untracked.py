@@ -4,7 +4,8 @@ A checkout can hold untracked paths no commit can take: a dotfile Claude Code's 
 (a device, or a file this user cannot read), a socket, a nested repository. One of them makes
 `git add -A` fail as a whole, so every reader of "the change plus its untracked files" lists them
 here and works on the usable ones. A file that came with one of the kernel's own test runs is in
-neither list: from the moment it is there, since the base side of the next command must not hold it.
+neither list: from the moment it is there, since the base side of the next command must not hold it. Nor is Python's bytecode:
+every run writes it anew, so in a project that does not ignore it a reviewer's test alone would change the patch (H104).
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ _MADE = ("__pycache__/**", "*.py[co]", ".*cache/**", "node_modules/**", "coverag
          ".venv/**", "venv/**", "target/**", "*.egg-info/**", "test-results/**", "playwright-report/**", ".coverage*", "coverage.xml",
          "coverage.json", "coverage.out", "lcov.info", "*junit*.xml", ".DS_Store")
 NOT_MADE = [f":(exclude,glob)**/{name}" for name in _MADE]
+_BYTECODE = ":(exclude,glob)**/__pycache__/*.py[co]"
 _before: dict[Path, set[str]] = {}  # under a watch (leftovers.py): the untracked files from before its first run
 
 
@@ -44,10 +46,10 @@ def tests(project: Path) -> dict[str, str]:
 
 
 def _listed(project: Path, env: dict[str, str] | None = None, less: Sequence[str] = ()) -> set[str]:
-    """Every untracked, non-ignored path outside .factory/, named from the project. env can name another index, less more
-    pathspecs."""
+    """Every untracked, non-ignored path outside .factory/ that is no bytecode, named from the project. env can name another index,
+    less more pathspecs."""
     proc = subprocess.run(
-        ["git", "-C", str(project), "ls-files", "--others", "--exclude-standard", "-z", "--", ".", ":(exclude).factory", *less],
+        ["git", "-C", str(project), "ls-files", "--others", "--exclude-standard", "-z", "--", ".", ":(exclude).factory", _BYTECODE, *less],
         capture_output=True, env=env, check=True,
     )
     return {name for name in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if name}
@@ -98,13 +100,13 @@ def split(project: Path, env: dict[str, str] | None = None, less: Sequence[str] 
     return usable, sorted(set(names) - set(usable))
 
 
-def stage(project: Path, env: dict[str, str] | None = None, edits: bool = True) -> list[str]:
-    """Stage every edit, deletion and usable untracked file outside .factory/, less the queue's status lines; return what was
-    left out. An index that holds nothing has no edits to stage, and git refuses to look for them."""
+def stage(project: Path, env: dict[str, str] | None = None, edits: bool = True, less: Sequence[str] = ()) -> list[str]:
+    """Stage every edit, deletion and usable untracked file outside .factory/, less the queue's status lines and the untracked files
+    that less names; return what was left out. An index that holds nothing has no edits to stage, and git refuses to look for them."""
     if edits:
         subprocess.run(["git", "-C", str(project), "add", "-u", "--", ".", ":(exclude).factory", *status_line.less(project, "HEAD")],
                        capture_output=True, env=env, check=True)
-    usable, left_out = split(project, env)
+    usable, left_out = split(project, env, [f":(exclude,literal){name}" for name in less])
     if usable:
         subprocess.run(["git", "-C", str(project), "update-index", "--add", "--remove", "-z", "--stdin"],
                        input="\0".join(usable).encode("utf-8", "surrogateescape"), capture_output=True, env=env, check=True)

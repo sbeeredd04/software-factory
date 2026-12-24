@@ -66,6 +66,11 @@ protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings
 medium_lines = 150
 high_lines = 600
 
+[review]
+# Whether three fresh reviewers read a larger change (tier medium or high) at the same time, each its part: what was asked, how
+# it is used, what was there before. false: one of them goes through all three, which costs less and sees less.
+side_by_side = true
+
 [profile]
 # Seconds `factory profile prove` allows each candidate command in its scratch worktree.
 timeout_seconds = 300

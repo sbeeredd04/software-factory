@@ -14,7 +14,7 @@ import pytest
 from conftest import PLUGIN, git
 from factory_cli import fair_base
 from test_fair_base import SESSION, TICKET, changed_project, ctx_for, kill_inside_the_window, snapshot
-from test_findings import CHECK, add, verified
+from test_findings import CHECK, reviewed, verified
 from test_land import finish, integration, land, start
 from test_regress import shipped
 
@@ -229,7 +229,7 @@ def test_repair_names_what_it_put_back_and_what_it_kept(cli, project: Path):
 def test_a_finding_is_judged_on_the_change_after_a_kill(cli, project: Path):
     lane = verified(cli, project, {"value.txt": "bad\n"})
     kill_inside_the_window(lane, git(lane, "rev-parse", "HEAD"))
-    assert add(cli, lane, CHECK)[1]["finding"]["status"] == "blocking"
+    assert reviewed(cli, lane, CHECK)["statuses"] == ["blocking"]
 
 
 def test_a_verified_lane_lands_after_a_kill(cli, project: Path):

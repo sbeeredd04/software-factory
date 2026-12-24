@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from factory_cli import assume, quick_suite, regress, verify_scope, verify_shell
+from factory_cli import assume, findings, quick_suite, regress, review, verify_scope, verify_shell
 from factory_cli.common import Context
 from factory_cli.verify_judge import SKIPPED, _earned
 
@@ -44,10 +44,12 @@ def checked(ctx: Context, record: dict) -> tuple[list[str], list[str]]:
         seen.append("lint passes")
     unseen = [f"{item['command'] if len(suite) > 1 else 'the whole test suite'}, which {item['detail'].partition(',')[0]}" for item in evidence
               if item["check"] == quick_suite.CHECK and item["detail"].startswith(quick_suite.LATE)]
-    unseen += [f"{item['command'] or item['check']}, which fails without this change too" for item in evidence if item["result"] == "inconclusive"]
+    unseen += [f"{item['command'] or item['check']}, " + ("a reviewer's test that could not be run" if item["check"].startswith(findings.PREFIX)
+               else "which fails without this change too") for item in evidence if item["result"] == "inconclusive"]
     skipped = sum(item.get(SKIPPED, 0) for item in passed if isinstance(item.get(SKIPPED, 0), int))
     unseen += [f"{skipped} test{'s' * (skipped > 1)} of this change, which {'were' if skipped > 1 else 'was'} skipped"] * bool(skipped)
-    return seen, unseen
+    proven, unread = review.told(ctx, record, evidence)
+    return seen + [proven] * bool(proven), unseen + [unread] * bool(unread)
 
 
 def _checks(ctx: Context, record: dict) -> list[str]:

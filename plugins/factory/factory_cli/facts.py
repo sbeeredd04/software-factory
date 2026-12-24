@@ -62,7 +62,7 @@ _SAYS_SO = re.compile(  # a test framework that the file names, or the calls tha
 _PY_FUNCTION = re.compile(r"^(?:async\s+)?def test", re.M)  # a test outside a class: pytest runs it, unittest does not
 _PY_COLLECTED = re.compile(r"^\s*(?:async\s+)?def test|^class Test|\bTestCase\b", re.M)  # what pytest or unittest would run
 RECOGNISED = re.compile(
-    r"\A(?:python3? -m (?:pytest|unittest)|pytest|npm (?:test|run [\w:.-]+)|yarn [\w:.-]+|pnpm (?:run )?[\w:.-]+"
+    r"\A(?:python3? (?:-[BEIsSu]+ |-[WX] \S+ )*-m (?:pytest|unittest)|pytest|npm (?:test|run [\w:.-]+)|yarn [\w:.-]+|pnpm (?:run )?[\w:.-]+"
     r"|go (?:test|vet)|cargo (?:test|clippy)|make [\w.-]+|ruff check|flake8|mypy|npx (?:eslint|jest|vitest)"
     r"|eslint|node --test)(?:\s|\Z)"
 )

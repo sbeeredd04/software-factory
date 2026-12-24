@@ -67,7 +67,7 @@ number covers the marketplace and every plugin in it.
   the change in none, and the records hold 51 choices instead of 14 (H59).
 - `factory assume <id> --instead N` says a choice again that a later one overturned. It keeps its number, the old words go, and once a report
   has shown them the new line says both. A list could only grow: in 8 of 60 lists of the lab a line no longer held, and two of these
-  lists did not say so. Verify's brief asks for it.
+  lists did not say so. Verify's brief asks for it, and in 36 sessions since no list contradicted itself (H101).
 - "Take the next story from our BMad backlog": `factory:start` finds it in BMad's files, passes over what waits for a person, puts the
   story, its requirements and its path into the ticket, and leaves the board to BMad. In a rehearsal the old text kept only the
   director's sentence, and 2 of 3 sessions wrote `done` into BMad's plan themselves.
@@ -313,6 +313,23 @@ director sign-off.
   change (H45 follow-up).
 - A check that `factory:improve` records is allowed in the project's settings and committed at once with `factory setup --commit` (pending
   director sign-off; tried through the CLI, not yet by an agent). Before, the next `factory begin` stopped at `unhealthy` until setup ran again.
+- Everything that reviewers prove holds up the run, as one repair (pending director sign-off). `factory finding add` shows a fault on the change
+  alone, so several fresh reviewers can read one version side by side. `factory finding done` says that one of them has read it. Then
+  `factory review <id>` asks the old code about all they proved and sends what blocks back to build. Before, the first blocking finding
+  sent the run back, and the kernel refused the others of the same review: 100 of 218 proven faults in 170 reviews of the lab, and 36
+  more for a test command it did not know, such as `python3 -B -m pytest`. The builder heard of them, but no verify looked (H104).
+- A proven fault in something new counts. Its test fails on the old code too, where the new thing is missing, and the kernel took that for a
+  fault from before: 45 of 76 in twelve runs. It now compares why the two runs failed (H104).
+- The reviewer goes through what was asked, how it is used and what was there before, weighs what it proves, and files only what goes against
+  something settled or is plainly wrong in ordinary use. It has a model and an effort of its own (`opus`, `high`) (H105, H106).
+- Every later reviewer of a run gets only what changed since the last one read it (`review_since`), and nobody is asked for when that is
+  documentation.
+- A finding keeps the test it was filed with. With the file gone or changed it counted as inconclusive, and the run passed.
+- Python's bytecode is in no patch. In a project whose `.gitignore` does not name it, a test run after the pass changed the patch, and `seal`
+  or the next finding was refused (H104).
+- A reviewer's finding gives way to what the director ruled since: `factory retire <id> --finding N --entry I` (pending director sign-off). Two
+  reviews had asked for opposite things, and the run could never pass (H101). The reviewer now reads everything the director has
+  settled, not only the principles.
 - `factory status` and `factory diagnose` have the state of the project apart (`state`) from the line a session starts with. That line has
   grown to a paragraph of instructions, and an agent showed all of it to somebody who had asked what was left to do (H103).
 

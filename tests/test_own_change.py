@@ -100,9 +100,9 @@ def test_a_failure_that_others_landed_does_not_reopen_the_run(cli, tmp_path: Pat
     landed(project, {"check.py": "def test_it():\n    assert False\n"})
     git(project, *MERGED)
     assert verify(cli, project)[0]["verdict"] == "pass"
-    data = cli(project, "finding", "add", "t1", "--session", "reviewer", "--command", "python3 -m pytest -q check.py",
-               "--claim", "it is broken")[1]
-    assert (data["finding"]["status"], data["phase"]) == ("pre-existing", "integrate")
+    cli(project, "finding", "add", "t1", "--session", "reviewer", "--command", "python3 -m pytest -q check.py", "--claim", "it is broken")
+    data = cli(project, "review", "t1", "--session", "s")[1]
+    assert ([finding["status"] for finding in data["findings"]], data["phase"]) == (["pre-existing"], "integrate")
 
 
 def test_an_example_can_be_corrected_until_the_run_itself_changes_the_code(cli, desk: Path):

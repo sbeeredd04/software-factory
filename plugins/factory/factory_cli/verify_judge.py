@@ -337,10 +337,6 @@ def _outcome(evidence: list[dict]) -> str:
     return "pass"
 
 
-def _reviewer(stored: str) -> str:
-    return "advisory" if stored in ("medium", "high") else "skipped"
-
-
 def _holds_limits(path: str, root: Path) -> bool:
     """Product code, or a prompt: what a product tells its own agent limits it too. Tests, docs and data do not count."""
     where = Path(path)

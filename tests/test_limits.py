@@ -134,13 +134,13 @@ def test_verify_answers_when_the_project_names_a_converter_that_fails(cli, proje
 
 
 def test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal():
-    """A finding the reviewer files is run on the base for a moment, so nobody may read the change beside it."""
+    """factory review runs what was proven on the base for a moment, so nobody may read the change beside it."""
     brief = verdict_brief("t1", "s", "pass", INTEGRATE, [], "advisory", "advisory", "f" * 40)
     order = [brief.index(name) for name in ("factory:reviewer", "then one fresh factory:limits", "factory seal t1 --session s.")]
     assert order == sorted(order)
     for skill in ("start", "loop"):
         text = " ".join((PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8").split())
-        assert "factory:limits` beside" not in text and "After the reviewer" in text
+        assert "factory:limits` beside" not in text and "After the review" in text
 
 
 def test_the_brief_names_where_the_change_starts_and_the_command_that_records_the_list():

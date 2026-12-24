@@ -4,11 +4,18 @@ Verify already ran the gate: do not grade the change or dispatch `factory:verifi
 again only after a change; each run reruns every check and a fail spends an attempt.
 
 - `inconclusive` not empty: those checks failed on the base too; name each in the report.
-- `reviewer` `advisory`: before seal, one fresh `factory:reviewer`, not in the background,
-  given the ticket, branch, base sha and tier. A finding it files with `factory finding add`
-  that comes back `blocking` moves the run to build: fix it as a failed verify. Report the rest.
-- `reviewer` `skipped`: no reviewer.
-- `limits` `advisory`: before seal, once the reviewer is done (a finding it files puts the tree back to the
+- `reviewer` `advisory`: before seal, one fresh `factory:reviewer` for each part in `review_parts`, all in one message, not in the
+  background, each given the ticket, branch, base sha, tier and its `part`. An empty list means one for the whole, given
+  `review_since` as `since` when that is not empty: an earlier review has read the rest. They read this checkout side by side, so
+  change nothing until the last is done. Then `factory review <id> --session <session>` asks the old code about all they proved:
+  - `blocking`: the run is back in build. Repair all of them as one failed verify, each in every place where the same fault can
+    stand, and with them what else the reviewers name and takes a line or two.
+  - `pre-existing`: the old code fails in the same way. Repair it too when the ticket asks for what is missing there.
+  - The rest is named in the report.
+  - One that asks for the opposite of another, or for what only the director can settle: ask them, record their words, then
+    `factory retire <id> --finding <n> --entry <ruling> --session <session>`; unattended, park.
+- `reviewer` `skipped`: no reviewer: the tier asks for none, or this version has been read.
+- `limits` `advisory`: before seal, once the review is settled (`factory review` puts the tree back to the
   base for a moment) and your own choices are on the run, one fresh `factory:limits`, not in the background, given the
   ticket, the branch and `limits_base` as its base sha. It returns up to five limits the change adds:
   places where it refuses, caps or decides something for a user or the product's agent. Nothing

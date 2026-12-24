@@ -282,6 +282,12 @@ def file_lock(path: Path) -> Iterator[None]:
         yield
 
 
+def temporary_folders() -> list[Path]:
+    """The machine's temporary folders, as they are written and as they resolve."""
+    roots = {Path(tempfile.gettempdir()), Path("/tmp"), Path("/private/tmp"), Path("/var/folders")}
+    return sorted(roots | {root.resolve() for root in roots})
+
+
 def given() -> str:
     """The words on standard input, which no shell reads; none at a terminal or when it is closed."""
     if sys.stdin is None or sys.stdin.isatty():

@@ -382,7 +382,8 @@ def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
     """The patch a verdict covers, and the lock it was judged by. A pass without the patch could never land or seal, so it
     is refused here."""
     try:
-        return {**binding.bind(ctx.project, str(record["base_sha"])), "lock": tickets.lock_id(ctx, record["ticket"])}
+        return {**binding.bind(ctx.project, str(record["base_sha"])), "loose": untracked.split(ctx.project)[0],
+                "lock": tickets.lock_id(ctx, record["ticket"])}
     except FactoryError as exc:
         if outcome == "pass":
             raise FactoryError("unbound_verdict", f"no pass is recorded for run '{record['ticket']}': the patch "

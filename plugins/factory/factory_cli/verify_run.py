@@ -31,7 +31,7 @@ from pathlib import Path
 
 from factory_cli import (
     assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, leftovers, overturned, planted,
-    principle_checks, profile, proof, quick_suite, retire, runs, setup_commit, tickets, tier, unmerged, verify_scope,
+    principle_checks, profile, proof, quick_suite, retire, review, runs, setup_commit, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
 from factory_cli.verify_shell import run_check as run_shell  # every command that verify runs itself is a recorded check
@@ -42,7 +42,7 @@ from factory_cli.verify_examples import (  # noqa: F401 (re-exported: land, regr
 from factory_cli.verify_judge import (  # noqa: F401 (re-exported for tests and land)
     _change_files, _change_tests, _commit_files, _go_whole, _judge_change, _judge_configured,
     _judge_units, _lay_there, _limits, _names_no_test, _needs_discrimination, _outcome, _own_tests, _regression, _repro_judge,
-    _reproduction, _reviewer, _tried, _tries, _unrun,
+    _reproduction, _tried, _tries, _unrun,
 )
 
 
@@ -266,7 +266,7 @@ def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str],
     record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff", question)
     return {
         "brief": park_brief(ticket, session, question), "ticket": ticket, "session": session,
-        "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": _reviewer(stored), "limits": "skipped",
+        "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": "skipped", "limits": "skipped",
         "reasons": reasons, "inconclusive": [], "evidence": [],
     }
 
@@ -344,7 +344,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
         enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
         evidence.extend(enforced)
-        evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, project_timeout))
+        evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, base, project_timeout))
         if not whole_suite and _outcome(evidence) == "pass":
             evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
         undone = None
@@ -436,11 +436,14 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
     inconclusive = [
         f"{item['check']}: {item['command']}" for item in evidence if item["result"] == "inconclusive"
     ]
+    reviewer = "advisory" if record["phase"] == "integrate" and review.due(ctx, record) else "skipped"
+    since = review.read(ctx, record) if reviewer == "advisory" else ""
+    parts = review.parts(ctx, evidence) if reviewer == "advisory" and not since else []
     return {
-        "brief": verdict_brief(ticket, session, outcome, record, evidence, _reviewer(stored), limits, start, earlier,
-                               retire.hint(ctx, ticket, session, evidence)),
+        "brief": verdict_brief(ticket, session, outcome, record, evidence, reviewer, limits, start, earlier,
+                               retire.hint(ctx, ticket, session, evidence), since, parts),
         "ticket": ticket, "session": session, "verdict": outcome, "phase": record["phase"],
-        "tier": stored, "reviewer": _reviewer(stored), "limits": limits, "limits_base": start,
+        "tier": stored, "reviewer": reviewer, "review_since": since, "review_parts": parts, "limits": limits, "limits_base": start,
         "reasons": reasons, "inconclusive": inconclusive, "overturned": earlier, "evidence": evidence,
     }
 

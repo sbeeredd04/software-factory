@@ -97,8 +97,10 @@ def test_seal_refuses_verified_work_that_no_commit_holds(cli, project: Path):
 def test_byte_code_that_the_project_does_not_ignore_is_no_uncommitted_work(cli, project: Path):
     built(cli, project)
     (project / "__pycache__").mkdir()
-    (project / "__pycache__" / "value.cpython-313.pyc").write_bytes(b"\x00")
+    code = project / "__pycache__" / "value.cpython-313.pyc"
+    code.write_bytes(b"\x00")
     assert verify(cli, project)[1]["verdict"] == "pass"
+    code.write_bytes(b"\x01")  # a reviewer ran the tests: the patch is still the one that passed
     assert seal(cli, project)[1]["phase"] == "done"
 
 

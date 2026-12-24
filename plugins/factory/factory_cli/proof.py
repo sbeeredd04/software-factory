@@ -29,10 +29,15 @@ def _changed(project: Path, start: str) -> list[str]:
     return [path for path in fair_base.changed_paths(project, start) if not tier._UNCOUNTED.search(path)] + _beside(project, start)
 
 
+def only_documents(project: Path, files: list[str]) -> bool:
+    """A prompt is product, whatever its suffix."""
+    return all(Path(path).suffix.lower() in _DOCS and not _holds_limits(path, project) for path in files)
+
+
 def documentation(project: Path, start: str) -> list[str]:
-    """The files changed since start when every one is documentation, else none. A prompt is product, whatever its suffix."""
+    """The files changed since start when every one is documentation, else none."""
     files = _changed(project, start)
-    return files if all(Path(path).suffix.lower() in _DOCS and not _holds_limits(path, project) for path in files) else []
+    return files if only_documents(project, files) else []
 
 
 def _beside(project: Path, start: str) -> list[str]:
