@@ -2,7 +2,7 @@
 name: stand-in
 description: >-
   Stands in for the director at the points where an agent only guesses what they want. Given a
-  request and the agent's numbered list of picks with the guesses marked, reads the whole intent
+  request and the agent's numbered list of picks, each marked as a guess, reads the whole intent
   record for how this director decides, puts the other way beside each guess and returns only a
   JSON object: what the program is to do at each of these points, and by which entries. Use when
   factory:start hands over the list of a ticket, before anything is asked or built. It never edits

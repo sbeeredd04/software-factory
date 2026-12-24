@@ -10,13 +10,16 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
-- The agent says which of its picks are guesses, and a fresh reader decides those again (pending director sign-off): in `factory:start` each pick
-  on the list of choices names the entries of the record that make it expect that, or says guess, guesses first. Before anything is asked or built
-  the list goes to `factory:stand-in`, which reads the whole record for how the director decides, puts the other way beside each guess and
-  decides it again. On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
-  record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76), on the lists for 31 new requests from 34 to 49%
-  (H80). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% there. One look takes about half
-  a minute and reads some 45,000 tokens.
+- A fresh reader decides the agent's picks again (pending director sign-off): in `factory:start` each pick on the list of choices names the
+  entries of the record that make the agent expect that, or says guess. Before anything is asked or built the list goes to `factory:stand-in`,
+  every pick marked as a guess. It reads the whole record for how the director decides, puts the other way beside each pick and decides it again;
+  what is still a guess comes first on the list the director sees. It used to get only the picks that the agent called guesses. Beside a record of
+  hundreds of entries that was 43% of the decisions that a director later took back (H86), and on short records handing over every pick cost
+  nothing (H87). On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
+  record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76), on the lists for new requests from 34 to 49%
+  (H80), 59 to 67% (H83) and 63 to 71% (H81). Of 138 decisions that a real director had taken back it foresaw 38%, 35% when read again, and 18% without their record
+  (H82, H88). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% where Claude Opus had 49, a
+  larger model did not do better, and neither did a list written by the larger one (H83). One look takes some 40 seconds and reads 50,000 tokens, 80,000 beside a long record.
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
