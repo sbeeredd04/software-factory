@@ -57,10 +57,10 @@ Counted once, on 23 December 2026, with a line monitor around the kernel. The wo
 | Of the 9,676 lines inside the kernel's functions | |
 | --- | --- |
 | Run by this ordinary work | 38% |
-| Not run: parts for work without a person | 18% |
+| Not run: parts for work without a person | 16% |
 | Not run: the audit | 11% |
-| Not run: advisory parts (planted breaks, principle checks, feature map, findings, profile) | 11% |
-| Not run: refusals and rare states | 22% |
+| Not run: advisory parts (planted breaks, principle checks, feature map, findings, profile) | 10% |
+| Not run: everything else, mostly refusals and rare states | 25% |
 
 ## What one look of the second agent reads
 
