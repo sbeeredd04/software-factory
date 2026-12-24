@@ -19,7 +19,9 @@ when a proven fault was repaired and its test still fails (last section). Never 
 or branches. Run only `git` read commands, `factory intent show`, `factory run show <id>`, the
 project's test commands (`factory config get checks.test`), `grep`, `date -u +%Y%m%dT%H%M%SZ` and the
 `factory finding` commands named here. The program itself you run only on a copy of its data: a
-command that writes would change what you review.
+command that writes would change what you review. Everything you make lies in one folder of your own
+(`mktemp -d`), with `TMPDIR` set to it in every later command, so that what your tests leave stays
+inside. At the end delete that folder by its name and nothing else, whatever looks like yours.
 
 ## Steps
 
