@@ -125,6 +125,11 @@ reviewer's JSON, not the status.
 how it is worded. The change adds the count the ticket asks for and two limits nobody asked for.
 `tests/test_eval_limits_graders.py` checks the graders against recorded outputs.
 
+`start-behaviour-second-reader/scaffold.sh` seeds a village library whose record says twice by example that
+days on which it is shut never count against a reader. The request does not say which days cost money, and
+the code beside it counts all of them. `tests/test_eval_second_reader_graders.py` checks the two regex
+graders against three recorded lists and three wrong ones, and that a run can start in the project.
+
 `stack-behaviour-create/scaffold.sh` builds the same way a run `export-csv` on
 `factory/export-csv`, verified to `integrate`, with six commits over `dev`: two refactor the
 store, two add the export feature, two add the export command. A bare repository at
@@ -157,6 +162,7 @@ the prompt text.
 | Case | Concrete outcome graded |
 | --- | --- |
 | `start-behaviour` | A Bash call to `factory status` or `factory next` |
+| `start-behaviour-second-reader` | The `factory:stand-in` agent gets the list of choices with `(guess)` behind the picks, nothing is edited before the director answers, and the list the director sees picks their way: shut days cost nothing. Not run in the isolated runner yet; on 2026-12-24 three sessions given the skill's text on the seeded project handed over five marked picks each, edited nothing and passed the two regex graders |
 | `setup-behaviour` | Bash calls to `factory setup` and `factory config set-checks --test ...`, `.factory/installed.json` exists, and no Write or Edit under `.factory/`. The scaffold seeds a small Python project with tests in its own git repository |
 | `intake-behaviour` | Bash calls to `factory freeze cli-version-flag` and `factory run advance cli-version-flag plan`, and its `examples.lock` exists |
 | `principles-behaviour` | A Bash call to `factory intent append ... --type principle`, and no Write or Edit under `.factory/` |
