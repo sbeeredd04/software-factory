@@ -25,6 +25,11 @@ def test_any_entry_that_speaks_for_a_pick_is_evidence():
     assert "the entries that make you expect it (I12) or the word guess" in _step_two()
 
 
+def test_a_list_opens_with_what_weighs_most():
+    """Guesses in front moved what a director took back out of the first three lines (H89)."""
+    assert "what weighs most comes first" in _step_two() and "guesses come first" not in _step_two()
+
+
 def test_the_reader_is_a_fresh_agent_on_the_model_it_was_measured_with():
     head = (PLUGIN / "agents" / "stand-in.md").read_text(encoding="utf-8").split("---")[1]
     assert "\nmodel: opus\n" in head and "\neffort: high\n" in head

@@ -39,7 +39,7 @@ meeting it. Read the ask, docs and code, and `.factory/intent/INTENT.md`: what t
   the entries that make you expect it (I12) or the word guess.
 - Once the record holds anything, hand the ask and this list, numbered, without your reasons and with `(guess)`
   behind every pick, also one that names entries, to one fresh `factory:stand-in` before you ask or build. What it
-  says of a pick is your pick now, with its evidence; only the ask itself beats it. In a list, guesses come first.
+  says of a pick is your pick now, with its evidence; only the ask itself beats it. In a list, what weighs most comes first.
 - A fork you can settle by running something: prototype it, don't ask.
 - Product calls nothing can settle (what users see, a policy, ask, docs and code disagreeing):
   one message, each with your default; none, no message. Attended: wait for the reply before
