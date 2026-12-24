@@ -170,6 +170,50 @@ def test_several_choices_go_in_one_call_a_dash_in_front_of_each(cli, project: Pa
     assert (code, data["assumptions"]) == (0, ["the fee is 5 euros, as in the README", "no refund"])
 
 
+THREE = "names are matched as they are written, because the lookup by surname needs the case"
+
+
+def instead(cli, project: Path, number: int, text: str):
+    return cli(project, "assume", TICKET, "--session", SESSION, "--instead", str(number), "--text", text)[:2]
+
+
+def test_a_choice_that_a_later_one_overturns_is_said_again_at_its_place(cli, project: Path):
+    built(cli, project)
+    assume(cli, project, ONE)
+    assume(cli, project, TWO)
+    code, data = instead(cli, project, 1, THREE)
+    assert code == 0 and data["assumptions"] == [THREE, TWO], data
+    assert verify(cli, project)[0] == 0
+    assert f"Assumed: 1. {THREE}; 2. {TWO}." in seal(cli, project)[1]["report"]["summary"]
+
+
+def test_a_choice_said_again_after_a_report_shows_what_the_report_said():
+    said = [{"event": "assumption", "at": "1", "detail": {"text": ONE}}, {"event": "assumption", "at": "2", "detail": {"text": TWO}}]
+    again = {"event": "assumption", "at": "4", "detail": {"text": THREE, "instead": ONE}}
+    shown = [assume_module.shown(line) for line in assume_module.lines({"history": [*said, {"event": "report", "at": "3", "detail": {}}, again]})]
+    assert shown == [f"{THREE} (before: {ONE})", TWO]
+    assert [line["text"] for line in assume_module.lines({"history": [*said, again]})] == [THREE, TWO]
+    assert "was" not in assume_module.lines({"history": [*said, again]})[0]
+
+
+def test_a_choice_said_again_needs_its_number_one_choice_and_new_words(cli, project: Path):
+    built(cli, project)
+    assume(cli, project, ONE)
+    assume(cli, project, TWO)
+    assert "it assumes: 1. " in instead(cli, project, 3, THREE)[1]["error"]["message"]
+    assert instead(cli, project, 1, TWO)[1]["error"]["code"] == "invalid_assumption"
+    assert instead(cli, project, 1, f"- {THREE}\n- another")[1]["error"]["code"] == "invalid_assumption"
+    assert cli(project, "assume", TICKET, "--session", SESSION, "--limits", "--instead", "1", stdin="none\n")[1]["error"]["code"] == "invalid_assumption"
+
+
+def test_a_struck_line_is_not_said_again(cli, project: Path):
+    built(cli, project)
+    assume(cli, project, ONE)
+    code, data, _ = cli(project, "strike", TICKET, "1", "--session", SESSION, stdin="Names keep their case.\n")
+    assert code == 0, data
+    assert instead(cli, project, 1, THREE)[1]["error"]["code"] == "already_struck"
+
+
 @pytest.mark.parametrize("folder", ["plugins/factory/skills", "plugins/factory/factory_cli", "plugins/factory/agents"])
 def test_nothing_tells_the_agent_to_put_an_assumption_in_double_quotes(folder: str):
     for path in sorted((REPO / folder).rglob("*")):

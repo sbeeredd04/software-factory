@@ -8,6 +8,8 @@ Class-I actions are never assumed: they are asked (factory authority show).
 
 The words come on stdin: in double quotes on the command line a shell would run what stands between
 backticks, and its output would be published. Several choices go in one call, a line `- <choice>` each.
+A choice that a later one overturns is said again with `--instead N`: the new words take its place and its number. In 8 of 60 lists of
+the lab a line did not hold any more, because a list could only grow.
 
 With `--limits` it records the limits the change adds and keeps, found by the `factory:limits` reader:
 a refusal, a cap or a fixed choice nobody asked for is an assumption too, listed under its own name
@@ -28,6 +30,7 @@ from factory_cli import ask, runs
 from factory_cli.common import Context, FactoryError, given, parse_time
 
 EVENT = "assumption"
+REPORTED = "report"  # seal showed the list to the director (seal.py)
 LIMITS = "limits"
 STRUCK = "struck"  # the director took a line back (strike.py)
 VERIFYING = "verifying"  # verify began again on a run that an earlier one had left in phase verify
@@ -49,13 +52,24 @@ _HOME = re.compile(r"(^|[^\w.~/-]|://\w*|/mnt/\w)/(?:Users|home)/[^/\s]+")  # no
 
 
 def _assumptions(record: dict) -> list[dict]:
-    """The run's assumptions as {at, text}: each text once, in the order recorded."""
-    found: dict[str, str] = {}
+    """The run's assumptions as {at, text}: each text once, in the order recorded. One said again (`--instead`) keeps its place, and
+    `was` holds the words that a report has shown."""
+    found: list[dict] = []
     for entry in record.get("history") or []:
-        text = (entry.get("detail") or {}).get("text") if entry.get("event") == EVENT else None
-        if text:
-            found.setdefault(text, entry.get("at", ""))
-    return [{"at": at, "text": text} for text, at in found.items()]
+        if entry.get("event") == REPORTED:
+            found = [{**line, "told": line["text"]} for line in found]
+        detail = (entry.get("detail") or {}) if entry.get("event") == EVENT else {}
+        text, known = detail.get("text"), [line["text"] for line in found]
+        if not text or text in known:
+            continue
+        line = {"at": entry.get("at", ""), "text": text}
+        if detail.get("instead") in known:
+            place = known.index(detail["instead"])
+            found[place] = {**found[place], **line}
+        else:
+            found.append(line)
+    return [{"at": line["at"], "text": line["text"], **({"was": line["told"]} if line.get("told", line["text"]) != line["text"] else {})}
+            for line in found]
 
 
 def _list(record: dict, event: str) -> tuple[list[dict], bool]:
@@ -163,10 +177,12 @@ def lines(record: dict) -> list[dict]:
 
 
 def shown(line: dict) -> str:
-    """A line as the director reads it. A struck one keeps its place and its number, and says what holds instead."""
+    """A line as the director reads it. A struck one keeps its place and its number, and says what holds instead; one that a report
+    had shown in other words says those too."""
+    said = f"{line['text'].rstrip('.')} (before: {line['was'].rstrip('.')})" if "was" in line else line["text"]
     if "struck" not in line:
-        return line["text"]
-    return f"{line['text'].rstrip('.')} (struck; what holds instead: {line['struck'].rstrip('.')})"
+        return said
+    return f"{said.rstrip('.')} (struck; what holds instead: {line['struck'].rstrip('.')})"
 
 
 def sentence(record: dict) -> str:
@@ -219,9 +235,28 @@ def _choices(words: str) -> list[str]:
     return [text for text in map(ask.one_line, found) if text]
 
 
+def _in_place(ctx: Context, ticket: str, number: int, choices: list[str]) -> dict:
+    """The event that says assumption `number` again, in the words that hold now."""
+    said = lines(runs.load(ctx, ticket) or {})
+    line = next((line for line in said if line["n"] == number and line["part"] == "assumptions"), None)
+    if line is None:
+        listed = "; ".join(f"{line['n']}. {line['text']}" for line in said if line["part"] == "assumptions") or "nothing"
+        raise FactoryError("no_such_line", f"{ticket} assumes no number {number}; it assumes: {listed}")
+    if "struck" in line:
+        raise FactoryError("already_struck", f"the director struck number {number}; what holds instead stands on the run: {line['struck']}")
+    if len(choices) != 1 or choices[0] in [other["text"] for other in said]:
+        raise FactoryError("invalid_assumption", f"--instead {number} takes one choice on standard input, in words that no other line has")
+    return {"text": choices[0], "instead": line["text"]}
+
+
 def _assume(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.limits and args.instead is not None:
+        raise FactoryError("invalid_assumption", "--instead is for one assumption; the list of limits is given again as a whole")
     if args.limits:
         events = [(LIMITS, {"limits": _listed(given())})]
+    elif args.instead is not None:
+        choices = _choices(given() if args.text is None else args.text)
+        events = [(EVENT, _in_place(ctx, runs._check_ticket(args.ticket), args.instead, choices))]
     else:
         events = [(EVENT, {"text": text}) for text in _choices(given() if args.text is None else args.text)]
         if not events:
@@ -280,7 +315,7 @@ def _assumed(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `assume ID --session S [--text T | --limits]` and `assumed [--since T]`."""
+    """Add `assume ID --session S [--instead N] [--text T | --limits]` and `assumed [--since T]`."""
     parser = sub.add_parser("assume", help="record an assumption, read from stdin, on a run instead of ending the turn on a question")
     parser.add_argument("ticket")
     parser.add_argument("--session", required=True, help="the claiming session id")
@@ -290,6 +325,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     what.add_argument("--limits", action="store_true",
                       help="read from stdin the limits the change adds and keeps, a line each: what it refuses, caps or "
                            "decides, and the file; the list replaces the last one, 'none' empties it")
+    parser.add_argument("--instead", type=int, metavar="N", help="the assumption takes the place of number N, which does not hold any more")
     parser.set_defaults(func=_assume)
     listing = sub.add_parser("assumed", help="what the runs assumed instead of asking, the limits they added and the earlier tests "
                              "they overturned, the latest first")

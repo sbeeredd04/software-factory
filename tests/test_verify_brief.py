@@ -53,7 +53,7 @@ def test_a_pass_names_seal_and_no_failing_list():
 def test_a_pass_asks_for_the_choices_then_for_the_limits_they_do_not_say_before_seal():
     held = [{"event": "assumption", "detail": {"text": "blue"}}]
     brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "history": held}, [item("x", "pass")], "advisory", "advisory")
-    asked = brief.index("factory assume t1 --session s <<'TEXT' (1 on the run so far; seal closes the list")
+    asked = brief.index("factory assume t1 --session s <<'TEXT' (1 on the run so far; one of them that no longer holds: the same with --instead <its number>")
     said = brief.index("that no choice on the run says already")
     assert brief.index("factory:reviewer") < asked < brief.index("factory:limits") < said < brief.index("factory seal t1")
 
