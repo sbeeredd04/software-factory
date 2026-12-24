@@ -326,8 +326,9 @@ director sign-off.
   (three against before p = 0.26; 40% fewer was asked for), for 132 reviewers in 24 runs against 79. `[review] side_by_side = false` keeps it at
   one (H107). Reading the first repair from end to end as well, tries by the builder and a larger model did not help, and are not in it (H110,
   H114, H115).
-- The reviewer keeps everything it makes in one folder of its own, with `TMPDIR` set to it, and deletes that and nothing else. In a day of lab
-  runs reviewers and testers had left some 70,000 folders in the system's temporary folder, and one deleted 428 of them by what they held.
+- The reviewer is told to keep everything it makes in one folder of its own, with `TMPDIR` set to it, and to delete that and nothing else. In a
+  day of lab runs reviewers and testers had left some 70,000 folders in the system's temporary folder, and one deleted 428 of them by what
+  they held. Five of five who got the sentence left nothing there and deleted their own folder only.
 - Every later reviewer of a run gets only what changed since the last one read it (`review_since`), and nobody is asked for when that is
   documentation.
 - A finding keeps the test it was filed with. With the file gone or changed it counted as inconclusive, and the run passed.
