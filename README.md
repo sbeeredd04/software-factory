@@ -43,8 +43,8 @@ changed.
   requests for a day's work it had 14 to 32 lines, a model in the person's place still struck one in five, and those stood all
   over the list.
 - **It keeps what you settle.** "From now on, infants never count as passengers", said in passing, goes into the project's
-  intent record, and so does every answer and correction, each with the case it came from. Later sessions read the record
-  before they change behaviour.
+  intent record, and so does every answer and correction, each with the case it came from. A pick of the agent that you only
+  let stand does not: it is no ruling of yours. Later sessions read the record before they change behaviour.
 - **Done means checked.** A change ends only through `factory verify`: its test must fail on the code as it was and pass
   on the change, and the examples of every finished ticket are run again. The agent that builds cannot edit the examples it
   builds against. A change with no test to write (only documentation, or a refactoring) passes with that said in the report.
@@ -62,6 +62,7 @@ changed.
 | Does saying the request back help? | 24 one-line requests, one session each: 20 came out right with it, 7 without |
 | Does the list at the end help? | 72 runs that nobody could answer: 23 right. After the person read the list once and struck what was wrong: 58 |
 | Is a recorded rule followed later? | in 92 of 92 later runs. In 36 sessions without a command 71 of the 72 things that the person settled got on the record, a rule said in passing in 35 of 36 (8 of 12 in an earlier test) |
+| Does the agent write its own guesses down as your rules? | It did: 57 of the 91 entries that 24 sessions wrote were picks that the person had only let stand. With one sentence more 0 of 31 |
 | Do everyday changes pass the gate? | 28 of 28, after we found that a corrected README, a refactoring and a struck line could not |
 | How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. In an earlier run, which began at 19, 13, 3 and 3, the person then read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
 | Do you need a stack for that? | No. Three lines in `CLAUDE.md` got 18 of 24, and kept a rule given once in 12 of 12 cases, as sstack did |

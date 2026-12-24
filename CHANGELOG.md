@@ -29,6 +29,9 @@ number covers the marketplace and every plugin in it.
 - The same reader in sessions without a command (pending director sign-off): once the record holds an entry, the line a session starts with
   asks to have `factory:stand-in` decide the list again before it is shown. Before, none of 36 such sessions did that, though the README said
   so; now all 36 do, and 45 of 70 wishes nobody had said stood on the list as wanted, against 31 (H97).
+- Only what the director settles goes on the record (pending director sign-off): the line a session starts with now says that a pick they only
+  let stand is not theirs. Without it 57 of the 91 entries that 24 sessions wrote were the agent's own picks, put down as rulings that every
+  later session obeys; with it 0 of 31, and all 31 things the person had settled stood there (H98).
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
