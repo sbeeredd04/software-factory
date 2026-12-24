@@ -322,6 +322,10 @@ director sign-off.
   fault from before: 45 of 76 in twelve runs. It now compares why the two runs failed (H104).
 - The reviewer goes through what was asked, how it is used and what was there before, weighs what it proves, and files only what goes against
   something settled or is plainly wrong in ordinary use. It has a model and an effort of its own (`opus`, `high`) (H105, H106).
+- What three reviewers do for the finished code is small and not proven: 2.5 faults that matter were left a request, 2.9 with one and 3.2 before
+  (three against before p = 0.26; 40% fewer was asked for), for 132 reviewers in 24 runs against 79. `[review] side_by_side = false` keeps it at
+  one (H107). Reading the first repair from end to end as well, tries by the builder and a larger model did not help, and are not in it (H110,
+  H114, H115).
 - Every later reviewer of a run gets only what changed since the last one read it (`review_since`), and nobody is asked for when that is
   documentation.
 - A finding keeps the test it was filed with. With the file gone or changed it counted as inconclusive, and the run passed.
@@ -331,7 +335,7 @@ director sign-off.
   reviews had asked for opposite things, and the run could never pass (H101). The reviewer now reads everything the director has
   settled, not only the principles.
 - Another fresh reviewer can take a finding back whose fault is gone and whose test asks for more: `factory finding withdraw <id> --finding N`
-  (pending director sign-off). Of 47 runs three ended at such a test, such as one that held an example the builder had put right in the README, and
+  (pending director sign-off). Of 48 runs three ended at such a test, such as one that held an example the builder had put right in the README, and
   in three the builder changed the program to fit one, once for the worse. The builder and the reviewer who filed it cannot take it back, the
   report lists it, and 38 of 38 such reviewers let a fault stand that they were told was repaired (H107, H111, H111B). A reviewer's test now has
   to let every right repair pass.
