@@ -13,7 +13,7 @@ number covers the marketplace and every plugin in it.
 - A fresh reader decides the agent's picks again (pending director sign-off): in `factory:start` each pick on the list of choices names the
   entries of the record that make the agent expect that, or says guess. Before anything is asked or built the list goes to `factory:stand-in`,
   every pick marked as a guess. It reads the whole record for how the director decides, puts the other way beside each pick and decides it again;
-  the list the director sees opens with what weighs most, no longer with the guesses (H89). The reader used to get only the picks that the agent called guesses. Beside a record of
+  the skill asks for what weighs most first, no longer for the guesses (H89); on long lists the order a session gives was no better than chance (H95). The reader used to get only the picks that the agent called guesses. Beside a record of
   hundreds of entries that was 43% of the decisions that a director later took back (H86), and on short records handing over every pick cost
   nothing (H87). On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
   record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76), on the lists for new requests from 34 to 49%

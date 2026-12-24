@@ -36,9 +36,11 @@ changed.
 - **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Each
   pick names the entries that speak for it, or says "guess". A second agent, which has made none of the picks, then writes the
   other way beside each one and decides it again from your record. It runs on Claude Opus, whatever your session runs on,
-  and took 41 seconds in the median of 82 looks. What weighs most comes first, and each line says what it rests on.
+  and took 41 seconds in the median of 82 looks, 83 for the longer lists of a day's work. Each line says what it rests on.
 - **It lists what it decided, by number.** Assumptions, limits nobody asked for, earlier tests the change overturns, and a
-  claim that nothing changed for the user. You take a line back by its number, now or next week.
+  claim that nothing changed for the user. You take a line back by its number, now or next week. Read the list to its end: on
+  requests for a day's work it had 14 to 32 lines, a model in the person's place still struck one in five, and those stood all
+  over the list.
 - **It keeps what you settle.** "From now on, infants never count as passengers", said in passing, goes into the project's
   intent record, and so does every answer and correction, each with the case it came from. Later sessions read the record
   before they change behaviour.

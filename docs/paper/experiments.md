@@ -118,6 +118,8 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H91 | Does an agent hand over every pick as a guess when the skill tells it to? (40 sessions up to the hand-over) | all 479 lines in all 40 texts | held | L 24th 05:38, 05:41 |
 | H92 | Does that agent help with what the builder decides on the way? (the 62 builds of H76) | 9 of 636 recorded choices were not on the opening list, in 9 builds, so there was nothing to read | refuted: two new ones in the median build were expected. Not built | L 24th 05:42, 05:44 |
 | H93 | Does one session do both parts by itself? (12 whole sessions, chosen where the look had changed something before; guesses still first on the list) | all 12 started that agent once, before the first edit, with all 118 picks marked; the 21 it changed all stood in the record at the end; 12 of 12 done. Missed: a tenth of the time for that agent (1 to 4% in six sessions, 67 to 89% in the six that had left out the effort its file names) | held, but for the time | L 24th 05:50, 07:03 |
+| H94 | Does it help to ask that agent again on the way? (12 new requests for a day's work, 12 whole sessions, one more sentence in the skill) | 50 of 273 recorded choices were new since the opening list; 11 of 12 sessions asked again before the first check; 12 lines changed, the new one preferred 7 times, the old one once, p = 0.07 | open: right direction, bar missed (p < 0.05). Not built | L 24th 07:18, 07:58 |
+| H95 | Does a session put first what the person would take back? (the final lists of H94, 278 lines) | 57 lines struck by both readers, 37% of them in the first third (chance 33%, p = 0.22), 47% among the first ten (chance 44%) | refuted | L 24th 07:40, 07:59 |
 
 ## Comparisons without a registration
 
