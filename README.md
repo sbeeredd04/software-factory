@@ -33,10 +33,11 @@ changed.
 - **It says your request back.** In a project you have set up, every session with a person starts with one instruction:
   before the first edit, list the choices the request leaves open, each with the agent's pick, and wait. With nothing open
   it builds at once. You need no command for this.
-- **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Each
-  pick names the entries that speak for it, or says "guess". A second agent, which has made none of the picks, then writes the
-  other way beside each one and decides it again from your record. It runs on Claude Opus, whatever your session runs on,
-  and took 41 seconds in the median of 82 looks, 83 for the longer lists of a day's work. Each line says what it rests on.
+- **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Once
+  that is anything at all, a second agent, which has made none of the picks, writes the other way beside each one and decides
+  it again from your record. It runs on Claude Opus, whatever your session runs on, and took 41 seconds in the median of 82
+  looks, 83 for the longer lists of larger requests. With `/factory:start` each line also says what it rests on, entries of your
+  record or a guess, and what comes up while it builds goes to a fresh second agent as well, before the first check.
 - **It lists what it decided, by number.** Assumptions, limits nobody asked for, earlier tests the change overturns, and a
   claim that nothing changed for the user. You take a line back by its number, now or next week. Read the list to its end: on
   requests for a day's work it had 14 to 32 lines, a model in the person's place still struck one in five, and those stood all
@@ -60,12 +61,14 @@ changed.
 | --- | --- |
 | Does saying the request back help? | 24 one-line requests, one session each: 20 came out right with it, 7 without |
 | Does the list at the end help? | 72 runs that nobody could answer: 23 right. After the person read the list once and struck what was wrong: 58 |
-| Is a recorded rule followed later? | in 92 of 92 later runs. A rule said in passing, outside a ticket, got recorded in 8 of 12 sessions |
+| Is a recorded rule followed later? | in 92 of 92 later runs. In 36 sessions without a command 71 of the 72 things that the person settled got on the record, a rule said in passing in 35 of 36 (8 of 12 in an earlier test) |
 | Do everyday changes pass the gate? | 28 of 28, after we found that a corrected README, a refactoring and a struck line could not |
 | How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. In an earlier run, which began at 19, 13, 3 and 3, the person then read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
 | Do you need a stack for that? | No. Three lines in `CLAUDE.md` got 18 of 24, and kept a rule given once in 12 of 12 cases, as sstack did |
 | Can an agent foresee what nobody said? | In part, once you have settled things before. Of the wishes that 31 one-line requests left out, finished code met 26% without a past, 53% with your earlier rulings on record, 65% when the choices were listed in a step of their own, and 74% when a second agent then decided the guesses again (nine points, where we had asked for ten). There that agent ran on Claude Sonnet. On new requests, where we only read the lists, the same look by Claude Opus raised the share from 34 to 49%, from 59 to 67% and from 63 to 71% |
-| Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted (35% when read again), 18% when it did not know their past. Only a quarter of them were taken before the first edit, which is where sstack asks it today. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
+| Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted (35% when read again), 18% when it did not know their past. Only a quarter of them were taken before the first edit, so sstack now asks it again on the way. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
+| Does it happen by itself, in a session without a command? | Since this version. Before, no session asked the second agent; now 36 of 36 do before they show the list. Of 70 wishes that nobody had said 45 were then on it as the person wants them, 31 without that agent |
+| And what it decides while it builds? | In 48 sessions on larger requests the person would have struck 51 of 140 such choices as they were, and 22 after the second agent. Where that one had changed a line, they preferred the new one 30 times and the old one once |
 | Does it know when it is guessing? | While your record is short. With some thirty rulings a pick for which it named one was right in 7 to 9 of 10 cases, one it called a guess in 2 to 5. With hundreds it finds one for most picks, right or wrong, so the second agent now gets every pick |
 | Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. That was an early version; today's was not run there |
 

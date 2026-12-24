@@ -10,17 +10,25 @@ number covers the marketplace and every plugin in it.
 
 ### Added
 
-- A fresh reader decides the agent's picks again (pending director sign-off): in `factory:start` each pick on the list of choices names the
-  entries of the record that make the agent expect that, or says guess. Before anything is asked or built the list goes to `factory:stand-in`,
-  every pick marked as a guess. It reads the whole record for how the director decides, puts the other way beside each pick and decides it again;
-  the skill asks for what weighs most first, no longer for the guesses (H89); on long lists the order a session gives was no better than chance (H95). The reader used to get only the picks that the agent called guesses. Beside a record of
-  hundreds of entries that was 43% of the decisions that a director later took back (H86), and on short records handing over every pick cost
-  nothing (H87). On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
-  record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76; ten points were asked for, 9.2 came), on the lists for new requests from 34 to 49%
-  (H80), 59 to 67% and 63 to 71% (H83). Of 138 decisions that a real director had taken back it foresaw 38%, 35% when read again, and 18% without their record
-  (H82, H88); a quarter of them stood before the first edit, where this step asks it (H90A). It also changed 39% of the decisions they had let stand, where 25% was
-  allowed; when later messages speak of these changes they side with them 85 times to 7 (H84). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% where Claude Opus had 49, a
-  larger model did not do better, and neither did a list written by the larger one (H83). One look takes some 40 seconds and reads 50,000 tokens, 80,000 beside a long record.
+- A fresh reader decides the agent's picks again (pending director sign-off). In `factory:start` each pick on the list of choices names the
+  entries of the record that make the agent expect that, or says guess, and what weighs most comes first (H89). Before anything is asked or
+  built the list goes to `factory:stand-in`, every pick marked as a guess. That agent reads the whole record for how the director decides,
+  puts the other way beside each pick and decides it again. On the lists of 38 runs the guessed points decided as the person wants rose from
+  44 to 72%, and to 55% with another person's record (H74); on the lists for new requests from 34 to 49% (H80), 59 to 67% and 63 to 71%
+  (H83). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76; ten points were asked for, 9.2 came). Of 138 decisions
+  that a real director had taken back it foresaw 38%, 35% when read again, and 18% without their record (H82, H88). It also changed 39% of the
+  decisions they had let stand, where 25% was allowed; when later messages speak of these changes they side with them 85 times to 7 (H84).
+  It gets every pick: beside a record of hundreds of entries only 43% of the decisions taken back were called guesses (H86), and on short
+  records handing over every pick cost nothing (H87). The agent file names `model: opus` and `effort: high`. Claude Sonnet with less time to
+  think brought 39% where Claude Opus had 49 (H80); a larger model did not do better, and neither did a list written by the larger one (H83).
+  One look takes some 40 seconds and reads 50,000 tokens, 80,000 beside a long record.
+- The same reader for what comes up on the way (pending director sign-off): a choice made while planning or building goes on the run at once,
+  and before the first `factory verify` to a fresh `factory:stand-in`. Only a quarter of the decisions that the real director took back
+  stood before the first edit (H90A). In 48 sessions on larger requests a model in the person's place would have struck 51 of 140 such
+  choices as they were and 22 after that look, and preferred the changed line 30 times to 1 (H96).
+- The same reader in sessions without a command (pending director sign-off): once the record holds an entry, the line a session starts with
+  asks to have `factory:stand-in` decide the list again before it is shown. Before, none of 36 such sessions did that, though the README said
+  so; now all 36 do, and 45 of 70 wishes nobody had said stood on the list as wanted, against 31 (H97).
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only

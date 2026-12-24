@@ -97,8 +97,9 @@ The hooks, active wherever the plugin is enabled:
   repository, set up or not; `protect_default_branch = false` under `[guard]` in
   `.factory/overrides.toml` turns it off for one.
 - **SessionStart, one line.** The state of the runs and, in a project that is set up and with a person
-  in the session, the request to list open choices before the first edit. `say_back = false` under
-  `[session]` leaves that request out. Once the intent record has entries, the line points to it.
+  in the session, the request to list open choices before the first edit. Once the intent record has
+  entries, the line points to it and asks to have a second agent decide that list again before you see
+  it, which takes some 40 seconds. `say_back = false` under `[session]` leaves both requests out.
 - **PreCompact.** Adds to the summary of a long conversation what is needed to go on with an open run. In an unattended run it also
   commits the edits so far on the run's own branch.
 - **Stop.** Keeps the turn going while background work is still running, and while a run that this session claimed is
