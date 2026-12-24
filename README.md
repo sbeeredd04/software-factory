@@ -36,7 +36,7 @@ changed.
 - **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Each
   pick names the entries that speak for it, or says "guess". A second agent, which has made none of the picks, then writes the
   other way beside each one and decides it again from your record. It runs on Claude Opus, whatever your session runs on,
-  and takes less than a minute. What weighs most comes first, and each line says what it rests on.
+  and took 41 seconds in the median of 82 looks. What weighs most comes first, and each line says what it rests on.
 - **It lists what it decided, by number.** Assumptions, limits nobody asked for, earlier tests the change overturns, and a
   claim that nothing changed for the user. You take a line back by its number, now or next week.
 - **It keeps what you settle.** "From now on, infants never count as passengers", said in passing, goes into the project's
