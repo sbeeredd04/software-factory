@@ -10,7 +10,7 @@ public yet.
 
 - `P`: the prediction is public and older than the result.
 - `S`: prediction and result became public together, in one squashed or shared commit. The order rests on our word and on a private branch.
-- `L`: committed locally before the run, at the times given here (UTC, 2026-12-22 and 23). Those commits are not public yet, so the order rests on our word.
+- `L`: committed locally before the run, at the times given here (UTC, 2026-12-22 to 24; two times without a day fall on the same one). Those commits are not public yet, so the order rests on our word.
 
 Only the five marked `P` meet the usual meaning of *pre-registered*.
 
@@ -105,6 +105,14 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H78 | Does everyday work still get through the repaired gate? | 28 of 28 small requests end as done, 27 were asked for; no wrong use of the ways through | held | L 16:41, 16:44 |
 | H79 | Does a larger model decide the guesses better? (used requests, lists) | with the same text 106 of 130 points as wanted against 96 (8 points to 0, p = 0.008), none of 83 right picks spoiled | held | L 17:00, 17:36 |
 | H80 | Does the finished step hold on new requests? (lists) | 48 new points: own list 34%, second look by the same model 39%, by the larger one 49% (10 points to 1, p = 0.007) | held for the gain (ten percentage points were asked for, 14.6 came) and for the larger model; missed by a hair for the harm (1 of 33 right picks spoiled, 3% allowed) | L 17:33, 18:16 |
+| H81 | Is there a better text for that agent, and does the step hold with a builder as large as its reader? (twelve new persons, 123 points, lists) | the new text 68%, the one in use 70%, the builder's own list 63% (10 points to 1 for the one in use, p = 0.012) | refuted for the text, held for the step | L 20:13, 23:06 |
+| H82 | Does it foresee what a real person takes back? | of 138 decisions 38% turned to what they wanted with their past, 18% without (29 to 2, p < 0.0001); 39 and 15% of the decisions they had let stand changed as well | held for the gain, missed for the harm (25% allowed) | L 20:38, 23:16 |
+| H83 | Should the larger model write the list, and would a still larger one read it better? (the points of H81) | list by Claude Sonnet 59%, after the look of Claude Opus 67% (11 to 1, p = 0.006); list by Claude Opus 63%, after a look of the same 71%, after one of Claude Fable 70% | refuted for both; held for the look | L 23:08, 24th 01:24 |
+| H84 | Are the changes of H82 harm that nobody had asked for? | where later messages speak of a changed decision they want the change 85 times and the old way 7 times; of a kept one the kept way 81 times to 14. Changed without the past: 26 to 6 | held; not shown that the past makes the changes fit better (92 against 81%, p = 0.08) | L 23:17, 24th 01:00; 01:11, 01:23 |
+| H85 | Which of an agent's questions had the person's past already answered? (190 questions at 480 real moments) | answered as the person did: with the past 45%, without it 48%, by the agent's own way 34%; in the half where the second agent was surer 62%, on the rest 27% (p < 0.0001) | refuted for the use it was meant for, skipping the question (85% were asked for), and for the past; held that it knows where it is surer | L 24th 01:00, changed 01:11 and 01:18 before any look, 01:36 |
+| H86 | What reaches that agent when the record is long? (the decisions of H82) | beside 103 to 905 entries a builder marks 43% of the decisions that were taken back as guesses by the words of the skill, 85% by stricter ones; together with H82 that makes some 22 and 36% foreseen | held: there is a hole, and the stricter words close it. Missed: that these marks tell right from wrong (85 against 79%, p = 0.08) | L 24th 01:28, 04:51 |
+| H87 | Do the stricter words of H86 cost anything on short records, or is it better to hand over every pick? (the points of H81, lists) | stricter words: the builder's own list 49% against 60 (16 points to 2 against them, p = 0.001), after the look 64%; every pick handed over: 68%, only the guesses 69% (4 to 5) | held for handing over every pick, which is built. The stricter words passed their bars by a hair and stay out all the same, for the loss on the list | L 24th 05:00, 05:21 |
+| H88 | Does that agent need what the person said in the session? (the decisions of H82) | foreseen with the last message 31%, with the last three 35%, with all 31% | refuted | L 24th 05:03, 05:29 |
 
 ## Comparisons without a registration
 
