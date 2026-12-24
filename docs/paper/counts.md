@@ -1,6 +1,6 @@
 # Counts that belong to no experiment
 
-Added up afterwards from saved runs. Nobody predicted them. The [paper](README.md) calls them "counted afterwards" or names the benchmark. The script and the rows behind the first three tables are not public yet.
+Added up afterwards from saved runs. Nobody predicted them. The [paper](README.md) calls them "counted afterwards" or names the benchmark. The scripts and rows behind them are not public yet, but for the benchmarks.
 
 ## Wrong runs by length of request
 
@@ -14,7 +14,7 @@ All 1,710 valid runs of the small bench from 11 to 13 December 2026: an early ss
 
 Two hidden tests could not pass for any patch, because they read a README that the grader does not copy. Runs that fail nothing else count as right here. As graded the shares were 68, 53 and 6% and 58, 49 and 6%.
 
-Over all four arms 1,226 of these runs had a short request, and 664 of them were graded wrong. In 483 (73%) the patch missed only points that the request leaves out and the project does not show.
+Over all four arms 1,226 of these runs had a short request, and 664 of them were wrong, counted in the same way (725 as graded). In 483 (73%) the patch missed only points that the request leaves out and the project does not show.
 
 ## Where the unwanted limit stood on the list (H50)
 
@@ -39,7 +39,7 @@ So the 19% of H46 may be a tenth too high. The messages and the labels stay priv
 
 ## Public benchmarks and small new projects
 
-Early versions of sstack, Claude Sonnet 5.5, tasks that are fully written down. The last column names a folder or file on the research branch `feat/factory-lab-losses`, under `bench/swe-pro/results/`.
+Early versions of sstack, Claude Sonnet 5.5. The tasks of SWE-bench Pro are fully written down. The four new small projects had a prompt of one line that names the interface, three runs each; every stack passed every test, so they compare only the cost. The last column names a folder or file on the research branch `feat/factory-lab-losses`, under `bench/swe-pro/results/`.
 
 | | sstack | Plain Claude Code | pstack | Cost of sstack against plain | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -49,3 +49,19 @@ Early versions of sstack, Claude Sonnet 5.5, tasks that are fully written down. 
 | New small projects | 12 of 12 | 12 of 12 | 12 of 12 | 3.2 times | `quality3/greenfield-r1.md` |
 
 The paired difference of the first run, over the 45 tasks that both arms finished, is -2.2 percentage points (-15 to +11).
+
+## How much of the kernel ordinary work runs
+
+Counted once, on 23 December 2026, with a line monitor around the kernel. The work: a set-up, a small change, a change to documents only, a struck line with its repair, a landing.
+
+| Of the 9,676 lines inside the kernel's functions | |
+| --- | --- |
+| Run by this ordinary work | 38% |
+| Not run: parts for work without a person | 18% |
+| Not run: the audit | 11% |
+| Not run: advisory parts (planted breaks, principle checks, feature map, findings, profile) | 11% |
+| Not run: refusals and rare states | 22% |
+
+## What one look of the second agent reads
+
+The context at the end of its answer. On short records some 50,000 tokens. Beside the 103 to 905 entries of the real person 83,500 in the median of 138 looks (H89), 126,000 at most.

@@ -60,14 +60,14 @@ changed.
 | --- | --- |
 | Does saying the request back help? | 24 one-line requests, one session each: 20 came out right with it, 7 without |
 | Does the list at the end help? | 72 runs that nobody could answer: 23 right. After the person read the list once and struck what was wrong: 58 |
-| Is a recorded rule followed later? | in 92 of 92 later runs |
+| Is a recorded rule followed later? | in 92 of 92 later runs. A rule said in passing, outside a ticket, got recorded in 8 of 12 sessions |
 | Do everyday changes pass the gate? | 28 of 28, after we found that a corrected README, a refactoring and a struck line could not |
-| How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. After the person read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
+| How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. In an earlier run, which began at 19, 13, 3 and 3, the person then read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
 | Do you need a stack for that? | No. Three lines in `CLAUDE.md` got 18 of 24, and kept a rule given once in 12 of 12 cases, as sstack did |
-| Can an agent foresee what nobody said? | In part, once you have settled things before. Of the wishes that 31 one-line requests left out, finished code met 26% without a past, 53% with your earlier rulings on record, 65% when the choices were listed in a step of their own, and 74% when a second agent then decided the guesses again. On new requests, where we only read the lists, that second look raised the share from 34 to 49%, from 59 to 67% and from 63 to 71% |
-| Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted, 18% when it did not know their past. Only a quarter of them were taken before the first edit, which is where sstack asks it today. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
+| Can an agent foresee what nobody said? | In part, once you have settled things before. Of the wishes that 31 one-line requests left out, finished code met 26% without a past, 53% with your earlier rulings on record, 65% when the choices were listed in a step of their own, and 74% when a second agent then decided the guesses again (nine points, where we had asked for ten). There that agent ran on Claude Sonnet. On new requests, where we only read the lists, the same look by Claude Opus raised the share from 34 to 49%, from 59 to 67% and from 63 to 71% |
+| Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted (35% when read again), 18% when it did not know their past. Only a quarter of them were taken before the first edit, which is where sstack asks it today. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
 | Does it know when it is guessing? | While your record is short. With some thirty rulings a pick for which it named one was right in 7 to 9 of 10 cases, one it called a guess in 2 to 5. With hundreds it finds one for most picks, right or wrong, so the second agent now gets every pick |
-| Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost |
+| Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. That was an early version; today's was not run there |
 
 One model family, small projects, a simulated person who knows what they want, and tests that we wrote. The paper has the
 method, every experiment that failed, and the comparison with other stacks: [List, don't judge](docs/paper/README.md).
@@ -84,7 +84,7 @@ On a small project this is all it takes to be asked before and told after. Put i
 
 sstack is for what sentences cannot promise: a change is not done before a test has failed without it, a number on the list can
 still be struck next week, and the list is there when a backlog was worked through and nobody was watching. For one small change that you can
-describe completely you need neither: plain Claude Code does as well for a half to a fifth of the cost.
+describe completely you need neither: plain Claude Code does as well for a fifth to three fifths of the cost.
 
 ## Install
 
@@ -182,7 +182,7 @@ Not yet verified:
 - An install from this marketplace into a fresh project, and `claude plugin validate`.
 - The say-back sentence in a live Claude Code session: our runs gave the model the line that the hook prints, the hook itself was not in the loop.
 - A whole ticket without one permission prompt.
-- The behaviour evals under `plugins/*/evals/`. Of the 27 trigger evals, 25 ran on 2026-12-15 and all passed.
+- The behaviour evals under `plugins/*/evals/`. Of the 27 trigger evals of the core plugin 25 ran on 2026-12-15 and all passed; those of the modules have not been run.
 - Everything above with a second model family, a large codebase or a second director.
 
 Known limit: the `factory` plugin ships a `bin/` directory, and claude.ai and Cowork do not install plugins that have one. Use it in Claude Code.

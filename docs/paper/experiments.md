@@ -1,8 +1,8 @@
 # Register of experiments
 
 Every experiment of the [paper](README.md) that had a prediction or a bar written down first, with what came out. The numbers are ours. The scripts, rows and full
-write-ups of H7 to H45 are on the research branch `feat/factory-lab-losses` under `docs/research/factory-v2/lab/experiments/`. Those of H46 and later are not
-public yet.
+write-ups of H7 to H45 are on the research branch `feat/factory-lab-losses` under `docs/research/factory-v2/lab/experiments/`. The results of H45n and everything of H46
+and later are not public yet.
 
 **Verdict** is on the claim being tested: held, refuted, or open (mixed, inconclusive, not finished). A held claim is not always good news: H10 predicted a defect of ours.
 
@@ -10,7 +10,7 @@ public yet.
 
 - `P`: the prediction is public and older than the result.
 - `S`: prediction and result became public together, in one squashed or shared commit. The order rests on our word and on a private branch.
-- `L`: committed locally before the run, at the times given here (UTC, 2026-12-22 to 24; two times without a day fall on the same one). Those commits are not public yet, so the order rests on our word.
+- `L`: committed locally before the run. The first time is the registration, the last one the result (UTC, 2026-12-22 to 24; a last time that is earlier than the first falls on the next day). Those commits are not public yet, so the order rests on our word.
 
 Only the five marked `P` meet the usual meaning of *pre-registered*.
 
@@ -19,20 +19,21 @@ Only the five marked `P` meet the usual meaning of *pre-registered*.
 | | Question | Result | Verdict | |
 | --- | --- | --- | --- | --- |
 | H21 | Does the loop draw more out of the person than other stacks? | 61.8% of the points only the person knows, against 70.6 (plain), 72.5, 75.5 | refuted | S |
-| H26 | Are the stalls on wrong "reject" examples fixed? | 7 of 18 runs stalled, then 0 of 18; cost still 2.1x | held | S |
+| H26 | Are the stalls on wrong "reject" examples fixed? | 7 of 18 runs stalled, then 0 of 18; cost still 2.1x | held for the stalls; the cost fell by 22% where 25 was predicted | S |
 | H26b | Does the repaired build ask as well as the others? | 61.8% against 72.5%; 12 of 36 tasks against 20 | refuted | S |
 | H26c | Does it ask when it is not told to run alone? | 65.7%; 16 of 36 tasks | refuted | S |
 | H28 | Should questions about principles wait until after the task? | 17 of 36 tasks, no such questions in 54 runs | open | S |
-| H29 | Do the repairs hold on six new tasks? | 9 of 36 with the repair, 16 without it, 21 plain | refuted | S |
+| H29 | Do the repairs hold on six new tasks? | 9 of 36 with the questions put off as in H28, 16 without that, 21 plain; the repair of H26 held | refuted | S |
 | H30 | Was it only the wording? | 11 of 36 | refuted | S |
 | H36 | Can the stop for principles go? | cheaper, but 8 of 36 vague tasks against 16 | refuted | S |
 | H37 | Keep the stop only where it helps | partly run, never scored | open | S |
-| H38a | Does our loop miss effects on existing features? | 13 of 24 against 16 of 17 for plain | held | S |
-| H38b | Does a sweep of the consequences repair that? | 11 of 11 | held | S |
+| H38a | Does our loop miss effects on existing features? | 13 of 24 against 16 of 17 for plain, on one of two tasks; the other could not be measured | held | S |
+| H38b | Does a sweep of the consequences repair that? | 11 of 11 on that task; on the other one 7 of 12 runs right against 9 before | held on one task | S |
 | H39 | Four stacks on six held-out vague tasks | 15, 15, 14, 15 of 36 | open | S |
 | H40 | The same with nobody to answer | 9 of 36 in every arm as graded, 10 to 12 without the two broken tests | refuted | S |
 
-Two hidden tests of the set behind H38 to H40 could not pass for any patch. The rows give the results as graded, where nothing else is said.
+Two hidden tests of the set behind H39 and H40 could not pass for any patch. The rows give the results as graded, where nothing else is said. In H21 to H30 a script played the
+person, by matching keywords. H31 found that it misses a quarter to a third of the questions; for H29 we checked that the order of the arms stands.
 
 ## Does the checking work?
 
@@ -47,11 +48,11 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H16 | Does running a check command once find the ones that cannot run? | not run | open | S |
 | H17 | Do the agent's own tests agree with the hidden ones? | they pass on 19 of 29 right patches | refuted | S |
 | H19 | Does throughput you can trust rise with the process? | not run; plain Claude Code alone made no error on the bench | open | S |
-| H20 | Does a map of features find breakage elsewhere? | 26 of 54 planted faults through dependents, 54 of 54 with every touched feature | held | S |
-| H24 | Do check recipes notice that they are out of date? | false alarms on 20% and 47% of commits | refuted | S |
+| H20 | Does a map of features find breakage elsewhere? | 26 of 54 planted faults through dependents, 54 of 54 with every touched feature (nearly given by the design: that arm always runs the tests of the broken feature, on a map that is right by construction) | held | S |
+| H24 | Do check recipes notice that they are out of date? | false alarms on 20% and 47% of commits; no recipe went out of date there, so the noticing itself is not tested | refuted for the false alarms | S |
 | H31 to H34 | Is the simulated person in our benches valid? | keyword matching no, one small model no, a majority of three no, a majority of a larger model yes (precision 0.97, recall 0.94) | open, refuted twice, then held | S |
 | H41 | Is a check proven on a planted break a better judge? | 17 of 29 right patches kept against 19, one wrong patch less | held, on one patch | S |
-| H45a to c | The same on more material; is a verdict bound to its patch? | a) 6 of 11 test commands fail when they should. b) not better, stopped early. c) 20 of 20 bound | refuted, open, held | P |
+| H45a to c | The same on more material; is a verdict bound to its patch? | a) 6 of 11 test commands fail when they should, 0 of 3 in Python, where the bar was. b) not better, stopped early. c) 20 of 20 bound | refuted, open, held | P |
 | H45n | Do test-strength signals find patches that are wrong but pass? | 0 of 58 wrong and 0 of 60 right ones flagged | refuted | P |
 | H57 | Can a corrected README, a refactoring and a struck line pass the gate, and do the new ways through get misused? | struck lines 0 of 6 before, 6 of 6 after; misused in 0 of 14 | held | L 02:23, 02:43 |
 
@@ -59,12 +60,12 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 
 | | Question | Result | Verdict | |
 | --- | --- | --- | --- | --- |
-| H43 to H44e | An audit skill for comments, docs and dead code, eight rounds | recall 0.92 to 1.00 on new repositories at the end. Left to its judgement the model kept 111 of 204 listed findings; when every drop needs a quoted reason, 199 | 3 held, 3 refuted, 2 open | S, H44e P |
-| H46 | Where does intent go wrong in months of real work? | 468 of 2,447 messages are corrections; 41% of them had been said before in a form we could check, 55% in any form | open (bar 50%) | L 19:17, 20:01 |
+| H43 to H44e | An audit skill for comments, docs and dead code, eight rounds | recall 0.92 to 1.00 at the end, on new repositories that a model had written and planted with problems, so an upper bound for real code. Left to its judgement the model kept 111 of 204 listed findings; when every drop needs a quoted reason, 199 | 3 held, 3 refuted, 2 open | S, H44e P |
+| H46 | Where does intent go wrong in months of real work? | 468 of 2,447 messages are corrections; 41% of them had been said before in a form we could check, 55% when a repeated correction counts as well (counted afterwards) | open (bar 50%) | L 19:17, 20:01 |
 | H47 | Can a reader stop a miss before the person sees it? | catches 6 to 13 of 40 and flags 17 to 25 of 40 good turns | stopped in development | L 20:13 |
 | H48 | Does writing a ruling down stop repeats? | broken again as often: ratio 1.61 (0.75 to 3.49) | refuted | L 20:29, 20:32 |
 | H49 | Does a reviewer with the rulings catch limits nobody asked for? | 0 of 45 without, 12 of 45 with, 7 of 45 false alarms | refuted | L 20:36, 20:42 |
-| H50 | Does it help to list every limit first? | as a judge 19 of 45; as a list 38 of 45 in the first three lines (32.6 expected if the order were random), 30 on the first line (17.5 expected) | open | L 20:42, 21:04 |
+| H50 | Does it help to list every limit first? | as a judge 19 of 45; as a list 38 of 45 in the first three lines (32.5 expected if the order were random), 30 on the first line (17.5 expected) | open | L 20:42, 21:04 |
 
 ## Does an exchange with the person work?
 
@@ -78,10 +79,10 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H56 | Is the rule still found among 21 tickets, or without a ticket? | 12 of 12 with the record against 10; 12 of 12 against 9 | open | L 01:39, 02:02 |
 | H58 | Plain Claude Code, sstack, pstack and BMAD on the same 24 requests | first delivery right: 3, 19, 3, 13; after one read of the result: 18, 21, 20, 18 | held for the first delivery, refuted for the lead after the read | L 02:23, 03:26 |
 | H59 | Does the record hold every choice when the gate asks for it, several can be recorded at once and the skills forbid a second list? | 14 of 28 closing messages held choices the record did not, then 0; 14 choices on record, then 51 | held | L 02:43, 02:55 |
-| H60 | Does one short text at the end still bring the intent back? | 291 words instead of 420; after one read 20 of 24 right, against 17. 230 words were predicted | held for the intent, refuted for the length | L 04:07, 04:34 |
+| H60 | Does one short text at the end still bring the intent back? | 291 words instead of 420; after one read 20 of 24 right, against 17. 230 words were predicted | held for the intent, refuted for the length and for sparing the agent its own run of the test suite (23 of 24 still did it) | L 04:07, 04:34 |
 | H61 | Can three lines in `CLAUDE.md` replace the system? | 22 of 24 sessions stop and 18 first deliveries are right, sstack 22 and 19; a rule given once is followed in 12 of 12 | held: on small projects they can | L 04:10, 04:34 |
 | H62 | Is every choice listed once, with nothing lost? | 239 words, repeats in 2 of 24 runs instead of 12; the same 20 of 24 right after one read | held | L 04:42, 04:58 |
-| H63 | Does the sentence still work as the thirteenth message of a session? | 22 of 24 sessions stop as the first message, 22 of 24 as the thirteenth, 12 of 12 as the thirty-seventh; 64 of 72 small edits are made at once | held | L 04:42, 05:13 |
+| H63 | Does the sentence still work as the thirteenth message of a session? | 22 of 24 sessions stop as the first message, 22 of 24 as the thirteenth, 12 of 12 as the thirty-seventh; 64 of 72 small edits are made at once | held | L 04:42, the longest sessions 04:54 after the others had been read, 05:13 |
 | H64 | Do the numbers hold without the larger model that the host offers its subagents? | stopped for an answer: plain 6, three lines 22, sstack 23, pstack 0, BMAD 17 of 24; first delivery right 7, 18, 19, 3, 15 | held, but for plain, which asks more without it | L 05:13, 06:03; 07:06, 12:31 |
 | H65 | Did the maintainer's own instructions keep plain Claude Code from asking? | 5 of 24 stop and 7 are right with them out of force, 6 and 7 with them | held: they did not | L 06:17, 06:19 |
 
@@ -92,7 +93,7 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H66 | Does a model name the director's real objection beforehand? | at 90 real corrections, among the first three guesses, by both readers: 37% with the session in front of it, 41% with the whole record as well; lists of another moment 0 | held; refuted: that the record adds ten percentage points | L 06:29, 07:56 |
 | H66B | Is that reading right, does the question matter, and does the model know when it will be corrected? | a second reader agrees (kappa 0.87). Asked what the person will object to 34%, asked to check its work once more 17% (17 moments to 1). It objects at all 60 moments at which the person went on | held for the reading and the question, refuted for the timing. Registered after the first lists were read | L 07:50, 07:56 |
 | H67 | Does a past tell how somebody decides in a new ticket? (twelve invented directors, lists) | open points as they want them: 21% without a past, 51% with it, 63% when the agent first looks at the finished ticket with their eyes | held | L 07:50, 08:28 |
-| H68 | The same on finished code, with nobody to ask | 47% without a past, 53% with it, 67% with the look before the build, 62% with the look after it, of 29 points | refuted for the record alone (twenty percentage points were predicted); held for the look before the build as registered, by run (9 to 1, p = 0.02), by point 7 to 1, p = 0.055 | L 08:37, 08:57 |
+| H68 | The same on finished code, with nobody to ask | 47% without a past, 53% with it, 67% with the look before the build, 62% with the look after it, 59% with a plain check after it, of 29 points | refuted for the record alone (twenty percentage points were predicted) and for the look after the build; held for the look before the build as registered, by run (9 to 1, p = 0.02), by point 7 to 1, p = 0.055 | L 08:37, 08:57 |
 | H69 | Is half a page on how the director decides worth as much as the record? | invented directors 86% against 61%, the real one, in the middle of a session, 29 of 90 objections against 34 | held for the first, refuted for the second | L 08:29, 08:46 |
 | H70 | And at the start of a session? | with nothing 21 of 90, with the half page 28, with the record 38. On finished code (H68) the half page won 3 settled rules and lost 11 | refuted, no half page | L 08:46, 08:57 |
 | H71 | Does the record bring unspoken wishes into finished code inside sstack, and does the step of H67 and H68 add to it? | of 65 points nobody had said 26% without a past, 53% with the record, 54% with the step as well | refuted for the step, which was to decide; held for record and step together against no past | L 13:43, 14:26 |
@@ -101,7 +102,7 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H74 | Does a fresh agent decide a builder's guesses better than the builder did? (lists) | points as the person wants them: 44% before, 72% after, 55% with the record of another person | held | L 14:28, 14:35 |
 | H75 | Does that reach finished code? | 65% with the builder's own list, 72% after the second look (12 points to 5, p = 0.11); what the projects had settled 96 and 97% | refuted: ten percentage points were predicted. Kept by the rule for five | L 14:49, 15:09 |
 | H76 | And when that agent sees the whole list, not only the guesses? | 74% against 65% (12 points to 1, p = 0.003); none of 83 right picks spoiled, four before | refuted by its size: ten percentage points were asked for, 9.2 came; 13 picks turned to the person's way where 15 were asked for. Held for the spoiled picks | L 15:12, 15:26 |
-| H77 | May that agent also name what the list leaves out? (used requests, lists) | two wordings found the same 5 of 15 wishes that stood on no line, where 6 were asked for, and added 33 and 51 lines; the person strikes 15 and 10% of them | refuted, not built | L 16:37, 17:02 |
+| H77 | May that agent also name what the list leaves out? (used requests, lists) | two wordings found the same 5 of 15 wishes that stood on no line, where 6 were asked for, and added 33 and 51 lines; the person strikes 15 and 10% of them | refuted, not built | L 16:37, the second wording 16:54 after the first result, 17:02 |
 | H78 | Does everyday work still get through the repaired gate? | 28 of 28 small requests end as done, 27 were asked for; no wrong use of the ways through | held | L 16:41, 16:44 |
 | H79 | Does a larger model decide the guesses better? (used requests, lists) | with the same text 106 of 130 points as wanted against 96 (8 points to 0, p = 0.008), none of 83 right picks spoiled | held | L 17:00, 17:36 |
 | H80 | Does the finished step hold on new requests? (lists) | 48 new points: own list 34%, second look by the same model 39%, by the larger one 49% (10 points to 1, p = 0.007) | held for the gain (ten percentage points were asked for, 14.6 came) and for the larger model; missed by a hair for the harm (1 of 33 right picks spoiled, 3% allowed) | L 17:33, 18:16 |
@@ -111,14 +112,14 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H84 | Are the changes of H82 harm that nobody had asked for? | where later messages speak of a changed decision they want the change 85 times and the old way 7 times; of a kept one the kept way 81 times to 14. Changed without the past: 26 to 6 | held; not shown that the past makes the changes fit better (92 against 81%, p = 0.08) | L 23:17, 24th 01:00; 01:11, 01:23 |
 | H85 | Which of an agent's questions had the person's past already answered? (190 questions at 480 real moments) | answered as the person did: with the past 45%, without it 48%, by the agent's own way 34%; in the half where the second agent was surer 62%, on the rest 27% (p < 0.0001) | refuted for the use it was meant for, skipping the question (85% were asked for), and for the past; held that it knows where it is surer | L 24th 01:00, changed 01:11 and 01:18 before any look, 01:36 |
 | H86 | What reaches that agent when the record is long? (the decisions of H82) | beside 103 to 905 entries a builder marks 43% of the decisions that were taken back as guesses by the words of the skill, 85% by stricter ones; together with H82 that makes some 22 and 36% foreseen | held: there is a hole, and the stricter words close it. Missed: that these marks tell right from wrong (85 against 79%, p = 0.08) | L 24th 01:28, 04:51 |
-| H87 | Do the stricter words of H86 cost anything on short records, or is it better to hand over every pick? (the points of H81, lists) | stricter words: the builder's own list 49% against 60 (16 points to 2 against them, p = 0.001), after the look 64%; every pick handed over: 68%, only the guesses 69% (4 to 5) | held for handing over every pick, which is built. The stricter words passed their bars by a hair and stay out all the same, for the loss on the list | L 24th 05:00, 05:21 |
-| H88 | Does that agent need what the person said in the session? (the decisions of H82) | foreseen with the last message 31%, with the last three 35%, with all 31% | refuted | L 24th 05:03, 05:29 |
-| H89 | Which lines should the person read first? (the decisions of H82) | still wrong and among the first three lines: 58% by what the second agent names, 60% with the guesses first, 66% with the weightiest first, 47% by chance | refuted for the agent's word. The list opens with what weighs most | L 24th 05:45, 05:57 |
+| H87 | Do the stricter words of H86 cost anything on short records, or is it better to hand over every pick? (the points of H81, lists) | stricter words: the builder's own list 49% against 60 (16 points to 2 against them, p = 0.001), after the look 64%; every pick handed over: 68%, only the guesses 69% (4 to 5) | held for handing over every pick, which is built. The stricter words passed three bars by a hair; the one that was to decide between the two could not be judged (one point). They stay out for that and for the loss on the list | L 24th 05:00, 05:21 |
+| H88 | Does that agent need what the person said in the session? (the decisions of H82) | foreseen with the last message 31%, with the last three 35% (the looks of H82 read again, 38% there), with all 31% | refuted | L 24th 05:03, 05:29 |
+| H89 | Which lines should the person read first? (the decisions of H82) | still wrong and among the first three lines: 58% by what the second agent names, 60% with the guesses first, 66% with the weightiest first, 47% by chance | refuted for the agent's word. The skill asks for what weighs most first, against our registered rule, which had kept the guesses there; the reason was counted afterwards | L 24th 05:45, 05:57 |
 | H90A | At which point of the work do the decisions stand that a person takes back? (the messages of H82) | a quarter before the first edit, where sstack asks the second agent; it does as well at the later points | held: at most a third before | L 24th 05:31, 05:33 |
 | H91 | Does an agent hand over every pick as a guess when the skill tells it to? (40 sessions up to the hand-over) | all 479 lines in all 40 texts | held | L 24th 05:38, 05:41 |
 | H92 | Does that agent help with what the builder decides on the way? (the 62 builds of H76) | 9 of 636 recorded choices were not on the opening list, in 9 builds, so there was nothing to read | refuted: two new ones in the median build were expected. Not built | L 24th 05:42, 05:44 |
-| H93 | Does one session do both parts by itself? (12 whole sessions, chosen where the look had changed something before; guesses still first on the list) | all 12 started that agent once, before the first edit, with all 118 picks marked; the 21 it changed all stood in the record at the end; 12 of 12 done. Missed: a tenth of the time for that agent (1 to 4% in six sessions, 67 to 89% in the six that had left out the effort its file names) | held, but for the time | L 24th 05:50, 07:03 |
-| H94 | Does it help to ask that agent again on the way? (12 new requests for a day's work, 12 whole sessions, one more sentence in the skill) | 50 of 273 recorded choices were new since the opening list; 11 of 12 sessions asked again before the first check; 12 lines changed, the new one preferred 7 times, the old one once, p = 0.07 | open: right direction, bar missed (p < 0.05). Not built | L 24th 07:18, 07:58 |
+| H93 | Does one session do both parts by itself? (12 whole sessions, chosen where the look had changed something before; guesses still first on the list) | all 12 started that agent once before the first edit, with all 118 picks marked (one asked it twice more later); the 21 it changed all stood in the record at the end; 12 of 12 done. Missed: a tenth of the time for that agent (1 to 4% in six sessions, 67 to 89% in the six that had left out the effort its file names) | held, but for the time | L 24th 05:50, 07:03 |
+| H94 | Does it help to ask that agent again on the way? (12 new requests for a day's work, 12 whole sessions, one more sentence in the skill) | 50 of 273 recorded choices were new since the opening list; 11 of 12 sessions asked again before the first check, with 50 new lines; 12 of them changed, the new one preferred 7 times, the old one once, p = 0.07 | open: right direction, bar missed (p < 0.05). Not built | L 24th 07:18, 07:58 |
 | H95 | Does a session put first what the person would take back? (the final lists of H94, 278 lines) | 57 lines struck by both readers, 37% of them in the first third (chance 33%, p = 0.22), 47% among the first ten (chance 44%) | refuted | L 24th 07:40, 07:59 |
 
 ## Comparisons without a registration
@@ -129,5 +130,5 @@ runs and labels in sections 4, 5.7 and 9 of the paper are explained in the [note
 ## Benches that could not show a difference
 
 Six checks asked first whether plain Claude Code leaves any room. On four it did not, so nothing was run there with sstack: 1,305 of 1,305 tests over nine
-builds; 16 tickets on one project, three times, 47 of 48; 64 tickets on one project, three times, all 192 right in the end; and a set of false premises. A website of
+builds; 16 tickets on one project, three times, 47 of 48; 64 tickets on one project, three times, all 192 right in the end; and a set of false premises (25 of 30 caught; room on 2 of 10, where 4 were needed). A website of
 up to 100 features ended between 0.925 and 0.975 of its checks, with no feature broken by a later one. On one small set of vague requests there was room; it became the bench of H21.
