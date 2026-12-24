@@ -18,7 +18,7 @@ number covers the marketplace and every plugin in it.
   nothing (H87). On the lists of 38 runs the guessed points decided as the person wants rose from 44 to 72%, and to 55% with another person's
   record (H74). In finished code, 62 builds, the unspoken wishes met rose from 65 to 74% (H76), on the lists for new requests from 34 to 49%
   (H80), 59 to 67% (H83) and 63 to 71% (H81). Of 138 decisions that a real director had taken back it foresaw 38%, 35% when read again, and 18% without their record
-  (H82, H88). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% where Claude Opus had 49, a
+  (H82, H88); a quarter of them stood before the first edit, where this step asks it (H90A). The agent file names `model: opus` and `effort: high`: Claude Sonnet, given the same text, brought 39% where Claude Opus had 49, a
   larger model did not do better, and neither did a list written by the larger one (H83). One look takes some 40 seconds and reads 50,000 tokens, 80,000 beside a long record.
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.

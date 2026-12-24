@@ -36,7 +36,7 @@ changed.
 - **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Each
   pick names the entries that speak for it, or says "guess". A second agent, which has made none of the picks, then writes the
   other way beside each one and decides it again from your record. It runs on Claude Opus, whatever your session runs on,
-  and takes less than a minute. What is still a guess comes first: those are the lines to read.
+  and takes less than a minute. What is still a guess comes first.
 - **It lists what it decided, by number.** Assumptions, limits nobody asked for, earlier tests the change overturns, and a
   claim that nothing changed for the user. You take a line back by its number, now or next week.
 - **It keeps what you settle.** "From now on, infants never count as passengers", said in passing, goes into the project's
@@ -63,7 +63,7 @@ changed.
 | How do other stacks do on the same 24 requests? | Right when first delivered: sstack 19, BMAD 15, plain Claude Code 7, pstack 3. After the person read the result once and had it corrected: 21, 18, 18, 20. On small changes one careful read of the result does as well |
 | Do you need a stack for that? | No. Three lines in `CLAUDE.md` got 18 of 24, and kept a rule given once in 12 of 12 cases, as sstack did |
 | Can an agent foresee what nobody said? | In part, once you have settled things before. Of the wishes that 31 one-line requests left out, finished code met 26% without a past, 53% with your earlier rulings on record, 65% when the choices were listed in a step of their own, and 74% when a second agent then decided the guesses again. On new requests, where we only read the lists, that second look raised the share from 34 to 49%, from 59 to 67% and from 63 to 71% |
-| Does that hold for a real person? | On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted, 18% when it did not know their past. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
+| Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted, 18% when it did not know their past. Only a quarter of them were taken before the first edit, which is where sstack asks it today. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
 | Does it know when it is guessing? | While your record is short. With some thirty rulings a pick for which it named one was right in 7 to 9 of 10 cases, one it called a guess in 2 to 5. With hundreds it finds one for most picks, right or wrong, so the second agent now gets every pick |
 | Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost |
 

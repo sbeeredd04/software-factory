@@ -113,6 +113,8 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H86 | What reaches that agent when the record is long? (the decisions of H82) | beside 103 to 905 entries a builder marks 43% of the decisions that were taken back as guesses by the words of the skill, 85% by stricter ones; together with H82 that makes some 22 and 36% foreseen | held: there is a hole, and the stricter words close it. Missed: that these marks tell right from wrong (85 against 79%, p = 0.08) | L 24th 01:28, 04:51 |
 | H87 | Do the stricter words of H86 cost anything on short records, or is it better to hand over every pick? (the points of H81, lists) | stricter words: the builder's own list 49% against 60 (16 points to 2 against them, p = 0.001), after the look 64%; every pick handed over: 68%, only the guesses 69% (4 to 5) | held for handing over every pick, which is built. The stricter words passed their bars by a hair and stay out all the same, for the loss on the list | L 24th 05:00, 05:21 |
 | H88 | Does that agent need what the person said in the session? (the decisions of H82) | foreseen with the last message 31%, with the last three 35%, with all 31% | refuted | L 24th 05:03, 05:29 |
+| H90A | At which point of the work do the decisions stand that a person takes back? (the messages of H82) | a quarter before the first edit, where sstack asks the second agent; it does as well at the later points | held: at most a third before | L 24th 05:31, 05:33 |
+| H91 | Does an agent hand over every pick as a guess when the skill tells it to? (40 sessions up to the hand-over) | all 479 lines in all 40 texts | held | L 24th 05:38, 05:41 |
 
 ## Comparisons without a registration
 
