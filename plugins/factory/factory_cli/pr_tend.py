@@ -1,0 +1,157 @@
+"""PR tending: `factory pr sync` reads the pull request of every run in integrate; `next` acts on it.
+
+`land --remote` logs the pull request it opens. `pr sync` asks gh for each such run's pull request
+(state, head, merge state, latest reviews) and its factory/verify check, and keeps the answer in
+.factory/autopilot/prs.json, kernel state the agent's tools cannot write. `next` reads that file,
+never the network: a run whose pull request was merged (pr_merged), is behind or in conflict with its
+base (pr_behind), has changes requested or an unresolved, current review thread on its head
+(pr_review; threads come from gh api graphql), or is red (pr_red) is picked again, in that order, even
+at merge-ready, so `land --remote` can send it back to build or mark it landed. A run land released to
+wait (WAITS) is picked when its check turns green (pr_green). A review or thread on an older head does
+not count: the lane already moved past it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from factory_cli import remote, runs
+from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
+
+STORE = ("autopilot", "prs.json")
+_FIELDS = "state,headRefOid,mergeStateStatus,latestReviews,mergeCommit"
+_THREADS = ("query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr)"
+            "{reviewThreads(first:100){nodes{isResolved isOutdated comments(last:1){nodes{originalCommit{oid}}}}}}}}")
+WAITS = ("ci_pending", "check_rerun", "merge_queued")
+
+
+def pr_of(record: dict) -> int | None:
+    """The pull request the run's latest event names."""
+    for entry in reversed(record.get("history") or []):
+        number = (entry.get("detail") or {}).get("pr") if isinstance(entry.get("detail"), dict) else None
+        if isinstance(number, int):
+            return number
+    return None
+
+
+def view(where: Path, pr: int) -> dict:
+    return read(where, pr) or {}
+
+
+def read(where: Path, pr: int) -> dict | None:
+    """gh pr view's answer, or None when gh failed or answered no JSON object."""
+    proc = remote._gh(where, "pr", "view", str(pr), "--json", _FIELDS)
+    try:
+        data = json.loads(proc.stdout) if proc.returncode == 0 else None
+    except json.JSONDecodeError:
+        data = None
+    return data if isinstance(data, dict) else None
+
+
+def review_on_head(data: dict) -> bool:
+    """Changes requested in a latest review made on the pull request's current head."""
+    head = data.get("headRefOid")
+    return any(isinstance(r, dict) and r.get("state") == "CHANGES_REQUESTED"
+               and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
+
+
+def threads(where: Path, pr: int, head: str | None) -> int | None:
+    """Unresolved, current review threads whose latest comment was made on head (gh pr view has no threads);
+    None when gh failed or its answer has no thread list."""
+    proc = remote._gh(where, "api", "graphql", "-F", "owner={owner}", "-F", "name={repo}", "-F", f"pr={pr}",
+                      "-f", f"query={_THREADS}")
+    try:
+        nodes = json.loads(proc.stdout)["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"]
+        return sum(1 for n in nodes if not n.get("isResolved") and not n.get("isOutdated") and head
+                   and any((c.get("originalCommit") or {}).get("oid") == head for c in n["comments"]["nodes"]))
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def waiting(record: dict) -> str | None:
+    """What a run in integrate waits on since its latest pass (land --remote released it), or None."""
+    if record.get("phase") != "integrate":
+        return None
+    history = record.get("history") or []
+    kinds = [e.get("event") for e in history[runs._last_pass(history) + 1:] if e.get("event") in (*WAITS, "merge_ready")]
+    return kinds[-1] if kinds and kinds[-1] != "merge_ready" else None  # merge-ready waits on the director instead
+
+
+def merged_oid(data: dict, head: str | None = None) -> str | None:
+    """The merge commit of a merged pull request; with head, only when it was merged at that head."""
+    if data.get("state") != "MERGED" or (head and data.get("headRefOid") != head):
+        return None
+    return (data.get("mergeCommit") or {}).get("oid")
+
+
+def _status(where: Path, ticket: str, pr: int) -> dict | None:
+    """The pull request's entry, or None when gh failed to answer for it."""
+    data = read(where, pr)
+    count = threads(where, pr, data.get("headRefOid")) if data is not None else None
+    if data is None or count is None:
+        return None
+    return {"ticket": ticket, "pr": pr, "state": data.get("state") or "UNKNOWN",
+            "check": remote.check_state(where, pr), "review": "changes_requested" if review_on_head(data) else None,
+            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY"), "threads": count}
+
+
+def _last(path: Path) -> dict:
+    try:
+        last = read_json(path).get("prs", {}) if path.is_file() else {}
+    except (FactoryError, OSError, AttributeError):
+        return {}
+    return last if isinstance(last, dict) else {}
+
+
+def sync(ctx: Context) -> dict:
+    """Read each integrate run's pull request. A pull request gh failed to answer for (a non-zero exit or no
+    JSON) keeps the last sync's entry, listed in kept, rather than turning UNKNOWN; a gh_timeout raises."""
+    found = [(r["ticket"], pr_of(r)) for r in runs.list_runs(ctx) if r.get("phase") == "integrate"]
+    fresh = {ticket: _status(ctx.project, ticket, pr) for ticket, pr in found if pr}
+    path = ctx.state.joinpath(*STORE)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(path.parent / ".prs.lock"):
+        last = _last(path)
+        kept = sorted(t for t, entry in fresh.items() if entry is None)
+        prs = [entry or last.get(t) for t, entry in fresh.items()]
+        prs = [entry for entry in prs if isinstance(entry, dict)]
+        write_json(path, {"schema": 1, "at": now(), "prs": {entry["ticket"]: entry for entry in prs}})
+    return {"prs": prs, "kept": kept}
+
+
+def reason(ctx: Context, record: dict) -> str | None:
+    """Why next should pick this run for its pull request, or None."""
+    path, pr = ctx.state.joinpath(*STORE), pr_of(record)
+    if not pr or not path.is_file():
+        return None
+    try:
+        entry = read_json(path).get("prs", {}).get(record["ticket"])
+    except (FactoryError, OSError, AttributeError):
+        return None
+    if not isinstance(entry, dict) or entry.get("pr") != pr:
+        return None
+    land = (f"claim it with factory run claim {record['ticket']} --session <session>, then run "
+            f"factory land {record['ticket']} --session <session> --remote")
+    if entry.get("state") == "MERGED":
+        return f"pr_merged: pull request {pr} was merged; {land} to mark it landed"
+    # blockers rank conflicts, then review, then CI: fixing a conflict reruns the check anyway
+    if entry.get("behind"):
+        return f"pr_behind: pull request {pr} is behind or in conflict with its base; {land}, which sends it back to build"
+    if entry.get("review") or entry.get("threads"):
+        return (f"pr_review: changes were requested or a review thread is open on pull request {pr}; {land}, "
+                "which sends it back to build")
+    if entry.get("check") == "fail":
+        return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which reruns it once or sends it back to build"
+    if entry.get("check") == "pass" and waiting(record) in ("ci_pending", "check_rerun"):
+        return f"pr_green: {remote.CHECK} passed on pull request {pr}; {land} to merge it"
+    return None
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    """Add `pr sync`."""
+    parser = sub.add_parser("pr", help="tend the pull requests of runs landed with --remote")
+    inner = parser.add_subparsers(dest="pr_command", required=True)
+    inner.add_parser("sync", help="read each open run's pull request and its factory/verify check for next"
+                     ).set_defaults(func=lambda args, ctx: sync(ctx))

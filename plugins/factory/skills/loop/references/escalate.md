@@ -1,46 +1,47 @@
 # Escalate
 
-Escalate only for one of four reasons. Anything else inside the approved ticket, you
-decide and note in the run history.
+First ask: can it be undone inside the run? Then decide it, record it on standard input, and go on.
+Never put the words in double quotes: the shell would run what stands in backticks, and the pull
+request shows the result.
 
-| Reason | Example |
-| --- | --- |
-| New scope | the fix needs a feature or an API the ticket does not ask for |
-| Principle conflict | the only working approach breaks an active principle |
-| Intent mismatch | a newer intent entry, or a frozen example, contradicts the ticket |
-| Real risk | a protected path, a high tier, data loss, a security change |
+```text
+factory assume <id> --session <session> <<'TEXT'
+<the choice, one line>
+TEXT
+```
+
+`factory authority show` lists what always stops (class I): a protected or force push, a deploy,
+deleted data, a message outside the run, spend over the cap, secrets. Beyond those, escalate only
+for new scope, a conflict with an active principle, an intent mismatch (a newer entry or a frozen
+example contradicts the ticket), or real risk (a protected path, a high tier, data loss, a
+security change).
+
+Unattended: park only for a class-I action, a high-tier run or a principle conflict. New scope,
+an intent mismatch or a spec contradiction: record the narrowest reading the same way and continue.
 
 ## Shape
 
-One question, a recommendation and the evidence. Nothing else.
+Park with `factory ask --action --cost --risk --default --yes-no --ticket <id> --session <session>`:
+it parks the run with these five lines as its question.
 
 ```text
-Question: <one decision the director can answer in a word or a line>
-Recommendation: <what you would do and why, in one or two lines>
-Evidence: <file:line, command output, intent entry id, tier reasons>
+Action and target: <one action, on one named thing>
+Cost and time cap: <USD, minutes, or "none">
+Risk and undo: <what can go wrong; how to reverse it, or "cannot be undone">
+Default if no answer: <what you do if no answer comes, and when>
+Yes or no: <one line the director answers>
 ```
 
-Never ask for more than one decision. Never ask the director to run a command; you run
-commands yourself, and when one is denied you change approach or state what is blocked.
+The default is your recommendation; one decision per question. Evidence (file:line, output,
+intent id, tier reasons) goes in the report. Never ask the director to run a command: a denied
+command means change approach or say what is blocked.
 
 ## Recording it
 
-Park only through a legal transition (ARCHITECTURE.md AD-8), always with `--question`:
+- From `intake`, `plan`, `build` or `integrate`: the `factory ask --ticket` above.
+- From `verify`: the kernel parks and writes the question; add your recommendation to the report.
+- From `ground`: advance to `plan` first.
 
-- From `intake`, `plan` or `build`:
-  `factory run advance <id> parked --session <session> --question "<the question>"`.
-- From `verify`: the kernel parks the run through `factory run verdict` and writes the
-  question itself. Add your recommendation in the report.
-- From `ground` or `integrate`: go to `plan` (integrate goes through `ground` first),
-  then park from `plan` as above, so the question is stored in the record.
-
-Release your claim after you park, so the session that gets the answer can claim the run.
-
-Then follow `report.md`. It reports the question and moves on with `factory next`; the
-parked run waits for the director.
-
-## After the answer
-
-Ground handles it: the run moves from `parked` to `ground` with
-`factory run advance <id> ground --session <session> --answer "<the decision>"`, or to `closed` when the
-director rejects the work.
+Release your claim, then follow `report.md`. The answer comes back through ground:
+`factory run advance <id> ground --session <session> --answer "<the decision>"`, or `closed`
+when the director rejects the work.

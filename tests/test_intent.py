@@ -91,6 +91,46 @@ def test_render_writes_file_and_is_deterministic(project: Path) -> None:
     assert (code, data["version"], Path(data["path"]) == target, target.read_text()) == (0, 3, True, first)
 
 
+def test_an_appended_entry_is_in_the_file_that_sessions_read(project: Path) -> None:
+    run_cli(project, "intent", "append", "--type", "decision", "--text", "Names are matched exactly as typed")
+    text = (project / ".factory" / "intent" / "INTENT.md").read_text()
+    assert "Names are matched exactly as typed" in text
+    run_cli(project, "intent", "render")
+    assert (project / ".factory" / "intent" / "INTENT.md").read_text() == text
+
+
+def test_the_words_can_come_on_standard_input_where_no_shell_reads_them(project: Path) -> None:
+    said = "Don't pad: `money()` prints cents,\nalways two digits\n"
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", "--source", "prompt", stdin=said)
+    entry = json.loads(_log(project).read_text().splitlines()[0])
+    assert (code, data["id"], entry["text"]) == (0, "I1", "Don't pad: `money()` prints cents, always two digits")
+
+
+def test_several_answers_in_one_call_are_an_entry_each(project: Path) -> None:
+    said = "- cancel: how late is free? Two days before\n- cancel: who gets the oven slot,\n  the next in line? Yes\n\n- shop list: a dash - inside stays\n"
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", "--source", "prompt", stdin=said)
+    texts = [json.loads(line)["text"] for line in _log(project).read_text().splitlines()]
+    assert (code, data) == (0, {"ids": ["I1", "I2", "I3"], "version": 3})
+    assert texts == ["cancel: how late is free? Two days before", "cancel: who gets the oven slot, the next in line? Yes", "shop list: a dash - inside stays"]
+
+
+def test_one_line_with_a_dash_is_one_entry_without_it(project: Path) -> None:
+    _, data, _ = run_cli(project, "intent", "append", "--type", "decision", stdin="- first come, first served\n")
+    assert (data["id"], json.loads(_log(project).read_text())["text"]) == ("I1", "first come, first served")
+
+
+def test_a_list_that_supersedes_an_entry_writes_nothing(project: Path) -> None:
+    _append(project)
+    before = _log(project).read_bytes()
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", "--supersedes", "I1", stdin="- one\n- two\n")
+    assert (code, data["error"]["code"], _log(project).read_bytes()) == (1, "invalid_text", before)
+
+
+def test_no_words_at_all_says_how_to_give_them(project: Path) -> None:
+    code, data, _ = run_cli(project, "intent", "append", "--type", "decision", stdin="")
+    assert (code, data["error"]["code"], "<<'TEXT'" in data["error"]["message"]) == (1, "invalid_text", True)
+
+
 def test_render_layout(project: Path) -> None:
     _append(project, kind="note", text="a note")
     _append(project, kind="principle", text="small diffs")
@@ -172,3 +212,18 @@ def test_lesson_entry_appends_and_renders_in_lessons(project: Path) -> None:
     text = (project / ".factory" / "intent" / "INTENT.md").read_text()
     section = text.split("## Lessons", 1)[1]
     assert "run the slow suite before verify" in section and "ask before renaming public APIs" in section
+
+
+def test_a_text_pasted_with_a_line_separator_does_not_break_the_log(project: Path) -> None:
+    pasted = "Never cap\N{LINE SEPARATOR}what the agent\N{NEXT LINE}decides."
+    _append(project, text=pasted)
+    code, data, _ = run_cli(project, "intent", "show")
+    assert (code, [entry["text"] for entry in data["active"]]) == (0, [pasted])
+
+
+def test_a_line_may_say_with_null_that_it_replaces_nothing(project: Path) -> None:
+    _append(project, text="First.")
+    path = _log(project)
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "supersedes": None}) + "\n", encoding="utf-8")
+    code, data, _ = run_cli(project, "intent", "show")
+    assert (code, [entry["text"] for entry in data["active"]]) == (0, ["First."])

@@ -1,54 +1,62 @@
 # Install
 
-Read this after `factory setup` runs (step 1).
+`factory setup` is idempotent; it only adds what is missing:
 
-## What the command does
+- `.factory/` with `intent/`, `tickets/`, `runs/`, `cache/`, an empty
+  `intent/log.jsonl`, a `.gitignore` (run records and locks, cache, autopilot's state; reruns
+  add missing lines) and `overrides.toml`, created once and never rewritten except its
+  `[checks]` table by `factory config set-checks`.
+- the permission profile and factory marketplace, merged into `.claude/settings.json`
+  without removing project entries, and recorded in `.factory/installed.json` under
+  `settings_added` so `factory repair` and `factory uninstall` are exact.
 
-`factory setup` is safe to run again. It only adds what is missing.
-
-- It creates `.factory/` with `intent/`, `tickets/`, `runs/`, `cache/`, an empty
-  `intent/log.jsonl`, a `.gitignore` for locks and cache, and `overrides.toml`.
-- It creates `overrides.toml` once and never rewrites it. The project owns that file;
-  only `factory config set-checks` rewrites its `[checks]` table.
-- It merges the permission profile and the factory marketplace into the project's
-  `.claude/settings.json`. It never removes the project's own entries.
-- It records exactly what it added in `.factory/installed.json` under `settings_added`,
-  so `factory repair` and `factory uninstall` can be exact.
-
-Its only flag is `--marketplace-repo OWNER/REPO`. Use it only when the director names a
-fork of the factory marketplace. Otherwise run it with no flags.
+Flags: `--commit` ("The commit", below), and `--marketplace-repo OWNER/REPO` when the director
+names a fork of the marketplace.
 
 ## Read the result
 
 It prints `{"created": [...], "merged": {...}}`.
 
-- `created`: paths it made. Name them for the director. An empty list means everything
-  already existed.
-- `merged.allow` and `merged.deny`: permission rules added this time. Give the count of
-  each and name a few examples. `references/permissions.md` explains the groups.
-- `merged.extraKnownMarketplaces`: the factory marketplace, added so Claude Code can find
-  the plugin for everyone who clones the project.
-- `merged.enabledPlugins`: the factory plugin, enabled for this project.
-- Empty lists and maps mean those entries were already present. Say "already set up".
+- `created`: name the paths.
+- `merged.allow` / `merged.deny`: rules added now; give each count and a few examples
+  (groups: `references/permissions.md`).
+- `merged.extraKnownMarketplaces`: the marketplace, so cloners find the plugin.
+  `merged.enabledPlugins`: the plugin, enabled here.
+- All empty -> say "already set up".
+- `trunk`: the branch the guard protects as the one this repository starts from. Always pass its
+  `note` on. When the director names another branch, set that one key in `overrides.toml` with
+  Edit before the commit, then run `factory setup` again and read `trunk`.
+- `pending_settings`: the sandbox write-protects `.claude/settings.json`. Write `content` to
+  `path` with the Write tool (or add `merge` with Edit), then run `factory setup` again to
+  record it. Edit denied: give the director `next_step` as the one step.
 
 ## When it refuses
 
 It prints `{"error": {"code", "message"}}` and exits 1.
 
-- `corrupt_config`: a settings or config file does not parse. Report the path and message
-  from `message`. Do not edit the file to guess a fix; follow `doctor-and-repair.md`,
+- `corrupt_config`: report the path and `message`; follow `doctor-and-repair.md`,
   "Faults that remain".
-- `unsafe_permission`: `overrides.toml` adds an allow rule that opens every Bash command.
-  Name the rule and recommend replacing it with exact commands; the file is the
-  director's.
-- `user_settings`: the project is the home directory, so its settings file is the
-  user-level one. Setup will not write it. Report that the factory needs a project folder.
-- Any other code: report the code and message, then run `factory doctor` to see the full
-  picture before you go on.
+- `unsafe_permission`: `overrides.toml` has an allow-all Bash rule. Name it, recommend
+  exact commands; the file is the director's.
+- `user_settings`: the project is the home directory. Report that the factory needs a
+  project folder.
+- Other code: report it, then run `factory doctor` before going on.
 
-## Tracked files
+## The commit
 
-After setup, these are meant to be committed with the project: `.factory/overrides.toml`,
-`.factory/installed.json`, `.factory/intent/`, `.factory/.gitignore` and
-`.claude/settings.json`. Mention this once. Do not commit them yourself unless the
-director asks.
+`.factory/overrides.toml`, `.factory/installed.json`, `.factory/intent/`, `.factory/.gitignore`
+and `.claude/settings.json` belong in git. Verify holds a change that touches the settings or the
+overrides for a person, so while they are uncommitted `factory begin` refuses
+(`setup_uncommitted`). `factory setup --commit` commits exactly these files as
+`chore(factory): set up`, also as the first commit of an empty repository, and again after
+`factory config set-checks`. Say which branch it is on and that nothing was pushed.
+
+- `committed.files` empty: already committed, or ignored by git. A change to these files inside a
+  run is the director's to approve; do not work around that.
+- `no_commit`: the project's own files are in no commit yet. Ask the director to commit the project
+  as it is, then run it again.
+- `not_setups`: the named file also holds the director's own uncommitted lines. Show them and ask
+  the director to commit that file; do not take their lines out.
+- `git_failed`: a commit hook, a missing git identity, or a repository git does not work in, such
+  as one of another user. Report its message.
+- `attended_only`: an unattended session cannot do this.

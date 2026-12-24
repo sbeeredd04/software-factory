@@ -1,11 +1,14 @@
 """`factory land`: merge a verified lane into the integration branch; done means landed.
 
 Approved by the director, 2026-12-13 (ARCHITECTURE.md AD-8). A run verified in a lane (AD-4) leaves integrate only
-through land. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
+through land. Any other run ends another way (ending.py), and land refuses and names it: into the branch a repository
+starts from the kernel merges nothing (unmerged.lands), and a spike has nothing to land. Land takes the lane's committed head and merges it with --no-ff --no-commit in the
 worktree that has the integration branch checked out (normally the main checkout), so the merged
 tree is checked before the branch moves. The check is the T1 set on the merged tree (every done
 ticket's frozen examples and this ticket's own) plus the tests of every mapped feature the merge
-touches (AD-17), a red one run again on the tip before the merge. All green: the merge commit is
+touches (AD-17), a red one run again on the tip before the merge. These runs happen under the watch of
+leftovers.py, so what the tests write in that checkout is put back before the merge is committed or
+aborted, and a file they make there is noted and stops no later landing. All green: the merge commit is
 made, a `landed` event names it, and the run moves through report to done. A conflict aborts
 the merge and parks the run with the conflicting files. A red check aborts it and sends the run
 back to build as a failed verify would (attempts +1, parked when the budget is spent).
@@ -13,6 +16,12 @@ back to build as a failed verify would (attempts +1, parked when the budget is s
 One lock in the shared state serializes lands, and a run is marked done before the lock is
 released, so the next land's T1 set already holds it. A journal names the merge in flight: the
 next land aborts a merge that a killed land left behind, and refuses one that land did not start.
+
+Unattended landing is remote-only (land_approve.remote_only): a local land of such a run merges
+nothing. With a remote it refuses (remote_required) so the merge goes through the pull request and
+branch protection (remote.py), and a local merge of the lane does not count; with none it records
+merge-ready, and only the director's merge commit then lands it, as landed externally. Any other run
+whose lane head the integration branch already holds lands as landed externally too.
 """
 
 from __future__ import annotations
@@ -21,10 +30,14 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import config, fair_base, feature_select, regress, runs, tickets, trailers, verify_run
-from factory_cli.common import Context, FactoryError, file_lock, read_json, write_json
+from factory_cli import (
+    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, land_approve, leftovers, queue_local, regress,
+    remote, runs, status_line, tickets, trailers, unmerged, verify_run,
+)
+from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
 
+KERNEL_STATE = (".factory/authority.toml", *(f".factory/{name}" for name in LIVE))  # the director's grants, and the kernel's own
 LOCK = "land.lock"
 JOURNAL = "land.json"
 
@@ -63,24 +76,25 @@ def _abort(where: Path, check: bool = True) -> None:
 
 
 def _dirty(where: Path) -> list[str]:
-    """Changed or untracked paths outside .factory/ (the factory's own state is not the change)."""
-    out = _git(where, "status", "--porcelain", "--untracked-files=all").stdout
-    paths = [line[3:] for line in out.splitlines() if len(line) > 3]
-    return [path for path in paths if not path.strip('"').startswith(".factory/")]
+    """What the tree holds and HEAD does not, outside .factory/ and named from the checkout as everywhere else: edits,
+    and the untracked files a change can contain (untracked.py)."""
+    return fair_base.changed_paths(where, "HEAD")
 
 
 def integration_checkout(ctx: Context, into: str) -> Path:
-    """The worktree that has the integration branch checked out."""
-    for block in _git(ctx.project, "worktree", "list", "--porcelain").stdout.split("\n\n"):
-        lines = block.splitlines()
-        if lines and lines[0].startswith("worktree ") and f"branch refs/heads/{into}" in lines:
-            return Path(lines[0][len("worktree "):]).resolve()
-    raise FactoryError("no_integration_checkout",
-                       f"no worktree has {into} checked out; switch the main checkout to {into}, then land again")
+    """The project in the worktree that has the integration branch checked out. Where none has, the step that works from
+    here: the main checkout can be switched only while the run's branch is in a lane, not while it holds that branch itself."""
+    for place, branch in worktrees(ctx.project):
+        if branch == into:
+            return place
+    add = f"open a worktree of it (git worktree add <path> {into})"
+    step = f"switch the main checkout to {into} when no other session works there, else {add}" if ctx.lane else add
+    raise FactoryError("no_integration_checkout", f"no worktree has {into} checked out, and land merges in one: {step}, then land again")
 
 
-def _prepare(ctx: Context, ticket: str, session: str) -> dict:
-    """Refuse before any merge unless the run is in integrate and the lane's change is committed."""
+def _prepare(ctx: Context, ticket: str, session: str, merges: bool = True) -> dict:
+    """Refuse before any merge unless the run is in integrate and the lane's change is committed. merges: a local merge is
+    asked for, which needs the integration branch checked out in one place and the run's branch in another."""
     record = runs.load(ctx, ticket)
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
@@ -88,24 +102,56 @@ def _prepare(ctx: Context, ticket: str, session: str) -> dict:
     if record["phase"] != "integrate":
         raise FactoryError("wrong_phase",
                            f"run '{ticket}' is in {record['phase']}; factory land runs after verify passes (phase integrate)")
-    into = str(config.load(ctx)["run"]["integration_branch"])
-    target = integration_checkout(ctx, into)
-    if target == ctx.project.resolve():
-        raise FactoryError("not_a_lane", f"this checkout has {into} checked out; run factory land in the lane "
-                           "that holds the run's branch")
-    branch = _out(ctx.project, "branch", "--show-current")
-    if branch != record.get("branch"):
-        raise FactoryError("wrong_branch", f"this lane is on '{branch or 'a detached HEAD'}', "
-                           f"not the run's branch '{record.get('branch')}'")
+    if ending.spike(ctx, ticket):
+        raise FactoryError("nothing_to_land", f"'{ticket}' is a spike, so there is nothing to land: "
+                           f"{ending.advice(ctx, record, session)}")
+    into, tip = unmerged.into(ctx)
+    branch = unmerged.checked_out(ctx)
+    if merges:
+        _refuse_other_end(ctx, record, session, into)
+    if merges and branch == into != record.get("branch"):  # a switch would take the integration branch out of its checkout
+        raise FactoryError("not_a_lane", f"this checkout has {into} checked out, where land merges, so the run's branch needs a "
+                           f"checkout of its own: {runs.lane_step(ctx, ticket, session)}, then factory land {ticket} --session "
+                           f"{session}")
+    unmerged.require_branch(ctx, record)  # which branch, where it is, and the step that works from here
+    fair_base.recover(ctx)  # else the files a killed base run left at the base look like uncommitted work
     dirty = _dirty(ctx.project)
     if dirty:
         raise FactoryError("lane_dirty", f"commit the change in the lane before landing; uncommitted: {', '.join(dirty[:5])}")
+    ignored.refuse(ctx, record, session)  # code the change imports and git ignores is in no commit either
     head = _out(ctx.project, "rev-parse", "HEAD")
     if _ancestor(ctx.project, head, str(record["base_sha"])):
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
-    return {"into": into, "target": target, "branch": branch, "head": head,
+    _refuse_kernel_state(ctx, record, tip or into, head)  # the tip: the branch may be on the remote only
+    bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
+    findings.refuse_open(record)
+    assume.refuse_struck(record)
+    return {"binding": bound, "into": into, "branch": branch, "head": head,
             "trailers": trailers.lines(ctx, record, head)}
+
+
+def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> None:
+    """Refuse a lane that would bring a change of the director's grants, kernel state or another run's record into the
+    integration branch, when this run made it or a verified one that it builds on. What into lacks and another shared branch
+    holds, such as the one the lane was cut from, is not the lane's. A commit made on the run's branch before begin is, so
+    the change starts where the branch left the shared ones."""
+    lane, own = ctx.project, f".factory/runs/{record['ticket']}.json"
+    brought = git_names(lane, "diff", "--name-only", "--no-renames", "-z", f"{into}...{head}")
+    hits = [path for path in brought if path.startswith(KERNEL_STATE) and path != own]
+    if not hits:
+        return
+    below = [(runs.load(ctx, held["ticket"]) or {}, held["branch"]) for held in unmerged.held(ctx, record["ticket"], head)]
+    made: set[str] = set()
+    for run, tip in ((record, head), *below):
+        fork = _git(lane, "merge-base", into, tip, check=False).stdout.strip() or run["base_sha"]
+        start = unmerged.own_start(ctx, {**run, "base_sha": fork}, tip)
+        made.update(git_names(lane, "diff", "--name-only", "--no-renames", "-z", start, tip))
+    hits = [path for path in hits if path in made]
+    if hits:
+        raise FactoryError("kernel_state_in_lane", (
+            f"the lane's commits change files that are the director's or the kernel's: {', '.join(hits[:5])}; "
+            f"take those changes out of the lane's commits, then run factory verify {record['ticket']} and land again"))
 
 
 def _recover(ctx: Context, target: Path) -> str | None:
@@ -124,8 +170,11 @@ def _recover(ctx: Context, target: Path) -> str | None:
     return aborted
 
 
-def _require_clean(target: Path, into: str) -> None:
-    dirty = _dirty(target)
+def _require_clean(ctx: Context, target: Path, into: str) -> None:
+    queue_dir = str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
+    # the local queue's status write-back edits ticket files directly in the queue folder; only
+    # those are exempt, and git merge still refuses on its own if a lane changes one of them
+    dirty = [path for path in _dirty(target) if not queue_local.exempt(ctx, queue_dir, path)]
     staged = _git(target, "diff", "--cached", "--quiet", check=False).returncode != 0
     if dirty or staged:
         listed = ", ".join(dirty[:5]) or "staged changes"
@@ -134,37 +183,46 @@ def _require_clean(target: Path, into: str) -> None:
 
 
 def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
-    """T1 on the merged tree, this ticket included, then the affected features (AD-17)."""
-    active, _pending = regress.partition(tctx, exclude=(ticket,))
-    if (tickets.ticket_dir(tctx, ticket) / tickets.LOCK_NAME).is_file():
-        active.append(ticket)
-    bad = regress.mismatched(tctx, active)
+    """T1 on the merged tree, this ticket included, then the affected features (AD-17) and the whole suite when it is quick."""
+    active, pending = regress.partition(tctx, exclude=(ticket,))
+    own = [ticket] if (tickets.ticket_dir(tctx, ticket) / tickets.LOCK_NAME).is_file() else []
+    bad = regress.mismatched(tctx, active + pending + own)
     if bad:
         return [item("regress-lock", "factory regress", "fail", "; ".join(bad))]
-    evidence = regress.run_cases(tctx, active, min(verify_run.EXAMPLE_TIMEOUT, timeout))
-    return evidence + feature_select.verify_evidence(tctx, verify_run._Base(tctx, ticket, tip), timeout)
+    base, limit = verify_run._Base(tctx, ticket, tip), min(verify_run.EXAMPLE_TIMEOUT, timeout)
+    evidence = regress.run_cases(tctx, active, limit, base, pending) + regress.run_cases(tctx, own, limit)  # its own must hold
+    evidence += feature_select.verify_evidence(tctx, base, timeout)
+    return evidence + (verify_run._quick_suite(tctx, base, timeout, {}) if verify_run._outcome(evidence) == "pass" else [])
 
 
 def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeout: int) -> dict:
     """Merge without committing, check the merged tree, then commit or abort."""
     target, head = plan["target"], plan["head"]
+    tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
+    leftovers.make_room(tctx, head)
     merged = _git(target, "merge", "--no-ff", "--no-commit", head, check=False)
     if _merge_head(target) != head:
         raise FactoryError("merge_refused", f"git merge refused in {target}: {(merged.stderr or merged.stdout).strip()}")
-    conflicts = _out(target, "diff", "--name-only", "--diff-filter=U").splitlines()
+    conflicts = git_names(target, "diff", "--name-only", "-z", "--diff-filter=U")
     if merged.returncode != 0 or conflicts:
         _abort(target)
-        question = (f"Landing {ticket} on {plan['into']} conflicts in {', '.join(conflicts) or 'the merge'}. "
-                    f"Merge {plan['into']} into {plan['branch']} and resolve it, or rescope; then resume the run.")
+        question = ask.render(
+            f"merge {plan['into']} into {plan['branch']} and resolve the conflict in "
+            f"{', '.join(conflicts) or 'the merge'}, then land {ticket} again",
+            "none", f"{plan['into']} is untouched; the resolution is one more commit on {plan['branch']}",
+            f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
-    tctx = Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent)
-    evidence = _checks(tctx, ticket, tip, timeout)
+    evidence: list[dict] = []
+    with leftovers.watched(tctx, evidence):  # what the checks change there is put back before the merge ends, either way
+        evidence.extend(_checks(tctx, ticket, tip, timeout))
     outcome = verify_run._outcome(evidence)
     if outcome != "pass":
         _abort(target)
         runs.land_failed(ctx, ticket, session, outcome, {"evidence": evidence, "into": plan["into"], "tip": tip})
         return {"landed": False, "conflicts": [], "evidence": evidence}
+    runs._check_session(ctx, ticket, session, own=True)  # the checks ran long: another session may have taken the run over
+    assume.refuse_struck(runs.load(ctx, ticket) or {})  # the director may have struck a line meanwhile
     body = "\n".join(plan["trailers"])
     subject = f"Merge {plan['branch']} ({ticket}) into {plan['into']}"
     committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)
@@ -176,9 +234,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
 
 def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeout: int) -> dict:
     target, head = plan["target"], plan["head"]
-    if _ancestor(target, head, tip):
-        return {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
-    _require_clean(target, plan["into"])
+    _require_clean(ctx, target, plan["into"])
     journal = ctx.state / "cache" / JOURNAL
     write_json(journal, {"schema": 1, "ticket": ticket, "lane_head": head, "into": plan["into"], "tip": tip})
     try:
@@ -188,39 +244,90 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
             _abort(target, check=False)
         raise
     finally:
-        journal.unlink(missing_ok=True)
+        if _merge_head(target) != head:  # else the next land finds the merge and knows it for its own
+            journal.unlink(missing_ok=True)
 
 
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:
-    detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"],
-              "already": bool(result.get("already")), "checks": len(result["evidence"])}
+    detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
+              "already": bool(result.get("already")), "checks": len(result["evidence"]),
+              "approved": bool(plan.get("approved")), "external": bool(plan.get("external")), "pr": plan.get("pr")}
     runs.log_event(ctx, ticket, session, "landed", detail)
     runs.advance(ctx, ticket, "report", session, f"landed on {plan['into']}", None)
     runs.advance(ctx, ticket, "done", session, "landed", None)
     runs.release(ctx, ticket, session)
+    land_approve.clear(ctx, ticket)
+
+
+def _refuse_other_end(ctx: Context, record: dict, session: str, into: str) -> None:
+    """Refuse a run that does not end in a local merge, and name the command that ends it (ending.py)."""
+    if ending.step(ctx, record) == ending.LAND:
+        return
+    ticket, advice = record["ticket"], ending.advice(ctx, record, session)
+    if land_approve.remote_only(ctx, ticket) and land_approve.has_remote(ctx):  # a local merge of the lane does not count either
+        raise FactoryError("remote_required", f"run '{ticket}' is unattended, or autopilot has a marked session, "
+                           f"so it lands only through a pull request: {advice}")
+    if not unmerged.lands(ctx):
+        why = ending.only_here(ctx) or "this project has no integration branch"
+        raise FactoryError("no_integration_branch", f"{why}. The kernel merges nothing into '{into}', the branch the repository "
+                           f"starts from: {advice}")
+    raise FactoryError("not_a_lane", f"run '{ticket}' was not verified in a lane, and land merges only lanes: {advice}")
 
 
 def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None) -> dict:
     """Merge the lane, check the merged tree, and only then mark the run done."""
     ticket = runs._check_ticket(ticket)
+    ignored = config.ignored_integration_branch(ctx)
+    if ignored:
+        raise FactoryError("integration_branch_ignored", (
+            f"overrides.toml sets run.integration_branch = '{ignored}', but only the director's .factory/authority.toml "
+            f"sets it, so land would merge into '{config.integration_branch(ctx)}' instead; park the run with the "
+            "mismatch as its question"))
+    unmerged.into(ctx)  # refused while the director's file cannot be read
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
+    external = land_approve.contained(ctx, plan["head"], plan["into"])
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    target = plan["target"]
+    if not external and land_approve.remote_only(ctx, ticket):  # no remote here: the director merges the lane
+        return _merge_ready(ctx, ticket, session, plan)
+    plan.update(approved=land_approve.approved(ctx, ticket, plan["head"]), external=external)
     with file_lock(ctx.state / "cache" / LOCK):
-        fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
-        recovered = _recover(ctx, target)
-        tip = _out(target, "rev-parse", "HEAD")
-        result = _attempt(ctx, ticket, session, plan, tip, timeout)
+        if external:  # nothing to merge, so no checkout to merge in
+            recovered, tip = None, _out(ctx.project, "rev-parse", f"refs/heads/{plan['into']}")
+            result = {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
+        else:
+            target = plan["target"] = integration_checkout(ctx, plan["into"])
+            fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
+            recovered = _recover(ctx, target)
+            tip = _out(target, "rev-parse", "HEAD")
+            with status_line.carried(target):  # the lane may bring one for the same ticket
+                result = _attempt(ctx, ticket, session, plan, tip, timeout)
         if result["landed"]:
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}
     return {
         "next_step": _next_step(record.get("phase"), plan, ticket, session), "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
-        "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"],
+        "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
         "conflicts": result["conflicts"], "question": record.get("question"), "recovered": recovered,
         "trailers": plan["trailers"], "evidence": result["evidence"],
+    }
+
+
+def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
+    """A remote-only run in a project with no remote: record merge-ready, release, leave the run in integrate
+    for the director's merge commit (land then records it as landed externally)."""
+    runs.log_event(ctx, ticket, session, "merge_ready", {"into": plan["into"], "lane_head": plan["head"],
+                                                         "binding": plan["binding"]})
+    runs.release(ctx, ticket, session)
+    return {
+        "next_step": (f"merge-ready: unattended landing is remote-only and this project has no remote, so {ticket} "
+                      f"waits in integrate for the director's merge commit; for a queue ticket run factory queue status {ticket} "
+                      f"merge-ready --session {session}, then factory next"),
+        "ticket": ticket, "session": session, "landed": False, "merge_ready": True, "phase": "integrate",
+        "into": plan["into"], "merge": None, "tip_before": _out(ctx.project, "rev-parse", f"refs/heads/{plan['into']}"),
+        "lane_head": plan["head"], "binding": plan["binding"], "conflicts": [], "question": None,
+        "recovered": None, "trailers": plan["trailers"], "evidence": [],
     }
 
 
@@ -234,16 +341,27 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str) -> str:
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.approve:
+        return land_approve.handle(args, ctx)
+    if args.remote:
+        return remote.land(ctx, args.ticket, args.session)
     return land(ctx, args.ticket, args.session, args.timeout)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `land ID --session S [--timeout N]`."""
+    """Add `land ID --session S [--remote] [--timeout N]` and `land ID --approve`."""
     parser = sub.add_parser(
-        "land",
+        "land", allow_abbrev=False,
         help="merge a verified lane into the integration branch, check the merged tree, then mark the run done",
     )
     parser.add_argument("ticket", help="ticket id")
-    parser.add_argument("--session", required=True, help="the claiming session id")
+    who = parser.add_mutually_exclusive_group(required=True)
+    who.add_argument("--session", help="the claiming session id")
+    who.add_argument("--approve", action="store_true",
+                     help="the director's step: approve the merge of the lane head a run stopped at merge-ready "
+                          "with; refused in an unattended session, without a terminal, and while autopilot is active")
+    parser.add_argument("--remote", action="store_true",
+                        help="land through a pull request: push the lane, open the pull request, merge it only "
+                             "when factory/verify is green; the only way an unattended run merges")
     parser.add_argument("--timeout", type=int, help="seconds for each feature test; default checks.timeout_seconds")
     parser.set_defaults(func=_handle)

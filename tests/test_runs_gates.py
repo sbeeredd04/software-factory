@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CLI
+from conftest import CLI, RED
 from test_runs import EXPECTED, LATER, S, T, advance, record_file, start, verdict
 
 
 def make_examples(project: Path) -> Path:
     examples = project / ".factory" / "tickets" / T / "examples"
     examples.mkdir(parents=True, exist_ok=True)
-    (examples / "accept-basic.md").write_text("given a, expect b\n", encoding="utf-8")
-    (examples / "reject-empty.md").write_text("given nothing, refuse\n", encoding="utf-8")
+    (examples / "accept-basic.md").write_text(RED, encoding="utf-8")
+    (examples / "reject-empty.md").write_text(RED, encoding="utf-8")
     return examples
 
 
@@ -163,6 +163,18 @@ def test_empty_answer_refused(cli, project):
     ok(advance(cli, project, "parked"))
     code, data, _ = cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "  ")
     assert code == 1 and data["error"]["code"] == "invalid_answer"
+
+
+@pytest.mark.parametrize("extra", [("--answer", "Approved"), ("--max-attempts", "9")])
+def test_an_unattended_session_cannot_answer_its_own_question(cli, project, extra):
+    start(cli, project)
+    raise_high(cli, project)
+    ok(advance(cli, project, "plan"))
+    ok(advance(cli, project, "parked"))
+    alone = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "alone"}
+    code, data, _ = cli(project, "run", "advance", T, "ground", "--session", S, *extra, env=alone)
+    assert code == 1 and data["error"]["code"] == "attended_only"
+    assert ok(cli(project, "run", "show", T))["phase"] == "parked"
 
 
 # ---------- a new budget after a budget park ----------

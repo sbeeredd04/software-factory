@@ -1,8 +1,10 @@
 """Frozen acceptance examples (ARCHITECTURE.md AD-7): freeze, verify-lock, and the guard's path test.
 
 A ticket lives at .factory/tickets/<id>/ with examples/ and, once frozen, examples.lock
-shaped {"schema": 1, "files": {"<relpath>": "<sha256>"}}. Paths in the lock are relative
-to the ticket directory, POSIX style, for example "examples/accept-basic.md".
+shaped {"schema": 1, "kind": "feature", "files": {"<relpath>": "<sha256>"}}. Paths in the lock are
+relative to the ticket directory, POSIX style, for example "examples/accept-basic.md". "red_at_freeze"
+keeps how each example failed in freeze's trial run; a spike is judged by it. "kind" is the ticket's
+at the freeze: it says how verify judges the examples, whatever ticket.md says later.
 
 ticket.md frontmatter may carry `kind: feature|bug|refactor|spike` (default feature) and
 `after: [id, ...]`, the tickets whose runs must be done first (ARCHITECTURE.md AD-5, AD-16).
@@ -16,9 +18,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from factory_cli import runs
+from factory_cli import binding, runs
 from factory_cli.context import parse_frontmatter
-from factory_cli.common import Context, FactoryError, read_json, write_json
+from factory_cli.common import Context, FactoryError, read_json, shown, write_json
 
 LOCK_NAME = "examples.lock"
 EXAMPLES = "examples"
@@ -60,6 +62,26 @@ def lock_path(ctx: Context, ticket: str) -> Path:
     return ticket_dir(ctx, ticket) / LOCK_NAME
 
 
+def lock_id(ctx: Context, ticket: str) -> str | None:
+    """What names the lock in this tree: a digest of examples.lock. None when the ticket is not frozen here."""
+    path = lock_path(ctx, ticket)
+    return _sha256(path) if path.is_file() else None
+
+
+def require_lock(ctx: Context, record: dict) -> None:
+    """Refuse to judge a run while the tree lacks the lock its examples were frozen with (binding.judged_by): put away,
+    left on another branch or deleted, the ticket would pass for one that was never frozen."""
+    ticket = record["ticket"]
+    held, here = binding.judged_by(record), lock_id(ctx, ticket)
+    if held in (None, here):
+        return
+    what = "is not in this tree" if here is None else "in this tree is another one"
+    raise FactoryError("ticket_missing", f"run '{ticket}' is judged by the examples that were frozen for it, and their {LOCK_NAME} "
+                       f"{what}. Bring {shown(ctx, ticket_dir(ctx, ticket))} back as it was frozen, out of the stash it was put "
+                       "into (git stash list) or from the branch or copy that has it, then run the command again. If nothing has "
+                       "it any more, park the run with that as its question. Nothing was judged and no attempt is spent")
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -83,6 +105,38 @@ def hash_examples(base: Path) -> dict[str, str]:
     }
 
 
+def is_example(path: Path) -> bool:
+    """accept-*, reject-*, accept_* or reject_*; NO_REJECT.md and helper files are not examples."""
+    return path.name.startswith(("accept-", "reject-", "accept_", "reject_"))
+
+
+def cases(ctx: Context, ticket: str) -> list[Path]:
+    """The examples that freeze, verify and regress run. A helper beside them is locked with them and never run alone."""
+    base = ticket_dir(ctx, ticket)
+    return [base / rel for rel in sorted(hash_examples(base)) if is_example(base / rel)]
+
+
+def _locked(ctx: Context, ticket: str, key: str) -> Any:
+    path = lock_path(ctx, ticket)
+    lock = read_json(path) if path.is_file() else None
+    return lock.get(key) if isinstance(lock, dict) else None
+
+
+def red_at_freeze(ctx: Context, ticket: str) -> dict[str, str]:
+    """How each example failed when it was frozen, by its path in the ticket; empty for a lock that did not keep it."""
+    found = _locked(ctx, ticket, "red_at_freeze")
+    return found if isinstance(found, dict) else {}
+
+
+def judged_as(ctx: Context, ticket: str) -> str | None:
+    """The kind that says how the ticket's work is judged: the one its examples were frozen with, since ticket.md stays open to
+    edits; else, and for a lock that did not keep it, the one in ticket.md. None when that cannot be read."""
+    try:
+        return _locked(ctx, ticket, "kind") or meta(ctx, ticket)["kind"]
+    except FactoryError:
+        return None
+
+
 def _check_cases(ticket: str, files: dict[str, str]) -> None:
     names = [Path(rel).name for rel in files]
     if not any(name.startswith("accept-") for name in names):
@@ -96,24 +150,18 @@ def _check_cases(ticket: str, files: dict[str, str]) -> None:
         )
 
 
-def _load_run(ctx: Context, ticket: str) -> dict[str, Any] | None:
-    loader = getattr(runs, "load", None)
-    if loader is not None:
-        return loader(ctx, ticket)
-    path = ctx.state / "runs" / f"{ticket}.json"
-    return read_json(path) if path.is_file() else None
-
-
 def _check_refreeze(ctx: Context, ticket: str) -> None:
-    if not lock_path(ctx, ticket).exists():
-        return
-    record = _load_run(ctx, ticket)
+    record = runs.load(ctx, ticket)
     if record is None or record.get("phase") == "intake":
+        return
+    require_lock(ctx, record)  # frozen for this run, and that lock is out of the tree: no other one takes its place
+    if not lock_path(ctx, ticket).exists():
         return
     raise FactoryError(
         "already_frozen",
         f"ticket {ticket} is frozen and its run is in phase {record.get('phase')!r}; "
-        "changing examples takes a new intent entry and a new intake",
+        "changing examples takes a new intent entry and a new intake, or, before the first change to the code, factory freeze "
+        f"{ticket} --undo",
     )
 
 
@@ -157,11 +205,12 @@ def show(ctx: Context, ticket: str) -> dict[str, Any]:
     """The ticket's kind, after and whether it is frozen."""
     if not ticket_dir(ctx, ticket).is_dir():
         raise FactoryError("not_found", f"ticket {ticket} has no directory under .factory/tickets/")
-    return {"ticket": ticket, **meta(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
+    said = meta(ctx, ticket)
+    return {"ticket": ticket, **said, "kind": judged_as(ctx, ticket), "frozen": lock_path(ctx, ticket).is_file()}
 
 
-def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
-    """Hash examples/ and write examples.lock. Refuses an invalid kind or after."""
+def freezable(ctx: Context, ticket: str) -> dict[str, str]:
+    """The hashes to freeze. Refuses an invalid kind or after, a missing example and a run that is past intake."""
     base = ticket_dir(ctx, ticket)
     meta(ctx, ticket)
     if not (base / EXAMPLES).is_dir():
@@ -169,7 +218,18 @@ def freeze(ctx: Context, ticket: str) -> dict[str, Any]:
     files = hash_examples(base)
     _check_cases(ticket, files)
     _check_refreeze(ctx, ticket)
-    write_json(base / LOCK_NAME, {"schema": LOCK_SCHEMA, "files": files})
+    return files
+
+
+def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict[str, Any]:
+    """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed.
+    A run that exists notes the lock it is judged by from here on; one that begins later notes it then (runs.create)."""
+    files = freezable(ctx, ticket)
+    seen = {} if red is None else {"red_at_freeze": red}
+    kind = meta(ctx, ticket)["kind"]
+    write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "kind": kind, "files": files, **seen})
+    if runs.load(ctx, ticket) is not None:
+        runs.note(ctx, ticket, binding.FROZEN, {"lock": lock_id(ctx, ticket)})
     return {"ticket": ticket, "files": files}
 
 
@@ -218,10 +278,6 @@ def frozen_ticket_for(ctx: Context, path: str | Path) -> str | None:
     return None
 
 
-def _cmd_freeze(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
-    return freeze(ctx, args.ticket)
-
-
 def _cmd_verify_lock(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     return verify(ctx, args.ticket)
 
@@ -231,15 +287,12 @@ def _cmd_ticket_show(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add freeze, verify-lock and ticket show."""
+    """Add verify-lock and ticket show; freeze_check.py adds freeze."""
     ticket_p = sub.add_parser("ticket", help="read a ticket's frontmatter")
     ticket_sub = ticket_p.add_subparsers(dest="ticket_command", required=True)
     show_p = ticket_sub.add_parser("show", help="print a ticket's kind, after and frozen state")
     show_p.add_argument("ticket")
     show_p.set_defaults(func=_cmd_ticket_show)
-    freeze_p = sub.add_parser("freeze", help="hash a ticket's examples into examples.lock")
-    freeze_p.add_argument("ticket")
-    freeze_p.set_defaults(func=_cmd_freeze)
     verify_p = sub.add_parser("verify-lock", help="check a ticket's examples against examples.lock")
     verify_p.add_argument("ticket")
     verify_p.set_defaults(func=_cmd_verify_lock)

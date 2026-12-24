@@ -5,6 +5,7 @@
     "allow": [
       "Bash(date -u +%Y%m%dT%H%M%SZ)",
       "Bash(factory *)",
+      "Edit(/.factory/audit/drafts/**)",
       "Bash(git status *)",
       "Bash(git status)",
       "Bash(git diff *)",

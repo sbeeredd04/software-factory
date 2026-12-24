@@ -35,7 +35,9 @@ in the skill's review notes instead of assuming.
 
 - A skill does one thing a developer can name in a sentence.
 - If the description needs "and" to join two unrelated jobs, split the skill.
-- Routing between skills belongs to `factory:start` (AD-14), not to each skill.
+- Routing between skills belongs to `factory:start` (AD-14), not to each skill. Pending director
+  sign-off: `factory:help` also routes plain asks, and hands every build ask to `factory:start`
+  unchanged (AD-14 amendment).
 
 ### 2. Frontmatter
 
@@ -50,8 +52,9 @@ in the skill's review notes instead of assuming.
   paid on every request.
 - Name the cases where the skill should not fire when another skill is easy to confuse with
   it ("Not for ...").
-- `allowed-tools` is as narrow as the job allows. Grant `Bash(factory *)` for factory
-  commands, never bare `Bash`.
+- `allowed-tools` pre-approves the listed tools while the skill runs; it does not restrict
+  the others (use `disallowed-tools` for that). List only what the job needs: `Bash(factory *)`
+  for factory commands, never bare `Bash`.
 
 ### 3. Size and routing
 
@@ -162,7 +165,7 @@ The reviewer did not write the skill. Tick each item or send it back with the it
 8. Every factory state change goes through a `factory` command.
 9. Nothing tells the agent to ask the director to run a command.
 10. Every deny or stop message says what to do instead.
-11. `allowed-tools` grants only what the job needs.
+11. `allowed-tools` pre-approves only what the job needs; `disallowed-tools` removes what it must not use.
 12. The prose is plain, second person, with no emojis, marketing words or filler.
 13. Eval cases exist: a positive trigger, a negative trigger and a behaviour case.
 14. No personal names, emails, home paths or credentials appear anywhere in the skill.

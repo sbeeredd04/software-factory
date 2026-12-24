@@ -59,7 +59,7 @@ def test_parametrised_ids_red_on_the_base_with_a_space_and_a_dollar_stay_inconcl
     assert (test["result"], test["detail"].startswith("fails on the base too (base exit 1, change exit 1)")) == ("inconclusive", True)
 
 
-def test_by_default_a_red_test_unrelated_to_the_change_does_not_run(project: Path, cli):
+def test_a_red_test_unrelated_to_the_change_is_not_among_the_related_ones(project: Path, cli):
     files = {"app.py": "VALUE = 1\n", "tests/test_legacy.py": "def test_legacy():\n    assert False\n"}
     test = _verify(project, cli, files, {"app.py": "VALUE = 2\n", "tests/test_value.py": VALUE_TEST})
     assert (test["result"], test["command"]) == ("skipped", "")

@@ -20,4 +20,4 @@ def test_a_skill_ends_each_ticket_by_asking_factory_next(skill: str):
 def test_seal_done_no_longer_tells_the_loop_to_stop():
     report = (PLUGIN / "skills" / "loop" / "references" / "report.md").read_text(encoding="utf-8")
     assert "do not integrate, push, or run `factory next`" not in report
-    assert "Next ticket" in report.split("## 1.")[0]
+    assert "loop step 6, Continue" in report.split("## 1.")[0]

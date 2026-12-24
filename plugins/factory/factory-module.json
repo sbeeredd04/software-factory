@@ -10,11 +10,16 @@
       "skills/loop",
       "skills/principles",
       "skills/stack",
-      "skills/improve"
+      "skills/improve",
+      "skills/help",
+      "skills/audit"
     ],
     "agents": [
       "agents/verifier.md",
-      "agents/reviewer.md"
+      "agents/reviewer.md",
+      "agents/limits.md",
+      "agents/stand-in.md",
+      "agents/ahead.md"
     ],
     "hooks": [
       "hooks/hooks.json"

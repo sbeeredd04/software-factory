@@ -2,17 +2,22 @@
 
 Each line of .factory/intent/log.jsonl is one entry. Lines are never edited:
 a change appends an entry that supersedes earlier ones. The version is the
-line count. INTENT.md is rendered from the log and never edited by hand.
+line count. INTENT.md is rendered from the log and never edited by hand. An id
+is an entry's own once a commit holds it: until then a switch to a branch whose
+log has grown too gives it the next one there (carried).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import IO, Any
 
-from factory_cli.common import Context, FactoryError, atomic_write, now
+from factory_cli.common import Context, FactoryError, atomic_write, given, now
 
 try:
     import fcntl
@@ -46,7 +51,8 @@ def render_path(ctx: Context) -> Path:
 def _parse(text: str, path: Path) -> list[dict]:
     """Parse log text into entries; any bad line raises corrupt_json naming it."""
     entries: list[dict] = []
-    for number, line in enumerate(text.splitlines(), start=1):
+    lines = text.removesuffix("\n").split("\n") if text else []  # splitlines() also ends a line inside a pasted text
+    for number, line in enumerate(lines, start=1):
         try:
             entry = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -72,7 +78,7 @@ def version(ctx: Context) -> int:
 
 def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
     """Split entries that no later entry supersedes into (active, pending)."""
-    gone = {old for entry in entries for old in entry.get("supersedes", [])}
+    gone = {old for entry in entries for old in entry.get("supersedes") or []}
     live = [entry for entry in entries if entry["id"] not in gone]
     active = [entry for entry in live if entry.get("status") != "pending"]
     pending = [entry for entry in live if entry.get("status") == "pending"]
@@ -90,7 +96,8 @@ def _check_new(entries: list[dict], kind: str, text: str, source: str, supersede
     if source not in SOURCES:
         raise FactoryError("invalid_source", f"source must be one of {', '.join(SOURCES)}; got {source!r}")
     if not text.strip():
-        raise FactoryError("invalid_text", "text must not be empty")
+        raise FactoryError("invalid_text", "text must not be empty; give it on standard input: factory intent append --type "
+                           f"{kind} --source {source} <<'TEXT', the words on the next line, then TEXT")
     known = {entry["id"] for entry in entries}
     missing = [old for old in supersedes if old not in known]
     if missing:
@@ -102,11 +109,18 @@ def _lock(handle: IO[str]) -> None:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
 
 
+def _behind(existing: str, entries: list[dict]) -> str:
+    """The lines that add these entries to a log with this text."""
+    prefix = "\n" if existing and not existing.endswith("\n") else ""
+    return prefix + "".join(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n" for entry in entries)
+
+
 def append(
     ctx: Context, kind: str, text: str, source: str = "developer",
     supersedes: list[str] | None = None, pending: bool = False,
 ) -> dict:
-    """Validate and append one entry; return {id, version}. The log is opened in append mode only."""
+    """Validate and append one entry, and render INTENT.md, which sessions are told to read; return {id, version}. The
+    log is opened in append mode only."""
     olds = list(dict.fromkeys(supersedes or []))
     path = log_path(ctx)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -121,9 +135,64 @@ def append(
             "source": source, "supersedes": olds,
             "status": "pending" if pending else "active",
         }
-        prefix = "\n" if existing and not existing.endswith("\n") else ""
-        handle.write(prefix + json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+        handle.write(_behind(existing, [entry]))
+        handle.flush()
+        atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one
     return {"id": entry["id"], "version": len(entries) + 1}
+
+
+def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, encoding="utf-8", check=False)
+
+
+def _committed(ctx: Context) -> str:
+    """The log as the checked-out commit has it; empty when it has none."""
+    found = _git(ctx, "show", f"HEAD:./{log_path(ctx).relative_to(ctx.project).as_posix()}")
+    return found.stdout if found.returncode == 0 else ""
+
+
+def _moved(left: list[dict], here: list[dict], there: list[dict]) -> list[dict]:
+    """The entries here that the log left behind does not have, as the log there takes them: each under its next id. What one
+    supersedes is found by its words, which it keeps (replaces): a log on the way may lack the entry, and the next one has
+    it again. One that is in force there already is not repeated."""
+    old = {(entry["id"], entry["text"]) for entry in left}
+    words = {entry["id"]: entry["text"] for entry in here}
+    ids = {entry["text"]: entry["id"] for entry in current(there)[0]}
+    moved: list[dict] = []
+    for entry in here:
+        said = [*entry.get("replaces", []), *(words[past] for past in entry.get("supersedes") or [] if past in words)]
+        gone = list(dict.fromkeys(ids[text] for text in said if text in ids))
+        if (entry["id"], entry["text"]) in old or (entry["text"] in ids and not gone):
+            continue
+        ids[entry["text"]] = _next_id([*there, *moved])
+        moved.append({**entry, "id": ids[entry["text"]], "supersedes": gone, **({"replaces": list(dict.fromkeys(said))} if said else {})})
+    return moved
+
+
+@contextmanager
+def carried(ctx: Context, to: str) -> Iterator[None]:
+    """Around a switch to the branch or commit `to`: the entries that no commit has yet go along, behind the log found there. git
+    refuses such a switch once the log has grown there too, and no session may commit, stash or edit it. The log never leaves
+    the disk: with the index as it is there, git keeps the file as it is here."""
+    if ctx.lane:  # the log is the main checkout's, which this switch does not touch
+        yield
+        return
+    log, page, left, here = log_path(ctx), render_path(ctx), _committed(ctx), read_entries(ctx)
+    folder = log.parent.relative_to(ctx.project).as_posix()
+    shown = page.read_bytes() if page.is_file() else None
+    page.unlink(missing_ok=True)  # git would not overwrite it; it is rendered again
+    _git(ctx, "reset", "--quiet", to, "--", folder)
+    try:
+        yield
+    except BaseException:
+        _git(ctx, "reset", "--quiet", "--", folder)
+        if shown is not None:
+            page.write_bytes(shown)
+        raise
+    there = _committed(ctx)
+    if there != left:
+        atomic_write(log, there + _behind(there, _moved(_parse(left, log), here, _parse(there, log))))
+    atomic_write(page, render(ctx))
 
 
 def _bullet(entry: dict, flag: str = "") -> list[str]:
@@ -157,8 +226,25 @@ def _split_ids(raw: str | None) -> list[str]:
     return [part.strip() for part in (raw or "").split(",") if part.strip()]
 
 
+def _said(words: str) -> list[str]:
+    """One entry; or, when the words open with a dash, one for each line `- <entry>` with the lines that carry it on."""
+    if not words.lstrip().startswith("- "):
+        return [" ".join(words.split())]
+    found: list[str] = []
+    for line in filter(None, (line.strip() for line in words.split("\n"))):
+        if line.startswith("- "):
+            found.append(line[2:].strip())
+        else:
+            found[-1] += f" {line}"
+    return found
+
+
 def cmd_append(args: argparse.Namespace, ctx: Context) -> dict:
-    return append(ctx, args.type, args.text, args.source, _split_ids(args.supersedes), args.pending)
+    texts, olds = _said(given()) if args.text is None else [args.text], _split_ids(args.supersedes)
+    if len(texts) > 1 and olds:
+        raise FactoryError("invalid_text", "--supersedes goes with one entry; append the others in a call of their own")
+    done = [append(ctx, args.type, text, args.source, olds, args.pending) for text in texts]
+    return done[0] if len(done) == 1 else {"ids": [entry["id"] for entry in done], "version": done[-1]["version"]}
 
 
 def cmd_render(args: argparse.Namespace, ctx: Context) -> dict:
@@ -179,9 +265,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add `intent append|render|show`."""
     parser = sub.add_parser("intent", help="append to, render or show the intent record")
     verbs = parser.add_subparsers(dest="intent_command", required=True, parser_class=type(parser))
-    add = verbs.add_parser("append", help="append one intent entry")
+    add = verbs.add_parser("append", help="append an intent entry; from standard input, one for each line that starts with a dash")
     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
-    add.add_argument("--text", required=True)
+    add.add_argument("--text", help="the entry, when it is not on standard input; in double quotes a shell runs what stands between backticks")
     add.add_argument("--source", default="developer", help=f"one of {', '.join(SOURCES)}")
     add.add_argument("--supersedes", help="comma-separated entry ids, e.g. I1,I2")
     add.add_argument("--pending", action="store_true", help="mark the entry pending")

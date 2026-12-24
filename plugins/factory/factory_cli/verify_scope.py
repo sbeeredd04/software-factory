@@ -5,7 +5,7 @@ pytest and go test commands run whole only when asked (`factory verify --whole-s
 signal in most runs. By default those commands are aimed:
 
 - pytest: the test files related to a changed source file, appended to the command. A test file
-  is related when its name is test_<stem>.py or <stem>_test.py, or one of its import lines names
+  is related when its name is test_<stem>.py or <stem>_test.py, or one of its imports names
   the stem (a package's __init__.py stands for the package name).
 - go test: `go test -count=1 ./<dir>` for each package that holds a changed non-test .go file.
 - any other runner cannot be aimed at files: its configured command runs as before, and the
@@ -17,25 +17,36 @@ regression net; the feature map is the design it stands in for.
 
 from __future__ import annotations
 
+import ast
 import re
 import shlex
+import subprocess
 from pathlib import Path, PurePosixPath
 
-from factory_cli import config, fair_base
+from factory_cli import config, facts, failing_units, fair_base
 from factory_cli.common import Context, FactoryError
 
-_PY_TEST = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py\Z")
-_IMPORT = re.compile(r"^\s*(?:from\s+\S+\s+import\s+.*|import\s+.*|from\s+\S+)$", re.MULTILINE)
-_WORD = re.compile(r"\w+")
+# What names another file in a language that is not Python: a path behind from, import, require or include, as
+# '../lib/price-list.js' or <price.h>, and a dotted name behind import or use, as com.shop.Price or crate::price::total
+_PATH = re.compile(r"""(?:\bfrom|\bimport|\brequire(?:_relative)?|\binclude)\s*\(?\s*['"<]([^'"<>\n]+)['">]""")
+_DOTTED = re.compile(r"^\s*(?:pub\s+|@testable\s+)?(?:import(?:\s+static)?|use)\s+([\w$]+(?:(?:\.|::|\\)[\w$]+)*)"
+                     r"(?=\s*(?:;|$|::|\.\*|\s+as\b))", re.MULTILINE)
+_MARK = re.compile(r"\Atest[_-]|[_-]?(?:unit)?(?:tests?|spec)\Z", re.IGNORECASE)  # what makes the name of a test out of a source's
+_FOLDER = {"__init__", "index", "mod"}  # a file that stands for its folder
+_INLINE = "#[cfg(test)]"  # Rust keeps unit tests in the source file, from this line on
+# A pytest option that takes no next word, so that a path may follow it: letters whose last is none of -k -m -c -p -o -W -n,
+# a long option with its value, and the usual long switches. Behind any other long option a path is taken for its value.
+_SWITCH = re.compile(r"-[A-Za-z]*[^kmcpoWn\W]\Z|--[^=]+=|--(?:lf|ff|sw|co|pdb|verbose|quiet|exitfirst|last-failed|failed-first"
+                     r"|stepwise|collect-only|strict-markers|strict-config|no-header|no-summary|disable-warnings|cache-clear)\Z")
 
 
 def commands(ctx: Context, key: str) -> list[str]:
-    """The configured [checks] commands under key, blanks and non-strings dropped."""
+    """The configured [checks] commands under key, blanks and non-strings dropped. With no test command on record, as in a
+    project that began empty, the ones its own files name: a pytest file run as a plain script tests nothing and exits 0."""
     checks = config.load(ctx).get("checks", {})
     listed = checks.get(key, []) if isinstance(checks, dict) else []
-    if not isinstance(listed, list):
-        return []
-    return [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()]
+    found = [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()] if isinstance(listed, list) else []
+    return found or (facts.test_commands(ctx.project) if key == "test" else [])
 
 
 def whole_suite(ctx: Context, asked: bool) -> bool:
@@ -49,9 +60,24 @@ def whole_suite(ctx: Context, asked: bool) -> bool:
     return value
 
 
+def aim(command: str, files: list[str], root: Path | None = None) -> str:
+    """A pytest command aimed at these test files, which stand in place of the paths it names: behind `pytest -q tests` a
+    file would run with the whole folder. A command that does more than call pytest, such as `cd app && pytest`, cannot
+    be aimed and comes back as it is, to run whole."""
+    if not files or failing_units.runner(command) != "pytest":
+        return command
+    words = shlex.split(command)
+    start = max(at for at, word in enumerate(words) if Path(word).name in ("pytest", "py.test")) + 1
+    paths = [at for at in range(start, len(words)) if root and not words[at].startswith("-")
+             and (root / words[at].split("::")[0]).exists()
+             and (at == start or not words[at - 1].startswith("-") or _SWITCH.match(words[at - 1]))]
+    kept = shlex.join(word for at, word in enumerate(words) if at not in paths) if paths else command
+    return f"{kept} {shlex.join(files)}"
+
+
 def sources(project: Path, base_sha: str) -> list[str]:
     """The change's files that are not tests, fixtures or helpers, .factory/ left out."""
-    return [path for path in fair_base.changed_paths(project, base_sha) if not fair_base.testish(path)]
+    return [path for path in fair_base.changed_paths(project, base_sha) if not fair_base.testish(path, project)]
 
 
 def _stems(paths: list[str]) -> set[str]:
@@ -71,23 +97,98 @@ def _test_stem(name: str) -> str:
     return stem[5:] if stem.startswith("test_") else stem[:-5] if stem.endswith("_test") else stem
 
 
-def _imports(path: Path) -> set[str]:
+def _python_imports(text: str) -> list[tuple[list[str], bool]]:
+    try:
+        nodes = list(ast.walk(ast.parse(text)))
+    except (SyntaxError, ValueError):
+        return []
+    found = [(alias.name.split("."), False) for node in nodes if isinstance(node, ast.Import) for alias in node.names]
+    return found + [([*(node.module or "").split("."), alias.name], True) for node in nodes if isinstance(node, ast.ImportFrom)
+                    for alias in node.names]
+
+
+def _imports(path: Path, wanted: set[str]) -> list[tuple[list[str], bool]]:
+    """What a file imports. A file whose text holds none of the wanted names, in any case of letters, imports none of them and
+    is not parsed: that took seconds at every verify of a repository with thousands of tests."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return set()
-    return {word for line in _IMPORT.findall(text) for word in _WORD.findall(line)}
+        return []
+    low = text.lower()
+    return imports(text, path.suffix == ".py") if any(name.lower() in low for name in wanted) else []
+
+
+def imports(text: str, python: bool) -> list[tuple[list[str], bool]]:
+    """What a file's text imports, each as (the names on the way, whether the last may be a name inside the module): shop.price as
+    [shop, price], '../lib/price-list.js' as [lib, price-list]. Python is read as Python, so an import over several lines counts."""
+    if python:
+        return _python_imports(text)
+    paths = [([part.split(".")[0] for part in re.split(r"[/\\]", spec)], False) for spec in _PATH.findall(text)]
+    return paths + [(re.split(r"\.|::|\\", spec), True) for spec in _DOTTED.findall(text)]
+
+
+def _stands_for(path: str) -> str:
+    """The name an import of this file ends at: its own less the endings, or its folder's when it is the folder's own index,
+    mod or __init__."""
+    where = PurePosixPath(path)
+    name = where.name.split(".")[0]
+    return (where.parent.name if name in _FOLDER else name).lower()
+
+
+def _ends(path: Path, known: set[str], wanted: set[str]) -> set[str]:
+    """The names the imports of a file end at. index, mod and __init__ stand for the folder before them; and where the last
+    name may lie inside a module (from shop import total) and no file is called so, the import ends one before it."""
+    found = set()
+    for names, inner in _imports(path, wanted):
+        names = [name.lower() for name in names if name not in ("", ".", "..")]
+        while len(names) > 1 and names[-1] in _FOLDER:
+            names.pop()
+        if inner and len(names) > 1 and names[-1] not in known:
+            names.pop()
+        found.update(names[-1:])
+    return found
 
 
 def python_related(project: Path, files: list[str], stems: set[str], exclude: set[str]) -> list[str]:
-    """Test files whose name or imports name one of the stems."""
+    """Test files whose name or imports name one of the stems, anywhere on the way: more than tied_tests takes, since a test
+    run too many costs time and a test not run costs a regression."""
     found = []
     for path in files:
-        if path in exclude or path.startswith(".factory/") or not _PY_TEST.search(path):
+        if path in exclude or path.startswith(".factory/") or not (path.endswith(".py") and facts.is_test(path, project)):
             continue
-        if _test_stem(PurePosixPath(path).name) in stems or _imports(project / path) & stems:
+        if _test_stem(PurePosixPath(path).name) in stems or stems & {name for names, _ in _imports(project / path, stems) for name in names}:
             found.append(path)
     return found
+
+
+def tied_tests(project: Path, code: list[str]) -> list[str]:
+    """The test files, of any language, that a name or an import ties to these changed code files: test_price.py, price.test.js
+    or PriceTest.java to price.*, a file with an import that ends at one of them (_ends), and a Go test to the package it
+    lies in. A test that imports another file of the folder is not tied to the folder's index."""
+    listed = _listed(project)
+    stems = {_stands_for(path) for path in code} - {""}
+    known = {_stands_for(path) for path in listed if PurePosixPath(path).suffix.lower() in facts.CODE}
+    packages = {PurePosixPath(path).parent for path in code if path.endswith(".go")}
+    found = []
+    for path in listed:
+        where = PurePosixPath(path)
+        if path.startswith(".factory/") or not facts.is_test(path, project):
+            continue
+        if (_MARK.sub("", where.name.split(".")[0]).lower() in stems or path.endswith(".go") and where.parent in packages
+                or _ends(project / path, known, stems) & stems):
+            found.append(path)
+    return found
+
+
+def inline_tests(project: Path, path: str, sha: str) -> bool | None:
+    """Whether the tests a code file holds itself (Rust, from #[cfg(test)] on) are to the letter what they were at sha: only
+    then do they say that the code does what it did. None when it holds none."""
+    now = facts.read_text(project / path) or ""
+    if _INLINE not in now:
+        return None
+    shown = subprocess.run(["git", "-C", str(project), "show", f"{sha}:./{path}"], capture_output=True, check=False)
+    before = shown.stdout.decode("utf-8", "replace") if shown.returncode == 0 else ""
+    return _INLINE in before and now[now.index(_INLINE):] == before[before.index(_INLINE):]
 
 
 def go_packages(paths: list[str]) -> list[str]:
@@ -113,7 +214,8 @@ def aimed(commands: list[str], project: Path, base_sha: str, change_tests: list[
             if py_files is None:
                 py_files = python_related(project, _listed(project), stems, set(change_tests)) if stems else []
             if py_files:
-                planned.append(f"{command} {shlex.join(py_files)}")
+                run = aim(command, py_files, project)
+                (unaimed if run == command else planned).append(run)
         elif command.startswith("go test"):
             planned.extend(
                 f"go test -count=1 {package}" for package in go_packages(changed) if (project / package).is_dir()

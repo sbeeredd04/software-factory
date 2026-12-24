@@ -1,9 +1,7 @@
 # Factory principles
 
-The factory's own principles, condensed from `docs/PRINCIPLES.md` in the factory
-repository. Cite them by number ("factory principle 7"). They ship with the plugin and are
-never copied into a project's intent record (ARCHITECTURE.md AD-6). A project's own principles are
-`type: principle` entries in its intent record.
+The factory's own principles. Cite them by number ("factory principle 7"); never copy them
+into a project's intent record, where a project's own principles are `type: principle` entries.
 
 1. **Intent is the reference.** Every check, review and decision traces back to what the
    director means: the spec, the prompts since, and the project's principles. When what was
@@ -20,9 +18,10 @@ never copied into a project's intent record (ARCHITECTURE.md AD-6). A project's 
    "just in case".
 6. **Built for Claude Code.** Use Claude Code's own skills, hooks, subagents and plugins before
    building anything parallel. Every workaround should be removable once the platform covers it.
-7. **Autonomy with a clear way back.** Work unattended inside the approved scope. Come back only
-   for new scope, a principle conflict, an intent mismatch or real risk, and then bring one
-   focused question, a recommendation and the evidence.
+7. **Autonomy with a clear way back.** If you can undo it, do it and say what you chose. Stop
+   for an irreversible action (`factory authority show` lists them), new scope, a principle
+   conflict or an intent mismatch, and then bring one focused question, a recommendation and
+   the evidence. When the evidence says the ask is wrong, say so plainly; candor over agreement.
 8. **The codebase stays legible.** A developer can always find what was built and why, from
    the intent record, decisions, evidence and the code. Code only an agent can follow is a
    defect.

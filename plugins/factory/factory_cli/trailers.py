@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
+from collections.abc import Sequence
 
-from factory_cli import features
+from factory_cli import features, status_line, untracked
 from factory_cli.common import Context
 
 DIGEST_CHARS = 12
+EMPTY = hashlib.sha256().hexdigest()[:DIGEST_CHARS]  # no patch at all
+UNKNOWN = "unknown"  # git could not read it
 
 
 def _git(ctx: Context, *args: str) -> bytes | None:
@@ -24,21 +27,22 @@ def _git(ctx: Context, *args: str) -> bytes | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
-def patch_digest(ctx: Context, base: str, head: str | None = None) -> str:
+def patch_digest(ctx: Context, base: str, head: str | None = None, less: Sequence[str] = ()) -> str:
     """sha256 prefix of `git diff --binary base [head]`, outside .factory/. With no head the
-    working tree is the patch, so untracked files count too (path, then bytes)."""
+    working tree is the patch, so untracked files count too (path, then bytes). less: more pathspecs."""
     digest = hashlib.sha256()
-    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory")
+    diff = _git(ctx, "diff", "--binary", base, *([head] if head else []), "--", ".", ":(exclude).factory", *less,
+                *status_line.less(ctx.project, base, head))
     if diff is None:
-        return "unknown"
+        return UNKNOWN
     digest.update(diff)
     if head is None:
-        listed = _git(ctx, "ls-files", "-z", "--others", "--exclude-standard", "--", ".", ":(exclude).factory")
-        for name in sorted(filter(None, (listed or b"").split(b"\0"))):
-            path = ctx.project / name.decode("utf-8", "surrogateescape")
-            digest.update(b"\0" + name + b"\0")
+        for name in untracked.split(ctx.project, less=less)[0]:
+            path = ctx.project / name
+            digest.update(b"\0" + name.encode("utf-8", "surrogateescape") + b"\0")
             if path.is_file():
-                digest.update(path.read_bytes())
+                with path.open("rb") as handle:  # in parts: a person's untracked file can be large
+                    hashlib.file_digest(handle, lambda: digest)
     return digest.hexdigest()[:DIGEST_CHARS]
 
 

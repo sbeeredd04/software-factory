@@ -8,10 +8,14 @@ failing checks and the next step fit in the first lines whatever an agent cuts.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+from factory_cli import assume
+
 SHOWN = 3
 DETAIL = 160
 HEAD = 56
-QUESTION = 300
+QUESTION = 500
 LABEL = 60
 AGAIN = (
     "This output is the verdict; verify again only after a change, since each run re-runs every"
@@ -46,16 +50,36 @@ def _label(item: dict) -> str:
     return _clip(check, LABEL + 20)
 
 
-def _listed(items: list[str]) -> str:
+def _listed(items: list[str], where: str = "evidence") -> str:
     shown = items[:SHOWN]
     if len(items) > SHOWN:
-        shown.append(f"{len(items) - SHOWN} more in evidence")
+        shown.append(f"{len(items) - SHOWN} more in {where}")
     return "; ".join(shown)
 
 
-def _next(phase: str, ticket: str, session: str) -> str:
+def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
+          start: str = "", recorded: int = 0, since: str = "", shares: Sequence[str] = ()) -> str:
     if phase == "integrate":
-        return f"Next: factory seal {ticket} --session {session}."
+        due = []
+        if reviewer == "advisory":
+            who, over = "one fresh factory:reviewer", "it is"
+            if since:
+                who += f", given since {since[:12]}, for what changed after the last review"
+            elif shares:
+                who, over = f"{len(shares)} fresh factory:reviewer agents at the same time, each given its part ({', '.join(shares)})", "all are"
+            due.append(f"{who}; when {over} done, factory review {ticket} --session {session} (what blocks sends the run back to build,"
+                       " all of it one repair)")
+        due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
+                   f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
+                   " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")
+        if limits == "advisory":
+            due.append(f"one fresh factory:limits, given base {start[:12]} (it lists the limits this change adds: take"
+                       " out one that goes against a ruling, and record the first three that stay and that no choice on the run"
+                       " says already, a line `- <rule> (<file>)` each, `none` when all are said, with"
+                       f" factory assume {ticket} --session {session} --limits <<'LIMITS'; the new list replaces"
+                       " the last; if you only took limits out since, record what is left and ask for no other)")
+        due.append(f"factory seal {ticket} --session {session}.")
+        return f"Next: {', then '.join(due)}"
     if phase == "build":
         return "Next: fix what failed and commit, then verify again."
     if phase == "parked":
@@ -66,8 +90,12 @@ def _next(phase: str, ticket: str, session: str) -> str:
     return ""
 
 
-def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidence: list[dict]) -> str:
-    """Verdict, phase, tier, attempts, failing and inconclusive checks, and the next step."""
+def verdict_brief(
+    ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
+    limits: str = "skipped", start: str = "", overturned: list[str] | None = None, hint: str = "", since: str = "",
+    shares: Sequence[str] = (),
+) -> str:
+    """Verdict, phase, tier, attempts, failing and inconclusive checks, overturned earlier tests, and the next step."""
     phase = record["phase"]
     limit = record.get("budget", {}).get("max_attempts")
     used = record.get("attempts", 0)
@@ -84,12 +112,26 @@ def verdict_brief(ticket: str, session: str, outcome: str, record: dict, evidenc
     ]
     if failing:
         parts.append(f"Failing: {_listed(failing)}.")
-    inconclusive = [_label(item) for item in evidence if item["result"] == "inconclusive"]
+    unclear = [item for item in evidence if item["result"] == "inconclusive"]
+    inconclusive = [_label(item) for item in unclear if not item["check"].startswith("finding ")]
     if inconclusive:
         parts.append(f"Inconclusive, red on the base too: {_listed(inconclusive)}.")
+    unrun = [_label(item) for item in unclear if item["check"].startswith("finding ")]
+    if unrun:
+        parts.append(f"Could not be run on the change as it is now, so nothing shows that it is repaired: {_listed(unrun)}. Name it to the"
+                     " next reviewer and in the report.")
+    if overturned:
+        parts.append(f"Earlier tests this change overturns: {_listed(overturned, 'overturned')}. If the ticket does not ask for that,"
+                     " keep the old behaviour, commit and verify again; if it does, go on: the report shows them to the director.")
+    if hint:
+        parts.append(hint)
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
-    parts.extend(text for text in (_next(phase, ticket, session), AGAIN) if text)
+    struck = assume.waiting(record) if phase == "integrate" else ""
+    if struck:
+        return " ".join([*parts, f"Next: {struck}."])
+    recorded = len(assume.texts(record))
+    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded, since, shares), AGAIN) if text)
     return " ".join(parts)
 
 

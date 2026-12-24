@@ -102,6 +102,7 @@ def test_reads_of_frozen_ticket_silent(project, cli, command):
 KERNEL = [
     ".factory/runs/T-1.json", ".factory/installed.json",
     ".factory/intent/log.jsonl", ".factory/intent/INTENT.md",
+    ".factory/audit/comments.json", ".factory/audit/drafts",
 ]
 
 
@@ -120,6 +121,19 @@ def test_file_tools_denied_on_kernel_files(project, cli, target):
     "rm .factory/runs/*",
     "git checkout -- .factory/intent/INTENT.md",
     "dd if=/dev/null of=.factory/runs/T-1.json",
+    "cp -t .factory/runs /tmp/forged.json",
+    "cp --target-directory=.factory/runs /tmp/forged.json",
+    "install -t .factory/runs /tmp/forged.json",
+    "rsync --remove-source-files .factory/runs/T-1.json /tmp/x",
+    "sort -o .factory/runs/T-1.json /tmp/x",
+    "sort --output=.factory/installed.json /tmp/x",
+    "uniq /tmp/x .factory/installed.json",
+    "awk 'BEGIN{print 1 > \".factory/installed.json\"}'",
+    "awk -i inplace '{print}' .factory/installed.json",
+    "echo {} > .factory/cache/stop.json",
+    "mv .factory/cache /tmp/cache",
+    "echo {} > .factory/queue/state.json",
+    "rm -r .factory/queue",
 ])
 def test_bash_denied_on_kernel_files(project, cli, command):
     data, _ = bash(cli, project, command)
@@ -129,10 +143,22 @@ def test_bash_denied_on_kernel_files(project, cli, command):
 @pytest.mark.parametrize("command", [
     "cat .factory/runs/T-1.json", "git add .factory/runs/T-1.json .factory/intent/log.jsonl",
     "factory intent render", "jq .phase .factory/runs/T-1.json",
-    "awk '{print}' .factory/runs/T-1.json | sort",
+    "awk '{print}' .factory/runs/T-1.json | sort", "sort .factory/runs/T-1.json", "uniq .factory/installed.json",
 ])
 def test_kernel_reads_silent(project, cli, command):
     data, _ = bash(cli, project, command)
+    assert data is None
+
+
+@pytest.mark.parametrize("path", [".factory/cache/preflight.json", ".factory/cache/stop.json", ".factory/queue/state.json"])
+def test_file_tools_denied_on_the_cache_and_queue_state(project, cli, path):
+    data, _ = run_guard(cli, project, event(project, "Write", file_path=path))
+    assert "factory kernel state" in assert_denied(data)
+
+
+@pytest.mark.parametrize("tool", ["Write", "Edit"])
+def test_audit_drafts_are_writable_with_file_tools(project, cli, tool):
+    data, _ = run_guard(cli, project, event(project, tool, file_path=".factory/audit/drafts/comments.json"))
     assert data is None
 
 

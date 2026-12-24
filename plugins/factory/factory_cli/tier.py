@@ -1,8 +1,8 @@
 """Risk tier computed from the change, outside the agent's reach (ARCHITECTURE.md AD-10, R14).
 
-`factory tier ID` diffs the working tree against the run's base_sha
-(`git diff --numstat`), adds untracked files that git does not ignore, and
-classifies the change. The stored tier only ever rises (runs.save_tier).
+`factory tier ID` diffs the working tree against the commit the run's own change
+starts from (`git diff --numstat`, unmerged.own_start), adds untracked files that
+git does not ignore, and classifies the change. The stored tier only ever rises (runs.save_tier).
 `factory verify` reports the tier and uses it for the advisory reviewer; only a protected path parks.
 """
 
@@ -10,22 +10,20 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 from pathlib import Path
 
-from factory_cli import config, runs
-from factory_cli.common import Context, FactoryError
+from factory_cli import config, runs, status_line, unmerged
+from factory_cli.common import LIVE, REPORTS, Context, FactoryError, from_project, run_git
 
-# Kernel bookkeeping the CLI writes itself; it is not part of the change.
-_BOOKKEEPING = re.compile(r"\.factory/runs/[^/]+\.(?:json|lock)\Z")
-# Factory state the loop writes on purpose (tickets, intent), and bytecode caches a project
+# What the CLI writes itself is not part of the change. runs/ and queue/ hold records and locks: any other file there is somebody's.
+_BOOKKEEPING = re.compile(rf"\.factory/(?!(?:runs|queue)/(?![^/]+\.(?:json|lock)\Z))(?:{'|'.join((*LIVE, *REPORTS))}).*\Z")
+# Factory state that is committed (tickets, intent, the feature map, the record of set-up), and bytecode caches a project
 # that does not ignore them leaves untracked. They still meet the protected-path check, but
 # their lines do not count toward the size of the change (one r1 run read 1,263 lines of
 # untracked __pycache__ for a 52-line change).
-_UNCOUNTED = re.compile(r"\A\.factory/(?:tickets|intent)/|(?:\A|/)__pycache__/|\.py[co]\Z")
+_UNCOUNTED = re.compile(r"\A\.factory/(?:(?:tickets|intent)/|(?:features|installed)\.json\Z)|(?:\A|/)__pycache__/|\.py[co]\Z")
 # The tier settings live here, so the change must not be able to edit them unseen.
 ALWAYS_PROTECTED = (".factory/overrides.toml",)
-_SHA = re.compile(r"[0-9a-fA-F]{4,64}\Z")
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -52,39 +50,19 @@ def glob_to_regex(pattern: str) -> re.Pattern[str]:
 
 
 def protected_match(path: str, patterns: list[str]) -> str | None:
-    """The first protected pattern the path matches, or None."""
-    for pattern in patterns:
-        if glob_to_regex(pattern).match(path):
-            return pattern
-    return None
-
-
-def _git(project: Path, *args: str) -> str:
-    try:
-        proc = subprocess.run(
-            ["git", *args], cwd=project, capture_output=True, text=True, errors="surrogateescape", check=True,
-        )
-    except FileNotFoundError as exc:
-        raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
-    except subprocess.CalledProcessError as exc:
-        detail = (exc.stderr or "").strip()
-        raise FactoryError("git_failed", f"git {' '.join(args)} failed: {detail}") from exc
-    return proc.stdout
+    """The first protected pattern the path matches, or None. The change's commits hold the files beside the project's folder too:
+    there a pattern counts from any folder, since .github/ lies at the top and another project has settings of its own."""
+    parts = path.split("/")
+    names = [path, *("/".join(parts[at:]) for at in range(1, len(parts)))] if parts[0] == ".." else [path]
+    return next((pattern for pattern in patterns if any(map(glob_to_regex(pattern).match, names))), None)
 
 
 def _tracked_changes(project: Path, base_sha: str, binary_lines: int) -> dict[str, int]:
     """Lines changed per tracked path, working tree against base_sha."""
-    out = _git(project, "diff", "--numstat", "--no-renames", "-z", base_sha, "--")
-    changes: dict[str, int] = {}
-    for record in out.split("\0"):
-        if not record:
-            continue
-        added, deleted, path = record.split("\t", 2)
-        if added == "-" or deleted == "-":
-            changes[path] = binary_lines
-        else:
-            changes[path] = int(added) + int(deleted)
-    return changes
+    out = run_git(project, "diff", "--numstat", "--no-renames", "-z", base_sha, "--")
+    records = [record.split("\t", 2) for record in out.split("\0") if record]
+    lines = [binary_lines if "-" in (added, deleted) else int(added) + int(deleted) for added, deleted, _path in records]
+    return dict(zip(from_project(project, (path for *_counts, path in records)), lines))
 
 
 def _file_lines(path: Path, binary_lines: int) -> int:
@@ -100,7 +78,7 @@ def _file_lines(path: Path, binary_lines: int) -> int:
 
 def _untracked_changes(project: Path, binary_lines: int) -> dict[str, int]:
     """Lines per untracked, non-ignored file; every line counts as added."""
-    out = _git(project, "ls-files", "--others", "--exclude-standard", "-z")
+    out = run_git(project, "ls-files", "--others", "--exclude-standard", "-z")
     return {
         name: _file_lines(project / name, binary_lines)
         for name in out.split("\0") if name
@@ -108,13 +86,11 @@ def _untracked_changes(project: Path, binary_lines: int) -> dict[str, int]:
 
 
 def changed_files(ctx: Context, base_sha: str, binary_lines: int) -> dict[str, int]:
-    """Every changed path with its line count, kernel bookkeeping left out."""
+    """Every changed path with its line count, what the kernel wrote left out."""
     changes = _tracked_changes(ctx.project, base_sha, binary_lines)
     changes.update(_untracked_changes(ctx.project, binary_lines))
-    return {
-        path: lines for path, lines in changes.items()
-        if not _BOOKKEEPING.match(path)
-    }
+    marked = status_line.marked(ctx.project, base_sha)
+    return {path: lines for path, lines in changes.items() if path not in marked and not _BOOKKEEPING.match(path)}
 
 
 def _limits(settings: dict) -> tuple[int, int]:
@@ -153,12 +129,9 @@ def compute(ctx: Context, ticket: str) -> dict:
     record = runs.load(ctx, ticket)
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
-    base_sha = record.get("base_sha")
-    if not isinstance(base_sha, str) or not _SHA.match(base_sha):
-        raise FactoryError("invalid_base", f"run '{ticket}' has no valid hex base_sha; recreate the run with --base-sha")
     settings = config.load(ctx)["tier"]
     binary_lines = _limits(settings)[0] + 1
-    changes = changed_files(ctx, base_sha, binary_lines)
+    changes = changed_files(ctx, unmerged.own_start(ctx, record), binary_lines)
     computed, reasons = classify(changes, settings)
     saved = runs.save_tier(ctx, ticket, computed, reasons)
     if saved["tier"] != computed:

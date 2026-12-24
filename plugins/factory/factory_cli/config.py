@@ -17,6 +17,7 @@ from factory_cli.common import Context, FactoryError
 
 DEFAULTS_FILE = "defaults.toml"
 OVERRIDES_FILE = "overrides.toml"
+GRANTS_FILE = "authority.toml"  # the director's file (director.py)
 
 
 def _read_toml(path: Path) -> dict:
@@ -65,8 +66,54 @@ def deep_merge(base: dict, top: dict) -> dict:
 
 
 def load(ctx: Context) -> dict:
-    """Effective config for the project."""
-    return deep_merge(defaults(ctx), overrides(ctx))
+    """Effective config for the project.
+
+    run.integration_branch is the branch the guard protects and land merges into, so it comes
+    only from the director's .factory/authority.toml ([run] integration_branch) or the defaults,
+    never from overrides.toml, which the agent can reach (factory config set-checks).
+    An unreadable authority.toml leaves it None: no branch is safe to assume, so the guard treats
+    every branch as the integration branch and land refuses (integration_branch())."""
+    base = defaults(ctx)
+    merged = deep_merge(base, overrides(ctx))
+    try:
+        director_run = director_table(ctx).get("run")
+        fallback = (base.get("run") or {}).get("integration_branch")
+    except FactoryError:
+        director_run, fallback = None, None
+    branch = director_run.get("integration_branch") if isinstance(director_run, dict) else None
+    if isinstance(merged.get("run"), dict):
+        merged["run"]["integration_branch"] = branch if isinstance(branch, str) and branch else fallback
+    return merged
+
+
+def director_table(ctx: Context) -> dict:
+    """The director's .factory/authority.toml; {} when absent. A corrupt file raises corrupt_config."""
+    path = ctx.state / GRANTS_FILE
+    return _read_toml(path) if path.is_file() else {}
+
+
+def ignored_integration_branch(ctx: Context) -> str | None:
+    """The run.integration_branch overrides.toml sets, when authority.toml sets none and it differs from
+    the branch in effect: the project meant another branch than the one the guard and land use."""
+    run = overrides(ctx).get("run")
+    wanted = run.get("integration_branch") if isinstance(run, dict) else None
+    try:
+        director_run = director_table(ctx).get("run")
+    except FactoryError:
+        return None  # reported as corrupt_grants
+    if isinstance(director_run, dict) and director_run.get("integration_branch"):
+        return None
+    effective = load(ctx)["run"].get("integration_branch")
+    return wanted if isinstance(wanted, str) and wanted and wanted != effective else None
+
+
+def integration_branch(ctx: Context) -> str:
+    """run.integration_branch, refused when the director's file cannot be read."""
+    branch = load(ctx)["run"].get("integration_branch")
+    if not isinstance(branch, str) or not branch:
+        raise FactoryError("corrupt_grants", f".factory/{GRANTS_FILE} is unreadable, so the integration branch is "
+                           "unknown; park the run: the file is the director's to fix")
+    return branch
 
 
 def _unknown(base: dict, top: dict, prefix: str) -> list[str]:
@@ -104,7 +151,11 @@ def _get(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def _set_checks(args: argparse.Namespace, ctx: Context) -> dict:
-    return override_checks.set_checks(ctx, overrides_path(ctx), args.test, args.lint)
+    from factory_cli import setup_commit  # it imports this module
+
+    path = overrides_path(ctx)
+    new = "" if path.is_file() else setup_commit.record(ctx).lstrip()  # setup leaves the file as it finds it
+    return override_checks.set_checks(ctx, path, args.test, args.lint, new)
 
 
 def register(sub: argparse._SubParsersAction) -> None:

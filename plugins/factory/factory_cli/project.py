@@ -2,25 +2,46 @@
 
 `status` must never fail hard: any error yields a "not set up" line. `status --hook`
 wraps the line in the SessionStart hookSpecificOutput shape. Unattended mode is on when
-FACTORY_UNATTENDED=1 or config run.unattended is true.
+FACTORY_UNATTENDED=1 or the session is marked by the autopilot launcher (autopilot.py).
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
+import select
+import shlex
+import sys
 from pathlib import Path
 
-from factory_cli import config
-from factory_cli.common import Context, FactoryError, read_json
+from factory_cli import autopilot, claims, config
+from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError, git_names, read_json
 
-INSTALLED_FILE = "installed.json"
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
 READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
+# In a session with a person, ticket or not. H55: 22 of 24 vague asks got this list before the first edit, 5 of 24 without it;
+# of 20 asks with nothing open one did.
+SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
+            "each, numbered, and wait: the user strikes what is wrong. No such choice: build at once. Told to go on alone: "
+            "build, and end with that list.")
+# Behind it, once the record holds anything to decide from. H97: 36 of 36 sessions without a command had the second agent read the list
+# first, 0 of 36 without this sentence, and of 70 wishes nobody had said the list then had 45 as the person wants them against 31.
+SECOND_LOOK = ("Before you show that list or build on it, give it and the request, with `(guess)` behind every pick, to one "
+               "fresh factory:stand-in agent: what it says of a pick is your pick.")
+# H98: without it 57 of the 91 entries that 24 sessions wrote were the agent's own picks, with it 0 of 31, and all 31 things the person had
+# settled stood there. Later sessions obey what stands on the record, so a guess nobody objected to would become a rule.
+RULINGS = ("On the record (`factory intent append`) goes, before you build, what the user settles beyond the request itself: by striking a line, "
+           "by an answer or in passing. A pick they only let stand is not theirs and stays off it.")
+GRANTS_UNREADABLE = ("The director's .factory/authority.toml cannot be read, so every session counts as unattended and nothing is "
+                     "granted: say so first; factory doctor names the line.")
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."
-UNATTENDED = "Unattended: questions park the run; no capture detours."
+UNATTENDED = ("Unattended: decide what you can undo, record it with factory assume and continue. Park only for a "
+              "class-I action (factory authority show), a high-tier run or a principle conflict; for new scope, an "
+              "intent mismatch or a spec contradiction, record the narrowest reading with factory assume <id> "
+              "--session <s> <<'TEXT' (the words on the next line) and continue.")
 
 
 def installed_path(ctx: Context) -> Path:
@@ -72,6 +93,18 @@ def _run_counts(ctx: Context) -> tuple[dict[str, int], int, int]:
     return counts, questions, unreadable
 
 
+def elsewhere(ctx: Context) -> str:
+    """Which set-up projects lie in folders of this repository, said where this folder is none: else an agent sets up a second one."""
+    if installed_path(ctx).is_file():
+        return ""
+    try:
+        listed = git_names(ctx.project, "ls-files", "-z", "--full-name", "--", f":(top,glob)**/{STATE_DIR}/{INSTALLED_FILE}")
+    except FactoryError:
+        return ""  # no repository
+    names = [name.removesuffix(f"/{STATE_DIR}/{INSTALLED_FILE}") for name in listed]
+    return f" Set up in this repository: {', '.join(names[:5])}. To work there, cd to it or pass --project." if names else ""
+
+
 def _format_counts(counts: dict[str, int]) -> str:
     if not counts:
         return "no active runs"
@@ -80,48 +113,90 @@ def _format_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{p} {counts[p]}" for p in known + extra)
 
 
-def unattended(ctx: Context) -> bool:
-    """True when FACTORY_UNATTENDED=1 or config run.unattended is true; never raises."""
+def unattended(ctx: Context, host: str | None = None) -> bool:
+    """True for an unattended session; fails closed and never raises.
+
+    Unattended is per Claude Code session (autopilot.py): FACTORY_UNATTENDED=1 in this
+    process, or the session `host` (default CLAUDE_CODE_SESSION_ID) is marked in
+    .factory/autopilot/sessions.json. overrides.toml and authority.toml are not sources. No
+    source can clear another (FACTORY_UNATTENDED=0 does not), and an unreadable mark store or
+    grants file counts as unattended for every session.
+    """
     if os.environ.get("FACTORY_UNATTENDED") == "1":
         return True
     try:
-        run = config.load(ctx).get("run")
+        config.director_table(ctx)
     except (FactoryError, OSError):
+        return True  # an unreadable grants file: no grants, and every session unattended
+    host = os.environ.get("CLAUDE_CODE_SESSION_ID", "") if host is None else host
+    try:
+        sessions = autopilot.marked(ctx)
+    except (FactoryError, OSError):
+        return True
+    return bool(host) and host in sessions
+
+
+def _grants_unreadable(ctx: Context) -> bool:
+    try:
+        config.director_table(ctx)
+    except (FactoryError, OSError):
+        return True
+    return False
+
+
+def says(ctx: Context, what: str) -> bool:
+    """Whether a session gets the text that the setting `[session] <what>` stands for (say_back, the list of open choices; offer, what
+    could come next): not when the project turned it off, nor in a `claude -p` run, where nobody answers. Claude Code
+    documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it does not mark gets the text,
+    and the last part of SAY_BACK covers a prompt that says to go on alone."""
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":
         return False
-    return isinstance(run, dict) and run.get("unattended") is True
+    try:
+        return config.load(ctx)["session"][what] is not False
+    except (FactoryError, OSError, KeyError, TypeError):
+        return True  # broken settings are doctor's to name; the text stays
+
+
+def state_line(ctx: Context) -> str:
+    """Where the project stands, for a person who asks. Raises on unreadable state; the caller degrades."""
+    installed = read_installed(ctx)
+    if installed is None:
+        return NOT_SET_UP + elsewhere(ctx)
+    version = installed.get("core_version", "unknown")
+    counts, questions, unreadable = _run_counts(ctx)
+    line = (
+        f"Factory {version}: set up; intent v{_intent_version(ctx)}; "
+        f"runs: {_format_counts(counts)}; parked questions: {questions}."
+    )
+    return line + (f" {unreadable} unreadable run records; run factory doctor." if unreadable else "")
 
 
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:
-    """One line for SessionStart. Raises on unreadable state; the caller degrades."""
-    installed = read_installed(ctx)
-    if installed is None:
-        return NOT_SET_UP
-    version = installed.get("core_version", "unknown")
-    counts, questions, unreadable = _run_counts(ctx)
-    intent_version = _intent_version(ctx)
-    line = (
-        f"Factory {version}: set up; intent v{intent_version}; "
-        f"runs: {_format_counts(counts)}; parked questions: {questions}."
-    )
-    if unreadable:
-        line += f" {unreadable} unreadable run records; run factory doctor."
+    """One line for SessionStart: where the project stands, and what the session is to do about a request."""
+    line, intent_version = state_line(ctx), _intent_version(ctx)
+    if line.startswith(NOT_SET_UP):
+        return line
     if unattended_mode:
+        line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
+    elif says(ctx, "say_back"):
+        line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
         line += f" {READ_INTENT}"
     return line
 
 
-def status(ctx: Context) -> dict:
-    """{line, unattended}; never raises: unreadable installed state yields the not-set-up line."""
-    mode = unattended(ctx)
+def status(ctx: Context, host: str | None = None) -> dict:
+    """{line, state, unattended}: `line` is for the session, `state` its first part, for a person who asks. Never raises: unreadable
+    installed state yields the not-set-up line."""
+    mode = unattended(ctx, host)
     try:
-        line = status_line(ctx, mode)
+        line, state = status_line(ctx, mode), state_line(ctx)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
-        line = NOT_SET_UP
-    if mode and line == NOT_SET_UP:
+        line = state = NOT_SET_UP
+    if mode and line.startswith(NOT_SET_UP):
         line += f" {UNATTENDED}"
-    return {"line": line, "unattended": mode}
+    return {"line": line, "state": state, "unattended": mode}
 
 
 def hook_output(line: str) -> dict:
@@ -129,9 +204,48 @@ def hook_output(line: str) -> dict:
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}}
 
 
+def _hook_event() -> dict:
+    """The SessionStart event on stdin, or {} when stdin is closed or none arrives within a second."""
+    try:
+        if sys.stdin is None or sys.stdin.isatty() or not select.select([sys.stdin], [], [], 1.0)[0]:
+            return {}
+        event = json.loads(sys.stdin.read() or "{}")
+    except (OSError, ValueError):
+        return {}
+    return event if isinstance(event, dict) else {}
+
+
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
-    result = status(ctx)
-    return hook_output(result["line"]) if args.hook else result
+    if not args.hook:
+        return status(ctx)
+    event = _hook_event()
+    host = str(event.get("session_id") or "") or None
+    if host and os.environ.get("FACTORY_UNATTENDED") == "1":
+        with contextlib.suppress(FactoryError, OSError):
+            autopilot.mark(ctx, host)  # the launched session, again after /clear or a resume
+    with contextlib.suppress(FactoryError, OSError):
+        if unattended(ctx, host):
+            from factory_cli import waker
+
+            waker.beat(ctx, host, "session_start")
+    line = status(ctx, host)["line"]
+    with contextlib.suppress(FactoryError, OSError, ValueError, KeyError, TypeError):
+        from factory_cli import resume  # resume imports modules that import this one
+
+        extra = resume.notes(ctx, host or "", event.get("cwd"))
+        line = f"{line} {extra}" if extra else line
+    return hook_output(with_session(ctx, line, host))
+
+
+def with_session(ctx: Context, text: str, host: str | None) -> str:
+    """Name the --session value, so the agent never invents a label: this session's id, and for a run it claimed under
+    another name that one, since the kernel takes no other for it (claims.usable)."""
+    if not host:
+        return text
+    other = "".join(f", but --session {shlex.quote(name)} for run {ticket}" for ticket, name in
+                    claims.labels(ctx.state / "runs", host).items() if name != host)
+    return (f"{text.replace('<session>', host)} This session's id is {host}: "
+            f"pass --session {host} to every factory command{other}.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:

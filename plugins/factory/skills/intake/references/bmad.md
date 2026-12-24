@@ -1,47 +1,45 @@
 # Intake through BMad
 
-Read this when BMad is installed in the project. BMad v7's product owner, Sofia (skill
-`bmad-agent-po`), writes the requirements; the factory then freezes them (ARCHITECTURE.md AD-14).
+## A story that is already written
 
-## Is BMad installed?
+The ask names a BMad story (its number, its title, a `story-*.md` file) or wants the next one. This needs no BMad
+skill, only its files. Never change them by hand.
 
-BMad is installed when both hold:
+1. **Find it.** `output_folder` in `_bmad/config.toml` (`_bmad-output/` when it names none) holds `epic-*`,
+   `initiative-*` and `backlog/` folders. A `tickets/tickets.toml` in one lists its stories in build order; beside
+   it lie `story-<slug>.md` and `story-<slug>-plan.md`, whose `status` is the story's. BMad's own answer
+   comes first where its script may run: `uv run _bmad/method/scripts/tickets.py --project-root . next` (or
+   `find <ref>`). Else the next story is the first `[[entry]]` whose plan is missing, `draft` or `ready-for-dev`, with every
+   story in `after` built or done, no `unknown`, and not `hitl = true`: that one waits for a person, so name it and pass on.
+2. **Begin.** Id: the file's name without `.md`. `--ask`: the director's words, then the story's title and
+   Description word for word. In `ticket.md` put the file's path in `source:`.
+3. **Take over what it asks.** Its Requirements, with their ids, are the Acceptance items, meaning unchanged, and each `INV-<n>` it
+   names, written out in the epic's file, is a rule to keep. An `Open question:`, `Unknown:` or `Assumption:` in it,
+   or a requirement that contradicts the code or the docs, is a choice to list before the first edit, with your pick.
+4. **Prove each requirement** with a test or example. One without: a choice on the run that says so.
+5. **The board.** After seal BMad still calls the story open. `tickets.py mark <ref> built` where the script may run (`done`
+   is a person's word); else say so in the closing message.
 
-- the project has a `_bmad/` folder at its root;
-- the skill `bmad-agent-po` is in your skill list, or `.claude/skills/bmad-agent-po/SKILL.md`
-  exists in the project.
+## A new ticket, written by Sofia
 
-If either is missing, BMad is absent. Write the ticket yourself from `ticket-shape.md`.
-Do not install or set up BMad from intake; that is a separate choice for the director.
+Both must hold: a `_bmad/` folder at the project root, and `bmad-agent-po` in your skill list
+or `.claude/skills/bmad-agent-po/SKILL.md` in the project. Else write the ticket yourself from
+`ticket-shape.md`. Never install or set up BMad from intake.
 
-## Run Sofia
-
-1. Invoke the `bmad-agent-po` skill with the ask, phrased as "make a ticket" for one story.
-   Pass the intent entries you read in step 1 as its sources, so the story's criteria trace
-   to them.
-2. Let Sofia follow her own workflow and write the story into her ticket store. Answer her
-   questions from the intent record and the code. When the intent record cannot answer one,
-   that is an intent gap: go back to step 4 of the skill and park.
-3. If Sofia stops with `HALT` or her setup command fails, report her output and write the
-   ticket yourself from `ticket-shape.md`. Say in your report that BMad did not run.
+1. Invoke `bmad-agent-po` with the ask phrased as "make a ticket" for one story, passing the
+   intent entries from step 1 as sources.
+2. Answer her questions from the intent record and code; one they cannot answer -> park (step 4).
+3. She stops with `HALT` or her setup fails -> report her output, write the ticket yourself
+   from `ticket-shape.md`, and say BMad did not run.
 
 ## Place the ticket
 
-Sofia's ticket store is a tree of initiative, epic and story files under her
-`output_folder`. The factory reads one folder per ticket. Bridge the two this way:
-
-- **Id:** the factory ticket id is the slug from step 2 of the skill. The run already exists
-  under it, so do not rename it. Record the story's BMad reference in `source:`, with the
-  story file's path: `<epic id>.<story id>` (for example `2.3`) for a story under an epic,
-  or the story file's name without `.md` for a backlog story.
-- **`ticket.md`:** if Sofia's `output_folder` is `.factory/tickets/<id>/`, her story file is
-  the ticket; name it `ticket.md`. Otherwise write `.factory/tickets/<id>/ticket.md` in the
-  shape of `ticket-shape.md`, set `source:` to the story file's path, and carry over its
-  criteria as the Acceptance items without changing their meaning.
-- Sofia's story file stays the BMad source of truth for her board. The factory ticket is what
-  the loop builds and the verifier checks.
-
-## Examples
-
-Sofia writes criteria, not runnable cases. Write the `examples/` files yourself from her
-criteria, following `examples.md`, one file per criterion or more.
+- **Id:** keep the slug from step 2; do not rename the run. Put the story's reference in
+  `source:` with its path: `<epic id>.<story id>` (e.g. `2.3`) under an epic, or the story
+  file's name without `.md` for a backlog story.
+- **`ticket.md`:** Sofia's `output_folder` is `.factory/tickets/<id>/` -> her story file is the
+  ticket; name it `ticket.md`. Otherwise write `.factory/tickets/<id>/ticket.md` per
+  `ticket-shape.md`, `source:` = the story path, her criteria as Acceptance items with
+  meaning unchanged. Her story file stays her board's source of truth.
+- **Examples:** she writes criteria, not runnable cases. Write `examples/` yourself per
+  `examples.md`, at least one file per criterion.

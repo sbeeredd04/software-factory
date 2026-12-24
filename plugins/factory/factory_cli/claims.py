@@ -1,6 +1,9 @@
 """Claim locks and the per-record write lock for run records (ARCHITECTURE.md AD-8).
 
-A claim is runs/<id>.lock holding {session, lease_until}. It is created by linking a
+A claim is runs/<id>.lock holding {session, lease_until} and, when the claiming command ran
+inside a Claude Code session, host_session: that session's CLAUDE_CODE_SESSION_ID (the id the
+Stop hook receives as session_id), kept across renewals, and worktree: the checkout the claim
+was made from, since the session id changes on /clear and may on --continue. It is created by linking a
 fully written temp file into place, so the create is exclusive and no reader ever
 sees an empty lock. Every read-modify-write of a run record holds an flock on
 runs/.<id>.write.lock, which serializes claims, takeovers and record changes, so two
@@ -10,8 +13,10 @@ or digit, so the dot-prefixed write lock never collides with a claim lock.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shlex
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -78,31 +83,90 @@ def create_lock(folder: Path, ticket: str, claim_doc: dict) -> bool:
     return True
 
 
-def check_session(folder: Path, ticket: str, session: str) -> None:
-    """Refuse a write unless `session` holds a live claim on the ticket."""
+def host() -> str | None:
+    """This process's Claude Code session id, or None outside a session."""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+
+
+def foreign(lock: dict, me: str | None = None) -> bool:
+    """The claim was made from another Claude Code session: this one and the claim both name theirs, and they differ."""
+    mine, theirs = me or host(), lock.get("host_session")
+    return bool(mine and theirs) and mine != theirs
+
+
+def usable(lock: dict, session: str, worktree: str | None = None, lane: bool = False, me: str | None = None) -> bool:
+    """Whether a session may use this claim: the one answer for the commands, factory next and the resume note. The label
+    tells the workers of one Claude Code session apart; it never proves ownership to another one, since two sessions can
+    pick the same. Another one may use the claim only in its own lane (a linked worktree), under any label: /clear changes
+    the id, the lane stays."""
+    if foreign(lock, me):
+        return lane and worktree is not None and lock.get("worktree") == worktree
+    return lock.get("session") == session
+
+
+def label(lock: dict | None, me: str | None) -> str | None:
+    """The --session value of a claim that the Claude Code session me made: the name it was made under. None when me made none."""
+    return str(lock["session"]) if lock and me and lock.get("host_session") == me and lock.get("session") else None
+
+
+def labels(folder: Path, me: str) -> dict[str, str]:
+    """{ticket: the --session value} of every claim that the Claude Code session me made."""
+    found = {path.name[: -len(".lock")]: label(read_lock(folder, path.name[: -len(".lock")]), me)
+             for path in sorted(folder.glob("[!.]*.lock"))}
+    return {ticket: name for ticket, name in found.items() if name}
+
+
+def refusal(lock: dict, ticket: str, session: str) -> FactoryError:
+    """Whose the claim is, and what this session can do: pass the name it claimed under, take over what ran out, or work elsewhere."""
+    until, me = lock["lease_until"], shlex.quote(session)
+    if expired(lock):
+        why = f"run '{ticket}' was claimed by another session until {until}; factory run claim {ticket} --session {me} takes it over"
+    elif label(lock, host()):
+        why = (f"this Claude Code session claimed run '{ticket}' under another name: to go on with it pass --session "
+               f"{shlex.quote(label(lock, host()))}, else pick another ticket with factory next --session {me}")
+    else:
+        why = f"run '{ticket}' is claimed by another session until {until}; pick another ticket with factory next --session {me}"
+    return FactoryError("claimed_by_other", why)
+
+
+def check_session(folder: Path, ticket: str, session: str, worktree: str | None = None, lane: bool = False) -> None:
+    """Refuse a write unless the claim is this session's own. One that ran out is still its own while nobody took it over."""
     lock = read_lock(folder, ticket)
     if lock is None:
-        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session ...` first")
-    if lock.get("session") != session:
-        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; pick another ticket or wait for its lease to expire")
-    if expired(lock):
-        raise FactoryError("lease_expired", f"your lease on run '{ticket}' expired; run `factory run claim` again to renew it")
+        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed; run `factory run claim {ticket} --session {session}` first")
+    if not usable(lock, session, worktree, lane):
+        raise refusal(lock, ticket, session)
 
 
-def take(folder: Path, ticket: str, session: str, minutes: int) -> tuple[str, str | None, dict]:
+def take(folder: Path, ticket: str, session: str, minutes: int,
+         unattended: bool = False, worktree: str | None = None, lane: bool = False) -> tuple[str, str | None, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
+    An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
+    a later command under another session id cannot turn the run attended.
+    A claim this session may not use (usable) is never renewed: while live it is claimed_by_other, once expired it is
+    taken over.
     Returns (event, previous session, new claim).
     """
-    new = {"session": session, "lease_until": lease_until(minutes)}
+    new: dict = {"session": session, "lease_until": lease_until(minutes)}
     existing = read_lock(folder, ticket)
-    if existing is not None and existing.get("session") == session:
+    renewing = existing is not None and usable(existing, session, worktree, lane) and (
+        existing.get("session") == session or not expired(existing))
+    if unattended or (renewing and existing.get("unattended") is True):
+        new["unattended"] = True
+    place = worktree or (existing.get("worktree") if renewing else None)
+    if place:
+        new["worktree"] = place  # the checkout that claimed: a later session id working there owns it
+    current = host() or (existing.get("host_session") if renewing else None)
+    if current:
+        new["host_session"] = current
+    if renewing:
         atomic_write(lock_path(folder, ticket), dumps(new))
         return "renewed", None, new
     event, previous = "claimed", None
     if existing is not None:
         if not expired(existing):
-            raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed until {existing['lease_until']}; pick another ticket or wait")
+            raise refusal(existing, ticket, session)
         lock_path(folder, ticket).unlink(missing_ok=True)
         event, previous = "taken_over", existing.get("session")
     if not create_lock(folder, ticket, new):
@@ -110,11 +174,57 @@ def take(folder: Path, ticket: str, session: str, minutes: int) -> tuple[str, st
     return event, previous, new
 
 
-def drop(folder: Path, ticket: str, session: str) -> None:
-    """Remove the caller's own claim; call under record_lock."""
-    lock = read_lock(folder, ticket)
-    if lock is None:
-        raise FactoryError("not_claimed", f"run '{ticket}' is not claimed")
-    if lock.get("session") != session:
-        raise FactoryError("claimed_by_other", f"run '{ticket}' is claimed by another session; release only your own claims")
-    lock_path(folder, ticket).unlink(missing_ok=True)
+def expire_host(folder: Path, host: str) -> list[str]:
+    """End the lease of every live claim made from the Claude Code session host, a launch the waker saw die, so
+    the next session takes those runs over at once instead of waiting out the lease. Each under its record lock."""
+    ended: list[str] = []
+    for path in sorted(folder.glob("*.lock")) if host and folder.is_dir() else []:
+        ticket = path.name[: -len(".lock")]
+        if ticket.startswith("."):
+            continue  # a record's write lock
+        with record_lock(folder, ticket):
+            lock = read_lock(folder, ticket)
+            if lock and lock.get("host_session") == host and not expired(lock):
+                atomic_write(lock_path(folder, ticket), dumps({**lock, "lease_until": EPOCH}))
+                ended.append(ticket)
+    return ended
+
+
+_HELD: set[str] = set()
+
+
+@contextmanager
+def checkout_lock(folder: Path, worktree: str) -> Iterator[None]:
+    """Serialize claims made from one checkout, from the occupancy check through the claim.
+    Re-entrant in one process (begin holds it around run claim); always taken outside a record lock."""
+    path = folder / f".checkout-{hashlib.sha256(worktree.encode()).hexdigest()[:16]}.write.lock"
+    if str(path) in _HELD:
+        yield
+        return
+    with file_lock(path):
+        _HELD.add(str(path))
+        try:
+            yield
+        finally:
+            _HELD.discard(str(path))
+
+
+def occupants(folder: Path, ticket: str, worktree: str) -> list[tuple[str, dict]]:
+    """Other tickets' live claims made from this checkout by another Claude Code session."""
+    found: list[tuple[str, dict]] = []
+    for path in sorted(folder.glob("*.lock")) if folder.is_dir() else []:
+        other = path.name[: -len(".lock")]
+        if other.startswith(".") or other == ticket:
+            continue  # a write lock, or the ticket itself (renew and takeover have their own rules)
+        lock = read_lock(folder, other)
+        if lock and lock.get("worktree") == worktree and not expired(lock) and foreign(lock):
+            found.append((other, lock))
+    return found
+
+
+def sticky(record: dict, unattended: bool) -> bool:
+    """Whether a claim on this run is unattended: once one was, the run record keeps `unattended`
+    for good, so a release and re-claim, an expired takeover or an unmark cannot clear it."""
+    if unattended:
+        record["unattended"] = True
+    return record.get("unattended") is True
