@@ -289,6 +289,8 @@ director sign-off.
 - `factory profile prove` still proves in the checkout after `factory setup` and an editable
   install: their `.claude/`, `.factory/`, `.venv` and `*.egg-info` output does not count as a
   change (H45 follow-up).
+- A check that `factory:improve` records is allowed in the project's settings and committed at once. Before, the next `factory begin` stopped at
+  `unhealthy` until setup ran again.
 
 ### Known limits
 

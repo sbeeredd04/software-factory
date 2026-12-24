@@ -34,6 +34,8 @@ then `factory intent render`.
 - Existing command: `factory config set-checks` replaces each passed flag's whole list; pass
   every command read in gather plus the new one, e.g.
   `factory config set-checks --lint "<existing 1>" --lint "<new command>"`. Then
+  `factory setup --commit`, which allows the command in the project's settings and commits both files: without it the next
+  `factory begin` stops at `unhealthy`. Then
   `factory intent append --type decision --source developer --supersedes <lesson ids> --text "Added check <command>: <the repeat it stops>."`
   and `factory intent render`.
 - New test code: never write it here; hand `factory:start` the ask word for word from your
