@@ -55,8 +55,8 @@ Setup ends with one local commit of its own files on your current branch
 What each plugin adds:
 
 - `factory`: the kernel CLI (`bin/factory`, on the agent's `PATH` while the plugin is
-  enabled), the core skills, the verifier, reviewer, limits and stand-in agents, and four
-  hooks.
+  enabled), the core skills, the verifier, reviewer, limits, stand-in and ahead agents, and
+  four hooks.
 - `factory-design`: design review and code-slop cleanup. With it installed, the loop runs
   `factory-design:unslop` on each change before verify.
 - `factory-ship`: says ship or hold for a change, with evidence.

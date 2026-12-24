@@ -19,8 +19,9 @@ number covers the marketplace and every plugin in it.
   that a real director had taken back it foresaw 38%, 35% when read again, and 18% without their record (H82, H88). It also changed 39% of the
   decisions they had let stand, where 25% was allowed; when later messages speak of these changes they side with them 85 times to 7 (H84).
   It gets every pick: beside a record of hundreds of entries only 43% of the decisions taken back were called guesses (H86), and on short
-  records handing over every pick cost nothing (H87). The agent file names `model: opus` and `effort: high`. Claude Sonnet with less time to
-  think brought 39% where Claude Opus had 49 (H80); a larger model did not do better, and neither did a list written by the larger one (H83).
+  records handing over every pick cost nothing (H87). The agent file names `model: opus` and `effort: high`: with
+  the same time to think Claude Opus leaves 4.5 points of a hundred more as wanted than Claude Sonnet (H99). A larger model did not do better,
+  and neither did a list written by the larger one (H83).
   One look takes some 40 seconds and reads 50,000 tokens, 80,000 beside a long record.
 - The same reader for what comes up on the way (pending director sign-off): a choice made while planning or building goes on the run at once,
   and before the first `factory verify` to a fresh `factory:stand-in`. Only a quarter of the decisions that the real director took back
@@ -32,6 +33,12 @@ number covers the marketplace and every plugin in it.
 - Only what the director settles goes on the record (pending director sign-off): the line a session starts with now says that a pick they only
   let stand is not theirs. Without it 57 of the 91 entries that 24 sessions wrote were the agent's own picks, put down as rulings that every
   later session obeys; with it 0 of 31, and all 31 things the person had settled stood there (H98).
+- Three pieces of work for what comes next (pending director sign-off): when nothing is left to do and the record holds anything,
+  `factory next` has the agent ask a fresh `factory:ahead` for them and end its report with them as A, B and C, each with what speaks for
+  it. It begins none; a letter in the answer is a new request. Of such proposals made at 100 moments of real work the person asked for 42%
+  in the next message or the forty after it, for 25% when the agent did not know their past, and for 4% of those made for another moment (H102). In
+  12 sessions all ended so, none began one, and after a letter all 12 opened the run and waited with its open choices (H103).
+  `[session] offer = false` turns it off.
 - `factory assumed` counts how many picks the director took back (`tally`): of those that named an entry of the record, of the guesses, of
   the limits. `factory:improve` reads the struck lines, which it used to pass over.
 - Everything the director settles during a ticket goes on the record, one line with its case: answers, corrections and later wishes, not only
@@ -306,6 +313,8 @@ director sign-off.
   change (H45 follow-up).
 - A check that `factory:improve` records is allowed in the project's settings and committed at once with `factory setup --commit` (pending
   director sign-off; tried through the CLI, not yet by an agent). Before, the next `factory begin` stopped at `unhealthy` until setup ran again.
+- `factory status` and `factory diagnose` have the state of the project apart (`state`) from the line a session starts with. That line has
+  grown to a paragraph of instructions, and an agent showed all of it to somebody who had asked what was left to do (H103).
 
 ### Known limits
 

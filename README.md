@@ -50,6 +50,9 @@ changed.
   builds against. A change with no test to write (only documentation, or a refactoring) passes with that said in the report.
 - **It keeps going.** After one ticket it takes the next workable one, until the backlog is empty or everything left waits
   for you.
+- **It looks ahead.** When nothing is left to do, the report ends with three pieces of work that you will likely want next, A to
+  C, each with what in your record speaks for it or the word that it is a guess. It begins none of them. One letter is enough to
+  have one done, and that starts like any request, with the choices it leaves open.
 - **It asks little.** Product calls that nothing in the project settles, and risky or irreversible steps. It decides the
   rest and lists it.
 
@@ -70,6 +73,7 @@ changed.
 | Does that hold for a real person? | In part. On 138 decisions that one director had taken back in real work, the second agent turned 38% into what they wanted (35% when read again), 18% when it did not know their past. Only a quarter of them were taken before the first edit, so sstack now asks it again on the way. It also changed 39% of the decisions they had let stand; where their later messages speak of one of these, they side with the change 85 times and against it 7 times |
 | Does it happen by itself, in a session without a command? | Since this version. Before, no session asked the second agent; now 36 of 36 do before they show the list. Of 70 wishes that nobody had said 45 were then on it as the person wants them, 31 without that agent |
 | And what it decides while it builds? | In 48 sessions on larger requests the person would have struck 51 of 140 such choices as they were, and 22 after the second agent. Where that one had changed a line, they preferred the new one 30 times and the old one once |
+| Does it know what you will want next? | Not your next message: at 120 real moments that stood among its first three guesses 21 times. But of three pieces of work that it proposed at 100 other moments the person asked for 42% in that message or the forty after it, against 25% when it did not know their past and 4% of those meant for another moment. So it proposes three, and begins none |
 | Does it know when it is guessing? | While your record is short. With some thirty rulings a pick for which it named one was right in 7 to 9 of 10 cases, one it called a guess in 2 to 5. With hundreds it finds one for most picks, right or wrong, so the second agent now gets every pick |
 | Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. That was an early version; today's was not run there |
 
