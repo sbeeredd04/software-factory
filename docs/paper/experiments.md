@@ -117,6 +117,7 @@ Two hidden tests of the set behind H38 to H40 could not pass for any patch. The 
 | H90A | At which point of the work do the decisions stand that a person takes back? (the messages of H82) | a quarter before the first edit, where sstack asks the second agent; it does as well at the later points | held: at most a third before | L 24th 05:31, 05:33 |
 | H91 | Does an agent hand over every pick as a guess when the skill tells it to? (40 sessions up to the hand-over) | all 479 lines in all 40 texts | held | L 24th 05:38, 05:41 |
 | H92 | Does that agent help with what the builder decides on the way? (the 62 builds of H76) | 9 of 636 recorded choices were not on the opening list, in 9 builds, so there was nothing to read | refuted: two new ones in the median build were expected. Not built | L 24th 05:42, 05:44 |
+| H93 | Does one session do both parts by itself? (12 whole sessions, chosen where the look had changed something before) | all 12 started that agent once, before the first edit, with all 118 picks marked; the 21 it changed all stood in the record at the end; 12 of 12 done. It took 35% of the time in the median, against a bar of 10: six sessions had started it at the highest effort | held, but for the time | L 24th 05:50, 07:03 |
 
 ## Comparisons without a registration
 
