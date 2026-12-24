@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import RED, git
+from conftest import PLUGIN, RED, git
 
 LATER = {"FACTORY_NOW": "2026-01-01T02:00:00Z"}  # past the default 60-minute lease
 
@@ -164,3 +164,64 @@ def test_none_names_parked_runs(project, cli):
 def test_none_on_empty_project(project, cli):
     data = nxt(project, cli)
     assert data == {"ticket": None, "reason": "no workable ticket"}
+
+
+# ---- the offer beside an empty backlog (H102) ----
+
+def rule(project: Path, cli) -> None:
+    code, _, out = cli(project, "intent", "append", "--type", "decision", "--source", "prompt", "--text", "Dates are written as 24 December.")
+    assert code == 0, out
+
+
+def finish(project: Path, cli, ticket: str, session: str) -> None:
+    create(project, cli, ticket, "2026-01-01T00:00:00Z")
+    claim(project, cli, ticket, session)
+    for phase, extra in (("intake", ()), ("parked", ("--question", "Still wanted?")), ("closed", ())):
+        code, _, out = cli(project, "run", "advance", ticket, phase, "--session", session, *extra)
+        assert code == 0, out
+
+
+def test_an_empty_backlog_ends_with_an_offer(project, cli):
+    rule(project, cli)
+    data = nxt(project, cli)
+    assert data["ticket"] is None
+    assert "one fresh factory:ahead agent" in data["offer"] and "Begin none of them" in data["offer"]
+
+
+def test_no_offer_while_a_question_waits_for_the_director(project, cli):
+    rule(project, cli)
+    create(project, cli, "A", "2026-01-01T00:00:00Z")
+    park(project, cli, "A")
+    assert "offer" not in nxt(project, cli)
+
+
+def test_no_offer_while_another_session_works(project, cli):
+    rule(project, cli)
+    create(project, cli, "A", "2026-01-01T00:00:00Z")
+    claim(project, cli, "A", "s-other")
+    assert "offer" not in nxt(project, cli, "--session", "s-mine")
+
+
+def test_a_project_can_turn_the_offer_off(project, cli):
+    rule(project, cli)
+    (project / ".factory" / "overrides.toml").write_text("[session]\noffer = false\n", encoding="utf-8")
+    assert "offer" not in nxt(project, cli)
+
+
+def test_no_offer_where_nobody_answers(project, cli):
+    rule(project, cli)
+    assert "offer" not in nxt(project, cli, env={"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"})
+
+
+def test_an_unattended_session_offers_only_after_work_of_its_own(project, cli):
+    """One that a schedule wakes for nothing would spend an agent every hour."""
+    rule(project, cli)
+    finish(project, cli, "A", "s-night")
+    alone = {"FACTORY_UNATTENDED": "1"}
+    assert "offer" not in nxt(project, cli, "--session", "s-later", env=alone)
+    assert "offer" in nxt(project, cli, "--session", "s-night", env=alone)
+
+
+def test_the_agent_that_names_what_comes_next_runs_on_the_model_it_was_measured_with():
+    head = (PLUGIN / "agents" / "ahead.md").read_text(encoding="utf-8").split("---")[1]
+    assert "\nmodel: opus\n" in head and "\neffort: high\n" in head and "\ntools: Read, Grep, Glob, Bash\n" in head

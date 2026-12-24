@@ -15,6 +15,8 @@ why, naming parked runs, blocked tickets and invalid tickets. Before all of thes
 whose pull request `factory pr sync` found merged, behind, under review (a review or an open thread on
 its head), red, or green after a wait (pr_tend.py) is picked with that reason, even at merge-ready. A run
 that land --remote released to wait on CI or a merge queue is skipped until then.
+When nothing is left and nothing waits for an answer or a repair, `offer` stands beside the null ticket: what the agent ends its
+report with.
 """
 
 from __future__ import annotations
@@ -22,10 +24,16 @@ from __future__ import annotations
 import argparse
 import os
 
-from factory_cli import assume, claims, fuel, next_step, pr_tend, regress, runs, tickets, unmerged
+from factory_cli import assume, claims, findings, fuel, intent, next_step, pr_tend, project, regress, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
+# H102: at 100 real moments an agent with the person's record named three pieces of work; 42% of them were asked for in the next message
+# or the forty after it, 25% of those named without the record, 4% of those named for another moment. The very next message
+# nobody foresees (H100), so the person picks and the agent begins none.
+OFFER = ("The backlog is empty. Give the user's last messages and the report you are about to send to one fresh factory:ahead agent, "
+         "and end that report with its three pieces of work as A, B and C, each with what speaks for it. Begin none of them, open no "
+         "ticket for them and keep them off the record: a letter they answer with is a new request, that sentence its ask.")
 
 
 def _created_at(record: dict) -> str:
@@ -145,7 +153,17 @@ def _pick(ctx: Context, session: str | None) -> dict:
                            f"`{unmerged.begin_step(ctx, imported[0], session or '<session>')}` (begin reads ticket.md itself; never "
                            "put ticket text on a command line), then write and freeze its accept-* examples "
                            "before the change")}
-    return {"ticket": None, "reason": _none_reason(skipped)}
+    none = {"ticket": None, "reason": _none_reason(skipped)}
+    return {**none, "offer": OFFER} if _offers(ctx, session, skipped, records) else none
+
+
+def _offers(ctx: Context, session: str | None, skipped: dict[str, list], records: list[dict]) -> bool:
+    """True when the backlog is empty (no ticket waits for an answer, a repair or another session), the record holds something to
+    go by, the project has not turned the offer off, and an unattended session has worked on something: one that a schedule
+    woke for nothing ends without it."""
+    if any(skipped[key] for key in ("parked", "held", "blocked", "invalid", "fuel")) or not intent.version(ctx):
+        return False
+    return project.says(ctx, "offer") and (not project.unattended(ctx) or any(session in findings.authors(r) for r in records))
 
 
 def _none_reason(skipped: dict[str, list]) -> str:

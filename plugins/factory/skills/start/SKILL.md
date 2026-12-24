@@ -97,4 +97,4 @@ line they meant and do its `next_step`; a `follow_up` ticket goes through these 
 take it from step 1 with `factory begin <id> --session <session>` and no `--ask` (begin reads
 ticket.md itself; never put ticket text on a command line). Stop at `ticket: null`
 or a ticket you handled whose phase did not change; after more than one ticket, list each with its
-phase and any open question.
+phase and any open question. An `offer` beside `ticket: null`: do what it says before you end.

@@ -57,6 +57,9 @@ preflight_max_age_minutes = 30
 # its pick, before the first edit, and to wait; once the intent record holds anything, also to have factory:stand-in decide
 # them again first. The line also says that only what the user settles goes on the record. false leaves all of it out.
 say_back = true
+# When the backlog is empty and the intent record holds anything, `factory next` has the agent end its report with three
+# pieces of work that factory:ahead expects the director to want next, A to C, and begin none. false leaves that out.
+offer = true
 
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]

@@ -144,16 +144,17 @@ def _grants_unreadable(ctx: Context) -> bool:
     return False
 
 
-def _says_back(ctx: Context) -> bool:
-    """Whether the line asks for the list of open choices: not when the project turned it off, nor in a `claude -p` run, where
-    nobody answers. Claude Code documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it
-    does not mark gets the sentence, whose last part covers a prompt that says to go on alone."""
+def says(ctx: Context, what: str) -> bool:
+    """Whether a session gets the text that the setting `[session] <what>` stands for (say_back, the list of open choices; offer, what
+    could come next): not when the project turned it off, nor in a `claude -p` run, where nobody answers. Claude Code
+    documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it does not mark gets the text,
+    and the last part of SAY_BACK covers a prompt that says to go on alone."""
     if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":
         return False
     try:
-        return config.load(ctx)["session"]["say_back"] is not False
+        return config.load(ctx)["session"][what] is not False
     except (FactoryError, OSError, KeyError, TypeError):
-        return True  # broken settings are doctor's to name; the line stays
+        return True  # broken settings are doctor's to name; the text stays
 
 
 def status_line(ctx: Context, unattended_mode: bool = False) -> str:
@@ -173,7 +174,7 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     if unattended_mode:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
-    elif _says_back(ctx):
+    elif says(ctx, "say_back"):
         line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
         line += f" {READ_INTENT}"

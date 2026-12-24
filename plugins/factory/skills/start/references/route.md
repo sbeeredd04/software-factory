@@ -9,8 +9,8 @@ run, a ticket that may be finished, or a story from BMad.
    story", in a project with a `_bmad/` or `_bmad-output/` folder: `../../intake/references/bmad.md`, its first section.
 2. None: Glob `.factory/tickets/*/ticket.md` and run `factory run list`; match only a plain
    match, such as "continue the parked run" with exactly one parked run.
-3. "Pick up the next ticket", "keep going": `factory next --session <session>` and use its
-   `ticket`; `null`: report its `reason` and stop.
+3. "Pick up the next ticket", "what's next", "keep going": `factory next --session <session>` and use its
+   `ticket`; `null`: report its `reason`, do what an `offer` beside it says, and stop.
 4. Otherwise a new slug.
 
 ## A run that already exists

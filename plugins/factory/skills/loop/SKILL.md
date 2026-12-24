@@ -53,6 +53,7 @@ before the first edit.
    list of your own; an open PR or a park: `references/report.md`. Then run `factory next --session <session>` and work its ticket
    from step 1. Stop at `ticket: null` or a ticket you handled whose phase did not change,
    then, after more than one, list each: phase, PR link and CI state, what it assumed, open question.
+   An `offer` beside `ticket: null`: do what it says before you end.
 
 "Resume X", "X is answered, carry on", a moved base or a run begin did not open:
 `references/ground.md`. "Fix CI on X", "address review comments on X":
