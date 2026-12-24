@@ -157,20 +157,25 @@ def says(ctx: Context, what: str) -> bool:
         return True  # broken settings are doctor's to name; the text stays
 
 
-def status_line(ctx: Context, unattended_mode: bool = False) -> str:
-    """One line for SessionStart. Raises on unreadable state; the caller degrades."""
+def state_line(ctx: Context) -> str:
+    """Where the project stands, for a person who asks. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
         return NOT_SET_UP + elsewhere(ctx)
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
-    intent_version = _intent_version(ctx)
     line = (
-        f"Factory {version}: set up; intent v{intent_version}; "
+        f"Factory {version}: set up; intent v{_intent_version(ctx)}; "
         f"runs: {_format_counts(counts)}; parked questions: {questions}."
     )
-    if unreadable:
-        line += f" {unreadable} unreadable run records; run factory doctor."
+    return line + (f" {unreadable} unreadable run records; run factory doctor." if unreadable else "")
+
+
+def status_line(ctx: Context, unattended_mode: bool = False) -> str:
+    """One line for SessionStart: where the project stands, and what the session is to do about a request."""
+    line, intent_version = state_line(ctx), _intent_version(ctx)
+    if line.startswith(NOT_SET_UP):
+        return line
     if unattended_mode:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
         line += f" {UNATTENDED}"
@@ -182,15 +187,16 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
 
 
 def status(ctx: Context, host: str | None = None) -> dict:
-    """{line, unattended}; never raises: unreadable installed state yields the not-set-up line."""
+    """{line, state, unattended}: `line` is for the session, `state` its first part, for a person who asks. Never raises: unreadable
+    installed state yields the not-set-up line."""
     mode = unattended(ctx, host)
     try:
-        line = status_line(ctx, mode)
+        line, state = status_line(ctx, mode), state_line(ctx)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
-        line = NOT_SET_UP
+        line = state = NOT_SET_UP
     if mode and line.startswith(NOT_SET_UP):
         line += f" {UNATTENDED}"
-    return {"line": line, "unattended": mode}
+    return {"line": line, "state": state, "unattended": mode}
 
 
 def hook_output(line: str) -> dict:

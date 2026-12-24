@@ -54,6 +54,17 @@ def test_populated_project_summarises(project, cli):
     )
 
 
+def test_a_person_who_asks_gets_the_state_without_the_instructions(project, cli):
+    """The line has grown to a paragraph of instructions, and an agent showed all of it to somebody who asked what was left."""
+    state = set_up(project)
+    add_run(state, "T1", "build")
+    _, data, _ = cli(project, "status")
+    assert data["state"] == "Factory 0.1.0: set up; intent v0; runs: build 1; parked questions: 0."
+    assert data["line"].startswith(data["state"])
+    shown = (PLUGIN / "skills" / "start" / "references" / "status.md").read_text(encoding="utf-8")
+    assert "show its `state` as it is" in shown
+
+
 def test_set_up_without_runs_or_intent(project, cli):
     set_up(project)
     _, data, _ = cli(project, "status")

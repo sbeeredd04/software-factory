@@ -48,7 +48,7 @@ def _factory(ctx: Context) -> dict:
         "installed": installed,
         "healthy": doctor["healthy"],
         "faults": sorted({f["code"] for f in doctor["faults"]}),
-        "status": project.status(ctx)["line"],
+        "status": project.status(ctx)["state"],
         "unattended": project.unattended(ctx),
         "checks": {"test": checks.get("test", []), "lint": checks.get("lint", [])},
     }
