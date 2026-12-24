@@ -40,6 +40,9 @@ meeting it. Read the ask, docs and code, and `.factory/intent/INTENT.md`: what t
 - Once the record holds anything, hand the ask and this list, numbered, without your reasons and with `(guess)`
   behind every pick, also one that names entries, to one fresh `factory:stand-in` before you ask or build. What it
   says of a pick is your pick now, with its evidence; only the ask itself beats it. In a list, what weighs most comes first.
+- A choice that comes up later, while you plan or build, goes on the run when you make it (`factory assume`). Before
+  the first `factory verify` hand those that this list had not to one fresh `factory:stand-in` in the same way, and
+  build what it says.
 - A fork you can settle by running something: prototype it, don't ask.
 - Product calls nothing can settle (what users see, a policy, ask, docs and code disagreeing):
   one message, each with your default; none, no message. Attended: wait for the reply before

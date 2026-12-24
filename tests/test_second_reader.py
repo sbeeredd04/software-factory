@@ -20,6 +20,12 @@ def test_every_pick_goes_to_the_second_reader_marked_as_a_guess():
     assert "`(guess)` behind every pick, also one that names entries" in hand
 
 
+def test_later_choices_go_to_a_fresh_reader_before_the_first_verify():
+    """Of 140 choices made after the list a person would have struck 51, and 22 after this look (H96)."""
+    later = next(s for s in _step_two().split("- ") if s.startswith("A choice that comes up later"))
+    assert "Before the first `factory verify`" in later and "one fresh `factory:stand-in` in the same way" in later
+
+
 def test_any_entry_that_speaks_for_a_pick_is_evidence():
     """Asked for an entry that settles the very point, the agent stops using the record and picks worse (H87)."""
     assert "the entries that make you expect it (I12) or the word guess" in _step_two()
