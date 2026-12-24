@@ -175,6 +175,55 @@ def test_a_finding_gives_way_to_what_the_director_ruled_since(cli, project: Path
     assert data["overturned"][0] == "finding 1 of a review no longer holds (value.txt must not be bad): A bad value is allowed (I1)"
 
 
+def withdraw(cli, lane: Path, session: str, why: str = "it asks for the old wording", number: str = "1", **more) -> tuple[int, dict]:
+    return cli(lane, "finding", "withdraw", "t1", "--finding", number, "--session", session, "--why", why, **more)[:2]
+
+
+def test_another_reviewer_takes_a_finding_back(cli, project: Path):
+    """Three runs ended at a test that the right repair fails: twice it held an example that the builder had put right in the README
+    (H107)."""
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    assert reviewed(cli, lane, CHECK)["phase"] == "build"
+    failed = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]
+    assert failed["verdict"] == "fail" and "one more fresh factory:reviewer with `finding` 1" in failed["brief"], failed["brief"]
+    assert [withdraw(cli, lane, session)[1]["error"]["code"] for session in ("t1", "reviewer")] == ["not_fresh", "not_fresh"]
+    code, data = withdraw(cli, lane, "second")
+    assert code == 0 and (data["finding"], data["withdrawn"]) == (1, "it asks for the old wording"), data
+    data = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]
+    assert data["verdict"] == "pass", data
+    assert [e["detail"] for e in data["evidence"] if e["check"] == "finding 1"] == ["taken back by another reviewer: it asks for the old wording"]
+    assert data["overturned"][0] == "another reviewer took back finding 1 of a review (value.txt must not be bad): it asks for the old wording"
+
+
+def test_a_struck_withdrawal_counts_again_whatever_a_third_reviewer_says(cli, project: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    reviewed(cli, lane, CHECK)
+    assert withdraw(cli, lane, "second")[0] == 0
+    assert cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]["verdict"] == "pass"
+    code, data, _ = cli(lane, "strike", "t1", "1", "--session", "t1", stdin="A bad value stays a fault\n")
+    assert code == 0 and "finding 1" in str(data["struck"]), data
+    assert cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]["verdict"] == "fail"
+    code, data = withdraw(cli, lane, "third", "said in other words")
+    assert code == 1 and data["error"]["code"] == "no_ruling", data
+
+
+def test_only_an_open_finding_of_a_run_at_work_is_taken_back(cli, project: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    assert withdraw(cli, lane, "second")[1]["error"]["code"] == "not_found"
+    reviewed(cli, lane, CHECK)
+    assert withdraw(cli, lane, "second", " ")[1]["error"]["code"] == "invalid_text"
+    code, data = withdraw(cli, lane, "second", env=UNATTENDED)  # nobody has to be there for it
+    assert code == 0, data
+    assert withdraw(cli, lane, "third")[1]["error"]["code"] == "not_found"
+
+
+def test_an_unattended_run_learns_who_can_take_a_finding_back(cli, project: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    reviewed(cli, lane, CHECK)
+    brief = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT, env=UNATTENDED)[1]["brief"]
+    assert "with `finding` 1" in brief and "factory retire" not in brief, brief
+
+
 def test_a_finding_gives_way_to_nothing_else(cli, project: Path):
     lane = verified(cli, project, {"value.txt": "bad\n"})
     assert cli(lane, "retire", "t1", "--finding", "1", "--entry", "I1", "--session", "t1")[1]["error"]["code"] == "not_found"

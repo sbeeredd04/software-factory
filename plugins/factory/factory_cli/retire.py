@@ -9,7 +9,8 @@ unattended session, which parks instead.
 
 A reviewer's finding (factory finding add) is a check of the same kind: a model's reading of what is right, rerun by every
 verify. Two reviews can ask for opposite things, and the director can want neither. So `retire --finding N` takes one out in the
-same way, for a ruling made since it was filed.
+same way, for a ruling made since it was filed. Where nothing is left for the director to settle, because the fault is gone and only
+the test asks for more, another fresh reviewer takes it back (findings.withdraw); it is listed and struck in the same way.
 """
 
 from __future__ import annotations
@@ -51,7 +52,10 @@ def retired(ctx: Context, owner: str) -> dict[str, str]:
 
 
 def _finding_line(event: dict) -> str:
-    return f"finding {event['finding']} of a review no longer holds ({event['claim'].rstrip('.')}): {event['text'].rstrip('.')} ({event['entry']})"
+    claim, text = event["claim"].rstrip("."), event["text"].rstrip(".")
+    if "entry" not in event:
+        return f"another reviewer took back finding {event['finding']} of a review ({claim}): {text}"
+    return f"finding {event['finding']} of a review no longer holds ({claim}): {text} ({event['entry']})"
 
 
 def _overruled(record: dict | None) -> list[dict]:
@@ -59,9 +63,24 @@ def _overruled(record: dict | None) -> list[dict]:
 
 
 def overruled(record: dict | None) -> dict[int, str]:
-    """{number: why} for the findings of a run that a ruling since took out. One whose line the director struck is none."""
+    """{number: why} for the findings of a run that a ruling since or another reviewer took out. One whose line the director struck is
+    none."""
     struck = assume.struck(record)
-    return {event["finding"]: f"retired: {event['entry']} holds instead" for event in _overruled(record) if _finding_line(event) not in struck}
+    return {event["finding"]: f"retired: {event['entry']} holds instead" if "entry" in event else f"taken back by another reviewer: {event['text']}"
+            for event in _overruled(record) if _finding_line(event) not in struck}
+
+
+def take_out(ctx: Context, ticket: str, event: dict) -> None:
+    """Note that a finding no longer counts, unless the director struck that: for a ruling the line that names it, for a reviewer's word
+    any line about this finding, since other words would say the same."""
+    record = runs.load(ctx, ticket)
+    struck, line = assume.struck(record), _finding_line(event)
+    said = [_finding_line(past) for past in _overruled(record) if past["finding"] == event["finding"]] if "entry" not in event else [line]
+    instead = next((struck[one] for one in said if one in struck), None)
+    if instead is not None:
+        raise FactoryError("no_ruling", f"the director struck this from the list of {ticket}: {instead}")
+    if event["finding"] not in overruled(record):
+        runs.note(ctx, ticket, OVERRULED, event)
 
 
 def lines(ctx: Context, ticket: str) -> list[str]:
@@ -84,30 +103,37 @@ def _since(ctx: Context, began: str) -> list[dict]:
             + [entry for entry in rulings if entry.get("text") not in struck and entry.get("at", "") >= began][::-1])
 
 
-def _filed(record: dict | None, number: int) -> dict | None:
+def filed(record: dict | None, number: int) -> dict | None:
     """The history entry of a finding that blocks, or that nobody has settled yet."""
     from factory_cli import findings  # it imports this module
     return next((record["history"][at] for at, detail in findings.recorded(record or {})
                  if detail["n"] == number and detail["status"] in ("blocking", findings.PROVEN)), None)
 
 
-def _finding_hint(ctx: Context, ticket: str, session: str, number: int) -> str:
-    newer = _since(ctx, _filed(runs.load(ctx, ticket), number)["at"])
+def _finding_hint(ctx: Context, ticket: str, session: str, numbers: list[int]) -> str:
+    """Repair it, or let another fresh reviewer say that only its test is wrong, or ask the director: in this order."""
+    one, named = numbers[0], ", ".join(map(str, numbers))
+    hint = (f"Finding {named} still fails{' each' * (len(numbers) > 1)}: repair the fault. Never bend the code to a test: when the fault is gone and "
+            "only the test asks for something else (an example that the documentation no longer gives, the opposite of another finding, one way of "
+            f"several), start one more fresh factory:reviewer with `finding` {named}, which takes it back or says what is still wrong, and verify again.")
+    if project.unattended(ctx):
+        return hint
+    newer = _since(ctx, filed(runs.load(ctx, ticket), one)["at"])
     said = "; ".join(f"{entry['id']}: {entry['text'][:120]}" for entry in newer[:SHOWN])
     record = "" if newer else "record their words first (factory intent append --type decision <<'TEXT', a line `- <their words>`, then TEXT), then "
-    return (f"Finding {number} still fails: fix it. Where it asks for the opposite of another finding, or for what only the director can settle, "
-            f"their word decides{f' (the rulings since are {said})' if newer else ', so ask them'}: {record}factory retire {ticket} --finding {number} "
-            f"--entry {newer[0]['id'] if len(newer) == 1 else 'ID'} --session {session}, and verify again; the report lists it.")
+    return (f"{hint} What only the director can settle their word decides{f' (the rulings since are {said})' if newer else ', so ask them'}: "
+            f"{record}factory retire {ticket} --finding {one} --entry {newer[0]['id'] if len(newer) == 1 else 'ID'} --session {session}, and verify "
+            "again; the report lists either.")
 
 
 def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
     """What to do about a failing frozen example when a ruling of the director may be the reason: the rulings since, and the
     command. For an earlier ticket's example with no ruling since, how one is recorded: the new ask may be what says the
-    opposite. Empty in an unattended session, which parks, and for the run's own example with no ruling since."""
+    opposite. Empty for the run's own example with no ruling since, and for any example in an unattended session, which parks. For a
+    reviewer's finding that still fails, who else can take it out."""
+    if numbers := [int(match[1]) for entry in evidence if entry["result"] == "fail" and (match := _FINDING.match(entry["check"]))]:
+        return _finding_hint(ctx, ticket, session, numbers)
     for entry in evidence if not project.unattended(ctx) else []:
-        filed = _FINDING.match(entry["check"]) if entry["result"] == "fail" else None
-        if filed:
-            return _finding_hint(ctx, ticket, session, int(filed[1]))
         found = _CHECK.search(entry["check"]) if entry["result"] == "fail" else None
         newer = _newer(ctx, runs.load(ctx, found[1])) if found else []
         name = f"{found[1]}/{found[2].removeprefix('examples/')}" if found else ""
@@ -155,20 +181,15 @@ def retire_finding(ctx: Context, ticket: str, number: int, entry: str, session: 
     if project.unattended(ctx):
         raise FactoryError("attended_only", "a finding is retired in the director's own session, not in an unattended one; park the run")
     record = runs.load(ctx, runs._check_ticket(ticket))
-    filed = _filed(record, number)
-    if filed is None:
+    entered = filed(record, number)
+    if entered is None:
         raise FactoryError("not_found", f"run '{ticket}' has no open finding {number}; factory finding list {ticket} shows what it has")
-    ruling = {known["id"]: known for known in _since(ctx, filed["at"])}.get(entry)
+    ruling = {known["id"]: known for known in _since(ctx, entered["at"])}.get(entry)
     if ruling is None:
         raise FactoryError("no_ruling", f"{entry} is not a principle, decision or preference in force that is newer than finding {number}; "
                            "a finding gives way only to what the director ruled since")
     runs._check_session(ctx, ticket, session)
-    event = {"finding": number, "claim": filed["detail"]["claim"], "entry": entry, "text": ruling["text"]}
-    instead = assume.struck(record).get(_finding_line(event))
-    if instead is not None:
-        raise FactoryError("no_ruling", f"the director struck this retirement from the list of {ticket}: {instead}")
-    if number not in overruled(record):
-        runs.note(ctx, ticket, OVERRULED, event)
+    take_out(ctx, ticket, {"finding": number, "claim": entered["detail"]["claim"], "entry": entry, "text": ruling["text"]})
     command = "review" if record["phase"] == "integrate" else "verify"  # not settled yet, or already sent back
     return {"ticket": ticket, "finding": number, "holds_instead": ruling["text"], "next_step": f"factory {command} {ticket} --session {session}"}
 

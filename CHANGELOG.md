@@ -330,6 +330,13 @@ director sign-off.
 - A reviewer's finding gives way to what the director ruled since: `factory retire <id> --finding N --entry I` (pending director sign-off). Two
   reviews had asked for opposite things, and the run could never pass (H101). The reviewer now reads everything the director has
   settled, not only the principles.
+- Another fresh reviewer can take a finding back whose fault is gone and whose test asks for more: `factory finding withdraw <id> --finding N`
+  (pending director sign-off). Of 47 runs three ended at such a test, such as one that held an example the builder had put right in the README, and
+  in three the builder changed the program to fit one, once for the worse. The builder and the reviewer who filed it cannot take it back, the
+  report lists it, and 38 of 38 such reviewers let a fault stand that they were told was repaired (H107, H111, H111B). A reviewer's test now has
+  to let every right repair pass.
+- `factory review` settles only what was proven on the version that passed last. It asked the old code about earlier findings too, long
+  repaired, and sent a finished run back to build for 16 of them (H107).
 - `factory status` and `factory diagnose` have the state of the project apart (`state`) from the line a session starts with. That line has
   grown to a paragraph of instructions, and an agent showed all of it to somebody who had asked what was left to do (H103).
 

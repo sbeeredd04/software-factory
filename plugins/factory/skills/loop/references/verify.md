@@ -12,7 +12,11 @@ again only after a change; each run reruns every check and a fail spends an atte
     stand, and with them what else the reviewers name and takes a line or two.
   - `pre-existing`: the old code fails in the same way. Repair it too when the ticket asks for what is missing there.
   - The rest is named in the report.
-  - One that asks for the opposite of another, or for what only the director can settle: ask them, record their words, then
+  - Never bend the code to a test. When a fault is gone and only its test still fails, because it asks for an example that the
+    documentation no longer gives, for the opposite of another finding or for one way of several: one more fresh
+    `factory:reviewer`, given `finding` and its number beside the ticket, branch, base sha and tier. It takes the finding back
+    or says what is still wrong; then verify again.
+  - What only the director can settle: ask them, record their words, then
     `factory retire <id> --finding <n> --entry <ruling> --session <session>`; unattended, park.
 - `reviewer` `skipped`: no reviewer: the tier asks for none, or this version has been read.
 - `limits` `advisory`: before seal, once the review is settled (`factory review` puts the tree back to the

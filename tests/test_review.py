@@ -98,6 +98,17 @@ def test_verify_asks_the_old_code_about_what_nobody_settled(cli, lane: Path):
         assert of_findings(verify(cli, lane)) == {"finding 1": result, "finding 2": "skipped"}
 
 
+def test_a_fault_repaired_without_settling_does_not_come_back(cli, lane: Path):
+    """The builder may repair at once and verify. Settled at the end the old code failed for all 16 that were long repaired, and the run
+    went back to build once more (H107)."""
+    add(cli, lane, CHECK, "first")
+    (lane / "value.txt").write_text("good\n", encoding="utf-8")
+    assert verify(cli, lane)["verdict"] == "pass"
+    assert cli(lane, "finding", "done", "t1", "--session", "second")[0] == 0
+    code, data = settle(cli, lane)
+    assert code == 0 and (data["phase"], data["findings"]) == ("integrate", []), data
+
+
 def test_the_next_reviewer_gets_what_changed_since_the_last(cli, lane: Path, project: Path):
     """Another reading of the same version sees the same faults (H105)."""
     ctx = Context(project=lane, plugin_root=project)

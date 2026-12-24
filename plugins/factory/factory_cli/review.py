@@ -98,7 +98,7 @@ def settle(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
             raise FactoryError("not_reviewed", f"no fresh reviewer has read this version of '{ticket}'; a factory:reviewer says so with factory finding done")
         newer = binding.newer(ctx.project, record)
         binding.check(ctx.project, record, less=newer)  # they left the tree as it passed
-        waiting = findings.open_ones(record, findings.PROVEN)
+        waiting = findings.open_ones(record, findings.PROVEN, runs._last_pass(record["history"]))  # an earlier one passed with this version
         found: dict[str, list[int]] = {"blocking": [], "pre-existing": []}
         if waiting:
             base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
