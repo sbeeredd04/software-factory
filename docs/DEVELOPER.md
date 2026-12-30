@@ -3,7 +3,7 @@
 Use sstack when you want to check a change against the original request, correct a decision later
 or resume work in another session. A direct edit with the project's usual tests can be enough for a typo.
 
-[Install for your host](../INSTALL.md) · [Choose a skill](hosts/README.md) · [Find a file](#what-goes-into-git)
+[Install for your host](../INSTALL.md) · [Explore the sstack feature map](../FEATURES.md) · [Choose a skill](hosts/README.md) · [Find a file](#what-goes-into-git)
 
 ## Start in chat
 

@@ -8,6 +8,12 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.2] - 2026-12-30
+
+- Start the `sstack` command in a single Python interpreter on supported versions. [Paired local measurements](docs/paper/research/startup/README.md) cover six commands and retain the interpreter fallback.
+- Shorten the start and loop skill entries. Reuse the current ticket, branch and base from begin and the tier from verify. Look up the run when those facts are missing or stale.
+- Link sstack’s own [feature guide](FEATURES.md) to 25 groups of behavior, their dependencies and focused checks. This map belongs to the source repository.
+
 - Require [explicit approval of a high-tier plan](docs/DEVELOPER.md#what-did-the-owner-say-yes-to). An ordinary answer no longer authorizes a build. Recheck the plan and protected changes before verification. Older high-tier approvals need a fresh request at the gate. See the [comparison and migration evidence](docs/paper/research/warrant/README.md).
 
 - Explain [how to preserve a decision](docs/DEVELOPER.md#what-did-the-owner-say-yes-to) across a change of worker. The [short-answer study](docs/paper/research/echo/README.md) separates successful recovery from approval. No runtime change.

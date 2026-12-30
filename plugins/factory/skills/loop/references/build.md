@@ -2,9 +2,9 @@
 
 ## 1. Branch
 
-`branch` from `factory run show <id>`. Not on it: `git switch <branch>`, or
-`git switch -c <branch> <base_sha>` when it does not exist. Never commit on the default or
-integration branch.
+Use begin's `branch` and `base_sha`, or `factory run show <id>` if missing or stale.
+Switch as needed with `git switch <branch>` or create a missing branch with
+`git switch -c <branch> <base_sha>`. Never commit on the default or integration branch.
 
 ## 2. On a retry, start from the evidence
 

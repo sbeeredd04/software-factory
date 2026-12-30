@@ -2,6 +2,11 @@
 
 The [working paper](../README.md) combines analyses of saved trials, executable studies, Claude Code pilots and a timed delivery comparison. The [experiment register](../experiments.md) gives the original questions behind the H numbers. Run the commands below from the repository root with Python 3.11 or later. The scripts use the standard library and the local checkout. None calls a model.
 
+## What did removing the second interpreter save?
+
+[Startup](startup/README.md) records 144 paired command launches on one machine.
+[Recount](startup/replay.py) the paired differences and spread.
+
 ## What did the owner approve?
 
 [Warrant](warrant/README.md) compares ordinary replies with explicit approval of a high-risk plan.
