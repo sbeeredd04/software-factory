@@ -40,9 +40,11 @@ An individual `next --ticket` call never changes the saved target.
 
 `factory run show <id>` (`not_found` is normal: begin creates the run).
 
-- **Parked**: show its `question`. With an answer, claim the run again before advancing it.
-  Follow `../../loop/references/ground.md` steps 3 and 6 for the answer and retry budget.
-  Without an answer report the question and stop.
+- **Parked**. Show the director the ticket and its `question` privately. Include the full
+  `plan_request.plan` when present. For protected changes review the actual diff together.
+  Keep the run parked if approval is still open. For a reply, follow
+  `../../loop/references/ground.md` steps 3 and 6 for the claim, decision and retry budget.
+  Without a reply, stop after reporting the question.
 - **Done or closed**: more work is a new ticket with a new slug, except "fix CI on X" or
   "address review comments on X / PR #n", which go to `factory:loop` whatever the phase.
 - **Verify returns `mismatch`**: someone changed frozen examples. Report the paths and stop;

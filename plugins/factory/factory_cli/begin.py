@@ -314,11 +314,12 @@ def _open(
     minutes = int(config.load(ctx)["run"]["lease_minutes"])
     runs.claim(ctx, ticket, session, minutes)
     for phase in _steps(record["phase"], _TARGET[chosen]):
-        record = runs.advance(ctx, ticket, phase, session, f"lane {chosen}", None)
+        detail = record.get("approved_plan", {}).get("plan") if phase == "build" else None
+        record = runs.advance(ctx, ticket, phase, session, detail or f"lane {chosen}", None)
     record = runs.load(ctx, ticket) or record
     approval = (
         record.get("tier") == "high"
-        and not runs.approved(record)
+        and not runs.approved(ctx, record)
         and record["phase"] in ("plan", "ground", "intake", "parked")
     )
     result = {

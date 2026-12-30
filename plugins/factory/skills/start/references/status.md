@@ -11,8 +11,10 @@ shared update. Reconcile jobs and evidence before resuming. A selection grants n
 
 1. `factory status`: show its `state` as it is (`line` holds instructions for you).
 2. `factory run list`: one row per run: ticket, phase, tier, attempts of
-   `budget.max_attempts`, branch. Show each `parked` run's `question` in full.
-3. One ticket asked about: `factory run show <id>`, summarise its last few `history` events.
+   `budget.max_attempts`, branch. In shared updates say which tickets await a decision.
+   Show the full `question` and any `plan_request.plan` only to the director in private.
+3. For one ticket, read `factory run show <id>` privately. Summarise recent events
+   without sharing private replies, plans or request IDs.
    Compare `factory focus --session <session>` with the assignment. For external jobs,
    distinguish a recorded start, observed liveness, reported exit and verified outcome.
    Check the result channel when available. An ignored output can leave the tree clean.

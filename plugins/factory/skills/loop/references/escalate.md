@@ -37,12 +37,27 @@ The default is your recommendation; one decision per question. Evidence (file:li
 intent id, tier reasons) goes in the report. Never ask the director to run a command: a denied
 command means change approach or say what is blocked.
 
+## High-tier plan approval
+
+In `plan` or `build`, record any scope decisions in intent first. Use the five
+fields above with `factory ask --plan`, `--ticket <id>` and `--session <session>`.
+Put the complete one-line plan in `--action` with single spaces and at most 400
+characters. Explain the risk and ask whether to approve that exact plan.
+You can also park directly with a question and a separate plan.
+
+```text
+factory run advance <id> parked --question '<question>' --plan '<exact plan>' --session <session>
+```
+
+Check `plan_request.id` and show the full `plan_request.plan` with the question.
+For a protected change, `verify` returns this request itself. Review the actual
+diff with the director. A new protected path or changed protected content needs
+a new decision even after approval of the original build plan.
+
 ## Recording it
 
 - From `intake`, `plan`, `build` or `integrate`: the `factory ask --ticket` above.
 - From `verify`: the kernel parks and writes the question; add your recommendation to the report.
 - From `ground`: advance to `plan` first.
 
-Release your claim, then follow `report.md`. The answer comes back through ground:
-`factory run advance <id> ground --session <session> --answer "<the decision>"`, or `closed`
-when the director rejects the work.
+Release your claim, then follow `report.md`. Resume through `ground.md` step 6.

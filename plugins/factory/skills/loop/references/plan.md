@@ -25,11 +25,8 @@ five lines at the top of the plan.
 
 - **low**: two to five lines: files, change, the checks that prove it.
 - **medium**: files, ordered steps, the example each serves, checks, the risk. Under twenty lines.
-- **high**: the medium plan. In `factory run show <id>` history, an `advanced` event
-  `from: parked` with an `answer`, after the latest `tier` event whose `stored` became `high`,
-  is the director's decision: follow it and go to step 4. Otherwise park with one question
-  asking approval and naming the high-tier reason (`escalate.md`):
-  `factory ask ... --ticket <id> --session <session>`.
+- **high**: the medium plan. State the change, limits and check in one line for
+  approval. Settle scope and freeze the examples before requesting it in step 5.
 
 By `kind` (ticket front matter, default `feature`): `bug` starts with a failing reproduction
 test (`build.md` 2a); `spike` plans the question, options and how to judge them, and ends in
@@ -60,5 +57,12 @@ write the examples per `../../intake/references/examples.md` and run
 `factory freeze <id>` before advancing. Resolve any lock mismatch through the
 usual escalation path. Preserve the rules for the ticket kind.
 
-`factory run advance <id> build --session <session> --detail "<the plan, short>"`. On
-`approval_required`, park as in step 3 and go to `report.md`.
+For high tier read `factory run show <id>`. Without a current `approved_plan`,
+park for the exact plan (`escalate.md`). A later park or a change to the plan,
+ticket, frozen lock or active intent needs a fresh request. Never infer approval
+from an old answer. Follow the same path on `approval_required`.
+
+Advance with `factory run advance <id> build --detail '<plan>' --session <session>`.
+At high tier pass `approved_plan.plan` verbatim. On a fast resume
+`factory begin <id> --session <session>` reuses that plan when advancing to build.
+Follow the returned phase.

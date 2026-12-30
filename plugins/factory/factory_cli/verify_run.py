@@ -259,12 +259,17 @@ def _base_run(key: str, command: str, tree: Path, timeout: int, env: dict[str, s
     return before
 
 
-def _park_protected(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
-    """A diff that touches a protected path parks for approval. Size alone never parks."""
-    question = (f"The diff touches a protected path ({'; '.join(reasons)[:400]}). Approve the change, or say to rescope."
-                + setup_commit.for_good(ctx))
-    record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff", question)
+def _park_approval(ctx: Context, ticket: str, session: str, reasons: list[str], stored: str) -> dict:
+    question = "The approved scope changed. Which revised plan should be proposed?"
+    plan = None
+    if reasons:
+        question = (f"The diff touches a protected path ({'; '.join(reasons)[:400]}). Approve the change, or say to rescope."
+                    + setup_commit.for_good(ctx))
+        plan = "Review protected changes: " + "; ".join(reasons)
+    record = runs.advance(ctx, ticket, "parked", session, "protected path in the diff" if plan else "scope changed",
+                          question, plan=plan)
     return {
+        **({"plan_request": record["plan_request"]} if plan else {}),
         "brief": park_brief(ticket, session, question), "ticket": ticket, "session": session,
         "verdict": None, "phase": record["phase"], "tier": stored, "reviewer": "skipped", "limits": "skipped",
         "reasons": reasons, "inconclusive": [], "evidence": [],
@@ -300,8 +305,11 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     tier_result = tier.compute(ctx, ticket)  # reported, sets the reviewer; only a protected path parks
     record = runs.load(ctx, ticket) or record
     protected = [reason for reason in tier_result["reasons"] if reason.startswith("protected path")]
-    if record["phase"] == "build" and protected and not runs.approved(record):
-        return _park_protected(ctx, ticket, session, protected, record["tier"])
+    if (protected or record.get("approved_plan")) and not runs.approved(ctx, record):
+        if record["phase"] == "build":
+            return _park_approval(ctx, ticket, session, protected, record["tier"])
+        evidence = [_item("approval", "", "error", "Resume and propose the current scope for approval before checks")]
+        return _finish(ctx, ticket, session, "mismatch", evidence, tier_result["reasons"])
     if record["phase"] == "build":
         record = runs.advance(ctx, ticket, "verify", session, "factory verify", None)
     else:
@@ -424,10 +432,11 @@ def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: lis
     try:
         record = _record(ctx, ticket, session, outcome, evidence, rules)
     except FactoryError as exc:
-        if exc.code != "unbound_verdict":
+        if exc.code not in ("unbound_verdict", "approval_required"):
             raise
-        evidence.append(_item("bind", "", "error", exc.message))
-        outcome = "environment"
+        approval = exc.code == "approval_required"
+        evidence.append(_item("approval" if approval else "bind", "", "error", exc.message))
+        outcome = "mismatch" if approval else "environment"
         record = _record(ctx, ticket, session, outcome, evidence, rules)
     stored = record.get("tier", "low")
     limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")

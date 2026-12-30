@@ -2,7 +2,8 @@
 
 Runs at the start, after a conflict or moved base, and after a parked question is answered.
 If `factory begin` returned this ticket it already created, claimed and advanced the run: use
-its phase and skip to step 6; a fast run without `examples.lock` counts as approved.
+its phase and skip to step 6. A fast ticket can proceed without a prior freeze.
+That exception grants no plan approval.
 
 ## 1. Read state
 
@@ -38,7 +39,9 @@ Read `.factory/tickets/<id>/ticket.md`, list its `examples/`, `factory ticket sh
 `factory next --session <session> --ticket <goal>`. Use the original goal from
 `factory focus --session <session>`, or the handed-off ID when there is no broader goal.
 If it names a different ticket or reports a blocker, preserve any work, release the claim
-and select by loop step 6 with the original scope. `factory verify-lock <id>` `ok: true` means approved. No ticket folder: report,
+and select by loop step 6 with the original scope. For a fast ticket with no
+prior freeze, continue to step 5. Otherwise `factory verify-lock <id>` `ok: true`
+confirms the frozen examples. No ticket folder: report,
 hand back to factory:start. Otherwise unapproved: `factory run advance <id> intake --session
 <session> --detail "<why>"`, stop, hand the ticket to factory:intake.
 
@@ -53,16 +56,31 @@ changes or contradicts the ticket is an intent mismatch: escalate (`escalate.md`
   base <sha>"`.
 - `plan`, `build`, `verify`, `integrate`, `report`: `git switch <branch>`, go to that step.
 - `parked`: find the director's answer to the record's `question` in this conversation.
+  For a pending plan, check that the director saw the full `plan_request.plan` and any
+  protected diff for this request. If unclear, show them privately and leave approval open.
   Match it to the specific decision and scope. A partial answer that leaves the
   required approval open follows the no-answer path. Preserve what was settled.
-  - Decision: `factory run advance <id> ground --session <session> --answer "<the decision, one
-    line>" --detail "answered"`; for a spent budget retried, add `--max-attempts <N>` (the
-    director's number, else `factory config get run.max_attempts`). Then ground again from step 1.
-  - It settles scope, a principle or the ticket's meaning: `factory intent append --type
-    decision --source developer --text "<id>: <the decision>"`, `factory intent render`.
+  - Only in an attended session, after the director explicitly approves the whole
+    current `plan_request.plan`, use its `id` in
+    `factory run advance <id> ground --approve-plan <request-id> --session <session>`.
+    Omit both `--answer` and `--max-attempts`. Keep the approval on the run alone.
+    For a fast resume use `factory begin <id> --session <session>`. Otherwise
+    ground again from step 1, then follow `plan.md` step 5. Merge authority stays separate.
+  - For a settled ordinary question or explicit rescope, use
+    `factory run advance <id> ground --session <session> --answer '<decision>'`.
+    Only for a spent budget retried, add `--max-attempts <N>` (the director's
+    number, else `factory config get run.max_attempts`). Record changes to scope,
+    principles or ticket meaning with `factory intent append --type decision
+    --source developer` and `factory intent render`. Ground again from step 1.
+    Request approval afresh for a revised high-tier plan or a legacy answer.
   - Rejected: `factory run advance <id> closed --session <session> --detail "<reason>"` (no
     `--answer`), report.
-  - No answer: report the question, release the claim and select by loop step 6 with the original scope.
+  - No answer, unresolved approval or unattended session: keep the run parked,
+    report the open question, release the claim and select by loop step 6 with the original scope.
+
+On `invalid_plan_approval` reread the run. If the director has revised the
+scope, resume without approval to propose a fresh plan. Never transfer a yes
+to another request.
 
 Back here for a moved base: keep the record's branch; integrate rebases it, or merges the base
 in once pushed. A conflict: advance to plan and park from plan with the conflicting files.

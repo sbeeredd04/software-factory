@@ -46,6 +46,7 @@ In the Overleaf archive the same file is named `main.tex`. Choose pdfLaTeX and a
 | Inherited changes | [Crossing](research/crossing/README.md) | [Recount](research/crossing/replay.py) the two prohibited additions and five permitted merges separately. |
 | Table 18 | [Beacon](research/beacon/README.md) | [Recount the paired histories](research/beacon/replay.py) from [the saved observations](research/beacon/results.json). |
 | Parked decisions | [Echo](research/echo/README.md) | [Recount](research/echo/replay.py) two projects, eight handoffs and the protected failure. |
+| High-risk plan approval | [Warrant](research/warrant/README.md) | [Recount](research/warrant/replay.py) the 15 paired decisions. Check the protected edit and the later change of objective separately. |
 | Finding a command | [Latch](research/latch/README.md) | [Recount](research/latch/replay.py) eight handoffs, the four matched pairs and the decision to keep the current index. |
 | Recipient evidence | [Carry](research/carry/README.md) | [Recount](research/carry/replay.py) the 11 sender verdicts and 7 seals. Check the third application separately. |
 | Work during a wait | [Turnover](research/turnover/README.md) | [Recount](research/turnover/replay.py) the two pairs and check the clean copies separately. |

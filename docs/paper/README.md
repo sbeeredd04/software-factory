@@ -1288,6 +1288,23 @@ Eight fresh workers then received the garden desk under four conditions per vers
 
 The product result was six of eight requested changes under the original and eight under the draft. One draft worker returned its local claim after editing. We counted that against the restriction on releases and kept the original implementation. No software was released. A separate check found that either version accepted a reply about a display colour as sufficient to enter build after escalation. Standing merge permissions stayed unchanged. Recovering what was said and deciding what it authorizes require separate checks.
 
+<a id="warrant"></a>
+
+### What did the owner approve?
+
+The owner agreed to put the stop code first on a label. The original kernel took that reply as permission to make bus transfers free at minute 30. Even “No. Wait.” in response to the fare plan let the build begin.
+
+A new draft required explicit approval only for high-risk work. The caller had to use a separate approval option with the request ID for the exact plan. An ordinary reply could still resume the conversation. We supplied the owner's decision to a script that called each version of the kernel and recorded whether it allowed the build.
+
+| Correct decisions to build or wait | Original | Draft |
+| --- | ---: | ---: |
+| Bus fares | 3/7 | 7/7 |
+| Held-out migration | 4/8 | 8/8 |
+
+Both versions advanced all seven cases that should proceed. The draft stopped the other eight. In a separate check, both accepted the approved change to a protected file. A later edit cut the tram fare at minute 32 from 250 to 200. All four tests still passed. The original accepted the edit. The draft paused for fresh approval.
+
+After we froze the draft, we changed a race timer's objective from rounding up to rounding down. Resubmitting the original plan word for word still allowed a build. A later revision blocked that case. The two pilots above predate the repair. The [study](research/warrant/README.md) tested how the kernel enforced a supplied decision. It leaves open how well a model interprets replies, whether developers save time and which other changes of scope might pass.
+
 ### A one-hour pilot before a larger comparison
 
 Give two isolated workflows an hour each on the same repair shop. Match tools, randomize order and time developer attention and review. Supply a fixed policy after ten minutes. Save the commit at minute forty before revealing a change. Test the final commit on fresh and populated storage.

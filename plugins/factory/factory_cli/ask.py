@@ -74,11 +74,16 @@ def _record(args: argparse.Namespace, ctx: Context) -> dict:
     """Render, then park the named run with the five lines as its question. Unattended, an ask that
     parks nothing is refused: the rendered text alone reaches no one (live test, seeds 2 and 4)."""
     shown = _handle(args, ctx)
+    if args.plan and (not args.ticket or one_line(args.action) != args.action.strip()):
+        raise FactoryError("invalid_plan_approval", "--plan needs a ticket and the full one-line action without clipping")
     if args.ticket:
         from factory_cli import runs  # runs imports fuel, which imports this module
         if not args.session:
             raise FactoryError("invalid_ask", "--ticket needs --session, the session that holds the run's claim")
-        record = runs.advance(ctx, runs._check_ticket(args.ticket), "parked", args.session, "factory ask", shown["text"])
+        record = runs.advance(ctx, runs._check_ticket(args.ticket), "parked", args.session, "factory ask",
+                              shown["text"], plan=args.action if args.plan else None)
+        if args.plan:
+            shown["plan_request"] = record["plan_request"]
         return {**shown, "parked": True, "ticket": record["ticket"], "phase": record["phase"]}
     if project.unattended(ctx):
         raise FactoryError("ask_not_recorded", (
@@ -97,4 +102,5 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--yes-no", required=True, help="one line the director answers yes or no")
     parser.add_argument("--ticket", help="park this run with the ask as its question (required unattended)")
     parser.add_argument("--session", help="with --ticket: the session that holds the run's claim")
+    parser.add_argument("--plan", action="store_true", help="request high-tier approval of the exact action")
     parser.set_defaults(func=_record)

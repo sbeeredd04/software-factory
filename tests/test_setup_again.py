@@ -84,8 +84,11 @@ def test_a_command_that_changes_inside_a_run_parks_once(cli, project: Path, comm
     (project / "test_app.py").write_text(TEST % "hello", encoding="utf-8")
     data = cli(project, "verify", "t1", "--session", "s")[1]
     assert data["phase"] == "parked" and "once approved, run factory setup --commit" in data["brief"], data
-    assert cli(project, "run", "advance", "t1", "ground", "--session", "s", "--answer", "approved")[0] == 0
-    assert begin(cli, project)[0] == 0
+    request = data["plan_request"]
+    assert request["plan"] and request["id"]
+    assert cli(project, "run", "advance", "t1", "ground", "--session", "s", "--approve-plan", request["id"])[0] == 0
+    code, resumed = begin(cli, project)
+    assert (code, resumed["lane"], resumed["phase"], resumed["approval_required"]) == (0, "fast", "build", False), resumed
     if commit == "before the pass":
         assert cli(project, "setup", "--commit")[1]["committed"]["sha"]
     else:

@@ -94,7 +94,7 @@ def test_intake_to_plan_refused_when_examples_changed(cli, project):
     assert code == 1 and data["error"]["code"] == "not_frozen"
 
 
-# ---------- tier high needs an answered park before build ----------
+# ---------- tier high needs approval of the proposed plan before build ----------
 
 def raise_high(cli, project: Path) -> None:
     ok(cli(project, "run", "raise-tier", T, "high", "--session", S))
@@ -106,10 +106,12 @@ def test_high_tier_build_needs_approval(cli, project):
     ok(advance(cli, project, "plan"))
     code, data, _ = advance(cli, project, "build")
     assert code == 1 and data["error"]["code"] == "approval_required"
-    ok(advance(cli, project, "parked"))
-    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "Approved as planned"))
+    plan = "Add a check for duplicate entries"
+    parked = ok(cli(project, "run", "advance", T, "parked", "--session", S,
+                    "--question", "Approve the duplicate check?", "--plan", plan))
+    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--approve-plan", parked["plan_request"]["id"]))
     ok(advance(cli, project, "plan"))
-    assert ok(advance(cli, project, "build"))["phase"] == "build"
+    assert ok(cli(project, "run", "advance", T, "build", "--session", S, "--detail", plan))["phase"] == "build"
 
 
 def test_answer_before_raise_does_not_approve(cli, project):
@@ -140,12 +142,13 @@ def test_build_escalates_to_parked_and_resumes_through_approval(cli, project, tm
     raise_high(cli, project)
     code, data, _ = cli(project, "run", "advance", T, "parked", "--session", S)
     assert code == 1 and data["error"]["code"] == "question_required"
+    plan = "Add a lint job to CI"
     data = ok(cli(project, "run", "advance", T, "parked", "--session", S,
-                  "--question", "The change touches CI; approve the plan?"))
+                  "--question", "Approve the CI change?", "--plan", plan))
     assert (data["phase"], data["history"][-1]["detail"]["from"]) == ("parked", "build")
-    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "Approved"))
+    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--approve-plan", data["plan_request"]["id"]))
     ok(advance(cli, project, "plan"))
-    assert ok(advance(cli, project, "build"))["phase"] == "build"
+    assert ok(cli(project, "run", "advance", T, "build", "--session", S, "--detail", plan))["phase"] == "build"
 
 
 @pytest.mark.parametrize("extra,code_name", [

@@ -8,6 +8,8 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+- Require [explicit approval of a high-tier plan](docs/DEVELOPER.md#what-did-the-owner-say-yes-to). An ordinary answer no longer authorizes a build. Recheck the plan and protected changes before verification. Older high-tier approvals need a fresh request at the gate. See the [comparison and migration evidence](docs/paper/research/warrant/README.md).
+
 - Explain [how to preserve a decision](docs/DEVELOPER.md#what-did-the-owner-say-yes-to) across a change of worker. The [short-answer study](docs/paper/research/echo/README.md) separates successful recovery from approval. No runtime change.
 - Add a [command guide](docs/DEVELOPER.md#which-command-answers-my-question) for resuming work and [measure the cost of help](docs/paper/research/latch/README.md) in eight handoffs. Keep the original CLI.
 - Add [optional handoff checks](plugins/factory/references/assignment.md) for tests that need local inputs. The [recipient study](docs/paper/research/carry/README.md) separates a local pass from evidence that another checkout works.

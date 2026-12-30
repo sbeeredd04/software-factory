@@ -486,13 +486,21 @@ in two sstack windows prevents a speed comparison.
   the candidate failed a protection. Retain the original writer and preserve
   the proposal for review. Prefer a self-contained decision in the
   [developer guide](DEVELOPER.md#what-did-the-owner-say-yes-to).
-- **Next · Does this answer approve this plan?** Both versions accepted an
-  unrelated product answer after a high-tier escalation as sufficient for
-  the build transition. Test the smallest explicit link between the pending
-  approval, the actual decision and its scope. Preserve supported approvals,
-  corrected plans, recovery after interruption, low-risk work, private
-  records and independent merge permission. Reject a change that interprets
-  arbitrary free text as an approval or makes ordinary work impossible.
+- **Measured · Does this answer approve this plan?** In [Warrant](paper/research/warrant/README.md)
+  the two interfaces admitted all seven authorized builds. The archived
+  version admitted eight more. The draft stopped those eight and a later
+  tram fare edit that passed four tests. A follow-up changed a race timer's
+  objective while retaining the old plan text. That passed the draft.
+  Binding the assignment scope blocked it on the subsequent revision.
+  The paired results predate that correction. Keep this review local.
+  A high-tier approval now requires an explicit decision on the current
+  request. Ordinary replies still let the worker resume a conversation.
+- **Next · Can the worker tell what the owner approved?** The scripts supplied
+  the classification. Check whether fresh workers actually present the plan,
+  distinguish a partial reply from full consent, preserve independent work
+  and recover after a revision without extra steering. Compare the archived
+  interface to the scoped one. Charge for questions, unnecessary stops and
+  correction work. Separate the operator's judgment from what the CLI enforces.
 - **Decision.** Keep the progress reader advisory. The [development
   record](paper/research/activity/shadow/README.md) shows eight repairs,
   yet a dependency outside the observed files still escaped detection.

@@ -125,16 +125,28 @@ def classify(changes: dict[str, int], settings: dict) -> tuple[str, list[str]]:
     return ("medium" if total > medium else "low"), reasons
 
 
-def compute(ctx: Context, ticket: str) -> dict:
-    """Compute the tier for a run and store the higher of stored and computed."""
-    record = runs.load(ctx, ticket)
-    if record is None:
-        raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
+def _inputs(ctx: Context, record: dict) -> tuple[dict, dict[str, int]]:
+    """Use the same paths and policy for classification and plan approval."""
     settings = config.load(ctx)["tier"]
     if project.portable(ctx):
         settings = {**settings, "protected_paths": [*PORTABLE_PROTECTED, *settings.get("protected_paths", [])]}
     binary_lines = _limits(settings)[0] + 1
     changes = changed_files(ctx, unmerged.own_start(ctx, record), binary_lines)
+    return changes, settings
+
+
+def protected_changes(ctx: Context, record: dict) -> list[str]:
+    changes, settings = _inputs(ctx, record)
+    patterns = [*ALWAYS_PROTECTED, *settings.get("protected_paths", [])]
+    return sorted(path for path in changes if protected_match(path, patterns) is not None)
+
+
+def compute(ctx: Context, ticket: str) -> dict:
+    """Compute the tier for a run and store the higher of stored and computed."""
+    record = runs.load(ctx, ticket)
+    if record is None:
+        raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
+    changes, settings = _inputs(ctx, record)
     computed, reasons = classify(changes, settings)
     saved = runs.save_tier(ctx, ticket, computed, reasons)
     if saved["tier"] != computed:

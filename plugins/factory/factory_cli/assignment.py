@@ -100,6 +100,15 @@ def _cache(ctx: Context, ticket: str) -> Path:
     return ctx.state / "cache" / "assignments" / (ticket + ".json")
 
 
+def plan_scope(ctx: Context, ticket: str) -> list[dict]:
+    """Scope can change without editing the ticket. Progress and evidence can advance independently."""
+    local = _load(_cache(ctx, ticket), ticket, private=True)
+    shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+    fields = SCOPE | {"constraints", "decisions"}
+    return [{key: value for key, value in doc["brief"].items() if key in fields}
+            for doc in (local, shared) if doc]
+
+
 def _on_branch(ctx: Context, record: dict, lock: dict) -> bool:
     proc = subprocess.run(["git", "symbolic-ref", "--quiet", "--short", "HEAD"], cwd=ctx.project,
                           capture_output=True, text=True)

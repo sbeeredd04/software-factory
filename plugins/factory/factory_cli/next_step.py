@@ -62,6 +62,10 @@ def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
     rework = [f"hold what the director ruled ({rules}) on its branch {record.get('branch')}, commit", verify] if rules else []
     later = [f"in phase build {rework[0]}", verify] if rules else []
     if phase == "parked":
+        if record.get("plan_request"):
+            return [f"factory run show {ticket}",
+                    "keep it parked until the director settles the plan. Use --approve-plan with plan_request.id "
+                    "only in an attended session after explicit approval of the entire current plan"]
         return [f"factory run advance {ticket} ground --session {session} --answer \"<the director's answer>\"",
                 unmerged.begin_step(ctx, ticket, session, record.get("branch")), *later]
     if phase not in ("build", "verify", "integrate"):
@@ -89,7 +93,7 @@ def step(ctx: Context, record: dict, session: str | None = None, me: str | None 
         return "it waits at merge-ready for merge authority; run factory next"
     here = unmerged.checked_out(ctx) == record.get("branch")
     first = []
-    if not here and record["phase"] != "parked":
+    if not here and (record["phase"] != "parked" or record.get("plan_request")):
         first = [unmerged.begin_step(ctx, ticket, value, record.get("branch"))]  # it claims, and puts the branch in the tree
     elif not mine:
         first = [f"factory run claim {ticket} --session {value}"]

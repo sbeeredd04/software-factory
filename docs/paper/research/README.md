@@ -2,6 +2,11 @@
 
 The [working paper](../README.md) combines analyses of saved trials, executable studies, Claude Code pilots and a timed delivery comparison. The [experiment register](../experiments.md) gives the original questions behind the H numbers. Run the commands below from the repository root with Python 3.11 or later. The scripts use the standard library and the local checkout. None calls a model.
 
+## What did the owner approve?
+
+[Warrant](warrant/README.md) compares ordinary replies with explicit approval of a high-risk plan.
+[Recount](warrant/replay.py) the bus and migration decisions separately from the protected edit and the later repair.
+
 ## Can a new worker resolve a short answer?
 
 [Echo](echo/README.md) compares two ways of saving a reply on private run history.

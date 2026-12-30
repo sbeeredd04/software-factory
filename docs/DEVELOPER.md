@@ -141,23 +141,43 @@ Suppose the owner wants either sorted watering reminders or seed orders
 rounded to full packs. The previous worker left an answer of “yes”. Which
 change should the next worker make?
 
-Check the named ticket and its private history. If the question is still open,
-match the reply to it before resuming. Record the actual decision in the answer,
-for example “Round seed orders to packs of five. Keep watering in input order.”
-Keep the ticket, scope and any exception together. For a lasting decision,
-record the shareable rule in intent and check for later corrections. Leave
-private conversation and raw history out of shared briefs.
+Read `sstack run show ID` privately. Match the answer to the question. If
+the owner meant “Round seed orders to packs of five. Keep watering in input
+order,” record that decision before asking for plan approval. Keep private
+conversation out of shared briefs. Leave an unresolved decision open.
 
-The current CLI clears the pending question when the run resumes. An old
-answer alone may leave both readings possible. If no other evidence settles
-it, ask once and keep that choice open. Continue any independent work the
-owner already authorized. In the [handoff study](paper/research/echo/README.md)
-all eight workers could still fix the formatting of the bed labels.
+For a high-tier run in `plan` or `build`, the agent can request approval with
 
-**Check approval separately.** In a high-tier run the kernel checks whether
-an answer followed escalation. It cannot tell whether the answer approved
-the plan. A reply about a product option leaves any required plan approval
-open. Keep the run parked until that separate question is settled.
+```sh
+sstack run advance ID parked --session S --question 'Approve this change?' \
+  --plan 'Round seed orders to packs of five and test that watering keeps its order.'
+```
+
+Read the full `plan_request.plan` and check the ticket, examples and risk.
+If you agree, say “I approve this whole plan for seed orders.” Only then
+can the agent use the current `plan_request.id` as `REQUEST_ID` in an
+attended session.
+
+```sh
+sstack run advance ID ground --approve-plan REQUEST_ID --session S
+sstack run advance ID plan --session S
+sstack run advance ID build --session S \
+  --detail 'Round seed orders to packs of five and test that watering keeps its order.'
+```
+
+The build detail must match `approved_plan.plan` exactly. A fast resume with
+`sstack begin ID --session S` uses that text automatically. Leave approval
+on the run. Repeating it in intent would change what was reviewed.
+
+- A partial reply leaves the request parked. Use `--answer` for an ordinary
+  decision or a change of scope. Keep `--answer` and `--max-attempts` separate
+  from `--approve-plan`. Even “approved” in old history grants no
+  approval. Request a fresh decision for older runs at this gate.
+- A later park or a change to the plan, assignment scope, ticket, frozen lock or active intent calls
+  for a new request. If `verify` parks a protected change, review the actual
+  files. Adding a protected file or changing its contents needs a fresh decision.
+- The CLI checks which request the agent recorded. It cannot authenticate the
+  speaker or judge consent from a sentence. Merge permission stays separate.
 
 ## Can I still work while a job is pending?
 

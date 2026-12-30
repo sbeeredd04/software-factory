@@ -34,7 +34,7 @@ SECOND_LOOK = ("Before you show that list or build on it, give it and the reques
 # H98: without it 57 of the 91 entries that 24 sessions wrote were the agent's own picks, with it 0 of 31, and all 31 things the person had
 # settled stood there. Later sessions obey what stands on the record, so a guess nobody objected to would become a rule.
 RULINGS = ("On the record (`factory intent append`) goes, before you build, what the user settles beyond the request itself: by striking a line, "
-           "by an answer or in passing. A pick they only let stand is not theirs and stays off it.")
+           "by an answer or in passing. Keep plan approval on its run. A pick they only let stand is not theirs and stays off it.")
 GRANTS_UNREADABLE = ("The director's .factory/authority.toml cannot be read, so every session counts as unattended and nothing is "
                      "granted: say so first; factory doctor names the line.")
 NOT_SET_UP = "Factory: not set up in this project. Run factory:setup to set it up."

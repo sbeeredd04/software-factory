@@ -47,8 +47,9 @@ Keep required reviews, regressions and urgent escalations on their usual path.
    (reproduction committed first), `kind: spike` or any retry: `references/build.md`.
 2. **Full, phase `plan`.** Follow `references/plan.md` through the freeze and advance.
    Once in `build`, use step 1 with the locked examples.
-3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one
-   question (`references/escalate.md`); the kernel refuses build until a person answers.
+3. **High, or `approval_required`.** Follow `references/plan.md` for the exact plan.
+   Park if approval is missing. For a pending `plan_request` use
+   `references/ground.md` step 6. An ordinary answer cannot approve a plan.
 4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
    - `pass`: `reviewer` `advisory`: if unavailable, follow `references/verify.md` for a missing
      independent review. Otherwise first the fresh `factory:reviewer` agents `brief` names, all in
@@ -60,7 +61,8 @@ Keep required reviews, regressions and urgent escalations on their usual path.
      error, clamp or weaker example; commit, verify again, only after a change
      (`references/build.md` section 2).
    - `mismatch`, `environment` or phase `parked`: go to step 6 with the question
-     from `factory run show <id>`.
+     from `factory run show <id>`. For a protected change include the full
+     `plan_request.plan` and affected paths. Verify already parked the run.
    - Any other field: `references/verify.md`.
 5. **Seal** (`factory seal <id> --session <session>`). In a lane, `land` `done` is merged;
    phase `build` is a merged-tree failure (`git merge <integration branch>` in the lane, fix,

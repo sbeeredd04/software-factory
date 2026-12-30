@@ -27,11 +27,15 @@ One short message, in this order:
   only when seal's or land's JSON has `landed: true` or `gh pr view <number> --json state` says `MERGED`.
 - Seal's `report.say` as it is, once: what was checked and what was not, the numbered list, the branch. Nobody was asked, so
   the list is where the director can object: a number they call wrong is struck (`factory:start`, step 5).
-- What only the director can settle: sources that disagree, a parked run's question (shaped as in `escalate.md`). Nothing: no line.
+- Show the director any conflicting sources, parked question and full pending plan
+  privately (`escalate.md`). In shared updates say only which decisions remain open.
 
 Leave out what they agreed to before, what stayed as it was, tier, attempts and the factory's own records.
 
 ## 2. One lesson for a hard run
+
+Defer the lesson while a plan request or its approval is in use. Adding active
+intent changes the scope that the director reviewed.
 
 Hard: `attempts` above 0, phase `parked`, a `rerun` event, or a `mismatch` verdict. Unless an
 active `lesson` in `factory intent show` already starts with `<id>:` and says the same:

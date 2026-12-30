@@ -3,7 +3,7 @@
 A run record lives at .factory/runs/<id>.json. Claims and the per-record write lock
 live in claims.py. Only `run advance` and `run verdict` change the phase, and only
 along TRANSITIONS; advance also checks the conditions the kernel can see (frozen
-examples before plan, a director answer before a high-tier build).
+examples before plan, a scoped approval before a high-tier build).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from factory_cli import binding, claims, config, fuel, intent, project, tickets, trailers, untracked
+from factory_cli import binding, claims, config, fuel, intent, plan_approval, project, tickets, trailers, untracked
 from factory_cli.common import Context, FactoryError, above, folder, now, read_json, write_json
 
 SCHEMA = 1
@@ -243,8 +243,10 @@ def _move(record: dict, target: str, event: str, detail: object, question: str |
     if target == "parked":
         if not question or not question.strip():
             raise FactoryError("question_required", "moving to parked needs --question naming what the director must decide")
+        record.pop("approved_plan", None)
         record["question"] = question.strip()
     else:
+        record.pop("plan_request", None)
         record["question"] = None
     record["phase"] = target
     _event(record, event, detail)
@@ -322,7 +324,11 @@ def job(ctx: Context, ticket: str, session: str, key: str, state: str, exit_code
         return {"ticket": ticket, **detail, "recorded": True}
 
 
-def approved(record: dict) -> bool:
+def approved(ctx: Context, record: dict) -> bool:
+    return plan_approval.matches(ctx, record, record.get("approved_plan"))
+
+
+def answered_since_raise(record: dict) -> bool:
     """True when a parked run was answered (parked -> ground with an answer) after the
     latest tier event that raised the tier to high."""
     history = record.get("history") or []
@@ -359,7 +365,7 @@ def _frozen(ctx: Context, ticket: str) -> bool:
         return False
 
 
-def _check_gates(ctx: Context, record: dict, current: str, target: str, session: str) -> None:
+def _check_gates(ctx: Context, record: dict, current: str, target: str, session: str, detail: str | None) -> None:
     """The AD-8 'When' conditions the kernel can check itself (AD-7, AD-10)."""
     from factory_cli import assume, ending  # they import this module
 
@@ -374,10 +380,11 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str, session:
     if current == "integrate" and target == "report" and not landed(record) and ending.merges(ctx, record):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
                            f"landed: run `{ending.command(ctx, record, session)}` in the lane")
-    if current == "plan" and target == "build" and record.get("tier") == "high" and not approved(record):
-        raise FactoryError("approval_required", f"run '{ticket}' is tier high, so the director approves the plan first: "
-                           f"run `factory run advance {ticket} parked --session <session> --question \"<what to approve>\"`, "
-                           "then resume with `--answer` once they reply")
+    if current == "plan" and target == "build" and record["tier"] == "high" and (
+        not approved(ctx, record) or detail != record["approved_plan"]["plan"]
+    ):
+        raise FactoryError("approval_required", "use the exact approved plan as --detail. Otherwise park with "
+                           "--question and --plan and resume with --approve-plan REQUEST_ID only after explicit approval.")
 
 
 def _resume(record: dict, current: str, target: str, answer: str | None, max_attempts: int | None) -> dict:
@@ -406,7 +413,8 @@ def _refuse_unpark(ctx: Context, record: dict, session: str) -> None:
 
 
 def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | None,
-            question: str | None, answer: str | None = None, max_attempts: int | None = None) -> dict:
+            question: str | None, answer: str | None = None, max_attempts: int | None = None,
+            *, plan: str | None = None, approve_plan: str | None = None) -> dict:
     _refuse_unpark(ctx, _require(ctx, ticket), session)  # before the claim is taken over: the director's session needs it
     with _held(ctx, ticket, session) as record:
         _refuse_unpark(ctx, record, session)
@@ -417,8 +425,18 @@ def advance(ctx: Context, ticket: str, target: str, session: str, detail: str | 
             raise FactoryError("illegal_transition", f"cannot move run '{ticket}' from {current} to {target}; allowed: {names}")
         if current == "verify":
             raise FactoryError("verdict_required", f"leave verify with `factory run verdict {ticket}`, not advance")
-        _check_gates(ctx, record, current, target, session)
+        _check_gates(ctx, record, current, target, session, detail)
         extra = _resume(record, current, target, answer, max_attempts)
+        if plan is not None:
+            if target != "parked":
+                raise FactoryError("invalid_plan_approval", "--plan applies only when parking for approval")
+            record["plan_request"] = plan_approval.request(ctx, record, plan)
+            extra["requested_plan"] = record["plan_request"]
+        if approve_plan is not None:
+            if (current, target) != ("parked", "ground") or extra:
+                raise FactoryError("invalid_plan_approval", "--approve-plan alone records a parked plan decision")
+            record["approved_plan"] = plan_approval.accept(ctx, record, approve_plan)
+            extra.update(approved_plan=approve_plan, answer="Plan approved")
         _move(record, target, "advanced", {"from": current, "note": detail, **extra}, question)
         return _save(ctx, record)
 
@@ -477,6 +495,7 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
                   "binding": _bound(ctx, record, outcome)}
         if outcome == "pass":
+            plan_approval.check_protected(ctx, record)
             if rules is None:  # A manual verdict has no kernel witness for a proven check.
                 binding.require_rules(ctx, ticket, {})
             elif rules:
@@ -560,7 +579,7 @@ _HANDLERS = {
     "release": lambda a, c: release(c, _check_ticket(a.ticket), a.session),
     "job": lambda a, c: job(c, _check_ticket(a.ticket), a.session, a.job, a.state, a.exit_code),
     "advance": lambda a, c: advance(c, _check_ticket(a.ticket), a.phase, a.session, a.detail, a.question,
-                                    a.answer, a.max_attempts),
+                                    a.answer, a.max_attempts, plan=a.plan, approve_plan=a.approve_plan),
     "verdict": lambda a, c: verdict(c, _check_ticket(a.ticket), a.session, a.verdict, a.evidence_file),
     "show": lambda a, c: _require(c, _check_ticket(a.ticket)),
     "list": lambda a, c: {"runs": list_runs(c)},
@@ -602,6 +621,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     adv.add_argument("phase", choices=PHASES)
     adv.add_argument("--detail")
     adv.add_argument("--question")
+    adv.add_argument("--plan", help="park a high-tier decision on this exact plan")
+    adv.add_argument("--approve-plan", metavar="REQUEST_ID", help="explicit director approval of this pending plan only")
     adv.add_argument("--answer", help="parked -> ground only: what the director decided")
     adv.add_argument("--max-attempts", type=int, help="parked -> ground only: a new verify budget; resets attempts")
     ver = _add(run_sub, "verdict", "record a verify result and apply the budget")

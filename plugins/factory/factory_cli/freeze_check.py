@@ -218,7 +218,7 @@ def _undo(ctx: Context, ticket: str) -> dict:
     if written:
         raise FactoryError("already_frozen", f"the run has changed the code ({', '.join(written[:3])}), and the examples are what judges it")
     judged = record and any(event.get("event") == "verdict" for event in record.get("history") or [])
-    if record and (judged or runs.approved(record) or record.get("phase") not in ("ground", "intake", "plan", "build")):
+    if record and (judged or runs.answered_since_raise(record) or record.get("phase") not in ("ground", "intake", "plan", "build")):
         raise FactoryError("already_frozen", f"the examples of {ticket} stay as they were approved or verified")
     if record:
         runs.note(ctx, ticket, binding.UNFROZEN, {"files": read_json(lock).get("files"), "lock": None})

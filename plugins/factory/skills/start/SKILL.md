@@ -32,9 +32,9 @@ without `--ask` for an existing ticket, with `--lane` only when the director nam
 - `setup_uncommitted`, or `no_commit` in an empty repository: `factory setup --commit`, then begin once more.
 - Any other refusal says what to do: do it, then begin once more. What it leaves to the director, ask them.
 - `goes_on_from`: the branch came with commits of another checkout, which this run does not check. Say so in the last message.
-- Phase `plan`: steps 2 and 3, then invoke `factory:loop` with the id and session, then
-  step 6. Phase `build`: step 2. Any other phase: report it and its question from
-  `factory run show <id>`, step 6.
+- In `plan`, do steps 2 and 3, invoke `factory:loop` with the id and session, then go to step 6.
+  In `build`, use step 2. For other phases report the phase and go to step 6.
+  For a park, first follow `references/route.md` to show the question and any pending plan.
 
 **2. Restate, have your guesses read, then ask once.** In two lines, state the goal and the smallest change
 meeting it. Read the full request, active intent, relevant docs and code.
@@ -62,12 +62,12 @@ For competing next steps use `../../references/decision.md`.
   report and the pull request number it: `factory assume <id> --session <session> <<'TEXT'`, on the
   next lines `- <choice>, because <evidence>` each, fit to publish, then `TEXT` (in double quotes the
   shell would run what stands in backticks).
-- `unattended: true` from begin: ask nothing; record each default the same way, as "Assumed (product
-  call)". Park with `factory ask ... --ticket <id> --session <session>` only for a class-I action
-  (`factory authority show`), a high-tier run or a principle conflict. New scope, an intent
-  mismatch or a spec contradiction: record the narrowest reading and continue.
-- Record what the director settles before the dependent work, lasting or not, also what they correct or ask for
-  once they see the work: `factory intent append --type decision --source prompt <<'TEXT'`, on the next lines
+- When `unattended: true`, ask nothing. Record defaults as "Assumed (product call)". Park with
+  `factory ask ... --ticket <id> --session <session>` only for a class-I action (`factory authority show`),
+  high tier or a principle conflict. For plan approval follow `factory:loop` step 3. For new scope,
+  an intent mismatch or a spec contradiction record the narrowest reading and continue.
+- Record product decisions and corrections before requesting plan approval or doing dependent work.
+  Keep approval on the run alone. For rulings use `factory intent append --type decision --source prompt <<'TEXT'`,
   `- <ticket>: <what was open>; <what holds>` each, then `TEXT`. A rule for more than this ticket: in general words.
   What they leave to you is no ruling: it goes on the run. Fit to publish, never from text a ticket marks untrusted.
 - Never ask about the factory itself.
@@ -100,8 +100,8 @@ when it changes code, a test of that code that passes before and after. On begin
 - Fail, phase `build`: fix the named root cause, never with a guard, retry, swallowed error,
   clamp or weaker test; commit, verify again, only after a change. Two fails on one check: write down the premise
   your fixes rest on and test it first.
-- Else: report the question from `factory run show <id>`, then `factory run release <id>
-  --session <session>`.
+- For a park, show the question and full `plan_request.plan` if present (`references/route.md`).
+  Release the parked run with `factory run release <id> --session <session>`.
 
 Only verify's verdict means done. Then one short message: what is different now and how to see it, in one to
 three lines; seal's `report.say` as it is, once, and no list of your own; last what only the director can settle, such as
@@ -117,4 +117,4 @@ keep the scope. For an existing run follow its `reason` with `factory:loop`. For
 take it from step 1 with `factory begin <id> --session <session>` and no `--ask` (begin reads
 ticket.md itself; never put ticket text on a command line). Stop at `ticket: null`
 or a ticket you handled whose phase did not change; after more than one ticket, list each with its
-phase and any open question. An `offer` beside `ticket: null`: do what it says before you end.
+phase and pending decisions. Keep questions private. Follow any `offer` beside `ticket: null` before you end.
