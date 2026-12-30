@@ -1,6 +1,6 @@
 # sstack
 
-**Local review candidate 1.1.0-rc.1** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
+**Release candidate 1.1.0-rc.2** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
 
 sstack helps you direct coding agents through a backlog while protecting the features people
 already use. You decide how the product should work. The agent records those decisions,
@@ -10,7 +10,7 @@ earlier work. You can correct a decision by its number.
 The `sstack` and `factory` executables share a kernel and project state. Existing installations
 keep the `software-factory` marketplace and `factory` plugin identifiers.
 
-[Make your first change](docs/DEVELOPER.md) · [Choose a host](docs/hosts/README.md) · [Install locally](INSTALL.md) · [Compare all 16 skills](docs/hosts/README.md#all-16-skills)
+[Make your first change](docs/DEVELOPER.md) · [Find affected features](FEATURES.md) · [Choose a host](docs/hosts/README.md) · [Install locally](INSTALL.md) · [Compare all 16 skills](docs/hosts/README.md#all-16-skills)
 
 Use `/factory:start` in Claude Code. For local Codex and Cursor trials, the portable
 adapter exposes `$sstack` or `/sstack` respectively. It shares the kernel and leaves
@@ -322,7 +322,7 @@ prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Status
 
-Version 1.1.0-rc.1 is a local review candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+Version 1.1.0-rc.2 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
 [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
 Not yet verified:
