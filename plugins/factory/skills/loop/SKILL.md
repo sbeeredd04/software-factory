@@ -53,7 +53,7 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
      Wait for all, then run `factory review <id> --session <session>`. Blocking findings
      return to build. If reviewers are unavailable, follow `references/verify.md` instead.
      Never self-approve. Open findings and required approvals still block.
-   - On pass, handle `advisory` limits after review with one fresh `factory:limits` using
+   - After the review, handle `advisory` limits on a pass with one fresh `factory:limits` using
      `limits_base`. Follow `references/verify.md` for its list and other fields. Seal a cleared pass.
    - On `fail` in `build` follow `references/build.md` section 2. Fix the root cause
      and commit a change before verifying again.

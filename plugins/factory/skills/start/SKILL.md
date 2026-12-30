@@ -38,12 +38,14 @@ never ticket text. Add `--lane` only when directed.
 **2. Settle choices.** Read the whole ask, active intent, relevant docs and code. In two lines
 state the goal and smallest change. Use settled answers and the smallest safe technical checks.
 
-- List every open choice the director would notice, biggest first. Give your pick and supporting
-  intent IDs or `guess`. With any recorded intent, before asking or building give one fresh
-  `factory:stand-in` the ask and whole numbered list. Strip reasons and mark **every** pick
-  `(guess)`. Adopt its picks and evidence unless the ask overrides them.
-- Record later choices as made. Before the first `factory verify` send all new picks together
-  to another fresh `factory:stand-in` the same way and implement its answers.
+- List the open choices the director would notice. Give each pick and the entries that
+  make you expect it (I12) or the word guess. In the list, what weighs most comes first.
+- With recorded intent, before asking or building give one fresh `factory:stand-in` the ask
+  and numbered list. Omit reasons. Put `(guess)` behind every pick, also one that names
+  entries. Adopt its picks and evidence unless the ask overrides them.
+- A choice that comes up later goes on the run as you make it. Before the first
+  `factory verify` send all new picks together to one fresh `factory:stand-in` in the
+  same way and implement its answers.
 - For competing next steps follow `../../references/decision.md`. Compare readings on one
   distinguishing user outcome. Trace state or boundary designs via `../../references/design.md`.
   Ask only when the director must decide. Never ask about the factory.
@@ -88,7 +90,7 @@ commit. Run `factory verify <id> --session <session>` and read all JSON. Follow 
   Wait for all, then run `factory review <id> --session <session>`. Blocking findings return
   to build. If reviewers are unavailable, report missing review per `brief` instead.
   Never self-approve. Open findings and required approvals still block.
-- On pass, handle `advisory` limits after review with one fresh `factory:limits` using `limits_base`
+- After the review, handle `advisory` limits on a pass with one fresh `factory:limits` using `limits_base`
   and follow `brief` for its list. Seal a cleared pass with `factory seal <id> --session <session>`.
   For a remote invoke `factory:loop` with the ID to integrate. In a lane follow `land.next_step`.
 - On failure in `build`, fix the root cause without guards, retries, swallowed errors, clamps
