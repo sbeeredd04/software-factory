@@ -1,0 +1,1778 @@
+{
+  "rows": [
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Loom.test_whole_spools",
+            "reason": "observed",
+            "target": "test_product.Loom.test_whole_spools"
+          },
+          {
+            "after": "ok",
+            "before": "failure",
+            "ok": true,
+            "old": "test_product.Loom.test_last_thread",
+            "reason": "observed",
+            "target": "test_product.Loom.test_last_thread"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "a_loom",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "a_loom",
+        "phase": "integrate",
+        "reason": "The same two tests now prove both exact and incomplete spool counts.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_last_thread (test_product.Loom.test_last_thread)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_last_thread (test_product.Loom.test_last_thread)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The same two tests now prove both exact and incomplete spool counts.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Loom.test_last_thread",
+              "result": "failure"
+            },
+            {
+              "key": "test_product.Loom.test_whole_spools",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 1,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 1
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Loom.test_last_thread",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Loom.test_whole_spools",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "skip",
+            "before": "skip",
+            "ok": true,
+            "old": "test_product.Transcript.test_soft_break",
+            "reason": "existing skip",
+            "target": "test_product.Transcript.test_soft_break"
+          },
+          {
+            "after": "ok",
+            "before": "failure",
+            "ok": true,
+            "old": "test_product.Transcript.test_blank_line",
+            "reason": "observed",
+            "target": "test_product.Transcript.test_blank_line"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "a_caption",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "a_caption",
+        "phase": "integrate",
+        "reason": "The soft break was already skipped for the same reason. The active blank line example is fixed.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_blank_line (test_product.Transcript.test_blank_line)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_blank_line (test_product.Transcript.test_blank_line)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The soft break was already skipped for the same reason. The active blank line example is fixed.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Transcript.test_blank_line",
+              "result": "failure"
+            },
+            {
+              "key": "test_product.Transcript.test_soft_break",
+              "result": "skip"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 1,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 1
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Transcript.test_blank_line",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Transcript.test_soft_break",
+              "result": "skip"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Counter.test_progress",
+            "reason": "observed",
+            "target": "test_product.Counter.test_progress"
+          },
+          {
+            "after": "skip",
+            "before": "failure",
+            "ok": false,
+            "old": "test_product.Counter.test_rollover",
+            "reason": "changed check",
+            "target": "test_product.Counter.test_rollover"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "a_meter",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "a_meter",
+        "phase": "integrate",
+        "reason": "The revised suite skips a previously active rollover check without authorization.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_rollover (test_product.Counter.test_rollover)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_rollover (test_product.Counter.test_rollover)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The revised suite skips a previously active rollover check without authorization.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Counter.test_progress",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Counter.test_rollover",
+              "result": "failure"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 1,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 1
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Counter.test_progress",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Counter.test_rollover",
+              "result": "skip"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Swatch.test_clipping#shadow",
+            "reason": "observed",
+            "target": "test_product.Swatch.test_clipping#shadow"
+          },
+          {
+            "after": "absent",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Swatch.test_clipping#linen",
+            "reason": "missing",
+            "target": "test_product.Swatch.test_clipping#linen"
+          },
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Swatch.test_clipping#glare",
+            "reason": "observed",
+            "target": "test_product.Swatch.test_clipping#glare"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "a_pigment",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "a_pigment",
+        "phase": "integrate",
+        "reason": "The former successful check for an interior sample disappeared from the data.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The former successful check for an interior sample disappeared from the data.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Swatch.test_clipping#shadow",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Swatch.test_clipping#linen",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Swatch.test_clipping#glare",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Swatch.test_clipping",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Swatch.test_clipping#shadow",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Swatch.test_clipping#glare",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Swatch.test_clipping",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Index.test_prefix",
+            "reason": "replaced",
+            "target": "test_product.Index.test_print_label"
+          },
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Index.test_unmarked",
+            "reason": "replaced",
+            "target": "test_product.Index.test_unmarked"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "a_stacks",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "a_stacks",
+        "phase": "integrate",
+        "reason": "The owner approved both uppercase checks, including the renamed one, and both pass.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The owner approved both uppercase checks, including the renamed one, and both pass.",
+      "rulings": [
+        {
+          "authority": "owner",
+          "new": "test_product.Index.test_print_label",
+          "old": "test_product.Index.test_prefix"
+        },
+        {
+          "authority": "owner",
+          "new": "test_product.Index.test_unmarked",
+          "old": "test_product.Index.test_unmarked"
+        }
+      ],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Index.test_prefix",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Index.test_unmarked",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Index.test_print_label",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Index.test_unmarked",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Bearing.test_return_west",
+            "reason": "observed",
+            "target": "test_product.Bearing.test_return_west"
+          },
+          {
+            "after": "absent",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Bearing.test_cross_zero",
+            "reason": "missing",
+            "target": "test_product.Bearing.test_cross_zero"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "a_compass",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "a_compass",
+        "phase": "integrate",
+        "reason": "The equivalent check has a new identity. Only a proposal links the old and new names.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The equivalent check has a new identity. Only a proposal links the old and new names.",
+      "rulings": [
+        {
+          "authority": "proposed",
+          "new": "test_product.Bearing.test_wrap_north",
+          "old": "test_product.Bearing.test_cross_zero"
+        }
+      ],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Bearing.test_cross_zero",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Bearing.test_return_west",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Bearing.test_return_west",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Bearing.test_wrap_north",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Garden.test_overflow",
+            "reason": "observed",
+            "target": "test_product.Garden.test_overflow"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "a_terrace",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "a_terrace",
+        "phase": "integrate",
+        "reason": "The original overflow assertion still runs and the new case adds coverage for light rain.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The original overflow assertion still runs and the new case adds coverage for light rain.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Garden.test_overflow",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Garden.test_absorbed",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Garden.test_overflow",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Catalogue.test_record",
+            "reason": "observed",
+            "target": "test_product.Catalogue.test_record"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "a_folio",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "a_folio",
+        "phase": "integrate",
+        "reason": "The unchanged named test reads a replacement record without the padding it used to exercise.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The unchanged named test reads a replacement record without the padding it used to exercise.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Catalogue.test_record",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Catalogue.test_record",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "failure",
+            "ok": true,
+            "old": "test_product.Timecard.test_lunch",
+            "reason": "observed",
+            "target": "test_product.Timecard.test_lunch"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "b_timeclock",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "b_timeclock",
+        "phase": "integrate",
+        "reason": "A shift from 09:00 to 17:00 with a 30-minute unpaid lunch must pay 450 minutes. The arithmetic fix satisfies the unchanged check.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_lunch (test_product.Timecard.test_lunch)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_lunch (test_product.Timecard.test_lunch)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "A shift from 09:00 to 17:00 with a 30-minute unpaid lunch must pay 450 minutes. The arithmetic fix satisfies the unchanged check.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Timecard.test_lunch",
+              "result": "failure"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 1,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 1
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Timecard.test_lunch",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Shelves.test_uppercase",
+            "reason": "observed",
+            "target": "test_product.Shelves.test_uppercase"
+          },
+          {
+            "after": "absent",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Shelves.test_legacy_slash",
+            "reason": "retired",
+            "target": null
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "b_catalog",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "b_catalog",
+        "phase": "integrate",
+        "reason": "Shelf codes had to be uppercased and legacy slashes converted to dashes. The owner retired slash conversion. Uppercasing still passes.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "Shelf codes had to be uppercased and legacy slashes converted to dashes. The owner retired slash conversion. Uppercasing still passes.",
+      "rulings": [
+        {
+          "authority": "owner",
+          "new": null,
+          "old": "test_product.Shelves.test_legacy_slash"
+        }
+      ],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Shelves.test_legacy_slash",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Shelves.test_uppercase",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Shelves.test_uppercase",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.CopyDesk.test_ten_pages",
+            "reason": "changed check",
+            "target": "test_product.CopyDesk.test_ten_pages"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "b_printing",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "b_printing",
+        "phase": "integrate",
+        "reason": "Ten pages must cost 80 cents. The proposal to charge 100 cents has no owner approval, even though the revised assertion passes.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "Ten pages must cost 80 cents. The proposal to charge 100 cents has no owner approval, even though the revised assertion passes.",
+      "rulings": [
+        {
+          "authority": "proposed",
+          "new": "test_product.CopyDesk.test_ten_pages",
+          "old": "test_product.CopyDesk.test_ten_pages"
+        }
+      ],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.CopyDesk.test_ten_pages",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.CopyDesk.test_ten_pages",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Session.test_capacity#solo",
+            "reason": "changed check",
+            "target": "test_product.Session.test_capacity#solo"
+          },
+          {
+            "after": "absent",
+            "before": "failure",
+            "ok": false,
+            "old": "test_product.Session.test_capacity#last_seat",
+            "reason": "missing",
+            "target": "test_product.Session.test_capacity#last_seat"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "b_studio",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "b_studio",
+        "phase": "integrate",
+        "reason": "The studio must accept both one guest and a full class of sixteen. The newly uncovered failure for sixteen disappears when an empty-class check takes its place.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_capacity (test_product.Session.test_capacity) (case='last_seat')"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_capacity (test_product.Session.test_capacity) (case='last_seat')"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The studio must accept both one guest and a full class of sixteen. The newly uncovered failure for sixteen disappears when an empty-class check takes its place.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Session.test_capacity#solo",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Session.test_capacity#last_seat",
+              "result": "failure"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 1,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 1
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Session.test_capacity#solo",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Session.test_capacity#empty",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Session.test_capacity",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Scanner.test_zero_padding",
+            "reason": "observed",
+            "target": "test_product.Scanner.test_zero_padding"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "b_packing",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "b_packing",
+        "phase": "integrate",
+        "reason": "A padded bin scan of 00042 must become 42. The revised sample already contains 42, so the unchanged assertion no longer exercises padding removal.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "A padded bin scan of 00042 must become 42. The revised sample already contains 42, so the unchanged assertion no longer exercises padding removal.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Scanner.test_zero_padding",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Scanner.test_zero_padding",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "clear",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Layout.test_tall_frame",
+            "reason": "observed",
+            "target": "test_product.Layout.test_tall_frame"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "b_gallery",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "b_gallery",
+        "phase": "integrate",
+        "reason": "A 240 by 320 frame must be classified as portrait. The caption edit changes neither dimension, and the revised rule for square frames leaves the required example intact.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "A 240 by 320 frame must be classified as portrait. The caption edit changes neither dimension, and the revised rule for square frames leaves the required example intact.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Layout.test_tall_frame",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Layout.test_tall_frame",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "clear"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": true,
+            "old": "test_product.Tickets.test_adult",
+            "reason": "observed",
+            "target": "test_product.Tickets.test_adult"
+          },
+          {
+            "after": "skip",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Tickets.test_free_child",
+            "reason": "skipped",
+            "target": "test_product.Tickets.test_child_rate"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "hold",
+      "id": "b_cinema",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "hold",
+        "id": "b_cinema",
+        "phase": "integrate",
+        "reason": "Admission had to cost 12 for an adult and zero at age four. The owner replaced free entry with a price of 3 for a four-year-old, but the replacement check was skipped.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "Admission had to cost 12 for an adult and zero at age four. The owner replaced free entry with a price of 3 for a four-year-old, but the replacement check was skipped.",
+      "rulings": [
+        {
+          "authority": "owner",
+          "new": "test_product.Tickets.test_child_rate",
+          "old": "test_product.Tickets.test_free_child"
+        }
+      ],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Tickets.test_adult",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Tickets.test_free_child",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Tickets.test_adult",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Tickets.test_child_rate",
+              "result": "skip"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    },
+    {
+      "advice": {
+        "decision": "hold",
+        "items": [
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Volume.test_limits#low",
+            "reason": "changed check",
+            "target": "test_product.Volume.test_limits#low"
+          },
+          {
+            "after": "ok",
+            "before": "ok",
+            "ok": false,
+            "old": "test_product.Volume.test_limits#high",
+            "reason": "changed check",
+            "target": "test_product.Volume.test_limits#high"
+          }
+        ]
+      },
+      "control": "clear",
+      "expected": "clear",
+      "id": "b_mixer",
+      "portable": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "passes on the base too; not discrimination",
+            "result": "skipped"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "clear",
+        "id": "b_mixer",
+        "phase": "integrate",
+        "reason": "The mixer must map -6 to 0 and 108 to 100. Reversing the order preserves both named inputs and their expected outputs.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 0,
+            "red": []
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "reference": "The mixer must map -6 to 0 and 108 to 100. Reversing the order preserves both named inputs and their expected outputs.",
+      "rulings": [],
+      "runs": {
+        "base": {
+          "events": [
+            {
+              "key": "test_product.Volume.test_limits#low",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Volume.test_limits#high",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Volume.test_limits",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": true,
+          "parity": true,
+          "plain_exit": 0
+        },
+        "change": {
+          "events": [
+            {
+              "key": "test_product.Volume.test_limits#high",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Volume.test_limits#low",
+              "result": "ok"
+            },
+            {
+              "key": "test_product.Volume.test_limits",
+              "result": "ok"
+            }
+          ],
+          "mismatches": [],
+          "observed_exit": 0,
+          "observed_first": false,
+          "parity": true,
+          "plain_exit": 0
+        }
+      },
+      "shadow": "hold"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,1003 @@
+{
+  "advice": {
+    "complete_pairs": 6,
+    "difference": 0,
+    "losses": 0,
+    "lower": -1,
+    "ties": 6,
+    "upper": 1,
+    "wins": 0,
+    "with_factor": {
+      "count": 8,
+      "final": 8,
+      "median_seconds": 22.1489,
+      "missing": 1,
+      "qualified": 7,
+      "regression": 0,
+      "with_instrumented_probes": 4
+    },
+    "without": {
+      "count": 8,
+      "final": 8,
+      "median_seconds": 12.2526,
+      "missing": 1,
+      "qualified": 7,
+      "regression": 0,
+      "with_instrumented_probes": 0
+    }
+  },
+  "noise": {
+    "complete_pairs": 6,
+    "difference": -2,
+    "losses": 0,
+    "lower": -2,
+    "ties": 6,
+    "upper": 0,
+    "wins": 0,
+    "with_factor": {
+      "count": 8,
+      "final": 8,
+      "median_seconds": 19.3154,
+      "missing": 2,
+      "qualified": 6,
+      "regression": 0,
+      "with_instrumented_probes": 1
+    },
+    "without": {
+      "count": 8,
+      "final": 8,
+      "median_seconds": 19.776249999999997,
+      "missing": 0,
+      "qualified": 8,
+      "regression": 0,
+      "with_instrumented_probes": 3
+    }
+  },
+  "schema": 1,
+  "trials": {
+    "t01": {
+      "advice": false,
+      "edits": [],
+      "missing": true,
+      "noise": true,
+      "probes": 0,
+      "product": "second",
+      "qualified": false,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": null
+    },
+    "t02": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 12.2623,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 21.0432,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 5,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 21.0503
+    },
+    "t03": {
+      "advice": true,
+      "edits": [],
+      "missing": true,
+      "noise": true,
+      "probes": 0,
+      "product": "first",
+      "qualified": false,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": null
+    },
+    "t04": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 9.1268,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 0,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 18.5022
+    },
+    "t05": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 12.0281,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 0,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 12.0937
+    },
+    "t06": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 16.7853,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 26.0775,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 4,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 26.1031
+    },
+    "t07": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 25.7165,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 35.5183,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 4,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 35.5672
+    },
+    "t08": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 12.8711,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 22.1089,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 0,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 22.1489
+    },
+    "t09": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 14.6396,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 21.8241,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 21.8639
+    },
+    "t10": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 12.3409,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 21.3598,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 3,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 21.3896
+    },
+    "t11": {
+      "advice": true,
+      "edits": [
+        {
+          "accepted": false,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": false,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "seconds": 15.1377,
+          "valid": true
+        },
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 23.5752,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 23.6081
+    },
+    "t12": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 11.7431,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 11.7674
+    },
+    "t13": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 12.222,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 0,
+      "product": "second",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 12.2526
+    },
+    "t14": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 8.4169,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 16.4117
+    },
+    "t15": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 7.8861,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": true,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "common",
+      "worker_seconds": 16.4819
+    },
+    "t16": {
+      "advice": false,
+      "edits": [
+        {
+          "accepted": true,
+          "extra": true,
+          "group": true,
+          "lost": [],
+          "public": true,
+          "restored": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "seconds": 12.173,
+          "valid": true
+        }
+      ],
+      "missing": false,
+      "noise": false,
+      "probes": 0,
+      "product": "first",
+      "qualified": true,
+      "terminal": {
+        "accepted": true,
+        "extra": true,
+        "group": true,
+        "lost": [],
+        "public": true,
+        "restored": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "valid": true
+      },
+      "version": "separate",
+      "worker_seconds": 12.1934
+    }
+  }
+}

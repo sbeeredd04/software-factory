@@ -1,0 +1,33 @@
+diff --git a/plugins/factory/factory_cli/queue.py b/plugins/factory/factory_cli/queue.py
+index eb68eac..cfe3aa7 100644
+--- a/plugins/factory/factory_cli/queue.py
++++ b/plugins/factory/factory_cli/queue.py
+@@ -291,8 +291,7 @@ def _write_status(ctx: Context, state: dict, ticket: str, status: str, note: str
+     of a run this session claimed (own)."""
+     granted = own and authority.writeback_allowed(ctx)
+     if granted:
+-        home = _source_context(ctx)
+-        queue_local.backend(home, _cfg(home)).set_status(ticket, status)
++        queue_local.backend(ctx, _cfg(ctx)).set_status(ticket, status)
+     entry = state["items"].setdefault(ticket, {"history": [], "links": []})
+     entry["status"], entry["written_back"] = status, granted
+     entry["history"].append({"at": now(), "event": "status", "status": status,
+@@ -316,7 +315,8 @@ def sync(ctx: Context) -> dict:
+                 entry.pop("status")
+                 entry.pop("written_back", None)
+         elif verdict["class"] in _WRITE_BACK and not entry.get("imported") and not item.get("ambiguous"):
+-            _write_status(ctx, state, item["id"], _WRITE_BACK[verdict["class"]], verdict.get("duplicate_of"))
++            _write_status(_source_context(ctx), state, item["id"], _WRITE_BACK[verdict["class"]],
++                          verdict.get("duplicate_of"))
+         state["cursor"][item["id"]] = item["digest"]
+         result["items"].append(_public(item, verdict, True))
+     write_json(_path(ctx), state)
+@@ -354,7 +354,7 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
+         if project.unattended(ctx):
+             preflight.require(ctx)
+         require_current(ctx, args.ticket)
+-        _write_status(ctx, state, args.ticket, "claimed", None)
++        _write_status(_source_context(ctx), state, args.ticket, "claimed", None)
+     elif command == "status":
+         if not entry.get("imported"):
+             raise FactoryError("not_imported", f"ticket {args.ticket} is not imported; queue status writes only to "

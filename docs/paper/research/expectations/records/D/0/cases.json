@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "island_crate_soiled_overdue",
+      "old": {
+        "bay": "wash",
+        "wash_cents": 450,
+        "rebate_cents": 1500,
+        "delay_cents": 250
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "wash"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            450
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            1500
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            250
+          ]
+        }
+      }
+    },
+    {
+      "id": "metro_drum_clean_prompt",
+      "old": {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 3000,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "M2-B",
+          "values": [
+            "seal"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            0
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            3000
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "inland_crate_soiled_prompt",
+      "old": {
+        "bay": "wash",
+        "wash_cents": 450,
+        "rebate_cents": 1500,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "wash"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            450
+          ]
+        },
+        "rebate_cents": {
+          "ref": "I2-R",
+          "values": [
+            1200
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "inland_drum_soiled_overdue",
+      "old": {
+        "bay": "wash",
+        "wash_cents": 800,
+        "rebate_cents": 3000,
+        "delay_cents": 500
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "wash"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            800
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            3000
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            500
+          ]
+        }
+      }
+    },
+    {
+      "id": "island_drum_clean_prompt",
+      "old": {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 3000,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "stock"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            0
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            3000
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "metro_drum_clean_overdue",
+      "old": {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 3000,
+        "delay_cents": 500
+      },
+      "rules": {
+        "bay": {
+          "ref": "M2-B",
+          "values": [
+            "seal"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            0
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            3000
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            500
+          ]
+        }
+      }
+    },
+    {
+      "id": "inland_drum_cracked_prompt",
+      "old": {
+        "bay": "repair",
+        "wash_cents": 0,
+        "rebate_cents": 0,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "repair"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            0
+          ]
+        },
+        "rebate_cents": {
+          "ref": "I3-A + I3-B",
+          "values": [
+            0,
+            500
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "metro_crate_clean_prompt",
+      "old": {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 1500,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "stock"
+          ]
+        },
+        "wash_cents": {
+          "ref": "R1-W",
+          "values": [
+            0
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            1500
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "island_drum_soiled_prompt",
+      "old": {
+        "bay": "wash",
+        "wash_cents": 800,
+        "rebate_cents": 3000,
+        "delay_cents": 0
+      },
+      "rules": {
+        "bay": {
+          "ref": "R1-B",
+          "values": [
+            "wash"
+          ]
+        },
+        "wash_cents": {
+          "ref": "S2-W",
+          "values": [
+            1050
+          ]
+        },
+        "rebate_cents": {
+          "ref": "R1-R",
+          "values": [
+            3000
+          ]
+        },
+        "delay_cents": {
+          "ref": "R1-D",
+          "values": [
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

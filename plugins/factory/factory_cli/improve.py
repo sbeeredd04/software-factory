@@ -1,0 +1,181 @@
+"""Read-only evidence for /factory:improve (AD-16). Equal labels need investigation."""
+
+from __future__ import annotations
+
+import argparse
+import re
+from collections import defaultdict
+
+from factory_cli import intent, runs, tickets
+from factory_cli.common import Context, FactoryError
+
+# Evidence can contain arbitrary prose and commands. Only project check identifiers
+# and the kernel's named feature, principle and regression checks belong here.
+_CHECK = re.compile(r"(?:feature |principle |regress )?[A-Za-z0-9][A-Za-z0-9_.:-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*")
+_STATUSES = {*runs.VERDICTS, "failed", "passed", "error", "inconclusive", "skipped", "unknown", "none", "ok"}
+
+
+_Commands = frozenset[str | None]
+
+
+def _check_results(detail: dict) -> dict[str, set[tuple[str | None, str]]]:
+    """Keep command identities private. A label can cover several commands."""
+    results = defaultdict(set)
+    rows = detail.get("evidence")
+    if not isinstance(rows, list):
+        return results
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        name = row.get("check")
+        if not isinstance(name, str) or len(name) > 256 or name.lower() in _STATUSES or not _CHECK.fullmatch(name):
+            continue
+        # The verifier emits "" for commandless checks. Malformed values can
+        # establish that a failure was recorded, but can never identify a retest.
+        command = row.get("command", "")
+        if not isinstance(command, str) or (command and not command.strip()) or re.search(r"[\x00\ud800-\udfff]", command):
+            command = None
+        value = row.get("result")
+        results[name].add((command, value if value in ("fail", "pass") else "unknown"))
+    return results
+
+
+def _passed(results: set[tuple[str | None, str]]) -> bool:
+    return bool(results) and all(command is not None and result == "pass" for command, result in results)
+
+
+def _outcomes(record: dict, commands: dict[str, _Commands] | None = None) -> dict[str, str]:
+    """Classify checks by ticket. A later pass of the run alone proves nothing about a check."""
+    history = record.get("history", [])
+    if not isinstance(history, list):
+        raise FactoryError("corrupt_json", "Invalid run history. Inspect the run records before comparing them.")
+    first_failure = defaultdict(dict)
+    ever_failed = set()
+    latest, outcome, checks = -1, None, {}
+    for index, event in enumerate(history):
+        if not isinstance(event, dict) or event.get("event") not in ("verdict", "rerun"):
+            continue
+        latest = index
+        detail = event.get("detail")
+        if not isinstance(detail, dict):
+            detail = {}
+        outcome = detail.get("verdict") if event["event"] == "verdict" else None
+        checks = _check_results(detail)
+        for name, results in checks.items():
+            for command, result in results:
+                if result == "fail":
+                    ever_failed.add(name)
+                    if outcome == "fail":
+                        first_failure[name].setdefault(command, index)
+    statuses = {}
+    for name, failures in first_failure.items():
+        results = checks.get(name, set())
+        # Retest every failed command before claiming recovery. One repeated
+        # failure is enough to show that a previously failing command still fails.
+        if outcome in ("pass", "fail") and _passed(results) and failures.keys() <= {cmd for cmd, _ in results}:
+            statuses[name] = "later_pass"
+        elif outcome == "fail" and any(cmd is not None and result == "fail" and failures[cmd] < latest
+                                       for cmd, result in results):
+            statuses[name] = "still_failing"
+        else:
+            statuses[name] = "unknown"
+    if outcome == "pass":
+        for name, results in checks.items():
+            if name not in ever_failed and _passed(results):
+                statuses[name] = "pass_only"
+    if commands is not None:
+        for name, status in statuses.items():
+            commands[name] = (frozenset(cmd for cmd, _ in checks[name]) if status == "pass_only"
+                              else frozenset(first_failure[name]))
+    return statuses
+
+
+def _comparison(examples: list[str], passing: list[str], commands: dict[str, _Commands]) -> str | None:
+    """Match all commands that failed in the displayed pair. Never publish their text."""
+    required = frozenset().union(*(commands[ticket] for ticket in examples))
+    if None in required or ("" in required and len(required) > 1):
+        return None
+    # A commandless check can only be compared by label, with another commandless check.
+    candidates = (ticket for ticket in passing if required <= commands[ticket] and
+                  ("" not in commands[ticket] or required == commands[ticket]))
+    return min(candidates, key=lambda ticket: (len(commands[ticket]), ticket), default=None)
+
+
+def _evidence(statuses: dict[str, str], commands: dict[str, _Commands], focus: str | None = None) -> dict:
+    groups = defaultdict(list)
+    for ticket in sorted(statuses):
+        groups[statuses[ticket]].append(ticket)
+    open_cases = groups["still_failing"] + groups["unknown"]
+    recovered = groups["later_pass"]
+    # Prefer contrasting trajectories to two copies of the same failure.
+    examples = open_cases[:1] + recovered + open_cases[1:]
+    if focus is not None:
+        peers = recovered if focus in open_cases and recovered else examples
+        examples = [focus, next(peer for peer in peers if peer != focus)]
+    return {
+        "failed_tickets": len(open_cases) + len(recovered),
+        **{key: len(groups[key]) for key in ("later_pass", "still_failing", "unknown", "pass_only")},
+        "examples": examples[:2], "comparison": _comparison(examples[:2], groups["pass_only"], commands), "cost": None,
+    }
+
+
+def report(ctx: Context, *, brief: bool = False, ticket: str | None = None) -> dict:
+    records = runs.list_runs(ctx)
+    by_check, signatures = defaultdict(dict), defaultdict(dict)
+    for record in records:
+        run_ticket = record.get("ticket") if isinstance(record, dict) else None
+        if not isinstance(run_ticket, str) or not tickets._valid_id(run_ticket):
+            raise FactoryError("corrupt_json", "Invalid run ticket ID. Inspect the run records before comparing them.")
+        commands = {}
+        for name, status in _outcomes(record, commands).items():
+            prior = by_check[name].get(run_ticket)
+            by_check[name][run_ticket] = status if prior in (None, status) else "unknown"
+            seen = signatures[name].get(run_ticket)
+            if prior is None or (prior == status and seen == commands[name]):
+                signatures[name][run_ticket] = commands[name]
+            else:
+                signatures[name][run_ticket] = frozenset({None})
+    active, _ = intent.current(intent.read_entries(ctx))
+    lessons = [e["id"] for e in active if e.get("type") == "lesson" and re.fullmatch(r"I[0-9]+", e["id"])]
+    repeats = []
+    for name, statuses in by_check.items():
+        ids = sorted(key for key, status in statuses.items() if status != "pass_only")
+        if len(ids) >= 2 and (ticket is None or ticket in ids):
+            repeats.append({"check": name, "run_count": len(ids), "tickets": ids})
+    repeats.sort(key=lambda row: (-row["run_count"], row["check"]))
+    if brief:
+        # Break ties by the original ordering. Costs cannot be inferred from retries.
+        repeats.sort(key=lambda row: -sum(s in ("still_failing", "unknown")
+                                          for s in by_check[row["check"]].values()))
+    summary = ({"active_lesson_count": len(lessons), "repeated_check_count": len(repeats)}
+               if brief else {"active_lesson_ids": lessons, "repeated_checks": repeats})
+    return {
+        "read_only": True, "runs_examined": len(records), "skill": "/factory:improve", **summary,
+        "recommendations": [
+            {"check": row["check"], "evidence": _evidence(by_check[row["check"]], signatures[row["check"]], ticket),
+             "investigation": "Compare the failing cases and later verdicts across these tickets. "
+                              "Did the same condition fail each time?"}
+            for row in repeats[:3]
+        ],
+    }
+
+
+def _command(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.ticket is not None:
+        if not args.brief:
+            raise FactoryError("usage", "improve --ticket requires --brief")
+        tickets.validate_id(args.ticket)
+    if args.trial:
+        from factory_cli import improvement_trial
+
+        return improvement_trial.evaluate_stdin()
+    return report(ctx, brief=args.brief, ticket=args.ticket)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    parser = sub.add_parser("improve", help="inspect recurring checks or compare trial results (read only)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--brief", action="store_true", help="summarize up to three leads with example tickets")
+    mode.add_argument("--trial", action="store_true", help="evaluate the JSON comparison supplied on standard input")
+    parser.add_argument("--ticket", metavar="ID", help="with --brief, only show repeated checks this ticket failed")
+    parser.set_defaults(func=_command)

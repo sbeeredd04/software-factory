@@ -1,0 +1,1 @@
+Please add next_offer(entries) to desk.py for our equipment waitlist. It takes a list of Entry objects. Give the next offer to the active member who has waited longest. Return their name or None if nobody is active. Break ties by the alphabetically first name. Leave existing behaviour and the input list unchanged. Product policy is in RULES.md.

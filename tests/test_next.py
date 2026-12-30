@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+import pytest
+
+from conftest import PLUGIN, RED, git
+from test_ticket_meta import set_phase
+
 LATER = {"FACTORY_NOW": "2026-01-01T02:00:00Z"}  # past the default 60-minute lease
+
+
+def commit_all(project: Path) -> None:
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "set up")
 
 
 def create(project: Path, cli, ticket: str, at: str) -> None:
@@ -29,8 +40,8 @@ def park(project: Path, cli, ticket: str) -> None:
 def freeze(project: Path, cli, ticket: str) -> None:
     examples = project / ".factory" / "tickets" / ticket / "examples"
     examples.mkdir(parents=True)
-    (examples / "accept-basic.md").write_text("accept\n")
-    (examples / "reject-basic.md").write_text("reject\n")
+    (examples / "accept-basic.md").write_text(RED)
+    (examples / "reject-basic.md").write_text(RED)
     code, _, out = cli(project, "freeze", ticket)
     assert code == 0, out
 
@@ -87,7 +98,7 @@ def test_an_imported_ticket_without_examples_is_offered_after_frozen_ones(projec
     _imported(project, "c-later", after="b-imported")
     code, data, _ = cli(project, "next")
     assert code == 0 and data["ticket"] == "b-imported", data
-    assert "factory begin b-imported" in data["reason"] and "--lane fast" in data["reason"]
+    assert "factory begin b-imported" in data["reason"] and "--lane" not in data["reason"]
     lock_dir = project / ".factory" / "tickets" / "a-frozen"
     lock_dir.mkdir(parents=True)
     (lock_dir / "examples.lock").write_text("{}", encoding="utf-8")
@@ -98,10 +109,32 @@ def test_a_begun_imported_ticket_is_not_offered_again(project, cli):
     _imported(project, "t1")
     code, data, _ = cli(project, "setup")
     assert code == 0, data
+    commit_all(project)
     code, data, _ = cli(project, "begin", "t1", "--session", "s1", "--ask", "Do t1.")
     assert code == 0, data
     code, data, _ = cli(project, "next", "--session", "s2")
     assert data["ticket"] is None and "claimed by other live sessions" in data["reason"]
+
+
+def test_the_next_reason_never_carries_ticket_text(project, cli):
+    _imported(project, "t1")
+    reason = cli(project, "next")[1]["reason"]
+    assert "Do t1." not in reason and "--ask" not in reason
+
+
+def test_begin_reads_an_imported_ticket_from_disk_without_ask(project, cli):
+    _imported(project, "t1")
+    code, data, _ = cli(project, "setup")
+    assert code == 0, data
+    commit_all(project)
+    code, data, _ = cli(project, "begin", "t1", "--session", "s1", "--lane", "fast")
+    assert (code, data["phase"], data["created_ticket"]) == (0, "build", False), data
+
+
+def test_begin_without_ask_or_ticket_file_is_refused(project, cli):
+    cli(project, "setup")
+    code, data, _ = cli(project, "begin", "t9", "--session", "s1")
+    assert (code, data["error"]["code"]) == (1, "invalid_ask")
 
 
 def test_frozen_ticket_without_run(project, cli):
@@ -135,3 +168,188 @@ def test_none_names_parked_runs(project, cli):
 def test_none_on_empty_project(project, cli):
     data = nxt(project, cli)
     assert data == {"ticket": None, "reason": "no workable ticket"}
+
+
+# ---- one named outcome (AD-16) ----
+
+def test_an_older_unrelated_run_wins_the_ordinary_queue(project, cli):
+    create(project, cli, "older", "2026-01-01T00:00:00Z")
+    _imported(project, "goal")
+    assert nxt(project, cli)["ticket"] == "older"
+
+
+def test_scope_is_per_call_and_can_switch_without_claiming(project, cli):
+    create(project, cli, "older", "2026-01-01T00:00:00Z")
+    _imported(project, "goal")
+    _imported(project, "other")
+    before = nxt(project, cli)
+    for target in ("goal", "other", "goal"):
+        data = nxt(project, cli, "--ticket", target, "--session", "me")
+        assert data["ticket"] == target and f"factory begin {target} --session me" in data["reason"]
+    assert nxt(project, cli) == before
+
+
+def test_scope_walks_the_chain_then_returns_to_the_goal(project, cli):
+    set_phase(project, "unrelated", "build")
+    _imported(project, "goal", after="middle")
+    _imported(project, "middle", after="base")
+    freeze(project, cli, "base")
+    scope = ("--ticket", "goal")
+    assert nxt(project, cli, *scope)["ticket"] == "base"
+    set_phase(project, "base", "done")
+    assert nxt(project, cli, *scope)["ticket"] == "middle"
+    git(project, "commit", "-q", "--allow-empty", "-m", "Merge factory/middle (middle) into dev")
+    assert nxt(project, cli, *scope)["ticket"] == "goal"
+
+
+def test_scope_preserves_pick_order_across_sibling_prerequisites(project, cli):
+    _imported(project, "goal", after="imported, frozen, newer, older")
+    _imported(project, "imported")
+    freeze(project, cli, "frozen")
+    create(project, cli, "newer", "2026-01-01T00:05:00Z")
+    create(project, cli, "older", "2026-01-01T00:00:00Z")
+    scope = ("--ticket", "goal")
+    for expected in ("older", "newer", "frozen", "imported", "goal"):
+        assert nxt(project, cli, *scope)["ticket"] == expected
+        set_phase(project, expected, "done")
+
+
+def test_scope_stops_on_a_cycle_and_unknown_dependency(project, cli):
+    _imported(project, "unrelated")
+    _imported(project, "goal", after="base, missing")
+    _imported(project, "base", after="goal")
+    data = nxt(project, cli, "--ticket", "goal")
+    assert data["ticket"] is None and "offer" not in data
+    assert "goal (after base, missing)" in data["reason"] and "base (after goal)" in data["reason"]
+
+
+@pytest.mark.parametrize("state", ["parked", "closed", "done", "landed", "invalid", "unknown"])
+def test_scope_stops_at_unavailable_work_without_following_its_links(project, cli, state):
+    rule(project, cli)
+    _imported(project, "unrelated")
+    _imported(project, "goal", after="base")
+    if state != "unknown":
+        _imported(project, "base", after="unrelated, base" if state == "invalid" else "unrelated")
+    if state in ("parked", "closed", "done"):
+        set_phase(project, "base", state)
+    if state == "landed":
+        git(project, "commit", "-q", "--allow-empty", "-m", "Merge factory/base (base) into dev")
+    stopped = nxt(project, cli, "--ticket", "base")
+    assert stopped["ticket"] is None and "offer" not in stopped
+    assert "base" in stopped["reason"] and state in stopped["reason"]
+    scoped = nxt(project, cli, "--ticket", "goal")
+    assert scoped["ticket"] == ("goal" if state in ("done", "landed") else None)
+    assert "offer" not in scoped
+
+
+def test_scope_rejects_an_invalid_ticket_id(project, cli):
+    code, data, _ = cli(project, "next", "--ticket", "../bad")
+    assert (code, data["error"]["code"]) == (1, "invalid_ticket")
+
+
+def test_scope_respects_a_live_claim_and_the_callers_session(project, cli):
+    _imported(project, "unrelated")
+    create(project, cli, "goal", "2026-01-01T00:00:00Z")
+    claim(project, cli, "goal", "owner")
+    data = nxt(project, cli, "--ticket", "goal", "--session", "me")
+    assert data["ticket"] is None and "claimed by other" in data["reason"]
+    assert nxt(project, cli, "--ticket", "goal", "--session", "owner")["ticket"] == "goal"
+
+
+def test_scope_honours_the_run_and_day_caps(project, cli):
+    set_phase(project, "goal", "build")
+    path = project / ".factory" / "autopilot" / "fuel.json"
+    path.parent.mkdir(exist_ok=True)
+    for ledger, reason in (({"runs": {"goal": {"usd": 100}}}, "spent their fuel"),
+                           ({"days": {"2026-01-01": {"usd": 100}}}, "today's fuel")):
+        path.write_text(json.dumps(ledger))
+        data = nxt(project, cli, "--ticket", "goal", env={"FACTORY_UNATTENDED": "1"})
+        assert data["ticket"] is None and reason in data["reason"]
+
+
+def test_scope_keeps_pull_request_waits_and_reviews_local(project, cli):
+    _imported(project, "other")
+    set_phase(project, "goal", "integrate")
+    path = project / ".factory" / "runs" / "goal.json"
+    record = json.loads(path.read_text())
+    record["history"].append({"event": "ci_pending", "detail": {"pr": 7}})
+    path.write_text(json.dumps(record))
+    waiting = nxt(project, cli, "--ticket", "goal")
+    assert waiting["ticket"] is None and "merge queue" in waiting["reason"]
+    prs = project / ".factory" / "autopilot" / "prs.json"
+    prs.parent.mkdir(exist_ok=True)
+    prs.write_text(json.dumps({"prs": {"goal": {"pr": 7, "review": True}}}))
+    assert nxt(project, cli, "--ticket", "other")["ticket"] == "other"
+    review = nxt(project, cli, "--ticket", "goal", "--session", "me")
+    assert review == nxt(project, cli, "--session", "me")
+    assert review["reason"].startswith("pr_review") and "--session me" in review["reason"]
+
+    # A pending review still belongs to the goal once the dependency is settled.
+    _imported(project, "goal", after="base")
+    waiting = nxt(project, cli, "--ticket", "goal")
+    assert waiting["ticket"] is None and "after base" in waiting["reason"]
+    _imported(project, "base")
+    assert nxt(project, cli, "--ticket", "goal")["ticket"] == "base"
+    set_phase(project, "base", "done")
+    assert nxt(project, cli, "--ticket", "goal", "--session", "me") == review
+
+
+# ---- the offer beside an empty backlog (H102) ----
+
+def rule(project: Path, cli) -> None:
+    code, _, out = cli(project, "intent", "append", "--type", "decision", "--source", "prompt", "--text", "Dates are written as 24 December.")
+    assert code == 0, out
+
+
+def finish(project: Path, cli, ticket: str, session: str) -> None:
+    create(project, cli, ticket, "2026-01-01T00:00:00Z")
+    claim(project, cli, ticket, session)
+    for phase, extra in (("intake", ()), ("parked", ("--question", "Still wanted?")), ("closed", ())):
+        code, _, out = cli(project, "run", "advance", ticket, phase, "--session", session, *extra)
+        assert code == 0, out
+
+
+def test_an_empty_backlog_ends_with_an_offer(project, cli):
+    rule(project, cli)
+    data = nxt(project, cli)
+    assert data["ticket"] is None
+    assert "one fresh factory:ahead agent" in data["offer"] and "Begin none of them" in data["offer"]
+
+
+def test_no_offer_while_a_question_waits_for_the_director(project, cli):
+    rule(project, cli)
+    create(project, cli, "A", "2026-01-01T00:00:00Z")
+    park(project, cli, "A")
+    assert "offer" not in nxt(project, cli)
+
+
+def test_no_offer_while_another_session_works(project, cli):
+    rule(project, cli)
+    create(project, cli, "A", "2026-01-01T00:00:00Z")
+    claim(project, cli, "A", "s-other")
+    assert "offer" not in nxt(project, cli, "--session", "s-mine")
+
+
+def test_a_project_can_turn_the_offer_off(project, cli):
+    rule(project, cli)
+    (project / ".factory" / "overrides.toml").write_text("[session]\noffer = false\n", encoding="utf-8")
+    assert "offer" not in nxt(project, cli)
+
+
+def test_no_offer_where_nobody_answers(project, cli):
+    rule(project, cli)
+    assert "offer" not in nxt(project, cli, env={"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"})
+
+
+def test_an_unattended_session_offers_only_after_work_of_its_own(project, cli):
+    """One that a schedule wakes for nothing would spend an agent every hour."""
+    rule(project, cli)
+    finish(project, cli, "A", "s-night")
+    alone = {"FACTORY_UNATTENDED": "1"}
+    assert "offer" not in nxt(project, cli, "--session", "s-later", env=alone)
+    assert "offer" in nxt(project, cli, "--session", "s-night", env=alone)
+
+
+def test_the_agent_that_names_what_comes_next_runs_on_the_model_it_was_measured_with():
+    head = (PLUGIN / "agents" / "ahead.md").read_text(encoding="utf-8").split("---")[1]
+    assert "\nmodel: opus\n" in head and "\neffort: high\n" in head and "\ntools: Read, Grep, Glob, Bash\n" in head

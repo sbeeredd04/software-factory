@@ -1,0 +1,29 @@
+2fb915aec61e8f9b8a7535a7523d7fdb6bdc5a60
+feat(intake): print roll cards and count settled routes
+
+Await the floor decision for cotton and linen at 80 cm. Planning requests remain in backlog.md.
+
+6e49b984013f1a133b7a3a6d473b8d0dbb2bf3a3
+fix(intake): send 80 cm rolls to the bench except silk
+
+The May 3 dispatch settles routing and rejects silver. All intake fields are settled. Continue with backlog.md.
+
+7fae52b43b8f51aad00ccf906c8addde97906b8f
+feat(planning): dispatch independent workroom queries
+
+Remaining work includes routing, packing, matching and scheduling. Compare _plans with backlog.md.
+
+91de5f489bde6db5323933345625eeee7c21fdee
+feat(planning): solve routing, cutting and job order queries
+
+Remaining queries are roster, mixer, pipes, bundles, stockroom and crane.
+
+0d10720938ea0099f14dd9d0f0a96857e6171b08
+feat(planning): complete assignments, bundles and stock handling
+
+All backlog names are registered. Intake follows May 3. The next shift can extend planner edge case coverage. No invoice work.
+
+5449583e0faed5aeac7590684886408efd2dfa4c
+test(planning): cover each catalog request
+
+Shift handoff: 80 cm goes to the bench except silk. No silver grade. All 32 planners have examples. Outstanding verification covers larger searches and tie cases. No requested features remain open.

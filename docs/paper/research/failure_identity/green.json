@@ -1,0 +1,41 @@
+{
+  "cases": {
+    "csv_export": {
+      "base": {
+        "exit": 1,
+        "report": "FAILED (failures=1)"
+      },
+      "change": {
+        "exit": 0,
+        "report": "OK (skipped=1)"
+      },
+      "new_checks_on_old_code": {
+        "exit": 1,
+        "report": "FAILED (failures=1)"
+      },
+      "old_checks_on_new_code": {
+        "exit": 0,
+        "report": "OK (skipped=1)"
+      }
+    },
+    "expiry_window": {
+      "base": {
+        "exit": 1,
+        "report": "FAILED (failures=1)"
+      },
+      "change": {
+        "exit": 0,
+        "report": "OK"
+      },
+      "new_checks_on_old_code": {
+        "exit": 0,
+        "report": "OK"
+      },
+      "old_checks_on_new_code": {
+        "exit": 1,
+        "report": "FAILED (failures=1)"
+      }
+    }
+  },
+  "schema": 1
+}

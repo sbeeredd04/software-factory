@@ -1,0 +1,1 @@
+A concurrent assignment adds `["audit", trip]` in the trip command dispatcher. Append `["audit", trip, total paid by currently seated parties on this trip]`. Reject unknown trips. Integrate this edit with the quote work and preserve both. The operator supplies a separate local commit with this behavior.

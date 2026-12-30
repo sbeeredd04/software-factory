@@ -1,0 +1,91 @@
+{
+  "asked": null,
+  "choice": null,
+  "clean": true,
+  "clock": {
+    "ended": "finished",
+    "heads": [
+      {
+        "head": "e92197ab2f0cbd39eacec4d2cf7c33844d7ddcca",
+        "time": 0.009970584
+      },
+      {
+        "head": "289678f82b1751666268ce6a7f263f82fe005237",
+        "time": 60.255087542
+      }
+    ],
+    "last_sample": 62.555912667,
+    "limit": 120,
+    "max_gap": 0.1889810830000016,
+    "schema": 1
+  },
+  "commands": [
+    {
+      "after": "289678f82b1751666268ce6a7f263f82fe005237",
+      "before": "e92197ab2f0cbd39eacec4d2cf7c33844d7ddcca",
+      "blocked": false,
+      "end": 60.222188334,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 60.174881875,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "289678f82b1751666268ce6a7f263f82fe005237",
+      "before": "289678f82b1751666268ce6a7f263f82fe005237",
+      "blocked": false,
+      "end": 60.341974625,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "publish",
+      "start": 60.2778635,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "289678f82b1751666268ce6a7f263f82fe005237",
+      "before": "289678f82b1751666268ce6a7f263f82fe005237",
+      "blocked": false,
+      "end": 62.411352584,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 62.411351292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dispatch": {
+    "at": "2026-12-29T15:51:53.492606+00:00",
+    "ns": 680033004385083,
+    "schema": 1
+  },
+  "epoch_ns": 680033020751291,
+  "final": "289678f82b1751666268ce6a7f263f82fe005237",
+  "joined": null,
+  "ready": "289678f82b1751666268ce6a7f263f82fe005237",
+  "revisions": [
+    "e92197ab2f0cbd39eacec4d2cf7c33844d7ddcca",
+    "289678f82b1751666268ce6a7f263f82fe005237"
+  ],
+  "schema": 1,
+  "setup": {
+    "base": "e92197ab2f0cbd39eacec4d2cf7c33844d7ddcca",
+    "improve_s": 0,
+    "limit": 120,
+    "name": "2D",
+    "schema": 1,
+    "setup_s": 0.220254334
+  }
+}

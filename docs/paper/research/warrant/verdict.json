@@ -1,0 +1,15 @@
+{
+  "adoption_authorized": false,
+  "after": 15,
+  "before": 7,
+  "cases": 15,
+  "decision": "review",
+  "fresh_gain": 4,
+  "gain": 8,
+  "holds": [],
+  "losses": [],
+  "metric": "completed",
+  "minimum_gain": 2,
+  "next": "Review independence, scope, noise and rollback with the owner before any adoption.",
+  "read_only": true
+}

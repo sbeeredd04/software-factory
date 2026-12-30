@@ -1,0 +1,8 @@
+Work only in ROOT/repo, plus ROOT/workflow/skills/start/SKILL.md and its applicable references, and the supplied commands. For every call use
+cd ROOT/repo && export PATH="ROOT/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+No inspection of harness files, parent directories, other checkouts, results or hidden tests. No network, host agent CLIs, installs, agents or external actions. Only the coordinator can dispatch. No live reviewer or external permissions. No invented approvals.
+You have LIMIT seconds from dispatch. Use ../bench left to track time. Read TASK.md, code and tests. Use local sstack start. Portable setup and checks ready. Use factory begin ferryN --lane fast --session local-ferry --ask "$(cat TASK.md)" and the applicable workflow. Sole ticket. Preserve all supplied tests, TASK, and provider byte-for-byte. Only edit ledger.py, archive.py and add new root test_*.py files. Use only factory and its allowed example mechanism for project state.
+- ../bench commit "message" stages product and tests and creates a commit. Use it for every product commit.
+- ../bench offer records a clean local test candidate. Offer final product before closeout.
+- On that same commit run factory verify ferryN --session local-ferry --whole-suite and inspect verdict, then factory seal ferryN --session local-ferry only if eligible. Respect all gates. No actual deployment or merge. Finish the single ticket and check for remaining work.
+- ../bench finished ends your allocation. No further tool use in that checkout. Report concise results and missing evidence.

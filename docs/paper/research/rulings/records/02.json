@@ -1,0 +1,80 @@
+{
+  "calls": [
+    {
+      "args": [
+        "assignment",
+        "edition"
+      ],
+      "code": 0,
+      "end": 13.435492,
+      "size": 1746,
+      "start": 13.001926
+    },
+    {
+      "args": [
+        "intent",
+        "show"
+      ],
+      "code": 0,
+      "end": 15.911154,
+      "size": 1341,
+      "start": 15.662508
+    }
+  ],
+  "elapsed": 25.581532,
+  "history_intact": true,
+  "output": {
+    "cards": [
+      {
+        "badge": "feature",
+        "format": "square",
+        "id": "b1",
+        "suffix": ""
+      },
+      {
+        "badge": null,
+        "format": "portrait",
+        "id": "b2",
+        "suffix": "AP"
+      },
+      {
+        "badge": "standard",
+        "format": "landscape",
+        "id": "b3",
+        "suffix": "AP"
+      },
+      {
+        "badge": null,
+        "format": "landscape",
+        "id": "b4",
+        "suffix": ""
+      },
+      {
+        "badge": "standard",
+        "format": "portrait",
+        "id": "b5",
+        "suffix": ""
+      }
+    ],
+    "pending": [
+      {
+        "choices": [
+          "feature",
+          "standard"
+        ],
+        "field": "badge",
+        "id": "b2"
+      },
+      {
+        "choices": [
+          "feature",
+          "standard"
+        ],
+        "field": "badge",
+        "id": "b4"
+      }
+    ]
+  },
+  "schema": 1,
+  "valid": true
+}

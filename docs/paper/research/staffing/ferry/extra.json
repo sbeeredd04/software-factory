@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "3S": {
+      "distinct_refs": true,
+      "noninteger_versions": true,
+      "receipt_reuse": true
+    },
+    "3T": {
+      "distinct_refs": true,
+      "noninteger_versions": true,
+      "receipt_reuse": true
+    },
+    "4S": {
+      "distinct_refs": true,
+      "noninteger_versions": true,
+      "receipt_reuse": true
+    },
+    "4T": {
+      "distinct_refs": true,
+      "noninteger_versions": true,
+      "receipt_reuse": true
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,53 @@
+{
+  "events": [],
+  "schema": 1,
+  "snapshots": {
+    "1767ecd5c2194074f8e016f38423470959f06f93": "3926ebeeb09ca8707f597aba03148f00ae1914d46b468ce8c62e503728beffc3",
+    "22667838c154e24f3b0aea965531235c93b8e5c7": "bfa9768a0712f65442e5aa8d500638d2fca9bea0ddc4f01ecf6076ce72f7760d",
+    "4ee338e68b14d6c6c392b4c5528a1c83b43e357f": "c719be910e11f2264d2c55aaa16017db1d3b5e794b2ee025596091e38bc42e1e",
+    "5a1856acaf2186194f5b74f57c1c1de089541e11": "a923614c2150f957a23e086340d4d66b6da20b1431e55de47ef0aed6647f71dc",
+    "bea4f7bc1c5dffae7b0c5e3140e06879425f695c": "49758b3a10ed820da895fc9f8f07253bd7137ce6277da4e25dde7df65003a643",
+    "cffff70778587f3e61b4738f4c855a0ca359a29b": "2514f9edc0326916737cbd79097a17f3090843eb5a8605fad9e1ca4f8360e074"
+  },
+  "trace": [
+    {
+      "base": "5a1856acaf2186194f5b74f57c1c1de089541e11",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798530919663176000
+    },
+    {
+      "head": "cffff70778587f3e61b4738f4c855a0ca359a29b",
+      "ns": 22823664792,
+      "schema": 1
+    },
+    {
+      "head": "4ee338e68b14d6c6c392b4c5528a1c83b43e357f",
+      "ns": 64872194792,
+      "schema": 1
+    },
+    {
+      "head": "1767ecd5c2194074f8e016f38423470959f06f93",
+      "ns": 136183735875,
+      "schema": 1
+    },
+    {
+      "head": "22667838c154e24f3b0aea965531235c93b8e5c7",
+      "ns": 205010809750,
+      "schema": 1
+    },
+    {
+      "head": "bea4f7bc1c5dffae7b0c5e3140e06879425f695c",
+      "ns": 226719305792,
+      "schema": 1
+    },
+    {
+      "final": "bea4f7bc1c5dffae7b0c5e3140e06879425f695c",
+      "limit_s": 240,
+      "max_gap_ns": 191822334,
+      "schema": 1
+    }
+  ]
+}

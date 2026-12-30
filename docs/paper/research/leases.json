@@ -1,0 +1,95 @@
+{
+  "cells": [
+    {
+      "contenders": 20,
+      "initial": "fresh",
+      "losing_claims_rejected": 10,
+      "losing_writes_rejected": 10,
+      "prior_owner_writes_rejected": 0,
+      "races": 10,
+      "takeovers": 0,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 2,
+      "winner_advances": 10
+    },
+    {
+      "contenders": 40,
+      "initial": "fresh",
+      "losing_claims_rejected": 30,
+      "losing_writes_rejected": 30,
+      "prior_owner_writes_rejected": 0,
+      "races": 10,
+      "takeovers": 0,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 4,
+      "winner_advances": 10
+    },
+    {
+      "contenders": 80,
+      "initial": "fresh",
+      "losing_claims_rejected": 70,
+      "losing_writes_rejected": 70,
+      "prior_owner_writes_rejected": 0,
+      "races": 10,
+      "takeovers": 0,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 8,
+      "winner_advances": 10
+    },
+    {
+      "contenders": 20,
+      "initial": "expired",
+      "losing_claims_rejected": 10,
+      "losing_writes_rejected": 10,
+      "prior_owner_writes_rejected": 10,
+      "races": 10,
+      "takeovers": 10,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 2,
+      "winner_advances": 10
+    },
+    {
+      "contenders": 40,
+      "initial": "expired",
+      "losing_claims_rejected": 30,
+      "losing_writes_rejected": 30,
+      "prior_owner_writes_rejected": 10,
+      "races": 10,
+      "takeovers": 10,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 4,
+      "winner_advances": 10
+    },
+    {
+      "contenders": 80,
+      "initial": "expired",
+      "losing_claims_rejected": 70,
+      "losing_writes_rejected": 70,
+      "prior_owner_writes_rejected": 10,
+      "races": 10,
+      "takeovers": 10,
+      "unchanged_after_rejections": 10,
+      "unique_winners": 10,
+      "width": 8,
+      "winner_advances": 10
+    }
+  ],
+  "races_per_cell": 10,
+  "schema": 1,
+  "totals": {
+    "contenders": 280,
+    "losing_claims_rejected": 220,
+    "losing_writes_rejected": 220,
+    "prior_owner_writes_rejected": 30,
+    "races": 60,
+    "takeovers": 30,
+    "unchanged_after_rejections": 60,
+    "unique_winners": 60,
+    "winner_advances": 60
+  }
+}

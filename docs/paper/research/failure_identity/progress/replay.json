@@ -1,0 +1,33 @@
+{
+  "matched_controls": 5,
+  "matched_histories": [
+    "short_run",
+    "fold_boundary",
+    "partial_repair",
+    "equivalent_formula",
+    "round_up",
+    "repurposed_method",
+    "selection_loss",
+    "early_stop",
+    "rotated_mark",
+    "two_marks",
+    "missing_mark",
+    "receiver_fault",
+    "negative_policy",
+    "policy_removed",
+    "mode_disabled",
+    "timezone_labels",
+    "batch_average",
+    "map_keys",
+    "postal_zones",
+    "weekend_calendar",
+    "volume_bounds",
+    "mime_catalog",
+    "ticket_count",
+    "initials",
+    "storage_units",
+    "csv_export",
+    "expiry_window"
+  ],
+  "schema": 1
+}

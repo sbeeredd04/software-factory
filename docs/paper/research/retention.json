@@ -1,0 +1,18 @@
+{
+  "cases": 256,
+  "counts": {
+    "hold": 70,
+    "reject": 93,
+    "review": 93
+  },
+  "counts_missed_losses": {
+    "hold": 54,
+    "review": 28
+  },
+  "named": {
+    "hold": 16,
+    "reject": 175,
+    "review": 65
+  },
+  "schema": 1
+}

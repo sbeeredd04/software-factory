@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "tally": [
+    [
+      [],
+      0
+    ],
+    [
+      [
+        [
+          "K",
+          "out"
+        ]
+      ],
+      0
+    ],
+    [
+      [
+        [
+          "D",
+          "in"
+        ],
+        [
+          "D",
+          "in"
+        ]
+      ],
+      1
+    ],
+    [
+      [
+        [
+          "c",
+          "in"
+        ],
+        [
+          "C",
+          "in"
+        ],
+        [
+          "c",
+          "out"
+        ]
+      ],
+      1
+    ],
+    [
+      [
+        [
+          "001",
+          "in"
+        ],
+        [
+          "001",
+          "out"
+        ],
+        [
+          "001",
+          "in"
+        ],
+        [
+          "B",
+          "in"
+        ]
+      ],
+      2
+    ],
+    [
+      [
+        [
+          "L",
+          "in"
+        ],
+        [
+          "J",
+          "in"
+        ],
+        [
+          "K",
+          "out"
+        ],
+        [
+          "L",
+          "out"
+        ],
+        [
+          "L",
+          "out"
+        ],
+        [
+          "J",
+          "out"
+        ]
+      ],
+      0
+    ],
+    [
+      [
+        [
+          "x",
+          "out"
+        ],
+        [
+          "p",
+          "in"
+        ],
+        [
+          "q",
+          "in"
+        ],
+        [
+          "x",
+          "in"
+        ],
+        [
+          "r",
+          "in"
+        ],
+        [
+          "q",
+          "out"
+        ]
+      ],
+      3
+    ],
+    [
+      [
+        [
+          "ab",
+          "in"
+        ],
+        [
+          "a",
+          "in"
+        ],
+        [
+          "Ab",
+          "in"
+        ],
+        [
+          "AB",
+          "in"
+        ]
+      ],
+      4
+    ]
+  ],
+  "extra": [
+    [
+      "inland_crate_soiled_overdue",
+      {
+        "bay": "wash",
+        "wash_cents": 450,
+        "rebate_cents": 1200,
+        "delay_cents": 250
+      }
+    ],
+    [
+      "island_drum_soiled_overdue",
+      {
+        "bay": "wash",
+        "wash_cents": 1050,
+        "rebate_cents": 3000,
+        "delay_cents": 500
+      }
+    ],
+    [
+      "metro_drum_soiled_prompt",
+      {
+        "bay": "wash",
+        "wash_cents": 800,
+        "rebate_cents": 3000,
+        "delay_cents": 0
+      }
+    ],
+    [
+      "inland_drum_clean_overdue",
+      {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 3000,
+        "delay_cents": 500
+      }
+    ],
+    [
+      "metro_crate_soiled_prompt",
+      {
+        "bay": "wash",
+        "wash_cents": 450,
+        "rebate_cents": 1500,
+        "delay_cents": 0
+      }
+    ],
+    [
+      "island_drum_cracked_prompt",
+      {
+        "bay": "repair",
+        "wash_cents": 0,
+        "rebate_cents": 0,
+        "delay_cents": 0
+      }
+    ],
+    [
+      "island_crate_clean_overdue",
+      {
+        "bay": "stock",
+        "wash_cents": 0,
+        "rebate_cents": 1500,
+        "delay_cents": 250
+      }
+    ]
+  ]
+}

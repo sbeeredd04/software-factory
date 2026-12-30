@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "catalog",
+            "detail": "Changing the warehouse flag updated storage, but the cached pickup list still included the old location.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    },
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "catalog",
+            "detail": "Invalidated the dependent pickup index on warehouse update. The new location is visible.",
+            "result": "pass"
+          }
+        ],
+        "verdict": "pass"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b10"
+}

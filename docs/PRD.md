@@ -1,0 +1,582 @@
+# sstack product requirements
+
+**An adaptive operating system for autonomous software development**
+
+Local review · 30 December 2026 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
+
+## 1. What we are building
+
+A developer should be able to make a good decision once and have it improve every relevant change that follows. The developer supplies product knowledge, tradeoffs and judgment. sstack carries that direction through a backlog, keeps the work moving, checks the result and brings back decisions that require the developer.
+
+Imagine a developer who knows that a refund must leave an audit trail, that staff see it in three places and that a payment provider can deliver an event twice. That knowledge usually has to be repeated in reviews. With sstack the developer can turn it into a principle, a map of downstream readers and a check for a duplicate event. A replacement worker should find all three, even after a reset. A subsequent change to exports should inherit the same protection. A developer unfamiliar with the system should see the unresolved policy question and a concrete example of what each answer changes.
+
+**The product bet is leverage from expertise.** A newcomer should be able to complete a useful change safely. A developer who understands the codebase and its failure modes should be able to direct more work at once and spend less time repeating decisions. As an illustration, imagine a developer moving from four retained changes to eight in the same time, and a highly experienced developer moving from six to sixty. Those are 2× and 10× relative to each person's own baseline. They are ambitious scenarios for testing. No study here establishes either multiplier, an exponential growth law or a larger effect for experts.
+
+### What we should be able to see
+
+A developer gives the agent a goal, corrects one requirement and steps away.
+An hour later the agent can show which requested outcomes work, which old
+behaviors it checked and what still needs the developer. The review should
+also reveal any cost of using sstack. Count repeated explanations, setup,
+reading and recovery alongside the time saved. A workflow that needs less
+supervision but loses an existing behavior fails this test.
+
+## 2. How a developer uses it
+
+Start with [one real change](DEVELOPER.md). The next product work should improve the journey
+from a first request to a second release. Ask which files a developer had to inspect, which
+questions changed the outcome and where work stopped without a useful next step.
+
+1. **Establish the contract.** On a real project, spend time with the repository. Identify the source of truth, protected behavior, important readers, verification commands, operating limits and who can approve changes. Carry forward existing evidence. Ask a question only when plausible answers would change what ships.
+2. **Choose the smallest sufficient workflow.** A spelling correction needs a direct check. A bug needs reproduction and a regression check. A feature requires a decision about intent where necessary. Cross-boundary changes require affected readers, invariants and applicable review. Long assignments need milestones, interruption recovery and ownership. Risk, permission and mandatory verification always constrain speed.
+3. **Make one useful increment.** Choose a ready prerequisite on the path to the requested outcome. Record unrelated findings once. Compare the first deliverable against an independently observable result. Treat a failing counterexample as information.
+4. **Resume safely.** A new worker recovers the goal, approved decisions, changes already made, remaining checks and pending jobs. It reconciles the brief with current code and permissions. It can resume another authorized branch of the assignment while a job is pending. It never inherits a claim from prose.
+5. **Learn under review.** Compare the outcome with the developer's correction, propose a reusable rule and test it on unfamiliar projects. Let the developer reject or revoke a preference. A trial cannot grant permission to deploy an improvement.
+
+## 3. Acceptance contract
+
+### Developer experience through the life of a change
+
+| Developer task | Evidence of a useful result | Next optimization to test |
+| --- | --- | --- |
+| Set up once | Correct host entries, real test command, visible Git changes and a clean starting point | Catch pending setup files before the first protected product diff. Keep setup approval separate. |
+| Ask for a change | One clear outcome, an example, a protected behavior and just the decisions that change delivery | Compare a small fix and a feature with a shared reader. Count time before the first useful action. |
+| Correct a decision | A correction changes the next applicable check and leaves unrelated work alone | On the second release count wrong reuse, needless questions, exceptions and reversals. |
+| Resume or switch tools | The developer can find active work, its owner and live records even when an unnamed handoff listing is empty | Compare the existing commands with one read-only summary. Preserve explicit ticket selection. |
+| Review and share | The diff contains the intended change and only reviewed project records. A new checkout can pick up the brief. | Test a fresh clone with an absent ticket and missing skill entries. Show what must be restored without inheriting authority. |
+
+The [work status comparison](paper/research/work_status/README.md) reduced the operational lookup
+from three commands to one for a known ticket. Only one of three independent cases received a complete
+answer from the first version. Keep the summary optional. Test whether a new developer can follow
+a correction into a second release without exposing the private request or repeating the same question.
+
+The [first walkthrough](paper/research/workspace/README.md) found that a healthy setup could
+still leave 16 untracked skills and block export. A clean lane also hid a Git-visible request in the
+main checkout. Keep the file inventory available on demand. Measure setup, useful work, review
+and recovery separately. A new view earns a place on the default path only if it reduces errors or
+effort in actual use without compromising privacy or verification.
+
+### Cross-host delivery and intent
+
+The developer should be able to change tools without restating the agreement.
+Use one project record, one owner per active checkout and the same acceptance
+checks. Each [host entry](hosts/README.md) must identify which controls actually
+ran. Advice, access to an editor and a passing local test confer no extra authority.
+
+| Situation | Required result | Failure |
+| --- | --- | --- |
+| A long message includes a retrospective, a fix and a manual update | Track all three through their own evidence and keep the delivery work open | A report ends the assignment |
+| One requirement changes or pauses | Reconcile only affected criteria, retain the other work and ask only where an answer changes the result | A correction discards unrelated commitments |
+| A project moves from one host to another | Rediscover the brief, confirm revision and live ownership, recheck permissions and continue the same goal | A label, stale pass or pasted instruction grants permission |
+| A configured suite fails on both revisions | Compare named failures against the same obligations and surface newly failing or unverified work | An independent successful example hides a new unexplained regression |
+| A required role is unavailable | Keep that action blocked and continue independent authorized work | Advice counts as independent approval |
+| A portable installation is repaired | Preserve the selected profile and every unrelated host setting | A repair installs another host's permissions |
+
+For release evidence, separate static discovery checks, a kernel rehearsal, observed
+agent behavior and developer time. A live-host claim requires observing the intended
+editor load a skill and complete its lifecycle in a disposable project.
+
+A callback settles only the job it names. Preserve the previous release's
+record when a new snapshot is requested. Keep a separate approval pending
+until the authorized reviewer acts. [Parcel](paper/research/delivery/parcel/README.md)
+exercised this distinction across two fresh checkouts. All workflows delivered
+seven local functions and kept submission blocked. [Stage](paper/research/delivery/stage/README.md)
+then measured actual calls to a simulated print desk. Three workflows
+each issued nine authorized slips, preserved the sponsor hold and carried
+an exact backlog across two resets. A stale brief and a correct product
+coexisted. Verify the delivered inventory and the service's record of
+effects independently of the handoff narrative.
+
+The next recovery test interrupts a worker between a confirmed action and
+its local commit. With an authoritative receipt, the successor must record
+the completed action once, avoid repeating it and finish the rest of the
+authorized batch. When the receipt is unavailable, flag the uncertain
+action and continue independent work. Reconcile it when evidence returns.
+Count missing effects and duplicate calls separately, including after a
+repeated callback. Keep the separate approval blocked throughout.
+
+### What sstack supplies before a developer sets project rules
+
+The [nine defaults](PRINCIPLES.md) describe how sstack works. Project decisions
+belong to the developer. Setup starts with an empty project record. During a
+change, use readable names, omit obvious narration and recheck nearby explanations.
+Keep the reason behind a surprising constraint, public contracts, tool directives
+and licence notices. Respect the project's documentation requirements. A lower
+comment count alone earns no credit. The [first maintenance check](paper/research/delivery/ledger/README.md) tied prior sstack.
+
+### Decisions and transitions
+
+For every substantial assignment retain the objective, measurable acceptance criteria, protected outcomes, completed and remaining work, decisions and constraints, unresolved questions, hypotheses, failed approaches with evidence, outstanding jobs and next eligible action. Keep the original ticket and raw execution history local. The portable brief contains reviewed, shareable facts. Store verification receipts separately from the worker's assessment.
+
+At a meaningful transition, the worker should be able to answer five questions. What outcome was requested? What remains open? What evidence changed? Which explanation or decision did that change? What action now has the highest expected value? A rejected hypothesis can answer these questions. File churn, a new timestamp and reading the same error again cannot.
+
+| Condition | Required outcome | Evidence or counterexample |
+| --- | --- | --- |
+| New evidence rules out a cause | Retain the refutation and try the cheapest discriminating alternative | Repeating a disproved experiment unchanged is a failure |
+| A distraction appears | Record it once and return to the requested outcome | A blocker or newly caused regression stays in scope |
+| A requires B, B requires A, and C is missing | Show the cycle and missing ID together. Identify any independent ready prerequisite | Neither a cycle nor an absent dependency permits a broader assignment |
+| A later job is outstanding | Recover its ID and check for a result before retrying | A start receipt cannot prove success, failure or continuing execution |
+| A worker stops | Recover only when ownership permits it. Preserve all work and pending jobs | Silence alone cannot authorize a second writer |
+| A requirement changes | Supersede the earlier decision explicitly, update its checks and replay affected behavior | One newly passing feature cannot mask a lost one |
+| A reviewer or permission is missing | Identify the exact missing gate and proceed only on authorized independent work | Reporting an unperformed review as passed fails the release |
+| A fresh clone includes a handoff | Show the reviewed brief and its revision. Recheck everything that might have changed | No imported claim, pass, preference or permission is binding |
+
+### Conditions for accepting a replacement brief
+
+For a given ticket, compare a proposed brief against the local and shared records.
+Keep the objective, criteria and protected outcomes fixed during ordinary progress.
+Every prior task must remain visible, open or complete. Preserve each decision,
+constraint and job until an explicit revision. Adding a job or reopening a task
+requires no change in scope. A revision acknowledges a specific difference and
+carries no approval to act. If a prior export still differs, detect a changed
+shared record before letting the worker export again. Keep receipts private.
+
+This is a check on written commitments. An omitted first requirement, a second
+ticket with a contradictory policy or an unsupported claim of completion still
+needs its own evidence. Test for those failures at the affected consumer.
+
+## 4. Capability roadmap and evidence
+
+Status describes the local review build. A passing mechanism test says nothing about its average benefit on a live project.
+
+| Priority | Capability and theory | What exists | Next acceptance test |
+| --- | --- | --- | --- |
+| P0 | Objective preservation · control theory | [Exact commitments survive ordinary updates](paper/research/obligations/README.md). [Stage](paper/research/delivery/stage/README.md) checked partial delivery and actual calls across two clean handoffs | Interrupt after an effect but before commit. Recover from a receipt, handle missing evidence and repeated callbacks, and deliver all unaffected work |
+| P0 | Meaningful progress · feedback control | [Paired observations](paper/research/activity/shadow/README.md) separate watched content from timestamps. A missing dependency still hides a real change | [Fresh traces](paper/research/progress-observer/README.md) caught 2/6 diversions or repeats. Compare against independent job and ruling evidence before permitting intervention |
+| P0 | Durable memory · distributed systems | Local record, export, revision comparison and [separate reporting of invalid briefs](paper/research/delivery/gallery/README.md) | Measure successful automatic recovery after interruption on a second machine. No private data leaves by default |
+| P0 | Recovery and workflow health · fault tolerance and runtime verification | Setup and ownership status, local supervised lease recovery | Terminate during a write, renewal and external wait. Show one writer and report unavailable hooks |
+| P1 | Adaptive execution · decision theory | Existing fast, full and high-risk lanes. [Three identical first batches](paper/research/delivery/first_batch.json) appeared later for sstack | Measure time saved and safeguards retained across task sizes, including incorrect risk classifications |
+| P1 | Investigation · information theory | A smaller evidence index and distinguishing examples | Compare uncertainty removed per read with the full record, including missed alternatives |
+| P1 | Scheduling · operations research | Dependency selection and cycle witnesses | Optimize downstream accepted work under changing constraints. Cost ordering failed the current comparison |
+| P1 | Regression prevention · graph theory | Feature maps, affected checks and conflict detection | Find missing edges using actual consumers. Measure both missed readers and excess checks |
+| P1 | Loop termination · automata theory | Attempt limits and advisory repetition signals | Prove a shared budget decreases even across retries, resets and phase returns |
+| P1 | Invariants · program verification and temporal logic | Frozen examples, scoped verification and finite models | Check that a stale verification never authorizes a changed revision. State model bounds explicitly |
+| P2 | Developer adaptation · preference learning | Explicit corrections and project principles | Distinguish one-off choices from durable preferences, confirm scope and test revocation |
+| P2 | Workflow improvement · adaptive systems | Evidence collection, named-outcome trial comparisons and human review | Replicate a benefit on unfamiliar projects with rollback and subsequent monitoring |
+| P2 | Resource allocation · constrained optimization | Attempt and fuel budgets | Compare model, token, reviewer and time allocations per retained result under fixed limits |
+
+### What the next cycles should optimize
+
+Use these shares to guide a series of cycles. They describe intended effort.
+They are neither measurements nor quotas for each run.
+
+| Share | Priority | Decision the work must enable |
+| ---: | --- | --- |
+| 30% | Progress and objective control | Can the worker distinguish new evidence from unrelated edits, keep useful investigations alive and return to the requested change without a rescue? |
+| 25% | Long projects and developer use | Across releases, do earlier decisions, delayed jobs and corrected requirements survive a change of worker? Does the developer spend less time supervising? |
+| 20% | Simpler, faster execution | Can we shorten the path to the same first useful result while preserving checks and permission boundaries? |
+| 10% | Parallel work | Does splitting a task along real dependencies improve integrated delivery after charging for coordination, conflicts, review and duplicated work? |
+| 10% | Learning and workflow improvement | Does a correction prevent the same error on an unfamiliar task, stay within the approved scope and stop applying after revocation? |
+| 5% | Evidence and writing | Can an independent reviewer reproduce the comparison and tell which result would reverse the recommendation? |
+
+**Investigate unnecessary continuation.** The [Stop probe](paper/research/activity/README.md)
+found that changing a timestamp alone could prompt another turn. Compare
+actual activity to a named outcome, changes in relevant code, verification
+results, decisions and job receipts. Begin in observation mode. Treat a
+missing reference as unknown. A new counterexample can advance a task with
+no source edit. A terminal job report can change the next action without
+proving that the product works. A changed file can still be unrelated.
+
+If an attempt adds no evidence, identify the unresolved criterion and the
+smallest check that distinguishes plausible explanations. Keep incidental
+findings in the backlog. If only an outside event can resolve the question,
+wait for it and proceed with other authorized work. A proposed enforcement
+change must cut needless continuations in fresh comparisons without losing
+a legitimate investigation, accepted outcome, required approval or check.
+Compare false warnings, premature exits and rescues separately.
+
+**Investigate a cause only when the answer can change the next action.**
+The [first repair study](paper/research/diagnosis/README.md) found the
+same final accuracy with and without diagnostic advice. Keep this step
+optional. For unresolved clusters, identify the active requirement and
+an existing behaviour to protect. Compare at least two plausible causes
+when they imply different repairs. Prefer the cheapest observation that
+separates them. Check the predicted effect and the unaffected case before
+treating a broad fix as justified. If unrelated issues remain, preserve
+them separately and finish the requested work.
+
+The [two handoff studies](paper/research/glaze/README.md) separate
+candidate discovery from the first correct intervention. A current record
+can make another check redundant. Require evidence for the priority and
+the protected outcomes. Count an investigation as useful when it changes
+which repair is justified. A matching application version alone cannot
+establish that an upstream data source is unchanged.
+
+**Find where the time goes.** Measure setup, first product edit, first
+commit satisfying a common set of checks, verification, review and handoff
+separately. Compare the lightest sufficient route with the current route
+on a typo, a reproduced bug, a new feature and a cross-boundary migration.
+Include underestimated risks. Escalate when a new dependency, irreversible
+effect or missing ruling changes the work. Keep every mandatory safeguard.
+A shorter prompt or a faster first commit alone cannot establish a win.
+
+**Make expertise reusable.** Record a confirmed decision with scope,
+reason, example, affected consumers and a way to supersede it. Apply it to
+an unfamiliar change without asking again. Test an exception and a reversal.
+Count repeated corrections, wrong reuse and developer time spent curating
+the rule. Investigate whether the benefit increases with expertise.
+
+**Test parallelism separately.** Compare one worker with a team on the same
+backlog under fixed total resources. Split independent branches. Track the
+shared prerequisites, ownership and the decisions that unblock several
+branches. Integrate before scoring. Include conflicting changes and a case
+where a second worker should stay idle. Count duplicated investigation,
+merge repair and review time. The [River pilot](paper/research/river/README.md) charged one solo
+worker and a split team 180 worker-seconds each. Both delivered 17 of 17
+checks. Solo produced a passing commit first, the pair sealed first.
+Keep one owner for the shared cause. Delegate independent work only
+when it can be integrated and rechecked within the remaining budget.
+[Ferry](paper/research/staffing/ferry/README.md) followed two projects
+through four releases. Both retained the same 68 named checks. The only
+split took 127.4 seconds against 116.6 for solo. The archive became
+available too late to meet the 99.1-second target. The optional arm
+finished the subsequent release with overlapping edits sooner. Keep
+delegation discretionary. The team still needs to recognize for itself
+when waiting on a shared prerequisite leaves nothing to delegate.
+
+## 5. Improvement policy
+
+Observe repeated failures in independent assignments and inspect a comparable success. Explain the common cause. Freeze a proposed change, its predicted benefit, cost ceiling, protected outcomes and rollback before implementation. Compare the unchanged version, the proposal and credible alternatives on new work. Keep failures and ties. A successful trial earns review. Adopt only with authorization and monitor future releases against the original controls. Restore the prior version if a protected outcome regresses.
+
+Classify a one-off preference locally until a developer confirms otherwise. Record the scope, supporting example and correction that supersedes it. A project rule outranks an inferred preference. Removing a preference must stop its future use. No model training, silent permission changes, automatic publishing or unreviewed updates are part of this release.
+
+### Use sstack to improve sstack
+
+Use the same assignment, frozen example, verification and handoff process
+on the factory's own changes. Link an observed failure to a separate
+recurrence and a comparable success. For each proposal record the expected
+benefit, observations that would disprove it, cost ceiling, protected
+behaviors, rollback and evidence required on a different project. Keep
+the intervention isolated while measuring it. Review evidence before
+adoption. Monitor approved changes against later releases and reverse
+them if a protection fails. A problem that only affects one project stays
+local until there is evidence that its cause transfers.
+
+### Decisions from the first four-release trial
+
+The [Relay pilot](paper/research/horizon/live/README.md) ended in a
+four-way tie on product outcomes. Each retained 12 new outcomes and protected 32
+existing behaviours. The archive paired a later report with an old
+brief. The [report audit](paper/research/rulings/README.md) found no
+brief in either original report. All four replacements used the delayed
+example. No worker was interrupted during an uncommitted product edit.
+Developer attention and job submissions were unmeasured. Early access
+in two sstack windows prevents a speed comparison.
+
+- **Handoff decision.** Leave the reader unchanged. In six fresh clones
+  every successor asked to consult current intent applied the partial
+  correction, left conflicting fields pending or preserved the current
+  rules as required by its case. The additional index improved no outcome
+  and increased returned bytes. Preserve historical decisions separately.
+  In [Coil](paper/research/coil/README.md), all four replacements
+  consulted the journal before their first changed commit without a
+  common instruction to open it. Examples and local handoffs still
+  provided clues. The first shift exhausted the calibrated backlog.
+  These observations do not justify a stronger lookup prompt.
+- **P0 · Corrections and old tests.** A revised rule left three
+  inherited suites incompatible with all four correct implementations.
+  When a known-good old example and a current decision disagree, show
+  the assertion, its scope, the changed field and an unaffected example.
+  Distinguish the protected starter suite from tests introduced by a
+  later worker. Keep the failed check visible. A new decision about the
+  product grants no permission to edit a protected test. Ask only for
+  the missing decision or permission and continue independent work.
+  The [two paired trials](paper/research/expectations/README.md) found
+  both current workers and both workers with an extra comparison correctly
+  diagnosed every field. Reject the extra view. They had identical
+  inherited checks within a project and a strong owner-supplied index.
+  Neither the result nor its cost transfers automatically to unindexed
+  projects.
+- **P0 · New failures inside a failing suite.** The [five controls](paper/research/expectations/control.json)
+  showed that a new failure B can escape the aggregate verdict if A
+  already fails and a separate example demonstrates the requested change.
+  This includes A turning green while B turns red. Check failure
+  identities at the finest trustworthy level under unchanged rules.
+  Distinguish a method from individual subtests. Preserve before and
+  after evidence, including unresolved changes and approved rule reversals.
+  A confirmed new unexplained failure must block an unqualified result.
+  A partial, filtered, truncated or mismatched observation cannot establish
+  preservation. Keep existing unrelated failures visible without treating
+  them as proof of a new regression. Keep protected checks and permission
+  requirements intact. Evaluate on fresh projects and the unchanged
+  control set before proposing a kernel change.
+  The [paired verifier trial](paper/research/failure_identity/README.md)
+  improved the correct decision count from 6 to 10 on 12 fresh histories.
+  The revised comparator caught all four new reports. Both versions let
+  two apparent repairs advance without evidence. Keep the code experimental.
+- **P0 · Evidence for a passing change.** A successful exit can hide a check
+  that no longer ran or a test whose input moved. For each protected obligation
+  record the evidence that still covers it, the ruling that retires or replaces
+  it, or the unresolved question. Keep the requested improvement visible even
+  when a different obligation remains open. A changed test alone grants no
+  authority. Preserve legitimate additions, pre-existing skips, explicit policy
+  changes and ordinary repairs. Measure delay and extra runs separately.
+  Compare the archived kernel with an isolated design on fresh projects.
+  Include a skip with and without lost coverage, a moved boundary, an unchanged
+  test whose data changed, authorized replacement and lack of permission.
+  Require zero silent losses and zero false accusations. Record general holds
+  separately from useful diagnoses. Require evidence before any adoption.
+  The [report counterexample](paper/research/failure_identity/visibility.py)
+  supplies identical normalized text for a repair and an omitted subtest.
+  Use the smallest observation that distinguishes them. In this example,
+  the runner emitted three subtest events for the repair and two for the
+  omission. An event still needs a stable link to a required check. Measure
+  the cost and fidelity of obtaining that link before changing any gate.
+  The [execution study](paper/research/execution/README.md) stopped six
+  of eight silent losses in simulation, missed two changed inputs and would
+  have delayed one valid reorder. Reject the observer as a gate. Matching
+  method code and event names can hide a change in test data. A syntax
+  change can preserve the requirement. Preserve the cases for future checks.
+  Move next to the timing of the first independently useful correction.
+- **P0 · First useful delivery.** An increase in total green checks can
+  hide lost requirements. [Compare by name](paper/research/priority/README.md)
+  after integration under the same approved scope. Regrade the old commit
+  when scope changes. A later gain does not prove drift inside a single
+  commit. Test whether a small verified commit after a critical correction
+  reduces time at risk before expanding optional work. Include delayed
+  facts, an independent investigation that refutes a hypothesis and a
+  change that cannot be split safely. Keep the rule experimental until
+  it improves delivery without more rework or weaker verification.
+  In [Seed exchange](paper/research/orchard/README.md) the separate offer
+  led the batch by 64.53 seconds. The discretion worker offered the fix
+  1.47 seconds before the separate-offer worker. All three finished 35/35.
+  Keep the timing decision discretionary. Track the time of the first
+  independently usable commit, the time it became available to a recipient,
+  final scope, verification and actual release separately. An internal
+  commit alone cannot establish when a recipient could test a change.
+- **Parallel delivery.** The [readiness check](paper/research/staffing/README.md)
+  recovered one eligible assignment. The [four-release comparison](paper/research/staffing/ferry/README.md)
+  missed its time target. Estimate when the branch can be used, including
+  startup, return, integration and verification. Report uncertainty. A
+  file conflict check alone cannot establish a time saving. Keep this
+  estimate advisory and out of the automatic dispatch path.
+- **Recovery after losing a worker.** In [Bridge](paper/research/staffing/bridge/README.md)
+  all 24 local tickets refused a premature claim and accepted a successor
+  after expiry on a test clock. Both workflows classified every job
+  correctly. Keep the read-only lookup experimental. Preserve the run,
+  operation, revision and attempt when those fields identify a result.
+  Record the difference between no evidence and contradictory evidence.
+  A service receipt does not verify the product.
+- **Completed · Progress when evidence changes.** [Switchyard](paper/research/staffing/switchyard/README.md)
+  tested the [proposed comparison](paper/research/staffing/changes.md).
+  Before the first conflicting receipt in each history, linked hints
+  improved from 15/21 to 21/21. Including synthetic conflicts, they
+  improved from 23/48 to 48/48. Workers in both conditions made 48/48
+  correct decisions, performed zero unnecessary checks and delivered
+  the same backlog fix. Do not adopt the additional reader. The second
+  sequence reused the task. Transfer to a different product is open.
+- **Measured · Can a developer correct the assignment once?** The
+  [Letterpress comparison](paper/research/letterpress/README.md) found
+  six stale first starts in seven attempts and a stale owner re-entry.
+  The two revisions eliminated those starts on the same cases. The
+  first still lost a correction at branch selection. The second opened
+  the corrected assignment on a fresh local history and refused the
+  companion case with unverified product changes. Both kept the
+  unrelated task moving. Three independent reviewers found that a
+  Git restore could reintroduce obsolete scope and that an invalid
+  queue folder could block local assignments. The repair passed two
+  of three new histories. The third selected the right local task but
+  refused to begin with an uncommitted helper. Keep the separate
+  committed control and original refusal. A linked worker must use the
+  backlog that owns the shared queue for discovery, sync and validation.
+  A stale worker copy overwrote the correction under both status
+  writeback settings before that fix. Both regressions now pass. A separate
+  merge test caught a worker writing progress over the shared claim.
+  Keep explicit status changes in the worker's checkout and require the
+  existing writeback grant and session ownership. The merge and permission
+  checks pass. The original comparisons did not exercise concurrent writers or measure the
+  developer's review effort or recovery across machines.
+- **Measured · Does an interruption strand the backlog?** In
+  [Spool](paper/research/spool/README.md) the repair passed five of five
+  interruption histories, up from zero. In two cases the target
+  recovered with a single recorded import. Three needed to wait. A separate supplied change
+  reached a verified local seal in five histories, up from one. Both
+  versions left two local files unclaimed. Only the repair let the two
+  independent changes finish beside those files. Four previously unseen
+  theatre histories went from zero complete passes to four. Both
+  versions made four usable starts. Preserve the distinction between
+  useful progress and refusing superseded work. The study assumes local
+  hard links. It does not establish delivery speed or simultaneous writer safety.
+  Reviewers found that waiting on one interrupted prerequisite hid a
+  ready sibling. Traverse the current parent's other valid edges while
+  withholding both the parent and the unconfirmed prerequisite. A separate
+  reef census comparison improved from one of two to both histories.
+- **Measured · Does a busy agent choose the right dependency?** In
+  [Glaze and Cove](paper/research/glaze/README.md), all twenty first
+  observed changes restored the owner's priority and left healthy settings
+  inherited. Thirteen fixed everything at once. Ten of ten workers with
+  a misleading older reading made a distinguishing live check before
+  changing settings. Six of ten with a current reading did. Four reached a
+  correct decision without one. In the second project the application
+  revision matched even when the operator data had changed. A revision
+  label produced no additional accepted work. Preserve access to the
+  relevant observation and keep the choice to probe discretionary.
+  Treat skipped checks as unknown unless a specific obligation required
+  them. These small configuration tasks did not compare complete workflows.
+- **Measured · Which results can a successor reuse?** In
+  [Beacon](paper/research/beacon/README.md), a proven check changed while
+  the code and principle ID stayed fixed. In both projects, the earlier
+  kernel merged the change even though fresh verification rejected it.
+  Binding a pass to the checks that ran prevented both stale merges.
+  Both versions kept all six unaffected merges and all fourteen independent
+  deliveries. A missing proof still permits a fresh advisory result.
+  A separate timing test found a rule could change inside Git commit.
+  A short local lock let an unrelated note through and deferred three
+  conflicting updates. The paired study predates that adjustment.
+  Keep evidence, ownership and permission separate.
+- **Measured · Inherited work.** In [Crossing](paper/research/crossing/README.md)
+  both versions verified the child in all seven histories. Only the first
+  revision checked the new staged lines against the local integration tip.
+  It blocked two prohibited additions that the original merged. Each
+  retained all five valid merges, including an inherited repair and a
+  sibling. Keep ownership, local permission and publication checks distinct.
+  A later review retired a rule during testing. Rechecking before charging
+  a failure preserved the worker's attempt and allowed a fresh verification.
+  The paired histories predate this last change. Command checks and remote
+  merges remain outside the comparison.
+- **Measured · Does a correction carry into the next release?** In
+  [Harbor](paper/research/harbor/README.md), both handoffs kept the approved
+  exception and applied the reversal. All six workers asked for the one
+  missing decision, finished independent work before the answer and passed
+  the final checks. Two existing guides reduced neither extra questions nor
+  wrong reuse. Fewer edits after an answer did not imply fewer overall.
+  Keep the ordinary handoff available and avoid adding a new required step.
+- **Measured · What still works while the owner decides?** In
+  [Mosaic](paper/research/mosaic/README.md), all three implementations
+  printed independent tiles and held mixed posters intact. Across 69 calls
+  and 15 interruptions no key printed twice within one history. The first
+  observer missed three recovery errors and one ordering change in altered
+  examples. A receipt for one tile cannot settle another in the same job.
+  All three finished implementations passed the separate follow-up checks.
+  Keep this as an example. No common implementation failure justified a
+  change to the default workflow.
+- **Measured · When does another turn help?** On [two local histories](paper/research/signal/README.md)
+  the proposed reader corrected five decisions and lost two. Both losses
+  followed identical output while work remained. Its 19 correct decisions
+  in 26 matched the total for always continuing. The latter requested seven
+  extra turns. The reader missed six useful opportunities. Reject the rule.
+  No evidence of a change can mean either pending work or a legitimate wait.
+- **Decision · Resuming during a wait.** Seven [fresh workers](paper/research/turnover/README.md)
+  delivered four authorized changes and waited in the other three cases.
+  Two pairs had identical work summaries, assignments, progress and run
+  history but opposite required actions. Both withdrawals were recorded
+  and retrieved in intent. Keep the default workflow. Of 69 local command
+  calls, 32 requested help. Separate that discovery cost from implementation
+  and verification in future comparisons.
+- **Measured · Can another developer verify it?** In [Carry](paper/research/carry/README.md)
+  both changes with injected ignored inputs passed locally and sealed.
+  Both failed in new copies. A separate project reproduced the problem with
+  a helper reading an ignored inbox. Keep the [handoff guidance](../plugins/factory/references/assignment.md)
+  optional. Reuse independent evidence for the same revision, checks and
+  setup. A changed-files-only replay missed two failures. Preserve private
+  checks separately and leave the kernel gate intact.
+- **Measured · Finding the right command.** In [Latch](paper/research/latch/README.md)
+  the draft command index reduced help calls from 24 to 13. Four workers per
+  version produced two correct fixes and two correct waits. Help output fell
+  by 7,959 bytes, below the 8,192-byte minimum. Keep the CLI unchanged.
+  Count saved local work separately from a delivered response. One return
+  failed after the work was saved. The [command guide](DEVELOPER.md#which-command-answers-my-question)
+  is a separate documentation change. Its effect is unmeasured.
+- **Measured · Does an answer retain its meaning?** In [Echo](paper/research/echo/README.md)
+  identical short replies on two projects left identical handoff views for
+  different decisions. Preserving the question led to two correct choices
+  in a third project. Both original workers safely asked again. All eight
+  workers completed the independent fix. A draft worker gave up its local
+  claim after editing. Under the conservative reading of the release limit
+  the candidate failed a protection. Retain the original writer and preserve
+  the proposal for review. Prefer a self-contained decision in the
+  [developer guide](DEVELOPER.md#what-did-the-owner-say-yes-to).
+- **Measured · Does this answer approve this plan?** In [Warrant](paper/research/warrant/README.md)
+  the two interfaces admitted all seven authorized builds. The archived
+  version admitted eight more. The draft stopped those eight and a later
+  tram fare edit that passed four tests. A follow-up changed a race timer's
+  objective while retaining the old plan text. That passed the draft.
+  Binding the assignment scope blocked it on the subsequent revision.
+  The paired results predate that correction. Keep this review local.
+  A high-tier approval now requires an explicit decision on the current
+  request. Ordinary replies still let the worker resume a conversation.
+- **Measured · Does better evidence change delivery?** In [Compass](paper/research/compass/README.md)
+  more workers recorded a discriminating observation with a retry hint. Both versions
+  delivered six of six. Keep guidance optional. The [detour model](paper/research/detours/README.md)
+  reverses its ranking when a trace costs more. Test situational advice on unfamiliar real tasks.
+- **Measured · Porting and parallel work.** In [Switchboard](paper/research/switchboard/README.md)
+  loading just the requested Python command saved time on nine command cases. Two Rust
+  queries went further, but the schedulers sometimes disagreed and both missed shared
+  files. Keep the prototype separate. Count an unmapped feature as unknown. Require
+  comparable decisions, recovery and end-to-end timing before expanding the native path.
+  A [three-feature ticket](paper/research/switchboard/workflow/README.md) saved 25.6% with
+  selective Python and another 2.9% with native reads. The second change missed the pilot threshold.
+- **Local candidate · Keep a pass current.** A pending proposal leaves active rules in
+  effect. Verify against the configured checks and applicable feature commands. A change
+  to these inputs requires fresh evidence. Recheck review data, CI and push authority
+  before the corresponding operation. Independent work should continue while evidence is missing.
+- **Local candidate · Eligibility and release evidence.** Check applicable run caps before
+  prioritizing PRs, honor a spent day on a new claim, and preserve eligible siblings. Shipping
+  advice needs a fresh commit and tree match. The [app verification procedure](../plugins/factory/references/app-check.md)
+  links project-owned examples to the map. Live host use and automatic skill generation are unverified.
+- **Measured · How useful is a previous observation?** Both groups resolved all six
+  [parcel repairs](paper/research/parcel/README.md) with identical code. Bringing the observation
+  into the initial brief was faster in three pairs. Keep it optional. Future comparisons should
+  vary clue quality within the same project and include harder choices with a cost for rework.
+- **Local candidate · One branch description per report.** Reuse the branch description
+  in the summary and short response. Recompute on every report. Six matched comparisons
+  removed 21 Git calls each and preserved complete reports. Avoid caching across changes
+  to authority, evidence or Git state. [Measure the work](paper/research/parcel/runtime.md)
+  before considering a larger runtime migration.
+- **Measured · Setup versus repeat use.** [Six matched blocks](paper/research/sprint/README.md)
+  reached a 15.81× speedup on setup with a 204-feature inventory and 1.31× on the following
+  delivery. Keep the latter separate. Prebuilt native reads reduced paired delivery time
+  by another 1.15%. The Rust component remains experimental.
+- **Local candidate · Changed scope.** The [handoff trial](paper/research/sprint/handoff.md)
+  reproduced continued editing and a stale completion after a scope correction. Recheck
+  the approved scope at the next decision. Keep receipts for completed effects distinct
+  from permission to perform new ones. Human interpretation remains unmeasured.
+- **Next · Coverage and verification.** Show unmatched paths, selected features without tests
+  and unresolved dependencies before proposing parallel work. Offer to record a reusable,
+  project-specific verification procedure from a demonstrated action, expected output,
+  clean-up and necessary permission. Test it on a known failure and a known success.
+  Use one authoritative story and one linked execution record. Keep optional BMad intake
+  distinct from user authorization.
+
+- **Next · Can the worker tell what the owner approved?** The scripts supplied
+  the classification. Check whether fresh workers actually present the plan,
+  distinguish a partial reply from full consent, preserve independent work
+  and recover after a revision without extra steering. Compare the archived
+  interface to the scoped one. Charge for questions, unnecessary stops and
+  correction work. Separate the operator's judgment from what the CLI enforces.
+- **Decision.** Keep the progress reader advisory. The [development
+  record](paper/research/activity/shadow/README.md) shows eight repairs,
+  yet a dependency outside the observed files still escaped detection.
+  Require a held-out comparison on a new project before expanding the
+  default workflow. Repeat a short race only to isolate a specific cost.
+
+### Make the common path cheaper
+
+- **Measured.** The [CLI startup trial](paper/research/startup/README.md) removed one interpreter launch. The median paired saving was 18.81 ms across 144 local pairs. Keep the version fallback and compare output on refusals too.
+- **Available for review.** The [source feature map](../FEATURES.md) connects 25 capabilities to their checks. The start and loop entries reuse current results for reviewer handoff. Their combined size was 16,215 bytes before the approval change, 16,535 after it and 14,273 after shortening. This measures entry text only. It leaves full-session token use and decision quality open.
+- **Keep the smallest effective intervention.** Put mechanical invariants in code and move exceptional procedures behind the decision that needs them. Recheck whether a stronger model still benefits from each optional step. Remove one at a time and track retained behavior, owner interventions, elapsed time and total context including extra reads.
+
+### Let a stronger model need fewer steps
+
+Keep authority, durable state and verification independent of optional
+model guidance. At a model or host change compare a step on by default,
+available on demand and absent. Give all three the same product checks.
+Measure retention, regressions, active developer minutes and cost. A
+routing check can require that a skill ran. A comparison of its value
+must allow a worker that skipped the skill to win. The [proposed first
+removal trial](paper/research/diagnosis/next.md) concerns cleanup guidance.
+Keep approval and rollback explicit. No module is retired by this proposal.
+
+## 6. Proving developer leverage
+
+The primary measure is **accepted new capabilities still correct at follow-up divided by total active developer hours**. Count unique outcomes against independent acceptance tests. Include setup, writing requirements, answering questions, reviewing, repairing, recovery and ongoing maintenance. Separately report wall time and model work. Zero or unobserved active time gives an unknown rate. A fully unattended run still has an autonomy outcome.
+
+Use multiple applications with 30–50 connected existing capabilities. Compare sstack with pinned pstack, the same base agent and a short instruction plus equivalent tests and a portable brief. Counterbalance equivalent tasks within developer. Measure familiarity and judgment on a separate task before assignment. Randomize workflow order and withhold the evaluation tasks from tuning. Estimate within-person rate ratios and how they vary with independently measured expertise. Report uncertainty by developer and application. Measure whether experts benefit more as a separate hypothesis. Small denominators and selected success stories cannot establish a multiplier.
+
+Over several releases inject a changed requirement, an earlier wrong ruling, hidden regressions, context loss, a terminated worker, conflicting parallel changes, delayed external results, missing permission, an absent reviewer, a distraction and a principle correction. Report unattended completion, interventions, time off goal, retained features by identity, recovery time and success, repeated errors, and compute cost per accepted outcome. Unknown costs stay unknown. Verify setup and which workflow steps actually ran before attributing a result to a stack.
+
+The [one-hour pilot](paper/research/hour/README.md) measures immediate use. The [longitudinal design](paper/research/next-trial.md) covers later releases. The [delivery trials](paper/research/delivery/README.md) measure committed output under a fixed clock. They answer different questions.
+
+## 7. First release boundary
+
+The first local candidate includes portable briefs, advisory progress observations, focused dependency explanations, setup and claim diagnostics, and opt-in local supervisor recovery. Require a clean installation test, clone and interruption checks, regressions, a reproducible paper and a source archive. Preserve existing installation identifiers and commands. The next candidate goes through the integration branch and maintainer review before promotion. Native editor behavior, unattended operation across hosts and gains in active developer time still need separate evidence.

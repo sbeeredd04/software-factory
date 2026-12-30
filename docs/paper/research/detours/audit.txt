@@ -1,0 +1,25 @@
+Audit passed. 3024 finite simulations, 288 initial observation groups.
+4 all N 45
+policy ok gain loss tie side wrong traces calls spent
+goal 32 0 0 45 51 55 2 6 507
+display 27 1 6 38 51 0 90 3 531
+gate 41 9 0 36 0 55 64 0 496
+trace 33 7 6 32 0 0 162 0 531
+4 covered N 27
+policy ok gain loss tie side wrong traces calls spent
+goal 25 0 0 27 9 33 0 0 282
+display 24 1 2 24 9 0 54 0 303
+gate 25 0 0 27 0 33 32 0 288
+trace 21 0 4 23 0 0 90 0 309
+8 all N 81
+policy ok gain loss tie side wrong traces calls spent
+goal 36 0 0 81 151 99 10 30 963
+display 27 1 10 70 147 0 162 15 987
+gate 73 37 0 44 0 99 128 0 912
+trace 57 27 6 48 0 0 306 0 975
+8 covered N 27
+policy ok gain loss tie side wrong traces calls spent
+goal 25 0 0 27 9 33 0 0 282
+display 24 1 2 24 9 0 54 0 303
+gate 25 0 0 27 0 33 32 0 288
+trace 21 0 4 23 0 0 90 0 309

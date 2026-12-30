@@ -1,0 +1,87 @@
+{
+  "coordinator": [
+    {
+      "elapsed_ns": 0,
+      "marker": "orientation"
+    },
+    {
+      "elapsed_ns": 30925573292,
+      "marker": "prep-dispatched"
+    },
+    {
+      "elapsed_ns": 35612702208,
+      "marker": "setup-start"
+    },
+    {
+      "elapsed_ns": 50055473792,
+      "marker": "setup-join"
+    },
+    {
+      "elapsed_ns": 98082995917,
+      "marker": "first-as-read"
+    },
+    {
+      "elapsed_ns": 141044757417,
+      "marker": "candidate-frozen"
+    },
+    {
+      "elapsed_ns": 175111480417,
+      "marker": "heldout-dispatched"
+    },
+    {
+      "elapsed_ns": 233763127500,
+      "marker": "external-facts"
+    },
+    {
+      "elapsed_ns": 299386574042,
+      "marker": "first-launch"
+    },
+    {
+      "elapsed_ns": 306493892083,
+      "marker": "external-launch"
+    },
+    {
+      "elapsed_ns": 332272182958,
+      "marker": "costs-launch"
+    },
+    {
+      "elapsed_ns": 343109107042,
+      "marker": "histories-join"
+    },
+    {
+      "elapsed_ns": 364818643833,
+      "marker": "readers-dispatched"
+    },
+    {
+      "elapsed_ns": 389605064958,
+      "marker": "costs-join"
+    },
+    {
+      "elapsed_ns": 406201038708,
+      "marker": "blind-review-join"
+    }
+  ],
+  "schema": 1,
+  "worker_utc": {
+    "external": [
+      "Wed Dec 30 12:37:07 UTC 2026",
+      "Wed Dec 30 12:37:12 UTC 2026",
+      "0"
+    ],
+    "first": [
+      "Wed Dec 30 12:36:58 UTC 2026",
+      "Wed Dec 30 12:37:04 UTC 2026",
+      "0"
+    ],
+    "large": [
+      "Wed Dec 30 12:37:48 UTC 2026",
+      "Wed Dec 30 12:38:06 UTC 2026",
+      "0"
+    ],
+    "small": [
+      "Wed Dec 30 12:37:32 UTC 2026",
+      "Wed Dec 30 12:37:48 UTC 2026",
+      "0"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+// Decision ownership in sstack. Logical handoffs, not call order.
+digraph workflow {
+  graph [bgcolor="transparent", rankdir=TB, nodesep=.36, ranksep=.46,
+         pad=.055, splines=polyline, outputorder=edgesfirst]
+  node [shape=box, style="rounded,filled", fontname="Helvetica", color="#BED3D9", penwidth=1.05,
+        fontcolor="#142E42", fillcolor="#EDF4F7", fontsize=13, width=2.20, height=.66]
+  edge [color="#6D8996", penwidth=1.3, arrowsize=.76, fontname="Helvetica", fontsize=11]
+  request [label=<<B>Developer</B><BR/><FONT POINT-SIZE="11">goal · limits · approvals</FONT>>, color="#142E42", fillcolor="#142E42", fontcolor="white"]
+  routing [label=<<B>Core skills</B><BR/><FONT POINT-SIZE="11">start · intake · loop</FONT>>]
+  roles [label=<<B>Independent roles</B><BR/><FONT POINT-SIZE="11">review · challenge · inspect</FONT>>]
+  skill [label=<<B>Scoped work</B><BR/><FONT POINT-SIZE="11">audit · refactor · check</FONT>>]
+  kernel [label=<<B>Kernel CLI</B><BR/><FONT POINT-SIZE="11">claim · verify · record</FONT>>, fillcolor="#006E68",color="#006E68",fontcolor="white"]
+  gate [label=<<B>Integration</B><BR/><FONT POINT-SIZE="11">bound verdict · branch</FONT>>]
+  evidence [label=<<B>Project record</B><BR/><FONT POINT-SIZE="11">decisions · examples · runs</FONT>>, fillcolor="#E1F2EC", color="#76B9A8"]
+  adjust [label=<<B>Improvement proposal</B><BR/><FONT POINT-SIZE="11">trial · adoption decision</FONT>>, fillcolor="#FCF0E8",color="#D9AC91"]
+  receipt [label=<<B>Delivery evidence</B><BR/><FONT POINT-SIZE="11">checks · open questions</FONT>>, fillcolor="#E1F2EC", color="#76B9A8"]
+  {rank=same;request; routing;roles}
+  {rank=same;skill;kernel;gate}
+  {rank=same;adjust;evidence;receipt}
+  request -> routing -> roles
+  request -> skill
+  routing -> kernel
+  roles -> gate
+  skill -> kernel -> gate
+  kernel -> evidence [dir=both]
+  gate -> receipt
+  adjust -> evidence [dir=back, style=dashed, color="#A84E24"]
+  evidence -> receipt [dir=back]
+  skill -> adjust [dir=back,style=dashed, color="#A84E24", label=" if adopted", fontcolor="#914520"]
+}

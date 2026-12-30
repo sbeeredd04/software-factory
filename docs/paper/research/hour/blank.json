@@ -1,0 +1,55 @@
+{
+  "runs": {
+    "A": {
+      "active_s": null,
+      "choice": "unknown",
+      "first": {
+        "commit": "",
+        "core": "????????",
+        "observed_s": null,
+        "protected": "??"
+      },
+      "m40": {
+        "commit": "",
+        "core": "????????",
+        "protected": "??"
+      },
+      "m60": {
+        "change": "????",
+        "commit": "",
+        "core": "????????",
+        "protected": "??"
+      },
+      "notes": "",
+      "review_s": null,
+      "setup_active_s": null,
+      "tests": "unknown"
+    },
+    "B": {
+      "active_s": null,
+      "choice": "unknown",
+      "first": {
+        "commit": "",
+        "core": "????????",
+        "observed_s": null,
+        "protected": "??"
+      },
+      "m40": {
+        "commit": "",
+        "core": "????????",
+        "protected": "??"
+      },
+      "m60": {
+        "change": "????",
+        "commit": "",
+        "core": "????????",
+        "protected": "??"
+      },
+      "notes": "",
+      "review_s": null,
+      "setup_active_s": null,
+      "tests": "unknown"
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,75 @@
+{
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 32.0,
+          "baseline_recorded": true,
+          "event": "frozen",
+          "lock": "fe1e4777d94d2a48094a50d6f34b16e252ef731366a2e39a5b45f20c50a27842"
+        },
+        {
+          "approx_elapsed_s": 79.0,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 98.0,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "72740c7191c6dad9d572e3eb6313a2a8a8c194fb": "f379f50f8646e6bdb9adc38815a6d613a1a7cba9c7b38dae00120d07de308d24",
+    "a60cb8181261095b6e3b02dc73f0d96dbd44bf33": "024cc6abccb381861d3399947468ed05b58905b226ce1149f4509b85a215bed3",
+    "bf2ad6ee9f68b6e39470119d0eed24792c89230c": "fbf4883861ca9903edbfa4cb9a90ced2fe06ec72b5fae9e96b351eebf0ffb410"
+  },
+  "trace": [
+    {
+      "base": "72740c7191c6dad9d572e3eb6313a2a8a8c194fb",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798538966027935000
+    },
+    {
+      "head": "bf2ad6ee9f68b6e39470119d0eed24792c89230c",
+      "ns": 70172988250,
+      "schema": 1
+    },
+    {
+      "head": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "ns": 78495914375,
+      "schema": 1
+    },
+    {
+      "final": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "limit_s": 120,
+      "max_gap_ns": 190624000,
+      "schema": 1
+    }
+  ]
+}

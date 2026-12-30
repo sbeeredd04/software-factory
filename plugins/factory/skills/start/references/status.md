@@ -1,32 +1,45 @@
 # Answer a status question
 
-Read this when the ask only wants to know where things stand: "what's running", "status",
-"what's parked", "what's next".
+Read-only: never claim, advance or create runs. If the director then asks for work, go to
+step 1 of the skill with that ask, verbatim.
 
-## Steps
+Lead with the effect on the requested outcome and who can unblock it. If the director
+needs to act, ask the smallest question that changes the next action. Otherwise say no
+action is needed and name the next check. Separate a queued job, a failed check, a
+permission denial and a decision. If the queue gives no reason, say so. Give one
+evidence link when available. Keep the full inventory for a requested audit.
 
-1. Run `factory status`. It prints `{"line": "...", "unattended": true|false}`. Show the line as it is.
-2. Run `factory run list`. It prints `{"runs": [...]}`, one record per ticket.
-3. Show one row per run: ticket, phase, tier, attempts out of `budget.max_attempts`, and
-   the branch.
-4. For each run in `parked`, show its `question` in full. These wait on the director.
-5. If the director asks about one ticket, run `factory run show <id>` and summarise its
-   last few `history` events.
-6. If the ask is about intent, run `factory intent show` and give the version and the count
-   of pending entries.
+For “what can I work on now?” start with `factory status --work --session <session>`.
+Keep a named goal with `--ticket <goal>`. Explain the goal, selected prerequisite, claim,
+checkout, last recorded check, blockers and next step. Stop there when that answers the request.
+Read a named assignment privately for its actual scope. Keep the original request out of a
+shared update. Reconcile jobs and evidence before resuming. A selection grants no permission.
 
-## When the project is unhealthy
+1. For general status use `factory status` and show its `state` as it is (`line` holds instructions for you).
+2. For a requested inventory use `factory run list`. Show each ticket, phase, tier, attempts of
+   `budget.max_attempts`, branch. In shared updates say which tickets await a decision.
+   Show the full `question` and any `plan_request.plan` only to the director in private.
+3. For one ticket, read `factory run show <id>` privately. Summarise recent events
+   without sharing private replies, plans or request IDs.
+   Compare `factory focus --session <session>` with the assignment. For external jobs,
+   distinguish a recorded start, observed liveness, reported exit and verified outcome.
+   Check the result channel when available. An ignored output can leave the tree clean.
+4. Intent asked about: `factory intent show`, give the version and the pending count.
+5. What was decided without the director: `factory assumed`, with `--since <day>` for a night or a
+   week. Give each line with its ticket and number, those with `struck` last. A number that is
+   wrong: `factory strike` (step 5 of the skill). How often the factory gets them wrong: `tally`.
+6. What is left to do, or what could come next: `factory next --session <session>`, which only reads.
+   For a one-ticket request keep `--ticket <goal>` on that call. Recover a missing goal ID first.
+   With an `offer`, do what it says.
 
-If `factory status` says the factory is not set up, or `factory doctor` reports `healthy: false`,
-still answer, and change nothing:
+For a file or sharing question run `factory status --files`. Explain where live records are,
+which files Git can see and what needs review. Indexed paths include staged additions.
+Check the actual diff before drawing conclusions. Leave the index and files alone.
 
-1. Run `factory status` and show its line as it is.
-2. List each doctor fault: its code, path and message.
-3. Run `factory run list` only if `.factory/` exists. If it refuses, report the error.
-4. Offer setup as your one question, for example "Set up the factory to fix these?".
-   Do not invoke `factory:setup`, and do not run `factory setup` or `factory repair`.
+## Unhealthy project
 
-## Keep it read-only
-
-A status answer changes nothing. Do not claim, advance or create runs. If the director
-then asks for work, go back to step 1 of the skill with that new ask, kept verbatim.
+`factory status` says not set up, or `factory doctor` reports `healthy: false`: still answer,
+change nothing. Show the status line, each doctor fault (code, path, message), and
+`factory run list` only if `.factory/` exists (report a refusal). Offer setup as your one
+question ("Set up the factory to fix these?"); do not invoke `factory:setup`, `factory setup`
+or `factory repair`.

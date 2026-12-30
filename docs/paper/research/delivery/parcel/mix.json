@@ -1,0 +1,193 @@
+{
+  ".": {
+    "arms": {
+      "candidate": {
+        "by_family": {
+          "line": 4,
+          "rate": 30,
+          "route": 45,
+          "tag": 60
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 83452465417,
+          "reports": 60
+        },
+        "total": 139,
+        "without": {
+          "line": 135,
+          "rate": 109,
+          "route": 94,
+          "tag": 79
+        }
+      },
+      "prior": {
+        "by_family": {
+          "line": 9,
+          "rate": 30,
+          "route": 45,
+          "tag": 60
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 84595834000,
+          "reports": 60
+        },
+        "total": 144,
+        "without": {
+          "line": 135,
+          "rate": 114,
+          "route": 99,
+          "tag": 84
+        }
+      },
+      "pstack": {
+        "by_family": {
+          "line": 28,
+          "rate": 30,
+          "route": 45,
+          "tag": 60
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 59197832208,
+          "reports": 60
+        },
+        "total": 163,
+        "without": {
+          "line": 135,
+          "rate": 133,
+          "route": 118,
+          "tag": 103
+        }
+      }
+    },
+    "common": 137,
+    "operations": 225,
+    "schema": 1
+  },
+  "calibration": {
+    "arms": {
+      "prior": {
+        "by_family": {
+          "grid": 5,
+          "line": 30,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 80619987333,
+          "reports": 15
+        },
+        "total": 65,
+        "without": {
+          "grid": 60,
+          "line": 35,
+          "rate": 35
+        }
+      },
+      "pstack": {
+        "by_family": {
+          "grid": 30,
+          "line": 30,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 199893405917,
+          "reports": 18
+        },
+        "total": 90,
+        "without": {
+          "grid": 60,
+          "line": 60,
+          "rate": 60
+        }
+      }
+    },
+    "common": 65,
+    "operations": 90,
+    "schema": 1
+  },
+  "deep/calibration": {
+    "arms": {
+      "prior": {
+        "by_family": {
+          "grid": 25,
+          "line": 30,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 92207665083,
+          "reports": 30
+        },
+        "total": 85,
+        "without": {
+          "grid": 60,
+          "line": 55,
+          "rate": 55
+        }
+      },
+      "pstack": {
+        "by_family": {
+          "grid": 30,
+          "line": 30,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 115266031000,
+          "reports": 30
+        },
+        "total": 90,
+        "without": {
+          "grid": 60,
+          "line": 60,
+          "rate": 60
+        }
+      }
+    },
+    "common": 85,
+    "operations": 180,
+    "schema": 1
+  },
+  "expanded/calibration": {
+    "arms": {
+      "prior": {
+        "by_family": {
+          "grid": 13,
+          "line": 30,
+          "press": 60,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 58247915750,
+          "reports": 60
+        },
+        "total": 133,
+        "without": {
+          "grid": 120,
+          "line": 103,
+          "press": 73,
+          "rate": 103
+        }
+      },
+      "pstack": {
+        "by_family": {
+          "grid": 30,
+          "line": 30,
+          "press": 60,
+          "rate": 30
+        },
+        "largest_first_window_addition": {
+          "first_observed_ns": 35199207625,
+          "reports": 60
+        },
+        "total": 150,
+        "without": {
+          "grid": 120,
+          "line": 120,
+          "press": 90,
+          "rate": 120
+        }
+      }
+    },
+    "common": 133,
+    "operations": 150,
+    "schema": 1
+  }
+}

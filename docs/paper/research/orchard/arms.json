@@ -1,0 +1,29 @@
+{
+  "jobs": [
+    {
+      "head": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "improve_ms": 155.281,
+      "policy": "early",
+      "setup_ms": 913.724,
+      "slot": "A",
+      "tree": "906d6cb22d395e64e23314bd7ff057567931f1b8"
+    },
+    {
+      "head": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "improve_ms": 154.801,
+      "policy": "batch",
+      "setup_ms": 897.706,
+      "slot": "B",
+      "tree": "906d6cb22d395e64e23314bd7ff057567931f1b8"
+    },
+    {
+      "head": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "improve_ms": 155.76,
+      "policy": "free",
+      "setup_ms": 927.989,
+      "slot": "C",
+      "tree": "906d6cb22d395e64e23314bd7ff057567931f1b8"
+    }
+  ],
+  "schema": 1
+}

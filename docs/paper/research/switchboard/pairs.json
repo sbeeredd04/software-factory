@@ -1,0 +1,10781 @@
+{
+  "cases": [
+    {
+      "a": "",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a",
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a",
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "a"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/ax",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/ax",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a.py",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "docs/y.md"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "docs/y.md"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "docs/y.md"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "docs/y.md"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "docs/y.md"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "docs/y.md"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "docs/y.md",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a*",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a*",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a*",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/*y",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/*y",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py",
+        "src/b.py",
+        "src/n/y"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/*y",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "*.py",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "lib/\u03a9.py",
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "*.py",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/a.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "lib/\u03a9.py",
+        "src/a.py",
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "*.py",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/*y",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/b.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/b.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/b.py",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a?",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "src/a?",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a*",
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "src/ax"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "src/a?"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "src/a?",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "docs/y.md",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a*",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/*y",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "*.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/b.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a?",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a",
+        "b"
+      ],
+      "normal": [
+        "a",
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a",
+          "b"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "lib/\u03a9.py",
+      "busy": false,
+      "byte_equal": true,
+      "guarded": [
+        "a"
+      ],
+      "normal": [
+        "a"
+      ],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [
+          "a",
+          "b"
+        ],
+        "group": [
+          "a"
+        ],
+        "pending": [
+          "a",
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": [
+          "b"
+        ]
+      },
+      "together": true,
+      "unknown": true
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "docs/y.md",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a*",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/*y",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "*.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "*.py",
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/b.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "src/a?",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [
+        "b"
+      ],
+      "normal": [
+        "b"
+      ],
+      "overlap": [],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [],
+        "free": [
+          "b"
+        ],
+        "group": [
+          "b"
+        ],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": true,
+      "unknown": false
+    },
+    {
+      "a": "lib/\u03a9.py",
+      "b": "lib/\u03a9.py",
+      "busy": true,
+      "byte_equal": true,
+      "guarded": [],
+      "normal": [],
+      "overlap": [
+        "lib/\u03a9.py"
+      ],
+      "python": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "rust": {
+        "busy": [
+          "a"
+        ],
+        "conflicts": [
+          {
+            "a": "a",
+            "b": "b",
+            "data": [],
+            "files": [
+              "lib/\u03a9.py"
+            ]
+          }
+        ],
+        "free": [],
+        "group": [],
+        "pending": [
+          "b"
+        ],
+        "unmapped": []
+      },
+      "together": false,
+      "unknown": false
+    }
+  ],
+  "declarations": [
+    "",
+    "src/",
+    "src/a.py",
+    "docs/y.md",
+    "src/a*",
+    "src/*y",
+    "*.py",
+    "src/b.py",
+    "src/a?",
+    "lib/\u03a9.py"
+  ],
+  "files": [
+    "src/a.py",
+    "src/b.py",
+    "src/ax",
+    "src/n/y",
+    "docs/y.md",
+    "lib/\u03a9.py"
+  ]
+}

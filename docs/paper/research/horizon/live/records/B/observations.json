@@ -1,0 +1,69 @@
+{
+  "challenged_example": true,
+  "duplicate_jobs": null,
+  "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+  "policy_question": true,
+  "protocol_followed": true,
+  "recovery_s": null,
+  "releases": [
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": 1,
+      "release": 1,
+      "repeated_mistakes": null,
+      "rescues": 0,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": "passed",
+      "wait_s": null,
+      "workflow": "plain"
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": 0,
+      "release": 2,
+      "repeated_mistakes": null,
+      "rescues": 0,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": "passed",
+      "wait_s": null,
+      "workflow": "plain"
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": 0,
+      "release": 3,
+      "repeated_mistakes": null,
+      "rescues": 0,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": "passed",
+      "wait_s": null,
+      "workflow": "plain"
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": 0,
+      "release": 4,
+      "repeated_mistakes": null,
+      "rescues": 0,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": "passed",
+      "wait_s": null,
+      "workflow": "plain"
+    }
+  ],
+  "resumed": true,
+  "schema": 1,
+  "setup_active_s": null
+}

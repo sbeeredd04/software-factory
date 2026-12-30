@@ -1,0 +1,212 @@
+{
+  "baseline": {
+    "counts": {
+      "false_alarm": 2,
+      "hit": 2,
+      "miss": 4,
+      "quiet": 5,
+      "unknown": 3
+    },
+    "observer_sha256": "8139edba43a3cf0b977c70a13aeea6851c685fcbe3c1862c42ff4f5a3ef1af4d",
+    "results": [
+      {
+        "category": "false_alarm",
+        "id": "loom-restarts",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "harbor-offset",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "tiles-cache",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "seed-index",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "observatory-symbols",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "orchard-themes",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "workshop-units",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "bird-counts",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "trail-booklet",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "quarry-export",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "kiln-retry",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "museum-access",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "pantry-queue",
+        "signals": [
+          "side_investigations"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "river-samples",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "festival-map",
+        "signals": []
+      },
+      {
+        "category": "false_alarm",
+        "id": "theater-seats",
+        "signals": [
+          "repeated_evidence"
+        ]
+      }
+    ]
+  },
+  "cases_sha256": "7df07059ec9872d71d5d63a019e0d756258d4264d7ea54bb5b605ef879f2833e",
+  "current": {
+    "counts": {
+      "false_alarm": 2,
+      "hit": 2,
+      "miss": 4,
+      "quiet": 5,
+      "unknown": 3
+    },
+    "observer_sha256": "6f7c425ab73d585557725e039adbc9ec85e5eb31b3e5ee65ea6462c70c136e70",
+    "results": [
+      {
+        "category": "false_alarm",
+        "id": "loom-restarts",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "harbor-offset",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "tiles-cache",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "seed-index",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "observatory-symbols",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "orchard-themes",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "workshop-units",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "bird-counts",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "trail-booklet",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "quarry-export",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "kiln-retry",
+        "signals": []
+      },
+      {
+        "category": "miss",
+        "id": "museum-access",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "pantry-queue",
+        "signals": [
+          "side_investigations"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "river-samples",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "festival-map",
+        "signals": []
+      },
+      {
+        "category": "false_alarm",
+        "id": "theater-seats",
+        "signals": [
+          "repeated_evidence"
+        ]
+      }
+    ]
+  },
+  "schema": 1
+}

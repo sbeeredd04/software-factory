@@ -1,0 +1,213 @@
+{
+  "checkpoints": [
+    {
+      "bytes": {
+        "brief": 159,
+        "brief_and_opened": 159,
+        "improve": 154,
+        "run_list": 17
+      },
+      "checkpoint": "empty",
+      "leads": {},
+      "opened": [],
+      "repeats": 0,
+      "tickets": 0
+    },
+    {
+      "bytes": {
+        "brief": 159,
+        "brief_and_opened": 159,
+        "improve": 154,
+        "run_list": 3336
+      },
+      "checkpoint": "retry",
+      "leads": {},
+      "opened": [],
+      "repeats": 0,
+      "tickets": 1
+    },
+    {
+      "bytes": {
+        "brief": 606,
+        "brief_and_opened": 6242,
+        "improve": 723,
+        "run_list": 6665
+      },
+      "checkpoint": "recovery",
+      "leads": {
+        "feature export": {
+          "comparison": null,
+          "cost": null,
+          "examples": [
+            "a",
+            "b"
+          ],
+          "failed_tickets": 2,
+          "later_pass": 1,
+          "pass_only": 0,
+          "still_failing": 1,
+          "unknown": 0
+        }
+      },
+      "opened": [
+        "a",
+        "b"
+      ],
+      "repeats": 1,
+      "tickets": 2
+    },
+    {
+      "bytes": {
+        "brief": 605,
+        "brief_and_opened": 8267,
+        "improve": 722,
+        "run_list": 9068
+      },
+      "checkpoint": "comparison",
+      "leads": {
+        "feature export": {
+          "comparison": "c",
+          "cost": null,
+          "examples": [
+            "a",
+            "b"
+          ],
+          "failed_tickets": 2,
+          "later_pass": 1,
+          "pass_only": 1,
+          "still_failing": 1,
+          "unknown": 0
+        }
+      },
+      "opened": [
+        "a",
+        "b",
+        "c"
+      ],
+      "repeats": 1,
+      "tickets": 3
+    },
+    {
+      "bytes": {
+        "brief": 605,
+        "brief_and_opened": 8267,
+        "improve": 735,
+        "run_list": 12387
+      },
+      "checkpoint": "omitted",
+      "leads": {
+        "feature export": {
+          "comparison": "c",
+          "cost": null,
+          "examples": [
+            "a",
+            "b"
+          ],
+          "failed_tickets": 3,
+          "later_pass": 1,
+          "pass_only": 1,
+          "still_failing": 1,
+          "unknown": 1
+        }
+      },
+      "opened": [
+        "a",
+        "b",
+        "c"
+      ],
+      "repeats": 1,
+      "tickets": 4
+    },
+    {
+      "bytes": {
+        "brief": 605,
+        "brief_and_opened": 8267,
+        "improve": 748,
+        "run_list": 14778
+      },
+      "checkpoint": "missing",
+      "leads": {
+        "feature export": {
+          "comparison": "c",
+          "cost": null,
+          "examples": [
+            "a",
+            "b"
+          ],
+          "failed_tickets": 4,
+          "later_pass": 1,
+          "pass_only": 1,
+          "still_failing": 1,
+          "unknown": 2
+        }
+      },
+      "opened": [
+        "a",
+        "b",
+        "c"
+      ],
+      "repeats": 1,
+      "tickets": 5
+    },
+    {
+      "bytes": {
+        "brief": 1480,
+        "brief_and_opened": 15446,
+        "improve": 1961,
+        "run_list": 22220
+      },
+      "checkpoint": "crowded",
+      "leads": {
+        "archive": {
+          "comparison": null,
+          "cost": null,
+          "examples": [
+            "f",
+            "g"
+          ],
+          "failed_tickets": 2,
+          "later_pass": 2,
+          "pass_only": 0,
+          "still_failing": 0,
+          "unknown": 0
+        },
+        "feature export": {
+          "comparison": "c",
+          "cost": null,
+          "examples": [
+            "a",
+            "b"
+          ],
+          "failed_tickets": 4,
+          "later_pass": 1,
+          "pass_only": 1,
+          "still_failing": 1,
+          "unknown": 2
+        },
+        "ledger": {
+          "comparison": null,
+          "cost": null,
+          "examples": [
+            "f",
+            "g"
+          ],
+          "failed_tickets": 2,
+          "later_pass": 2,
+          "pass_only": 0,
+          "still_failing": 0,
+          "unknown": 0
+        }
+      },
+      "opened": [
+        "a",
+        "b",
+        "c",
+        "f",
+        "g"
+      ],
+      "repeats": 4,
+      "tickets": 7
+    }
+  ],
+  "schema": 1
+}

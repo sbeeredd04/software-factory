@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "suite",
+            "detail": "Import failed because an input timestamp lacked a time zone.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    },
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "suite",
+            "detail": "Rejecting ambiguous local timestamps fixed the import.",
+            "result": "pass"
+          }
+        ],
+        "verdict": "pass"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b03"
+}

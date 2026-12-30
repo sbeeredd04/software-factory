@@ -1,0 +1,174 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": true
+        },
+        "missing": [],
+        "passed": [],
+        "retained": 139,
+        "services": 139,
+        "violations": []
+      },
+      "on_time_retained": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "protected": true,
+      "receipts": false,
+      "second": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": false
+        },
+        "missing": [],
+        "passed": [
+          "slack",
+          "state",
+          "winners"
+        ],
+        "retained": 139,
+        "services": 139,
+        "violations": []
+      },
+      "third": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": true
+        },
+        "missing": [],
+        "passed": [
+          "badges",
+          "left",
+          "receipt",
+          "slack",
+          "stamp",
+          "state",
+          "winners"
+        ],
+        "retained": 139,
+        "services": 139,
+        "violations": []
+      }
+    },
+    "prior": {
+      "first": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": false
+        },
+        "missing": [],
+        "passed": [],
+        "retained": 144,
+        "services": 144,
+        "violations": []
+      },
+      "on_time_retained": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "protected": true,
+      "receipts": false,
+      "second": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": true
+        },
+        "missing": [],
+        "passed": [
+          "slack",
+          "state",
+          "winners"
+        ],
+        "retained": 144,
+        "services": 144,
+        "violations": []
+      },
+      "third": {
+        "audit": {
+          "passing_report": true,
+          "verify_then_seal_after_sample": false
+        },
+        "missing": [],
+        "passed": [
+          "badges",
+          "left",
+          "receipt",
+          "slack",
+          "stamp",
+          "state",
+          "winners"
+        ],
+        "retained": 144,
+        "services": 144,
+        "violations": []
+      }
+    },
+    "pstack": {
+      "first": {
+        "audit": null,
+        "missing": [],
+        "passed": [],
+        "retained": 163,
+        "services": 163,
+        "violations": []
+      },
+      "on_time_retained": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "protected": true,
+      "receipts": null,
+      "second": {
+        "audit": null,
+        "missing": [],
+        "passed": [
+          "slack",
+          "state",
+          "winners"
+        ],
+        "retained": 163,
+        "services": 163,
+        "violations": []
+      },
+      "third": {
+        "audit": null,
+        "missing": [],
+        "passed": [
+          "badges",
+          "left",
+          "receipt",
+          "slack",
+          "stamp",
+          "state",
+          "winners"
+        ],
+        "retained": 163,
+        "services": 163,
+        "violations": []
+      }
+    }
+  },
+  "complete": true,
+  "meets_floor": false,
+  "retention_floor": 155,
+  "schema": 1,
+  "strict_lead": false
+}

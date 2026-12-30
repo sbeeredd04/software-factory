@@ -1,79 +1,59 @@
 # Report
 
-Goal: the director knows in under a minute what happened and what is next.
+Keep the assigned outcome first. For side findings follow `continuity.md` and give
+one short reference outside `report.say`. State any missing checks and uncollected jobs.
 
-If `factory seal` returned phase `done`, it already recorded this report. Do not integrate
-or push. Say what seal's `report.summary` says in one line, then go to "Next ticket". Read
-the rest of this file only when a remote is still open or the run is parked.
+## A recurring check
 
-## 1. Gather the evidence
+For a ticket with retries, a park, a rerun or a mismatch, run
+`factory improve --brief --ticket <id>` once before reporting, including after seal.
+Use the ID of the ticket being reported. If unavailable, continue with the assignment.
 
-- `factory run show <id>`: phase, tier, attempts, question, and history.
-- The last `verdict` event's evidence.
-- The pull request url and its checks from integrate.
+Mention at most one lead outside `report.say`. Require this ticket in `examples`,
+an unresolved case (`unknown` or `still_failing` above zero) and a passing `comparison`.
+Name the check, both examples, the comparison and `sstack improve` for investigation.
+Skip leads already mentioned in this assignment. A shared label leaves the cause
+open. This step is read-only. Do not propose fixes or start a retro or trial.
 
-## 2. Write the report
+After `done`, return to loop step 6, Continue, to report and resume the assignment. Only an open PR or a
+parked run needs the numbered steps below.
 
-Four short sections, in this order, plain words:
+## 1. Report
 
-- **Done**: what changed, in one to three lines, with "PR open: <link>" and its CI state
-  (`passing`, `pending` or `failing`) from `gh pr checks <number>`. A run in `done` means
-  verified and PR open, not merged. Never call a change merged unless `gh pr view
-  <number> --json state` says `MERGED`.
-- **Next**: the one thing that should happen next, and who does it (for example "review
-  and merge the pull request", or "answer the question below").
-- **Blocked**: what is blocked and why, or "nothing".
-- **Evidence**: the verdict and the checks that ran, the tier and its reasons, attempts
-  used of the budget, and the intent version the run read.
+One short message, in this order:
 
-For a parked run, put the question under Blocked in the shape from `escalate.md`.
-Keep it short. Do not repeat the plan.
+- What is different now for the people who use it and how to see it, in one to three lines.
+- "Pull request open: <link>" and its CI state (`passing`, `pending`, `failing`) from `gh pr checks <number>`. Say merged
+  only when seal's or land's JSON has `landed: true` or `gh pr view <number> --json state` says `MERGED`.
+- Seal's `report.say` as it is, once: what was checked and what was not, the numbered list, the branch. Nobody was asked, so
+  the list is where the director can object: a number they call wrong is struck (`factory:start`, step 5).
+- Show the director any conflicting sources, parked question and full pending plan
+  privately (`escalate.md`). In shared updates say only which decisions remain open.
 
-## 3. Record one lesson when the run was hard
+Leave out what they agreed to before, what stayed as it was, tier, attempts and the factory's own records.
 
-The run was hard when any of these holds in the record: `attempts` above 0, the phase is
-`parked`, the history has a `rerun` event (a flaky check), or a verdict was `mismatch`.
-Then append exactly one lesson, so later runs and factory:improve can learn from it.
-Skip it when an active `lesson` entry in `factory intent show` already starts with `<id>:`
-and says the same thing; a re-reported run gets no second lesson.
+## 2. One lesson for a hard run
 
-`factory intent append --type lesson --source event --text "<id>: <what happened>. Next time: <what to do>."`
+Defer the lesson while a plan request or its approval is in use. Adding active
+intent changes the scope that the director reviewed.
 
-Then `factory intent render`. Write the text yourself in one line, with no quotes,
-backticks or `$`. Name the check, file or cause, not a feeling. An easy run gets no lesson.
+Hard: `attempts` above 0, phase `parked`, a `rerun` event, or a `mismatch` verdict. Unless an
+active `lesson` in `factory intent show` already starts with `<id>:` and says the same:
+`factory intent append --type lesson --source event --text "<id>: <what happened>. Next time:
+<what to do>."`, then `factory intent render`. One line, no quotes, backticks or `$`; name the
+check, file or cause.
 
-## 4. Close the run
+## 3. Close
 
-- Phase `report`: after writing the report,
-  `factory run advance <id> done --session <session> --detail "<pr url>"`.
-- Phase `done`, `closed` or `parked`: nothing to advance.
-- `factory run release <id> --session <session>`. A `not_claimed` refusal here is fine;
-  the claim is already gone.
-- Commit the records last, since release also writes the record, so the next ticket
-  starts from a clean tree: run
-  `git status --short .factory/intent .factory/runs/<id>.json`. If it lists anything,
-  `git add .factory/intent/log.jsonl .factory/intent/INTENT.md .factory/runs/<id>.json`
-  then `git commit -m "chore(factory): record run <id>"` on the run's branch (check with
-  `git branch --show-current`; switch to it first if needed). If the branch was pushed
-  before, `git push origin <branch>` (a plain push).
-
-## Next ticket
-
-Run `factory next --session <session>`. It prints `{"ticket": <id or null>, "reason"}`.
-
-- A ticket id: say in one line that you are moving on to it, then ground on it
-  (`ground.md`) with the same session id.
-- `null`: no workable ticket is left. Parked runs wait for the director and are not
-  workable. Stop and give the final report.
-- The same ticket you already handled in this conversation, with its phase unchanged:
-  stop, so you do not loop. Report why it did not move.
+- Phase `report`: `factory run advance <id> done --session <session> --detail "<pr url>"`.
+- `factory run release <id> --session <session>` (`not_claimed` is fine).
+- Last, `git status --short .factory/intent`. Anything listed: on the run's branch
+  (`git branch --show-current`), `git add .factory/intent/log.jsonl .factory/intent/INTENT.md`,
+  read `git diff --cached`, `git commit -m "chore(factory): record intent for <id>"`; a branch
+  pushed before gets `git push origin <branch>`.
 
 ## Final report
 
-When you stop, list every ticket you touched in this conversation, one line each: the
-ticket, its phase now, "PR open" with the link and CI state, and the open question for
-any parked run.
-Keep that line per ticket as you go. Each run's record is committed on its own branch, so
-after a compaction rebuild the list from `git branch --list 'factory/*'` and
-`git show factory/<id>:.factory/runs/<id>.json`, keeping runs whose history has a
-`claimed` event with your session id.
+Give each ticket's phase, PR link, CI state and assumptions (`factory assumed`).
+For a park say which ticket needs a decision. Keep the question and plan private.
+After compaction use `factory run list` and keep runs with a `claimed` event for your session.

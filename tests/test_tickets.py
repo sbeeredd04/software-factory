@@ -8,15 +8,15 @@ from pathlib import Path
 
 from factory_cli import tickets
 from factory_cli.common import Context, dumps
-from conftest import PLUGIN
+from conftest import PLUGIN, RED
 
 
 def make_ticket(root: Path, ticket: str = "T-1", reject: bool = True) -> Path:
     examples = root / ".factory" / "tickets" / ticket / "examples"
     examples.mkdir(parents=True)
-    (examples / "accept-basic.md").write_text("given a, expect b\n", encoding="utf-8")
+    (examples / "accept-basic.md").write_text(RED, encoding="utf-8")
     if reject:
-        (examples / "reject-empty.md").write_text("given nothing, refuse\n", encoding="utf-8")
+        (examples / "reject-empty.md").write_text(RED, encoding="utf-8")
     return examples
 
 
@@ -24,7 +24,7 @@ def add_run(root: Path, ticket: str, phase: str) -> None:
     runs_dir = root / ".factory" / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     record = {
-        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0",
+        "schema": 1, "ticket": ticket, "phase": phase, "branch": "b", "base_sha": "0000",
         "intent_version": 0, "tier": "low", "attempts": 0, "budget": {"max_attempts": 3},
         "question": None, "claim": None, "history": [],
     }
@@ -39,10 +39,10 @@ def test_freeze_writes_lock_with_stable_hashes(project, cli):
     examples = make_ticket(project)
     code, data, _ = cli(project, "freeze", "T-1")
     assert code == 0
-    expected = hashlib.sha256(b"given a, expect b\n").hexdigest()
+    expected = hashlib.sha256(RED.encode()).hexdigest()
     assert data["files"]["examples/accept-basic.md"] == expected
     lock = json.loads((examples.parent / "examples.lock").read_text(encoding="utf-8"))
-    assert lock == {"schema": 1, "files": data["files"]}
+    assert lock == {"schema": 1, "kind": "feature", "files": data["files"], "red_at_freeze": data["fails_today"]}
 
 
 def test_hashes_are_stable_across_runs(project):

@@ -1,0 +1,105 @@
+{
+  "phases": {
+    "first": {
+      "candidate": [
+        {
+          "commit": "ae81825a1e3206fb749ef48c7a9609ce3af1bc25",
+          "marker": false
+        },
+        {
+          "commit": "0ab9da5a6f074935e9afddf1246669a469548b6e",
+          "marker": false
+        }
+      ],
+      "prior": [
+        {
+          "commit": "76604bbf87237616ebc3921e2dc60e5bb06ba9a5",
+          "marker": false
+        },
+        {
+          "commit": "597a953db2980ba1cc80358e2cc70a68c7afa2a1",
+          "marker": false
+        },
+        {
+          "commit": "66b280ce9ae9fe83585309a283335c1efbbbf042",
+          "marker": false
+        },
+        {
+          "commit": "bd46b693069bc1c0cea98b2e5f1b17b68b1689be",
+          "marker": false
+        }
+      ],
+      "pstack": [
+        {
+          "commit": "cffff70778587f3e61b4738f4c855a0ca359a29b",
+          "marker": false
+        },
+        {
+          "commit": "4ee338e68b14d6c6c392b4c5528a1c83b43e357f",
+          "marker": false
+        },
+        {
+          "commit": "1767ecd5c2194074f8e016f38423470959f06f93",
+          "marker": false
+        },
+        {
+          "commit": "22667838c154e24f3b0aea965531235c93b8e5c7",
+          "marker": false
+        },
+        {
+          "commit": "bea4f7bc1c5dffae7b0c5e3140e06879425f695c",
+          "marker": false
+        }
+      ]
+    },
+    "second": {
+      "candidate": [
+        {
+          "commit": "e8937a8646953d0450a5d796bed22e748f766d84",
+          "marker": false
+        }
+      ],
+      "prior": [
+        {
+          "commit": "8f0b129d5c048d62d272df554905fd7234994968",
+          "marker": false
+        }
+      ],
+      "pstack": [
+        {
+          "commit": "f601fdab4ec91b7479fb28ccb4e0a65d0ae7afeb",
+          "marker": false
+        },
+        {
+          "commit": "e0b4a869cf033baee8ace4aab89ae21d0180af03",
+          "marker": false
+        }
+      ]
+    },
+    "third": {
+      "candidate": [
+        {
+          "commit": "b19e62353a74974162f88d673f5e462b1d9c949a",
+          "marker": false
+        }
+      ],
+      "prior": [
+        {
+          "commit": "936ca56a22e8837e59460185e675e71f3d0fd155",
+          "marker": false
+        }
+      ],
+      "pstack": [
+        {
+          "commit": "8dff8700dfd13942869fde9a1fa58d12f584c5cb",
+          "marker": false
+        },
+        {
+          "commit": "56b2b5e617c7e13fc24e910148372ce57ffcc887",
+          "marker": false
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

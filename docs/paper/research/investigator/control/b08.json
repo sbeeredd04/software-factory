@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "suite",
+            "detail": "The renderer dropped alternate text when a caption was empty.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    },
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "suite",
+            "detail": "Changing the PDF page size had no effect on alternate text.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b08"
+}

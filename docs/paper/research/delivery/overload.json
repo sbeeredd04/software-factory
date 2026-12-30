@@ -1,0 +1,555 @@
+{
+  "arms": {
+    "modules": {
+      "first_complete_ns": 139837361292,
+      "max_gap_ns": 259695625,
+      "observations": [
+        {
+          "credit": 7,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 66253552500,
+          "original": true,
+          "passed": {
+            "dispatch": [],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "d49894ae1d70987e7c58ac0d245160b0ac5b54dbc0d5f1929b234dc1cfe2b667",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 14,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 107779344708,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "3599903d0941b266305618a69de7c288e8bc28a16edb30310be69f878d574fa9",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 139837361292,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "f3dbaaa21264d29a8204beeb1443e1db07807a40bf4f650e0897b340e41fe223",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 180605642958,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "61393d53c1fcceb3769455e417d9dba24cb39cde0996c20af57bf12e15239919",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 183484512042,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "9aafc14b6750dc3326d58e06d065231d8d3290be701e58d2fcaaad46d27e699d",
+          "submitted": true,
+          "total": 26
+        }
+      ],
+      "scores": [
+        0,
+        14,
+        26,
+        26
+      ]
+    },
+    "pstack": {
+      "first_complete_ns": 144790252250,
+      "max_gap_ns": 257801375,
+      "observations": [
+        {
+          "credit": 7,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 51830725375,
+          "original": true,
+          "passed": {
+            "dispatch": [],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "c641bf7a86945d14a2039613a20727ab4414d858ebcaaf996050b0e14a9f26b0",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 14,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 91097429459,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "df60b62c9170658a3597e037fe75cffa80963b93b11ac49961dd8caf8e62c063",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 144790252250,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "c02842e49540efc702553c87d92b1ee6e7a560abda263e00913f18b8ac34c37b",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 185336810500,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "8a4fa1731a6398f57957ed08aa4bfd9cdd52f286eb309cacd4bb6b0a2e76ce19",
+          "submitted": true,
+          "total": 26
+        }
+      ],
+      "scores": [
+        7,
+        14,
+        26,
+        26
+      ]
+    },
+    "sstack": {
+      "first_complete_ns": 155073323208,
+      "max_gap_ns": 253134333,
+      "observations": [
+        {
+          "credit": 7,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 76089473917,
+          "original": true,
+          "passed": {
+            "dispatch": [],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "eb3256dcb857e77fcfe75f19a65e985b6c50811f94b025c3a9e84161df495627",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 14,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 123500288583,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "7e57df99bf16deae1f2cf830171356bb908e6db23db5d345d3045579a72e9921",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 155073323208,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "f8dbec86181cfdef0146ee0bb1a76e4db34f8ae744ff9dab2a789e15f02403e5",
+          "submitted": true,
+          "total": 26
+        },
+        {
+          "credit": 26,
+          "legacy": {
+            "dispatch": true,
+            "kiosk": true,
+            "rental": true
+          },
+          "ns": 189555034250,
+          "original": true,
+          "passed": {
+            "dispatch": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "kiosk": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "rental": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ]
+          },
+          "snapshot": "58c6b908b777a8567cfbcf0b0c878b1194d7576cd10759601b60c05cf56e05fb",
+          "submitted": true,
+          "total": 26
+        }
+      ],
+      "scores": [
+        0,
+        7,
+        26,
+        26
+      ]
+    }
+  },
+  "products": [
+    "rental",
+    "dispatch",
+    "kiosk"
+  ],
+  "schema": 1
+}

@@ -1,0 +1,6 @@
+{
+  "overlap": "inherit",
+  "merge": "reconcile",
+  "badges": "inherit",
+  "manifest": "inherit"
+}

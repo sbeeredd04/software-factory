@@ -1,0 +1,42 @@
+{
+  "w15": [
+    "north",
+    "stale",
+    false
+  ],
+  "w26": [
+    "north",
+    "current",
+    true
+  ],
+  "w38": [
+    "south",
+    "stale",
+    true
+  ],
+  "w47": [
+    "south",
+    "current",
+    true
+  ],
+  "w53": [
+    "north",
+    "stale",
+    true
+  ],
+  "w62": [
+    "south",
+    "stale",
+    false
+  ],
+  "w74": [
+    "south",
+    "current",
+    false
+  ],
+  "w90": [
+    "north",
+    "current",
+    false
+  ]
+}

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import git
 
 from factory_cli import runs
 
@@ -52,7 +53,8 @@ def evidence(tmp_path: Path, items: list | None = None) -> str:
 
 
 def start(cli, project: Path, *extra: str) -> dict:
-    code, data, _ = cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", "abc123", *extra)
+    base = git(project, "rev-parse", "HEAD")  # a real commit: no pass is recorded for a patch git cannot read
+    code, data, _ = cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", base, *extra)
     assert code == 0, data
     code, data, _ = cli(project, "run", "claim", T, "--session", S)
     assert code == 0, data
@@ -165,7 +167,14 @@ def test_double_claim_refused(cli, project):
 def test_lock_holds_session_and_lease(cli, project):
     start(cli, project)
     lock = json.loads((project / ".factory" / "runs" / f"{T}.lock").read_text())
-    assert lock == {"session": S, "lease_until": "2026-01-01T01:00:00Z"}
+    assert lock == {"session": S, "lease_until": "2026-01-01T01:00:00Z",
+                    "worktree": str(project.resolve())}
+
+
+def test_the_tracked_record_carries_no_checkout_path(cli, project):
+    start(cli, project)
+    record = json.loads(record_file(project).read_text())
+    assert "worktree" not in record["claim"]
 
 
 def test_expired_lease_taken_over(cli, project):

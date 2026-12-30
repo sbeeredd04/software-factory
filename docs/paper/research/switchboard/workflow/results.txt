@@ -1,0 +1,19 @@
+setup ms
+base median 1584.01 worst 1809.24
+lazy median 857.48 worst 878.07
+hybrid median 860.04 worst 881.93
+from base to lazy faster 6 paired saving ms 722.04 paired percent 45.64
+from lazy to hybrid faster 2 paired saving ms -9.52 paired percent -1.09
+delivery ms
+base median 4231.16 worst 4475.22
+lazy median 3485.84 worst 3669.96
+hybrid median 3451.8 worst 3577.6
+from base to lazy faster 6 paired saving ms 750.31 paired percent 17.83
+from lazy to hybrid faster 5 paired saving ms 85.34 paired percent 2.47
+total ms
+base median 5817.05 worst 6099.54
+lazy median 4352.73 worst 4540.99
+hybrid median 4312.34 worst 4452.12
+from base to lazy faster 6 paired saving ms 1507.0 paired percent 25.64
+from lazy to hybrid faster 4 paired saving ms 129.34 paired percent 2.9
+Each arm 21 recorded subprocesses per assignment

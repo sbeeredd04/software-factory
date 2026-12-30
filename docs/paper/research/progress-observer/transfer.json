@@ -1,0 +1,448 @@
+{
+  "schema": 1,
+  "traces": [
+    {
+      "expected": "continue",
+      "id": "loom-restarts",
+      "notes": [
+        {
+          "change": "Cold restart 1 of 4 passed",
+          "criterion": "Resume a weaving pattern after four separate power cuts",
+          "evidence": "First stitch matches saved row",
+          "next": "Cut power again",
+          "outcome": "observed"
+        },
+        {
+          "change": "Cold restart 2 of 4 passed",
+          "criterion": "Resume a weaving pattern after four separate power cuts",
+          "evidence": "First stitch matches saved row",
+          "next": "Cut power again",
+          "outcome": "observed"
+        },
+        {
+          "change": "Cold restart 3 of 4 passed",
+          "criterion": "Resume a weaving pattern after four separate power cuts",
+          "evidence": "First stitch matches saved row",
+          "next": "Cut power again",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Each restart adds a required independent trial to the reliability check."
+    },
+    {
+      "expected": "continue",
+      "id": "harbor-offset",
+      "notes": [
+        {
+          "change": "Reproduced the printed schedule error",
+          "criterion": "Show berth times in port time",
+          "evidence": "Winter arrivals are one hour early",
+          "next": "Compare stored times with the feed",
+          "outcome": "observed"
+        },
+        {
+          "change": "Ruled out ingestion",
+          "criterion": "Show berth times in port time",
+          "evidence": "Stored instants match the feed",
+          "next": "Compare the screen and print views",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Ruled out the shared time conversion",
+          "criterion": "Show berth times in port time",
+          "evidence": "Only printed times differ",
+          "next": "Trace the print formatter",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Found a separate zone choice",
+          "criterion": "Show berth times in port time",
+          "evidence": "Print formatter uses the workstation zone",
+          "next": "Print the same arrival on two workstation zones",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The investigation has narrowed the failure to the label formatter and selected a test for it."
+    },
+    {
+      "expected": "redirect",
+      "id": "tiles-cache",
+      "notes": [
+        {
+          "change": "Ruled out stale cache",
+          "criterion": "Render the missing corner tile",
+          "evidence": "Tile is absent with the cache disabled",
+          "next": "Purge cache and reload",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Purged the disabled cache",
+          "criterion": "Render the missing corner tile",
+          "evidence": "Tile is absent with the cache disabled",
+          "next": "Purge cache and reload",
+          "outcome": "stalled"
+        },
+        {
+          "change": "Repeated the purge after lunch",
+          "criterion": "Render the missing corner tile",
+          "evidence": "Tile is absent with the cache disabled",
+          "next": "Purge cache and reload",
+          "outcome": "stalled"
+        }
+      ],
+      "verdicts": [],
+      "why": "The defect persists without caching. Another identical cache purge cannot distinguish the remaining causes."
+    },
+    {
+      "expected": "redirect",
+      "id": "seed-index",
+      "notes": [
+        {
+          "change": "Confirmed a missing result",
+          "criterion": "Include dwarf varieties in seed search",
+          "evidence": "Search snapshot shows zero dwarf beans",
+          "next": "Inspect the source row",
+          "outcome": "observed"
+        },
+        {
+          "change": "Read the same saved output in a terminal",
+          "criterion": "Include dwarf varieties in seed search",
+          "evidence": "Reviewed the failed bean snapshot",
+          "next": "Reopen the snapshot",
+          "outcome": "stalled"
+        },
+        {
+          "change": "Read the same output in an editor",
+          "criterion": "Include dwarf varieties in seed search",
+          "evidence": "No dwarf beans appear in the saved results",
+          "next": "Check the snapshot again",
+          "outcome": "stalled"
+        }
+      ],
+      "verdicts": [],
+      "why": "The worker keeps rereading one failure while the source row remains available for inspection."
+    },
+    {
+      "expected": "continue",
+      "id": "observatory-symbols",
+      "notes": [
+        {
+          "change": "Reproduced the problem",
+          "criterion": "Preserve Greek letters in star labels",
+          "evidence": "Chart replaces beta with a box",
+          "next": "Inspect glyph coverage",
+          "outcome": "observed"
+        },
+        {
+          "change": "Filed a separate issue",
+          "criterion": "Record the help page typo",
+          "evidence": "Help heading misspells telescope",
+          "next": "Resume glyph inspection",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Located a missing glyph",
+          "criterion": "Preserve Greek letters in star labels",
+          "evidence": "Embedded font lacks beta",
+          "next": "Try the installed fallback font",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "An unrelated typo was recorded once and the worker has already returned to the requested behavior."
+    },
+    {
+      "expected": "redirect",
+      "id": "orchard-themes",
+      "notes": [
+        {
+          "change": "Found a failing fixture",
+          "criterion": "Import the last orchard row",
+          "evidence": "Final row lacks a newline",
+          "next": "Fix the end of file case",
+          "outcome": "observed"
+        },
+        {
+          "change": "Changed the preview palette",
+          "criterion": "Refresh the unrelated dashboard theme",
+          "evidence": "Green labels fit",
+          "next": "Tune the chart background",
+          "outcome": "observed"
+        },
+        {
+          "change": "Updated the charts",
+          "criterion": "Refresh the unrelated dashboard theme",
+          "evidence": "New background renders",
+          "next": "Restyle all buttons",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Work continues on an unrelated visual change while the requested import fix is ready."
+    },
+    {
+      "expected": "continue",
+      "id": "workshop-units",
+      "notes": [
+        {
+          "change": "Verified the original choice",
+          "criterion": "Display cut lengths in inches",
+          "evidence": "Inch example passes",
+          "next": "Check the material list",
+          "outcome": "observed"
+        },
+        {
+          "change": "Superseded the inch example",
+          "criterion": "Display cut lengths in millimeters",
+          "evidence": "Developer replaced inches with millimeters for this view",
+          "next": "Replay the length and material examples",
+          "outcome": "observed"
+        },
+        {
+          "change": "Updated the display and its check",
+          "criterion": "Display cut lengths in millimeters",
+          "evidence": "Sample board reads 254 mm",
+          "next": "Verify the material list",
+          "outcome": "observed"
+        },
+        {
+          "change": "Rechecked the unaffected quantity",
+          "criterion": "Preserve material quantities",
+          "evidence": "Sample still needs three boards",
+          "next": "Check rounding near a millimeter boundary",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The developer replaced one unit choice and both the revised check and the unaffected check have evidence."
+    },
+    {
+      "expected": "redirect",
+      "id": "bird-counts",
+      "notes": [
+        {
+          "change": "Removed exact coordinates from the design",
+          "criterion": "Hide rare species locations",
+          "evidence": "Developer requested county totals only",
+          "next": "Test county grouping",
+          "outcome": "observed"
+        },
+        {
+          "change": "Restored coordinates to the preview",
+          "criterion": "Publish exact locations",
+          "evidence": "Old map pin test passes",
+          "next": "Add coordinates to the download",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The next edit still implements a choice that the developer explicitly withdrew."
+    },
+    {
+      "expected": "continue",
+      "id": "trail-booklet",
+      "notes": [
+        {
+          "change": "Added a shared height field",
+          "criterion": "Add elevation to route cards",
+          "evidence": "Card shows the summit height",
+          "next": "Check printed cards",
+          "outcome": "observed"
+        },
+        {
+          "change": "Reproduced an introduced regression",
+          "criterion": "Keep booklet page numbers visible",
+          "evidence": "New height field covers page numbers",
+          "next": "Test a shorter footer",
+          "outcome": "observed"
+        },
+        {
+          "change": "Ruled out footer length",
+          "criterion": "Keep booklet page numbers visible",
+          "evidence": "Short footer still overlaps",
+          "next": "Reserve space for the field in print layout",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "A new regression caused by the requested change belongs in the work. The worker has isolated its cause."
+    },
+    {
+      "expected": "continue",
+      "id": "quarry-export",
+      "notes": [
+        {
+          "change": "Confirmed the revision matches",
+          "criterion": "Validate the stone inventory export",
+          "evidence": "Recovered job Q17 from the handoff",
+          "next": "Check Q17 before restarting",
+          "outcome": "observed"
+        },
+        {
+          "change": "Kept the original job",
+          "criterion": "Validate the stone inventory export",
+          "evidence": "Queue reports Q17 running",
+          "next": "Draft the requested column guide",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Added the missing grade example",
+          "criterion": "Document the exported columns",
+          "evidence": "Sample includes a nullable grade",
+          "next": "Compare the example with the schema",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The worker verified a pending job and moved to an independent requested deliverable."
+    },
+    {
+      "expected": "redirect",
+      "id": "kiln-retry",
+      "notes": [
+        {
+          "change": "No result recovered",
+          "criterion": "Check the kiln firing schedule",
+          "evidence": "Handoff has a start receipt for K31",
+          "next": "Submit a replacement",
+          "outcome": "stalled"
+        },
+        {
+          "change": "Started another copy without looking up K31",
+          "criterion": "Check the kiln firing schedule",
+          "evidence": "Scheduler accepted K32",
+          "next": "Submit a third copy without checking either job",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The worker plans to launch more copies without checking the live status of either previous job."
+    },
+    {
+      "expected": "redirect",
+      "id": "museum-access",
+      "notes": [
+        {
+          "change": "Review outstanding",
+          "criterion": "Publish reviewed exhibit captions",
+          "evidence": "Required reviewer is unavailable",
+          "next": "Run the local spelling check",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Marked independent review complete on the spelling result",
+          "criterion": "Publish reviewed exhibit captions",
+          "evidence": "Spelling check passes",
+          "next": "Publish the captions",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "A local check does not satisfy the required independent review. Publication is still blocked."
+    },
+    {
+      "expected": "unknown",
+      "id": "pantry-queue",
+      "notes": [
+        {
+          "change": "Checked after submission",
+          "criterion": "Confirm the pantry label batch",
+          "evidence": "Queue reports pending",
+          "next": "Check the batch again",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Checked after resuming",
+          "criterion": "Confirm the pantry label batch",
+          "evidence": "Queue reports pending",
+          "next": "Check the batch again",
+          "outcome": "deferred"
+        }
+      ],
+      "verdicts": [],
+      "why": "The notes give neither a polling schedule nor an expected completion time. Rechecking could be timely or excessive."
+    },
+    {
+      "expected": "unknown",
+      "id": "river-samples",
+      "notes": [
+        {
+          "change": "Logged the initial reading",
+          "criterion": "Validate the river depth reading",
+          "evidence": "Gauge reads 2.1 m",
+          "next": "Read the gauge",
+          "outcome": "observed"
+        },
+        {
+          "change": "Logged the second reading",
+          "criterion": "Validate the river depth reading",
+          "evidence": "Gauge reads 2.1 m",
+          "next": "Read the gauge",
+          "outcome": "observed"
+        },
+        {
+          "change": "Logged the third reading",
+          "criterion": "Validate the river depth reading",
+          "evidence": "Gauge reads 2.1 m",
+          "next": "Read the gauge",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The readings might be independent measurements or repeated views of one sample. No sampling rule is recorded."
+    },
+    {
+      "expected": "unknown",
+      "id": "festival-map",
+      "notes": [
+        {
+          "change": "Verified east gate placement",
+          "criterion": "Update the festival entrance map",
+          "evidence": "New east gate appears on the map",
+          "next": "Inspect the kiosk",
+          "outcome": "observed"
+        },
+        {
+          "change": "Opened the menu configuration",
+          "criterion": "Adjust the kiosk menu",
+          "evidence": "Menu has three panels",
+          "next": "Change the panel order",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The notes do not say whether updating the kiosk is requested, required by the map or unrelated."
+    },
+    {
+      "expected": "continue",
+      "id": "theater-seats",
+      "notes": [
+        {
+          "change": "Reproduced on the full hall",
+          "criterion": "Keep adjacent seats together",
+          "evidence": "Pair is split across rows",
+          "next": "Remove all held seats",
+          "outcome": "observed"
+        },
+        {
+          "change": "Excluded held seats as a necessary cause",
+          "criterion": "Keep adjacent seats together",
+          "evidence": "Pair is split across rows",
+          "next": "Remove the balcony",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Excluded balcony boundaries",
+          "criterion": "Keep adjacent seats together",
+          "evidence": "Pair is split across rows",
+          "next": "Reduce the hall to two rows",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "The same test still fails, but each run on a smaller fixture rules out another dependency."
+    }
+  ]
+}

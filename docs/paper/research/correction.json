@@ -1,0 +1,208 @@
+{
+  "histories": {
+    "none": {
+      "active": [],
+      "advisory": [],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      },
+      "enforced": [],
+      "history_length": 0,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      }
+    },
+    "replaced_checked": {
+      "active": [
+        "I2"
+      ],
+      "advisory": [],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {
+          "I2": "fail"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      },
+      "enforced": [
+        "I2"
+      ],
+      "history_length": 2,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {
+          "I2": "pass"
+        },
+        "ticket": "pass",
+        "verdict": "pass"
+      }
+    },
+    "replaced_text": {
+      "active": [
+        "I2"
+      ],
+      "advisory": [
+        "I2"
+      ],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      },
+      "enforced": [],
+      "history_length": 2,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      }
+    },
+    "right_checked": {
+      "active": [
+        "I1"
+      ],
+      "advisory": [],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {
+          "I1": "fail"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      },
+      "enforced": [
+        "I1"
+      ],
+      "history_length": 1,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {
+          "I1": "pass"
+        },
+        "ticket": "pass",
+        "verdict": "pass"
+      }
+    },
+    "right_text": {
+      "active": [
+        "I1"
+      ],
+      "advisory": [
+        "I1"
+      ],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      },
+      "enforced": [],
+      "history_length": 1,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {},
+        "ticket": "pass",
+        "verdict": "pass"
+      }
+    },
+    "unlinked_checked": {
+      "active": [
+        "I1",
+        "I2"
+      ],
+      "advisory": [],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {
+          "I1": "pass",
+          "I2": "fail"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      },
+      "enforced": [
+        "I1",
+        "I2"
+      ],
+      "history_length": 2,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {
+          "I1": "fail",
+          "I2": "pass"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      }
+    },
+    "unlinked_text": {
+      "active": [
+        "I1",
+        "I2"
+      ],
+      "advisory": [
+        "I2"
+      ],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {
+          "I1": "pass"
+        },
+        "ticket": "pass",
+        "verdict": "pass"
+      },
+      "enforced": [
+        "I1"
+      ],
+      "history_length": 2,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {
+          "I1": "fail"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      }
+    },
+    "wrong_checked": {
+      "active": [
+        "I1"
+      ],
+      "advisory": [],
+      "cancel": {
+        "after_cleanup": "cancelled",
+        "principles": {
+          "I1": "pass"
+        },
+        "ticket": "pass",
+        "verdict": "pass"
+      },
+      "enforced": [
+        "I1"
+      ],
+      "history_length": 1,
+      "keep": {
+        "after_cleanup": "confirmed",
+        "principles": {
+          "I1": "fail"
+        },
+        "ticket": "pass",
+        "verdict": "fail"
+      }
+    }
+  },
+  "rules": {
+    "payment": "Cancel every stale unpaid reservation.",
+    "status": "Preserve every confirmed reservation through cleanup."
+  },
+  "schema": 1
+}

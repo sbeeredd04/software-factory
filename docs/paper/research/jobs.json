@@ -1,0 +1,32 @@
+{
+  "after": {
+    "clean": true,
+    "compact_mentions": [
+      "job-wait",
+      "job-error"
+    ],
+    "history_jobs": 3,
+    "receipts": 5,
+    "reported_exits": {
+      "job-error": 7,
+      "job-ok": 0
+    },
+    "starts_without_exit": 1,
+    "unknown_liveness": true
+  },
+  "before": {
+    "clean": true,
+    "compact_mentions": [],
+    "history_jobs": 0,
+    "receipts": 0,
+    "reported_exits": {},
+    "starts_without_exit": 0,
+    "unknown_liveness": false
+  },
+  "claim_verdict_and_revision_unchanged": true,
+  "duplicates_ignored": 1,
+  "ignored_log_retained": true,
+  "log_text_in_record_or_hook": false,
+  "schema": 1,
+  "submissions": 6
+}

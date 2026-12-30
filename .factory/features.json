@@ -1,0 +1,661 @@
+{
+  "features": {
+    "audit": {
+      "files": [
+        "plugins/factory/factory_cli/audit.py",
+        "plugins/factory/factory_cli/audit_chunks.py",
+        "plugins/factory/factory_cli/audit_cite.py",
+        "plugins/factory/factory_cli/audit_cli.py",
+        "plugins/factory/factory_cli/audit_comments.py",
+        "plugins/factory/factory_cli/audit_dead.py",
+        "plugins/factory/factory_cli/audit_dead_js.py",
+        "plugins/factory/factory_cli/audit_guide.py",
+        "plugins/factory/factory_cli/audit_harness.py",
+        "plugins/factory/factory_cli/audit_refs.py",
+        "plugins/factory/factory_cli/audit_report.py",
+        "plugins/factory/factory_cli/audit_scope.py",
+        "plugins/factory/factory_cli/audit_setup.py",
+        "plugins/factory/factory_cli/audit_verify.py",
+        "plugins/factory/skills/audit",
+        "tests/test_audit.py"
+      ],
+      "history": [],
+      "reads": [
+        "checks.config",
+        "profile.recipe"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_audit.py::test_harness_names_keys_and_never_values tests/test_audit.py::test_save_rejects_a_finding_that_skips_its_citation"
+      ],
+      "title": "Collect repository facts and validate cited findings",
+      "updated": "2026-12-30T15:34:17Z",
+      "writes": [
+        "audit.report"
+      ]
+    },
+    "bugs": {
+      "files": [
+        "plugins/factory-bugs/skills/report"
+      ],
+      "history": [],
+      "reads": [
+        "checks.config"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B scripts/skill_lint.py plugins/factory-bugs"
+      ],
+      "title": "Reproduce a reported bug and prepare an issue",
+      "updated": "2026-12-30T15:34:17Z",
+      "writes": [
+        "intent.log"
+      ]
+    },
+    "checks": {
+      "files": [
+        "plugins/factory/defaults.toml",
+        "plugins/factory/factory_cli/config.py",
+        "plugins/factory/factory_cli/facts.py",
+        "plugins/factory/factory_cli/override_checks.py",
+        "plugins/factory/factory_cli/profile.py",
+        "plugins/factory/factory_cli/prove_tree.py",
+        "tests/test_config_set_checks.py",
+        "tests/test_profile.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_config_set_checks.py::test_effective_config_sees_the_checks tests/test_profile.py::test_prove_writes_a_recipe_with_input_hashes_that_tomllib_reads"
+      ],
+      "title": "Discover commands, configure project checks and prove a recipe",
+      "updated": "2026-12-30T15:34:12Z",
+      "writes": [
+        "checks.config",
+        "profile.recipe"
+      ]
+    },
+    "design": {
+      "files": [
+        "plugins/factory-design/references",
+        "plugins/factory-design/skills/design",
+        "plugins/factory-design/skills/pattern-judgment",
+        "plugins/factory-design/skills/refactor",
+        "plugins/factory-design/skills/smell-audit",
+        "plugins/factory-design/skills/unslop"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B scripts/skill_lint.py plugins/factory-design"
+      ],
+      "title": "Diagnose structural problems and clean up tested code",
+      "updated": "2026-12-30T15:34:17Z",
+      "writes": []
+    },
+    "features": {
+      "files": [
+        "FEATURES.md",
+        "plugins/factory/factory_cli/feature_select.py",
+        "plugins/factory/factory_cli/features.py",
+        "tests/test_feature_reach.py",
+        "tests/test_self_map.py",
+        "tests/test_feature_batch.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py tests/test_feature_batch.py"
+      ],
+      "title": "Select downstream checks and find overlapping work",
+      "updated": "2026-12-30T17:44:41Z",
+      "writes": [
+        "feature.selection"
+      ]
+    },
+    "guard": {
+      "files": [
+        "plugins/factory/factory_cli/follow.py",
+        "plugins/factory/factory_cli/guard.py",
+        "plugins/factory/factory_cli/guard_unattended.py",
+        "plugins/factory/factory_cli/protect.py",
+        "plugins/factory/factory_cli/shell.py",
+        "plugins/factory/hooks/hooks.json",
+        "tests/test_features.py",
+        "tests/test_guard.py"
+      ],
+      "history": [],
+      "reads": [
+        "examples.lock",
+        "autopilot.sessions"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_guard.py::test_write_to_lock_denied tests/test_features.py::test_the_guard_protects_the_map"
+      ],
+      "title": "Protect state, frozen examples and integration commands",
+      "updated": "2026-12-30T15:34:14Z",
+      "writes": []
+    },
+    "handoff": {
+      "files": [
+        "plugins/factory/factory_cli/assignment.py",
+        "plugins/factory/references/assignment.md",
+        "tests/test_assignment_continuity.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.claim",
+        "ticket.text",
+        "intent.log",
+        "progress.notes"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_inspection_distinguishes_missing_commitments_from_scope"
+      ],
+      "title": "Preserve commitments in private and portable assignments",
+      "updated": "2026-12-30T15:34:13Z",
+      "writes": [
+        "handoff.brief"
+      ]
+    },
+    "hosts": {
+      "files": [
+        ".claude-plugin/marketplace.json",
+        "INSTALL.md",
+        "docs/hosts",
+        "plugins/factory-bugs/.claude-plugin/plugin.json",
+        "plugins/factory-bugs/factory-module.json",
+        "plugins/factory-design/.claude-plugin/plugin.json",
+        "plugins/factory-design/factory-module.json",
+        "plugins/factory-ship/.claude-plugin/plugin.json",
+        "plugins/factory-ship/factory-module.json",
+        "plugins/factory/.claude-plugin/plugin.json",
+        "plugins/factory/factory-module.json",
+        "plugins/factory/factory_cli/modules.py",
+        "scripts/host_pack.py",
+        "tests/test_host_pack.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_list_matches_canonical_skills_and_check_only_reports_missing tests/test_host_pack.py::test_install_only_adds_portable_skills_and_repeat_is_read_only"
+      ],
+      "title": "Check plugin manifests and install portable skill entries",
+      "updated": "2026-12-30T15:34:12Z",
+      "writes": [
+        "host.skills"
+      ]
+    },
+    "improve": {
+      "files": [
+        "plugins/factory/factory_cli/improve.py",
+        "plugins/factory/factory_cli/improvement_trial.py",
+        "plugins/factory/skills/improve",
+        "scripts/priority_evidence.py",
+        "tests/test_improve.py",
+        "tests/test_improvement_trial.py",
+        "tests/test_priority_comparison.py"
+      ],
+      "history": [],
+      "reads": [
+        "intent.log",
+        "run.verdict",
+        "ticket.text"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve.py::test_followup_uses_evidence_in_the_latest_attempt tests/test_improvement_trial.py::test_named_retention_grid tests/test_priority_comparison.py"
+      ],
+      "title": "Compare failed checks and measure a paired trial",
+      "updated": "2026-12-30T15:34:18Z",
+      "writes": []
+    },
+    "intake": {
+      "files": [
+        "plugins/factory/factory_cli/example_files.py",
+        "plugins/factory/factory_cli/freeze_check.py",
+        "plugins/factory/factory_cli/plan_approval.py",
+        "plugins/factory/factory_cli/retire.py",
+        "plugins/factory/factory_cli/tickets.py",
+        "plugins/factory/skills/intake",
+        "plugins/factory/skills/loop/references/plan.md",
+        "tests/test_plan_approval.py",
+        "tests/test_tickets.py",
+        "tests/test_approval_resume.py"
+      ],
+      "history": [],
+      "reads": [
+        "ticket.text",
+        "intent.log"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds tests/test_approval_resume.py"
+      ],
+      "title": "Plan work, freeze acceptance examples and check approval",
+      "updated": "2026-12-30T17:49:14Z",
+      "writes": [
+        "examples.lock"
+      ]
+    },
+    "intent": {
+      "files": [
+        "plugins/factory/agents/stand-in.md",
+        "plugins/factory/factory_cli/assume.py",
+        "plugins/factory/factory_cli/intent.py",
+        "plugins/factory/factory_cli/principle_checks.py",
+        "plugins/factory/factory_cli/strike.py",
+        "plugins/factory/references/principles.md",
+        "plugins/factory/skills/principles",
+        "tests/test_intent.py",
+        "tests/test_principle_checks.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_intent.py::test_supersede_chain_leaves_only_latest_active tests/test_principle_checks.py::test_a_grep_check_is_proven_on_its_break"
+      ],
+      "title": "Record decisions, correct assumptions and prove principles",
+      "updated": "2026-12-30T15:34:13Z",
+      "writes": [
+        "intent.log",
+        "principle.checks"
+      ]
+    },
+    "kernel": {
+      "files": [
+        "plugins/factory/bin/factory",
+        "plugins/factory/bin/sstack",
+        "plugins/factory/factory_cli/__init__.py",
+        "plugins/factory/factory_cli/cli.py",
+        "plugins/factory/factory_cli/common.py",
+        "plugins/factory/factory_cli/context.py",
+        "tests/test_cli_session_flag.py",
+        "tests/test_common.py",
+        "tests/test_sstack_startup.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_cli_session_flag.py::test_every_command_accepts_session tests/test_common.py::test_atomic_write_failure_keeps_target_and_leaves_no_temp tests/test_sstack_startup.py"
+      ],
+      "title": "Resolve project state and dispatch both CLI entry points",
+      "updated": "2026-12-30T15:37:43Z",
+      "writes": [
+        "project.root"
+      ]
+    },
+    "land": {
+      "files": [
+        "plugins/factory/factory_cli/binding.py",
+        "plugins/factory/factory_cli/ending.py",
+        "plugins/factory/factory_cli/land.py",
+        "plugins/factory/factory_cli/land_approve.py",
+        "plugins/factory/factory_cli/say.py",
+        "plugins/factory/factory_cli/seal.py",
+        "plugins/factory/factory_cli/secret_paths.py",
+        "plugins/factory/factory_cli/trailers.py",
+        "plugins/factory/factory_cli/unmerged.py",
+        "tests/test_binding.py",
+        "tests/test_land.py",
+        "tests/test_git_reads.py",
+        "tests/test_seal_report_reuse.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.verdict",
+        "review.findings",
+        "director.grants",
+        "autopilot.sessions",
+        "feature.selection",
+        "examples.lock"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree tests/test_git_reads.py tests/test_seal_report_reuse.py"
+      ],
+      "title": "Bind a pass to the patch and check local integration",
+      "updated": "2026-12-30T17:44:41Z",
+      "writes": [
+        "run.landed"
+      ]
+    },
+    "maintenance": {
+      "files": [
+        ".github/workflows/ci.yml",
+        "docs/SKILL-STANDARD.md",
+        "docs/watch",
+        "scripts/check.sh",
+        "scripts/doc_check.py",
+        "scripts/skill_lint.py",
+        "scripts/watch.py",
+        "tests/test_modules.py",
+        "tests/test_skill_lint.py",
+        "tests/test_watch.py"
+      ],
+      "history": [],
+      "reads": [],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_watch.py::test_offline_and_unrecognised_options_never_fetch tests/test_skill_lint.py::test_clean_skill_passes tests/test_modules.py::test_clean_marketplace_has_no_problems"
+      ],
+      "title": "Review release metadata and check contributor tooling",
+      "updated": "2026-12-30T15:34:18Z",
+      "writes": []
+    },
+    "progress": {
+      "files": [
+        "plugins/factory/factory_cli/progress.py",
+        "plugins/factory/references/progress.md",
+        "scripts/observe_progress.py",
+        "tests/test_progress.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.claim",
+        "run.verdict"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_progress.py::test_observing_never_moves_the_run_or_stop_hook"
+      ],
+      "title": "Observe local evidence without advancing a run",
+      "updated": "2026-12-30T15:34:15Z",
+      "writes": [
+        "progress.notes"
+      ]
+    },
+    "pull-requests": {
+      "files": [
+        "plugins/factory/factory_cli/pr_tend.py",
+        "plugins/factory/factory_cli/remote.py",
+        "plugins/factory/skills/stack",
+        "tests/test_eval_stack_graders.py",
+        "tests/test_pr_tend.py",
+        "tests/test_remote_freshness.py"
+      ],
+      "history": [],
+      "reads": [
+        "director.grants"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_eval_stack_graders.py tests/test_pr_tend.py::test_a_green_pull_request_at_merge_ready_stays_skipped tests/test_remote_freshness.py"
+      ],
+      "title": "Stack branches and check remote pull request state",
+      "updated": "2026-12-30T17:49:14Z",
+      "writes": [
+        "pr.state"
+      ]
+    },
+    "queue": {
+      "files": [
+        "plugins/factory/agents/ahead.md",
+        "plugins/factory/factory_cli/classify.py",
+        "plugins/factory/factory_cli/focus.py",
+        "plugins/factory/factory_cli/next.py",
+        "plugins/factory/factory_cli/next_step.py",
+        "plugins/factory/factory_cli/queue.py",
+        "plugins/factory/factory_cli/queue_local.py",
+        "plugins/factory/factory_cli/status_line.py",
+        "tests/test_queue_dependencies.py",
+        "tests/test_scope_graph.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.claim",
+        "pr.state"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_dependencies.py::test_ready_sibling_survives_an_interrupted_dependency tests/test_scope_graph.py"
+      ],
+      "title": "Select a focused ticket and check prerequisites",
+      "updated": "2026-12-30T15:34:14Z",
+      "writes": [
+        "queue.selection",
+        "ticket.text"
+      ]
+    },
+    "review": {
+      "files": [
+        "plugins/factory/agents/limits.md",
+        "plugins/factory/agents/reviewer.md",
+        "plugins/factory/factory_cli/findings.py",
+        "plugins/factory/factory_cli/review.py",
+        "tests/test_review.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.verdict"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal"
+      ],
+      "title": "Reproduce and settle findings on a reviewed revision",
+      "updated": "2026-12-30T15:34:16Z",
+      "writes": [
+        "review.findings"
+      ]
+    },
+    "runs": {
+      "files": [
+        "plugins/factory/factory_cli/claims.py",
+        "plugins/factory/factory_cli/recovery.py",
+        "plugins/factory/factory_cli/runs.py",
+        "plugins/factory/references/recovery.md",
+        "tests/test_claim_recovery.py",
+        "tests/test_run_job.py"
+      ],
+      "history": [],
+      "reads": [
+        "project.root"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_run_job.py::test_receipts_are_idempotent_and_only_append_history tests/test_claim_recovery.py::test_owner_session_and_existing_lock_are_required"
+      ],
+      "title": "Own runs, recover leases and track background jobs",
+      "updated": "2026-12-30T15:34:14Z",
+      "writes": [
+        "run.claim",
+        "run.jobs"
+      ]
+    },
+    "setup": {
+      "files": [
+        "plugins/factory/factory_cli/diagnose.py",
+        "plugins/factory/factory_cli/settings.py",
+        "plugins/factory/factory_cli/setup.py",
+        "plugins/factory/factory_cli/setup_commit.py",
+        "plugins/factory/skills/help",
+        "plugins/factory/skills/setup",
+        "tests/test_portable_profile.py"
+      ],
+      "history": [],
+      "reads": [
+        "project.root"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_portable_setup_repair_resume_and_fresh_checkout"
+      ],
+      "title": "Set up, repair and diagnose project settings",
+      "updated": "2026-12-30T15:34:12Z",
+      "writes": [
+        "installed.json"
+      ]
+    },
+    "ship": {
+      "files": [
+        "plugins/factory-ship/bin/factory-ship-report",
+        "plugins/factory-ship/skills/check",
+        "tests/test_module_ship.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.verdict",
+        "examples.lock",
+        "pr.state"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_module_ship.py::test_clean_bundle_ships tests/test_module_ship.py::test_each_failing_condition_holds"
+      ],
+      "title": "Judge a release evidence bundle",
+      "updated": "2026-12-30T15:34:17Z",
+      "writes": [
+        "ship.verdict"
+      ]
+    },
+    "start": {
+      "files": [
+        "plugins/factory/factory_cli/begin.py",
+        "plugins/factory/factory_cli/distinguish.py",
+        "plugins/factory/factory_cli/lanes.py",
+        "plugins/factory/references/decision.md",
+        "plugins/factory/references/design.md",
+        "plugins/factory/references/distinguish.json",
+        "plugins/factory/references/distinguish.md",
+        "plugins/factory/skills/start",
+        "tests/test_begin_lane.py",
+        "tests/test_distinguish.py",
+        "tests/test_limits.py",
+        "tests/test_second_reader.py"
+      ],
+      "history": [],
+      "reads": [
+        "installed.json",
+        "queue.selection",
+        "intent.log"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_lane.py tests/test_distinguish.py::test_retry_needs_a_later_observation_and_no_project_state tests/test_second_reader.py tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal"
+      ],
+      "title": "Clarify outcomes, compare models and open a lane",
+      "updated": "2026-12-30T16:07:24Z",
+      "writes": [
+        "ticket.text"
+      ]
+    },
+    "status": {
+      "files": [
+        "docs/DEVELOPER.md",
+        "plugins/factory/factory_cli/project.py",
+        "plugins/factory/factory_cli/work_status.py",
+        "plugins/factory/factory_cli/workspace.py",
+        "tests/test_work_status.py",
+        "tests/test_workspace_files.py"
+      ],
+      "history": [],
+      "reads": [
+        "installed.json",
+        "host.skills",
+        "run.claim",
+        "run.jobs",
+        "run.verdict",
+        "queue.selection",
+        "handoff.brief",
+        "progress.notes"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_inventory_separates_claim_from_scheduling tests/test_workspace_files.py::test_no_setup_no_changes_and_no_hook_side_effects"
+      ],
+      "title": "Inspect ownership, ticket selection and Git visibility",
+      "updated": "2026-12-30T15:34:13Z",
+      "writes": []
+    },
+    "unattended": {
+      "files": [
+        "plugins/factory/factory_cli/ask.py",
+        "plugins/factory/factory_cli/authority.py",
+        "plugins/factory/factory_cli/autopilot.py",
+        "plugins/factory/factory_cli/continuation.py",
+        "plugins/factory/factory_cli/director.py",
+        "plugins/factory/factory_cli/fuel.py",
+        "plugins/factory/factory_cli/preflight.py",
+        "plugins/factory/factory_cli/resume.py",
+        "plugins/factory/factory_cli/stop.py",
+        "plugins/factory/factory_cli/stop_hook.py",
+        "plugins/factory/factory_cli/waker.py",
+        "plugins/factory/hooks/hooks.json",
+        "tests/test_authority.py",
+        "tests/test_stop_continue.py"
+      ],
+      "history": [],
+      "reads": [
+        "run.claim",
+        "run.jobs",
+        "queue.selection",
+        "director.grants"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_authority.py::test_merge_is_allowed_attended_and_refused_unattended_by_default tests/test_stop_continue.py::test_an_owned_build_run_blocks_and_names_the_run"
+      ],
+      "title": "Check grants and budgets, checkpoint and resume work",
+      "updated": "2026-12-30T15:34:15Z",
+      "writes": [
+        "autopilot.sessions"
+      ]
+    },
+    "verify": {
+      "files": [
+        "plugins/factory/agents/verifier.md",
+        "plugins/factory/factory_cli/code_rows.py",
+        "plugins/factory/factory_cli/failing_units.py",
+        "plugins/factory/factory_cli/fair_base.py",
+        "plugins/factory/factory_cli/ignored.py",
+        "plugins/factory/factory_cli/leftovers.py",
+        "plugins/factory/factory_cli/overturned.py",
+        "plugins/factory/factory_cli/planted.py",
+        "plugins/factory/factory_cli/proof.py",
+        "plugins/factory/factory_cli/quick_suite.py",
+        "plugins/factory/factory_cli/regress.py",
+        "plugins/factory/factory_cli/tally.py",
+        "plugins/factory/factory_cli/tier.py",
+        "plugins/factory/factory_cli/untracked.py",
+        "plugins/factory/factory_cli/verify_brief.py",
+        "plugins/factory/factory_cli/verify_examples.py",
+        "plugins/factory/factory_cli/verify_judge.py",
+        "plugins/factory/factory_cli/verify_run.py",
+        "plugins/factory/factory_cli/verify_scope.py",
+        "plugins/factory/factory_cli/verify_shell.py",
+        "plugins/factory/skills/loop",
+        "tests/test_feature_chain.py",
+        "tests/test_lean.py",
+        "tests/test_limits.py",
+        "tests/test_protected_approval.py"
+      ],
+      "history": [],
+      "reads": [
+        "examples.lock",
+        "feature.selection",
+        "profile.recipe",
+        "checks.config",
+        "principle.checks"
+      ],
+      "status": "verified",
+      "tests": [
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal"
+      ],
+      "title": "Check a patch against its base, examples and related tests",
+      "updated": "2026-12-30T16:07:26Z",
+      "writes": [
+        "run.verdict"
+      ]
+    }
+  },
+  "schema": 1
+}

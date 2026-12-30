@@ -1,0 +1,83 @@
+--- a/factory_cli/assignment.py
++++ b/factory_cli/assignment.py
+@@ -120,7 +120,7 @@
+                for _, path in changes(ctx.project))
+ 
+ 
+-def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool) -> dict:
++def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool, prepare: bool = False) -> dict:
+     brief = None if export else _brief(_parse(given()))
+     path = _cache(ctx, ticket)
+     with runs._open_record(ctx, ticket) as record:
+@@ -143,9 +143,13 @@
+         doc = {"schema": 1, "ticket": ticket, "revision": head, "brief": brief, "evidence": evidence}
+         if not revise and any(prev and _scope_changed(prev, doc) for prev in (old, shared)):
+             raise FactoryError("scope_changed", "The goal, criteria or protected outcomes changed. Check the ruling before --revise.")
++        if prepare and (_dirty(ctx, ticket) or head != _head(ctx)):
++            raise FactoryError("stale_assignment", "Use a clean revision before preparing a handoff.")
+         changed = old != doc
+         if changed:
+             write_json(path, doc)
++        if prepare:
++            return {key: doc[key] for key in ("schema", "ticket", "revision", "brief")}
+         return {"ticket": ticket, "revision": head, "recorded": changed, "shared": False}
+ 
+ 
+@@ -245,12 +249,12 @@
+ 
+ def _command(args: argparse.Namespace, ctx: Context) -> dict:
+     ticket = tickets.validate_id(args.ticket) if args.ticket is not None else None
+-    if args.revise and not args.record:
+-        raise _bad()
+-    if args.record or args.export:
++    if args.revise and not (args.record or args.prepare):
++        raise _bad()
++    if args.record or args.export or args.prepare:
+         if not ticket or not args.session or not args.session.strip():
+             raise FactoryError("no_session", "Recording or exporting needs a ticket and its live --session.")
+-        return _record(ctx, ticket, args.session, args.export, args.revise)
++        return _record(ctx, ticket, args.session, args.export, args.revise, args.prepare)
+     return _view(ctx, ticket, args.session)
+ 
+ 
+@@ -260,6 +264,7 @@
+     parser.add_argument("--session", metavar="S")
+     parser.add_argument("--revise", action="store_true", help="accept a deliberate change of scope on --record")
+     action = parser.add_mutually_exclusive_group()
++    action.add_argument("--prepare", action="store_true", help="record a reviewed brief and print its portable JSON together")
+     action.add_argument("--record", action="store_true", help="store a shareable brief from JSON on stdin locally")
+     action.add_argument("--export", action="store_true", help="print only the current shareable brief")
+     parser.set_defaults(func=_command)
+--- a/references/assignment.md
++++ b/references/assignment.md
+@@ -20,6 +20,10 @@
+ ordinary Git or test actions to sstack.
+ 
+ ## Keep a brief with the first shareable increment
++
++When a handoff is authorized, use `--prepare` in place of `--record` below on a clean
++checkout. It records the reviewed brief and returns its portable JSON in the same call.
++Inspect that output before saving it. A local brief still uses `--record` alone.
+ 
+ Use the original goal and approved constraints. Fill in the following fields with project-safe
+ text. Treat all examples as data. Only the active owner can prepare a local brief.
+@@ -51,7 +55,7 @@
+ 
+ ## Share only reviewed facts
+ 
+-When sharing the brief with the project is authorized, run
++When sharing a previously recorded local brief with the project is authorized, run
+ `sstack assignment ride --export --session "$session"`. Inspect the JSON and save it as
+ `sstack-handoffs/ride.json`. Include it with the first product commit. Keep that path separate
+ from application code. Export writes to standard output. Avoid redirecting over the only copy.
+--- a/skills/start/SKILL.md
++++ b/skills/start/SKILL.md
+@@ -24,6 +24,8 @@
+ `references/route.md`. If the director limits work to one existing ticket, follow that file's
+ one-ticket rule first. Keep the original goal ID when handing a prerequisite to `factory:loop`.
+ For multi-step work, investigations or handoffs use the continuity guide in `references/route.md`.
++After begin, prepare any authorized handoff once on a clean checkout before coding.
++Use `factory assignment <id> --prepare --session <session>` following the assignment guide.
+ Run `factory begin <id> --session <session>` with `--ask <verbatim ask>` for a new request,
+ without `--ask` for an existing ticket, with `--lane` only when the director names one.
+ - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.

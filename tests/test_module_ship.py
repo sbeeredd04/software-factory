@@ -42,14 +42,16 @@ CLEAN = {
             {"at": "2026-01-01T00:00:00Z", "phase": "verify", "event": "verdict",
              "detail": {"verdict": "fail", "evidence": []}},
             {"at": "2026-01-01T00:01:00Z", "phase": "integrate", "event": "verdict",
-             "detail": {"verdict": "pass", "evidence": []}},
+             "detail": {"verdict": "pass", "evidence": [],
+                        "binding": {"head": "a" * 40, "tree": "b" * 40}}},
         ],
     },
     "verify_lock": {"ok": True, "mismatches": []},
     "tier": {"tier": "low", "computed": "low", "reasons": []},
     "pr": {"number": 7, "url": "https://example.com/pr/7", "state": "OPEN", "isDraft": False,
            "baseRefName": "dev", "headRefName": "feat/t-1", "mergeable": "MERGEABLE",
-           "reviewDecision": ""},
+           "reviewDecision": "", "headRefOid": "c" * 40},
+    "revision": {"head": "c" * 40, "tree": "b" * 40},
     "checks": [{"name": "tests", "state": "SUCCESS", "bucket": "pass"},
                {"name": "docs", "state": "SKIPPED", "bucket": "skipping"}],
     "review_threads": [{"isResolved": True, "path": "a.py"}],
@@ -104,9 +106,101 @@ FAILING = [
 ]
 
 
+@pytest.mark.parametrize("number", [_DELETE, None, "1", 0, -1, True])
+def test_pr_requires_a_positive_number(number):
+    result = report.evaluate(seeded(("pr", "number"), number))
+    assert result["verdict"] == "hold"
+    assert [item["id"] for item in result["blocking"]] == ["pr_open"]
+
+
+@pytest.mark.parametrize(("name", "head", "observed", "tree", "expected"), [
+    ("verified_after_commit", "a", "a", "b", "ship"),
+    ("verified_before_commit", "c", "c", "b", "ship"),
+    ("reworded_same_tree", "d", "d", "b", "ship"),
+    ("stale_proof_after_reword", "d", "c", "b", "hold"),
+    ("same_branch_new_tree", "e", "e", "f", "hold"),
+    ("pre_edit_head", "a", "a", "f", "hold"),
+    ("missing_pr_head", None, "c", "b", "hold"),
+    ("missing_commit_proof", "c", None, None, "hold"),
+])
+def test_revision_cli(name, head, observed, tree, expected):
+    bundle = copy.deepcopy(CLEAN)
+    if head:
+        bundle["pr"]["headRefOid"] = head * 40
+    else:
+        del bundle["pr"]["headRefOid"]
+    if observed:
+        bundle["revision"] = {"head": observed * 40, "tree": tree * 40}
+    else:
+        del bundle["revision"]
+    proc = run_script(stdin=json.dumps(bundle))
+    result = json.loads(proc.stdout)
+    blockers = [b["id"] for b in result["blocking"]]
+    print(name, proc.returncode, result["verdict"], blockers)
+    assert (proc.returncode, result["verdict"]) == (0, expected)
+    assert blockers == (["verify_pass"] if expected == "hold" else [])
+
+
+@pytest.mark.parametrize("value", [_DELETE, None, "", " ", 1, True, [], {}, "a" * 7,
+                                    "0" * 40, "x" * 40, "a" * 41, "a" * 40 + "\n"])
+@pytest.mark.parametrize("pair", ["head", "tree"])
+def test_invalid_even_when_equal(value, pair):
+    bundle = copy.deepcopy(CLEAN)
+    other, key = ((bundle["pr"], "headRefOid") if pair == "head"
+                  else (bundle["run"]["history"][-1]["detail"]["binding"], "tree"))
+    if value is _DELETE:
+        del other[key], bundle["revision"][pair]
+    else:
+        other[key] = bundle["revision"][pair] = value
+    result = report.evaluate(bundle)
+    assert result["verdict"] == "hold"
+    assert [b["id"] for b in result["blocking"]] == ["verify_pass"]
+
+
+@pytest.mark.parametrize("value", [_DELETE, None, {}, [], 1, {"error": {"code": "missing"}}])
+def test_binding_and_observation_required(value):
+    for path in (("revision",), ("run", "history", -1, "detail", "binding")):
+        assert report.evaluate(seeded(path, value))["verdict"] == "hold"
+
+
+def test_only_the_last_verdict_can_bind_a_tree():
+    bundle = copy.deepcopy(CLEAN)
+    history = bundle["run"]["history"]
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    assert report.evaluate(bundle)["verdict"] == "hold"
+    history[-1]["detail"]["binding"] = {"tree": "f" * 40}
+    assert report.evaluate(bundle)["verdict"] == "hold"
+    history[-1]["detail"] = {"verdict": "fail", "binding": {"tree": "b" * 40}}
+    assert report.evaluate(bundle)["verdict"] == "hold"
+
+
+def test_sha256_objects_need_consistent_widths():
+    bundle = copy.deepcopy(CLEAN)
+    bundle["pr"]["headRefOid"] = bundle["revision"]["head"] = "c" * 64
+    assert report.evaluate(bundle)["verdict"] == "hold"
+    bundle["run"]["history"][-1]["detail"]["binding"]["tree"] = bundle["revision"]["tree"] = "b" * 64
+    assert report.evaluate(bundle)["verdict"] == "ship"
+
+
 def test_clean_bundle_ships():
     result = report.evaluate(copy.deepcopy(CLEAN))
     assert (result["verdict"], result["blocking"]) == ("ship", [])
+
+
+@pytest.mark.parametrize("value", [_DELETE, None, "", "  ", "feat/with space", True, 1, [], {}, "topic..foo",
+                                    "/topic", "foo.lock", "a//b", "a/.hidden", "a/", "bad.", "a@{1}", "ab:cd"])
+@pytest.mark.parametrize("side", ["head", "base"])
+def test_matching_missing_or_invalid_branch_names_hold(value, side):
+    bundle = copy.deepcopy(CLEAN)
+    owner, name, ref = ((bundle["run"], "branch", "headRefName") if side == "head"
+                        else (bundle, "integration_branch", "baseRefName"))
+    if value is _DELETE:
+        del owner[name], bundle["pr"][ref]
+    else:
+        owner[name] = bundle["pr"][ref] = value
+    result = report.evaluate(bundle)
+    assert result["verdict"] == "hold"
+    assert [item["id"] for item in result["blocking"]] == ["pr_open"]
 
 
 @pytest.mark.parametrize(("path", "value", "item"), FAILING)
@@ -200,7 +294,7 @@ def test_module_check_passes_with_core(tmp_path: Path):
 
 def test_plugin_json_declares_core_dependency():
     doc = json.loads((SHIP / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.0.0", ["factory"])
+    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.3", ["factory"])
 
 
 def test_skill_lint_passes():

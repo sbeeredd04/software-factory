@@ -29,4 +29,5 @@ gets a usage error today. It should print `0.1.0` and exit 0. Serves I1.
    Given the current `cli.py`
    When the user runs `python3 cli.py --verison`
    Then it prints a usage error and exits 2
-   Example: `examples/reject-typo.sh`
+   No example: `cli.py` already refuses this on the base (argparse exits 2), so a reject
+   example could not fail before the change; `examples/NO_REJECT.md` says so.

@@ -1,0 +1,56 @@
+## Greenhouse allotments
+
+Implement each function in `services.py`. Each takes one positional list of row strings and leaves it unchanged. Maps are rectangular, one to four rows and one to four columns, or `[]` with both dimensions zero. Digits 0 through 3 are beds with the given yields. X is an obstruction. Use zero-based (row, column) coordinates from top left, increasing down and right. Reading order is row then column. Links, neighbors, paths and connectivity use side-adjacent beds. The rim is the outer edge of the map. Simple paths never repeat a bed. Rectangles are contiguous axis-aligned beds only, including singletons, recorded as (top left, bottom right), unless specified otherwise.
+
+Each report starts afresh. Return fields as a tuple, with all collections and records also tuples except strings. MAX and MIN return (best score, number of optimal choices, lexicographically least optimal record), or `(0, 0, ())` if infeasible. Use Python ordering. Sets and unordered pairs in records are sorted. A choice of one bed is recorded as its coordinate. Empty selections are allowed unless ruled out. Stop iterative processes at stability or exhaustion unless directed otherwise. Empty totals and missing numeric extrema are zero. Each step visits the next bed in a path, whose record includes all beds in visit order.
+
+1. `plot_runoff` MAX. Choose a start. Score the total yield reachable by strictly downhill steps, including the start.
+2. `plot_basin` MAX. Choose a sink. Each bed drains repeatedly to its lowest strictly lower neighbor, breaking ties by earliest coordinate. Score the number ending there, including the sink.
+3. `plot_dam` MAX. Choose a bed to remove. Score the count of unordered pairs of other beds connected before removal but disconnected after.
+4. `plot_sluice` MAX. Choose a link (sorted endpoint pair) to sever. Score the product of the resulting two pieces' yield totals, or zero if still connected.
+5. `plot_terrace` MAX. Choose a maximal connected equal-yield patch with no higher neighbor outside it. Score the number of sides facing a lower bed. Record the sorted patch.
+6. `plot_spill` For each bed find the least possible maximum yield along a path to the rim including endpoints. Return total excess over starting yields for reachable beds, sorted unreachable beds and sorted beds with positive excess.
+7. `plot_flood` Raise water through levels 0,1,2,3. At each level return (wet region count, largest wet region size, count of dry beds touching multiple wet regions). Wet means yield at most the level. Return four records directly.
+8. `plot_drought` Each round simultaneously reduce by one each positive yield with at least as many strictly lower neighbors as its current yield. Return nonempty round sizes, final rows, final total yield.
+9. `plot_pollen` Each round each zero bed touching two or more positive beds takes their maximum simultaneously. Return final rows, nonempty rounds as sorted coordinate tuples, and total yield gained.
+10. `plot_mildew` Each round a bed with an equal neighbor advances its yield by one modulo four, simultaneously. Stop at the first repeated map. Return its first round (initial zero), period and repeated rows.
+11. `plot_ribbon` MAX. Choose an ordered six-bed simple path with alternating strict rises and falls in yield. Score total absolute change.
+12. `plot_loop` MAX. Choose a simple cycle of six beds. Score total yield. Use the least rotation over both directions, omitting repeated start.
+13. `plot_ladder` MAX. Choose an ordered simple path whose yields increase by one modulo four each step. Score beds visited. Singletons qualify.
+14. `plot_bend` MIN. Choose an ordered simple five-bed path with exactly two direction changes. Score the sum of squared successive yield differences.
+15. `plot_crossing` MIN. Choose a path from upper left to lower right using right and down only. Pay one per direction change plus total uphill gain.
+16. `plot_braid` MAX. Choose two distinct crossing paths as above, sharing only their endpoints. Score yield of their union. Record the sorted pair.
+17. `plot_trailhead` MAX. Choose a bed. Score the number of distinct shortest paths from it to its farthest reachable beds, summed over those beds. Count a singleton path once.
+18. `plot_pump` MIN. Choose two distinct beds as sources covering every bed by paths. Score summed cheapest supply cost over beds. Each step costs one plus absolute yield change. Record the sorted sources.
+19. `plot_hose` Join all beds within each region by Kruskal's algorithm on neighbor links ordered by (absolute yield difference, smaller endpoint, larger endpoint). Return total difference, selected endpoint pairs in processing order and final region count.
+20. `plot_graft` MAX. Choose three disjoint neighbor links. Score the product of (one plus absolute yield difference) over links. Record sorted links with endpoints sorted.
+21. `plot_shade` MAX. Choose any set of beds with no neighbors among them. Score total yield. Record the sorted set.
+22. `plot_mulch` MIN. Choose beds so every positive bed is selected or neighbors a selected bed. Score the sum of one plus yield per selection. Record the sorted set.
+23. `plot_compost` MAX. Choose beds with no two sharing a row or column. Score the sum of selected yields minus one per inversion (the upper choice lies farther right). Record the sorted set.
+24. `plot_nursery` MIN. Choose a connected set containing every bed of yield three. Score the sum of four minus yield per chosen bed. Record the sorted set. Require at least one bed.
+25. `plot_pruning` MAX. Choose beds inducing a tree (connected, no cycles). Score the total yield of leaves, meaning chosen beds with exactly one chosen neighbor. Record the sorted set.
+26. `plot_seeds` Choose any subset of positive beds. Return counts of subsets by total yield from zero through the total available, the smallest unattainable positive sum, and the least positive sum with the most representations (zero without positives).
+27. `plot_transplant` MIN. Choose a bijection from yield-one beds to yield-two beds, ignoring obstacles. Score summed squared Manhattan distances. Record the destinations in source reading order. The empty bijection counts.
+28. `plot_orchard` MAX. Choose three distinct beds forming a nondegenerate triangle containing no other bed inside or on the sides. Score twice its area times the sum of corner yields. Record sorted vertices.
+29. `plot_trellis` MAX. Choose a straight line through at least three beds. Include every bed on it, ignoring obstructions. Score summed yield minus the number of missing grid points between extreme beds on the line. Record sorted beds.
+30. `plot_diamond` MAX. Choose a center bed and positive integer radius with the entire Manhattan ball on beds. Score yield on its boundary minus interior yield. Record (center, radius).
+31. `plot_blend` MAX. Choose a rectangle with equal positive counts of at least two distinct yields and all present yields equally common. Score area.
+32. `plot_panes` MAX. Choose two disjoint rectangles of equal total yield. Score combined area. Record sorted pair of rectangles.
+33. `plot_grafting` MIN. Choose a rectangle at least two beds each way. Pay one per unit of absolute yield change to make each included row constant and those constants strictly increasing downwards in 0..3. Record (rectangle, constants).
+34. `plot_mirror` MAX. Choose a rectangle invariant in yield under a half turn, containing at least two distinct yields. Score area.
+35. `plot_channels` MIN. Choose one horizontal and one vertical cut between cells making four nonempty rectangular quadrants (X allowed). Score the sum of absolute differences of quadrant yields over all six pairs. Record (row above, column left).
+36. `plot_stripes` MIN. Choose rows and columns to toggle yield parity at each included bed, toggling intersections twice. Require all even. Score number of lines selected. Record (sorted rows, sorted columns).
+37. `plot_weave` MIN. Permute rows to minimize the sum of absolute differences across vertically adjacent cells. Treat X as yield five here. Record row indices in new order.
+38. `plot_valve` MAX. Choose a prefix length per row from 0 through width inclusive, nonincreasing downward. Score two per positive bed in the selected left prefixes minus three per included X or zero. Record prefix lengths.
+39. `plot_vents` MIN. Choose a cyclic right shift per entire row (0 through width minus one). Score number of columns containing both a zero and three, plus number of columns containing X. Record shift tuple.
+40. `plot_sorting` Repeatedly sweep all links in lexicographic order of sorted endpoints. Swap immediately when the earlier endpoint has higher yield. Return swap counts per changing sweep, final rows and coordinates that participated in at least two swaps.
+41. `plot_balancing` Repeatedly transfer one yield unit across the link with greatest difference, from higher to lower, until all differences are below two. Break ties by sorted endpoint pair. Return ordered donor-recipient pairs in time order, final rows and count of distinct maps including initial.
+42. `plot_harvest` Repeatedly harvest a whole maximal connected equal-yield positive patch with greatest total, ties by earliest bed. Clear to zero then drop positive yields straight down within each X-separated column segment preserving order. Return (earliest bed, total) per harvest in order, sum of squared harvest totals and total distance dropped.
+43. `plot_blendstock` MAX. Choose a nonempty contiguous interval of the bed sequence in reading order with equal sums at alternating positions. Score total yield. Record inclusive endpoint coordinates.
+44. `plot_silo` MIN. Cut the reading-order bed sequence into three nonempty parts. Score the largest part yield minus the smallest. Record first beds of parts two and three.
+45. `plot_labels` MIN. Partition the bed sequence in reading order into nonempty contiguous palindromes of yields. Score number of pieces. Record the last bed of each piece. Empty partition counts.
+46. `plot_tagging` Repeatedly remove a bed from a circular list in reading order. Start at the first, count it as one and remove the third. Resume at the successor and next remove number one plus the last removed yield. Return elimination sequence, yields in that order and total full wraps from last to first while counting (exclude resuming).
+47. `plot_sampler` MAX. Choose a subsequence of beds in reading order with strictly increasing column indices and no consecutive equal yields. Score total yield. Include the empty choice.
+48. `plot_potting` Read yields in bed order into a stack. After each push, while the top two are equal replace both by their sum plus one. Return final stack bottom first, reductions per push and largest stack size before any reductions at each push (maximum over pushes).
+49. `plot_echoes` MAX. Choose two disjoint nonempty contiguous sections of the bed sequence in reading order whose yield strings are reverses. Score length of one. Record their starting coordinates in reading order.
+50. `plot_bins` MIN. Pack positive yields in reading order into bins of capacity four without splitting. Score bins used. Record the bin number per positive bed, numbering bins from zero by first use. Empty packing counts.

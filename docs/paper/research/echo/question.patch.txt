@@ -1,0 +1,13 @@
+diff --git a/plugins/factory/factory_cli/runs.py b/plugins/factory/factory_cli/runs.py
+index 4d49ca1..ea01caf 100644
+--- a/plugins/factory/factory_cli/runs.py
++++ b/plugins/factory/factory_cli/runs.py
+@@ -391,6 +391,8 @@ def _resume(record: dict, current: str, target: str, answer: str | None, max_att
+         if not answer.strip():
+             raise FactoryError("invalid_answer", "--answer must state what the director decided")
+         extra["answer"] = answer.strip()
++        if record.get("question"):
++            extra["answered_question"] = record["question"]
+     if max_attempts is not None:
+         extra["budget"] = {"max_attempts": _check_budget(max_attempts),
+                            "previous": record["budget"]["max_attempts"], "attempts_before": record["attempts"]}

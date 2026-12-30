@@ -1,0 +1,51 @@
+--- a/plugins/factory/factory_cli/verify_brief.py
++++ b/plugins/factory/factory_cli/verify_brief.py
+@@ -68,9 +68,7 @@
+             elif shares:
+                 who, over = f"{len(shares)} fresh factory:reviewer agents at the same time, each given its part ({', '.join(shares)})", "all are"
+             due.append(f"{who}; when {over} done, factory review {ticket} --session {session} (what blocks sends the run back to build,"
+-                       " all of it one repair). If no fresh reviewer can run, report the missing review. Do not submit"
+-                       " self-review or call factory review without independent findings or a completed review."
+-                       " Keep every required approval and open finding in force")
++                       " all of it one repair)")
+         due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
+                    f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
+                    " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")
+--- a/plugins/factory/skills/loop/SKILL.md
++++ b/plugins/factory/skills/loop/SKILL.md
+@@ -43,8 +43,7 @@
+ 3. **High, or `approval_required`.** `references/plan.md`; do not build. Park with one
+    question (`references/escalate.md`); the kernel refuses build until a person answers.
+ 4. **Verify's JSON**: read it whole, never through `head` or `tail`; `brief` leads.
+-   - `pass`: `reviewer` `advisory`: if unavailable, follow `references/verify.md` for a missing
+-     independent review. Otherwise first the fresh `factory:reviewer` agents `brief` names, all in
++   - `pass`: `reviewer` `advisory`: first the fresh `factory:reviewer` agents `brief` names, all in
+      one message, not in the background, each given the ticket id, branch, base sha and tier from
+      `factory run show <id>` and its part or `since`; then `factory review <id> --session <session>`
+      (what blocks returns the run to build). After the review, `limits` `advisory`: one
+--- a/plugins/factory/skills/loop/references/verify.md
++++ b/plugins/factory/skills/loop/references/verify.md
+@@ -4,10 +4,6 @@
+ again only after a change; each run reruns every check and a fail spends an attempt.
+ 
+ - `inconclusive` not empty: those checks failed on the base too; name each in the report.
+-- When the host cannot run a fresh reviewer, report the missing independent review. A
+-  self-check can find mistakes but cannot clear that gap. Without a review or findings
+-  to settle, leave `factory review` uncalled. Keep open findings and mandatory approvals
+-  blocking. Where independent review is required, hand off the version for review.
+ - `reviewer` `advisory`: before seal, one fresh `factory:reviewer` for each part in `review_parts`, all in one message, not in the
+   background, each given the ticket, branch, base sha, tier and its `part`. An empty list means one for the whole, given
+   `review_since` as `since` when that is not empty: an earlier review has read the rest. They read this checkout side by side, so
+--- a/plugins/factory/skills/start/SKILL.md
++++ b/plugins/factory/skills/start/SKILL.md
+@@ -81,9 +81,7 @@
+ when it changes code, a test of that code that passes before and after. On begin's branch:
+ `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets (unstage with
+ `git restore --staged`), commit, run `factory verify <id> --session <session>`, read all its JSON.
+-- Pass: for an `advisory` review the host cannot run, report it missing as `brief` says.
+-  Keep required approvals and open findings blocking. Otherwise, for an `advisory` review,
+-  first the fresh `factory:reviewer` agents `brief` names, all in one
++- Pass: if `reviewer` is `advisory`, first the fresh `factory:reviewer` agents `brief` names, all in one
+   message, each given the ticket id, branch, base sha and tier from `factory run show <id>` and its
+   part or `since`; then `factory review <id> --session <session>` (what blocks returns the run to
+   build). After the review, if `limits` is `advisory`, one `factory:limits` with the base

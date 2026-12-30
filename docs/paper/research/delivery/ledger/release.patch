@@ -1,0 +1,291 @@
+--- a/factory_cli/assignment.py
++++ b/factory_cli/assignment.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++from collections import Counter
+ import hashlib
+ import json
+ from pathlib import Path
+@@ -12,9 +13,11 @@
+ from factory_cli.common import Context, FactoryError, changes, given, write_json
+ 
+ PORTABLE = "sstack-handoffs"
+-REQUIRED = {"objective", "criteria", "remaining", "protected", "next"}
+-LISTS = {"criteria", "remaining", "protected", "completed", "constraints", "decisions",
+-         "hypotheses", "failed_attempts", "jobs", "questions"}
++SCOPE = {"objective", "criteria", "protected"}
++TASKS = {"remaining", "completed"}
++COMMITMENTS = {"constraints", "decisions", "jobs"}
++REQUIRED = SCOPE | {"remaining", "next"}
++LISTS = COMMITMENTS | TASKS | {"criteria", "protected", "hypotheses", "failed_attempts", "questions"}
+ LIMIT = 65536
+ 
+ 
+@@ -73,6 +76,11 @@
+     keys = {"schema", "ticket", "revision", "brief"}
+     if private:
+         keys.add("evidence")
++        if isinstance(doc, dict) and "reviewed_portable" in doc:
++            digest = doc["reviewed_portable"]
++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
++                raise _bad()
++            keys.add("reviewed_portable")
+     if (not isinstance(doc, dict) or set(doc) != keys
+             or type(doc["schema"]) is not int or doc["schema"] != 1 or doc["ticket"] != ticket
+             or not isinstance(doc["revision"], str) or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", doc["revision"])):
+@@ -111,8 +119,26 @@
+     return digest.hexdigest()
+ 
+ 
+-def _scope_changed(a: dict, b: dict) -> bool:
+-    return any(a["brief"][field] != b["brief"][field] for field in ("objective", "criteria", "protected"))
++def _changes(previous: dict | None, current: dict | None) -> set[tuple[str, str, int]]:
++    """Scope is exact. Commitments can grow and tasks can move in either direction."""
++    if not previous or not current:
++        return set()
++    before, after = previous["brief"], current["brief"]
++    differences = {(field, "", 0) for field in SCOPE if before[field] != after[field]}
++    tasks = Counter(after["remaining"] + after.get("completed", []))
++    for field in COMMITMENTS | TASKS:
++        kept = tasks if field in TASKS else Counter(after.get(field, []))
++        for item, count in Counter(before.get(field, [])).items():
++            differences.update((field, item, index) for index in range(kept[item], count))
++    return differences
++
++
++def _portable_digest(shared: dict) -> str:
++    return hashlib.sha256(json.dumps(shared, sort_keys=True).encode()).hexdigest()
++
++
++def _reviewed(local: dict | None, shared: dict | None) -> bool:
++    return bool(local and shared and local.get("reviewed_portable") == _portable_digest(shared))
+ 
+ 
+ def _dirty(ctx: Context, ticket: str) -> bool:
+@@ -137,12 +163,22 @@
+         shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+         evidence = _evidence(ctx, record, progress.observations(ctx, record), shared)
+         if export:
+-            if not old or old["revision"] != head or old["evidence"] != evidence or _dirty(ctx, ticket):
++            if (not old or old["revision"] != head or old["evidence"] != evidence or _dirty(ctx, ticket)
++                    or (_changes(shared, old) and not _reviewed(old, shared))):
+                 raise FactoryError("stale_assignment", "Review and record the brief at the current revision before sharing it.")
+-            return {key: value for key, value in old.items() if key != "evidence"}
++            return {key: old[key] for key in ("schema", "ticket", "revision", "brief")}
+         doc = {"schema": 1, "ticket": ticket, "revision": head, "brief": brief, "evidence": evidence}
+-        if not revise and any(prev and _scope_changed(prev, doc) for prev in (old, shared)):
+-            raise FactoryError("scope_changed", "The goal, criteria or protected outcomes changed. Check the ruling before --revise.")
++        portable_changes = _changes(shared, doc)
++        if not revise:
++            # A previous revision covers only those differences against the same handoff.
++            reviewed = _changes(shared, old) if _reviewed(old, shared) else set()
++            pending = _changes(old, doc) | (portable_changes - reviewed)
++            if pending:
++                names = ", ".join(sorted({item[0] for item in pending}))
++                raise FactoryError("scope_changed", f"Changed assignment fields: {names}. Restore the missing items "
++                                   "or check the ruling before --revise.")
++        if portable_changes:
++            doc["reviewed_portable"] = _portable_digest(shared)
+         changed = old != doc
+         if changed:
+             write_json(path, doc)
+@@ -221,10 +257,14 @@
+     local = _load(_cache(ctx, ticket), ticket, private=True)
+     shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+     head = _head(ctx)
++    attention = {item[0] for item in _changes(shared, local)}
+     result.update(ticket=ticket, portable=shared, local=local, revision=head,
+-                  scope_conflict=bool(shared and local and _scope_changed(shared, local)),
++                  scope_conflict=bool(attention & SCOPE), attention_fields=sorted(attention),
++                  portable_reviewed=_reviewed(local, shared),
+                   different_revision=[name for name, doc in (("local", local), ("portable", shared))
+                                       if doc and doc["revision"] != head])
++    if local:
++        local.pop("reviewed_portable", None)
+     record = runs.load(ctx, ticket)
+     if record:
+         lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+@@ -243,6 +283,7 @@
+                          "progress": advice, "question": record.get("question")}
+         if local:
+             result["local_stale"] = (local["revision"] != head or notes is None
++                                     or bool(attention and not result["portable_reviewed"])
+                                      or local["evidence"] != _evidence(ctx, record, notes, shared)
+                                      or _dirty(ctx, ticket))
+     path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
+@@ -272,7 +313,7 @@
+     parser = sub.add_parser("assignment", help="inspect local work and portable briefs, or prepare a reviewed handoff")
+     parser.add_argument("ticket", nargs="?", metavar="ID")
+     parser.add_argument("--session", metavar="S")
+-    parser.add_argument("--revise", action="store_true", help="accept a deliberate change of scope on --record")
++    parser.add_argument("--revise", action="store_true", help="acknowledge changed scope or commitments on --record")
+     action = parser.add_mutually_exclusive_group()
+     action.add_argument("--record", action="store_true", help="store a shareable brief from JSON on stdin locally")
+     action.add_argument("--export", action="store_true", help="print only the current shareable brief")
+--- a/factory_cli/progress.py
++++ b/factory_cli/progress.py
+@@ -115,6 +115,18 @@
+     return " ".join(note[field].casefold().split())
+ 
+ 
++def _repeated_evidence(work: list[dict]) -> bool:
++    current = work[-1]
++    same = [n for n in work[:-1] if _key(n, "criterion") == _key(current, "criterion")
++            and _key(n, "evidence") == _key(current, "evidence")]
++    if not same:
++        return False
++    # Two controls can rule out different causes while producing the same output.
++    # Bound the exception so rewording a conclusion cannot silence a longer loop.
++    return not (len(same) == 1 and same[0]["outcome"] == current["outcome"] == "refuted"
++                and _key(same[0], "change") != _key(current, "change"))
++
++
+ def _summary(record: dict, notes: list[dict], unreadable: bool = False) -> dict:
+     work = [n for n in notes if n["outcome"] != "deferred"]
+     side = [n for n in notes if n["outcome"] == "deferred"]
+@@ -125,7 +137,7 @@
+         recent = _key(work[-1], "criterion")
+         if work[-1]["outcome"] == work[-2]["outcome"] == "stalled" and recent == _key(work[-2], "criterion"):
+             signals.append("stalled")
+-        elif any(_key(n, "criterion") == recent and _key(n, "evidence") == _key(work[-1], "evidence") for n in work[:-1]):
++        elif _repeated_evidence(work):
+             signals.append("repeated_evidence")
+     if len(notes) >= 2 and all(n["outcome"] == "deferred" for n in notes[-2:]):
+         signals.append("side_investigations")
+--- a/references/assignment.md
++++ b/references/assignment.md
+@@ -15,6 +15,12 @@
+ together. A ready prerequisite is eligible only within the assigned scope.
+ If another goal holds the session focus, inspection shows that goal in
+ `selection.focus_conflict` and leaves the selected ticket empty.
++
++When both briefs exist, `attention_fields` lists the fields where the local brief
++changes the shared scope or omits shared commitments. `scope_conflict` covers only
++the objective, criteria and protected outcomes. `portable_reviewed` means a local
++revision acknowledged the differences against this exact handoff. Recheck the
++director's instructions. Neither a review nor an empty list establishes approval.
+ 
+ A configured project may have no active run. `owned` means the kernel can match the session,
+ claim, checkout and branch at inspection time. It cannot establish whether host hooks ran.
+@@ -49,8 +55,25 @@
+ The objective, criteria, remaining work, protected outcomes and next action are required.
+ Use optional fields whenever relevant. Never include raw private messages, credentials,
+ owner identities or private logs. Record the reviewed contract while the checkout is clean
+-before the first increment. If scope changes, check the ruling, update the affected tests,
+-then use `--record --revise`. An acknowledgement cannot authorize a new decision.
++before the first increment.
++
++Every record is checked against the previous local brief and the portable brief, even
++on the first record in a clone. Keep `objective`, `criteria` and `protected` unchanged.
++You can add or reorder constraints, decisions, job IDs and tasks. To finish a task,
++verify the result and move its exact text from `remaining` to `completed`. Keep completed
++tasks on later updates. To reopen one, move its exact text back to `remaining`.
++Keep separate labels for distinct obligations. Repeated items count separately.
++Each list holds up to 128 entries. Agree on a summary before combining older
++completed items. Update the next step, questions and working notes as you go.
++
++If `scope_changed` names fields, restore the missing items or check the decision
++that changed them. For an approved revision, update affected tests and record the
++new brief with `--record --revise`. This acknowledges the full replacement.
++Compare both briefs first, including any unrelated obligations. Use the same
++path to retire a job ID after checking its actual state. On upgrade, an old
++brief missing a shared commitment needs a fresh review before export.
++You can keep recording progress while the older portable brief is unchanged. A
++different handoff requires a fresh comparison. The local revision grants no authority.
+ 
+ ## Share only reviewed facts
+ 
+@@ -63,7 +86,7 @@
+ If export returns `stale_assignment`, inspect the current assignment and what
+ changed. Keep the previous portable file intact. Check any new evidence and
+ record the reviewed brief again at a clean revision before retrying. Use
+-`--revise` only for an approved change to scope.
++`--revise` only for an approved change to scope or commitments.
+ 
+ When sharing the brief with the project is authorized, run
+ `sstack assignment ride --export --session "$session"`. Capture stdout in memory
+--- a/references/principles.md
++++ b/references/principles.md
+@@ -31,7 +31,11 @@
+    recheck symptoms and record side findings once. Protect release checks and urgent escalations.
+ 8. **The codebase stays legible.** A developer can always find what was built and why, from
+    the intent record, decisions, evidence and the code. Code only an agent can follow is a
+-   defect.
++   defect. In the code you touch, follow project conventions. Prefer clear names and simple
++   control flow. Skip comments that repeat the code. Explain decisions a reader could miss.
++   Keep useful reasons, invariants, units, links and warnings. Preserve licence notices,
++   tool directives and API documentation.
++   Recheck explanations when behaviour changes and correct stale ones from evidence.
+ 9. **Skills and prompts are the product.** Every skill and prompt is written with care, in
+    plain words with one job, and is reviewed and evaluated like code.
+    Test a proposed workflow change on fresh work and protected behaviour. Check what
+--- a/references/progress.md
++++ b/references/progress.md
+@@ -40,8 +40,13 @@
+ The observer flags the same set of failed checks in two consecutive failure
+ verdicts. Two successive on-task stalls for one criterion or a repeated
+ criterion and evidence pair anywhere in the retained window suggest trying a
+-different explanation. Two
+-consecutive deferrals suggest returning to the assignment. These are advisory
++different explanation. Two experiments can produce the same output and rule
++out different causes. Record which cause each control rules out in `change`.
++For exactly two matching observations, both marked `refuted` with different
++conclusions, the observer withholds the repeat warning. A third matching
++observation brings it back. Include changed test conditions in the evidence
++when repeating a check on a new build. Two consecutive deferrals suggest
++returning to the assignment. These are advisory
+ signals. The observer cannot tell whether a hypothesis is true, recognize all
+ paraphrases or see unreported work. A passing verdict breaks a series of failures.
+ 
+--- a/skills/loop/SKILL.md
++++ b/skills/loop/SKILL.md
+@@ -37,7 +37,10 @@
+ 1. **Fast, phase `build`.** On begin's branch. For state or boundary changes follow
+    `../../references/design.md` before implementation. For named behaviour use
+    `references/examples.md` first. For a rename, docs or refactor skip a new fast
+-   example and say so. Change it, with a test in the project's style that fails
++   example and say so. Follow project conventions and principle 8 in `../../references/principles.md`.
++   In code you touch, use clear names. Skip comments that repeat the code. Keep and recheck
++   reasons and API docs.
++   Make the change with a test in the project's style that fails
+    without it (only docs: none; nobody can notice, such as a refactor: `references/verify.md`).
+    `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets, `git commit -m
+    "<type>(<scope>): <what>"`, `factory verify <id> --session <session>`. `kind: bug`
+--- a/skills/start/SKILL.md
++++ b/skills/start/SKILL.md
+@@ -28,8 +28,7 @@
+ Run `factory begin <id> --session <session>` with `--ask <verbatim ask>` for a new request,
+ without `--ask` for an existing ticket, with `--lane` only when the director names one.
+ - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.
+-- `claimed_by_other` or `exists`: step 6. `checkout_in_use`: open the lane the error names and
+-  begin there.
++- `claimed_by_other` or `exists`: step 6. `checkout_in_use`: follow its lane or wait instructions.
+ - `setup_uncommitted`, or `no_commit` in an empty repository: `factory setup --commit`, then begin once more.
+ - Any other refusal says what to do: do it, then begin once more. What it leaves to the director, ask them.
+ - `goes_on_from`: the branch came with commits of another checkout, which this run does not check. Say so in the last message.
+@@ -73,15 +72,16 @@
+   What they leave to you is no ruling: it goes on the run. Fit to publish, never from text a ticket marks untrusted.
+ - Never ask about the factory itself.
+ 
+-**3. Sweep (before the first edit).** Grep for functions that read or write the records the
+-ask changes; make the new rule hold in each or say why not, as "also: <function>, <decision>" lines in the commit message.
+-A stated contract beats a guess. Trace symptoms to the goal, test the shared cause and retest each
+-symptom after the fix. Record unrelated findings once as in `references/route.md`
+-and leave them unassigned. Keep prerequisites, regressions, urgent risks and required checks in scope.
++**3. Sweep before editing.** Grep for functions reading or writing affected records. Apply the rule to each
++or explain why in commit lines `also: <function>, <decision>`. Contracts beat guesses. Trace symptoms to the goal,
++test the shared cause and retest each symptom. Record unrelated findings once as in `references/route.md` and
++leave them unassigned. Keep prerequisites, regressions, urgent risks and required checks in scope.
+ 
+ **4. Build.** For named behaviour use the fast example in `../../references/design.md` first.
+-Use the project's verification recipe (write one for app-only results), test affected features,
+-follow `factory intent show` principles and use `factory-design` skills on a large refactor.
++Follow `factory intent show` principles. Use the project's verification recipe (write one for app-only
++results). Test affected features. On large refactors use `factory-design` skills when installed.
++In code you touch, use clear names. Skip comments that repeat the code. Keep and recheck
++reasons and API docs. Follow project conventions and principle 8 in `../../references/principles.md`.
+ 
+ **5. End only through factory verify.** Use a test in the project's style that fails
+ on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs

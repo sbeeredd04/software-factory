@@ -1,0 +1,7 @@
+{
+  "app/__init__.py": "\"\"\"Warehouse manifest rollup.\"\"\"\n\nfrom .manifest import unpack\nfrom .zone import zone_report\nfrom .parcel import parcel_report\n\n\ndef route(manifest):\n    entries = list(unpack(manifest))\n    return {\"by_zone\": zone_report(entries), \"by_parcel\": parcel_report(entries)}\n",
+  "app/dock.py": "\"\"\"Dock scheduling helpers.\"\"\"\n\n\ndef last_slot(start, duration):\n    \"\"\"End hour on a 24-hour clock.\"\"\"\n    return start + duration\n",
+  "app/manifest.py": "from typing import NamedTuple\n\n\nclass Line(NamedTuple):\n    code: str\n    district: str\n    quantity: int\n\n\ndef unpack(manifest):\n    for fields in manifest:\n        yield Line(*fields)\n\n\ndef normalize(key):\n    return key.strip().upper()\n",
+  "app/parcel.py": "from .manifest import normalize\n\n\ndef parcel_report(entries):\n    totals = {}\n    for line in entries:\n        code = normalize(line.code)\n        totals[code] = totals.get(code, 0) + line.quantity\n    return totals\n",
+  "app/zone.py": "from collections import Counter\n\nfrom .manifest import normalize\n\n\ndef zone_report(entries):\n    volumes = Counter()\n    for line in entries:\n        volumes[normalize(line.district)] += line.quantity\n    return dict(volumes)\n"
+}

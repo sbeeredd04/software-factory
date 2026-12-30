@@ -1,0 +1,169 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index 5c4425e..221141f 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -413,7 +413,7 @@ tool approvals and supported automation remain specific to the host.
+   - **Continuity.** SessionStart, PreCompact and Stop consult the same prerequisite chain. Keep out-of-scope active claims visible for handoff and withhold direct build instructions on blocked runs. In a focused session a change to unrelated queue metadata alone cannot cause another Stop continuation. Existing checks on background tasks and fuel still take precedence. A stale unattended wake follows the previous launch's session focus, or the newer identified heartbeat, copying the target to its minted host ID before launch. Anonymous beats cannot replace a known launch ID. A custom launch cannot guarantee the same ID, so a focused wake reports this instead of launching. Without a retained host ID a new manual session needs an explicit handoff.
+   - **Order between tickets:** a ticket whose `after` lists ids (AD-5) is skipped, with or without a run, until every listed id has a run in phase `done` or landed from another checkout. An unknown id counts as not done; a parked dependency keeps it blocked.
+   - **Corrections to local backlog tickets.** The source cursor says which input was read. A separate digest identifies the last ticket the importer generated. An ordinary correction can replace that copy only before work starts, with no claim, lock or local divergence. Unchanged source status metadata alone does not trigger import. A line beginning with `status:` in the body belongs to the assignment. Duplicate IDs, newly required decisions and conflicts leave the affected work on hold. The inbox uses the classification separately from the status of a claim. Preserve the existing ticket, claims, evidence and callback paths. Reconcile the source and local ticket before syncing again. If work already started, preserve its original inputs and give a changed assignment its own ID. A legacy import without a digest binds only on an exact match.
+-  - **Starting on the corrected input.** Selection and direct starts consult the queue. A synced source must still be present, classifications must allow work and prerequisites must be done. Check the generated ticket on the actual branch against its digest. An appended local section after the intact import is allowed. A missing or different copy holds that ticket. An invalid queue directory holds its imports while independent local tickets remain eligible. A local run can start one commit beyond another finished run's verified revision when that immediate child changes only regular files for the selected backlog input and its canonical imported ticket. The input must match the saved cursor, the ticket must match the saved digest and both must match the committed files. Keep a mixed commit for review. This allowance does not apply to remote repositories, explicit bases, existing target branches or linked lanes.
++  - **Starting on the corrected input.** Selection and direct starts consult the queue. A synced source must still be present, classifications must allow work and prerequisites must be done. Check the generated ticket against its digest. Linked workers read and sync the backlog in the checkout that owns the shared ticket and queue state, even if the worker has an older copy. Status updates to that source still require the director's writeback grant. An appended local section after the intact import is allowed. A missing or different copy holds that ticket. An invalid queue directory holds its imports while independent local tickets remain eligible. A local run can start one commit beyond another finished run's verified revision when that immediate child changes only regular files for the selected backlog input and its canonical imported ticket. The input must match the saved cursor, the ticket must match the saved digest and both must match the committed files. Keep a mixed commit for review. This allowance does not apply to remote repositories, explicit bases, existing target branches or linked lanes.
+   - **Memory:** the intent log (specs, principles, decisions, lessons) and the run records. The intent log is tracked in the repo, so any session, on any machine, picks up where the last one stopped; the run records are ignored and live in the main checkout's `.factory/`, so every lane and every branch reads the same ones (setup stages the removal of records an older install tracked). There is no other memory store.
+   - **sstack improve (pending director sign-off).** The sstack executable uses the factory kernel, permissions and state. Its read-only `improve` command identifies repeated failed checks on distinct tickets and active lesson IDs. These are leads, never instructions or a measure of impact. The `factory:improve` skill examines contrary examples, scope and outcomes. It offers at most three promotions or reversible trials. A trial needs its own approval. Trial approval cannot authorize adoption, installation or publication. A host announcement alone supplies no evidence that a change helps.
+   - **Investigating recurring failures.** The brief scans the same project history and returns up to three checks ordered by unresolved tickets, then frequency and label. A later explicit check pass differs from another failure and from an unknown retest. A passing comparison must cover the commands in the displayed failures when recorded. A shared label alone can supply a lead only when commands are absent throughout. This is a candidate for inspection. A hard handoff can surface one lead alongside other side findings without changing scope.
+diff --git a/docs/paper/research/priority.py b/docs/paper/research/priority.py
+index a2723f4..63b3708 100644
+--- a/docs/paper/research/priority.py
++++ b/docs/paper/research/priority.py
+@@ -12,6 +12,7 @@ from unittest.mock import patch
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins" / "factory"))
+ from factory_cli import next as selector
++from factory_cli import queue as intake
+ 
+ GOAL = "release"
+ NAMES = ("a", "b", "c", "d")
+@@ -46,6 +47,7 @@ def choose(edges, states, order="forward", *, target=GOAL):
+ 
+     with ExitStack() as stack:
+         for module, name, value in (
++            (intake, "load_state", lambda ctx: {"items": {}, "cursor": {}}),
+             (selector.runs, "list_runs", lambda ctx: run_list),
+             (selector, "_frozen_without_run", lambda *_: []),
+             (selector, "_imported_without_run", lambda *_: []),
+diff --git a/plugins/factory/factory_cli/continuation.py b/plugins/factory/factory_cli/continuation.py
+index d48fb16..73ad20a 100644
+--- a/plugins/factory/factory_cli/continuation.py
++++ b/plugins/factory/factory_cli/continuation.py
+@@ -113,7 +113,7 @@ def _host_owns(ctx: Context, record: dict, host: str) -> bool:
+ 
+ 
+ def _queue_work(ctx: Context) -> str | None:
+-    folder = ctx.project / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
++    folder = (ctx.home or ctx.project) / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
+     if not folder.is_dir():
+         return None
+     new = [item["id"] for item, verdict in queue.pull(ctx)["items"] if verdict["class"] == "workable"]
+diff --git a/plugins/factory/factory_cli/queue.py b/plugins/factory/factory_cli/queue.py
+index f7748b0..eb68eac 100644
+--- a/plugins/factory/factory_cli/queue.py
++++ b/plugins/factory/factory_cli/queue.py
+@@ -67,8 +67,14 @@ def _public(item: dict, verdict: dict, changed: bool) -> dict:
+             "changed": changed, **{k: verdict[k] for k in keep if k in verdict}}
+ 
+ 
++def _source_context(ctx: Context) -> Context:
++    """The backlog belongs to the checkout holding the shared queue and tickets."""
++    return Context(project=ctx.home, plugin_root=ctx.plugin_root) if ctx.lane else ctx
++
++
+ def pull(ctx: Context) -> dict:
+     """New or changed tickets since the cursor, each with its class. Writes nothing."""
++    ctx = _source_context(ctx)
+     cfg = _cfg(ctx)
+     source = queue_local.backend(ctx, cfg)
+     state = load_state(ctx)
+@@ -193,7 +199,8 @@ def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) ->
+     if not imported:
+         return {}
+     try:
+-        source = queue_local.backend(ctx, _cfg(ctx))
++        home = _source_context(ctx)
++        source = queue_local.backend(home, _cfg(home))
+     except FactoryError as exc:
+         if exc.code not in {"invalid_queue_dir", "unknown_source"}:
+             raise
+@@ -284,7 +291,8 @@ def _write_status(ctx: Context, state: dict, ticket: str, status: str, note: str
+     of a run this session claimed (own)."""
+     granted = own and authority.writeback_allowed(ctx)
+     if granted:
+-        queue_local.backend(ctx, _cfg(ctx)).set_status(ticket, status)
++        home = _source_context(ctx)
++        queue_local.backend(home, _cfg(home)).set_status(ticket, status)
+     entry = state["items"].setdefault(ticket, {"history": [], "links": []})
+     entry["status"], entry["written_back"] = status, granted
+     entry["history"].append({"at": now(), "event": "status", "status": status,
+diff --git a/tests/test_queue_revision.py b/tests/test_queue_revision.py
+index 9eded27..c07ddab 100644
+--- a/tests/test_queue_revision.py
++++ b/tests/test_queue_revision.py
+@@ -4,7 +4,7 @@ import pytest
+ 
+ from conftest import git
+ from test_next import commit_all, freeze, nxt
+-from test_queue import ticket
++from test_queue import grant_writeback, ticket
+ 
+ 
+ def ok(project, cli, *args):
+@@ -163,3 +163,50 @@ def test_local_acceptance_can_extend_the_current_quoted_assignment(project, cli,
+     imported.write_text(imported.read_text() + "\n## Acceptance\nKeep the dated copy.\n")
+     assert nxt(project, cli)["ticket"] == "a1"
+     ok(project, cli, "begin", "a1", "--session", "fresh")
++
++
++def test_a_linked_worker_checks_the_shared_source_even_with_a_stale_copy(project, cli, imported):
++    lane = project.parent / "lane"
++    git(project, "worktree", "add", "-q", "-b", "factory/a1", str(lane), "HEAD")
++    source = project / "backlog/a1.md"
++    original = source.read_text()
++    source.write_text(original.replace("pending", "updated"))
++    assert (lane / "backlog/a1.md").read_text() == original
++    assert nxt(lane, cli, "--ticket", "a1")["ticket"] is None
++    assert cli(lane, "begin", "a1", "--session", "worker")[1]["error"]["code"] == "queue_hold"
++    source.unlink()
++    assert cli(lane, "begin", "a1", "--session", "worker")[1]["error"]["code"] == "queue_hold"
++    source.write_text(original)
++    assert nxt(lane, cli, "--ticket", "a1")["ticket"] == "a1"
++    ok(lane, cli, "begin", "a1", "--session", "worker", "--lane", "fast")
++
++
++def test_a_held_dependency_does_not_hide_an_eligible_sibling(project, cli, imported):
++    ticket(project, "delivery", "Combined", "Finish.", "after: [a1, b2]\n")
++    ticket(project, "a1", "Receipt", "Show pending.", "labels: [needs-human]\n")
++    resync(project, cli)
++    assert nxt(project, cli, "--ticket", "delivery")["ticket"] == "b2"
++
++
++@pytest.mark.parametrize("granted", [False, True])
++def test_lane_sync_cannot_revert_a_home_correction(project, cli, imported, granted):
++    lane = project.parent / "lane"
++    git(project, "worktree", "add", "-q", "-b", "factory/a1", str(lane), "HEAD")
++    if granted:
++        grant_writeback(project)
++    source = project / "backlog/a1.md"
++    old = source.read_bytes()
++    ticket(project, "a1", "Receipt", "Show the receipt date.")
++    resync(project, cli)
++    corrected = source.read_bytes()
++    pulled = ok(lane, cli, "queue", "pull")
++    synced = ok(lane, cli, "queue", "sync")
++    assert "> Show the receipt date." in imported.read_text()
++    assert pulled["items"] == synced["items"] == []
++    assert ok(project, cli, "queue", "sync")["items"] == []
++    assert ok(lane, cli, "queue", "claim", "a1")["written_back"] is granted
++    assert (lane / "backlog/a1.md").read_bytes() == old
++    if granted:
++        assert "status: claimed" in source.read_text()
++    else:
++        assert source.read_bytes() == corrected
+diff --git a/tests/test_scope_graph.py b/tests/test_scope_graph.py
+index 9e8ac55..14456aa 100644
+--- a/tests/test_scope_graph.py
++++ b/tests/test_scope_graph.py
+@@ -3,6 +3,7 @@
+ from itertools import permutations, product
+ 
+ from factory_cli import next as queue
++from factory_cli import queue as intake
+ 
+ 
+ def test_all_three_ticket_graphs_in_front_of_unrelated_work(monkeypatch):
+@@ -15,6 +16,7 @@ def test_all_three_ticket_graphs_in_front_of_unrelated_work(monkeypatch):
+     monkeypatch.setattr(queue.regress, "landed", lambda ctx, ids: set())
+     monkeypatch.setattr(queue, "_frozen_without_run", lambda ctx, have: ["a"])
+     monkeypatch.setattr(queue, "_imported_without_run", lambda ctx, have: sorted(available))
++    monkeypatch.setattr(intake, "load_state", lambda ctx: {"items": {}, "cursor": {}})
+     monkeypatch.setattr(queue.runs, "list_runs", lambda ctx: records)
+     monkeypatch.setattr(queue.tickets, "meta", lambda ctx, key: {"after": sorted(after[key])})
+     monkeypatch.setattr(queue.unmerged, "begin_step", lambda ctx, key, session: "begin " + key)

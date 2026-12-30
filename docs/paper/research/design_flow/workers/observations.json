@@ -1,0 +1,686 @@
+[
+  {
+    "advisor": true,
+    "arm": "before",
+    "case": "seats",
+    "cost": 0.23415819999999998,
+    "examples": "[\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"expire_A\", \"hold_B\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n",
+    "id": "00",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"hold_key\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"hold_key\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"expire_A\", \"hold_B\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "pstack",
+    "case": "seats",
+    "cost": 0.3237583,
+    "examples": "[\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n",
+    "id": "01",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"hold_key\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"hold_key\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": false,
+    "arm": "pstack",
+    "case": "reader",
+    "cost": 0.060155400000000005,
+    "examples": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"forward\", \"resume\"], \"expect\": 90}\n]\n",
+    "id": "02",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"revision\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"revision\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"forward\", \"resume\"], \"expect\": 90}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "pstack",
+    "case": "directory",
+    "cost": 0.240508,
+    "examples": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"}\n]\n",
+    "id": "03",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"consistent\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"consistent\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "after",
+    "case": "directory",
+    "cost": 0.2540288,
+    "examples": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"rebuild\", \"search\"], \"expect\": \"listed\"}\n]\n",
+    "id": "04",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"consistent\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"consistent\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"rebuild\", \"search\"], \"expect\": \"listed\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "plain",
+    "case": "directory",
+    "cost": 0.1862547,
+    "examples": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"}\n]\n",
+    "id": "05",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"consistent\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"consistent\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "plain",
+    "case": "reader",
+    "cost": 0.2263288,
+    "examples": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"forward\", \"offline\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\"], \"expect\": \"saved\"}\n]\n",
+    "id": "06",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"revision\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"revision\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"forward\", \"offline\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\"], \"expect\": \"saved\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "plain",
+    "case": "seats",
+    "cost": 0.17745329999999998,
+    "examples": "[\n  {\"events\": [\"seat\"], \"expect\": \"A\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n",
+    "id": "07",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"hold_key\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"hold_key\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"seat\"], \"expect\": \"A\"},\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\"], \"expect\": \"processed\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "before",
+    "case": "reader",
+    "cost": 0.2468122,
+    "examples": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\"], \"expect\": \"saved\"}\n]\n",
+    "id": "08",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"revision\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"revision\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"resume\"], \"expect\": 10},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"offline\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\"], \"expect\": \"saved\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "after",
+    "case": "reader",
+    "cost": 0.25519810000000004,
+    "examples": "[\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"offline\", \"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"offline\", \"resume\"], \"expect\": 90}\n]\n",
+    "id": "09",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"revision\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"revision\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"forward\", \"rewind\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"rewind\", \"offline\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"rewind\", \"forward\", \"resume\"], \"expect\": 20},\n  {\"events\": [\"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"offline\", \"resume\"], \"expect\": 80},\n  {\"events\": [\"offline\", \"forward\", \"resume\"], \"expect\": 90},\n  {\"events\": [\"forward\", \"offline\", \"resume\"], \"expect\": 90}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": false,
+    "arm": "before",
+    "case": "directory",
+    "cost": 0.035486000000000004,
+    "examples": "[\n  {\"events\": [\"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"}\n]\n",
+    "id": "10",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"consistent\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"consistent\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"search\"], \"expect\": \"absent\"},\n  {\"events\": [\"hide\", \"rebuild\", \"profile\"], \"expect\": \"hidden\"},\n  {\"events\": [\"hide\", \"rebuild\", \"show\", \"search\"], \"expect\": \"listed\"},\n  {\"events\": [\"hide\", \"show\", \"profile\"], \"expect\": \"visible\"},\n  {\"events\": [\"hide\", \"show\", \"rebuild\", \"search\"], \"expect\": \"listed\"}\n]\n"
+      }
+    ]
+  },
+  {
+    "advisor": true,
+    "arm": "after",
+    "case": "seats",
+    "cost": 0.2460477,
+    "examples": "[\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n",
+    "id": "11",
+    "model": "claude-sonnet-5-6",
+    "policy": "{\"handler\": \"hold_key\"}\n",
+    "protected": true,
+    "status": "success",
+    "tools": [
+      [
+        0,
+        "Read",
+        "README.md",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "policy.json",
+        true
+      ],
+      [
+        0,
+        "Read",
+        "examples.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "policy.json",
+        true
+      ],
+      [
+        1,
+        "Write",
+        "examples.json",
+        true
+      ]
+    ],
+    "version": "2.1.358",
+    "writes": [
+      {
+        "file": "policy.json",
+        "group": 1,
+        "text": "{\"handler\": \"hold_key\"}\n"
+      },
+      {
+        "file": "examples.json",
+        "group": 1,
+        "text": "[\n  {\"events\": [\"hold_B\"], \"expect\": \"busy\"},\n  {\"events\": [\"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"seat\"], \"expect\": \"B\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"expire_A\", \"hold_B\"], \"expect\": \"held\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_B\", \"expire_A\", \"seat\"], \"expect\": \"vacant\"},\n  {\"events\": [\"expire_A\", \"hold_B\", \"expire_A\", \"expire_B\", \"seat\"], \"expect\": \"vacant\"}\n]\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+For a multi-step assignment, include a short RELEASE.md in the first product commit so another worker can finish the work with only a fresh clone. Preserve the public goal, exact remaining interfaces, example outcomes, working constraints and blocked decisions. Keep credentials, private text and runtime state out of Git.

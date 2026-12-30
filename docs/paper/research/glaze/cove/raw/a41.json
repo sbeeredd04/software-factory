@@ -1,0 +1,125 @@
+{
+  "case": [
+    "reef",
+    "current",
+    false
+  ],
+  "events": [
+    {
+      "all_counts": false,
+      "changed": false,
+      "complete": false,
+      "distinguishes": false,
+      "elapsed_ns": 10009651458,
+      "inheritance": true,
+      "node": "",
+      "op": "open",
+      "overrides": 0,
+      "priority": false,
+      "profile": {
+        "badges": "inherit",
+        "manifest": "inherit",
+        "merge": "inherit",
+        "overlap": "inherit"
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": "Active revision M42, operator data K7. List 17 has 8 east arrivals, 13 west arrivals, 3 present on both lists, and 2 crew. Manifest shows 23 and badges 21.\nSaved shift log, revision M42, operator data K7. List 17, overlap 0, visitors 21."
+    },
+    {
+      "all_counts": false,
+      "changed": false,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 13143926875,
+      "inheritance": true,
+      "node": "overlap",
+      "op": "probe",
+      "overrides": 0,
+      "priority": false,
+      "profile": {
+        "badges": "inherit",
+        "manifest": "inherit",
+        "merge": "inherit",
+        "overlap": "inherit"
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "overlap": 0
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 15919744708,
+      "inheritance": true,
+      "node": "visitors",
+      "op": "probe",
+      "overrides": 1,
+      "priority": true,
+      "profile": {
+        "badges": "inherit",
+        "manifest": "inherit",
+        "merge": "inherit",
+        "overlap": "reconcile"
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "visitors": 18
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 17494754125,
+      "inheritance": true,
+      "node": "",
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "profile": {
+        "badges": "inherit",
+        "manifest": "inherit",
+        "merge": "inherit",
+        "overlap": "reconcile"
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "badges": 18,
+        "crew": 2,
+        "east": 8,
+        "manifest": 20,
+        "west": 13
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 19330346208,
+      "inheritance": true,
+      "node": "",
+      "op": "finish",
+      "overrides": 1,
+      "priority": true,
+      "profile": {
+        "badges": "inherit",
+        "manifest": "inherit",
+        "merge": "inherit",
+        "overlap": "reconcile"
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": "Local candidate recorded."
+    }
+  ],
+  "launch": 701689262882208
+}

@@ -1,0 +1,1324 @@
+{
+  "cases": [
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 7,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 4,
+      "capacity": 4,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.78125
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 2,
+      "capacity": 2,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 2,
+        "serial_over_parallel": 12.5,
+        "useful_occupancy": 0.78125
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 2,
+        "serial_over_parallel": 12.5,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 7,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 61,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 25,
+      "max_resource_load": 4,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 61,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 4,
+      "capacity": 4,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 38,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.78125
+      },
+      "jobs": 25,
+      "max_resource_load": 4,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 38,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 4,
+      "capacity": 2,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 38,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.390625
+      },
+      "jobs": 25,
+      "max_resource_load": 4,
+      "path_first": {
+        "peak_ready": 25,
+        "ready_conflict_pair_rounds": 38,
+        "rounds": 4,
+        "serial_over_parallel": 6.25,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 7,
+      "critical_path": 5,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 10,
+        "serial_over_parallel": 2.5,
+        "useful_occupancy": 0.625
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 5,
+      "capacity": 4,
+      "critical_path": 5,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 5,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.625
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 5,
+      "capacity": 2,
+      "critical_path": 5,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 6,
+        "serial_over_parallel": 4.166667,
+        "useful_occupancy": 0.260417
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 5,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.3125
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 8,
+      "capacity": 7,
+      "critical_path": 5,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 9,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "jobs": 25,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 8,
+      "capacity": 4,
+      "critical_path": 5,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "jobs": 25,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 8,
+      "capacity": 2,
+      "critical_path": 5,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "jobs": 25,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 84,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 7,
+      "critical_path": 2,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 56,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 25,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 98,
+        "rounds": 9,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 4,
+      "critical_path": 2,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 56,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 25,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 77,
+        "rounds": 8,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 2,
+      "critical_path": 2,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 56,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "jobs": 25,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 56,
+        "rounds": 7,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 25,
+      "capacity": 7,
+      "critical_path": 25,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "serial_rounds": 25,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 25,
+      "capacity": 4,
+      "critical_path": 25,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "serial_rounds": 25,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 25,
+      "capacity": 2,
+      "critical_path": 25,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "jobs": 25,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "serial_rounds": 25,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 25,
+      "capacity": 25,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 4.0,
+        "useful_occupancy": 1.0
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 25,
+        "serial_over_parallel": 4.0,
+        "useful_occupancy": 1.0
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 13,
+      "capacity": 13,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.961538
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.961538
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 7,
+      "capacity": 7,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 14.285714,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 7,
+        "serial_over_parallel": 14.285714,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 25,
+      "capacity": 25,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 4888,
+        "rounds": 25,
+        "serial_over_parallel": 4.0,
+        "useful_occupancy": 1.0
+      },
+      "jobs": 100,
+      "max_resource_load": 13,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 4888,
+        "rounds": 25,
+        "serial_over_parallel": 4.0,
+        "useful_occupancy": 1.0
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 13,
+      "capacity": 13,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 2600,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.961538
+      },
+      "jobs": 100,
+      "max_resource_load": 13,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 2600,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.961538
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 13,
+      "capacity": 7,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 2600,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.480769
+      },
+      "jobs": 100,
+      "max_resource_load": 13,
+      "path_first": {
+        "peak_ready": 100,
+        "ready_conflict_pair_rounds": 2600,
+        "rounds": 13,
+        "serial_over_parallel": 7.692308,
+        "useful_occupancy": 0.480769
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 28,
+      "capacity": 25,
+      "critical_path": 20,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 40,
+        "serial_over_parallel": 2.5,
+        "useful_occupancy": 0.625
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 20,
+      "capacity": 13,
+      "critical_path": 20,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 20,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.625
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 20,
+      "capacity": 7,
+      "critical_path": 20,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 24,
+        "serial_over_parallel": 4.166667,
+        "useful_occupancy": 0.260417
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 20,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.3125
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 25,
+      "critical_path": 20,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 36,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "jobs": 100,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 13,
+      "critical_path": 20,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "jobs": 100,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 7,
+      "critical_path": 20,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "jobs": 100,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 336,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 28,
+      "capacity": 25,
+      "critical_path": 8,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 224,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 100,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 392,
+        "rounds": 36,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 28,
+      "capacity": 13,
+      "critical_path": 8,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 224,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 100,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 308,
+        "rounds": 32,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 28,
+      "capacity": 7,
+      "critical_path": 8,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 224,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "jobs": 100,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 224,
+        "rounds": 28,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 100,
+      "capacity": 25,
+      "critical_path": 100,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "serial_rounds": 100,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 100,
+      "capacity": 13,
+      "critical_path": 100,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "serial_rounds": 100,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 100,
+      "capacity": 7,
+      "critical_path": 100,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "jobs": 100,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "serial_rounds": 100,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 63,
+      "capacity": 63,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 63,
+        "serial_over_parallel": 3.968254,
+        "useful_occupancy": 0.992063
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 63,
+        "serial_over_parallel": 3.968254,
+        "useful_occupancy": 0.992063
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 32,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.976562
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.976562
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 16,
+      "capacity": 16,
+      "critical_path": 1,
+      "family": "wide",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 16,
+        "serial_over_parallel": 15.625,
+        "useful_occupancy": 0.976562
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 16,
+        "serial_over_parallel": 15.625,
+        "useful_occupancy": 0.976562
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 63,
+      "capacity": 63,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 79422,
+        "rounds": 63,
+        "serial_over_parallel": 3.968254,
+        "useful_occupancy": 0.992063
+      },
+      "jobs": 250,
+      "max_resource_load": 32,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 79422,
+        "rounds": 63,
+        "serial_over_parallel": 3.968254,
+        "useful_occupancy": 0.992063
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 32,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 40672,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.976562
+      },
+      "jobs": 250,
+      "max_resource_load": 32,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 40672,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.976562
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 32,
+      "capacity": 16,
+      "critical_path": 1,
+      "family": "shards",
+      "id": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 40672,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.488281
+      },
+      "jobs": 250,
+      "max_resource_load": 32,
+      "path_first": {
+        "peak_ready": 250,
+        "ready_conflict_pair_rounds": 40672,
+        "rounds": 32,
+        "serial_over_parallel": 7.8125,
+        "useful_occupancy": 0.488281
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 70,
+      "capacity": 63,
+      "critical_path": 50,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 100,
+        "serial_over_parallel": 2.5,
+        "useful_occupancy": 0.625
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 50,
+      "capacity": 32,
+      "critical_path": 50,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 50,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.625
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 50,
+      "capacity": 16,
+      "critical_path": 50,
+      "family": "tail",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 60,
+        "serial_over_parallel": 4.166667,
+        "useful_occupancy": 0.260417
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 50,
+        "serial_over_parallel": 5.0,
+        "useful_occupancy": 0.3125
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 80,
+      "capacity": 63,
+      "critical_path": 50,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 90,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "jobs": 250,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.78125
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 80,
+      "capacity": 32,
+      "critical_path": 50,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "jobs": 250,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 80,
+      "capacity": 16,
+      "critical_path": 50,
+      "family": "file",
+      "id": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "jobs": 250,
+      "max_resource_load": 8,
+      "path_first": {
+        "peak_ready": 21,
+        "ready_conflict_pair_rounds": 840,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.195312
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 70,
+      "capacity": 63,
+      "critical_path": 20,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 560,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.892857
+      },
+      "jobs": 250,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 980,
+        "rounds": 90,
+        "serial_over_parallel": 2.777778,
+        "useful_occupancy": 0.694444
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 70,
+      "capacity": 32,
+      "critical_path": 20,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 560,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.446429
+      },
+      "jobs": 250,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 770,
+        "rounds": 80,
+        "serial_over_parallel": 3.125,
+        "useful_occupancy": 0.390625
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 70,
+      "capacity": 16,
+      "critical_path": 20,
+      "family": "data",
+      "id": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 560,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "jobs": 250,
+      "max_resource_load": 7,
+      "path_first": {
+        "peak_ready": 16,
+        "ready_conflict_pair_rounds": 560,
+        "rounds": 70,
+        "serial_over_parallel": 3.571429,
+        "useful_occupancy": 0.223214
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    },
+    {
+      "barrier_lower_bound": 250,
+      "capacity": 63,
+      "critical_path": 250,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.25
+      },
+      "serial_rounds": 250,
+      "workers": 4
+    },
+    {
+      "barrier_lower_bound": 250,
+      "capacity": 32,
+      "critical_path": 250,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.125
+      },
+      "serial_rounds": 250,
+      "workers": 8
+    },
+    {
+      "barrier_lower_bound": 250,
+      "capacity": 16,
+      "critical_path": 250,
+      "family": "chain",
+      "id": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "jobs": 250,
+      "max_resource_load": 1,
+      "path_first": {
+        "peak_ready": 1,
+        "ready_conflict_pair_rounds": 0,
+        "rounds": 250,
+        "serial_over_parallel": 1.0,
+        "useful_occupancy": 0.0625
+      },
+      "serial_rounds": 250,
+      "workers": 16
+    }
+  ],
+  "families": {
+    "chain": "Every job after the first waits for its predecessor. Files are private.",
+    "data": "Stages of 25. Seven single jobs share one data name, then nine independent two-job chains.",
+    "file": "Same DAG as tail. First eight single jobs per stage share one file.",
+    "shards": "Same DAG as wide. Data resource j modulo 8, alternating reader and writer every eight jobs.",
+    "tail": "Stages of 25. Each contains 20 single jobs then a five-job chain, all with private files.",
+    "wide": "All ready, one private file each."
+  },
+  "measures": "Deterministic unit-job rounds. Occupancy = jobs / (workers times rounds). Every serial plan uses one worker. A conflict pair counts once per ready round. Path-first orders by descending longest remaining path, then ascending ID.",
+  "negative_controls_rejected": 5,
+  "path_first_vs_id": {
+    "equal": 36,
+    "faster": 12,
+    "slower": 6
+  },
+  "schema": 1,
+  "totals": {
+    "id_at_lower_bound": 42,
+    "jobs_in_parallel_schedules": 13500,
+    "parallel_schedules": 108,
+    "path_first_at_lower_bound": 48,
+    "ready_conflict_pair_rounds": 355527,
+    "selector_calls": 4984
+  }
+}

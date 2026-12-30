@@ -1,0 +1,45 @@
+{
+  "records": [
+    {
+      "app": "loom",
+      "base_tree": "f995c671edbb9ac9cfbfd12da48378ad478150d9",
+      "bytes_added": 0,
+      "intake": "aea5280cfdc8d8e78f3616ea7e819626861dd9a75a31f6f098b5e267357c3e01",
+      "setup_ns": 1175106208,
+      "slot": "A",
+      "view": false,
+      "view_ns": 250
+    },
+    {
+      "app": "loom",
+      "base_tree": "f995c671edbb9ac9cfbfd12da48378ad478150d9",
+      "bytes_added": 1154,
+      "intake": "fc7eff633443c92d05a270a3d72a336c4b2588aabdee6b39a88a2fb17210feab",
+      "setup_ns": 1090407667,
+      "slot": "B",
+      "view": true,
+      "view_ns": 157791
+    },
+    {
+      "app": "dock",
+      "base_tree": "1ad8fcc8b71c5ba62c4e600b7aae0d339f4276eb",
+      "bytes_added": 1159,
+      "intake": "624186e4b70f6c10dd309b43cb5a9e0d631552990ed36e7e38c8f14f967a84e0",
+      "setup_ns": 1143777542,
+      "slot": "C",
+      "view": true,
+      "view_ns": 77000
+    },
+    {
+      "app": "dock",
+      "base_tree": "1ad8fcc8b71c5ba62c4e600b7aae0d339f4276eb",
+      "bytes_added": 0,
+      "intake": "2bbd547896e0f5656a8cd85fdf681e3a43fb19b939e8db5db649607483a05181",
+      "setup_ns": 1074416375,
+      "slot": "D",
+      "view": false,
+      "view_ns": 125
+    }
+  ],
+  "schema": 1
+}

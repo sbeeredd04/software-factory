@@ -1,0 +1,18 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "check-2",
+            "detail": "Unrelated local check.",
+            "result": "pass"
+          }
+        ],
+        "verdict": "pass"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b02"
+}

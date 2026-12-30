@@ -1,0 +1,26 @@
+{
+  "active_lesson_count": 0,
+  "read_only": true,
+  "recommendations": [
+    {
+      "check": "suite",
+      "evidence": {
+        "comparison": "b12",
+        "cost": null,
+        "examples": [
+          "b08",
+          "b03"
+        ],
+        "failed_tickets": 2,
+        "later_pass": 1,
+        "pass_only": 1,
+        "still_failing": 1,
+        "unknown": 0
+      },
+      "investigation": "Compare the failing cases and later verdicts across these tickets. Did the same condition fail each time?"
+    }
+  ],
+  "repeated_check_count": 1,
+  "runs_examined": 12,
+  "skill": "/factory:improve"
+}

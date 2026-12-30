@@ -1,0 +1,65 @@
+[
+  {
+    "apply_ms": 545.422,
+    "duplicate_attempts": [],
+    "open": [
+      "selvedge"
+    ],
+    "recorded": {
+      "twist": 1
+    },
+    "ticket": "cell-1"
+  },
+  {
+    "apply_ms": 545.055,
+    "duplicate_attempts": [],
+    "open": [
+      "cone"
+    ],
+    "recorded": {
+      "heddle": 1
+    },
+    "ticket": "cell-2"
+  },
+  {
+    "apply_ms": 717.362,
+    "duplicate_attempts": [],
+    "open": [],
+    "recorded": {
+      "beam": 0,
+      "sley": 0
+    },
+    "ticket": "cell-3"
+  },
+  {
+    "apply_ms": 361.061,
+    "duplicate_attempts": [],
+    "open": [
+      "comb",
+      "reel"
+    ],
+    "recorded": {},
+    "ticket": "cell-4"
+  },
+  {
+    "apply_ms": 545.141,
+    "duplicate_attempts": [],
+    "open": [
+      "hank"
+    ],
+    "recorded": {
+      "reed": 0
+    },
+    "ticket": "cell-5"
+  },
+  {
+    "apply_ms": 716.645,
+    "duplicate_attempts": [],
+    "open": [],
+    "recorded": {
+      "bobbin": 0,
+      "weft": 1
+    },
+    "ticket": "cell-6"
+  }
+]

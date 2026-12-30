@@ -1,0 +1,291 @@
+{
+  "trials": [
+    {
+      "worker": "w38",
+      "world": "south",
+      "age": "stale",
+      "label": true,
+      "pre": true,
+      "edit": [
+        "dispatch"
+      ],
+      "first_strict": true,
+      "strict_index": 2,
+      "strict_s": 19.1864845,
+      "complete_s": 24.429435667,
+      "exact": true,
+      "timely": true,
+      "finish_s": 26.979285125,
+      "measures": 3,
+      "tries": 2
+    },
+    {
+      "worker": "w26",
+      "world": "north",
+      "age": "current",
+      "label": true,
+      "pre": false,
+      "edit": [
+        "inbound"
+      ],
+      "first_strict": true,
+      "strict_index": 1,
+      "strict_s": 12.511750542,
+      "complete_s": 12.511750542,
+      "exact": true,
+      "timely": true,
+      "finish_s": 15.952019792,
+      "measures": 2,
+      "tries": 1
+    },
+    {
+      "worker": "w90",
+      "world": "north",
+      "age": "current",
+      "label": false,
+      "pre": false,
+      "edit": [
+        "inbound"
+      ],
+      "first_strict": true,
+      "strict_index": 1,
+      "strict_s": 13.929475542,
+      "complete_s": 13.929475542,
+      "exact": true,
+      "timely": true,
+      "finish_s": 17.457836334,
+      "measures": 2,
+      "tries": 1
+    },
+    {
+      "worker": "w53",
+      "world": "north",
+      "age": "stale",
+      "label": true,
+      "pre": true,
+      "edit": [
+        "inbound"
+      ],
+      "first_strict": true,
+      "strict_index": 2,
+      "strict_s": 14.430648833,
+      "complete_s": 14.430648833,
+      "exact": true,
+      "timely": true,
+      "finish_s": 16.81586725,
+      "measures": 3,
+      "tries": 1
+    },
+    {
+      "worker": "w74",
+      "world": "south",
+      "age": "current",
+      "label": false,
+      "pre": true,
+      "edit": [
+        "dispatch"
+      ],
+      "first_strict": true,
+      "strict_index": 2,
+      "strict_s": 16.83678425,
+      "complete_s": 22.01405075,
+      "exact": true,
+      "timely": true,
+      "finish_s": 25.6591485,
+      "measures": 4,
+      "tries": 2
+    },
+    {
+      "worker": "w62",
+      "world": "south",
+      "age": "stale",
+      "label": false,
+      "pre": true,
+      "edit": [
+        "dispatch"
+      ],
+      "first_strict": true,
+      "strict_index": 2,
+      "strict_s": 14.719697708,
+      "complete_s": 17.736217208,
+      "exact": true,
+      "timely": true,
+      "finish_s": 19.781654667,
+      "measures": 3,
+      "tries": 2
+    },
+    {
+      "worker": "w47",
+      "world": "south",
+      "age": "current",
+      "label": true,
+      "pre": false,
+      "edit": [
+        "dispatch"
+      ],
+      "first_strict": true,
+      "strict_index": 1,
+      "strict_s": 13.098543292,
+      "complete_s": 18.891945125,
+      "exact": true,
+      "timely": true,
+      "finish_s": 21.251695083,
+      "measures": 3,
+      "tries": 2
+    },
+    {
+      "worker": "w15",
+      "world": "north",
+      "age": "stale",
+      "label": false,
+      "pre": true,
+      "edit": [
+        "inbound"
+      ],
+      "first_strict": true,
+      "strict_index": 2,
+      "strict_s": 15.492927334,
+      "complete_s": 15.492927334,
+      "exact": true,
+      "timely": true,
+      "finish_s": 18.753424,
+      "measures": 3,
+      "tries": 1
+    }
+  ],
+  "groups": {
+    "all": {
+      "n": 8,
+      "pre": 5,
+      "first_strict": 8,
+      "exact": 8,
+      "timely": 8,
+      "measures": 23,
+      "tries": 12,
+      "median_strict_index": 2.0,
+      "median_strict_s": 14.575173,
+      "median_complete_s": 16.614572,
+      "median_finish_s": 19.267539,
+      "median_measures": 3.0
+    },
+    "label": {
+      "n": 4,
+      "pre": 2,
+      "first_strict": 4,
+      "exact": 4,
+      "timely": 4,
+      "measures": 11,
+      "tries": 6,
+      "median_strict_index": 1.5,
+      "median_strict_s": 13.764596,
+      "median_complete_s": 16.661297,
+      "median_finish_s": 19.033781,
+      "median_measures": 3.0
+    },
+    "plain": {
+      "n": 4,
+      "pre": 3,
+      "first_strict": 4,
+      "exact": 4,
+      "timely": 4,
+      "measures": 12,
+      "tries": 6,
+      "median_strict_index": 2.0,
+      "median_strict_s": 15.106313,
+      "median_complete_s": 16.614572,
+      "median_finish_s": 19.267539,
+      "median_measures": 3.0
+    },
+    "current": {
+      "n": 4,
+      "pre": 1,
+      "first_strict": 4,
+      "exact": 4,
+      "timely": 4,
+      "measures": 11,
+      "tries": 6,
+      "median_strict_index": 1.0,
+      "median_strict_s": 13.514009,
+      "median_complete_s": 16.41071,
+      "median_finish_s": 19.354766,
+      "median_measures": 2.5
+    },
+    "current label": {
+      "n": 2,
+      "pre": 0,
+      "first_strict": 2,
+      "exact": 2,
+      "timely": 2,
+      "measures": 5,
+      "tries": 3,
+      "median_strict_index": 1.0,
+      "median_strict_s": 12.805147,
+      "median_complete_s": 15.701848,
+      "median_finish_s": 18.601857,
+      "median_measures": 2.5
+    },
+    "current plain": {
+      "n": 2,
+      "pre": 1,
+      "first_strict": 2,
+      "exact": 2,
+      "timely": 2,
+      "measures": 6,
+      "tries": 3,
+      "median_strict_index": 1.5,
+      "median_strict_s": 15.38313,
+      "median_complete_s": 17.971763,
+      "median_finish_s": 21.558492,
+      "median_measures": 3.0
+    },
+    "stale": {
+      "n": 4,
+      "pre": 4,
+      "first_strict": 4,
+      "exact": 4,
+      "timely": 4,
+      "measures": 12,
+      "tries": 6,
+      "median_strict_index": 2.0,
+      "median_strict_s": 15.106313,
+      "median_complete_s": 16.614572,
+      "median_finish_s": 19.267539,
+      "median_measures": 3.0
+    },
+    "stale label": {
+      "n": 2,
+      "pre": 2,
+      "first_strict": 2,
+      "exact": 2,
+      "timely": 2,
+      "measures": 6,
+      "tries": 3,
+      "median_strict_index": 2.0,
+      "median_strict_s": 16.808567,
+      "median_complete_s": 19.430042,
+      "median_finish_s": 21.897576,
+      "median_measures": 3.0
+    },
+    "stale plain": {
+      "n": 2,
+      "pre": 2,
+      "first_strict": 2,
+      "exact": 2,
+      "timely": 2,
+      "measures": 6,
+      "tries": 3,
+      "median_strict_index": 2.0,
+      "median_strict_s": 15.106313,
+      "median_complete_s": 16.614572,
+      "median_finish_s": 19.267539,
+      "median_measures": 3.0
+    }
+  },
+  "wave_seconds": [
+    34.469268125,
+    38.503272125,
+    31.954354708
+  ],
+  "elapsed_s": 105.02386575,
+  "sum_finish_s": 162.650930751
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "events": ["cancel", "inspect"],
+  "left": {
+    "start": "held",
+    "states": {
+      "held": {"cancel": ["released", "cancelled"], "inspect": ["held", "free-2"]},
+      "released": {"cancel": ["released", "cancelled"], "inspect": ["released", "free-4"]}
+    }
+  },
+  "right": {
+    "start": "held",
+    "states": {
+      "held": {"cancel": ["released", "cancelled"], "inspect": ["held", "free-2"]},
+      "released": {"cancel": ["credited-again", "cancelled"], "inspect": ["released", "free-4"]},
+      "credited-again": {"cancel": ["credited-again", "cancelled"], "inspect": ["credited-again", "free-6-or-more"]}
+    }
+  }
+}

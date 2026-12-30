@@ -1,0 +1,101 @@
+{
+  "baseline": "a82db0c2521630e14c7c4ab045ace5369b5c9a02",
+  "early_example_failed": true,
+  "head": "3fe6eab66947b8365839ad66b63da0c19efd9818",
+  "integrated": false,
+  "phase": "done",
+  "pushed": false,
+  "reviews": [
+    {
+      "findings": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phase": "build",
+      "reviewers": 3
+    },
+    {
+      "findings": [
+        7,
+        8
+      ],
+      "phase": "build",
+      "reviewers": 1
+    },
+    {
+      "findings": [],
+      "phase": "integrate",
+      "reviewers": 1
+    }
+  ],
+  "schema": 1,
+  "script_sha256": "363e021664a2e38f836c28fdcef2bf181524760a208341dc1a56a866923c2289",
+  "verdict": "pass",
+  "verifier_runs": [
+    {
+      "checks": {
+        ".factory/tickets/relay-pilot/examples/accept-observe.py": "pass",
+        "change-test": "pass",
+        "lint": "skipped",
+        "suite": "pass",
+        "test": "skipped"
+      },
+      "verdict": "pass"
+    },
+    {
+      "checks": {
+        ".factory/tickets/relay-pilot/examples/accept-observe.py": "pass",
+        "change-test": "pass",
+        "finding 1": "pass",
+        "finding 2": "pass",
+        "finding 3": "pass",
+        "finding 4": "pass",
+        "finding 5": "pass",
+        "finding 6": "pass",
+        "lint": "skipped",
+        "suite": "pass",
+        "test": "skipped"
+      },
+      "verdict": "pass"
+    },
+    {
+      "checks": {
+        ".factory/tickets/relay-pilot/examples/accept-observe.py": "pass",
+        "change-test": "pass",
+        "finding 1": "pass",
+        "finding 2": "pass",
+        "finding 3": "pass",
+        "finding 4": "pass",
+        "finding 5": "pass",
+        "finding 6": "pass",
+        "finding 7": "pass",
+        "finding 8": "fail",
+        "lint": "skipped",
+        "test": "skipped"
+      },
+      "verdict": "fail"
+    },
+    {
+      "checks": {
+        ".factory/tickets/relay-pilot/examples/accept-observe.py": "pass",
+        "change-test": "pass",
+        "finding 1": "pass",
+        "finding 2": "pass",
+        "finding 3": "pass",
+        "finding 4": "pass",
+        "finding 5": "pass",
+        "finding 6": "pass",
+        "finding 7": "pass",
+        "finding 8": "pass",
+        "lint": "skipped",
+        "suite": "pass",
+        "test": "skipped"
+      },
+      "verdict": "pass"
+    }
+  ]
+}

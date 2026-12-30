@@ -1,0 +1,27 @@
+{
+  "clone": {
+    "execution": "unconfirmed",
+    "portable_tree_matches": true,
+    "reader_export_error": "not_found",
+    "run": null,
+    "same_brief": true,
+    "same_commit": true
+  },
+  "host_directories_created": false,
+  "host_discovery": "unverified",
+  "profile": "portable",
+  "pushed": false,
+  "schema": 1,
+  "seal": "done",
+  "skills": {
+    "clone": 16,
+    "source": 16
+  },
+  "test_exits": {
+    "baseline": 0,
+    "clone": 0,
+    "fixed": 0,
+    "regression": 1
+  },
+  "verify": "pass"
+}

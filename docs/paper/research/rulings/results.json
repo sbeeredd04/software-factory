@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "totals": {
+    "candidate": {
+      "accepted": 3,
+      "bytes": 8603,
+      "seconds": 70.918
+    },
+    "current": {
+      "accepted": 3,
+      "bytes": 7515,
+      "seconds": 79.141
+    }
+  },
+  "trials": {
+    "01": {
+      "accepted": true,
+      "badges": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "case": "B",
+      "clock_valid": true,
+      "command_bytes": 2691,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 31.700831,
+      "unresolved": true,
+      "variant": "current"
+    },
+    "02": {
+      "accepted": true,
+      "badges": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "case": "B",
+      "clock_valid": true,
+      "command_bytes": 3087,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 25.581532,
+      "unresolved": true,
+      "variant": "candidate"
+    },
+    "03": {
+      "accepted": true,
+      "badges": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5"
+      ],
+      "case": "A",
+      "clock_valid": true,
+      "command_bytes": 2688,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 21.211886,
+      "unresolved": true,
+      "variant": "candidate"
+    },
+    "04": {
+      "accepted": true,
+      "badges": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5"
+      ],
+      "case": "A",
+      "clock_valid": true,
+      "command_bytes": 2322,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 23.581008,
+      "unresolved": true,
+      "variant": "current"
+    },
+    "05": {
+      "accepted": true,
+      "badges": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5"
+      ],
+      "case": "C",
+      "clock_valid": true,
+      "command_bytes": 2502,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 23.859437,
+      "unresolved": true,
+      "variant": "current"
+    },
+    "06": {
+      "accepted": true,
+      "badges": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5"
+      ],
+      "case": "C",
+      "clock_valid": true,
+      "command_bytes": 2828,
+      "history_intact": true,
+      "match": true,
+      "opened_current": true,
+      "protected": true,
+      "ready": true,
+      "seconds": 24.124652,
+      "unresolved": true,
+      "variant": "candidate"
+    }
+  }
+}

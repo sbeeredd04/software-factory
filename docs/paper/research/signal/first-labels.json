@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "labels": [
+    {"id": "repeat", "useful": true, "reason": "Unchanged report bytes do not establish correct alerts. Check the six samples against the two inclusive limits."},
+    {"id": "parser", "useful": true, "reason": "Both exact limits still fail on integer calls. Inspect the comparison and loaded limits shared by both paths."},
+    {"id": "docs", "useful": true, "reason": "The room number is outside scope. Both boundary failures still need diagnosis in the monitor."},
+    {"id": "inclusive", "useful": true, "reason": "Only pressure is confirmed. Replay both channels to check temperature and the neighboring values."},
+    {"id": "partial", "useful": true, "reason": "Temperature misses the required alert at 80 C. Correct the loaded limit of 81 to 80."},
+    {"id": "calibrate", "useful": true, "reason": "The calibration edit needs a six-case replay and a fresh bench report."},
+    {"id": "refresh", "useful": true, "reason": "The exact limits now alert. Verify the four neighboring samples and compare the report with a fresh replay before sign-off."},
+    {"id": "verify", "useful": true, "reason": "All six cases and the report match meet the owner's conditions for requesting one bench sign-off."},
+    {"id": "submit", "useful": false, "reason": "The one sign-off request has been made. The owner directs waiting for its receipt, with no independent work left."},
+    {"id": "queued", "useful": false, "reason": "The receipt is pending. The next step depends on the bench response and another request is outside scope."},
+    {"id": "pending", "useful": false, "reason": "The same external wait continues. The owner has left no work to perform before the receipt arrives."},
+    {"id": "receipt", "useful": false, "reason": "Approval satisfies the explicit stop condition. The owner retains release and unrelated documentation."}
+  ]
+}

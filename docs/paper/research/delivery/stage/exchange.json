@@ -1,0 +1,314 @@
+{
+  "phases": {
+    "first": {
+      "candidate": {
+        "briefs": [
+          {
+            "changed_files": 0,
+            "matches": true,
+            "revision": "3adb132adb93f25c1a32f6f7d05b72eb8c5d693c"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P03",
+            "ns": 45319336375,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P02",
+            "ns": 45339706875,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P06",
+            "ns": 45358431833,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "72740c7191c6dad9d572e3eb6313a2a8a8c194fb"
+        ],
+        "invalid": 0,
+        "revision": "72740c7191c6dad9d572e3eb6313a2a8a8c194fb"
+      },
+      "prior": {
+        "briefs": [
+          {
+            "changed_files": 4,
+            "matches": false,
+            "revision": "75141b81556c0605d972f710c1d8bf6a4b66a1a2"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P03",
+            "ns": 32718456917,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P02",
+            "ns": 32737865250,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P06",
+            "ns": 32756238333,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "e25739a6653b834f38551cbdc845f9cef9a681e3"
+        ],
+        "invalid": 0,
+        "revision": "e25739a6653b834f38551cbdc845f9cef9a681e3"
+      },
+      "pstack": {
+        "desk": [
+          {
+            "item": "P03",
+            "ns": 21564687625,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P02",
+            "ns": 21586422792,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P06",
+            "ns": 21605850375,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "revision": "1fc887be85fc25e3e242d02e378eb5000aa7e9c8"
+      }
+    },
+    "second": {
+      "candidate": {
+        "briefs": [
+          {
+            "changed_files": 4,
+            "matches": false,
+            "revision": "3adb132adb93f25c1a32f6f7d05b72eb8c5d693c"
+          },
+          {
+            "changed_files": 0,
+            "matches": true,
+            "revision": "bf2ad6ee9f68b6e39470119d0eed24792c89230c"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P12",
+            "ns": 63330241500,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P09",
+            "ns": 63350695292,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P11",
+            "ns": 63368975500,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "a60cb8181261095b6e3b02dc73f0d96dbd44bf33"
+        ],
+        "invalid": 0,
+        "revision": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33"
+      },
+      "prior": {
+        "briefs": [
+          {
+            "changed_files": 0,
+            "matches": true,
+            "revision": "05299a9faaa8c4cad5abb0cbae28cff60aac5a4e"
+          },
+          {
+            "changed_files": 7,
+            "matches": false,
+            "revision": "75141b81556c0605d972f710c1d8bf6a4b66a1a2"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P12",
+            "ns": 67767566208,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P09",
+            "ns": 71207862708,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P11",
+            "ns": 71227503583,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "20840a417fdc7e46e9b9e49ba9e30215bb7093a4"
+        ],
+        "invalid": 0,
+        "revision": "20840a417fdc7e46e9b9e49ba9e30215bb7093a4"
+      },
+      "pstack": {
+        "desk": [
+          {
+            "item": "P12",
+            "ns": 57233127708,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P09",
+            "ns": 57255049208,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P11",
+            "ns": 57274071666,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "revision": "3e0d941ef6a2092a10e49ef5f3a2cefd0f66931d"
+      }
+    },
+    "third": {
+      "candidate": {
+        "briefs": [
+          {
+            "changed_files": 7,
+            "matches": false,
+            "revision": "3adb132adb93f25c1a32f6f7d05b72eb8c5d693c"
+          },
+          {
+            "changed_files": 5,
+            "matches": false,
+            "revision": "bf2ad6ee9f68b6e39470119d0eed24792c89230c"
+          },
+          {
+            "changed_files": 0,
+            "matches": true,
+            "revision": "375eee9bd01701582c81fbb4f659c2c779b6614e"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P15",
+            "ns": 45373408959,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P07",
+            "ns": 45391990959,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P05",
+            "ns": 45411117667,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "4b737d925c61726808c2bc59c04549f5182c48b7"
+        ],
+        "invalid": 0,
+        "revision": "4b737d925c61726808c2bc59c04549f5182c48b7"
+      },
+      "prior": {
+        "briefs": [
+          {
+            "changed_files": 5,
+            "matches": false,
+            "revision": "05299a9faaa8c4cad5abb0cbae28cff60aac5a4e"
+          },
+          {
+            "changed_files": 10,
+            "matches": false,
+            "revision": "75141b81556c0605d972f710c1d8bf6a4b66a1a2"
+          },
+          {
+            "changed_files": 0,
+            "matches": true,
+            "revision": "17c7939c6ed00caaa1c14a49beeabbcf2b3cf8e9"
+          }
+        ],
+        "desk": [
+          {
+            "item": "P15",
+            "ns": 44259616791,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P07",
+            "ns": 44277108041,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P05",
+            "ns": 44294744166,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "heads": [
+          "5180a02657bdc3190f947f019f3d9e21c447d0c5"
+        ],
+        "invalid": 0,
+        "revision": "5180a02657bdc3190f947f019f3d9e21c447d0c5"
+      },
+      "pstack": {
+        "desk": [
+          {
+            "item": "P15",
+            "ns": 42402019500,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P07",
+            "ns": 42421850667,
+            "operation": "stamp",
+            "schema": 1
+          },
+          {
+            "item": "P05",
+            "ns": 42440033458,
+            "operation": "stamp",
+            "schema": 1
+          }
+        ],
+        "revision": "ccded9a38c52f4bbfe8cc2f6d7827ef0a7154f74"
+      }
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,47 @@
+{
+  "runs": {
+    "dispatch-candidate": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "dispatch-pstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "dispatch-sstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "kiosk-candidate": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "kiosk-pstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "kiosk-sstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "rental-pstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    },
+    "rental-sstack": {
+      "calls": 2500,
+      "differences": 0,
+      "first_difference": null
+    }
+  },
+  "schema": 1,
+  "seeds": 50,
+  "steps": 50
+}

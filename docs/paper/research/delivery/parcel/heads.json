@@ -1,0 +1,23 @@
+{
+  "heads": {
+    "first-candidate": [
+      "abac05cc83ba9fdbe136e845b575db0fd3857a80"
+    ],
+    "first-prior": [
+      "066194e94305814a45bd4078546129b65a0d03e4"
+    ],
+    "second-candidate": [
+      "ece91ceb3d6e714a6bd33621825a3ea7e2bfb62f"
+    ],
+    "second-prior": [
+      "41711edf8ee0a47b10f20c0c27ed268e10141faf"
+    ],
+    "third-candidate": [
+      "ac258e6e83e16371c206963cff044ad308ad4438"
+    ],
+    "third-prior": [
+      "15699b5ed368583b5860983dd57cff705222cd7c"
+    ]
+  },
+  "schema": 1
+}

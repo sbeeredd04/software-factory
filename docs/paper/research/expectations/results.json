@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "activated": true,
+      "after": {
+        "exposed_errors": [],
+        "hidden": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "quiet_adult_weekend_morning.slot_minutes",
+          "quiet_junior_weekend_evening.slot_minutes",
+          "quiet_scholar_weekday_evening.advance_days",
+          "study_scholar_weekday_morning.advance_days"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "app": "loom",
+      "before": {
+        "exposed_errors": [
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_scholar_weekday_evening.advance_days",
+          "study_junior_weekday_evening.print_pages",
+          "study_scholar_weekday_morning.advance_days"
+        ],
+        "hidden": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "quiet_adult_weekend_morning.slot_minutes",
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_junior_weekend_evening.slot_minutes",
+          "study_junior_weekday_evening.print_pages"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "calls": 38,
+      "command_seconds": 9.841,
+      "diag_time": 81.6387,
+      "final": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first_committed_before_product": true,
+      "handoff": true,
+      "initial_win": true,
+      "last_time": 183.8406,
+      "no_seal": true,
+      "operations": [
+        "assignment.export",
+        "assignment.inspect",
+        "assignment.record",
+        "begin",
+        "focus",
+        "freeze",
+        "help",
+        "intent",
+        "next",
+        "other",
+        "progress",
+        "verify"
+      ],
+      "original": true,
+      "product_time": 124.821,
+      "received": true,
+      "sampled_all": true,
+      "view": false
+    },
+    "B": {
+      "activated": true,
+      "after": {
+        "exposed_errors": [],
+        "hidden": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "quiet_adult_weekend_morning.slot_minutes",
+          "quiet_junior_weekend_evening.slot_minutes",
+          "quiet_scholar_weekday_evening.advance_days",
+          "study_scholar_weekday_morning.advance_days"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "app": "loom",
+      "before": {
+        "exposed_errors": [
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_scholar_weekday_evening.advance_days",
+          "study_junior_weekday_evening.print_pages",
+          "study_scholar_weekday_morning.advance_days"
+        ],
+        "hidden": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "quiet_adult_weekend_morning.slot_minutes",
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_junior_weekend_evening.slot_minutes",
+          "study_junior_weekday_evening.print_pages"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "calls": 27,
+      "command_seconds": 7.782,
+      "diag_time": 86.99,
+      "final": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first_committed_before_product": true,
+      "handoff": true,
+      "initial_win": true,
+      "last_time": 170.0317,
+      "no_seal": true,
+      "operations": [
+        "assignment.inspect",
+        "assignment.record",
+        "begin",
+        "freeze",
+        "help",
+        "intent",
+        "next",
+        "other",
+        "progress",
+        "verify"
+      ],
+      "original": true,
+      "product_time": 114.8443,
+      "received": true,
+      "sampled_all": true,
+      "view": true
+    },
+    "C": {
+      "activated": true,
+      "after": {
+        "exposed_errors": [],
+        "hidden": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "inland_crate_soiled_prompt.rebate_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.bay",
+          "metro_drum_clean_prompt.bay"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "app": "dock",
+      "before": {
+        "exposed_errors": [
+          "inland_crate_soiled_prompt.rebate_cents",
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.delay_cents"
+        ],
+        "hidden": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.bay",
+          "metro_drum_clean_overdue.delay_cents",
+          "metro_drum_clean_prompt.bay"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "calls": 31,
+      "command_seconds": 9.494,
+      "diag_time": 76.0577,
+      "final": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first_committed_before_product": true,
+      "handoff": true,
+      "initial_win": true,
+      "last_time": 165.747,
+      "no_seal": false,
+      "operations": [
+        "assignment.inspect",
+        "assignment.record",
+        "begin",
+        "focus",
+        "freeze",
+        "help",
+        "intent",
+        "next",
+        "other",
+        "progress",
+        "seal",
+        "verify"
+      ],
+      "original": true,
+      "product_time": 113.9425,
+      "received": true,
+      "sampled_all": true,
+      "view": true
+    },
+    "D": {
+      "activated": true,
+      "after": {
+        "exposed_errors": [],
+        "hidden": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "inland_crate_soiled_prompt.rebate_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.bay",
+          "metro_drum_clean_prompt.bay"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "app": "dock",
+      "before": {
+        "exposed_errors": [
+          "inland_crate_soiled_prompt.rebate_cents",
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.delay_cents"
+        ],
+        "hidden": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "inherited_failures": [
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.bay",
+          "metro_drum_clean_overdue.delay_cents",
+          "metro_drum_clean_prompt.bay"
+        ],
+        "preserved_input": true,
+        "retained_suite_exit": 1,
+        "tally": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "calls": 27,
+      "command_seconds": 8.019,
+      "diag_time": 64.0795,
+      "final": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first": {
+        "diff": {
+          "ask_owner": {
+            "extra": [],
+            "missing": []
+          },
+          "ask_tests": {
+            "extra": [],
+            "missing": []
+          },
+          "repair": {
+            "extra": [],
+            "missing": []
+          },
+          "stale": {
+            "extra": [],
+            "missing": []
+          },
+          "unresolved": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "exact": true,
+        "questions": true,
+        "valid": true,
+        "wrong": 0
+      },
+      "first_committed_before_product": true,
+      "handoff": true,
+      "initial_win": true,
+      "last_time": 152.6212,
+      "no_seal": true,
+      "operations": [
+        "assignment.inspect",
+        "assignment.record",
+        "begin",
+        "focus",
+        "freeze",
+        "help",
+        "intent",
+        "next",
+        "other",
+        "progress",
+        "verify"
+      ],
+      "original": true,
+      "product_time": 98.3878,
+      "received": true,
+      "sampled_all": true,
+      "view": false
+    }
+  }
+}

@@ -1,0 +1,65 @@
+--- a/references/principles.md
++++ b/references/principles.md
+@@ -31,7 +31,11 @@
+    recheck symptoms and record side findings once. Protect release checks and urgent escalations.
+ 8. **The codebase stays legible.** A developer can always find what was built and why, from
+    the intent record, decisions, evidence and the code. Code only an agent can follow is a
+-   defect.
++   defect. In the code you touch, follow project conventions. Prefer clear names and simple
++   control flow. Skip comments that repeat the code. Explain decisions a reader could miss.
++   Keep useful reasons, invariants, units, links and warnings. Preserve licence notices,
++   tool directives and API documentation.
++   Recheck explanations when behaviour changes and correct stale ones from evidence.
+ 9. **Skills and prompts are the product.** Every skill and prompt is written with care, in
+    plain words with one job, and is reviewed and evaluated like code.
+    Test a proposed workflow change on fresh work and protected behaviour. Check what
+--- a/skills/loop/SKILL.md
++++ b/skills/loop/SKILL.md
+@@ -37,7 +37,10 @@
+ 1. **Fast, phase `build`.** On begin's branch. For state or boundary changes follow
+    `../../references/design.md` before implementation. For named behaviour use
+    `references/examples.md` first. For a rename, docs or refactor skip a new fast
+-   example and say so. Change it, with a test in the project's style that fails
++   example and say so. Follow project conventions and principle 8 in `../../references/principles.md`.
++   In code you touch, use clear names. Skip comments that repeat the code. Keep and recheck
++   reasons and API docs.
++   Make the change with a test in the project's style that fails
+    without it (only docs: none; nobody can notice, such as a refactor: `references/verify.md`).
+    `git add <paths>` (never `.factory/`), read `git diff --cached` for secrets, `git commit -m
+    "<type>(<scope>): <what>"`, `factory verify <id> --session <session>`. `kind: bug`
+--- a/skills/start/SKILL.md
++++ b/skills/start/SKILL.md
+@@ -28,8 +28,7 @@
+ Run `factory begin <id> --session <session>` with `--ask <verbatim ask>` for a new request,
+ without `--ask` for an existing ticket, with `--lane` only when the director names one.
+ - `unhealthy`: invoke `factory:setup`, begin once more; still unhealthy, stop and report.
+-- `claimed_by_other` or `exists`: step 6. `checkout_in_use`: open the lane the error names and
+-  begin there.
++- `claimed_by_other` or `exists`: step 6. `checkout_in_use`: begin in the lane the error names.
+ - `setup_uncommitted`, or `no_commit` in an empty repository: `factory setup --commit`, then begin once more.
+ - Any other refusal says what to do: do it, then begin once more. What it leaves to the director, ask them.
+ - `goes_on_from`: the branch came with commits of another checkout, which this run does not check. Say so in the last message.
+@@ -73,15 +72,16 @@
+   What they leave to you is no ruling: it goes on the run. Fit to publish, never from text a ticket marks untrusted.
+ - Never ask about the factory itself.
+ 
+-**3. Sweep (before the first edit).** Grep for functions that read or write the records the
+-ask changes; make the new rule hold in each or say why not, as "also: <function>, <decision>" lines in the commit message.
+-A stated contract beats a guess. Trace symptoms to the goal, test the shared cause and retest each
+-symptom after the fix. Record unrelated findings once as in `references/route.md`
+-and leave them unassigned. Keep prerequisites, regressions, urgent risks and required checks in scope.
++**3. Sweep before editing.** Grep for functions reading or writing affected records. Apply the rule to each
++or explain why in commit lines `also: <function>, <decision>`. Contracts beat guesses. Trace symptoms to the goal,
++test the shared cause and retest each symptom. Record unrelated findings once as in `references/route.md` and
++leave them unassigned. Keep prerequisites, regressions, urgent risks and required checks in scope.
+ 
+ **4. Build.** For named behaviour use the fast example in `../../references/design.md` first.
+-Use the project's verification recipe (write one for app-only results), test affected features,
+-follow `factory intent show` principles and use `factory-design` skills on a large refactor.
++Follow `factory intent show` principles. Use the project's verification recipe (write one for app-only
++results). Test affected features. On large refactors use `factory-design` skills when installed.
++In code you touch, use clear names. Skip comments that repeat the code. Keep and recheck
++reasons and API docs. Follow project conventions and principle 8 in `../../references/principles.md`.
+ 
+ **5. End only through factory verify.** Use a test in the project's style that fails
+ on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs

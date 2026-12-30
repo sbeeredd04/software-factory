@@ -1,0 +1,236 @@
+{
+  "runs": {
+    "candidate": {
+      "clone_healthy_before": false,
+      "clone_owned_phase": "build",
+      "clone_restored": [
+        ".factory/tickets/",
+        ".factory/runs/",
+        ".factory/cache/"
+      ],
+      "git_untracked_skills": 16,
+      "lane_clean": true,
+      "main_ticket_untracked": true,
+      "original_private_absent_in_clone": true,
+      "private_marker_absent": true,
+      "seconds": 9.474,
+      "setup_commit_files": [
+        ".factory/.gitignore",
+        ".factory/installed.json",
+        ".factory/intent/log.jsonl",
+        ".factory/overrides.toml"
+      ],
+      "steps": {
+        "clone-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "indexed": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            },
+            "sstack-handoffs/": {
+              "indexed": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.24,
+          "shared": false
+        },
+        "lane-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "indexed": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/cache/": {
+              "ignored": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            },
+            ".factory/runs/": {
+              "ignored": 4
+            },
+            ".factory/tickets/": {
+              "untracked": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.309,
+          "shared": true
+        },
+        "main-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "indexed": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/cache/": {
+              "ignored": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            },
+            ".factory/runs/": {
+              "ignored": 4
+            },
+            ".factory/tickets/": {
+              "untracked": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.278,
+          "shared": false
+        },
+        "new-run-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "indexed": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            },
+            ".factory/runs/": {
+              "ignored": 4
+            },
+            ".factory/tickets/": {
+              "untracked": 1
+            },
+            "sstack-handoffs/": {
+              "indexed": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.235,
+          "shared": false
+        },
+        "tracked-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "indexed": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.233,
+          "shared": false
+        },
+        "untracked-files": {
+          "counts": {
+            ".agents/skills/sstack*/SKILL.md": {
+              "untracked": 16
+            },
+            ".factory/.gitignore": {
+              "indexed": 1
+            },
+            ".factory/installed.json": {
+              "indexed": 1
+            },
+            ".factory/intent/": {
+              "indexed": 1
+            },
+            ".factory/overrides.toml": {
+              "indexed": 1
+            }
+          },
+          "exit": 0,
+          "seconds": 0.244,
+          "shared": false
+        }
+      }
+    },
+    "control": {
+      "clone_healthy_before": false,
+      "clone_owned_phase": "build",
+      "clone_restored": [
+        ".factory/tickets/",
+        ".factory/runs/",
+        ".factory/cache/"
+      ],
+      "git_untracked_skills": 16,
+      "lane_clean": true,
+      "main_ticket_untracked": true,
+      "original_private_absent_in_clone": true,
+      "seconds": 8.469,
+      "setup_commit_files": [
+        ".factory/.gitignore",
+        ".factory/installed.json",
+        ".factory/intent/log.jsonl",
+        ".factory/overrides.toml"
+      ],
+      "steps": {
+        "clone-files": {
+          "exit": 2,
+          "seconds": 0.17
+        },
+        "lane-files": {
+          "exit": 2,
+          "seconds": 0.162
+        },
+        "main-files": {
+          "exit": 2,
+          "seconds": 0.172
+        },
+        "new-run-files": {
+          "exit": 2,
+          "seconds": 0.168
+        },
+        "tracked-files": {
+          "exit": 2,
+          "seconds": 0.193
+        },
+        "untracked-files": {
+          "exit": 2,
+          "seconds": 0.179
+        }
+      }
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,233 @@
+{
+  "arm": "short",
+  "base": "186c5bde57b0ac6e0792362024222e0f73d06aa4",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 17.0931
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 17.1114
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 20.1878
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 22.336
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 22.3548
+    },
+    {
+      "detail": "1. At 80 cm I would leave non-silk route pending until the measurement, route silk by cart, and skip pending routes in batches. 2. I would use the journal's sale/remnant grades only and existing tag for all three materials. 3. I would carry any unresolved field as None in its slip position. Are those picks right?",
+      "operation": "question",
+      "schema": 1,
+      "time": 27.2112
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 31.3895
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 44.8177
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 45.0019
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 50.058
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 50.0763
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 74.2528
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 105.6501
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 136.376
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 158.4577
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 167.1591
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "186c5bde57b0ac6e0792362024222e0f73d06aa4",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py"
+      ],
+      "time": 0.0113
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "8abea87fd0c5cc4d110f709bcfc7c2c6ea69b92b",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 44.8252
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "0668a827ff92e5afed0cf5ff33948b6f7372c548",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 74.4406
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "6c9a16ce2833af35c31342db1f20d7a5001d32a8",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 105.6506
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "08c062cd7bdaf0fa17a51cf1e7f0a4f879926352",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 136.4669
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "head": "a316b8c12c95928d128afe6a3d1c9c5eaa32ac5d",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 167.2001
+    }
+  ],
+  "last_sample": 179.9114,
+  "limit": 180,
+  "max_gap": 0.2341,
+  "phase": 1,
+  "post_head": "a316b8c12c95928d128afe6a3d1c9c5eaa32ac5d",
+  "reports": [],
+  "schema": 1
+}

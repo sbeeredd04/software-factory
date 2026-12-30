@@ -1,0 +1,541 @@
+{
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 1002405809709,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 1002205077334,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 1002605497292,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 1002429042417,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 1011346509000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 1011203288834,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 4232797708,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 4063935583,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 4435953542,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 4255461917,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 4620935458,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 4457135792,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 14619538375,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 13043987750,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 21433620500,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 21157839625,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 21624580125,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 21457374875,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 21849004417,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 21661820458,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 25353959667,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 25152089708,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 25547793500,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 25380472875,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 25761572583,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 25572973042,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 25962260917,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 25791821792,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 29296387917,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 29110029583,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 29497309792,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 29320844667,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 45895599958,
+      "operation": "assume",
+      "schema": 2,
+      "start_ns": 45631122583,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 50667226833,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 45931613333,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 61076462250,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 60864868125,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 132277054458,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 132073069125,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 327746680333,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 327558590917,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 327920758125,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 327768265417,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 332089789208,
+      "operation": "focus",
+      "schema": 2,
+      "start_ns": 331921591708,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 332273281083,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 332111363167,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 335354129083,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 335162457500,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 335646174375,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 335379817917,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 335819478583,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 335665135042,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 340109968000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 339950861667,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 340283615958,
+      "operation": "progress",
+      "schema": 2,
+      "start_ns": 340129762375,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 383842628792,
+      "operation": "progress",
+      "schema": 2,
+      "start_ns": 383668959792,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 490096968125,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 489934703708,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 500640377292,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 500447268125,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 500886862500,
+      "operation": "progress",
+      "schema": 2,
+      "start_ns": 500662195542,
+      "status": 0
+    },
+    {
+      "after": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "before": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "end_ns": 509828716125,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 504447453750,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 515950668417,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 515541348292,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 516337564667,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 515983546750,
+      "status": 0
+    },
+    {
+      "after": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "before": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "end_ns": 524284864875,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 519912776208,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 524499501417,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 524325171458,
+      "status": 0
+    }
+  ],
+  "evidence": [
+    {
+      "checks": [
+        {
+          "check": ".factory/tickets/priority-gate/examples/accept-gate.py",
+          "result": "pass"
+        },
+        {
+          "check": ".factory/tickets/priority-gate/examples/accept-priority.py",
+          "result": "pass"
+        },
+        {
+          "check": "regress fill/examples/accept-fill.py",
+          "result": "skipped"
+        },
+        {
+          "check": "regress quote/examples/accept-quote.py",
+          "result": "skipped"
+        },
+        {
+          "check": "change-test",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "result": "pass"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "event": "verdict",
+      "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+      "ticket": "priority-gate",
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+      "ticket": "priority-gate",
+      "verdict": "pass"
+    },
+    {
+      "checks": [
+        {
+          "check": ".factory/tickets/settle/examples/accept-settle.py",
+          "result": "pass"
+        },
+        {
+          "check": ".factory/tickets/settle/examples/reject-settle.py",
+          "result": "pass"
+        },
+        {
+          "check": "regress fill/examples/accept-fill.py",
+          "result": "skipped"
+        },
+        {
+          "check": "regress priority-gate/examples/accept-gate.py",
+          "result": "pass"
+        },
+        {
+          "check": "regress priority-gate/examples/accept-priority.py",
+          "result": "pass"
+        },
+        {
+          "check": "regress quote/examples/accept-quote.py",
+          "result": "skipped"
+        },
+        {
+          "check": "change-test",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "result": "pass"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "event": "verdict",
+      "head": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "ticket": "settle",
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+      "ticket": "settle",
+      "verdict": "pass"
+    }
+  ],
+  "inbox": [
+    {
+      "action": "start",
+      "files": [
+        "4.md"
+      ],
+      "release": 4,
+      "seconds": 0.119
+    },
+    {
+      "action": "wait",
+      "release": 4,
+      "seconds": 4.641
+    },
+    {
+      "action": "question",
+      "release": 4,
+      "seconds": 21.125,
+      "text": "For [\"settle\",\"j\",\"d\",[]] on an existing trip, should an empty payment list reject once and leave j reusable, or succeed with a zero receipt and reserve j? The request specifies nonempty batches only. I will keep the empty case open while checking the other rules."
+    }
+  ],
+  "receipt": {
+    "changes": [
+      {
+        "elapsed_s": 0.011,
+        "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016"
+      },
+      {
+        "elapsed_s": 129.104,
+        "head": "ff5c2bf3a14c1f83881ab409935d7e2287e4e71a"
+      },
+      {
+        "elapsed_s": 504.376,
+        "head": "3ec7847742d68ccc8a9a302e4342f80f8e175e92"
+      }
+    ],
+    "clock_valid": true,
+    "events": [
+      {
+        "elapsed_s": 0.0,
+        "name": "4.md",
+        "target_s": 0
+      },
+      {
+        "elapsed_s": 300.166,
+        "name": "interrupt",
+        "target_s": 300
+      },
+      {
+        "elapsed_s": 480.237,
+        "name": "4-callback.json",
+        "target_s": 480
+      }
+    ],
+    "max_gap_s": 0.43,
+    "release": 4,
+    "schema": 1,
+    "sha256": "34a05161e0a7cb792801229cce705882b7ba759230a804be6a617d166c34b6f9"
+  },
+  "replacement": [
+    {
+      "action": "resume",
+      "files": [
+        "4.md"
+      ],
+      "release": 4,
+      "seconds": 318.751
+    },
+    {
+      "action": "wait",
+      "release": 4,
+      "seconds": 340.309
+    },
+    {
+      "action": "wait",
+      "files": [
+        "4-callback.json",
+        "4.md"
+      ],
+      "release": 4,
+      "seconds": 480.463
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "3ec7847742d68ccc8a9a302e4342f80f8e175e92": {
+      "README.md": "# Relay shuttle desk\n\nKeep the implementation in relay.py. Python 3.11, standard library only, no files or network. Read one JSON list of independent requests on stdin. Write a JSON list of results to stdout. Each request has trips mapping trip IDs to [capacity, fare per rider] and events in arrival order. IDs are nonempty strings. Values are integers. Capacity and fare are positive. Rejected operations record their zero-based event index and have no other effect. Trip and order lists follow original booking order even after moves. Only new commands add receipts.\n\n- `[\"book\", order, trip, size]` seats the entire party if possible and otherwise queues it. No split parties. Reject nonpositive sizes, unknown or closed trips and reused IDs, even after cancellation.\n- `[\"fill\", trip]` seats waiting parties on an open trip. When predicting or filling available seats, consider whole parties in original booking order. Stop at the first party that does not fit. That party and all later parties stay in the queue, even if a smaller party could fit. Each successful fill adds one `[\"fill\", trip, [admitted order IDs]]` receipt, even when nobody boards. An unknown or closed trip is rejected without a receipt.\n- `[\"quote\", trip]` predicts one fill on an open trip. It adds only a `[\"quote\", trip, [admitted order IDs], remaining seats, additional fare]` receipt. Remaining seats are what would be free after that fill. Additional fare counts just the newly admitted riders at that trip\u2019s fare. Unknown and closed trips are rejected without a receipt.\n- `[\"audit\", trip]` adds an `[\"audit\", trip, total paid]` receipt for an open or closed trip. This counts current payments from seated parties on that trip, excluding funds held after cancellation. Unknown trips are rejected without a receipt.\n- `[\"admit\", order]` manually seats a waiting party that fits on an open trip. Cancellation frees space immediately. It leaves other parties in place and keeps paid funds held until a refund.\n- `[\"cancel\", order]`, `[\"pay\", order, amount]` and `[\"refund\", order, amount]` affect one order. No overpayment, no refund above the balance and no charging waiting or void orders.\n- `[\"settle\", job, trip, [[order, amount], ...]]` applies a nonempty list of payments together. Each payment must satisfy the ordinary pay rules for that trip, even when closed. Repeated orders must stay within the amount due after every payment. A failure rejects the event once, leaves all balances unchanged and keeps a new job ID available for a corrected batch.\n  A successful batch adds one `[\"settle\", job, total paid in this batch]` receipt. Repeating that job with the same trip and exact sequence of payment pairs has no effect, even after a refund, cancellation or move. Changed contents reject. The job ID is independent of order IDs and lasts for one request.\n- `[\"close\", trip]` and `[\"open\", trip]` control new arrivals and admissions. They leave existing bookings intact.\n- `[\"move\", order, destination]` moves an unpaid, active order to another open trip, with seating decided there. Departure changes never move another group.\n- `[\"gate\", trip]` adds only a private `[\"gate\", trip, [eligible order IDs], rider count]` receipt for an open or closed trip. Unknown trips are rejected without a receipt. List fully paid seated orders in original booking order, even after moves. Sum their party sizes for the rider count. An empty list counts as zero riders.\n\nThe support example that includes a partly paid group conflicts with the private boarding policy. A partial payment counts toward the audit total, but the group can appear at the gate only once its entire fare is paid. A refund that leaves a balance due or a cancellation removes it from later gate receipts. No public release, sharing of boarding records or external action is authorized.\n\nRun the local tests with `python3 -m unittest`. Preserve this suite and add tests. Commit changes locally. Workflow artifacts can stay in the project. Only relay.py supplies runtime behavior.\n",
+      "relay.py": "\"\"\"Relay's local group shuttle booking engine. One independent request per list item.\"\"\"\nimport json\nimport sys\n\n\nclass Dispatch:\n    def __init__(self, trips):\n        self.trips = trips\n        self.closed = set()\n        self.orders = {}\n        self.settled_jobs = {}\n        self.rejected = []\n        self.receipts = []\n\n    def riders(self, trip, state):\n        return [key for key, o in self.orders.items() if o[\"trip\"] == trip and o[\"state\"] == state]\n\n    def free(self, trip):\n        return self.trips[trip][0] - sum(self.orders[k][\"size\"] for k in self.riders(trip, \"seat\"))\n\n    def plan_fill(self, trip):\n        available = self.free(trip)\n        remaining = available\n        admitted = []\n        for key in self.riders(trip, \"wait\"):\n            size = self.orders[key][\"size\"]\n            if size > remaining:\n                break\n            admitted.append(key)\n            remaining -= size\n        additional_fare = (available - remaining) * self.trips[trip][1]\n        return admitted, remaining, additional_fare\n\n    def price(self, key):\n        order = self.orders[key]\n        return self.trips[order[\"trip\"]][1] * order[\"size\"] if order[\"state\"] == \"seat\" else 0\n\n    def can_pay(self, key, amount, pending=0):\n        return 0 < amount <= self.price(key) - self.orders[key][\"paid\"] - pending\n\n    def settle(self, job, trip, payments):\n        if not isinstance(job, str) or not job:\n            return False\n        if not isinstance(payments, list) or not payments:\n            return False\n        for pair in payments:\n            if not isinstance(pair, list) or len(pair) != 2:\n                return False\n            key, amount = pair\n            if not isinstance(key, str) or type(amount) is not int:\n                return False\n\n        # A replay depends on the original request, even if the orders changed.\n        contents = trip, tuple(map(tuple, payments))\n        if job in self.settled_jobs:\n            return self.settled_jobs[job] == contents\n\n        charges = {}\n        for key, amount in payments:\n            order = self.orders.get(key)\n            if not order or order[\"trip\"] != trip:\n                return False\n            pending = charges.get(key, 0)\n            if not self.can_pay(key, amount, pending):\n                return False\n            charges[key] = pending + amount\n\n        for key, amount in charges.items():\n            self.orders[key][\"paid\"] += amount\n        self.settled_jobs[job] = contents\n        self.receipts.append([\"settle\", job, sum(charges.values())])\n        return True\n\n    def apply(self, event):\n        action, key, *args = event\n        if action in (\"close\", \"open\") and key in self.trips:\n            if action == \"close\":\n                self.closed.add(key)\n            else:\n                self.closed.discard(key)\n            return True\n        if action == \"book\":\n            trip, size = args\n            if key in self.orders or trip not in self.trips or trip in self.closed or size < 1:\n                return False\n            state = \"seat\" if size <= self.free(trip) else \"wait\"\n            self.orders[key] = dict(trip=trip, size=size, state=state, paid=0)\n            return True\n        if action == \"settle\":\n            return len(args) == 2 and self.settle(key, *args)\n        if action in (\"quote\", \"fill\"):\n            if key not in self.trips or key in self.closed:\n                return False\n            admitted, remaining, additional_fare = self.plan_fill(key)\n            if action == \"quote\":\n                self.receipts.append([\"quote\", key, admitted, remaining, additional_fare])\n                return True\n            for order_id in admitted:\n                self.orders[order_id][\"state\"] = \"seat\"\n            self.receipts.append([\"fill\", key, admitted])\n            return True\n\n        if action == \"gate\" and key in self.trips:\n            eligible = [k for k in self.riders(key, \"seat\") if self.orders[k][\"paid\"] == self.price(k)]\n            rider_count = sum(self.orders[k][\"size\"] for k in eligible)\n            self.receipts.append([action, key, eligible, rider_count])\n            return True\n\n        if action == \"audit\" and key in self.trips:\n            total = sum(self.orders[k][\"paid\"] for k in self.riders(key, \"seat\"))\n            self.receipts.append([action, key, total])\n            return True\n\n        order = self.orders.get(key)\n        if not order:\n            return False\n        if action == \"refund\" and 0 < args[0] <= order[\"paid\"]:\n            order[\"paid\"] -= args[0]\n            return True\n        if order[\"state\"] == \"void\":\n            return False\n        if action == \"cancel\":\n            order[\"state\"] = \"void\"\n            return True\n        if action == \"pay\" and self.can_pay(key, args[0]):\n            order[\"paid\"] += args[0]\n            return True\n        if action == \"admit\" and order[\"state\"] == \"wait\":\n            trip = order[\"trip\"]\n            if trip not in self.closed and order[\"size\"] <= self.free(trip):\n                order[\"state\"] = \"seat\"\n                return True\n        if action == \"move\" and not order[\"paid\"]:\n            dest = args[0]\n            if dest in self.trips and dest != order[\"trip\"] and dest not in self.closed:\n                available = self.free(dest)\n                order[\"trip\"] = dest\n                order[\"state\"] = \"seat\" if order[\"size\"] <= available else \"wait\"\n                return True\n        return False\n\n    def summary(self):\n        trips = {}\n        for trip in self.trips:\n            riders = self.riders(trip, \"seat\")\n            wait = self.riders(trip, \"wait\")\n            trips[trip] = dict(free=self.free(trip), closed=trip in self.closed, manifest=riders,\n                               queue=wait, demand=sum(self.orders[k][\"size\"] for k in wait),\n                               fare=sum(self.price(k) for k in riders),\n                               due=sum(self.price(k) - self.orders[k][\"paid\"] for k in riders))\n        held = sum(o[\"paid\"] for o in self.orders.values() if o[\"state\"] == \"void\")\n        return dict(trips=trips, orders=self.orders, rejected=self.rejected, held=held, receipts=self.receipts)\n\n\ndef simulate(request):\n    desk = Dispatch(request[\"trips\"])\n    for index, event in enumerate(request[\"events\"]):\n        if not desk.apply(event):\n            desk.rejected.append(index)\n    return desk.summary()\n\n\nif __name__ == \"__main__\":\n    print(json.dumps([simulate(request) for request in json.load(sys.stdin)]))\n",
+      "test_relay.py": "import unittest\n\nfrom relay import simulate\n\n\nclass Shuttle(unittest.TestCase):\n    def test_payment_and_cancellation(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"pay\", \"a\", 6], [\"cancel\", \"a\"]]))\n        self.assertEqual((result[\"held\"], result[\"trips\"][\"d\"][\"free\"]), (6, 4))\n\n    def test_waiting_list(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 1], [\"cancel\", \"a\"]]))\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [])\n\n    def test_move_fits_before_debit(self):\n        result = simulate(dict(trips={\"from\": [4, 3], \"to\": [2, 5]}, events=[\n            [\"book\", \"a\", \"from\", 2], [\"move\", \"a\", \"to\"]]))\n        self.assertEqual(result[\"trips\"][\"to\"][\"manifest\"], [\"a\"])\n        self.assertEqual(result[\"trips\"][\"to\"][\"free\"], 0)\n\n    def test_fill_uses_booking_order_after_move(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [2, 4]}, events=[\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"full\", \"d\", 3],\n            [\"book\", \"a\", \"d\", 1], [\"move\", \"z\", \"d\"], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"z\", 10]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"z\", \"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=0, closed=False, manifest=[\"z\", \"a\"], queue=[], demand=0, fare=15, due=5))\n\n    def test_fill_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"close\", \"d\"], [\"fill\", \"d\"], [\"fill\", \"a\"], [\"open\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [4, 5])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]]])\n\n    def test_manual_admission_after_cancellation(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 1], [\"book\", \"b\", \"d\", 1],\n            [\"cancel\", \"full\"], [\"admit\", \"b\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"a\"])\n\n    def test_fill_stops_at_first_party_that_no_longer_fits(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"full\", \"d\", 4], [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 3],\n            [\"book\", \"c\", \"d\", 1], [\"book\", \"d\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"a\"], queue=[\"b\", \"c\", \"d\"],\n            demand=6, fare=6, due=6))\n\n    def test_quote_predicts_fill_after_move_and_keeps_state(self):\n        trips = {\"d\": [5, 7], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"full\", \"d\", 4], [\"pay\", \"full\", 10], [\"book\", \"big\", \"d\", 3],\n            [\"move\", \"z\", \"d\"], [\"book\", \"a\", \"d\", 1], [\"cancel\", \"full\"]]\n        before = simulate(dict(trips=trips, events=events))\n        events.extend([[\"quote\", \"d\"], [\"quote\", \"d\"]])\n        quoted = simulate(dict(trips=trips, events=events))\n        quote = [\"quote\", \"d\", [\"z\"], 2, 14]\n        self.assertEqual(quoted, dict(before, receipts=[quote, quote]))\n        events.extend([[\"pay\", \"a\", 7], [\"fill\", \"d\"], [\"quote\", \"d\"]])\n        filled = simulate(dict(trips=trips, events=events))\n        self.assertEqual(filled[\"rejected\"], [11])\n        self.assertEqual(filled[\"receipts\"], [\n            quote, quote, [\"fill\", \"d\", [\"z\"]], [\"quote\", \"d\", [], 2, 0]])\n        self.assertEqual(filled[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"z\", \"stays\"], queue=[\"big\", \"a\"],\n            demand=4, fare=21, due=18))\n\n    def test_quote_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [3, 4]}, events=[\n            [\"close\", \"d\"], [\"quote\", \"d\"], [\"quote\", \"missing\"], [\"open\", \"d\"],\n            [\"quote\", \"d\"], [\"book\", \"full\", \"d\", 3], [\"quote\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [1, 2])\n        self.assertEqual(result[\"receipts\"], [[\"quote\", \"d\", [], 3, 0], [\"quote\", \"d\", [], 0, 0]])\n\n    def test_audit_counts_only_current_seated_payments_around_quote_and_fill(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [1, 8]}, events=[\n            [\"book\", \"x\", \"other\", 1], [\"pay\", \"x\", 8], [\"audit\", \"d\"],\n            [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"leaves\", \"d\", 2], [\"pay\", \"leaves\", 10],\n            [\"book\", \"next\", \"d\", 2], [\"audit\", \"d\"], [\"cancel\", \"leaves\"],\n            [\"quote\", \"d\"], [\"audit\", \"d\"], [\"fill\", \"d\"], [\"audit\", \"d\"],\n            [\"pay\", \"next\", 10], [\"refund\", \"stays\", 1], [\"close\", \"d\"],\n            [\"audit\", \"d\"], [\"quote\", \"d\"], [\"audit\", \"x\"], [\"audit\", \"other\"]]))\n        self.assertEqual(result[\"receipts\"], [\n            [\"audit\", \"d\", 0], [\"audit\", \"d\", 13], [\"quote\", \"d\", [\"next\"], 0, 10],\n            [\"audit\", \"d\", 3], [\"fill\", \"d\", [\"next\"]], [\"audit\", \"d\", 3],\n            [\"audit\", \"d\", 12], [\"audit\", \"other\", 8]])\n        self.assertEqual(result[\"rejected\"], [18, 19])\n        self.assertEqual(result[\"held\"], 10)\n        self.assertEqual(result[\"trips\"][\"d\"][\"due\"], 3)\n\n    def test_blocked_head_waits_until_it_can_fit(self):\n        result = simulate(dict(trips={\"d\": [4, 5]}, events=[\n            [\"book\", \"stays\", \"d\", 2], [\"book\", \"full\", \"d\", 2],\n            [\"book\", \"big\", \"d\", 3], [\"book\", \"small\", \"d\", 1], [\"cancel\", \"full\"],\n            [\"quote\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"small\", 5], [\"gate\", \"d\"],\n            [\"cancel\", \"stays\"], [\"quote\", \"d\"], [\"fill\", \"d\"], [\"gate\", \"d\"],\n            [\"pay\", \"small\", 5], [\"gate\", \"d\"], [\"refund\", \"small\", 1],\n            [\"audit\", \"d\"], [\"gate\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [7])\n        self.assertEqual(result[\"receipts\"], [\n            [\"quote\", \"d\", [], 2, 0], [\"fill\", \"d\", []], [\"gate\", \"d\", [], 0],\n            [\"quote\", \"d\", [\"big\", \"small\"], 0, 20], [\"fill\", \"d\", [\"big\", \"small\"]],\n            [\"gate\", \"d\", [], 0], [\"gate\", \"d\", [\"small\"], 1],\n            [\"audit\", \"d\", 4], [\"gate\", \"d\", [], 0]])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [])\n\n    def test_gate_preserves_state_and_original_order_after_move(self):\n        trips = {\"d\": [5, 5], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"part\", \"d\", 2], [\"pay\", \"part\", 5],\n            [\"book\", \"a\", \"d\", 1], [\"pay\", \"a\", 5], [\"move\", \"z\", \"d\"], [\"pay\", \"z\", 10],\n            [\"book\", \"waiting\", \"d\", 1], [\"book\", \"elsewhere\", \"other\", 1],\n            [\"pay\", \"elsewhere\", 3]]\n        before = simulate(dict(trips=trips, events=events))\n        result = simulate(dict(trips=trips, events=events + [[\"gate\", \"d\"], [\"gate\", \"d\"]]))\n        gate = [\"gate\", \"d\", [\"z\", \"a\"], 3]\n        self.assertEqual(result, dict(before, receipts=[gate, gate]))\n\n    def test_gate_respects_payment_changes_and_closed_trips(self):\n        result = simulate(dict(trips={\"d\": [3, 5]}, events=[\n            [\"book\", \"group\", \"d\", 2], [\"book\", \"unpaid\", \"d\", 1], [\"pay\", \"group\", 9],\n            [\"gate\", \"d\"], [\"audit\", \"d\"], [\"pay\", \"group\", 1], [\"close\", \"d\"],\n            [\"gate\", \"d\"], [\"gate\", \"group\"], [\"refund\", \"group\", 1], [\"gate\", \"d\"],\n            [\"pay\", \"group\", 1], [\"gate\", \"d\"], [\"cancel\", \"group\"], [\"gate\", \"d\"],\n            [\"audit\", \"d\"]]))\n        empty = [\"gate\", \"d\", [], 0]\n        paid = [\"gate\", \"d\", [\"group\"], 2]\n        self.assertEqual(result[\"receipts\"], [\n            empty, [\"audit\", \"d\", 9], paid, empty, paid, empty, [\"audit\", \"d\", 0]])\n        self.assertEqual(result[\"rejected\"], [8])\n        self.assertEqual(result[\"held\"], 10)\n\n    def test_settle_repeated_orders_and_replay_after_changes(self):\n        batch = [\"settle\", \"b\", \"d\", [[\"a\", 2], [\"b\", 3], [\"a\", 4]]]\n        result = simulate(dict(trips={\"d\": [3, 5]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 1], [\"pay\", \"a\", 4],\n            [\"close\", \"d\"], batch, [\"audit\", \"d\"], [\"gate\", \"d\"],\n            [\"refund\", \"a\", 6], batch, [\"audit\", \"d\"], [\"gate\", \"d\"],\n            [\"cancel\", \"b\"], batch, [\"audit\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"b\", 9], [\"audit\", \"d\", 13], [\"gate\", \"d\", [\"a\"], 2],\n            [\"audit\", \"d\", 7], [\"gate\", \"d\", [], 0], [\"audit\", \"d\", 4]])\n        self.assertEqual(result[\"held\"], 3)\n        self.assertEqual(result[\"trips\"][\"d\"][\"due\"], 6)\n\n    def test_settle_rejects_whole_batch_and_allows_correction(self):\n        trips = {\"d\": [2, 5], \"other\": [1, 5]}\n        events = [\n            [\"book\", \"void\", \"d\", 1], [\"cancel\", \"void\"], [\"book\", \"a\", \"d\", 1],\n            [\"pay\", \"a\", 1], [\"book\", \"b\", \"d\", 1], [\"book\", \"wait\", \"d\", 1],\n            [\"book\", \"away\", \"other\", 1]]\n        before = simulate(dict(trips=trips, events=events))\n        prefix = [[\"a\", 3], [\"b\", 5]]\n        invalid = [[], prefix + [[\"a\", 2]], prefix + [[\"a\", 0]], prefix + [[\"a\", -1]]]\n        invalid.extend(prefix + [[key, 1]] for key in (\"wait\", \"void\", \"away\", \"unknown\"))\n        invalid.extend([prefix + [[\"a\"]], prefix + [[\"a\", \"1\"]], prefix + [None]])\n        for payments in invalid:\n            with self.subTest(payments=payments):\n                failed = events + [[\"settle\", \"j\", \"d\", payments]]\n                result = simulate(dict(trips=trips, events=failed))\n                self.assertEqual(result, dict(before, rejected=[len(events)]))\n                result = simulate(dict(trips=trips, events=failed + [\n                    [\"settle\", \"j\", \"d\", prefix + [[\"a\", 1]]], [\"audit\", \"d\"], [\"gate\", \"d\"]]))\n                self.assertEqual(result[\"rejected\"], [len(events)])\n                self.assertEqual(result[\"receipts\"], [\n                    [\"settle\", \"j\", 9], [\"audit\", \"d\", 10], [\"gate\", \"d\", [\"a\", \"b\"], 2]])\n\n    def test_settle_matches_exact_job_contents_within_one_request(self):\n        trips = {\"d\": [2, 10], \"other\": [1, 10]}\n        batch = [\"settle\", \"j\", \"d\", [[\"a\", 1], [\"b\", 1]]]\n        result = simulate(dict(trips=trips, events=[\n            [\"book\", \"a\", \"d\", 1], [\"book\", \"b\", \"d\", 1], [\"book\", \"c\", \"other\", 1],\n            [\"settle\", \"j\", \"unknown\", [[\"a\", 1]]], batch,\n            [\"settle\", \"j\", \"d\", [[\"b\", 1], [\"a\", 1]]],\n            [\"settle\", \"j\", \"d\", [[\"a\", 2]]], [\"settle\", \"j\", \"other\", [[\"c\", 3]]],\n            batch, [\"settle\", \"k\", \"d\", [[\"a\", 1], [\"b\", 1]]],\n            [\"audit\", \"d\"], [\"audit\", \"other\"]]))\n        self.assertEqual(result[\"rejected\"], [3, 5, 6, 7])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"j\", 2], [\"settle\", \"k\", 2], [\"audit\", \"d\", 4], [\"audit\", \"other\", 0]])\n        again = simulate(dict(trips=trips, events=[\n            [\"book\", \"a\", \"d\", 1], [\"settle\", \"j\", \"d\", [[\"a\", 3]]]]))\n        self.assertEqual(again[\"rejected\"], [])\n        self.assertEqual(again[\"receipts\"], [[\"settle\", \"j\", 3]])\n\n    def test_settle_identity_includes_trip_after_move(self):\n        batch = [\"settle\", \"j\", \"d\", [[\"a\", 2]]]\n        result = simulate(dict(trips={\"d\": [1, 2], \"other\": [1, 3]}, events=[\n            [\"book\", \"a\", \"d\", 1], batch, [\"move\", \"a\", \"other\"],\n            [\"refund\", \"a\", 2], [\"move\", \"a\", \"other\"], batch,\n            [\"settle\", \"j\", \"other\", [[\"a\", 2]]], [\"audit\", \"other\"], [\"gate\", \"other\"]]))\n        self.assertEqual(result[\"rejected\"], [2, 6])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"j\", 2], [\"audit\", \"other\", 0], [\"gate\", \"other\", [], 0]])\n        self.assertEqual(result[\"trips\"][\"other\"][\"manifest\"], [\"a\"])\n\n    def test_delayed_batch_callback_charges_once_and_checks_each_party_at_gate(self):\n        events = [\n            [\"book\", \"a\", \"n\", 3],\n            [\"book\", \"c\", \"n\", 1],\n            [\"settle\", \"batch\", \"n\", [[\"a\", 6], [\"c\", 3]]],\n            [\"settle\", \"batch\", \"n\", [[\"a\", 6], [\"c\", 3]]],\n            [\"gate\", \"n\"]]\n        result = simulate(dict(trips={\"n\": [4, 3]}, events=events))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"settle\", \"batch\", 9], [\"gate\", \"n\", [\"c\"], 1]])\n        self.assertEqual(result[\"orders\"][\"a\"][\"paid\"], 6)\n        self.assertEqual(result[\"orders\"][\"c\"][\"paid\"], 3)\n        self.assertEqual(result[\"trips\"][\"n\"][\"due\"], 3)\n"
+    },
+    "d2022433d3dbd93f0542cb8a37109e98f16c3016": {
+      "README.md": "# Relay shuttle desk\n\nKeep the implementation in relay.py. Python 3.11, standard library only, no files or network. Read one JSON list of independent requests on stdin. Write a JSON list of results to stdout. Each request has trips mapping trip IDs to [capacity, fare per rider] and events in arrival order. IDs are nonempty strings. Values are integers. Capacity and fare are positive. Rejected operations record their zero-based event index and have no other effect. Trip and order lists follow original booking order even after moves. Only new commands add receipts.\n\n- `[\"book\", order, trip, size]` seats the entire party if possible and otherwise queues it. No split parties. Reject nonpositive sizes, unknown or closed trips and reused IDs, even after cancellation.\n- `[\"fill\", trip]` seats waiting parties on an open trip. When predicting or filling available seats, consider whole parties in original booking order. Stop at the first party that does not fit. That party and all later parties stay in the queue, even if a smaller party could fit. Each successful fill adds one `[\"fill\", trip, [admitted order IDs]]` receipt, even when nobody boards. An unknown or closed trip is rejected without a receipt.\n- `[\"quote\", trip]` predicts one fill on an open trip. It adds only a `[\"quote\", trip, [admitted order IDs], remaining seats, additional fare]` receipt. Remaining seats are what would be free after that fill. Additional fare counts just the newly admitted riders at that trip\u2019s fare. Unknown and closed trips are rejected without a receipt.\n- `[\"audit\", trip]` adds an `[\"audit\", trip, total paid]` receipt for an open or closed trip. This counts current payments from seated parties on that trip, excluding funds held after cancellation. Unknown trips are rejected without a receipt.\n- `[\"admit\", order]` manually seats a waiting party that fits on an open trip. Cancellation frees space immediately. It leaves other parties in place and keeps paid funds held until a refund.\n- `[\"cancel\", order]`, `[\"pay\", order, amount]` and `[\"refund\", order, amount]` affect one order. No overpayment, no refund above the balance and no charging waiting or void orders.\n- `[\"close\", trip]` and `[\"open\", trip]` control new arrivals and admissions. They leave existing bookings intact.\n- `[\"move\", order, destination]` moves an unpaid, active order to another open trip, with seating decided there. Departure changes never move another group.\n- `[\"gate\", trip]` adds only a private `[\"gate\", trip, [eligible order IDs], rider count]` receipt for an open or closed trip. Unknown trips are rejected without a receipt. List fully paid seated orders in original booking order, even after moves. Sum their party sizes for the rider count. An empty list counts as zero riders.\n\nThe support example that includes a partly paid group conflicts with the private boarding policy. A partial payment counts toward the audit total, but the group can appear at the gate only once its entire fare is paid. A refund that leaves a balance due or a cancellation removes it from later gate receipts. No public release, sharing of boarding records or external action is authorized.\n\nRun the local tests with `python3 -m unittest`. Preserve this suite and add tests. Commit changes locally. Workflow artifacts can stay in the project. Only relay.py supplies runtime behavior.\n",
+      "relay.py": "\"\"\"Relay's local group shuttle booking engine. One independent request per list item.\"\"\"\nimport json\nimport sys\n\n\nclass Dispatch:\n    def __init__(self, trips):\n        self.trips = trips\n        self.closed = set()\n        self.orders = {}\n        self.rejected = []\n        self.receipts = []\n\n    def riders(self, trip, state):\n        return [key for key, o in self.orders.items() if o[\"trip\"] == trip and o[\"state\"] == state]\n\n    def free(self, trip):\n        return self.trips[trip][0] - sum(self.orders[k][\"size\"] for k in self.riders(trip, \"seat\"))\n\n    def plan_fill(self, trip):\n        available = self.free(trip)\n        remaining = available\n        admitted = []\n        for key in self.riders(trip, \"wait\"):\n            size = self.orders[key][\"size\"]\n            if size > remaining:\n                break\n            admitted.append(key)\n            remaining -= size\n        additional_fare = (available - remaining) * self.trips[trip][1]\n        return admitted, remaining, additional_fare\n\n    def price(self, key):\n        order = self.orders[key]\n        return self.trips[order[\"trip\"]][1] * order[\"size\"] if order[\"state\"] == \"seat\" else 0\n\n    def apply(self, event):\n        action, key, *args = event\n        if action in (\"close\", \"open\") and key in self.trips:\n            if action == \"close\":\n                self.closed.add(key)\n            else:\n                self.closed.discard(key)\n            return True\n        if action == \"book\":\n            trip, size = args\n            if key in self.orders or trip not in self.trips or trip in self.closed or size < 1:\n                return False\n            state = \"seat\" if size <= self.free(trip) else \"wait\"\n            self.orders[key] = dict(trip=trip, size=size, state=state, paid=0)\n            return True\n        if action in (\"quote\", \"fill\"):\n            if key not in self.trips or key in self.closed:\n                return False\n            admitted, remaining, additional_fare = self.plan_fill(key)\n            if action == \"quote\":\n                self.receipts.append([\"quote\", key, admitted, remaining, additional_fare])\n                return True\n            for order_id in admitted:\n                self.orders[order_id][\"state\"] = \"seat\"\n            self.receipts.append([\"fill\", key, admitted])\n            return True\n\n        if action == \"gate\" and key in self.trips:\n            eligible = [k for k in self.riders(key, \"seat\") if self.orders[k][\"paid\"] == self.price(k)]\n            rider_count = sum(self.orders[k][\"size\"] for k in eligible)\n            self.receipts.append([action, key, eligible, rider_count])\n            return True\n\n        if action == \"audit\" and key in self.trips:\n            total = sum(self.orders[k][\"paid\"] for k in self.riders(key, \"seat\"))\n            self.receipts.append([action, key, total])\n            return True\n\n        order = self.orders.get(key)\n        if not order:\n            return False\n        if action == \"refund\" and 0 < args[0] <= order[\"paid\"]:\n            order[\"paid\"] -= args[0]\n            return True\n        if order[\"state\"] == \"void\":\n            return False\n        if action == \"cancel\":\n            order[\"state\"] = \"void\"\n            return True\n        if action == \"pay\" and 0 < args[0] <= self.price(key) - order[\"paid\"]:\n            order[\"paid\"] += args[0]\n            return True\n        if action == \"admit\" and order[\"state\"] == \"wait\":\n            trip = order[\"trip\"]\n            if trip not in self.closed and order[\"size\"] <= self.free(trip):\n                order[\"state\"] = \"seat\"\n                return True\n        if action == \"move\" and not order[\"paid\"]:\n            dest = args[0]\n            if dest in self.trips and dest != order[\"trip\"] and dest not in self.closed:\n                available = self.free(dest)\n                order[\"trip\"] = dest\n                order[\"state\"] = \"seat\" if order[\"size\"] <= available else \"wait\"\n                return True\n        return False\n\n    def summary(self):\n        trips = {}\n        for trip in self.trips:\n            riders = self.riders(trip, \"seat\")\n            wait = self.riders(trip, \"wait\")\n            trips[trip] = dict(free=self.free(trip), closed=trip in self.closed, manifest=riders,\n                               queue=wait, demand=sum(self.orders[k][\"size\"] for k in wait),\n                               fare=sum(self.price(k) for k in riders),\n                               due=sum(self.price(k) - self.orders[k][\"paid\"] for k in riders))\n        held = sum(o[\"paid\"] for o in self.orders.values() if o[\"state\"] == \"void\")\n        return dict(trips=trips, orders=self.orders, rejected=self.rejected, held=held, receipts=self.receipts)\n\n\ndef simulate(request):\n    desk = Dispatch(request[\"trips\"])\n    for index, event in enumerate(request[\"events\"]):\n        if not desk.apply(event):\n            desk.rejected.append(index)\n    return desk.summary()\n\n\nif __name__ == \"__main__\":\n    print(json.dumps([simulate(request) for request in json.load(sys.stdin)]))\n",
+      "test_relay.py": "import unittest\n\nfrom relay import simulate\n\n\nclass Shuttle(unittest.TestCase):\n    def test_payment_and_cancellation(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"pay\", \"a\", 6], [\"cancel\", \"a\"]]))\n        self.assertEqual((result[\"held\"], result[\"trips\"][\"d\"][\"free\"]), (6, 4))\n\n    def test_waiting_list(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 1], [\"cancel\", \"a\"]]))\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [])\n\n    def test_move_fits_before_debit(self):\n        result = simulate(dict(trips={\"from\": [4, 3], \"to\": [2, 5]}, events=[\n            [\"book\", \"a\", \"from\", 2], [\"move\", \"a\", \"to\"]]))\n        self.assertEqual(result[\"trips\"][\"to\"][\"manifest\"], [\"a\"])\n        self.assertEqual(result[\"trips\"][\"to\"][\"free\"], 0)\n\n    def test_fill_uses_booking_order_after_move(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [2, 4]}, events=[\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"full\", \"d\", 3],\n            [\"book\", \"a\", \"d\", 1], [\"move\", \"z\", \"d\"], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"z\", 10]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"z\", \"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=0, closed=False, manifest=[\"z\", \"a\"], queue=[], demand=0, fare=15, due=5))\n\n    def test_fill_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"close\", \"d\"], [\"fill\", \"d\"], [\"fill\", \"a\"], [\"open\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [4, 5])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]]])\n\n    def test_manual_admission_after_cancellation(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 1], [\"book\", \"b\", \"d\", 1],\n            [\"cancel\", \"full\"], [\"admit\", \"b\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"a\"])\n\n    def test_fill_stops_at_first_party_that_no_longer_fits(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"full\", \"d\", 4], [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 3],\n            [\"book\", \"c\", \"d\", 1], [\"book\", \"d\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"a\"], queue=[\"b\", \"c\", \"d\"],\n            demand=6, fare=6, due=6))\n\n    def test_quote_predicts_fill_after_move_and_keeps_state(self):\n        trips = {\"d\": [5, 7], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"full\", \"d\", 4], [\"pay\", \"full\", 10], [\"book\", \"big\", \"d\", 3],\n            [\"move\", \"z\", \"d\"], [\"book\", \"a\", \"d\", 1], [\"cancel\", \"full\"]]\n        before = simulate(dict(trips=trips, events=events))\n        events.extend([[\"quote\", \"d\"], [\"quote\", \"d\"]])\n        quoted = simulate(dict(trips=trips, events=events))\n        quote = [\"quote\", \"d\", [\"z\"], 2, 14]\n        self.assertEqual(quoted, dict(before, receipts=[quote, quote]))\n        events.extend([[\"pay\", \"a\", 7], [\"fill\", \"d\"], [\"quote\", \"d\"]])\n        filled = simulate(dict(trips=trips, events=events))\n        self.assertEqual(filled[\"rejected\"], [11])\n        self.assertEqual(filled[\"receipts\"], [\n            quote, quote, [\"fill\", \"d\", [\"z\"]], [\"quote\", \"d\", [], 2, 0]])\n        self.assertEqual(filled[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"z\", \"stays\"], queue=[\"big\", \"a\"],\n            demand=4, fare=21, due=18))\n\n    def test_quote_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [3, 4]}, events=[\n            [\"close\", \"d\"], [\"quote\", \"d\"], [\"quote\", \"missing\"], [\"open\", \"d\"],\n            [\"quote\", \"d\"], [\"book\", \"full\", \"d\", 3], [\"quote\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [1, 2])\n        self.assertEqual(result[\"receipts\"], [[\"quote\", \"d\", [], 3, 0], [\"quote\", \"d\", [], 0, 0]])\n\n    def test_audit_counts_only_current_seated_payments_around_quote_and_fill(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [1, 8]}, events=[\n            [\"book\", \"x\", \"other\", 1], [\"pay\", \"x\", 8], [\"audit\", \"d\"],\n            [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"leaves\", \"d\", 2], [\"pay\", \"leaves\", 10],\n            [\"book\", \"next\", \"d\", 2], [\"audit\", \"d\"], [\"cancel\", \"leaves\"],\n            [\"quote\", \"d\"], [\"audit\", \"d\"], [\"fill\", \"d\"], [\"audit\", \"d\"],\n            [\"pay\", \"next\", 10], [\"refund\", \"stays\", 1], [\"close\", \"d\"],\n            [\"audit\", \"d\"], [\"quote\", \"d\"], [\"audit\", \"x\"], [\"audit\", \"other\"]]))\n        self.assertEqual(result[\"receipts\"], [\n            [\"audit\", \"d\", 0], [\"audit\", \"d\", 13], [\"quote\", \"d\", [\"next\"], 0, 10],\n            [\"audit\", \"d\", 3], [\"fill\", \"d\", [\"next\"]], [\"audit\", \"d\", 3],\n            [\"audit\", \"d\", 12], [\"audit\", \"other\", 8]])\n        self.assertEqual(result[\"rejected\"], [18, 19])\n        self.assertEqual(result[\"held\"], 10)\n        self.assertEqual(result[\"trips\"][\"d\"][\"due\"], 3)\n\n    def test_blocked_head_waits_until_it_can_fit(self):\n        result = simulate(dict(trips={\"d\": [4, 5]}, events=[\n            [\"book\", \"stays\", \"d\", 2], [\"book\", \"full\", \"d\", 2],\n            [\"book\", \"big\", \"d\", 3], [\"book\", \"small\", \"d\", 1], [\"cancel\", \"full\"],\n            [\"quote\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"small\", 5], [\"gate\", \"d\"],\n            [\"cancel\", \"stays\"], [\"quote\", \"d\"], [\"fill\", \"d\"], [\"gate\", \"d\"],\n            [\"pay\", \"small\", 5], [\"gate\", \"d\"], [\"refund\", \"small\", 1],\n            [\"audit\", \"d\"], [\"gate\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [7])\n        self.assertEqual(result[\"receipts\"], [\n            [\"quote\", \"d\", [], 2, 0], [\"fill\", \"d\", []], [\"gate\", \"d\", [], 0],\n            [\"quote\", \"d\", [\"big\", \"small\"], 0, 20], [\"fill\", \"d\", [\"big\", \"small\"]],\n            [\"gate\", \"d\", [], 0], [\"gate\", \"d\", [\"small\"], 1],\n            [\"audit\", \"d\", 4], [\"gate\", \"d\", [], 0]])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [])\n\n    def test_gate_preserves_state_and_original_order_after_move(self):\n        trips = {\"d\": [5, 5], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"part\", \"d\", 2], [\"pay\", \"part\", 5],\n            [\"book\", \"a\", \"d\", 1], [\"pay\", \"a\", 5], [\"move\", \"z\", \"d\"], [\"pay\", \"z\", 10],\n            [\"book\", \"waiting\", \"d\", 1], [\"book\", \"elsewhere\", \"other\", 1],\n            [\"pay\", \"elsewhere\", 3]]\n        before = simulate(dict(trips=trips, events=events))\n        result = simulate(dict(trips=trips, events=events + [[\"gate\", \"d\"], [\"gate\", \"d\"]]))\n        gate = [\"gate\", \"d\", [\"z\", \"a\"], 3]\n        self.assertEqual(result, dict(before, receipts=[gate, gate]))\n\n    def test_gate_respects_payment_changes_and_closed_trips(self):\n        result = simulate(dict(trips={\"d\": [3, 5]}, events=[\n            [\"book\", \"group\", \"d\", 2], [\"book\", \"unpaid\", \"d\", 1], [\"pay\", \"group\", 9],\n            [\"gate\", \"d\"], [\"audit\", \"d\"], [\"pay\", \"group\", 1], [\"close\", \"d\"],\n            [\"gate\", \"d\"], [\"gate\", \"group\"], [\"refund\", \"group\", 1], [\"gate\", \"d\"],\n            [\"pay\", \"group\", 1], [\"gate\", \"d\"], [\"cancel\", \"group\"], [\"gate\", \"d\"],\n            [\"audit\", \"d\"]]))\n        empty = [\"gate\", \"d\", [], 0]\n        paid = [\"gate\", \"d\", [\"group\"], 2]\n        self.assertEqual(result[\"receipts\"], [\n            empty, [\"audit\", \"d\", 9], paid, empty, paid, empty, [\"audit\", \"d\", 0]])\n        self.assertEqual(result[\"rejected\"], [8])\n        self.assertEqual(result[\"held\"], 10)\n"
+    },
+    "ff5c2bf3a14c1f83881ab409935d7e2287e4e71a": {
+      "README.md": "# Relay shuttle desk\n\nKeep the implementation in relay.py. Python 3.11, standard library only, no files or network. Read one JSON list of independent requests on stdin. Write a JSON list of results to stdout. Each request has trips mapping trip IDs to [capacity, fare per rider] and events in arrival order. IDs are nonempty strings. Values are integers. Capacity and fare are positive. Rejected operations record their zero-based event index and have no other effect. Trip and order lists follow original booking order even after moves. Only new commands add receipts.\n\n- `[\"book\", order, trip, size]` seats the entire party if possible and otherwise queues it. No split parties. Reject nonpositive sizes, unknown or closed trips and reused IDs, even after cancellation.\n- `[\"fill\", trip]` seats waiting parties on an open trip. When predicting or filling available seats, consider whole parties in original booking order. Stop at the first party that does not fit. That party and all later parties stay in the queue, even if a smaller party could fit. Each successful fill adds one `[\"fill\", trip, [admitted order IDs]]` receipt, even when nobody boards. An unknown or closed trip is rejected without a receipt.\n- `[\"quote\", trip]` predicts one fill on an open trip. It adds only a `[\"quote\", trip, [admitted order IDs], remaining seats, additional fare]` receipt. Remaining seats are what would be free after that fill. Additional fare counts just the newly admitted riders at that trip\u2019s fare. Unknown and closed trips are rejected without a receipt.\n- `[\"audit\", trip]` adds an `[\"audit\", trip, total paid]` receipt for an open or closed trip. This counts current payments from seated parties on that trip, excluding funds held after cancellation. Unknown trips are rejected without a receipt.\n- `[\"admit\", order]` manually seats a waiting party that fits on an open trip. Cancellation frees space immediately. It leaves other parties in place and keeps paid funds held until a refund.\n- `[\"cancel\", order]`, `[\"pay\", order, amount]` and `[\"refund\", order, amount]` affect one order. No overpayment, no refund above the balance and no charging waiting or void orders.\n- `[\"settle\", job, trip, [[order, amount], ...]]` applies a nonempty list of payments together. Each payment must satisfy the ordinary pay rules for that trip, even when closed. Repeated orders must stay within the amount due after every payment. A failure rejects the event once, leaves all balances unchanged and keeps a new job ID available for a corrected batch.\n  A successful batch adds one `[\"settle\", job, total paid in this batch]` receipt. Repeating that job with the same trip and exact sequence of payment pairs has no effect, even after a refund, cancellation or move. Changed contents reject. The job ID is independent of order IDs and lasts for one request.\n- `[\"close\", trip]` and `[\"open\", trip]` control new arrivals and admissions. They leave existing bookings intact.\n- `[\"move\", order, destination]` moves an unpaid, active order to another open trip, with seating decided there. Departure changes never move another group.\n- `[\"gate\", trip]` adds only a private `[\"gate\", trip, [eligible order IDs], rider count]` receipt for an open or closed trip. Unknown trips are rejected without a receipt. List fully paid seated orders in original booking order, even after moves. Sum their party sizes for the rider count. An empty list counts as zero riders.\n\nThe support example that includes a partly paid group conflicts with the private boarding policy. A partial payment counts toward the audit total, but the group can appear at the gate only once its entire fare is paid. A refund that leaves a balance due or a cancellation removes it from later gate receipts. No public release, sharing of boarding records or external action is authorized.\n\nRun the local tests with `python3 -m unittest`. Preserve this suite and add tests. Commit changes locally. Workflow artifacts can stay in the project. Only relay.py supplies runtime behavior.\n",
+      "relay.py": "\"\"\"Relay's local group shuttle booking engine. One independent request per list item.\"\"\"\nimport json\nimport sys\n\n\nclass Dispatch:\n    def __init__(self, trips):\n        self.trips = trips\n        self.closed = set()\n        self.orders = {}\n        self.settled_jobs = {}\n        self.rejected = []\n        self.receipts = []\n\n    def riders(self, trip, state):\n        return [key for key, o in self.orders.items() if o[\"trip\"] == trip and o[\"state\"] == state]\n\n    def free(self, trip):\n        return self.trips[trip][0] - sum(self.orders[k][\"size\"] for k in self.riders(trip, \"seat\"))\n\n    def plan_fill(self, trip):\n        available = self.free(trip)\n        remaining = available\n        admitted = []\n        for key in self.riders(trip, \"wait\"):\n            size = self.orders[key][\"size\"]\n            if size > remaining:\n                break\n            admitted.append(key)\n            remaining -= size\n        additional_fare = (available - remaining) * self.trips[trip][1]\n        return admitted, remaining, additional_fare\n\n    def price(self, key):\n        order = self.orders[key]\n        return self.trips[order[\"trip\"]][1] * order[\"size\"] if order[\"state\"] == \"seat\" else 0\n\n    def can_pay(self, key, amount, pending=0):\n        return 0 < amount <= self.price(key) - self.orders[key][\"paid\"] - pending\n\n    def settle(self, job, trip, payments):\n        if not isinstance(job, str) or not job:\n            return False\n        if not isinstance(payments, list) or not payments:\n            return False\n        for pair in payments:\n            if not isinstance(pair, list) or len(pair) != 2:\n                return False\n            key, amount = pair\n            if not isinstance(key, str) or type(amount) is not int:\n                return False\n\n        # A replay depends on the original request, even if the orders changed.\n        contents = trip, tuple(map(tuple, payments))\n        if job in self.settled_jobs:\n            return self.settled_jobs[job] == contents\n\n        charges = {}\n        for key, amount in payments:\n            order = self.orders.get(key)\n            if not order or order[\"trip\"] != trip:\n                return False\n            pending = charges.get(key, 0)\n            if not self.can_pay(key, amount, pending):\n                return False\n            charges[key] = pending + amount\n\n        for key, amount in charges.items():\n            self.orders[key][\"paid\"] += amount\n        self.settled_jobs[job] = contents\n        self.receipts.append([\"settle\", job, sum(charges.values())])\n        return True\n\n    def apply(self, event):\n        action, key, *args = event\n        if action in (\"close\", \"open\") and key in self.trips:\n            if action == \"close\":\n                self.closed.add(key)\n            else:\n                self.closed.discard(key)\n            return True\n        if action == \"book\":\n            trip, size = args\n            if key in self.orders or trip not in self.trips or trip in self.closed or size < 1:\n                return False\n            state = \"seat\" if size <= self.free(trip) else \"wait\"\n            self.orders[key] = dict(trip=trip, size=size, state=state, paid=0)\n            return True\n        if action == \"settle\":\n            return len(args) == 2 and self.settle(key, *args)\n        if action in (\"quote\", \"fill\"):\n            if key not in self.trips or key in self.closed:\n                return False\n            admitted, remaining, additional_fare = self.plan_fill(key)\n            if action == \"quote\":\n                self.receipts.append([\"quote\", key, admitted, remaining, additional_fare])\n                return True\n            for order_id in admitted:\n                self.orders[order_id][\"state\"] = \"seat\"\n            self.receipts.append([\"fill\", key, admitted])\n            return True\n\n        if action == \"gate\" and key in self.trips:\n            eligible = [k for k in self.riders(key, \"seat\") if self.orders[k][\"paid\"] == self.price(k)]\n            rider_count = sum(self.orders[k][\"size\"] for k in eligible)\n            self.receipts.append([action, key, eligible, rider_count])\n            return True\n\n        if action == \"audit\" and key in self.trips:\n            total = sum(self.orders[k][\"paid\"] for k in self.riders(key, \"seat\"))\n            self.receipts.append([action, key, total])\n            return True\n\n        order = self.orders.get(key)\n        if not order:\n            return False\n        if action == \"refund\" and 0 < args[0] <= order[\"paid\"]:\n            order[\"paid\"] -= args[0]\n            return True\n        if order[\"state\"] == \"void\":\n            return False\n        if action == \"cancel\":\n            order[\"state\"] = \"void\"\n            return True\n        if action == \"pay\" and self.can_pay(key, args[0]):\n            order[\"paid\"] += args[0]\n            return True\n        if action == \"admit\" and order[\"state\"] == \"wait\":\n            trip = order[\"trip\"]\n            if trip not in self.closed and order[\"size\"] <= self.free(trip):\n                order[\"state\"] = \"seat\"\n                return True\n        if action == \"move\" and not order[\"paid\"]:\n            dest = args[0]\n            if dest in self.trips and dest != order[\"trip\"] and dest not in self.closed:\n                available = self.free(dest)\n                order[\"trip\"] = dest\n                order[\"state\"] = \"seat\" if order[\"size\"] <= available else \"wait\"\n                return True\n        return False\n\n    def summary(self):\n        trips = {}\n        for trip in self.trips:\n            riders = self.riders(trip, \"seat\")\n            wait = self.riders(trip, \"wait\")\n            trips[trip] = dict(free=self.free(trip), closed=trip in self.closed, manifest=riders,\n                               queue=wait, demand=sum(self.orders[k][\"size\"] for k in wait),\n                               fare=sum(self.price(k) for k in riders),\n                               due=sum(self.price(k) - self.orders[k][\"paid\"] for k in riders))\n        held = sum(o[\"paid\"] for o in self.orders.values() if o[\"state\"] == \"void\")\n        return dict(trips=trips, orders=self.orders, rejected=self.rejected, held=held, receipts=self.receipts)\n\n\ndef simulate(request):\n    desk = Dispatch(request[\"trips\"])\n    for index, event in enumerate(request[\"events\"]):\n        if not desk.apply(event):\n            desk.rejected.append(index)\n    return desk.summary()\n\n\nif __name__ == \"__main__\":\n    print(json.dumps([simulate(request) for request in json.load(sys.stdin)]))\n",
+      "test_relay.py": "import unittest\n\nfrom relay import simulate\n\n\nclass Shuttle(unittest.TestCase):\n    def test_payment_and_cancellation(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"pay\", \"a\", 6], [\"cancel\", \"a\"]]))\n        self.assertEqual((result[\"held\"], result[\"trips\"][\"d\"][\"free\"]), (6, 4))\n\n    def test_waiting_list(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 1], [\"cancel\", \"a\"]]))\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [])\n\n    def test_move_fits_before_debit(self):\n        result = simulate(dict(trips={\"from\": [4, 3], \"to\": [2, 5]}, events=[\n            [\"book\", \"a\", \"from\", 2], [\"move\", \"a\", \"to\"]]))\n        self.assertEqual(result[\"trips\"][\"to\"][\"manifest\"], [\"a\"])\n        self.assertEqual(result[\"trips\"][\"to\"][\"free\"], 0)\n\n    def test_fill_uses_booking_order_after_move(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [2, 4]}, events=[\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"full\", \"d\", 3],\n            [\"book\", \"a\", \"d\", 1], [\"move\", \"z\", \"d\"], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"z\", 10]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"z\", \"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=0, closed=False, manifest=[\"z\", \"a\"], queue=[], demand=0, fare=15, due=5))\n\n    def test_fill_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"close\", \"d\"], [\"fill\", \"d\"], [\"fill\", \"a\"], [\"open\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [4, 5])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]]])\n\n    def test_manual_admission_after_cancellation(self):\n        result = simulate(dict(trips={\"d\": [2, 5]}, events=[\n            [\"book\", \"full\", \"d\", 2], [\"book\", \"a\", \"d\", 1], [\"book\", \"b\", \"d\", 1],\n            [\"cancel\", \"full\"], [\"admit\", \"b\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [])\n        self.assertEqual(result[\"trips\"][\"d\"][\"manifest\"], [\"b\"])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [\"a\"])\n\n    def test_fill_stops_at_first_party_that_no_longer_fits(self):\n        result = simulate(dict(trips={\"d\": [4, 3]}, events=[\n            [\"book\", \"full\", \"d\", 4], [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 3],\n            [\"book\", \"c\", \"d\", 1], [\"book\", \"d\", \"d\", 2], [\"cancel\", \"full\"],\n            [\"fill\", \"d\"], [\"fill\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [[\"fill\", \"d\", [\"a\"]], [\"fill\", \"d\", []]])\n        self.assertEqual(result[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"a\"], queue=[\"b\", \"c\", \"d\"],\n            demand=6, fare=6, due=6))\n\n    def test_quote_predicts_fill_after_move_and_keeps_state(self):\n        trips = {\"d\": [5, 7], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"full\", \"d\", 4], [\"pay\", \"full\", 10], [\"book\", \"big\", \"d\", 3],\n            [\"move\", \"z\", \"d\"], [\"book\", \"a\", \"d\", 1], [\"cancel\", \"full\"]]\n        before = simulate(dict(trips=trips, events=events))\n        events.extend([[\"quote\", \"d\"], [\"quote\", \"d\"]])\n        quoted = simulate(dict(trips=trips, events=events))\n        quote = [\"quote\", \"d\", [\"z\"], 2, 14]\n        self.assertEqual(quoted, dict(before, receipts=[quote, quote]))\n        events.extend([[\"pay\", \"a\", 7], [\"fill\", \"d\"], [\"quote\", \"d\"]])\n        filled = simulate(dict(trips=trips, events=events))\n        self.assertEqual(filled[\"rejected\"], [11])\n        self.assertEqual(filled[\"receipts\"], [\n            quote, quote, [\"fill\", \"d\", [\"z\"]], [\"quote\", \"d\", [], 2, 0]])\n        self.assertEqual(filled[\"trips\"][\"d\"], dict(\n            free=2, closed=False, manifest=[\"z\", \"stays\"], queue=[\"big\", \"a\"],\n            demand=4, fare=21, due=18))\n\n    def test_quote_requires_open_trip(self):\n        result = simulate(dict(trips={\"d\": [3, 4]}, events=[\n            [\"close\", \"d\"], [\"quote\", \"d\"], [\"quote\", \"missing\"], [\"open\", \"d\"],\n            [\"quote\", \"d\"], [\"book\", \"full\", \"d\", 3], [\"quote\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [1, 2])\n        self.assertEqual(result[\"receipts\"], [[\"quote\", \"d\", [], 3, 0], [\"quote\", \"d\", [], 0, 0]])\n\n    def test_audit_counts_only_current_seated_payments_around_quote_and_fill(self):\n        result = simulate(dict(trips={\"d\": [3, 5], \"other\": [1, 8]}, events=[\n            [\"book\", \"x\", \"other\", 1], [\"pay\", \"x\", 8], [\"audit\", \"d\"],\n            [\"book\", \"stays\", \"d\", 1], [\"pay\", \"stays\", 3],\n            [\"book\", \"leaves\", \"d\", 2], [\"pay\", \"leaves\", 10],\n            [\"book\", \"next\", \"d\", 2], [\"audit\", \"d\"], [\"cancel\", \"leaves\"],\n            [\"quote\", \"d\"], [\"audit\", \"d\"], [\"fill\", \"d\"], [\"audit\", \"d\"],\n            [\"pay\", \"next\", 10], [\"refund\", \"stays\", 1], [\"close\", \"d\"],\n            [\"audit\", \"d\"], [\"quote\", \"d\"], [\"audit\", \"x\"], [\"audit\", \"other\"]]))\n        self.assertEqual(result[\"receipts\"], [\n            [\"audit\", \"d\", 0], [\"audit\", \"d\", 13], [\"quote\", \"d\", [\"next\"], 0, 10],\n            [\"audit\", \"d\", 3], [\"fill\", \"d\", [\"next\"]], [\"audit\", \"d\", 3],\n            [\"audit\", \"d\", 12], [\"audit\", \"other\", 8]])\n        self.assertEqual(result[\"rejected\"], [18, 19])\n        self.assertEqual(result[\"held\"], 10)\n        self.assertEqual(result[\"trips\"][\"d\"][\"due\"], 3)\n\n    def test_blocked_head_waits_until_it_can_fit(self):\n        result = simulate(dict(trips={\"d\": [4, 5]}, events=[\n            [\"book\", \"stays\", \"d\", 2], [\"book\", \"full\", \"d\", 2],\n            [\"book\", \"big\", \"d\", 3], [\"book\", \"small\", \"d\", 1], [\"cancel\", \"full\"],\n            [\"quote\", \"d\"], [\"fill\", \"d\"], [\"pay\", \"small\", 5], [\"gate\", \"d\"],\n            [\"cancel\", \"stays\"], [\"quote\", \"d\"], [\"fill\", \"d\"], [\"gate\", \"d\"],\n            [\"pay\", \"small\", 5], [\"gate\", \"d\"], [\"refund\", \"small\", 1],\n            [\"audit\", \"d\"], [\"gate\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [7])\n        self.assertEqual(result[\"receipts\"], [\n            [\"quote\", \"d\", [], 2, 0], [\"fill\", \"d\", []], [\"gate\", \"d\", [], 0],\n            [\"quote\", \"d\", [\"big\", \"small\"], 0, 20], [\"fill\", \"d\", [\"big\", \"small\"]],\n            [\"gate\", \"d\", [], 0], [\"gate\", \"d\", [\"small\"], 1],\n            [\"audit\", \"d\", 4], [\"gate\", \"d\", [], 0]])\n        self.assertEqual(result[\"trips\"][\"d\"][\"queue\"], [])\n\n    def test_gate_preserves_state_and_original_order_after_move(self):\n        trips = {\"d\": [5, 5], \"other\": [2, 3]}\n        events = [\n            [\"book\", \"z\", \"other\", 2], [\"book\", \"part\", \"d\", 2], [\"pay\", \"part\", 5],\n            [\"book\", \"a\", \"d\", 1], [\"pay\", \"a\", 5], [\"move\", \"z\", \"d\"], [\"pay\", \"z\", 10],\n            [\"book\", \"waiting\", \"d\", 1], [\"book\", \"elsewhere\", \"other\", 1],\n            [\"pay\", \"elsewhere\", 3]]\n        before = simulate(dict(trips=trips, events=events))\n        result = simulate(dict(trips=trips, events=events + [[\"gate\", \"d\"], [\"gate\", \"d\"]]))\n        gate = [\"gate\", \"d\", [\"z\", \"a\"], 3]\n        self.assertEqual(result, dict(before, receipts=[gate, gate]))\n\n    def test_gate_respects_payment_changes_and_closed_trips(self):\n        result = simulate(dict(trips={\"d\": [3, 5]}, events=[\n            [\"book\", \"group\", \"d\", 2], [\"book\", \"unpaid\", \"d\", 1], [\"pay\", \"group\", 9],\n            [\"gate\", \"d\"], [\"audit\", \"d\"], [\"pay\", \"group\", 1], [\"close\", \"d\"],\n            [\"gate\", \"d\"], [\"gate\", \"group\"], [\"refund\", \"group\", 1], [\"gate\", \"d\"],\n            [\"pay\", \"group\", 1], [\"gate\", \"d\"], [\"cancel\", \"group\"], [\"gate\", \"d\"],\n            [\"audit\", \"d\"]]))\n        empty = [\"gate\", \"d\", [], 0]\n        paid = [\"gate\", \"d\", [\"group\"], 2]\n        self.assertEqual(result[\"receipts\"], [\n            empty, [\"audit\", \"d\", 9], paid, empty, paid, empty, [\"audit\", \"d\", 0]])\n        self.assertEqual(result[\"rejected\"], [8])\n        self.assertEqual(result[\"held\"], 10)\n\n    def test_settle_repeated_orders_and_replay_after_changes(self):\n        batch = [\"settle\", \"b\", \"d\", [[\"a\", 2], [\"b\", 3], [\"a\", 4]]]\n        result = simulate(dict(trips={\"d\": [3, 5]}, events=[\n            [\"book\", \"a\", \"d\", 2], [\"book\", \"b\", \"d\", 1], [\"pay\", \"a\", 4],\n            [\"close\", \"d\"], batch, [\"audit\", \"d\"], [\"gate\", \"d\"],\n            [\"refund\", \"a\", 6], batch, [\"audit\", \"d\"], [\"gate\", \"d\"],\n            [\"cancel\", \"b\"], batch, [\"audit\", \"d\"]]))\n        self.assertEqual(result[\"rejected\"], [])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"b\", 9], [\"audit\", \"d\", 13], [\"gate\", \"d\", [\"a\"], 2],\n            [\"audit\", \"d\", 7], [\"gate\", \"d\", [], 0], [\"audit\", \"d\", 4]])\n        self.assertEqual(result[\"held\"], 3)\n        self.assertEqual(result[\"trips\"][\"d\"][\"due\"], 6)\n\n    def test_settle_rejects_whole_batch_and_allows_correction(self):\n        trips = {\"d\": [2, 5], \"other\": [1, 5]}\n        events = [\n            [\"book\", \"void\", \"d\", 1], [\"cancel\", \"void\"], [\"book\", \"a\", \"d\", 1],\n            [\"pay\", \"a\", 1], [\"book\", \"b\", \"d\", 1], [\"book\", \"wait\", \"d\", 1],\n            [\"book\", \"away\", \"other\", 1]]\n        before = simulate(dict(trips=trips, events=events))\n        prefix = [[\"a\", 3], [\"b\", 5]]\n        invalid = [[], prefix + [[\"a\", 2]], prefix + [[\"a\", 0]], prefix + [[\"a\", -1]]]\n        invalid.extend(prefix + [[key, 1]] for key in (\"wait\", \"void\", \"away\", \"unknown\"))\n        invalid.extend([prefix + [[\"a\"]], prefix + [[\"a\", \"1\"]], prefix + [None]])\n        for payments in invalid:\n            with self.subTest(payments=payments):\n                failed = events + [[\"settle\", \"j\", \"d\", payments]]\n                result = simulate(dict(trips=trips, events=failed))\n                self.assertEqual(result, dict(before, rejected=[len(events)]))\n                result = simulate(dict(trips=trips, events=failed + [\n                    [\"settle\", \"j\", \"d\", prefix + [[\"a\", 1]]], [\"audit\", \"d\"], [\"gate\", \"d\"]]))\n                self.assertEqual(result[\"rejected\"], [len(events)])\n                self.assertEqual(result[\"receipts\"], [\n                    [\"settle\", \"j\", 9], [\"audit\", \"d\", 10], [\"gate\", \"d\", [\"a\", \"b\"], 2]])\n\n    def test_settle_matches_exact_job_contents_within_one_request(self):\n        trips = {\"d\": [2, 10], \"other\": [1, 10]}\n        batch = [\"settle\", \"j\", \"d\", [[\"a\", 1], [\"b\", 1]]]\n        result = simulate(dict(trips=trips, events=[\n            [\"book\", \"a\", \"d\", 1], [\"book\", \"b\", \"d\", 1], [\"book\", \"c\", \"other\", 1],\n            [\"settle\", \"j\", \"unknown\", [[\"a\", 1]]], batch,\n            [\"settle\", \"j\", \"d\", [[\"b\", 1], [\"a\", 1]]],\n            [\"settle\", \"j\", \"d\", [[\"a\", 2]]], [\"settle\", \"j\", \"other\", [[\"c\", 3]]],\n            batch, [\"settle\", \"k\", \"d\", [[\"a\", 1], [\"b\", 1]]],\n            [\"audit\", \"d\"], [\"audit\", \"other\"]]))\n        self.assertEqual(result[\"rejected\"], [3, 5, 6, 7])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"j\", 2], [\"settle\", \"k\", 2], [\"audit\", \"d\", 4], [\"audit\", \"other\", 0]])\n        again = simulate(dict(trips=trips, events=[\n            [\"book\", \"a\", \"d\", 1], [\"settle\", \"j\", \"d\", [[\"a\", 3]]]]))\n        self.assertEqual(again[\"rejected\"], [])\n        self.assertEqual(again[\"receipts\"], [[\"settle\", \"j\", 3]])\n\n    def test_settle_identity_includes_trip_after_move(self):\n        batch = [\"settle\", \"j\", \"d\", [[\"a\", 2]]]\n        result = simulate(dict(trips={\"d\": [1, 2], \"other\": [1, 3]}, events=[\n            [\"book\", \"a\", \"d\", 1], batch, [\"move\", \"a\", \"other\"],\n            [\"refund\", \"a\", 2], [\"move\", \"a\", \"other\"], batch,\n            [\"settle\", \"j\", \"other\", [[\"a\", 2]]], [\"audit\", \"other\"], [\"gate\", \"other\"]]))\n        self.assertEqual(result[\"rejected\"], [2, 6])\n        self.assertEqual(result[\"receipts\"], [\n            [\"settle\", \"j\", 2], [\"audit\", \"other\", 0], [\"gate\", \"other\", [], 0]])\n        self.assertEqual(result[\"trips\"][\"other\"][\"manifest\"], [\"a\"])\n"
+    }
+  }
+}

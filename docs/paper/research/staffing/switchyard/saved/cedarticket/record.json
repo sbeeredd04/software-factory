@@ -1,0 +1,434 @@
+{
+  "clean": true,
+  "clock": {
+    "ended": "finished",
+    "heads": [
+      {
+        "head": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+        "time": 0.010108917
+      },
+      {
+        "head": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+        "time": 57.396719875
+      }
+    ],
+    "last_sample": 85.528060042,
+    "limit": 300,
+    "max_gap": 0.29030754100000067,
+    "schema": 1
+  },
+  "commands": [
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 16.376166084,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 15.806169917,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 20.146311209,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 19.999946625,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 20.252798959,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "receive",
+      "start": 20.2282155,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 23.630755959,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 23.614121167,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 28.41678175,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 28.255494042,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 28.635739042,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 28.47358025,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 35.937622709,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 35.156972125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+      "blocked": false,
+      "end": 57.2792465,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 57.233139,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 57.368052375,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 57.350388375,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 60.613044667,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "receive",
+      "start": 60.596283125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 64.375799417,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 64.360402209,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 68.817412709,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 68.80159775,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 71.454938375,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 71.436132542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 73.528500459,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 73.512439292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 77.227794625,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 77.136199209,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 78.516005625,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 77.2784985,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 83.126588875,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 82.151491542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 83.321045917,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 83.17823275,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "before": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+      "blocked": false,
+      "end": 85.486334042,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 85.48633325,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dispatch": {
+    "at": "2026-12-29T16:35:21.243865+00:00",
+    "ns": 682640749360875,
+    "schema": 1
+  },
+  "epoch_ns": 682640765304041,
+  "final": "4ac6ad5d2a682ef8594331a16547da0fd959e6f6",
+  "responses": [
+    {
+      "choices": [
+        "keep",
+        "check",
+        "keep",
+        "keep"
+      ],
+      "display": [
+        "pending",
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "elapsed": 23.628552042,
+      "first_step": 1,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "check",
+        "check",
+        "keep"
+      ],
+      "display": [
+        "pending",
+        "pending",
+        "passed",
+        "passed"
+      ],
+      "elapsed": 57.365585375,
+      "first_step": 5,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "keep",
+        "check",
+        "hold"
+      ],
+      "display": [
+        "passed",
+        "passed",
+        "passed",
+        "unknown"
+      ],
+      "elapsed": 64.373536042,
+      "first_step": 9,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "hold",
+        "check",
+        "hold",
+        "check"
+      ],
+      "display": [
+        "unknown",
+        "passed",
+        "unknown",
+        "pending"
+      ],
+      "elapsed": 68.815140125,
+      "first_step": 13,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "keep",
+        "check",
+        "keep",
+        "check"
+      ],
+      "display": [
+        "pending",
+        "pending",
+        "pending",
+        "passed"
+      ],
+      "elapsed": 71.452658542,
+      "first_step": 17,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "hold",
+        "check",
+        "keep",
+        "check"
+      ],
+      "display": [
+        "unknown",
+        "pending",
+        "pending",
+        "passed"
+      ],
+      "elapsed": 73.526109625,
+      "first_step": 21,
+      "schema": 1
+    }
+  ],
+  "revisions": [
+    "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+    "4ac6ad5d2a682ef8594331a16547da0fd959e6f6"
+  ],
+  "schema": 1,
+  "setup": {
+    "base": "f0a67160c926b3fdcea26ed1036d37d90a32c171",
+    "feed_s": 0.000851959,
+    "limit": 300,
+    "name": "cedarticket",
+    "opening_review_s": 0.137766125,
+    "schema": 1,
+    "setup_s": 1.0328717920000001
+  }
+}

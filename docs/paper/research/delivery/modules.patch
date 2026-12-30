@@ -1,0 +1,15 @@
+--- a/plugins/factory/skills/start/SKILL.md
++++ b/plugins/factory/skills/start/SKILL.md
+@@ -75,6 +75,12 @@
+ change shows only in a running app), feature map (test every feature shared code reaches),
+ `factory intent show` principles for product calls, and `factory-design` skills on a large refactor.
+ 
++For a release spanning independent modules, use the dependency map to find a useful
++module you can finish and check now. Keep its related outcomes together. Test its old
++and new behaviour and commit that working module before starting the next. Reuse setup,
++the branch and the run. Keep a shared invariant in one change even across modules.
++Verify the combined release. Identify every outstanding outcome if interrupted.
++
+ **5. End only through factory verify.** Add or edit a test in the project's style that fails
+ on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs
+ none; a change nobody can notice, such as a refactoring, takes `--same-behaviour` on verify and,

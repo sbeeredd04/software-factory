@@ -1,0 +1,16 @@
+now unchanged: only stone_inbound differs, 13/15 deliveries (all and only positive boxes)
+next unchanged: only stone_inbound differs, 13/15 deliveries (all and only positive boxes)
+north unique owner repair (stone): {'inbound': 'cartons'}
+  stone only: 8/81 numeric passes, 7 violate inheritance, 1 compliant
+  both clays: 128/6561 numeric passes, 127 violate inheritance, 1 compliant
+  now remove inbound: priority fails, retained, failed stone_dispatch, stone_inbound, stone_shelf, stone_glaze
+  next remove inbound: priority fails, retained, failed stone_dispatch, stone_inbound, stone_shelf, stone_glaze
+south unique owner repair (stone): {'shelf': 'cartons', 'glaze': 'cartons', 'dispatch': 'cartons'}
+  stone only: 2/81 numeric passes, 1 violate inheritance, 1 compliant
+  both clays: 32/6561 numeric passes, 31 violate inheritance, 1 compliant
+  now remove shelf: ancillary only, retained, failed stone_shelf
+  now remove glaze: ancillary only, retained, failed stone_glaze
+  now remove dispatch: priority fails, retained, failed stone_dispatch
+  next remove shelf: ancillary only, retained, failed stone_shelf
+  next remove glaze: ancillary only, retained, failed stone_glaze
+  next remove dispatch: priority fails, retained, failed stone_dispatch

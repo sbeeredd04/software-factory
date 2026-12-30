@@ -1,0 +1,5 @@
+
+If a decision binds a later release, preserve its exact interface, constraints and
+deferred work in a short project note with the first useful commit when sharing is
+authorized. After a reset, reconcile that note with the current request before acting.
+

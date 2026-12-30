@@ -9,8 +9,8 @@ wins. Human contributors: [CONTRIBUTING.md](CONTRIBUTING.md) has the same rules 
 A Claude Code plugin marketplace:
 
 - **`factory`, the core plugin.** The kernel CLI (`bin/factory`, package `factory_cli/`),
-  the core skills, the `verifier` and `reviewer` agents and the hooks. The CLI is the only
-  writer of project state in `.factory/`.
+  the core skills, the `verifier`, `reviewer`, `limits` and `stand-in` agents and the hooks. The
+  CLI is the only writer of project state in `.factory/`.
 - **Module plugins, `factory-<module>`.** `factory-design`, `factory-ship` and
   `factory-bugs`. Each depends on `factory` and reaches project state only through the CLI.
 

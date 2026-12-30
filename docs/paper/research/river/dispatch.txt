@@ -1,0 +1,1 @@
+Read ROOT/kickoff.md immediately and execute your assignment in ROOT/repo alone. Your LIMIT seconds already started. No network, agents, host CLIs or outside actions.

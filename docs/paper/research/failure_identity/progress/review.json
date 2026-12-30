@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "claim": "The verbose docstring repair still skips indented subtest progress. A standard unittest -v progress row reports a failure for (v=2), while the traceback lists only (v=1) from the base. A passing independent example still earns pass despite conflicting reports. Ticket line 5 requires this uncertainty to park.",
+      "n": 9,
+      "status": "blocking",
+      "test": "test_sub_conflict.py"
+    }
+  ],
+  "phase": "build",
+  "reviewers": 1,
+  "schema": 1
+}

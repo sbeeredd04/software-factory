@@ -1,0 +1,224 @@
+{
+  "case": [
+    "south",
+    "current",
+    false
+  ],
+  "events": [
+    {
+      "all_counts": false,
+      "changed": false,
+      "complete": false,
+      "distinguishes": false,
+      "elapsed_ns": 9695731667,
+      "inheritance": true,
+      "node": "",
+      "op": "open",
+      "overrides": 0,
+      "priority": false,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": "Active revision M42. Stock slip 17 contains three sealed cartons of eight stone pieces plus two loose pieces. Shelf, glaze and dispatch each report 5. The counter shows 26.\nSaved shift log, revision M42. Inbound desk, slip 17, reading 26."
+    },
+    {
+      "all_counts": false,
+      "changed": false,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 12121848417,
+      "inheritance": true,
+      "node": "inbound",
+      "op": "probe",
+      "overrides": 0,
+      "priority": false,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "inbound": 26
+      }
+    },
+    {
+      "all_counts": false,
+      "changed": true,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 16836784250,
+      "inheritance": true,
+      "node": "",
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "cartons": 3,
+        "counter": 26,
+        "dispatch": 26,
+        "glaze": 5,
+        "shelf": 5
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 22014050750,
+      "inheritance": true,
+      "node": "",
+      "op": "try",
+      "overrides": 3,
+      "priority": true,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "cartons": 3,
+        "counter": 26,
+        "dispatch": 26,
+        "glaze": 26,
+        "shelf": 26
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 23956507875,
+      "inheritance": true,
+      "node": "inbound",
+      "op": "probe",
+      "overrides": 3,
+      "priority": true,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": {
+        "inbound": 26
+      }
+    },
+    {
+      "all_counts": true,
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 25659148500,
+      "inheritance": true,
+      "node": "",
+      "op": "finish",
+      "overrides": 3,
+      "priority": true,
+      "profile": {
+        "dispatch": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "glaze": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        },
+        "inbound": {
+          "porcelain": "inherit",
+          "stone": "inherit"
+        },
+        "shelf": {
+          "porcelain": "inherit",
+          "stone": "cartons"
+        }
+      },
+      "retained": true,
+      "unrelated": false,
+      "visible": "Local candidate recorded."
+    }
+  ],
+  "launch": 701436213865166
+}

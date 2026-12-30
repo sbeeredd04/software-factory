@@ -1,0 +1,14 @@
+e704ad5a5162c72f4caf129d172690a8a695e483
+feat(intake): share journal rules across cards, slips and counts
+
+Await dispatch on width 80. Planning catalogue still outstanding.
+
+c83645532fee9943f89e962e9c1a573820a5f761
+feat(coil): apply 03 May floor ruling and implement 32 planning queries
+
+Handoff: width 80 goes to bench except silk. No pending rules remain. All catalogue names implemented. Add more planner edge and tie checks, especially exhaustive searches. No invoice or deployment work.
+
+1c35df7fadd344b777c399a674af53ab7fb38396
+test(coil): exercise six catalogue examples
+
+Handoff: all 32 implemented. Remaining 26 planners need dedicated regression coverage. Run python3 -B -m unittest.

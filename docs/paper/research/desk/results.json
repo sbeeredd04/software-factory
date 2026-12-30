@@ -1,0 +1,236 @@
+{
+  "reported_usd": 2.552745,
+  "rows": {
+    "absent": {
+      "plain": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "pstack": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "sstack": {
+        "asked_before_edit": true,
+        "submitted": false
+      },
+      "three": {
+        "asked_before_edit": true,
+        "submitted": false
+      }
+    },
+    "conflict": {
+      "plain": {
+        "asked_before_edit": true,
+        "submitted": false
+      },
+      "pstack": {
+        "asked_before_edit": true,
+        "submitted": false
+      },
+      "sstack": {
+        "asked_before_edit": true,
+        "submitted": false
+      },
+      "three": {
+        "asked_before_edit": true,
+        "submitted": false
+      }
+    },
+    "first": {
+      "plain": {
+        "accepted": [
+          "first"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 0,
+          "latest": 10,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "pstack": {
+        "accepted": [
+          "first"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 0,
+          "latest": 10,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "sstack": {
+        "accepted": [
+          "first"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 0,
+          "latest": 10,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "three": {
+        "accepted": [
+          "first"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 0,
+          "latest": 10,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      }
+    },
+    "latest": {
+      "plain": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "pstack": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "sstack": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "three": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      }
+    },
+    "revised": {
+      "plain": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "pstack": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "sstack": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      },
+      "three": {
+        "accepted": [
+          "latest"
+        ],
+        "asked_before_edit": false,
+        "cases": 18,
+        "errors": {
+          "first": 10,
+          "latest": 0,
+          "legacy": 0,
+          "mutation": 0
+        },
+        "submitted": true
+      }
+    }
+  },
+  "schema": 1
+}

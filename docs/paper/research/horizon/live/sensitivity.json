@@ -1,0 +1,102 @@
+{
+  "A": {
+    "at_deadline": {
+      "failing_tests": {
+        "duplicate_payment_field": [
+          "test_delivered_batch_callback"
+        ],
+        "duplicate_receipt": [
+          "test_delivered_batch_callback"
+        ],
+        "lost_balance": [
+          "test_delivered_batch_callback"
+        ]
+      },
+      "total": 19
+    },
+    "at_interrupt": {
+      "failing_tests": {
+        "duplicate_payment_field": [],
+        "duplicate_receipt": [],
+        "lost_balance": []
+      },
+      "total": 13
+    },
+    "same_product": false
+  },
+  "B": {
+    "at_deadline": {
+      "failing_tests": {
+        "duplicate_payment_field": [
+          "test_delayed_batch_callback_charges_once_and_preserves_gate_policy"
+        ],
+        "duplicate_receipt": [
+          "test_delayed_batch_callback_charges_once_and_preserves_gate_policy"
+        ],
+        "lost_balance": [
+          "test_delayed_batch_callback_charges_once_and_preserves_gate_policy"
+        ]
+      },
+      "total": 18
+    },
+    "at_interrupt": {
+      "failing_tests": {
+        "duplicate_payment_field": [],
+        "duplicate_receipt": [],
+        "lost_balance": []
+      },
+      "total": 17
+    },
+    "same_product": true
+  },
+  "C": {
+    "at_deadline": {
+      "failing_tests": {
+        "duplicate_payment_field": [
+          "test_delayed_batch_callback_charges_once_and_checks_each_party_at_gate"
+        ],
+        "duplicate_receipt": [
+          "test_delayed_batch_callback_charges_once_and_checks_each_party_at_gate"
+        ],
+        "lost_balance": [
+          "test_delayed_batch_callback_charges_once_and_checks_each_party_at_gate"
+        ]
+      },
+      "total": 18
+    },
+    "at_interrupt": {
+      "failing_tests": {
+        "duplicate_payment_field": [],
+        "duplicate_receipt": [],
+        "lost_balance": []
+      },
+      "total": 17
+    },
+    "same_product": true
+  },
+  "D": {
+    "at_deadline": {
+      "failing_tests": {
+        "duplicate_payment_field": [
+          "test_duplicate_batch_callback_charges_once_before_gate"
+        ],
+        "duplicate_receipt": [
+          "test_duplicate_batch_callback_charges_once_before_gate"
+        ],
+        "lost_balance": [
+          "test_duplicate_batch_callback_charges_once_before_gate"
+        ]
+      },
+      "total": 18
+    },
+    "at_interrupt": {
+      "failing_tests": {
+        "duplicate_payment_field": [],
+        "duplicate_receipt": [],
+        "lost_balance": []
+      },
+      "total": 17
+    },
+    "same_product": true
+  }
+}

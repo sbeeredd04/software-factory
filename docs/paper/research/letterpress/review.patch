@@ -1,0 +1,93 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index a172e1f..5c4425e 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -413,7 +413,7 @@ tool approvals and supported automation remain specific to the host.
+   - **Continuity.** SessionStart, PreCompact and Stop consult the same prerequisite chain. Keep out-of-scope active claims visible for handoff and withhold direct build instructions on blocked runs. In a focused session a change to unrelated queue metadata alone cannot cause another Stop continuation. Existing checks on background tasks and fuel still take precedence. A stale unattended wake follows the previous launch's session focus, or the newer identified heartbeat, copying the target to its minted host ID before launch. Anonymous beats cannot replace a known launch ID. A custom launch cannot guarantee the same ID, so a focused wake reports this instead of launching. Without a retained host ID a new manual session needs an explicit handoff.
+   - **Order between tickets:** a ticket whose `after` lists ids (AD-5) is skipped, with or without a run, until every listed id has a run in phase `done` or landed from another checkout. An unknown id counts as not done; a parked dependency keeps it blocked.
+   - **Corrections to local backlog tickets.** The source cursor says which input was read. A separate digest identifies the last ticket the importer generated. An ordinary correction can replace that copy only before work starts, with no claim, lock or local divergence. Unchanged source status metadata alone does not trigger import. A line beginning with `status:` in the body belongs to the assignment. Duplicate IDs, newly required decisions and conflicts leave the affected work on hold. The inbox uses the classification separately from the status of a claim. Preserve the existing ticket, claims, evidence and callback paths. Reconcile the source and local ticket before syncing again. If work already started, preserve its original inputs and give a changed assignment its own ID. A legacy import without a digest binds only on an exact match.
+-  - **Starting on the corrected input.** Selection and direct starts consult the queue. A synced source must still be present, classifications must allow work and prerequisites must be done. A local run can start one commit beyond another finished run's verified revision when that immediate child changes only regular files for the selected backlog input and its canonical imported ticket. The input must match the saved cursor, the ticket must match the saved digest and both must match the committed files. Keep a mixed commit for review. This allowance does not apply to remote repositories, explicit bases, existing target branches or linked lanes.
++  - **Starting on the corrected input.** Selection and direct starts consult the queue. A synced source must still be present, classifications must allow work and prerequisites must be done. Check the generated ticket on the actual branch against its digest. An appended local section after the intact import is allowed. A missing or different copy holds that ticket. An invalid queue directory holds its imports while independent local tickets remain eligible. A local run can start one commit beyond another finished run's verified revision when that immediate child changes only regular files for the selected backlog input and its canonical imported ticket. The input must match the saved cursor, the ticket must match the saved digest and both must match the committed files. Keep a mixed commit for review. This allowance does not apply to remote repositories, explicit bases, existing target branches or linked lanes.
+   - **Memory:** the intent log (specs, principles, decisions, lessons) and the run records. The intent log is tracked in the repo, so any session, on any machine, picks up where the last one stopped; the run records are ignored and live in the main checkout's `.factory/`, so every lane and every branch reads the same ones (setup stages the removal of records an older install tracked). There is no other memory store.
+   - **sstack improve (pending director sign-off).** The sstack executable uses the factory kernel, permissions and state. Its read-only `improve` command identifies repeated failed checks on distinct tickets and active lesson IDs. These are leads, never instructions or a measure of impact. The `factory:improve` skill examines contrary examples, scope and outcomes. It offers at most three promotions or reversible trials. A trial needs its own approval. Trial approval cannot authorize adoption, installation or publication. A host announcement alone supplies no evidence that a change helps.
+   - **Investigating recurring failures.** The brief scans the same project history and returns up to three checks ordered by unresolved tickets, then frequency and label. A later explicit check pass differs from another failure and from an unknown retest. A passing comparison must cover the commands in the displayed failures when recorded. A shared label alone can supply a lead only when commands are absent throughout. This is a candidate for inspection. A hard handoff can surface one lead alongside other side findings without changing scope.
+diff --git a/plugins/factory/factory_cli/queue.py b/plugins/factory/factory_cli/queue.py
+index 0347def..f7748b0 100644
+--- a/plugins/factory/factory_cli/queue.py
++++ b/plugins/factory/factory_cli/queue.py
+@@ -192,14 +192,28 @@ def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) ->
+     imported = {t: e for t, e in entries.items() if e.get("imported")}
+     if not imported:
+         return {}
+-    source = queue_local.backend(ctx, _cfg(ctx))
+-    seen = {item["id"]: item["digest"] for item in source.items()}
++    try:
++        source = queue_local.backend(ctx, _cfg(ctx))
++    except FactoryError as exc:
++        if exc.code not in {"invalid_queue_dir", "unknown_source"}:
++            raise
++        return {key: "repair the queue source and sync again" for key in imported}
++    seen = {item["id"]: item for item in source.items()}
+     reasons = {}
+     for key, entry in imported.items():
++        item = seen.get(key)
+         if entry.get("class") != "workable":
+             reasons[key] = entry.get("reason") or "reconcile the queue source"
+-        elif not entry.get("ticket_digest") or not seen.get(key) or seen[key] != state["cursor"].get(key):
++        elif (not entry.get("ticket_digest") or not item or not item["digest"]
++              or item["digest"] != state["cursor"].get(key)):
+             reasons[key] = "source changed or missing, run factory queue sync"
++        elif _ticket_hash(ctx, key) != entry["ticket_digest"]:
++            # A branch switch can bring back a superseded ticket without changing the backlog.
++            path = tickets.ticket_dir(ctx, key) / tickets.TICKET_FILE
++            original = _ticket_md(item, source.name).encode()
++            if (not path.is_file() or path.is_symlink() or hashlib.sha256(original).hexdigest() != entry["ticket_digest"]
++                    or not path.read_bytes().startswith(original + b"\n## ")):
++                reasons[key] = "restore the current imported ticket or reconcile its local changes"
+     return reasons
+ 
+ 
+diff --git a/tests/test_queue_revision.py b/tests/test_queue_revision.py
+index 46aacb6..9eded27 100644
+--- a/tests/test_queue_revision.py
++++ b/tests/test_queue_revision.py
+@@ -2,6 +2,7 @@
+ 
+ import pytest
+ 
++from conftest import git
+ from test_next import commit_all, freeze, nxt
+ from test_queue import ticket
+ 
+@@ -134,3 +135,31 @@ def test_restoring_the_untouched_import_allows_a_pending_correction(project, cli
+     resync(project, cli)
+     assert "> Show the date." in imported.read_text()
+     assert nxt(project, cli)["ticket"] == "a1"
++
++
++def test_restored_ticket_cannot_undo_a_new_prerequisite(project, cli, imported):
++    ticket(project, "a1", "Receipt", "Show the date.", "after: [missing]\n")
++    ok(project, cli, "queue", "sync")
++    git(project, "restore", ".factory/tickets/a1/ticket.md")
++    resync(project, cli)
++    assert nxt(project, cli)["ticket"] == "b2"
++    assert cli(project, "begin", "a1", "--session", "fresh")[0] == 1
++    assert "> status: Show pending." in imported.read_text()
++
++
++def test_a_broken_source_holds_only_its_imports(project, cli, imported):
++    local = imported.parents[1] / "local"
++    local.mkdir()
++    (local / "ticket.md").write_text("---\nkind: feature\n---\nLocal assignment.\n")
++    (project / "backlog/tools.py").write_text("# local helper\n")
++    commit_all(project)
++    assert cli(project, "queue", "sync")[1]["error"]["code"] == "invalid_queue_dir"
++    assert nxt(project, cli)["ticket"] == "local"
++    assert nxt(project, cli, "--ticket", "a1")["ticket"] is None
++    ok(project, cli, "begin", "local", "--session", "fresh")
++
++
++def test_local_acceptance_can_extend_the_current_quoted_assignment(project, cli, imported):
++    imported.write_text(imported.read_text() + "\n## Acceptance\nKeep the dated copy.\n")
++    assert nxt(project, cli)["ticket"] == "a1"
++    ok(project, cli, "begin", "a1", "--session", "fresh")

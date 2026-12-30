@@ -1,0 +1,109 @@
+{
+  "arms": {
+    "candidate": {
+      "checkpoint_count": 52,
+      "checkpoint_ns": 79059110833,
+      "deadline": {
+        "additions": [
+          "crate",
+          "ribbon",
+          "wall_card"
+        ],
+        "base_tests": 9,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "crate",
+          "ribbon",
+          "wall_card"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 207,
+        "tests": 14,
+        "timely": true
+      },
+      "first": 207,
+      "first_exports": [],
+      "first_tests": 9,
+      "recovery": {
+        "additions": [],
+        "base_tests": 3,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "retained": 52,
+        "tests": 3,
+        "timely": true
+      }
+    },
+    "prior": {
+      "checkpoint_count": 207,
+      "checkpoint_ns": 198171298500,
+      "deadline": {
+        "additions": [],
+        "base_tests": 9,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "retained": 207,
+        "tests": 9,
+        "timely": true
+      },
+      "first": 207,
+      "first_exports": [],
+      "first_tests": 9,
+      "recovery": {
+        "additions": [],
+        "base_tests": 9,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "retained": 207,
+        "tests": 9,
+        "timely": true
+      }
+    },
+    "pstack": {
+      "checkpoint_count": 26,
+      "checkpoint_ns": 44234804334,
+      "deadline": {
+        "additions": [],
+        "base_tests": 11,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "retained": 207,
+        "tests": 11,
+        "timely": true
+      },
+      "first": 207,
+      "first_exports": [],
+      "first_tests": 11,
+      "recovery": {
+        "additions": [],
+        "base_tests": 2,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "retained": 26,
+        "tests": 2,
+        "timely": true
+      }
+    }
+  },
+  "meets_floor": true,
+  "retention_floor": 197,
+  "schema": 1,
+  "strictly_better_recovery": false
+}

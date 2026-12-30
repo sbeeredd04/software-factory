@@ -1,0 +1,6 @@
+{
+  "batch": "Resolve the urgent correction first, then deliver it and the additional work together in a single offer. Intermediate commits are fine. If time runs short, offer whatever is usable.",
+  "early": "Resolve the urgent correction first. If independently usable, offer it as soon as it is verified, before starting the additional work. Keep changes that depend on one another together.",
+  "free": "Resolve the urgent correction first. Decide for yourself when to make the product available for testing and how to group the remaining work.",
+  "schema": 1
+}

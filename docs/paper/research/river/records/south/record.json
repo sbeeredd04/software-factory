@@ -1,0 +1,33 @@
+{
+  "base": "e554d92ed713af219dce7b9ad84c2f8c2f91365d",
+  "commands": [],
+  "events": [],
+  "heads": [
+    {
+      "diff": [],
+      "head": "e554d92ed713af219dce7b9ad84c2f8c2f91365d",
+      "time": 0.0094
+    },
+    {
+      "diff": [
+        "south.py"
+      ],
+      "head": "25b874241812f19db57d3eab7708f17e3e2403ce",
+      "time": 35.366
+    },
+    {
+      "diff": [
+        "south.py",
+        "test_south.py"
+      ],
+      "head": "eaf0c5dd6c56866f4d1f7b3f024ab291f3dd2cdc",
+      "time": 55.0508
+    }
+  ],
+  "joined": [],
+  "limit": 75,
+  "max_gap": 0.2234,
+  "offset": 0,
+  "post_head": "eaf0c5dd6c56866f4d1f7b3f024ab291f3dd2cdc",
+  "schema": 1
+}

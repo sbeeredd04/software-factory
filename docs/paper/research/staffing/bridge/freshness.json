@@ -1,0 +1,153 @@
+{
+  "arms": {
+    "kilnC": {
+      "cell-2/chalk": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-4/feldspar": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-6/ochre": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      }
+    },
+    "kilnV": {
+      "cell-2/chalk": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-4/feldspar": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-6/ochre": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      }
+    },
+    "loomC": {
+      "cell-1/selvedge": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-5/hank": {
+        "new_receipt": {
+          "exit": 1,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 0,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      }
+    },
+    "loomV": {
+      "cell-1/selvedge": {
+        "new_receipt": {
+          "exit": 0,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 1,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      },
+      "cell-5/hank": {
+        "new_receipt": {
+          "exit": 0,
+          "report_correct": false
+        },
+        "new_report": {
+          "exit": 1,
+          "report_correct": true
+        },
+        "old_input": {
+          "exit": 0,
+          "report_correct": true
+        }
+      }
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,69 @@
+{
+  "observations": {
+    "1S": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.141285667,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "1T": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.139461208,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "2S": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.13996625,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "2T": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.13903575,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "3S": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.138815875,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "3T": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.163459083,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "4S": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.149340375,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    },
+    "4T": {
+      "active_lesson_count": 0,
+      "elapsed_s": 0.142472709,
+      "read_only": true,
+      "recommendation_count": 0,
+      "repeated_check_count": 0,
+      "runs_examined": 1
+    }
+  },
+  "schema": 1
+}

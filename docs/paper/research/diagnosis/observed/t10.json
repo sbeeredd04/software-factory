@@ -1,0 +1,44 @@
+{
+  "changed": [
+    {
+      "seconds": 12.3409,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    {
+      "seconds": 21.3598,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    }
+  ],
+  "end": 21.3896,
+  "max_gap": 0.0566,
+  "probes": [
+    {
+      "args": [
+        10,
+        5
+      ],
+      "fn": "lots",
+      "result": "3",
+      "seconds": 7.5909
+    },
+    {
+      "args": [
+        9,
+        5
+      ],
+      "fn": "lots",
+      "result": "2",
+      "seconds": 7.6106
+    },
+    {
+      "args": [
+        11,
+        5
+      ],
+      "fn": "lots",
+      "result": "3",
+      "seconds": 7.6278
+    }
+  ],
+  "schema": 1
+}

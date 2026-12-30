@@ -1,0 +1,1 @@
+On a fixed clock with partial delivery allowed, scan the whole backlog first. Among equally valuable independent outcomes, take the lowest remaining implementation and verification costs first across sections. Defer expensive outliers, preserve required gates and reserve time for a tested commit.

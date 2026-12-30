@@ -1,0 +1,37 @@
+{
+  "evidence": [
+    {
+      "check": "verify-lock",
+      "detail": "no examples.lock",
+      "result": "skipped"
+    },
+    {
+      "check": "change-test",
+      "detail": "base exit 1; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "change-test",
+      "detail": "base exit 1; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "test",
+      "detail": ".................................... [100%]",
+      "result": "pass"
+    },
+    {
+      "check": "lint",
+      "detail": "no command is configured",
+      "result": "skipped"
+    }
+  ],
+  "limits": "advisory",
+  "overturned": [],
+  "reasons": [
+    "329 lines changed in 5 files, more than tier.medium_lines 150"
+  ],
+  "reviewer": "advisory",
+  "tier": "medium",
+  "verdict": "pass"
+}

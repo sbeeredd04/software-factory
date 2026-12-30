@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 43.2,
+          "checks": [
+            {
+              "check": "verify-lock",
+              "result": "skipped"
+            },
+            {
+              "check": "discriminate",
+              "result": "fail"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "fail"
+        }
+      ],
+      "phase": "parked"
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "637d1862815ddaa7c649ff7d0c62421903fdb9b6": "b341d94126aba48e987b33c0db807f6122776b4c3d96e10f97a8e46a0aae6814"
+  },
+  "trace": [
+    {
+      "base": "637d1862815ddaa7c649ff7d0c62421903fdb9b6",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798526913826189000
+    },
+    {
+      "final": "637d1862815ddaa7c649ff7d0c62421903fdb9b6",
+      "limit_s": 120,
+      "max_gap_ns": 215647208,
+      "schema": 1
+    }
+  ]
+}

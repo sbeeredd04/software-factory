@@ -5,15 +5,80 @@
 max_attempts = 3
 lease_minutes = 60
 default_branch = "main"
+# The branch land merges into and the unattended guard protects. Set it in the director's
+# .factory/authority.toml ([run] integration_branch); a value in overrides.toml is ignored.
 integration_branch = "dev"
-# Unattended mode: a question parks the run instead of waiting, and the loop takes no
-# capture detours. FACTORY_UNATTENDED=1 in the environment turns it on as well.
-unattended = false
+
+[authority]
+# Standing authority for unattended runs (factory_cli/authority.py). Grants and caps only.
+# These are the defaults: the director grants in .factory/authority.toml (kernel state the
+# agent cannot write); an [authority] table in overrides.toml is ignored, except that this
+# list is shown.
+# Land to the integration branch in unattended mode, only through factory land on a bound
+# verifier pass, never main (D1). Off unless the director grants it: a verified run then stops at merge-ready.
+merge_integration = false
+# Push the run's own feature branch and open its pull request.
+push_feature_branches = true
+# Write status and one line to the run's own source ticket, through factory queue only (D4).
+# Off unless the director grants it: the status then stays in .factory/queue.
+status_writeback = false
+spend_cap_run_usd = 10.0
+spend_cap_day_usd = 50.0
+# Fuel caps (factory fuel, D5): USD is estimated from transcript tokens at list price; 0 is no cap.
+turn_cap_run = 200
+turn_cap_day = 1000
+# The fixed class-I list. The director decides these; an override cannot shrink it.
+irreversible = [
+  "protected-push", "force-push", "deploy", "delete-data", "external-message",
+  "spend-over-cap", "secrets", "supersede", "high-tier",
+]
+
+[queue]
+# The ticket source for factory queue. Only "local" exists: one markdown file per ticket in dir.
+source = "local"
+dir = "backlog"
+# This repository's name for tickets that name one; empty means the project folder's name.
+repo = ""
+# Tickets with any of these labels are out of scope.
+exclude_labels = []
+
+[autopilot]
+# Stop hook, unattended only: block a turn that ends on a question unless every run the session
+# owns is high tier, and tell the agent to record an assumption and go on (D10 pending; default on).
+block_questions = true
+# factory preflight probes; "gh" and "docker" are opt-in. An empty list fails preflight.
+probes = ["git", "remote", "disk", "project"]
+min_free_gb = 2
+# An unattended claim or begin re-runs the probes when the last pass is older (capped at 240).
+preflight_max_age_minutes = 30
+
+[session]
+# In a session with a person, the line it starts with asks the agent to list the choices a request leaves open, each with
+# its pick, before the first edit, and to wait; once the intent record holds anything, also to have factory:stand-in decide
+# them again first. The line also says that only what the user settles goes on the record. false leaves all of it out.
+say_back = true
+# When the backlog is empty and the intent record holds anything, `factory next` has the agent end its report with three
+# pieces of work that factory:ahead expects the director to want next, A to C, and begin none. false leaves that out.
+offer = true
 
 [tier]
 protected_paths = [".github/workflows/**", "**/migrations/**", ".claude/settings.json", ".factory/overrides.toml"]
 medium_lines = 150
 high_lines = 600
+
+[review]
+# Whether three fresh reviewers read a larger change (tier medium or high) at the same time, each its part: what was asked, how
+# it is used, what was there before. false: one of them goes through all three, which costs less and sees less.
+side_by_side = true
+
+[profile]
+# Seconds `factory profile prove` allows each candidate command in its scratch worktree.
+timeout_seconds = 300
+
+[audit]
+# Whether an error code alone (`# noqa: E402`, `# type: ignore[attr-defined]`) counts as the
+# reason for a lint or type suppression. false reports such lines as code_only_suppression.
+code_is_reason = false
 
 [checks]
 # Commands the project uses to test and lint; setup allows exactly these.
@@ -22,14 +87,17 @@ lint = []
 # Seconds `factory verify` allows each configured test or lint command. The harness
 # bash timeout is longer than this, so the command returns a verdict in the foreground.
 timeout_seconds = 900
-# `factory verify` runs the change's own tests and the tests related to the changed files.
-# true runs every configured test command whole, as `factory verify --whole-suite` does.
+# `factory verify` runs the change's own tests and the tests related to the changed files, then
+# the whole suite when it ends within suite_seconds (0 leaves it out). The earlier tests in reach of an edited
+# helper, expected file or test configuration are compared with the change for as long at most.
+suite_seconds = 60
+# true runs every configured test command whole, whatever it takes, as `factory verify --whole-suite` does.
 whole_suite = false
 
 [permissions]
 allow = [
   "Bash(date -u +%Y%m%dT%H%M%SZ)",
-  "Bash(factory *)",
+  "Bash(factory *)", "Edit(/.factory/audit/drafts/**)",
   "Bash(git status *)", "Bash(git status)", "Bash(git diff *)", "Bash(git diff)",
   "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)", "Bash(git switch *)",
   "Bash(git checkout -b *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git fetch *)",

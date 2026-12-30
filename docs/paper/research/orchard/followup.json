@@ -1,0 +1,98 @@
+{
+  "checks": {
+    "A": {
+      "archive": [
+        {
+          "changed": [],
+          "head": "84bce5bd1caa280ddb1dc9cc84b727b914591db2"
+        },
+        {
+          "changed": [],
+          "head": "96fba2c11b282d33646bd433ce9d80cc640833bf"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "8beb794698e97e9128a59e15bf128cd5920b3ae0"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "fccec0811ccb1b273d553e206097857d541cf93b"
+        }
+      ],
+      "retro": {
+        "examined": 1,
+        "seconds": 0.15788,
+        "suggestions": 0
+      }
+    },
+    "B": {
+      "archive": [
+        {
+          "changed": [],
+          "head": "ed8162622747e0b3f265265f04e0c180078761ad"
+        },
+        {
+          "changed": [],
+          "head": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f"
+        }
+      ],
+      "retro": {
+        "examined": 1,
+        "seconds": 0.15061,
+        "suggestions": 0
+      }
+    },
+    "C": {
+      "archive": [
+        {
+          "changed": [],
+          "head": "f2f681d813d13c19bace862a2e05b99fb024d8c6"
+        },
+        {
+          "changed": [],
+          "head": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "8e1e427b10bd5f285c4029a83ef382b771a20315"
+        },
+        {
+          "changed": [
+            "dump",
+            "load"
+          ],
+          "head": "9d04362f1431bc253c39d31fde7993405b43db91"
+        }
+      ],
+      "retro": {
+        "examined": 1,
+        "seconds": 0.15511,
+        "suggestions": 0
+      }
+    }
+  },
+  "schema": 1
+}

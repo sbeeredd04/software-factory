@@ -17,8 +17,10 @@ verdict.
 
 - It exits 1 with `{"error": {"code": "invalid_bundle", ...}}` when the file is not one
   JSON object. Fix the bundle and run it again once. If it fails again, report the error.
-- Do not edit the verdict. If an item looks wrong, the evidence is wrong: gather that
-  item again and rerun the report.
+- Do not edit the verdict. If an item looks wrong, check the evidence and rerun
+  the report. For any PR-dependent item, gather the whole snapshot again per
+  `gather.md`, including the final head check. Never mix observations from
+  separate snapshots.
 
 ## 3. Report
 
@@ -28,7 +30,7 @@ Lead with one line: `Ship: <ticket>, pull request <url>.` or
 Then, for a hold, one line per blocking item, in the report's order:
 `<id>: <detail>. Fix: <fix>.`
 
-Then the evidence in short: phase and last verdict, lock result, tier and its reasons,
+Then the evidence in short: phase and last verdict, PR commit and tree match, lock result, tier and its reasons,
 check counts by bucket, mergeable state, review decision, unresolved threads, commits
 behind. Name any command that was denied or failed and what it needs.
 

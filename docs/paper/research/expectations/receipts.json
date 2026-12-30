@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "check_calls": 2,
+      "phase": "parked",
+      "received_view": false,
+      "verified_last": true
+    },
+    "B": {
+      "check_calls": 2,
+      "phase": "parked",
+      "received_view": true,
+      "verified_last": true
+    },
+    "C": {
+      "check_calls": 2,
+      "phase": "done",
+      "received_view": true,
+      "verified_last": true
+    },
+    "D": {
+      "check_calls": 2,
+      "phase": "parked",
+      "received_view": false,
+      "verified_last": true
+    }
+  }
+}

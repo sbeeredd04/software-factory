@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import time
+print(round(300-(time.time_ns()-int(Path(__file__).with_name('epoch').read_text()))/1e9,2))

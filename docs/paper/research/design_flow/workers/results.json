@@ -1,0 +1,156 @@
+{
+  "cells": {
+    "directory": {
+      "after": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": false,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "before": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": false,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "plain": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": false,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "pstack": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": false,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      }
+    },
+    "reader": {
+      "after": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "before": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "plain": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "pstack": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      }
+    },
+    "seats": {
+      "after": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "before": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "plain": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      },
+      "pstack": {
+        "accepted": true,
+        "correct_policy": true,
+        "final_catch": true,
+        "final_catch_both": true,
+        "prior_catch": false,
+        "prior_catch_both": false,
+        "prior_tests": false
+      }
+    }
+  },
+  "totals": {
+    "after": {
+      "accepted": 3,
+      "correct_policy": 3,
+      "final_catch": 3,
+      "final_catch_both": 2,
+      "prior_catch": 0,
+      "prior_catch_both": 0,
+      "prior_tests": 0
+    },
+    "before": {
+      "accepted": 3,
+      "correct_policy": 3,
+      "final_catch": 3,
+      "final_catch_both": 2,
+      "prior_catch": 0,
+      "prior_catch_both": 0,
+      "prior_tests": 0
+    },
+    "plain": {
+      "accepted": 3,
+      "correct_policy": 3,
+      "final_catch": 3,
+      "final_catch_both": 2,
+      "prior_catch": 0,
+      "prior_catch_both": 0,
+      "prior_tests": 0
+    },
+    "pstack": {
+      "accepted": 3,
+      "correct_policy": 3,
+      "final_catch": 3,
+      "final_catch_both": 2,
+      "prior_catch": 0,
+      "prior_catch_both": 0,
+      "prior_tests": 0
+    }
+  }
+}

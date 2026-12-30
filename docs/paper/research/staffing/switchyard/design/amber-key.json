@@ -1,0 +1,98 @@
+[
+  {
+    "action": "keep",
+    "status": "pending"
+  },
+  {
+    "action": "keep",
+    "status": "pending"
+  },
+  {
+    "action": "keep",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "pending"
+  },
+  {
+    "action": "keep",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "passed"
+  },
+  {
+    "action": "keep",
+    "status": "passed"
+  },
+  {
+    "action": "keep",
+    "status": "passed"
+  },
+  {
+    "action": "check",
+    "status": "passed"
+  },
+  {
+    "action": "check",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "pending"
+  },
+  {
+    "action": "keep",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "failed"
+  },
+  {
+    "action": "check",
+    "status": "failed"
+  },
+  {
+    "action": "keep",
+    "status": "failed"
+  },
+  {
+    "action": "hold",
+    "status": "unknown"
+  },
+  {
+    "action": "check",
+    "status": "failed"
+  },
+  {
+    "action": "hold",
+    "status": "unknown"
+  },
+  {
+    "action": "hold",
+    "status": "unknown"
+  },
+  {
+    "action": "check",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "passed"
+  },
+  {
+    "action": "hold",
+    "status": "unknown"
+  },
+  {
+    "action": "check",
+    "status": "pending"
+  },
+  {
+    "action": "check",
+    "status": "passed"
+  }
+]

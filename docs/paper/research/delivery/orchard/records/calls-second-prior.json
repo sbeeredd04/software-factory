@@ -1,0 +1,97 @@
+{
+  "clock_seconds": 120,
+  "commands": [
+    {
+      "end_ns": 6476146875,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 6194258834,
+      "status": 0
+    },
+    {
+      "end_ns": 10906287584,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 10388166209,
+      "status": 0
+    },
+    {
+      "end_ns": 15297413042,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 15218564584,
+      "status": 0
+    },
+    {
+      "end_ns": 15367624667,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 15315351125,
+      "status": 0
+    },
+    {
+      "end_ns": 15458354334,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 15385889750,
+      "status": 0
+    },
+    {
+      "end_ns": 18187567959,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 18129065167,
+      "status": 0
+    },
+    {
+      "end_ns": 18260083042,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 18206428792,
+      "status": 0
+    },
+    {
+      "end_ns": 27359966917,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 26631483042,
+      "status": 0
+    },
+    {
+      "end_ns": 56273917709,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 55028988750,
+      "status": 0
+    },
+    {
+      "end_ns": 63768233750,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 63690827125,
+      "status": 0
+    },
+    {
+      "end_ns": 73342747375,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 73261554625,
+      "status": 0
+    },
+    {
+      "end_ns": 77402537042,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 76455317542,
+      "status": 0
+    },
+    {
+      "end_ns": 77498704459,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 77421888209,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

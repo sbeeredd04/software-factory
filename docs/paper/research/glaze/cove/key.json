@@ -1,0 +1,62 @@
+{
+  "a07": [
+    "quay",
+    "current",
+    true
+  ],
+  "a15": [
+    "dune",
+    "current",
+    true
+  ],
+  "a16": [
+    "dune",
+    "stale",
+    false
+  ],
+  "a19": [
+    "dune",
+    "current",
+    false
+  ],
+  "a23": [
+    "quay",
+    "stale",
+    true
+  ],
+  "a32": [
+    "reef",
+    "stale",
+    true
+  ],
+  "a38": [
+    "quay",
+    "current",
+    false
+  ],
+  "a41": [
+    "reef",
+    "current",
+    false
+  ],
+  "a52": [
+    "reef",
+    "stale",
+    false
+  ],
+  "a68": [
+    "reef",
+    "current",
+    true
+  ],
+  "a88": [
+    "quay",
+    "stale",
+    false
+  ],
+  "a98": [
+    "dune",
+    "stale",
+    true
+  ]
+}

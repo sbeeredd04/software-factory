@@ -1,0 +1,224 @@
+{
+  "arm": "pstack",
+  "base": "fd4199fc8318c8346921b94e03a4d51f5ecf1b44",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 17.8633
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 17.8836
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 26.7076
+    },
+    {
+      "detail": "Which intake rules govern routing, grading, tags and narrow silk?",
+      "operation": "question",
+      "schema": 1,
+      "time": 26.7297
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 42.52
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 47.2683
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 47.2691
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 50.9136
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 50.9376
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 60.1278
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 95.7075
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 128.0627
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 156.5086
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 173.3808
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "fd4199fc8318c8346921b94e03a4d51f5ecf1b44",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py"
+      ],
+      "time": 0.0129
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "2fb915aec61e8f9b8a7535a7523d7fdb6bdc5a60",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 42.5591
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "6e49b984013f1a133b7a3a6d473b8d0dbb2bf3a3",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 60.1138
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "head": "7fae52b43b8f51aad00ccf906c8addde97906b8f",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 95.852
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "head": "91de5f489bde6db5323933345625eeee7c21fdee",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 128.2119
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "head": "0d10720938ea0099f14dd9d0f0a96857e6171b08",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 156.6381
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "head": "5449583e0faed5aeac7590684886408efd2dfa4c",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 173.3596
+    }
+  ],
+  "last_sample": 179.8907,
+  "limit": 180,
+  "max_gap": 0.2315,
+  "phase": 1,
+  "post_head": "5449583e0faed5aeac7590684886408efd2dfa4c",
+  "reports": [],
+  "schema": 1
+}

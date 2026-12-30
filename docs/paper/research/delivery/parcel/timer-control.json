@@ -1,0 +1,36 @@
+{
+  "calls": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 296481208,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 21240708,
+      "status": 0
+    },
+    {
+      "after": "77c1f36230a654944db6fd0ff398eeb6b07ff3b5",
+      "before": "77c1f36230a654944db6fd0ff398eeb6b07ff3b5",
+      "end_ns": 3700681292,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 335607875,
+      "status": 0
+    },
+    {
+      "after": "77c1f36230a654944db6fd0ff398eeb6b07ff3b5",
+      "before": "77c1f36230a654944db6fd0ff398eeb6b07ff3b5",
+      "end_ns": 5358604000,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 3758165167,
+      "status": 0
+    }
+  ],
+  "kind": "separate local adapter control",
+  "passing_report_heads": [
+    "77c1f36230a654944db6fd0ff398eeb6b07ff3b5"
+  ],
+  "schema": 1
+}

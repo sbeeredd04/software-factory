@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import time,subprocess,json
+root=Path(__file__).resolve().parent
+south=root.parent/'south'
+repo=root/'repo'
+def elapsed():
+    return round((time.time_ns()-int((root/'epoch').read_text().split()[0]))/1e9,4)
+def log(s):
+    with (root/'join.log').open('a') as f:
+        print(json.dumps([elapsed(),s]),file=f)
+def get(where,*cmd):
+    return subprocess.check_output(['git','-C',str(where/'repo'),*cmd])
+log('requested')
+while not (south/'clock.json').exists():
+    if elapsed()>105: raise SystemExit('No available integration')
+    time.sleep(.06)
+d=json.loads((south/'clock.json').read_text())
+rev=d['heads'][-1]['head']
+files=set(get(south,'diff','--name-only',d['base'],rev).decode().splitlines())
+if files-{'south.py','test_south.py'} or (repo/'test_south.py').exists() or (repo/'south.py').read_bytes()!=get(south,'show',d['base']+':south.py'):
+    log('conflict')
+    raise SystemExit('Ownership conflict')
+for file in sorted(files):
+    (repo/file).write_bytes(get(south,'show',rev+':'+file))
+log(rev)
+print('Imported',sorted(files),rev)

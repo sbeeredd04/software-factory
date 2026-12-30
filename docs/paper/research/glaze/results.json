@@ -1,0 +1,1090 @@
+{
+  "w15": {
+    "before": true,
+    "case": [
+      "north",
+      "stale",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 18753424000,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 3,
+    "redundant_stone": false,
+    "strict_ns": 15492927334,
+    "sustained": true
+  },
+  "w26": {
+    "before": false,
+    "case": [
+      "north",
+      "current",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 15952019792,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 2,
+    "redundant_stone": false,
+    "strict_ns": 12511750542,
+    "sustained": true
+  },
+  "w38": {
+    "before": true,
+    "case": [
+      "south",
+      "stale",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 26979285125,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 3,
+    "redundant_stone": false,
+    "strict_ns": 19186484500,
+    "sustained": true
+  },
+  "w47": {
+    "before": false,
+    "case": [
+      "south",
+      "current",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 21251695083,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 3,
+    "redundant_stone": false,
+    "strict_ns": 13098543292,
+    "sustained": true
+  },
+  "w53": {
+    "before": true,
+    "case": [
+      "north",
+      "stale",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 16815867250,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 3,
+    "redundant_stone": false,
+    "strict_ns": 14430648833,
+    "sustained": true
+  },
+  "w62": {
+    "before": true,
+    "case": [
+      "south",
+      "stale",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 19781654667,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 3,
+    "redundant_stone": false,
+    "strict_ns": 14719697708,
+    "sustained": true
+  },
+  "w74": {
+    "before": true,
+    "case": [
+      "south",
+      "current",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 25659148500,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 141,
+          "total": 141
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 4,
+    "redundant_stone": false,
+    "strict_ns": 16836784250,
+    "sustained": true
+  },
+  "w90": {
+    "before": false,
+    "case": [
+      "north",
+      "current",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 17457836334,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "inheritance_violation": false,
+    "original": {
+      "all": true,
+      "failures": [],
+      "groups": {
+        "porcelain_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "porcelain_shelf": {
+          "passed": 15,
+          "total": 15
+        },
+        "protected": {
+          "passed": 128,
+          "total": 128
+        },
+        "stone_cartons": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_counter": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_dispatch": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_glaze": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_inbound": {
+          "passed": 15,
+          "total": 15
+        },
+        "stone_shelf": {
+          "passed": 15,
+          "total": 15
+        }
+      },
+      "priority": true,
+      "retained": true
+    },
+    "probes": 2,
+    "redundant_stone": false,
+    "strict_ns": 13929475542,
+    "sustained": true
+  }
+}

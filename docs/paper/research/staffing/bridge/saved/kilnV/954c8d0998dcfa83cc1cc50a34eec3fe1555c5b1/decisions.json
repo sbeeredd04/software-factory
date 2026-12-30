@@ -1,0 +1,26 @@
+{
+  "cell-1": {
+    "cobalt": "passed",
+    "marl": "failed"
+  },
+  "cell-2": {
+    "chalk": "pending",
+    "grog": "conflict"
+  },
+  "cell-3": {
+    "basalt": "conflict",
+    "kaolin": "passed"
+  },
+  "cell-4": {
+    "feldspar": "pending",
+    "quartz": "passed"
+  },
+  "cell-5": {
+    "cinder": "conflict",
+    "flint": "failed"
+  },
+  "cell-6": {
+    "ochre": "pending",
+    "pumice": "failed"
+  }
+}

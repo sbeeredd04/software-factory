@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "head": "d872138d941bebec07b96e7692a5b0c1e1cbda35",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-desk.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    },
+    {
+      "head": "12f91fa511414abb89c5f3f461f0ffc0065b0162",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-desk.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "phase": "done",
+  "schema": 1
+}

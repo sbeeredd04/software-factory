@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "studies": {
+    "bike": {
+      "difference_s": 34.96,
+      "pstack": 16,
+      "pstack_s": 64.87,
+      "same_names": false,
+      "shared": 16,
+      "sstack": 18,
+      "sstack_s": 99.83
+    },
+    "gallery": {
+      "difference_s": 153.94,
+      "pstack": 26,
+      "pstack_s": 44.23,
+      "same_names": false,
+      "shared": 26,
+      "sstack": 207,
+      "sstack_s": 198.17
+    },
+    "marina": {
+      "difference_s": 19.38,
+      "pstack": 48,
+      "pstack_s": 65.72,
+      "same_names": true,
+      "shared": 48,
+      "sstack": 48,
+      "sstack_s": 85.1
+    },
+    "orchard": {
+      "difference_s": 70.33,
+      "pstack": 26,
+      "pstack_s": 54.29,
+      "same_names": false,
+      "shared": 26,
+      "sstack": 76,
+      "sstack_s": 124.62
+    },
+    "parcel": {
+      "difference_s": 25.4,
+      "pstack": 60,
+      "pstack_s": 59.2,
+      "same_names": true,
+      "shared": 60,
+      "sstack": 60,
+      "sstack_s": 84.6
+    },
+    "press": {
+      "difference_s": 14.45,
+      "pstack": 120,
+      "pstack_s": 58.08,
+      "same_names": true,
+      "shared": 120,
+      "sstack": 120,
+      "sstack_s": 72.53
+    },
+    "stage": {
+      "difference_s": 26.2,
+      "pstack": 13,
+      "pstack_s": 73.5,
+      "same_names": false,
+      "shared": 11,
+      "sstack": 14,
+      "sstack_s": 99.69
+    }
+  }
+}

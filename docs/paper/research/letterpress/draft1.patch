@@ -1,0 +1,257 @@
+diff --git a/plugins/factory/factory_cli/begin.py b/plugins/factory/factory_cli/begin.py
+index b282f74..2b53525 100644
+--- a/plugins/factory/factory_cli/begin.py
++++ b/plugins/factory/factory_cli/begin.py
+@@ -15,7 +15,7 @@ import subprocess
+ from pathlib import Path
+ 
+ from factory_cli import (
+-    config, intent, land_approve, preflight, profile, project, runs, seal, setup, setup_commit, status_line, tickets, unmerged,
++    config, intent, land_approve, preflight, profile, project, queue, runs, seal, setup, setup_commit, status_line, tickets, unmerged,
+ )
+ from factory_cli.common import Context, FactoryError, atomic_write
+ 
+@@ -272,6 +272,7 @@ def _open(
+     if base_sha is not None and not _SHA.fullmatch(base_sha):
+         raise FactoryError("invalid_base", "--base-sha must be a hex commit")
+     existing = runs.load(ctx, ticket)
++    queue.require_current(ctx, ticket)
+     if existing is None:
+         setup_commit.require(ctx)
+     elif branch not in (None, existing["branch"]):
+diff --git a/plugins/factory/factory_cli/next.py b/plugins/factory/factory_cli/next.py
+index c90f929..8943f6a 100644
+--- a/plugins/factory/factory_cli/next.py
++++ b/plugins/factory/factory_cli/next.py
+@@ -25,7 +25,7 @@ from __future__ import annotations
+ import argparse
+ import os
+ 
+-from factory_cli import assume, claims, findings, focus, fuel, intent, next_step, pr_tend, project, regress, runs, tickets, unmerged
++from factory_cli import assume, claims, findings, focus, fuel, intent, next_step, pr_tend, project, queue, regress, runs, tickets, unmerged
+ from factory_cli.common import Context, FactoryError
+ 
+ SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
+@@ -144,7 +144,13 @@ def _pick(ctx: Context, session: str | None, target: str | None) -> dict:
+     skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": [],
+                                 "waiting": [], "landed": landed}
+ 
++    intake = queue.load_state(ctx)["items"]
++
+     def workable(ticket: str) -> bool:
++        reason = queue.held(intake.get(ticket, {}))
++        if reason:
++            skipped["blocked"].append(f"{ticket} ({reason})")
++            return False
+         blockers = scope[ticket] if scope is not None else _blockers(ctx, ticket, done)
+         if blockers is None:
+             skipped["invalid"].append(ticket)
+@@ -163,7 +169,7 @@ def _pick(ctx: Context, session: str | None, target: str | None) -> dict:
+         tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" and not struck else None
+         if tend and not _held_by_other(ctx, record["ticket"], session):
+             # In a named chain, settle prerequisites before returning to a pending review.
+-            if scope is not None and not workable(record["ticket"]):
++            if (scope is not None or queue.held(intake.get(record["ticket"], {}))) and not workable(record["ticket"]):
+                 continue
+             tended.append((record, tend))
+             continue
+diff --git a/plugins/factory/factory_cli/queue.py b/plugins/factory/factory_cli/queue.py
+index 7b47675..6090bd2 100644
+--- a/plugins/factory/factory_cli/queue.py
++++ b/plugins/factory/factory_cli/queue.py
+@@ -10,6 +10,7 @@ classify, import and the write-back for every non-workable ticket in one call. S
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import subprocess
+ 
+ from factory_cli import ask, authority, classify, config, preflight, project, queue_local, runs, tickets
+@@ -73,7 +74,9 @@ def pull(ctx: Context) -> dict:
+     facts = _facts(ctx, state)
+     out = []
+     for item in source.items():
+-        if state["cursor"].get(item["id"]) == item["digest"] and item["digest"]:
++        entry = state["items"].get(item["id"], {})
++        legacy = entry.get("imported") and "ticket_digest" not in entry and not entry.get("revision_hold")
++        if state["cursor"].get(item["id"]) == item["digest"] and item["digest"] and not legacy:
+             continue
+         verdict = classify.classify(item, cfg, facts)
+         if verdict["class"] == "workable":
+@@ -104,6 +107,8 @@ def _record(state: dict, item: dict, verdict: dict, source: str) -> dict:
+     for key in ("note", "outcome", "duplicate_of", "ask"):
+         if key in verdict:
+             entry[key] = verdict[key]
++        else:
++            entry.pop(key, None)
+     entry["history"].append({"at": now(), "event": "classified", "class": verdict["class"]})
+     return entry
+ 
+@@ -112,12 +117,79 @@ def _import(ctx: Context, state: dict, item: dict, source: str) -> None:
+     folder = tickets.ticket_dir(ctx, item["id"])
+     if (folder / tickets.TICKET_FILE).is_file() and not state["items"].get(item["id"], {}).get("imported"):
+         raise FactoryError("ticket_exists", f"ticket {item['id']} already exists and was not imported from the queue")
+-    atomic_write(folder / tickets.TICKET_FILE, _ticket_md(item, source))
+     entry = state["items"][item["id"]]
++    rendered = _ticket_md(item, source)
++    atomic_write(folder / tickets.TICKET_FILE, rendered)
+     entry["imported"] = True
++    entry["ticket_digest"] = hashlib.sha256(rendered.encode()).hexdigest()
+     entry["history"].append({"at": now(), "event": "imported"})
+ 
+ 
++def _revision(ctx: Context, state: dict, item: dict, source: str) -> dict:
++    """Reconcile an already imported, newly classified source. Never infer ownership from the cursor."""
++    ticket = item["id"]
++    entry = state["items"][ticket]
++    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
++    current = path.read_bytes() if path.is_file() and not path.is_symlink() else None
++    digest = hashlib.sha256(current).hexdigest() if current is not None else None
++    matches = current == _ticket_md(item, source).encode()
++    if not matches:
++        reason = None
++        if not digest or digest != entry.get("ticket_digest"):
++            reason = "import differs from the last generated ticket"
++        elif tickets.lock_path(ctx, ticket).exists() or runs.load(ctx, ticket) is not None:
++            reason = "ticket has frozen examples or a run"
++        elif entry.get("status") == "claimed":
++            reason = "ticket was claimed"
++        if reason:
++            entry["revision_hold"] = reason
++            return {"class": "needs-human", "reason": reason,
++                    "ask": f"Reconcile the changed source for {ticket} with the preserved ticket, or file a new ticket."}
++    entry.pop("revision_hold", None)
++    if entry.get("status") in _WRITE_BACK.values():
++        entry.pop("status")
++        entry.pop("written_back", None)
++    if matches:
++        entry["ticket_digest"] = digest
++    else:
++        _import(ctx, state, item, source)
++    return {"class": "workable", "reason": "current import"}
++
++
++def held(entry: dict) -> str | None:
++    if entry.get("imported"):
++        if entry.get("class") != "workable":
++            return entry.get("reason") or "reconcile the queue source"
++        if not entry.get("ticket_digest"):
++            return "run factory queue sync to check this earlier import"
++    return None
++
++
++def require_current(ctx: Context, ticket: str) -> None:
++    """Enforce queue holds for direct starts too, including after a branch switch."""
++    state = load_state(ctx)
++    entry = state["items"].get(ticket, {})
++    if not entry.get("imported"):
++        return
++    reason = held(entry)
++    if reason:
++        raise FactoryError("queue_hold", f"{ticket}: {reason}. See factory queue show")
++    item = queue_local.backend(ctx, _cfg(ctx)).get(ticket)
++    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
++    if (not item["digest"] or item["digest"] != state["cursor"].get(ticket)
++            or not path.is_file() or path.is_symlink()
++            or hashlib.sha256(path.read_bytes()).hexdigest() != entry["ticket_digest"]):
++        raise FactoryError("queue_changed", f"{ticket}: source or ticket changed. Reconcile it and run factory queue sync")
++    after = tickets.meta(ctx, ticket)["after"]
++    if after:
++        from factory_cli import regress
++
++        done = set(regress.landed(ctx, after))
++        waiting = [t for t in after if t not in done and (runs.load(ctx, t) or {}).get("phase") != "done"]
++        if waiting:
++            raise FactoryError("queue_blocked", f"{ticket} waits for {', '.join(waiting)}")
++
++
+ def _claimed_by(ctx: Context, ticket: str, session: str | None) -> bool:
+     """A run for the ticket exists and `session` claimed it at some point (claimed, renewed or took it over)."""
+     record = runs.load(ctx, ticket) if session else None
+@@ -145,11 +217,17 @@ def sync(ctx: Context) -> dict:
+     state = load_state(ctx)
+     result: dict = {"source": pulled["source"], "items": []}
+     for item, verdict in pulled["items"]:
+-        if verdict["class"] != "imported":
++        if verdict["class"] == "imported":
++            verdict = _revision(ctx, state, item, pulled["source"])
++            entry = _record(state, item, verdict, pulled["source"])
++            if entry.get("revision_hold"):
++                entry["status"] = "needs-human"
++                entry["written_back"] = False
++        else:
+             _record(state, item, verdict, pulled["source"])
+-        if verdict["class"] == "workable":
+-            _import(ctx, state, item, pulled["source"])
+-        elif verdict["class"] in _WRITE_BACK:
++            if verdict["class"] == "workable":
++                _import(ctx, state, item, pulled["source"])
++        if verdict["class"] in _WRITE_BACK and not state["items"][item["id"]].get("revision_hold"):
+             _write_status(ctx, state, item["id"], _WRITE_BACK[verdict["class"]], verdict.get("duplicate_of"))
+         state["cursor"][item["id"]] = item["digest"]
+         result["items"].append(_public(item, verdict, True))
+@@ -178,15 +256,16 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
+         return {"items": state["items"], "inbox": inbox[:INBOX_BATCH], "inbox_total": len(inbox)}
+     entry = _known(state, args.ticket)
+     if command == "import":
+-        item = queue_local.backend(ctx, _cfg(ctx)).get(args.ticket)
+         if entry.get("class") != "workable":
+             raise FactoryError("not_workable", f"ticket {args.ticket} is {entry.get('class')}: {entry.get('reason')}")
+-        _import(ctx, state, item, "local")
++        # A workable ticket was already materialized by sync. Do not apply an old classification to new bytes.
++        require_current(ctx, args.ticket)
+     elif command == "claim":
+         if not entry.get("imported"):
+             raise FactoryError("not_imported", f"ticket {args.ticket} is not imported; only workable tickets are claimed")
+         if project.unattended(ctx):
+             preflight.require(ctx)
++        require_current(ctx, args.ticket)
+         _write_status(ctx, state, args.ticket, "claimed", None)
+     elif command == "status":
+         if not entry.get("imported"):
+diff --git a/plugins/factory/factory_cli/queue_local.py b/plugins/factory/factory_cli/queue_local.py
+index e7b6e8d..fc9975b 100644
+--- a/plugins/factory/factory_cli/queue_local.py
++++ b/plugins/factory/factory_cli/queue_local.py
+@@ -30,9 +30,12 @@ def _list(raw: str) -> list[str]:
+ 
+ 
+ def _digest(text: str) -> str:
+-    """sha256 of the file without its status line: a status write is not a change."""
+-    kept = [line for line in text.splitlines() if not status_line.LINE.match(line)]
+-    return hashlib.sha256("\n".join(kept).encode("utf-8")).hexdigest()
++    """Only the field rewritten by set_status is metadata. The body may also say 'status:'."""
++    lines = text.splitlines()
++    index, _ = status_line._find(lines)
++    if index is not None:
++        del lines[index]
++    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+ 
+ 
+ RESERVED = {"src", "tests", "test", "lib", "app", ".git", ".factory", ".claude"}
+diff --git a/plugins/factory/factory_cli/runs.py b/plugins/factory/factory_cli/runs.py
+index 27105fe..6bf18bc 100644
+--- a/plugins/factory/factory_cli/runs.py
++++ b/plugins/factory/factory_cli/runs.py
+@@ -178,7 +178,10 @@ def checkout(ctx: Context, ticket: str, session: str, given: str = "") -> Iterat
+ def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
+     """Claim, renew your own claim, or take over an expired one."""
+     _require_host(ctx)
++    from factory_cli import queue
++
+     _require(ctx, ticket)  # before the locks: a refusal leaves no file behind
++    queue.require_current(ctx, ticket)
+     with checkout(ctx, ticket, session), _open_record(ctx, ticket) as record:
+         fuel.refuse_claim(ctx, record)
+         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
+@@ -206,7 +209,10 @@ def release(ctx: Context, ticket: str, session: str) -> dict:
+ def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: int | None) -> dict:
+     if max_attempts is None:
+         max_attempts = int(config.load(ctx)["run"]["max_attempts"])
++    from factory_cli import queue
++
+     _check_budget(max_attempts)
++    queue.require_current(ctx, ticket)
+     with claims.record_lock(runs_dir(ctx), ticket):
+         if load(ctx, ticket) is not None:
+             raise FactoryError("exists", f"a run for '{ticket}' already exists; use `factory run show {ticket}`")

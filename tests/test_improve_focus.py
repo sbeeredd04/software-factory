@@ -1,0 +1,69 @@
+"""A hard handoff should only surface checks the current ticket failed."""
+
+import pytest
+
+from factory_cli import improve
+from test_improve import _verdict, alias
+
+
+def test_ticket_filter_runs_before_ranking_and_example_selection(monkeypatch):
+    unrelated = [(f"unrelated-{i}", "fail") for i in range(4)]
+    repeated = ("feature receipts", "fail")
+    records = [
+        {"ticket": ticket, "history": [_verdict("fail", *unrelated, repeated)]}
+        for ticket in ("alpha", "beta", "gamma")
+    ]
+    passed = _verdict("pass", ("feature receipts", "pass"))
+    records.extend([
+        {"ticket": "delta", "history": [_verdict("fail", *unrelated)]},
+        {"ticket": "epsilon", "history": [_verdict("fail", *unrelated)]},
+        {"ticket": "good", "history": [passed]},
+        {"ticket": "recovered", "history": [_verdict("fail", repeated), passed]},
+        {"ticket": "zulu", "history": [_verdict("fail", repeated, ("once", "fail"))]},
+    ])
+    monkeypatch.setattr(improve.runs, "list_runs", lambda _: records)
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    overall = improve.report(None, brief=True)
+    assert overall["repeated_check_count"] == 5
+    assert all(row["check"].startswith("unrelated-") for row in overall["recommendations"])
+    for focus, peer in (("zulu", "recovered"), ("recovered", "alpha")):
+        result = improve.report(None, brief=True, ticket=focus)
+        assert result["runs_examined"] == len(records)
+        assert result["repeated_check_count"] == 1
+        lead, = result["recommendations"]
+        assert lead["check"] == "feature receipts"
+        assert lead["evidence"]["examples"] == [focus, peer]
+        assert lead["evidence"]["failed_tickets"] == 5
+        assert lead["evidence"]["comparison"] == "good"
+    for focus in ("good", "absent"):
+        result = improve.report(None, brief=True, ticket=focus)
+        assert result["repeated_check_count"] == 0 and result["recommendations"] == []
+    assert improve.report(None, brief=True) == overall
+
+
+def test_focus_always_has_another_example(monkeypatch):
+    failure = _verdict("fail", ("lint", "fail"))
+    records = [{"ticket": ticket, "history": [failure]} for ticket in ("alpha", "beta", "zulu")]
+    monkeypatch.setattr(improve.runs, "list_runs", lambda _: records)
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    for ticket, peer in (("alpha", "beta"), ("zulu", "alpha")):
+        lead, = improve.report(None, brief=True, ticket=ticket)["recommendations"]
+        assert lead["evidence"]["examples"] == [ticket, peer]
+
+
+@pytest.mark.parametrize("args", [(), ("--trial",)])
+def test_ticket_requires_brief(project, args):
+    code, data, _ = alias(project, "improve", *args, "--ticket", "t1")
+    assert code and data["error"]["code"] == "usage"
+    assert "--brief" in data["error"]["message"]
+    assert not (project / ".factory").exists()
+
+
+def test_filtered_brief_is_read_only_and_validates_ticket(project, cli):
+    args = ("improve", "--brief", "--ticket")
+    result = alias(project, *args, "t1")
+    assert result == cli(project, *args, "t1")
+    assert result[0] == 0 and result[1]["read_only"] and result[1]["recommendations"] == []
+    code, data, _ = cli(project, *args, "../elsewhere")
+    assert code and data["error"]["code"] == "invalid_ticket"
+    assert not (project / ".factory").exists()

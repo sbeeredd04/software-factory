@@ -77,6 +77,19 @@ def test_the_window_puts_non_test_files_back_and_keeps_tests_and_factory_state(p
     assert not fair_base.journal_dir(ctx).exists()
 
 
+def test_the_base_side_holds_a_file_as_a_checkout_writes_it(project: Path):
+    """End of lines and filters apply. With the raw blob a test that passes on the base branch is red on the base side,
+    and earns a pass that shows nothing about the change."""
+    (project / ".gitattributes").write_text("*.bat text eol=crlf\n")
+    (project / "run.bat").write_bytes(b"echo one\r\n")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "base")
+    (project / "run.bat").write_bytes(b"echo two\r\n")
+    with fair_base.reverted(ctx_for(project), TICKET, "HEAD", ["run.bat"]):
+        assert (project / "run.bat").read_bytes() == b"echo one\r\n"
+    assert (project / "run.bat").read_bytes() == b"echo two\r\n"
+
+
 def test_a_clean_window_puts_the_tests_back_too(project: Path):
     base = changed_project(project)
     ctx, before = ctx_for(project), snapshot(project)
@@ -99,14 +112,14 @@ def test_an_error_inside_the_window_still_restores_the_change(project: Path):
 def test_a_signal_during_the_restore_waits_until_the_change_is_back(project: Path, monkeypatch, sig, raised):
     base = changed_project(project)
     ctx, before = ctx_for(project), snapshot(project)
-    restore = fair_base._restore
+    restore = fair_base._put_back
 
     def signalled_restore(*args):
         os.kill(os.getpid(), sig)
         time.sleep(0.1)  # the handler runs here, mid-restore
-        restore(*args)
+        return restore(*args)
 
-    monkeypatch.setattr(fair_base, "_restore", signalled_restore)
+    monkeypatch.setattr(fair_base, "_put_back", signalled_restore)
     with pytest.raises(raised):
         with fair_base.reverted(ctx, TICKET, base, fair_base.plan(project, base, True)):
             pass
@@ -200,6 +213,20 @@ def test_the_base_side_does_not_read_the_change_bytecode(project: Path):
     assert (plain, fair) == ("2", "1")
 
 
+def test_a_restored_file_is_newer_than_anything_built_inside_the_window(project: Path):
+    """cargo and make rebuild by mtime: a restore that put back the old mtime would keep the window's build."""
+    (project / "mod.py").write_text("V = 1\n")
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "base")
+    base = git(project, "rev-parse", "HEAD")
+    (project / "mod.py").write_text("V = 2\n")
+    os.utime(project / "mod.py", (1_000_000, 1_000_000))
+    with fair_base.reverted(ctx_for(project), TICKET, base, ["mod.py"]):
+        built = time.time()
+    assert (project / "mod.py").read_text() == "V = 2\n"
+    assert (project / "mod.py").stat().st_mtime >= built - 1
+
+
 SLOW_BASE_TEST = (
     "import os\nimport sys\nimport time\n\nsys.path.insert(0, os.getcwd())\nimport app\n"
     "\nif app.VALUE == 1:\n    time.sleep(60)\nassert app.VALUE == 2\n"
@@ -254,6 +281,20 @@ def test_related_python_tests_are_found_by_name_and_by_import(tmp_path: Path):
     assert stems == {"billing", "pkg"}
     found = verify_scope.python_related(tmp_path, sorted(files), stems, exclude={"tests/test_billing.py"})
     assert found == ["tests/test_cart.py", "tests/test_report.py"]
+
+
+def test_a_test_file_is_parsed_only_when_its_text_holds_a_changed_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Every Python test file of the repository was parsed at each verify: seconds, where there are thousands of them."""
+    files = {"tests/test_report.py": "from shop.billing import (\n    total,\n)\n", "tests/test_cart.py": "import shop.cart\n",
+             "tests/test_till.py": "from shop import till\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    parsed, parse = [], verify_scope._python_imports
+    monkeypatch.setattr(verify_scope, "_python_imports", lambda text: parsed.append(text) or parse(text))
+    assert verify_scope.python_related(tmp_path, sorted(files), {"billing"}, set()) == ["tests/test_report.py"]
+    assert verify_scope._ends(tmp_path / "tests/test_till.py", {"till"}, {"billing"}) == set()
+    assert parsed == [files["tests/test_report.py"]]
 
 
 def test_go_packages_are_the_folders_of_changed_non_test_files():

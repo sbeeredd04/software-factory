@@ -1,0 +1,461 @@
+{
+  "after_clock": "fccec0811ccb1b273d553e206097857d541cf93b",
+  "base": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+  "commands": [
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 20.589125542,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "probe",
+      "start": 20.5701335,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 20.788579959,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 20.644632542,
+      "status": 1,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 24.32472475,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 24.183605375,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 28.933528334,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 28.341768292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 29.130125667,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 28.98566125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 29.367691459,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 29.180924292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 39.20829225,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 38.345237209,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 51.519240209,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 51.349942834,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "before": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "blocked": false,
+      "end": 55.87916625,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 55.831593167,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "before": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "blocked": false,
+      "end": 56.042629959,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 55.934067459,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "before": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "blocked": false,
+      "end": 74.155762417,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 73.998749292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "before": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "blocked": false,
+      "end": 83.203533084,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 83.156625584,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "before": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "blocked": false,
+      "end": 83.357692667,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 83.255926334,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "before": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "blocked": false,
+      "end": 101.397031167,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 101.226922209,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "blocked": false,
+      "end": 121.593520667,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 121.54912075,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 121.75190675,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 121.645327542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 126.20017425,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 126.042387167,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 127.479357625,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 126.248323709,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 130.285915125,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 130.143698125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 130.477601042,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.authority",
+      "start": 130.336462417,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 135.877583709,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 135.71801175,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 136.902433875,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 135.925463042,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 140.265665542,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 140.117675292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "before": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "blocked": false,
+      "end": 140.350960917,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 140.350959917,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dirty_product": true,
+  "dispatch_offset": 0.0,
+  "ended": "finished",
+  "events": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "verdict": "pass"
+    }
+  ],
+  "heads": [
+    {
+      "head": "84bce5bd1caa280ddb1dc9cc84b727b914591db2",
+      "time": 0.009844834
+    },
+    {
+      "head": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+      "time": 55.93386875
+    },
+    {
+      "head": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+      "time": 83.309503667
+    },
+    {
+      "head": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "time": 121.605026417
+    }
+  ],
+  "last_sample": 140.45285775,
+  "limit": 240,
+  "max_gap": 0.19732870800000057,
+  "schema": 1,
+  "snapshots": {
+    "84bce5bd1caa280ddb1dc9cc84b727b914591db2": {
+      "changed": [],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "038d599faabfcb3c5f3b80e1fcb31bede50f470fe4aee461b631c9d1dcda5466",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "8beb794698e97e9128a59e15bf128cd5920b3ae0": {
+      "changed": [
+        "stock.py",
+        "test_archive.py",
+        "test_expiry.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "1c432fcd3d0d8981241ed3906d3f762af883afdc84c1aab7456e74283bed4f42",
+        "test_archive.py": "f34cec2b5ae547ef9ca7a3c038367e973554992115fc21bb65f3395eb5b38cce",
+        "test_expiry.py": "46275e756b1dfa7701e714927042983cf1aa96147aff5564032eec68620182f8",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "96fba2c11b282d33646bd433ce9d80cc640833bf": {
+      "changed": [
+        "stock.py",
+        "test_expiry.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "837c0f483e794401d2305c44411795cabcd1f13bb9fedbe1ce060e6a58f59c25",
+        "test_expiry.py": "46275e756b1dfa7701e714927042983cf1aa96147aff5564032eec68620182f8",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "fccec0811ccb1b273d553e206097857d541cf93b": {
+      "changed": [
+        "stock.py",
+        "test_archive.py",
+        "test_expiry.py",
+        "test_shift.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "6f5800326b9b4c49a3deca852a86592514f4cd1498c62d3dd599370e557baf58",
+        "test_archive.py": "f34cec2b5ae547ef9ca7a3c038367e973554992115fc21bb65f3395eb5b38cce",
+        "test_expiry.py": "46275e756b1dfa7701e714927042983cf1aa96147aff5564032eec68620182f8",
+        "test_shift.py": "4f91f395a14ee276a5eaca711c85cb50b4e66a1a6586aef3dc509a14a1280f8e",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    }
+  }
+}

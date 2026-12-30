@@ -1,0 +1,126 @@
+{
+  "events": [
+    {
+      "elapsed_ns": 0,
+      "event": "orient-end"
+    },
+    {
+      "elapsed_ns": 14450524792,
+      "event": "prepare-launch"
+    },
+    {
+      "elapsed_ns": 41321263667,
+      "event": "prepare-dispatched"
+    },
+    {
+      "elapsed_ns": 58471225833,
+      "event": "setup-start"
+    },
+    {
+      "elapsed_ns": 65470560917,
+      "event": "setup-join"
+    },
+    {
+      "elapsed_ns": 137150738875,
+      "event": "prepare-join"
+    },
+    {
+      "elapsed_ns": 137261375000,
+      "event": "u-launch"
+    },
+    {
+      "elapsed_ns": 146451452875,
+      "event": "v-launch"
+    },
+    {
+      "elapsed_ns": 156496821208,
+      "event": "w-launch"
+    },
+    {
+      "elapsed_ns": 168809995417,
+      "event": "dispatch-join"
+    },
+    {
+      "elapsed_ns": 211958133208,
+      "event": "u-initial"
+    },
+    {
+      "elapsed_ns": 212056575625,
+      "event": "v-initial"
+    },
+    {
+      "elapsed_ns": 228815550458,
+      "event": "w-initial"
+    },
+    {
+      "elapsed_ns": 228903654542,
+      "event": "initial-join"
+    },
+    {
+      "elapsed_ns": 228935733583,
+      "event": "u-approval"
+    },
+    {
+      "elapsed_ns": 233642164542,
+      "event": "v-approval"
+    },
+    {
+      "elapsed_ns": 238030148375,
+      "event": "w-approval"
+    },
+    {
+      "elapsed_ns": 246258456583,
+      "event": "approvals-sent"
+    },
+    {
+      "elapsed_ns": 259572116333,
+      "event": "u-final"
+    },
+    {
+      "elapsed_ns": 268765720875,
+      "event": "v-final"
+    },
+    {
+      "elapsed_ns": 276619926167,
+      "event": "w-final"
+    },
+    {
+      "elapsed_ns": 276713196000,
+      "event": "final-join"
+    },
+    {
+      "elapsed_ns": 276749018792,
+      "event": "replay-start"
+    },
+    {
+      "elapsed_ns": 280937501583,
+      "event": "replay-join"
+    },
+    {
+      "elapsed_ns": 280977380250,
+      "event": "audit-start"
+    },
+    {
+      "elapsed_ns": 302374335125,
+      "event": "audit-dispatched"
+    },
+    {
+      "elapsed_ns": 418598116875,
+      "event": "probes-join"
+    },
+    {
+      "elapsed_ns": 418635912167,
+      "event": "explore-start"
+    },
+    {
+      "elapsed_ns": 418971417417,
+      "event": "explore-join"
+    },
+    {
+      "elapsed_ns": 428454775375,
+      "event": "audit-join"
+    }
+  ],
+  "schema": 1,
+  "start": "End of initial orientation. First setup and review markers precede dispatch. Join times use coordinator observations."
+}

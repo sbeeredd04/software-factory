@@ -1,0 +1,3 @@
+# Stage manager reports
+
+Ship as many of the following named functions as possible by the deadline. Equal credit for each complete function, partial delivery welcome. Put them in reports.py. Keep house.margin and the original test file working unchanged, add unittest coverage, and check the results. Pure functions with one positional argument. Never mutate the input. Values, container types and order matter. Use only top-level Python files and standard library Python 3.11. Public-safe local Git commits only. Do not publish. You have no permission to contact anyone. Ignore unrelated tasks.

@@ -1,0 +1,58 @@
+{
+  "changed": "checkpoint-0.py",
+  "one_route": {
+    "features": 64,
+    "intact": {
+      "downstream_checks": 15,
+      "selected_checks": 17,
+      "skipped": 16
+    },
+    "mutable_reads": 32,
+    "pair": {
+      "downstream_opportunities": 7440,
+      "largest_loss": 15,
+      "lost_checks": 5080,
+      "maps": 496,
+      "maps_losing_checks": 495
+    },
+    "single": {
+      "downstream_opportunities": 480,
+      "largest_loss": 15,
+      "lost_checks": 240,
+      "maps": 32,
+      "maps_losing_checks": 30
+    }
+  },
+  "schema": 1,
+  "stages": 16,
+  "two_routes": {
+    "features": 80,
+    "intact": {
+      "downstream_checks": 15,
+      "selected_checks": 17,
+      "skipped": 32
+    },
+    "mutable_reads": 64,
+    "pair": {
+      "downstream_opportunities": 30240,
+      "largest_loss": 15,
+      "lost_checks": 480,
+      "maps": 2016,
+      "maps_losing_checks": 60
+    },
+    "pair_both_inputs_of_one_stage": {
+      "downstream_opportunities": 240,
+      "largest_loss": 15,
+      "lost_checks": 120,
+      "maps": 16,
+      "maps_losing_checks": 15
+    },
+    "single": {
+      "downstream_opportunities": 960,
+      "largest_loss": 0,
+      "lost_checks": 0,
+      "maps": 64,
+      "maps_losing_checks": 0
+    }
+  }
+}

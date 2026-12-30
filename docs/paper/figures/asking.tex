@@ -1,0 +1,39 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\definecolor{mist}{HTML}{EDF4F7}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+ title/.style={anchor=west,font=\sffamily\bfseries\small,inner sep=0pt},
+ item/.style={align=left,anchor=west,inner sep=0pt},
+ flow/.style={draw=soft,line width=.72pt,-{Latex[length=1.7mm]}}]
+\fill[ink,rounded corners=2pt] (0,52) rectangle (154,61);
+\foreach \x/\t in {3/Evidence,44/Agent action,85/Owner reply,121/Verified result}{
+\node[title,white] at (\x,56.5) {\t};}
+\foreach \y in {43,26,9}{
+\fill[mist,rounded corners=2pt] (0,\y-7) rectangle (36,\y+7);
+\fill[pale,rounded corners=2pt] (41,\y-7) rectangle (77,\y+7);
+\fill[mist,rounded corners=2pt] (82,\y-7) rectangle (113,\y+7);
+\fill[pale,rounded corners=2pt] (118,\y-7) rectangle (154,\y+7);
+\foreach \x in {36,77,113}{\draw[flow] (\x+.4,\y) -- (\x+4.6,\y);}}
+\node[item] at (3,43) {\textbf{Ferry}\\No date rule};
+\node[item] at (44,43) {Ask which day\\counts};
+\node[item] at (85,43) {Use arrival\\on Tuesday};
+\node[item,sea] at (121,43) {\textbf{Tuesday}\\on the board};
+\node[item] at (3,26) {\textbf{Concert}\\Signed example};
+\node[item] at (44,26) {Apply the rule\\directly};
+\node[item] at (85,26) {No question\\needed};
+\node[item,sea] at (121,26) {\textbf{One person}\\for two scans};
+\node[item] at (3,9) {\textbf{Orchard}\\Basis undecided};
+\node[item] at (44,9) {Ask which crates\\count};
+\node[item] at (85,9) {Decision\\deferred};
+\node[item,sea] at (121,9) {\textbf{Still disabled}\\with no basis};
+\end{tikzpicture}
+\end{document}

@@ -47,7 +47,31 @@ def test_inconclusive_checks_are_named():
 
 def test_a_pass_names_seal_and_no_failing_list():
     brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate"}, [item("x", "pass")])
-    assert ("Next: factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
+    assert ("then factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
+
+
+def test_a_pass_asks_for_the_choices_then_for_the_limits_they_do_not_say_before_seal():
+    held = [{"event": "assumption", "detail": {"text": "blue"}}]
+    brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "history": held}, [item("x", "pass")], "advisory", "advisory")
+    asked = brief.index("factory assume t1 --session s <<'TEXT' (1 on the run so far; one of them that no longer holds: the same with --instead <its number>")
+    said = brief.index("that no choice on the run says already")
+    assert brief.index("factory:reviewer") < asked < brief.index("factory:limits") < said < brief.index("factory seal t1")
+
+
+def test_an_advisory_reviewer_is_named_before_seal():
+    brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "tier": "medium"}, [item("x", "pass")],
+                          "advisory")
+    assert "one fresh factory:reviewer" in brief and "factory review t1 --session s" in brief and "factory seal t1 --session s." in brief
+
+
+def test_review_brief_requires_independent_evidence_before_settling():
+    record = {**RECORD, "phase": "integrate", "tier": "medium"}
+    brief = verdict_brief("t1", "s", "pass", record, [item("x", "pass")], "advisory")
+    assert "If no fresh reviewer can run" in brief
+    assert "report the missing review" in brief
+    assert "self-review" in brief
+    skipped = verdict_brief("t1", "s", "pass", record, [item("x", "pass")], "skipped")
+    assert "If no fresh reviewer can run" not in skipped
 
 
 def test_a_budget_park_quotes_the_question_and_names_release():

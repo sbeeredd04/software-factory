@@ -29,7 +29,7 @@ The run record is the source of truth for that (ARCHITECTURE.md AD-8). Read it w
 1. **Find the run.** Map the current branch, or the ticket the director named, to one
    run record and its pull request. Read `references/find-run.md`.
 2. **Gather the evidence.** Collect the run record, the lock check, the tier, the pull
-   request, its checks, its review threads and how far the branch is behind the
+   request, the fetched commit and tree, checks, threads and how far the branch is behind the
    integration branch. Read `references/gather.md`.
 3. **Judge.** Write the bundle to a temp file and run
    `factory-ship-report --input <file>`. Read `references/verdict.md`.
@@ -42,7 +42,7 @@ Read a reference only when you reach its step.
 
 | Item | Ships when |
 | --- | --- |
-| `verify_pass` | the run is in integrate, report or done and its last verdict is pass |
+| `verify_pass` | the run is in integrate, report or done, its last verdict passed and the fetched PR commit has the verified tree |
 | `examples_lock` | `factory verify-lock` reports `ok` |
 | `tier` | always; it is reported, not judged |
 | `pr_open` | an open, ready pull request goes from the run branch into the integration branch |

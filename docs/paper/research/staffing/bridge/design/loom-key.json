@@ -1,0 +1,14 @@
+{
+  "cell-1/selvedge": "pending",
+  "cell-1/twist": "failed",
+  "cell-2/cone": "conflict",
+  "cell-2/heddle": "failed",
+  "cell-3/beam": "passed",
+  "cell-3/sley": "passed",
+  "cell-4/comb": "conflict",
+  "cell-4/reel": "conflict",
+  "cell-5/hank": "pending",
+  "cell-5/reed": "passed",
+  "cell-6/bobbin": "passed",
+  "cell-6/weft": "failed"
+}

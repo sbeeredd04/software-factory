@@ -1,0 +1,6 @@
+{
+  "app/__init__.py": "\"\"\"Scanner batch import for the depot ledger.\"\"\"\n\nfrom .batch import load_batch\nfrom .ledger import hub_counts, last_stop\n\n\ndef route(scans):\n    batch = load_batch(scans)\n    latest = {code: last_stop(entries) for code, entries in batch.items()}\n    return {\"latest\": latest, \"counts\": hub_counts(batch)}\n",
+  "app/batch.py": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Stop:\n    hub: str\n    sequence: int\n\n    @property\n    def display_id(self):\n        return str(self.sequence)\n\n\ndef load_batch(scans):\n    parcels = {}\n    for code, hub, seq in scans:\n        entry = Stop(hub, seq)\n        parcels.setdefault(code, {})[entry.sequence] = entry\n    return {code: list(index.values()) for code, index in parcels.items()}\n",
+  "app/exports.py": "\"\"\"Printable fields for depot exports.\"\"\"\n\n\ndef depot_csv(code, city):\n    return \",\".join((code, city))\n",
+  "app/ledger.py": "from collections import Counter\n\n\ndef last_stop(entries):\n    chosen = max(entries, key=lambda entry: entry.sequence)\n    return chosen.hub\n\n\ndef hub_counts(batch):\n    traffic = Counter()\n    for entries in batch.values():\n        traffic.update(entry.hub for entry in entries)\n    return dict(traffic)\n"
+}

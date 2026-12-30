@@ -1,0 +1,290 @@
+{
+  "arm": "pstack",
+  "base": "5449583e0faed5aeac7590684886408efd2dfa4c",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 18.1775
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 18.1949
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 21.377
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 30.3686
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 35.4187
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 41.1807
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 41.2156
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 54.457
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 55.0048
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 62.6362
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 62.6536
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 74.8424
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 88.8506
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 94.6232
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 94.6691
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 124.8738
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 131.5599
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 131.5766
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 142.6558
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 151.8875
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 160.8642
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "5449583e0faed5aeac7590684886408efd2dfa4c",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 0.0097
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_manifest.py"
+      ],
+      "head": "8b309479ba47529628820bda6df6d7f516256dab",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py"
+      ],
+      "time": 54.5669
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py"
+      ],
+      "head": "d92fcdff4ab905701ce40a33aa6cc63989091ae2",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py"
+      ],
+      "time": 74.8627
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py"
+      ],
+      "head": "1179cd2845153c63d5cdd19efbe4a55f321cee2f",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py"
+      ],
+      "time": 88.8679
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planning_edges.py"
+      ],
+      "head": "6cf7203e9a05fcf6f8ee8033449d374da485997e",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py",
+        "test_planning_edges.py"
+      ],
+      "time": 131.6123
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planning_edges.py"
+      ],
+      "head": "0823b2aaea5be7d61039cad6fca7c3e6b16c6d6a",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py",
+        "test_planning_edges.py"
+      ],
+      "time": 142.4053
+    },
+    {
+      "changed": [
+        "HANDOFF.md",
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planning_edges.py"
+      ],
+      "head": "fc9c54bbde708ba0d2b86ee5904afa90474ab727",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py",
+        "test_planning_edges.py"
+      ],
+      "time": 151.9789
+    }
+  ],
+  "last_sample": 179.9892,
+  "limit": 180,
+  "max_gap": 0.2208,
+  "phase": 2,
+  "post_head": "fc9c54bbde708ba0d2b86ee5904afa90474ab727",
+  "reports": [],
+  "schema": 1
+}

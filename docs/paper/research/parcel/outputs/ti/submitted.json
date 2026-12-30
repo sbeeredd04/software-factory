@@ -1,0 +1,6 @@
+{
+  "app/__init__.py": "\"\"\"Turn a label batch into a billing summary and a printable detail list.\"\"\"\n\nfrom .intake import active\nfrom .statement import totals, line_items\n\n\ndef route(labels):\n    charges = active(labels)\n    return {\"bill\": totals(charges), \"rows\": line_items(charges)}\n",
+  "app/intake.py": "from typing import NamedTuple\n\n\nclass Charge(NamedTuple):\n    parcel: str\n    grams: int\n\n\ndef active(labels):\n    return [Charge(code, weight) for code, weight, void in labels if not void]\n",
+  "app/kiosk.py": "\"\"\"Formatting helpers for the pickup kiosk.\"\"\"\n\n\ndef ticket(number):\n    \"\"\"Display the last four digits, padded with zeros.\"\"\"\n    return str(number).zfill(4)\n",
+  "app/statement.py": "from collections import defaultdict\n\n\ndef totals(charges):\n    billed = defaultdict(int)\n    for line in charges:\n        billed[line.parcel] += line.grams\n    return dict(billed)\n\n\ndef line_items(charges):\n    return sorted((line.parcel, line.grams) for line in charges)\n"
+}

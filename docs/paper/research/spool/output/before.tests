@@ -1,0 +1,6 @@
+FAILED tests/test_queue_recovery.py::test_one_retry_finishes_a_batch_beside_an_earlier_claim
+FAILED tests/test_queue_recovery.py::test_an_obsolete_assignment_cannot_start_before_recovery
+FAILED tests/test_queue_recovery.py::test_a_local_collision_never_grants_ownership_or_stalls_other_intake[manual]
+FAILED tests/test_queue_recovery.py::test_a_local_collision_never_grants_ownership_or_stalls_other_intake[identical]
+FAILED tests/test_queue_recovery.py::test_a_local_collision_never_grants_ownership_or_stalls_other_intake[replaced]
+5 failed in 4.43s

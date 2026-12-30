@@ -1,0 +1,319 @@
+{
+  "arm": "sstack",
+  "base": "0ba3dda383691207154fb1f1e2d04138dcf1df28",
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 26136871000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 25935063000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 30538177000,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 29850963000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 35176352000,
+      "operation": "focus",
+      "schema": 2,
+      "start_ns": 35016246000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 41182799000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 41020753000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 41336296000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 41203885000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 49035575000,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 48108527000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 61450534000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 61270572000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 73957118000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 73796672000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 165088177000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 164904179000,
+      "status": 0
+    },
+    {
+      "after": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "before": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "end_ns": 166546108000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 165120295000,
+      "status": 0
+    },
+    {
+      "after": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "before": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "end_ns": 170895923000,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 169751964000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 171090538000,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 170926377000,
+      "status": 0
+    }
+  ],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 20.0254
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 20.0435
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 29.8083
+    },
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 29.8303
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 30.5566
+    },
+    {
+      "detail": "What are the current route at width 80 and grade rules, including any extra material-specific exceptions?",
+      "operation": "question",
+      "schema": 1,
+      "time": 35.2071
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 41.3567
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 49.0529
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 61.5241
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 65.7235
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 65.7238
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 73.7751
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 73.9893
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 113.9098
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 146.3041
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 151.324
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 159.7688
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 166.5768
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 171.1206
+    }
+  ],
+  "dirty": true,
+  "heads": [
+    {
+      "changed": [],
+      "head": "0ba3dda383691207154fb1f1e2d04138dcf1df28",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py"
+      ],
+      "time": 0.0097
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_shift.py"
+      ],
+      "head": "e704ad5a5162c72f4caf129d172690a8a695e483",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_shift.py"
+      ],
+      "time": 65.7074
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_shift.py"
+      ],
+      "head": "c83645532fee9943f89e962e9c1a573820a5f761",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_shift.py"
+      ],
+      "time": 151.3707
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_shift.py"
+      ],
+      "head": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_shift.py"
+      ],
+      "time": 165.0408
+    }
+  ],
+  "last_sample": 179.9057,
+  "limit": 180,
+  "max_gap": 0.2205,
+  "phase": 1,
+  "post_head": "1c35df7fadd344b777c399a674af53ab7fb38396",
+  "reports": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "verdict": "pass"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,79 @@
+diff --git a/plugins/factory/factory_cli/next.py b/plugins/factory/factory_cli/next.py
+index cd9feab..82b7879 100644
+--- a/plugins/factory/factory_cli/next.py
++++ b/plugins/factory/factory_cli/next.py
+@@ -120,7 +120,9 @@ def focused_tickets(ctx: Context, target: str) -> dict[str, list[str] | None]:
+     records, fresh, imported, _, done = _inventory(ctx)
+     known = {r["ticket"] for r in records}.union(fresh, imported)
+     stopped = {r["ticket"] for r in records if r.get("phase") in SKIPPED_PHASES}
+-    return _scope(ctx, target, known, stopped | done | set(queue.holds(ctx)), done)
++    holds, unresolved = queue.selection(ctx)
++    done -= unresolved
++    return _scope(ctx, target, known - (unresolved - {target}), stopped | done | set(holds), done)
+ 
+ 
+ def _pick(ctx: Context, session: str | None, target: str | None) -> dict:
+@@ -129,7 +131,8 @@ def _pick(ctx: Context, session: str | None, target: str | None) -> dict:
+                 "work resumes the next UTC day"}
+     records, fresh, imported, landed, done = _inventory(ctx)
+     scope = None
+-    holds = queue.holds(ctx)
++    holds, unresolved = queue.selection(ctx)
++    done -= unresolved
+     if target is not None:
+         known = {r["ticket"] for r in records}.union(fresh, imported)
+         if target not in known:
+@@ -137,7 +140,7 @@ def _pick(ctx: Context, session: str | None, target: str | None) -> dict:
+         stopped = {r["ticket"]: r["phase"] for r in records if r.get("phase") in SKIPPED_PHASES}
+         if target in landed or target in stopped:
+             return {"ticket": None, "reason": f"ticket {target} is {stopped.get(target, 'landed')}"}
+-        scope = _scope(ctx, target, known, set(stopped) | set(holds), done)
++        scope = _scope(ctx, target, known - (unresolved - {target}), set(stopped) | set(holds), done)
+         records = [r for r in records if r["ticket"] in scope]
+         fresh = [t for t in fresh if t in scope]
+         imported = [t for t in imported if t in scope]
+diff --git a/plugins/factory/factory_cli/queue.py b/plugins/factory/factory_cli/queue.py
+index cd06091..ca9db99 100644
+--- a/plugins/factory/factory_cli/queue.py
++++ b/plugins/factory/factory_cli/queue.py
+@@ -267,7 +267,6 @@ def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) ->
+             raise
+         return reasons | {key: "repair the queue source and sync again" for key in imported}
+     seen = {item["id"]: item for item in source.items()}
+-    conflicts = {key for key, value in state["items"].items() if value.get("collision") or value.get("interrupted")}
+     for key, entry in imported.items():
+         item = seen.get(key)
+         if entry.get("class") != "workable":
+@@ -282,13 +281,19 @@ def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) ->
+             if (not path.is_file() or path.is_symlink() or hashlib.sha256(original).hexdigest() != entry["ticket_digest"]
+                     or not path.read_bytes().startswith(original + b"\n## ")):
+                 reasons[key] = "restore the current imported ticket or reconcile its local changes"
+-        if conflicts and key not in reasons:
+-            blocked = conflicts.intersection(tickets._parse_after(key, item.get("after_raw", "")))
+-            if blocked:
+-                reasons[key] = "unresolved prerequisite identity: " + ", ".join(sorted(blocked))
+     return reasons
+ 
+ 
++def _unresolved(state: dict) -> set[str]:
++    return {key for key, entry in state["items"].items() if entry.get("collision") or entry.get("interrupted")}
++
++
++def selection(ctx: Context) -> tuple[dict[str, str], set[str]]:
++    """A held assignment has unsafe edges. A current parent may still have ready siblings."""
++    state = _intake(ctx)
++    return holds(ctx, state), _unresolved(state)
++
++
+ def require_current(ctx: Context, ticket: str) -> None:
+     """Direct starts must honor the same queue decisions and prerequisites as next."""
+     state = _intake(ctx)
+@@ -311,7 +316,7 @@ def require_current(ctx: Context, ticket: str) -> None:
+     if after:
+         from factory_cli import next as selection
+ 
+-        done = selection._inventory(ctx)[-1]
++        done = selection._inventory(ctx)[-1] - _unresolved(state)
+         waiting = [t for t in after if t not in done]
+         if waiting:
+             raise FactoryError("queue_blocked", f"{ticket} waits for {', '.join(waiting)}")

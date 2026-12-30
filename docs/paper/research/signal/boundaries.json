@@ -1,0 +1,247 @@
+{
+  "checks": {
+    "clean": {
+      "bytes": 376,
+      "files": 4,
+      "opened": [
+        "owner",
+        "record",
+        "notes",
+        "app"
+      ],
+      "outcome": "no_delta",
+      "over": false
+    },
+    "exact_cap": {
+      "bytes": 1048576,
+      "files": 4,
+      "opened": [
+        "owner",
+        "record",
+        "notes",
+        "app"
+      ],
+      "outcome": "no_delta",
+      "over": false
+    },
+    "expired_claim": {
+      "bytes": 245,
+      "files": 2,
+      "opened": [
+        "owner",
+        "record"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "hardlink": {
+      "bytes": 372,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "hidden_name": {
+      "bytes": 0,
+      "files": 0,
+      "opened": [],
+      "outcome": "unknown",
+      "over": false
+    },
+    "incomplete_notes": {
+      "bytes": 308,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "loop": {
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "raised RuntimeError"
+    },
+    "malformed_expiry": {
+      "bytes": 363,
+      "files": 4,
+      "opened": [
+        "owner",
+        "record",
+        "notes",
+        "app"
+      ],
+      "outcome": "no_delta",
+      "over": false
+    },
+    "missing": {
+      "bytes": 372,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "new_note": {
+      "bytes": 376,
+      "files": 4,
+      "opened": [
+        "owner",
+        "record",
+        "notes",
+        "app"
+      ],
+      "outcome": "finding",
+      "over": false
+    },
+    "no_notes_yet": {
+      "bytes": 249,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "app"
+      ],
+      "outcome": "no_delta",
+      "over": false
+    },
+    "notes_removed": {
+      "bytes": 249,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "app"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "notes_stat_invisible": {
+      "bytes": 249,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "app"
+      ],
+      "outcome": "no_delta",
+      "over": false
+    },
+    "over_cap": {
+      "bytes": 372,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": true
+    },
+    "oversize_notes": {
+      "bytes": 245,
+      "files": 2,
+      "opened": [
+        "owner",
+        "record"
+      ],
+      "outcome": "unknown",
+      "over": true
+    },
+    "symlink": {
+      "bytes": 372,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "traversal": {
+      "bytes": 0,
+      "files": 0,
+      "opened": [],
+      "outcome": "unknown",
+      "over": false
+    },
+    "unreadable": {
+      "bytes": 372,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "unreadable_notes": {
+      "bytes": 245,
+      "files": 2,
+      "opened": [
+        "owner",
+        "record"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "unsafe_branch": {
+      "bytes": 245,
+      "files": 2,
+      "opened": [
+        "owner",
+        "record"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "unstable": {
+      "bytes": 376,
+      "files": 4,
+      "opened": [
+        "owner",
+        "record",
+        "notes",
+        "app"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "wrong_claim": {
+      "bytes": 245,
+      "files": 2,
+      "opened": [
+        "owner",
+        "record"
+      ],
+      "outcome": "unknown",
+      "over": false
+    },
+    "wrong_notes": {
+      "bytes": 373,
+      "files": 3,
+      "opened": [
+        "owner",
+        "record",
+        "notes"
+      ],
+      "outcome": "unknown",
+      "over": false
+    }
+  },
+  "schema": 1
+}

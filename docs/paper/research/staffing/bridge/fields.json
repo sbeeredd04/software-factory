@@ -1,0 +1,1890 @@
+{
+  "omitted": {
+    "attempt": {
+      "changed": 16,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 11,
+      "unsupported_conflict": 1,
+      "unwarranted_terminal": 4
+    },
+    "none": {
+      "changed": 0,
+      "changes": [],
+      "unnecessary_hold": 0,
+      "unsupported_conflict": 0,
+      "unwarranted_terminal": 0
+    },
+    "operation": {
+      "changed": 10,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 5,
+      "unsupported_conflict": 1,
+      "unwarranted_terminal": 4
+    },
+    "operation,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "operation,revision": {
+      "changed": 17,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 12,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "operation,revision,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "revision": {
+      "changed": 15,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 10,
+      "unsupported_conflict": 2,
+      "unwarranted_terminal": 3
+    },
+    "revision,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "failed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 4,
+      "unwarranted_terminal": 1
+    },
+    "run": {
+      "changed": 15,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 10,
+      "unsupported_conflict": 0,
+      "unwarranted_terminal": 5
+    },
+    "run,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 3,
+      "unwarranted_terminal": 2
+    },
+    "run,operation": {
+      "changed": 16,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 11,
+      "unsupported_conflict": 4,
+      "unwarranted_terminal": 1
+    },
+    "run,operation,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "run,operation,revision": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "run,operation,revision,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    },
+    "run,revision": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "passed",
+          "effect": "unwarranted_terminal",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 3,
+      "unwarranted_terminal": 2
+    },
+    "run,revision,attempt": {
+      "changed": 18,
+      "changes": [
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-1/cobalt",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/marl",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-2/chalk",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/kaolin",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-4/feldspar",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-4/quartz",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-5/flint",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-6/ochre",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/pumice",
+          "project": "kiln"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-1/selvedge",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-1/twist",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-2/heddle",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/sley",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-3/beam",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-5/reed",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unsupported_conflict",
+          "expected": "pending",
+          "job": "cell-5/hank",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "failed",
+          "job": "cell-6/weft",
+          "project": "loom"
+        },
+        {
+          "actual": "conflict",
+          "effect": "unnecessary_hold",
+          "expected": "passed",
+          "job": "cell-6/bobbin",
+          "project": "loom"
+        }
+      ],
+      "unnecessary_hold": 13,
+      "unsupported_conflict": 5,
+      "unwarranted_terminal": 0
+    }
+  },
+  "requests": 24,
+  "schema": 1
+}

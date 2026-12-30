@@ -1,0 +1,6 @@
+{
+  "app/__init__.py": "\"\"\"Dispatch plan statistics.\"\"\"\n\nfrom .plan import build_plan\nfrom .summary import summarize\n\n\ndef route(manifest):\n    plan = build_plan(manifest)\n    return summarize(plan)\n",
+  "app/plan.py": "from typing import NamedTuple\n\n\nclass Lane(NamedTuple):\n    parcel: str\n    zone: str\n\n\ndef lane_for(parcel, zone):\n    return Lane(parcel.strip().upper(), zone.strip().upper())\n\n\ndef build_plan(manifest):\n    lanes = {}\n    for parcel, zone, boxes in manifest:\n        lane = lane_for(parcel, zone)\n        lanes[lane] = lanes.get(lane, 0) + boxes\n    return lanes\n",
+  "app/rack.py": "\"\"\"Warehouse shelf numbering.\"\"\"\n\n\ndef rack_count(occupied):\n    \"\"\"Racks required for a nonnegative number of occupied slots, eight per rack.\"\"\"\n    return occupied // 8 + 1\n",
+  "app/summary.py": "from collections import defaultdict\n\n\ndef summarize(plan):\n    zones = defaultdict(int)\n    parcels = defaultdict(int)\n    for lane, boxes in plan.items():\n        zones[lane.zone] += boxes\n        parcels[lane.parcel] += boxes\n    return {\"by_zone\": dict(zones), \"by_parcel\": dict(parcels)}\n"
+}

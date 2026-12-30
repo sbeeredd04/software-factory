@@ -1,0 +1,90 @@
+{
+  "after": {
+    "busy": [
+      "busy"
+    ],
+    "conflicts": [
+      {
+        "a": "busy",
+        "b": "D",
+        "data": [],
+        "files": [
+          "occupied.py"
+        ]
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "data": [],
+        "files": [
+          "shared.py"
+        ]
+      }
+    ],
+    "feature_group": [
+      "A",
+      "C"
+    ],
+    "filter_after": [
+      "A",
+      "C"
+    ],
+    "filter_before": [
+      "A",
+      "C"
+    ],
+    "next_by_feature": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+    }
+  },
+  "before": {
+    "busy": [
+      "busy"
+    ],
+    "conflicts": [
+      {
+        "a": "busy",
+        "b": "D",
+        "data": [],
+        "files": [
+          "occupied.py"
+        ]
+      },
+      {
+        "a": "A",
+        "b": "B",
+        "data": [],
+        "files": [
+          "shared.py"
+        ]
+      }
+    ],
+    "feature_group": [
+      "A",
+      "C"
+    ],
+    "filter_after": [
+      "C"
+    ],
+    "filter_before": [
+      "B",
+      "C"
+    ],
+    "next_by_feature": {
+      "A": "P",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+    }
+  },
+  "prerequisite": {
+    "integrated": false,
+    "phase": "done",
+    "ticket": "P",
+    "verify": "pass"
+  },
+  "schema": 1
+}

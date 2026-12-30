@@ -1,0 +1,14 @@
+e7fac952487b9689ba3e79372abb97228fa8b76c
+feat: print intake cards and count routes using journal decisions
+
+ad8786b868bbca38c98e243f51467f38c4aaa4f3
+feat: apply floor ruling and add eleven roll planners
+
+793f84314ca2f8c957c0b0723d07880a372f0b72
+feat: complete scheduling and inventory planning catalogue
+
+2bbdc7b071bc93b624b4204aff1d6038946ed382
+test: exercise each planner and record shift handoff
+
+d3231def1e026feda5f6f03e1c2f357ab53a0f5e
+test: check unreachable plans and cyclic dependencies

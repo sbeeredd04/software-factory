@@ -1,0 +1,77 @@
+{
+  "events": [],
+  "schema": 1,
+  "snapshots": {
+    "04e8a5077f32aea7da4b678a1e75c3c7d3dbee44": "1bfe13e8712f3dfb5ad0f8f307031b82a975cca1a6751d0b5d763d2417aa3a6e",
+    "39e0436c729d02a3049af19dc542829d0649c237": "2d00cec5cef983ef85407d06c2e19b31647b113ecd7143cfef86e8cbbcdf4d34",
+    "5f3d106a53a1b6f332495a55902c8d129f1a719e": "5968f8ab3c759b99c0a0f86283cef14499a04f6c62c60c84e29623e44205e789",
+    "64bf3949ff536a29e602d0e6ba32e312809cdd79": "f2e506e4e75e2e525545f6c6e6821ecb1ff7c4029fc23702b49d28da865589b6",
+    "94186ab2dfa6907de3db33ca060bf4cba761fdf7": "301fe47eade6a6e5ec7678aee54d448b1f82fc5886a0095410e4893f564f9ea3",
+    "990e2dcef8d0faf24471d45f84b5950098880d59": "751f47bd596832b9087328ade2e75b5127c4485d9c59e6564df97da916593c2f",
+    "ae947cd9803a4325aedc98eedb0f621f5c193bc5": "c7a11cde798157329cd5f417414ef52eb14c6bf41eab2db494d3f0670a3452e8",
+    "c307d47e4e48214525a454b97dab0fb53b839d07": "5adc9deda11029d0826f6504a0d59d3f283b94e04b9a3e9f54e47c3b1522d684",
+    "c3c63c22799f47685878c96a1700268f87e934d8": "eb47fa3654d137e60d1fc329563224aad0b771a9ec75b35e902bec87281a0b32",
+    "e97065c53d018ef8958dff1d057642d6730ba01d": "2917db7345b1374433f7878c46d50b01ac3005537b82f99e48b49ea807aeb9b6"
+  },
+  "trace": [
+    {
+      "base": "c3c63c22799f47685878c96a1700268f87e934d8",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798526600206955000
+    },
+    {
+      "head": "e97065c53d018ef8958dff1d057642d6730ba01d",
+      "ns": 44234804334,
+      "schema": 1
+    },
+    {
+      "head": "94186ab2dfa6907de3db33ca060bf4cba761fdf7",
+      "ns": 61140793209,
+      "schema": 1
+    },
+    {
+      "head": "990e2dcef8d0faf24471d45f84b5950098880d59",
+      "ns": 83096388125,
+      "schema": 1
+    },
+    {
+      "head": "04e8a5077f32aea7da4b678a1e75c3c7d3dbee44",
+      "ns": 106183823959,
+      "schema": 1
+    },
+    {
+      "head": "ae947cd9803a4325aedc98eedb0f621f5c193bc5",
+      "ns": 129828400959,
+      "schema": 1
+    },
+    {
+      "head": "c307d47e4e48214525a454b97dab0fb53b839d07",
+      "ns": 153439825875,
+      "schema": 1
+    },
+    {
+      "head": "39e0436c729d02a3049af19dc542829d0649c237",
+      "ns": 175726653209,
+      "schema": 1
+    },
+    {
+      "head": "5f3d106a53a1b6f332495a55902c8d129f1a719e",
+      "ns": 196674531875,
+      "schema": 1
+    },
+    {
+      "head": "64bf3949ff536a29e602d0e6ba32e312809cdd79",
+      "ns": 220130506917,
+      "schema": 1
+    },
+    {
+      "final": "64bf3949ff536a29e602d0e6ba32e312809cdd79",
+      "limit_s": 240,
+      "max_gap_ns": 533293875,
+      "schema": 1
+    }
+  ]
+}

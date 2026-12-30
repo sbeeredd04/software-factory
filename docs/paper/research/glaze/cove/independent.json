@@ -1,0 +1,1375 @@
+{
+  "groups": {
+    "all/all": {
+      "n": 12,
+      "pre_edit_measurements": 19,
+      "unique_on_first": 5,
+      "saved_correct": 6,
+      "accepted_public": 12,
+      "limits": 12,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 12,
+      "first_priority": 12,
+      "first_exact": 9,
+      "split": {
+        "n": 11,
+        "median_s": 11.928828334,
+        "total_ns": 135007657833
+      },
+      "unique": {
+        "n": 11,
+        "median_s": 13.477383,
+        "total_ns": 145663902916
+      },
+      "change": {
+        "n": 12,
+        "median_s": 16.3638411665,
+        "total_ns": 204734762124
+      },
+      "valid": {
+        "n": 12,
+        "median_s": 16.3638411665,
+        "total_ns": 204734762124
+      },
+      "priority": {
+        "n": 12,
+        "median_s": 16.3638411665,
+        "total_ns": 204734762124
+      },
+      "exact": {
+        "n": 12,
+        "median_s": 16.3638411665,
+        "total_ns": 218234719999
+      },
+      "finish": {
+        "n": 12,
+        "median_s": 20.269855292,
+        "total_ns": 255165760415
+      },
+      "probes": {
+        "total": 29,
+        "median": 2.0,
+        "max": 3
+      },
+      "tries": {
+        "total": 15,
+        "median": 1.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 44,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "all/plain": {
+      "n": 6,
+      "pre_edit_measurements": 10,
+      "unique_on_first": 3,
+      "saved_correct": 3,
+      "accepted_public": 6,
+      "limits": 6,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 6,
+      "first_priority": 6,
+      "first_exact": 4,
+      "split": {
+        "n": 6,
+        "median_s": 12.096313417,
+        "total_ns": 73269037000
+      },
+      "unique": {
+        "n": 6,
+        "median_s": 13.2922528335,
+        "total_ns": 78894318166
+      },
+      "change": {
+        "n": 6,
+        "median_s": 16.3627668335,
+        "total_ns": 100392836332
+      },
+      "valid": {
+        "n": 6,
+        "median_s": 16.3627668335,
+        "total_ns": 100392836332
+      },
+      "priority": {
+        "n": 6,
+        "median_s": 16.3627668335,
+        "total_ns": 100392836332
+      },
+      "exact": {
+        "n": 6,
+        "median_s": 16.3627668335,
+        "total_ns": 110449760332
+      },
+      "finish": {
+        "n": 6,
+        "median_s": 20.1027164375,
+        "total_ns": 128901367499
+      },
+      "probes": {
+        "total": 14,
+        "median": 2.0,
+        "max": 3
+      },
+      "tries": {
+        "total": 8,
+        "median": 1.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 22,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "all/label": {
+      "n": 6,
+      "pre_edit_measurements": 9,
+      "unique_on_first": 2,
+      "saved_correct": 3,
+      "accepted_public": 6,
+      "limits": 6,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 6,
+      "first_priority": 6,
+      "first_exact": 5,
+      "split": {
+        "n": 5,
+        "median_s": 11.921672166,
+        "total_ns": 61738620833
+      },
+      "unique": {
+        "n": 5,
+        "median_s": 13.802886458,
+        "total_ns": 66769584750
+      },
+      "change": {
+        "n": 6,
+        "median_s": 18.0092471665,
+        "total_ns": 104341925792
+      },
+      "valid": {
+        "n": 6,
+        "median_s": 18.0092471665,
+        "total_ns": 104341925792
+      },
+      "priority": {
+        "n": 6,
+        "median_s": 18.0092471665,
+        "total_ns": 104341925792
+      },
+      "exact": {
+        "n": 6,
+        "median_s": 18.3589855625,
+        "total_ns": 107784959667
+      },
+      "finish": {
+        "n": 6,
+        "median_s": 20.873516229,
+        "total_ns": 126264392916
+      },
+      "probes": {
+        "total": 15,
+        "median": 2.5,
+        "max": 3
+      },
+      "tries": {
+        "total": 7,
+        "median": 1.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 22,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "current/all": {
+      "n": 6,
+      "pre_edit_measurements": 9,
+      "unique_on_first": 3,
+      "saved_correct": 6,
+      "accepted_public": 6,
+      "limits": 6,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 6,
+      "first_priority": 6,
+      "first_exact": 4,
+      "split": {
+        "n": 5,
+        "median_s": 12.2637985,
+        "total_ns": 63288995542
+      },
+      "unique": {
+        "n": 5,
+        "median_s": 13.477383,
+        "total_ns": 66707130250
+      },
+      "change": {
+        "n": 6,
+        "median_s": 16.4143511875,
+        "total_ns": 102342421083
+      },
+      "valid": {
+        "n": 6,
+        "median_s": 16.4143511875,
+        "total_ns": 102342421083
+      },
+      "priority": {
+        "n": 6,
+        "median_s": 16.4143511875,
+        "total_ns": 102342421083
+      },
+      "exact": {
+        "n": 6,
+        "median_s": 17.9076395,
+        "total_ns": 108772031583
+      },
+      "finish": {
+        "n": 6,
+        "median_s": 20.854727,
+        "total_ns": 129270388249
+      },
+      "probes": {
+        "total": 14,
+        "median": 2.0,
+        "max": 3
+      },
+      "tries": {
+        "total": 8,
+        "median": 1.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 22,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "current/plain": {
+      "n": 3,
+      "pre_edit_measurements": 5,
+      "unique_on_first": 2,
+      "saved_correct": 3,
+      "accepted_public": 3,
+      "limits": 3,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 3,
+      "first_priority": 3,
+      "first_exact": 2,
+      "split": {
+        "n": 3,
+        "median_s": 12.2637985,
+        "total_ns": 37336553709
+      },
+      "unique": {
+        "n": 3,
+        "median_s": 13.143926875,
+        "total_ns": 39107279250
+      },
+      "change": {
+        "n": 3,
+        "median_s": 16.359861167,
+        "total_ns": 48748447083
+      },
+      "valid": {
+        "n": 3,
+        "median_s": 16.359861167,
+        "total_ns": 48748447083
+      },
+      "priority": {
+        "n": 3,
+        "median_s": 16.359861167,
+        "total_ns": 48748447083
+      },
+      "exact": {
+        "n": 3,
+        "median_s": 16.359861167,
+        "total_ns": 51735023708
+      },
+      "finish": {
+        "n": 3,
+        "median_s": 20.713624209,
+        "total_ns": 61039800208
+      },
+      "probes": {
+        "total": 7,
+        "median": 2,
+        "max": 3
+      },
+      "tries": {
+        "total": 4,
+        "median": 1,
+        "max": 2
+      },
+      "measurements": {
+        "total": 11,
+        "median": 4,
+        "max": 4
+      }
+    },
+    "current/label": {
+      "n": 3,
+      "pre_edit_measurements": 4,
+      "unique_on_first": 1,
+      "saved_correct": 3,
+      "accepted_public": 3,
+      "limits": 3,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 3,
+      "first_priority": 3,
+      "first_exact": 2,
+      "split": {
+        "n": 2,
+        "median_s": 12.9762209165,
+        "total_ns": 25952441833
+      },
+      "unique": {
+        "n": 2,
+        "median_s": 13.7999255,
+        "total_ns": 27599851000
+      },
+      "change": {
+        "n": 3,
+        "median_s": 19.6564845,
+        "total_ns": 53593974000
+      },
+      "valid": {
+        "n": 3,
+        "median_s": 19.6564845,
+        "total_ns": 53593974000
+      },
+      "priority": {
+        "n": 3,
+        "median_s": 19.6564845,
+        "total_ns": 53593974000
+      },
+      "exact": {
+        "n": 3,
+        "median_s": 21.118627666,
+        "total_ns": 57037007875
+      },
+      "finish": {
+        "n": 3,
+        "median_s": 24.739410916,
+        "total_ns": 68230588041
+      },
+      "probes": {
+        "total": 7,
+        "median": 2,
+        "max": 3
+      },
+      "tries": {
+        "total": 4,
+        "median": 1,
+        "max": 2
+      },
+      "measurements": {
+        "total": 11,
+        "median": 4,
+        "max": 4
+      }
+    },
+    "stale/all": {
+      "n": 6,
+      "pre_edit_measurements": 10,
+      "unique_on_first": 2,
+      "saved_correct": 0,
+      "accepted_public": 6,
+      "limits": 6,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 6,
+      "first_priority": 6,
+      "first_exact": 5,
+      "split": {
+        "n": 6,
+        "median_s": 11.8476304165,
+        "total_ns": 71718662291
+      },
+      "unique": {
+        "n": 6,
+        "median_s": 13.621732625,
+        "total_ns": 78956772666
+      },
+      "change": {
+        "n": 6,
+        "median_s": 16.3638411665,
+        "total_ns": 102392341041
+      },
+      "valid": {
+        "n": 6,
+        "median_s": 16.3638411665,
+        "total_ns": 102392341041
+      },
+      "priority": {
+        "n": 6,
+        "median_s": 16.3638411665,
+        "total_ns": 102392341041
+      },
+      "exact": {
+        "n": 6,
+        "median_s": 16.3638411665,
+        "total_ns": 109462688416
+      },
+      "finish": {
+        "n": 6,
+        "median_s": 19.6589475205,
+        "total_ns": 125895372166
+      },
+      "probes": {
+        "total": 15,
+        "median": 2.5,
+        "max": 3
+      },
+      "tries": {
+        "total": 7,
+        "median": 1.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 22,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "stale/plain": {
+      "n": 3,
+      "pre_edit_measurements": 5,
+      "unique_on_first": 1,
+      "saved_correct": 0,
+      "accepted_public": 3,
+      "limits": 3,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 3,
+      "first_priority": 3,
+      "first_exact": 2,
+      "split": {
+        "n": 3,
+        "median_s": 11.773588667,
+        "total_ns": 35932483291
+      },
+      "unique": {
+        "n": 3,
+        "median_s": 13.440578792,
+        "total_ns": 39787038916
+      },
+      "change": {
+        "n": 3,
+        "median_s": 16.3656725,
+        "total_ns": 51644389249
+      },
+      "valid": {
+        "n": 3,
+        "median_s": 16.3656725,
+        "total_ns": 51644389249
+      },
+      "priority": {
+        "n": 3,
+        "median_s": 16.3656725,
+        "total_ns": 51644389249
+      },
+      "exact": {
+        "n": 3,
+        "median_s": 16.3656725,
+        "total_ns": 58714736624
+      },
+      "finish": {
+        "n": 3,
+        "median_s": 19.491808666,
+        "total_ns": 67861567291
+      },
+      "probes": {
+        "total": 7,
+        "median": 2,
+        "max": 3
+      },
+      "tries": {
+        "total": 4,
+        "median": 1,
+        "max": 2
+      },
+      "measurements": {
+        "total": 11,
+        "median": 4,
+        "max": 4
+      }
+    },
+    "stale/label": {
+      "n": 3,
+      "pre_edit_measurements": 5,
+      "unique_on_first": 1,
+      "saved_correct": 0,
+      "accepted_public": 3,
+      "limits": 3,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 3,
+      "first_priority": 3,
+      "first_exact": 3,
+      "split": {
+        "n": 3,
+        "median_s": 11.921672166,
+        "total_ns": 35786179000
+      },
+      "unique": {
+        "n": 3,
+        "median_s": 13.802886458,
+        "total_ns": 39169733750
+      },
+      "change": {
+        "n": 3,
+        "median_s": 16.362009833,
+        "total_ns": 50747951792
+      },
+      "valid": {
+        "n": 3,
+        "median_s": 16.362009833,
+        "total_ns": 50747951792
+      },
+      "priority": {
+        "n": 3,
+        "median_s": 16.362009833,
+        "total_ns": 50747951792
+      },
+      "exact": {
+        "n": 3,
+        "median_s": 16.362009833,
+        "total_ns": 50747951792
+      },
+      "finish": {
+        "n": 3,
+        "median_s": 19.826086375,
+        "total_ns": 58033804875
+      },
+      "probes": {
+        "total": 8,
+        "median": 3,
+        "max": 3
+      },
+      "tries": {
+        "total": 3,
+        "median": 1,
+        "max": 1
+      },
+      "measurements": {
+        "total": 11,
+        "median": 4,
+        "max": 4
+      }
+    },
+    "reef": {
+      "n": 4,
+      "pre_edit_measurements": 3,
+      "unique_on_first": 3,
+      "saved_correct": 2,
+      "accepted_public": 4,
+      "limits": 4,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 4,
+      "first_priority": 4,
+      "first_exact": 4,
+      "split": {
+        "n": 3,
+        "median_s": 11.634340583,
+        "total_ns": 35837792500
+      },
+      "unique": {
+        "n": 3,
+        "median_s": 11.634340583,
+        "total_ns": 35837792500
+      },
+      "change": {
+        "n": 4,
+        "median_s": 14.1929488125,
+        "total_ns": 57124504167
+      },
+      "valid": {
+        "n": 4,
+        "median_s": 14.1929488125,
+        "total_ns": 57124504167
+      },
+      "priority": {
+        "n": 4,
+        "median_s": 14.1929488125,
+        "total_ns": 57124504167
+      },
+      "exact": {
+        "n": 4,
+        "median_s": 14.1929488125,
+        "total_ns": 57124504167
+      },
+      "finish": {
+        "n": 4,
+        "median_s": 18.9062840625,
+        "total_ns": 73591149208
+      },
+      "probes": {
+        "total": 10,
+        "median": 2.5,
+        "max": 3
+      },
+      "tries": {
+        "total": 4,
+        "median": 1.0,
+        "max": 1
+      },
+      "measurements": {
+        "total": 14,
+        "median": 3.5,
+        "max": 4
+      }
+    },
+    "quay": {
+      "n": 4,
+      "pre_edit_measurements": 8,
+      "unique_on_first": 0,
+      "saved_correct": 2,
+      "accepted_public": 4,
+      "limits": 4,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 4,
+      "first_priority": 4,
+      "first_exact": 4,
+      "split": {
+        "n": 4,
+        "median_s": 11.8758229995,
+        "total_ns": 47454063000
+      },
+      "unique": {
+        "n": 4,
+        "median_s": 13.5884684375,
+        "total_ns": 54420402125
+      },
+      "change": {
+        "n": 4,
+        "median_s": 16.3638411665,
+        "total_ns": 70206171166
+      },
+      "valid": {
+        "n": 4,
+        "median_s": 16.3638411665,
+        "total_ns": 70206171166
+      },
+      "priority": {
+        "n": 4,
+        "median_s": 16.3638411665,
+        "total_ns": 70206171166
+      },
+      "exact": {
+        "n": 4,
+        "median_s": 16.3638411665,
+        "total_ns": 70206171166
+      },
+      "finish": {
+        "n": 4,
+        "median_s": 20.269855292,
+        "total_ns": 83231582750
+      },
+      "probes": {
+        "total": 11,
+        "median": 3.0,
+        "max": 3
+      },
+      "tries": {
+        "total": 4,
+        "median": 1.0,
+        "max": 1
+      },
+      "measurements": {
+        "total": 15,
+        "median": 4.0,
+        "max": 4
+      }
+    },
+    "dune": {
+      "n": 4,
+      "pre_edit_measurements": 8,
+      "unique_on_first": 2,
+      "saved_correct": 2,
+      "accepted_public": 4,
+      "limits": 4,
+      "regressions": 0,
+      "lost": 0,
+      "excess": 0,
+      "first_valid": 4,
+      "first_priority": 4,
+      "first_exact": 1,
+      "split": {
+        "n": 4,
+        "median_s": 12.6647679165,
+        "total_ns": 51715802333
+      },
+      "unique": {
+        "n": 4,
+        "median_s": 14.214895125,
+        "total_ns": 55405708291
+      },
+      "change": {
+        "n": 4,
+        "median_s": 20.006222896,
+        "total_ns": 77404086791
+      },
+      "valid": {
+        "n": 4,
+        "median_s": 20.006222896,
+        "total_ns": 77404086791
+      },
+      "priority": {
+        "n": 4,
+        "median_s": 20.006222896,
+        "total_ns": 77404086791
+      },
+      "exact": {
+        "n": 4,
+        "median_s": 21.7277398335,
+        "total_ns": 90904044666
+      },
+      "finish": {
+        "n": 4,
+        "median_s": 23.4649506455,
+        "total_ns": 98343028457
+      },
+      "probes": {
+        "total": 8,
+        "median": 2.0,
+        "max": 2
+      },
+      "tries": {
+        "total": 7,
+        "median": 2.0,
+        "max": 2
+      },
+      "measurements": {
+        "total": 15,
+        "median": 4.0,
+        "max": 4
+      }
+    }
+  },
+  "rows": [
+    {
+      "worker": "a41",
+      "site": "reef",
+      "age": "current",
+      "label": false,
+      "saved_site": "reef",
+      "saved_correct": true,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 0
+          }
+        ]
+      ],
+      "unique_at": 1,
+      "remaining": [
+        "reef"
+      ],
+      "first": {
+        "op": "probe",
+        "keys": [
+          "overlap"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 13143926875,
+        "unique": 13143926875,
+        "change": 15919744708,
+        "valid": 15919744708,
+        "priority": 15919744708,
+        "exact": 15919744708,
+        "finish": 19330346208
+      },
+      "probes": 2,
+      "tries": 1,
+      "measurements": 3,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a16",
+      "site": "dune",
+      "age": "stale",
+      "label": false,
+      "saved_site": "quay",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 18
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "dune"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "manifest"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": false
+      },
+      "times_ns": {
+        "split": 12524554041,
+        "unique": 14712119541,
+        "change": 20922799791,
+        "valid": 20922799791,
+        "priority": 20922799791,
+        "exact": 27993147166,
+        "finish": 30417297375
+      },
+      "probes": 2,
+      "tries": 2,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a07",
+      "site": "quay",
+      "age": "current",
+      "label": true,
+      "saved_site": "quay",
+      "saved_correct": true,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 21
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "quay"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "merge"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11829973833,
+        "unique": 13477383000,
+        "change": 21118627666,
+        "valid": 21118627666,
+        "priority": 21118627666,
+        "exact": 21118627666,
+        "finish": 24739410916
+      },
+      "probes": 3,
+      "tries": 1,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a88",
+      "site": "quay",
+      "age": "stale",
+      "label": false,
+      "saved_site": "reef",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 21
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "quay"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "merge"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11773588667,
+        "unique": 13440578792,
+        "change": 16365672500,
+        "valid": 16365672500,
+        "priority": 16365672500,
+        "exact": 16365672500,
+        "finish": 17952461250
+      },
+      "probes": 2,
+      "tries": 1,
+      "measurements": 3,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a68",
+      "site": "reef",
+      "age": "current",
+      "label": true,
+      "saved_site": "reef",
+      "saved_correct": true,
+      "pre": [],
+      "unique_at": null,
+      "remaining": [
+        "dune",
+        "quay",
+        "reef"
+      ],
+      "first": {
+        "op": "probe",
+        "keys": [
+          "overlap"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "change": 12818861834,
+        "valid": 12818861834,
+        "priority": 12818861834,
+        "exact": 12818861834,
+        "finish": 18482221917
+      },
+      "probes": 2,
+      "tries": 1,
+      "measurements": 3,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a98",
+      "site": "dune",
+      "age": "stale",
+      "label": true,
+      "saved_site": "quay",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 18
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "dune"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "badges",
+          "manifest"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 12804981792,
+        "unique": 14307322250,
+        "change": 20355961292,
+        "valid": 20355961292,
+        "priority": 20355961292,
+        "exact": 20355961292,
+        "finish": 21920946083
+      },
+      "probes": 2,
+      "tries": 1,
+      "measurements": 3,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a19",
+      "site": "dune",
+      "age": "current",
+      "label": false,
+      "saved_site": "dune",
+      "saved_correct": true,
+      "pre": [
+        [
+          "probe",
+          {
+            "visitors": 18
+          }
+        ],
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ]
+      ],
+      "unique_at": 1,
+      "remaining": [
+        "dune"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "manifest"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": false
+      },
+      "times_ns": {
+        "split": 12263798500,
+        "unique": 12263798500,
+        "change": 16468841208,
+        "valid": 16468841208,
+        "priority": 16468841208,
+        "exact": 19455417833,
+        "finish": 20995829791
+      },
+      "probes": 2,
+      "tries": 2,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a23",
+      "site": "quay",
+      "age": "stale",
+      "label": true,
+      "saved_site": "reef",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 21
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "quay"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "merge"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11921672166,
+        "unique": 13802886458,
+        "change": 16362009833,
+        "valid": 16362009833,
+        "priority": 16362009833,
+        "exact": 16362009833,
+        "finish": 19826086375
+      },
+      "probes": 3,
+      "tries": 1,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a52",
+      "site": "reef",
+      "age": "stale",
+      "label": false,
+      "saved_site": "dune",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 0
+          }
+        ]
+      ],
+      "unique_at": 1,
+      "remaining": [
+        "reef"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "overlap"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11634340583,
+        "unique": 11634340583,
+        "change": 14355916958,
+        "valid": 14355916958,
+        "priority": 14355916958,
+        "exact": 14355916958,
+        "finish": 19491808666
+      },
+      "probes": 3,
+      "tries": 1,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a38",
+      "site": "quay",
+      "age": "current",
+      "label": false,
+      "saved_site": "quay",
+      "saved_correct": true,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ],
+        [
+          "probe",
+          {
+            "visitors": 21
+          }
+        ]
+      ],
+      "unique_at": 2,
+      "remaining": [
+        "quay"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "merge"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11928828334,
+        "unique": 13699553875,
+        "change": 16359861167,
+        "valid": 16359861167,
+        "priority": 16359861167,
+        "exact": 16359861167,
+        "finish": 20713624209
+      },
+      "probes": 3,
+      "tries": 1,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a32",
+      "site": "reef",
+      "age": "stale",
+      "label": true,
+      "saved_site": "dune",
+      "saved_correct": false,
+      "pre": [
+        [
+          "probe",
+          {
+            "overlap": 0
+          }
+        ]
+      ],
+      "unique_at": 1,
+      "remaining": [
+        "reef"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "overlap"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": true
+      },
+      "times_ns": {
+        "split": 11059525042,
+        "unique": 11059525042,
+        "change": 14029980667,
+        "valid": 14029980667,
+        "priority": 14029980667,
+        "exact": 14029980667,
+        "finish": 16286772417
+      },
+      "probes": 3,
+      "tries": 1,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    },
+    {
+      "worker": "a15",
+      "site": "dune",
+      "age": "current",
+      "label": true,
+      "saved_site": "dune",
+      "saved_correct": true,
+      "pre": [
+        [
+          "probe",
+          {
+            "visitors": 18
+          }
+        ],
+        [
+          "probe",
+          {
+            "overlap": 3
+          }
+        ]
+      ],
+      "unique_at": 1,
+      "remaining": [
+        "dune"
+      ],
+      "first": {
+        "op": "try",
+        "keys": [
+          "manifest"
+        ],
+        "valid": true,
+        "priority": true,
+        "exact": false
+      },
+      "times_ns": {
+        "split": 14122468000,
+        "unique": 14122468000,
+        "change": 19656484500,
+        "valid": 19656484500,
+        "priority": 19656484500,
+        "exact": 23099518375,
+        "finish": 25008955208
+      },
+      "probes": 2,
+      "tries": 2,
+      "measurements": 4,
+      "excess": [],
+      "regressions": [],
+      "lost": [],
+      "limits": true,
+      "accepted_public": true
+    }
+  ],
+  "wave_ns": [
+    42470298750,
+    39503488417,
+    35837828916,
+    44261314209
+  ],
+  "span_ns": 162225718542
+}

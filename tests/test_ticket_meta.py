@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from conftest import RED
 from factory_cli.common import dumps
 
 
 def ticket(project: Path, cli, tid: str, front: str = "", freeze: bool = True) -> None:
     base = project / ".factory" / "tickets" / tid
     (base / "examples").mkdir(parents=True)
-    (base / "examples" / "accept-basic.md").write_text("accept\n")
-    (base / "examples" / "reject-basic.md").write_text("reject\n")
+    (base / "examples" / "accept-basic.md").write_text(RED)
+    (base / "examples" / "reject-basic.md").write_text(RED)
     if front:
         (base / "ticket.md").write_text(f"---\n{front}\n---\n# {tid}\n", encoding="utf-8")
     if freeze:

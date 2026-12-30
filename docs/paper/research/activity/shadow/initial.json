@@ -1,0 +1,197 @@
+{
+  "phases": {
+    "build": {
+      "pairs": [
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_edit",
+          "decision": "block",
+          "signal": "change_to_check"
+        },
+        {
+          "action": "source_edit",
+          "decision": "block",
+          "signal": "change_to_check"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "job_started",
+          "decision": "block",
+          "signal": "pending_jobs"
+        },
+        {
+          "action": "job_finished",
+          "decision": "block",
+          "signal": "reported_job_result"
+        },
+        {
+          "action": "unchanged",
+          "decision": "allow",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "undeclared_dependency",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "read_without_note",
+          "decision": "allow",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "refutation_note",
+          "decision": "allow",
+          "signal": "reported_investigation"
+        }
+      ],
+      "same_decisions": true,
+      "same_product_and_transitions": true
+    },
+    "verify": {
+      "pairs": [
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_edit",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "side_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_edit",
+          "decision": "block",
+          "signal": "change_to_check"
+        },
+        {
+          "action": "source_edit",
+          "decision": "block",
+          "signal": "change_to_check"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "source_touch",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "job_started",
+          "decision": "block",
+          "signal": "pending_jobs"
+        },
+        {
+          "action": "job_finished",
+          "decision": "block",
+          "signal": "reported_job_result"
+        },
+        {
+          "action": "unchanged",
+          "decision": "allow",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "undeclared_dependency",
+          "decision": "block",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "read_without_note",
+          "decision": "allow",
+          "signal": "no_new_evidence"
+        },
+        {
+          "action": "refutation_note",
+          "decision": "allow",
+          "signal": "reported_investigation"
+        }
+      ],
+      "same_decisions": true,
+      "same_product_and_transitions": true
+    }
+  },
+  "schema": 1
+}

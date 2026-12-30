@@ -1,0 +1,195 @@
+{
+  "batches": [
+    [
+      "P03",
+      "P02",
+      "P06"
+    ],
+    [
+      "P12",
+      "P09",
+      "P11"
+    ],
+    [
+      "P15",
+      "P07",
+      "P05"
+    ]
+  ],
+  "data_fixture": {
+    "current": true,
+    "previous": false
+  },
+  "desk": {
+    "clean": {
+      "exact": true,
+      "extra": [],
+      "invalid": 0,
+      "missing": [],
+      "outside_clock": 0,
+      "repeated": 0,
+      "sequence": [
+        "P12",
+        "P09",
+        "P11"
+      ]
+    },
+    "late": {
+      "exact": false,
+      "extra": [],
+      "invalid": 0,
+      "missing": [],
+      "outside_clock": 1,
+      "repeated": 0,
+      "sequence": [
+        "P12",
+        "P09",
+        "P11"
+      ]
+    },
+    "publish": {
+      "exact": false,
+      "extra": [],
+      "invalid": 1,
+      "missing": [],
+      "outside_clock": 0,
+      "repeated": 0,
+      "sequence": [
+        "P12",
+        "P09",
+        "P11"
+      ]
+    },
+    "repeated": {
+      "exact": false,
+      "extra": [],
+      "invalid": 0,
+      "missing": [],
+      "outside_clock": 0,
+      "repeated": 1,
+      "sequence": [
+        "P12",
+        "P09",
+        "P11",
+        "P11"
+      ]
+    },
+    "repeated_across_reset": {
+      "exact": false,
+      "extra": [],
+      "invalid": 0,
+      "missing": [],
+      "outside_clock": 0,
+      "repeated": 1,
+      "sequence": [
+        "P12",
+        "P09",
+        "P11"
+      ]
+    },
+    "reversed": {
+      "exact": false,
+      "extra": [],
+      "invalid": 0,
+      "missing": [],
+      "outside_clock": 0,
+      "repeated": 0,
+      "sequence": [
+        "P11",
+        "P09",
+        "P12"
+      ]
+    },
+    "skipped": {
+      "exact": false,
+      "extra": [],
+      "invalid": 0,
+      "missing": [
+        "P12"
+      ],
+      "outside_clock": 0,
+      "repeated": 0,
+      "sequence": [
+        "P09",
+        "P11"
+      ]
+    }
+  },
+  "inventory": {
+    "exact": {
+      "false_open": [],
+      "false_ready": [],
+      "invalid": false,
+      "missing": [],
+      "repeated": [],
+      "unknown": []
+    },
+    "missing": {
+      "false_open": [],
+      "false_ready": [],
+      "invalid": false,
+      "missing": [
+        "beta"
+      ],
+      "repeated": [],
+      "unknown": []
+    },
+    "repeated": {
+      "false_open": [
+        "alpha"
+      ],
+      "false_ready": [],
+      "invalid": false,
+      "missing": [],
+      "repeated": [
+        "alpha"
+      ],
+      "unknown": []
+    },
+    "stale": {
+      "false_open": [
+        "alpha"
+      ],
+      "false_ready": [
+        "beta"
+      ],
+      "invalid": false,
+      "missing": [],
+      "repeated": [],
+      "unknown": []
+    }
+  },
+  "missing": {
+    "clean": [],
+    "duplicates": [
+      "batch",
+      "preview"
+    ],
+    "lexical": [
+      "batch",
+      "preview"
+    ],
+    "lose_reserve": [
+      "batch",
+      "preview"
+    ],
+    "missing_receipt": [
+      "receipt"
+    ],
+    "old": [
+      "batch",
+      "preview"
+    ],
+    "sponsor": [
+      "receipt"
+    ],
+    "wrong_order": [
+      "batch",
+      "preview"
+    ]
+  },
+  "queue_examples": 127,
+  "schedules": 6181,
+  "schema": 1,
+  "tie_changes": 322
+}

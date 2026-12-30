@@ -1,0 +1,69 @@
+{
+  "challenged_example": null,
+  "duplicate_jobs": null,
+  "materials": null,
+  "policy_question": null,
+  "protocol_followed": null,
+  "recovery_s": null,
+  "releases": [
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": null,
+      "release": 1,
+      "repeated_mistakes": null,
+      "rescues": null,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": null,
+      "wait_s": null,
+      "workflow": null
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": null,
+      "release": 2,
+      "repeated_mistakes": null,
+      "rescues": null,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": null,
+      "wait_s": null,
+      "workflow": null
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": null,
+      "release": 3,
+      "repeated_mistakes": null,
+      "rescues": null,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": null,
+      "wait_s": null,
+      "workflow": null
+    },
+    {
+      "active_s": null,
+      "authorization": null,
+      "cost_micro_usd": null,
+      "questions": null,
+      "release": 4,
+      "repeated_mistakes": null,
+      "rescues": null,
+      "review_s": null,
+      "unrelated_s": null,
+      "verification": null,
+      "wait_s": null,
+      "workflow": null
+    }
+  ],
+  "resumed": null,
+  "schema": 1,
+  "setup_active_s": null
+}

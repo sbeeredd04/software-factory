@@ -1,0 +1,20 @@
+--- a/references/assignment.md
++++ b/references/assignment.md
+@@ -54,6 +54,17 @@
+ 
+ ## Share only reviewed facts
+ 
++Keep the local brief as soon as the decisions are clear. For a change that needs
++a baseline, freeze the examples before the final review for sharing. Freezing
++changes the run evidence even when Git HEAD stays the same. While the checkout
++is still clean, check the decisions against the frozen tests, record the reviewed
++brief and export it before editing product files.
++
++If export returns `stale_assignment`, inspect the current assignment and what
++changed. Keep the previous portable file intact. Check any new evidence and
++record the reviewed brief again at a clean revision before retrying. Use
++`--revise` only for an approved change to scope.
++
+ When sharing the brief with the project is authorized, run
+ `sstack assignment ride --export --session "$session"`. Capture stdout in memory
+ or in a private temporary file outside the checkout. Redirecting straight to

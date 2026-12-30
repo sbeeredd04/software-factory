@@ -1,0 +1,85 @@
+{
+  "baseline_sha256": "0e4e5d0cb363f4f1e9f80c31d19118e6f9d95e7caf68050b99a5e6f1d053cc4b",
+  "current_sha256": "1402aedab18bc9b48fe12297887a242953922e69944bcebf24590afd2a7962ce",
+  "edits": [
+    {
+      "remove": 1,
+      "restore": [],
+      "start": 5
+    },
+    {
+      "remove": 5,
+      "restore": [
+        "REQUIRED = {\"objective\", \"criteria\", \"remaining\", \"protected\", \"next\"}",
+        "LISTS = {\"criteria\", \"remaining\", \"protected\", \"completed\", \"constraints\", \"decisions\",",
+        "         \"hypotheses\", \"failed_attempts\", \"jobs\", \"questions\"}"
+      ],
+      "start": 16
+    },
+    {
+      "remove": 5,
+      "restore": [],
+      "start": 79
+    },
+    {
+      "remove": 20,
+      "restore": [
+        "def _scope_changed(a: dict, b: dict) -> bool:",
+        "    return any(a[\"brief\"][field] != b[\"brief\"][field] for field in (\"objective\", \"criteria\", \"protected\"))"
+      ],
+      "start": 122
+    },
+    {
+      "remove": 2,
+      "restore": [
+        "            if not old or old[\"revision\"] != head or old[\"evidence\"] != evidence or _dirty(ctx, ticket):"
+      ],
+      "start": 166
+    },
+    {
+      "remove": 1,
+      "restore": [
+        "            return {key: value for key, value in old.items() if key != \"evidence\"}"
+      ],
+      "start": 169
+    },
+    {
+      "remove": 11,
+      "restore": [
+        "        if not revise and any(prev and _scope_changed(prev, doc) for prev in (old, shared)):",
+        "            raise FactoryError(\"scope_changed\", \"The goal, criteria or protected outcomes changed. Check the ruling before --revise.\")"
+      ],
+      "start": 171
+    },
+    {
+      "remove": 1,
+      "restore": [],
+      "start": 260
+    },
+    {
+      "remove": 2,
+      "restore": [
+        "                  scope_conflict=bool(shared and local and _scope_changed(shared, local)),"
+      ],
+      "start": 262
+    },
+    {
+      "remove": 2,
+      "restore": [],
+      "start": 266
+    },
+    {
+      "remove": 1,
+      "restore": [],
+      "start": 286
+    },
+    {
+      "remove": 1,
+      "restore": [
+        "    parser.add_argument(\"--revise\", action=\"store_true\", help=\"accept a deliberate change of scope on --record\")"
+      ],
+      "start": 316
+    }
+  ],
+  "schema": 1
+}

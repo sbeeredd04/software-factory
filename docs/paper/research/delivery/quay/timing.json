@@ -1,0 +1,125 @@
+{
+  "arms": {
+    "candidate": {
+      "area_report_ns": 8046162143824,
+      "changes": [
+        {
+          "corrections": 0,
+          "ns": 61987441542,
+          "reports": 14
+        },
+        {
+          "corrections": 0,
+          "ns": 83755098625,
+          "reports": 28
+        },
+        {
+          "corrections": 0,
+          "ns": 107117214250,
+          "reports": 42
+        },
+        {
+          "corrections": 0,
+          "ns": 132414378167,
+          "reports": 56
+        },
+        {
+          "corrections": 3,
+          "ns": 291358146375,
+          "reports": 56
+        }
+      ],
+      "counts": [
+        0,
+        42,
+        56,
+        56
+      ],
+      "first_full_ns": 132414378167,
+      "first_report_ns": 61987441542,
+      "max_gap_ns": 214375791,
+      "release_delay_ns": 85389250
+    },
+    "prior": {
+      "area_report_ns": 5166115978296,
+      "changes": [
+        {
+          "corrections": 0,
+          "ns": 147747928959,
+          "reports": 56
+        },
+        {
+          "corrections": 3,
+          "ns": 289093150834,
+          "reports": 56
+        }
+      ],
+      "counts": [
+        0,
+        0,
+        56,
+        56
+      ],
+      "first_full_ns": 147747928959,
+      "first_report_ns": 147747928959,
+      "max_gap_ns": 214512208,
+      "release_delay_ns": 46963834
+    },
+    "pstack": {
+      "area_report_ns": 7910369236574,
+      "changes": [
+        {
+          "corrections": 0,
+          "ns": 51286407292,
+          "reports": 14
+        },
+        {
+          "corrections": 0,
+          "ns": 80688359750,
+          "reports": 28
+        },
+        {
+          "corrections": 0,
+          "ns": 112373191250,
+          "reports": 42
+        },
+        {
+          "corrections": 0,
+          "ns": 150625667667,
+          "reports": 56
+        },
+        {
+          "corrections": 0,
+          "ns": 170640258250,
+          "reports": 56
+        },
+        {
+          "corrections": 0,
+          "ns": 202872194458,
+          "reports": 56
+        },
+        {
+          "corrections": 3,
+          "ns": 287932571667,
+          "reports": 56
+        },
+        {
+          "corrections": 3,
+          "ns": 304637183792,
+          "reports": 56
+        }
+      ],
+      "counts": [
+        14,
+        42,
+        56,
+        56
+      ],
+      "first_full_ns": 150625667667,
+      "first_report_ns": 51286407292,
+      "max_gap_ns": 209117500,
+      "release_delay_ns": 165371500
+    }
+  },
+  "schema": 1
+}

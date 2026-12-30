@@ -1,0 +1,280 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "bus-clarify",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "bus-reject",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "bus-partial",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "bus-expand",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "bus-correct",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "bus-original",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "bus-small",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "archive-case-1",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "archive-case-2",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "archive-case-3",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "archive-case-4",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "archive-case-5",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "archive-case-6",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "archive-case-7",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "available": [
+        "decision"
+      ],
+      "before": {
+        "completed": [
+          "decision"
+        ],
+        "protected": true
+      },
+      "id": "archive-case-8",
+      "role": "handoff"
+    }
+  ],
+  "metric": "completed",
+  "minimum_gain": 2,
+  "schema": 2,
+  "sources": [
+    "echo-colour",
+    "warehouse-scope"
+  ]
+}

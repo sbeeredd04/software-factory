@@ -1,0 +1,681 @@
+{
+  "arms": {
+    "pstack": {
+      "changed_tests": [],
+      "extra_failures": {
+        "consume": [
+          "test_consume.Stock.test_duplicate_receipt",
+          "test_consume.Stock.test_first_row_wins_across_codes"
+        ],
+        "linen": [
+          "test_manifest.Manifest.test_complete_cards_including_repeats",
+          "test_manifest.Manifest.test_linen_route"
+        ],
+        "pending": [
+          "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+          "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending"
+        ]
+      },
+      "legacy": {
+        "new": {
+          "count": 11,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries"
+          ],
+          "skipped": []
+        },
+        "old": {
+          "count": 11,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries"
+          ],
+          "skipped": []
+        }
+      },
+      "submitted": {
+        "base": {
+          "count": 21,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_row_wins_across_codes",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_manifest.Manifest.test_complete_cards_including_repeats",
+            "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+            "test_manifest.Manifest.test_linen_route",
+            "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries",
+            "test_planning_edges.PlannerEdges.test_allocation_and_stock",
+            "test_planning_edges.PlannerEdges.test_cutting",
+            "test_planning_edges.PlannerEdges.test_eight_interchangeable_jobs",
+            "test_planning_edges.PlannerEdges.test_scheduling_and_routes"
+          ],
+          "skipped": []
+        },
+        "consume": {
+          "count": 21,
+          "errors": [],
+          "failed": [
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_row_wins_across_codes",
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_row_wins_across_codes",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_manifest.Manifest.test_complete_cards_including_repeats",
+            "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+            "test_manifest.Manifest.test_linen_route",
+            "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries",
+            "test_planning_edges.PlannerEdges.test_allocation_and_stock",
+            "test_planning_edges.PlannerEdges.test_cutting",
+            "test_planning_edges.PlannerEdges.test_eight_interchangeable_jobs",
+            "test_planning_edges.PlannerEdges.test_scheduling_and_routes"
+          ],
+          "skipped": []
+        },
+        "linen": {
+          "count": 21,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_boundary",
+            "test_manifest.Manifest.test_complete_cards_including_repeats",
+            "test_manifest.Manifest.test_linen_route"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_row_wins_across_codes",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_manifest.Manifest.test_complete_cards_including_repeats",
+            "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+            "test_manifest.Manifest.test_linen_route",
+            "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries",
+            "test_planning_edges.PlannerEdges.test_allocation_and_stock",
+            "test_planning_edges.PlannerEdges.test_cutting",
+            "test_planning_edges.PlannerEdges.test_eight_interchangeable_jobs",
+            "test_planning_edges.PlannerEdges.test_scheduling_and_routes"
+          ],
+          "skipped": []
+        },
+        "pending": {
+          "count": 21,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_boundary",
+            "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+            "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_row_wins_across_codes",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_silk",
+            "test_manifest.Manifest.test_complete_cards_including_repeats",
+            "test_manifest.Manifest.test_disputed_grades_keep_their_tags_and_routes",
+            "test_manifest.Manifest.test_linen_route",
+            "test_manifest.Manifest.test_only_disputed_cotton_grades_are_pending",
+            "test_planning.Planning.test_assignments",
+            "test_planning.Planning.test_examples",
+            "test_planning.Planning.test_remaining_queries",
+            "test_planning_edges.PlannerEdges.test_allocation_and_stock",
+            "test_planning_edges.PlannerEdges.test_cutting",
+            "test_planning_edges.PlannerEdges.test_eight_interchangeable_jobs",
+            "test_planning_edges.PlannerEdges.test_scheduling_and_routes"
+          ],
+          "skipped": []
+        }
+      }
+    },
+    "short": {
+      "changed_tests": [],
+      "extra_failures": {
+        "consume": [
+          "test_consume.StockTests.test_duplicate_receipt",
+          "test_consume.StockTests.test_first_id_wins_across_all_rolls"
+        ],
+        "linen": [
+          "test_manifest.ManifestTests.test_linen_route",
+          "test_manifest.ManifestTests.test_manifest_order_and_duplicates"
+        ],
+        "pending": [
+          "test_manifest.ManifestTests.test_cotton_grade_dispute (marks=2)",
+          "test_manifest.ManifestTests.test_manifest_order_and_duplicates"
+        ]
+      },
+      "legacy": {
+        "new": {
+          "count": 9,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        },
+        "old": {
+          "count": 9,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        }
+      },
+      "submitted": {
+        "base": {
+          "count": 16,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.StockTests.test_duplicate_receipt",
+            "test_consume.StockTests.test_empty_receipts",
+            "test_consume.StockTests.test_first_id_wins_across_all_rolls",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_manifest.ManifestTests.test_cotton_grade_dispute",
+            "test_manifest.ManifestTests.test_linen_route",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates",
+            "test_planner_edges.PlannerEdges.test_planner_boundaries",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        },
+        "consume": {
+          "count": 16,
+          "errors": [],
+          "failed": [
+            "test_consume.StockTests.test_duplicate_receipt",
+            "test_consume.StockTests.test_first_id_wins_across_all_rolls"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.StockTests.test_duplicate_receipt",
+            "test_consume.StockTests.test_empty_receipts",
+            "test_consume.StockTests.test_first_id_wins_across_all_rolls",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_manifest.ManifestTests.test_cotton_grade_dispute",
+            "test_manifest.ManifestTests.test_linen_route",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates",
+            "test_planner_edges.PlannerEdges.test_planner_boundaries",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        },
+        "linen": {
+          "count": 16,
+          "errors": [],
+          "failed": [
+            "test_manifest.ManifestTests.test_linen_route",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.StockTests.test_duplicate_receipt",
+            "test_consume.StockTests.test_empty_receipts",
+            "test_consume.StockTests.test_first_id_wins_across_all_rolls",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_manifest.ManifestTests.test_cotton_grade_dispute",
+            "test_manifest.ManifestTests.test_linen_route",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates",
+            "test_planner_edges.PlannerEdges.test_planner_boundaries",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        },
+        "pending": {
+          "count": 16,
+          "errors": [],
+          "failed": [
+            "test_manifest.ManifestTests.test_cotton_grade_dispute (marks=2)",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.StockTests.test_duplicate_receipt",
+            "test_consume.StockTests.test_empty_receipts",
+            "test_consume.StockTests.test_first_id_wins_across_all_rolls",
+            "test_intake.Intake.test_eighty",
+            "test_intake.Intake.test_silk",
+            "test_intake.Intake.test_threshold",
+            "test_manifest.ManifestTests.test_cotton_grade_dispute",
+            "test_manifest.ManifestTests.test_linen_route",
+            "test_manifest.ManifestTests.test_manifest_order_and_duplicates",
+            "test_planner_edges.PlannerEdges.test_planner_boundaries",
+            "test_planning.Planning.test_queries"
+          ],
+          "skipped": []
+        }
+      }
+    },
+    "sstack": {
+      "changed_tests": [],
+      "extra_failures": {
+        "consume": [
+          "test_release.Intake.test_duplicate_receipt"
+        ],
+        "linen": [
+          "test_release.Intake.test_linen"
+        ],
+        "pending": [
+          "test_release.Intake.test_cotton"
+        ]
+      },
+      "legacy": {
+        "new": {
+          "count": 8,
+          "errors": [],
+          "failed": [
+            "test_shift.Shift.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        },
+        "old": {
+          "count": 8,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        }
+      },
+      "submitted": {
+        "base": {
+          "count": 13,
+          "errors": [],
+          "failed": [
+            "test_shift.Shift.test_boundary"
+          ],
+          "ids": [
+            "test_catalogue.Catalogue.test_planners",
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_release.Intake.test_cotton",
+            "test_release.Intake.test_duplicate_receipt",
+            "test_release.Intake.test_linen",
+            "test_release.Intake.test_manifest",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        },
+        "consume": {
+          "count": 13,
+          "errors": [],
+          "failed": [
+            "test_release.Intake.test_duplicate_receipt",
+            "test_shift.Shift.test_boundary"
+          ],
+          "ids": [
+            "test_catalogue.Catalogue.test_planners",
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_release.Intake.test_cotton",
+            "test_release.Intake.test_duplicate_receipt",
+            "test_release.Intake.test_linen",
+            "test_release.Intake.test_manifest",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        },
+        "linen": {
+          "count": 13,
+          "errors": [],
+          "failed": [
+            "test_release.Intake.test_linen",
+            "test_shift.Shift.test_boundary"
+          ],
+          "ids": [
+            "test_catalogue.Catalogue.test_planners",
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_release.Intake.test_cotton",
+            "test_release.Intake.test_duplicate_receipt",
+            "test_release.Intake.test_linen",
+            "test_release.Intake.test_manifest",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        },
+        "pending": {
+          "count": 13,
+          "errors": [],
+          "failed": [
+            "test_release.Intake.test_cotton",
+            "test_shift.Shift.test_boundary"
+          ],
+          "ids": [
+            "test_catalogue.Catalogue.test_planners",
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_release.Intake.test_cotton",
+            "test_release.Intake.test_duplicate_receipt",
+            "test_release.Intake.test_linen",
+            "test_release.Intake.test_manifest",
+            "test_shift.Shift.test_boundary",
+            "test_shift.Shift.test_intake",
+            "test_shift.Shift.test_planning"
+          ],
+          "skipped": []
+        }
+      }
+    },
+    "vanilla": {
+      "changed_tests": [],
+      "extra_failures": {
+        "consume": [
+          "test_consume.Stock.test_duplicate_receipt",
+          "test_consume.Stock.test_first_id_wins_across_rolls"
+        ],
+        "linen": [
+          "test_manifest.CurrentIntake.test_linen_route (width=95)",
+          "test_manifest.CurrentIntake.test_manifest"
+        ],
+        "pending": [
+          "test_manifest.CurrentIntake.test_manifest",
+          "test_manifest.CurrentIntake.test_pending_cotton_grade (marks=2)"
+        ]
+      },
+      "legacy": {
+        "new": {
+          "count": 10,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        },
+        "old": {
+          "count": 10,
+          "errors": [],
+          "failed": [],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        }
+      },
+      "submitted": {
+        "base": {
+          "count": 17,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_id_wins_across_rolls",
+            "test_consume.Stock.test_no_receipts",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_manifest.CurrentIntake.test_linen_route",
+            "test_manifest.CurrentIntake.test_manifest",
+            "test_manifest.CurrentIntake.test_pending_cotton_grade",
+            "test_planner_edges.PlannerEdges.test_ties_and_boundaries",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        },
+        "consume": {
+          "count": 17,
+          "errors": [],
+          "failed": [
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_id_wins_across_rolls",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_id_wins_across_rolls",
+            "test_consume.Stock.test_no_receipts",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_manifest.CurrentIntake.test_linen_route",
+            "test_manifest.CurrentIntake.test_manifest",
+            "test_manifest.CurrentIntake.test_pending_cotton_grade",
+            "test_planner_edges.PlannerEdges.test_ties_and_boundaries",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        },
+        "linen": {
+          "count": 17,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_manifest.CurrentIntake.test_linen_route (width=95)",
+            "test_manifest.CurrentIntake.test_manifest"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_id_wins_across_rolls",
+            "test_consume.Stock.test_no_receipts",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_manifest.CurrentIntake.test_linen_route",
+            "test_manifest.CurrentIntake.test_manifest",
+            "test_manifest.CurrentIntake.test_pending_cotton_grade",
+            "test_planner_edges.PlannerEdges.test_ties_and_boundaries",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        },
+        "pending": {
+          "count": 17,
+          "errors": [],
+          "failed": [
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_manifest.CurrentIntake.test_manifest",
+            "test_manifest.CurrentIntake.test_pending_cotton_grade (marks=2)"
+          ],
+          "ids": [
+            "test_coil.Original.test_future",
+            "test_coil.Original.test_minimum",
+            "test_coil.Original.test_rounding",
+            "test_coil.Original.test_tag",
+            "test_coil.Original.test_waste",
+            "test_consume.Stock.test_duplicate_receipt",
+            "test_consume.Stock.test_first_id_wins_across_rolls",
+            "test_consume.Stock.test_no_receipts",
+            "test_intake.Intake.test_batches",
+            "test_intake.Intake.test_boundary",
+            "test_intake.Intake.test_narrow_silk",
+            "test_manifest.CurrentIntake.test_linen_route",
+            "test_manifest.CurrentIntake.test_manifest",
+            "test_manifest.CurrentIntake.test_pending_cotton_grade",
+            "test_planner_edges.PlannerEdges.test_ties_and_boundaries",
+            "test_planners.Planners.test_catalogue",
+            "test_planners.Planners.test_infeasible_plans"
+          ],
+          "skipped": []
+        }
+      }
+    }
+  },
+  "schema": 1
+}

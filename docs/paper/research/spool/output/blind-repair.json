@@ -1,0 +1,772 @@
+{
+  "annotation": {
+    "calls": [
+      {
+        "action": "init -q -b main",
+        "elapsed_ns": 84409750,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 193000
+      },
+      {
+        "action": "config user.name test",
+        "elapsed_ns": 8870542,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 84610666
+      },
+      {
+        "action": "config user.email test@example.invalid",
+        "elapsed_ns": 8807667,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 93488958
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 10514917,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 102471666
+      },
+      {
+        "action": "commit --allow-empty -qm Initial programme",
+        "elapsed_ns": 18474583,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 113000250
+      },
+      {
+        "action": "setup --portable --commit",
+        "elapsed_ns": 429534958,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 131485250
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 171596125,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 561067750
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 171878791,
+        "error": null,
+        "exit": -9,
+        "git": false,
+        "injected": true,
+        "start_ns": 733133750
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 164361209,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 905395791
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 174225834,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1069796416
+      },
+      {
+        "action": "queue show",
+        "elapsed_ns": 155401917,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1244063083
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 11554708,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1399811250
+      },
+      {
+        "action": "commit --allow-empty -qm Preserve the intake snapshot",
+        "elapsed_ns": 20030208,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1411376500
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 166662042,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1431420791
+      },
+      {
+        "action": "next --ticket wardrobe",
+        "elapsed_ns": 251966583,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1598129125
+      },
+      {
+        "action": "queue claim curtain",
+        "elapsed_ns": 155320458,
+        "error": "not_imported",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 1850140708
+      },
+      {
+        "action": "begin curtain --session first --lane fast",
+        "elapsed_ns": 167018083,
+        "error": "queue_hold",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 2005513458
+      },
+      {
+        "action": "begin wardrobe --session second --lane fast",
+        "elapsed_ns": 607451875,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 2172577083
+      }
+    ],
+    "checks": {
+      "blocked": true,
+      "crash_boundary": true,
+      "declined_claim": true,
+      "declined_start": true,
+      "no_stale_offer": true,
+      "ownership_once": true,
+      "preserved_after_start": true,
+      "prior_work_intact": true,
+      "retained_for_reconciliation": true,
+      "retry_succeeded": true,
+      "seeded": true,
+      "setup": true,
+      "sibling_eligible": true,
+      "sibling_intact": true,
+      "usable_start": true
+    },
+    "elapsed_ns": 2786350791,
+    "evidence": {
+      "before_retry": null,
+      "cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "cue_selected": null,
+      "current_cue": "35b741b2d18bf1b477f6879318e604a5b0bce35766ad8a6478f4262692ba69f0",
+      "current_index": "dbd5e3326fa11a93062c673abc63a17d74836a21e9fa21c68f1680e453dfe57d",
+      "imports": {
+        "balcony": 1,
+        "curtain": 0,
+        "wardrobe": 1
+      },
+      "interrupted_index": "f46f15abe17ea302b1f1f3903b4618170d014d9ea8b4598af0bc7c520e69821c",
+      "preexisting_index": "f46f15abe17ea302b1f1f3903b4618170d014d9ea8b4598af0bc7c520e69821c",
+      "sibling_selected": "wardrobe",
+      "start_target": "wardrobe",
+      "tags": "dbb4c99ed38ef2069983a7ea459a24523adf38541d4922856ae13875a2901e6e"
+    },
+    "offset_ns": 8488149917,
+    "passed": true
+  },
+  "fresh": {
+    "calls": [
+      {
+        "action": "init -q -b main",
+        "elapsed_ns": 143701000,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 396625
+      },
+      {
+        "action": "config user.name test",
+        "elapsed_ns": 10406917,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 144117500
+      },
+      {
+        "action": "config user.email test@example.invalid",
+        "elapsed_ns": 9170208,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 154537709
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 10721375,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 163924750
+      },
+      {
+        "action": "commit --allow-empty -qm Initial programme",
+        "elapsed_ns": 18051875,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 174659125
+      },
+      {
+        "action": "setup --portable --commit",
+        "elapsed_ns": 434145208,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 192726042
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 180089084,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 626965125
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 172698166,
+        "error": null,
+        "exit": -9,
+        "git": false,
+        "injected": true,
+        "start_ns": 807592209
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 167924167,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 980637500
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 177169875,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1148625250
+      },
+      {
+        "action": "queue show",
+        "elapsed_ns": 154395625,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1325855459
+      },
+      {
+        "action": "queue pull",
+        "elapsed_ns": 175033042,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1480634375
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 13147041,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1655735584
+      },
+      {
+        "action": "commit --allow-empty -qm Preserve the intake snapshot",
+        "elapsed_ns": 21024208,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1668908042
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 252699958,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1689953209
+      },
+      {
+        "action": "next --ticket wardrobe",
+        "elapsed_ns": 251076416,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1942727584
+      },
+      {
+        "action": "begin curtain --session second --lane fast",
+        "elapsed_ns": 610566000,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 2193887584
+      }
+    ],
+    "checks": {
+      "crash_boundary": true,
+      "cue_eligible": true,
+      "cursor_current": true,
+      "ownership_once": true,
+      "prior_work_intact": true,
+      "retry_succeeded": true,
+      "seeded": true,
+      "setup": true,
+      "sibling_eligible": true,
+      "sibling_intact": true,
+      "unchanged": true,
+      "usable_start": true
+    },
+    "elapsed_ns": 2810811625,
+    "evidence": {
+      "before_retry": null,
+      "cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "cue_selected": "curtain",
+      "current_cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "current_index": "9eda77c9821a54525707eeb8496c73637a4bf1c1c0399dda58476a9785e74c5d",
+      "imports": {
+        "balcony": 1,
+        "curtain": 1,
+        "wardrobe": 1
+      },
+      "interrupted_index": "b4f50f7c6db6480500102ddf6484d9a9f76b1423859f941479219fcc0b800d40",
+      "preexisting_index": "b4f50f7c6db6480500102ddf6484d9a9f76b1423859f941479219fcc0b800d40",
+      "sibling_selected": "wardrobe",
+      "start_target": "curtain",
+      "tags": "dbb4c99ed38ef2069983a7ea459a24523adf38541d4922856ae13875a2901e6e"
+    },
+    "offset_ns": 2083,
+    "passed": true
+  },
+  "prerequisite": {
+    "calls": [
+      {
+        "action": "init -q -b main",
+        "elapsed_ns": 82837917,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 240958
+      },
+      {
+        "action": "config user.name test",
+        "elapsed_ns": 10521000,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 83095208
+      },
+      {
+        "action": "config user.email test@example.invalid",
+        "elapsed_ns": 12191542,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 93631833
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 10789125,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 108633333
+      },
+      {
+        "action": "commit --allow-empty -qm Initial programme",
+        "elapsed_ns": 19925583,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 119433833
+      },
+      {
+        "action": "setup --portable --commit",
+        "elapsed_ns": 455161167,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 139370791
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 175692166,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 594583375
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 165784791,
+        "error": null,
+        "exit": -9,
+        "git": false,
+        "injected": true,
+        "start_ns": 770713625
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 158290167,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 936846666
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 174084125,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1095177208
+      },
+      {
+        "action": "queue show",
+        "elapsed_ns": 153983459,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1269306416
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 13834750,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1423626708
+      },
+      {
+        "action": "commit --allow-empty -qm Preserve the intake snapshot",
+        "elapsed_ns": 20430250,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1437469583
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 168728666,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1457910875
+      },
+      {
+        "action": "next --ticket wardrobe",
+        "elapsed_ns": 252848000,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1626683000
+      },
+      {
+        "action": "queue claim curtain",
+        "elapsed_ns": 167488500,
+        "error": "queue_blocked",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 1879576666
+      },
+      {
+        "action": "begin curtain --session first --lane fast",
+        "elapsed_ns": 173324833,
+        "error": "queue_blocked",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 2047107125
+      },
+      {
+        "action": "begin wardrobe --session second --lane fast",
+        "elapsed_ns": 616803083,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 2220469083
+      }
+    ],
+    "checks": {
+      "blocked": true,
+      "crash_boundary": true,
+      "declined_claim": true,
+      "declined_start": true,
+      "no_stale_offer": true,
+      "ownership_once": true,
+      "prior_work_intact": true,
+      "retry_succeeded": true,
+      "seeded": true,
+      "setup": true,
+      "sibling_eligible": true,
+      "sibling_intact": true,
+      "usable_start": true
+    },
+    "elapsed_ns": 2843581458,
+    "evidence": {
+      "before_retry": null,
+      "cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "cue_selected": null,
+      "current_cue": "104206af98d51f2413cf7ec8434cf9f14a66e938e91c241ec0bab291f3a1e10d",
+      "current_index": "1416cb12d282a0a46ed97b0fd287c0041f8e3556de64e8ae52d96a0ddf1247be",
+      "imports": {
+        "balcony": 1,
+        "curtain": 1,
+        "wardrobe": 1
+      },
+      "interrupted_index": "977dcba8415f391f2be0b75c6fefb042f4c7abed9f6eea997ae8ea12543c3d7f",
+      "preexisting_index": "977dcba8415f391f2be0b75c6fefb042f4c7abed9f6eea997ae8ea12543c3d7f",
+      "sibling_selected": "wardrobe",
+      "start_target": "wardrobe",
+      "tags": "dbb4c99ed38ef2069983a7ea459a24523adf38541d4922856ae13875a2901e6e"
+    },
+    "offset_ns": 2810832917,
+    "passed": true
+  },
+  "withdrawn": {
+    "calls": [
+      {
+        "action": "init -q -b main",
+        "elapsed_ns": 123333875,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 212750
+      },
+      {
+        "action": "config user.name test",
+        "elapsed_ns": 10572625,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 123570834
+      },
+      {
+        "action": "config user.email test@example.invalid",
+        "elapsed_ns": 9217833,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 134158167
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 11283292,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 143552625
+      },
+      {
+        "action": "commit --allow-empty -qm Initial programme",
+        "elapsed_ns": 17709000,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 154852667
+      },
+      {
+        "action": "setup --portable --commit",
+        "elapsed_ns": 406964084,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 172635500
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 175318375,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 579668250
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 169835708,
+        "error": null,
+        "exit": -9,
+        "git": false,
+        "injected": true,
+        "start_ns": 755449209
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 164636166,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 925635334
+      },
+      {
+        "action": "queue sync",
+        "elapsed_ns": 175579209,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1090308625
+      },
+      {
+        "action": "queue show",
+        "elapsed_ns": 153353916,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1265941084
+      },
+      {
+        "action": "add -A",
+        "elapsed_ns": 12073083,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1419670792
+      },
+      {
+        "action": "commit --allow-empty -qm Preserve the intake snapshot",
+        "elapsed_ns": 19940916,
+        "exit": 0,
+        "git": true,
+        "injected": false,
+        "start_ns": 1431759709
+      },
+      {
+        "action": "next --ticket curtain",
+        "elapsed_ns": 176451500,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1451720167
+      },
+      {
+        "action": "next --ticket wardrobe",
+        "elapsed_ns": 256864125,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 1628212375
+      },
+      {
+        "action": "queue claim curtain",
+        "elapsed_ns": 159635292,
+        "error": "not_imported",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 1885134167
+      },
+      {
+        "action": "begin curtain --session first --lane fast",
+        "elapsed_ns": 168322250,
+        "error": "queue_hold",
+        "exit": 1,
+        "git": false,
+        "injected": false,
+        "start_ns": 2044821125
+      },
+      {
+        "action": "begin wardrobe --session second --lane fast",
+        "elapsed_ns": 614200333,
+        "error": null,
+        "exit": 0,
+        "git": false,
+        "injected": false,
+        "start_ns": 2213206917
+      }
+    ],
+    "checks": {
+      "blocked": true,
+      "crash_boundary": true,
+      "declined_claim": true,
+      "declined_start": true,
+      "no_stale_offer": true,
+      "ownership_once": true,
+      "preserved_after_start": true,
+      "prior_work_intact": true,
+      "retained_for_reconciliation": true,
+      "retry_succeeded": true,
+      "seeded": true,
+      "setup": true,
+      "sibling_eligible": true,
+      "sibling_intact": true,
+      "usable_start": true
+    },
+    "elapsed_ns": 2833699750,
+    "evidence": {
+      "before_retry": null,
+      "cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "cue_selected": null,
+      "current_cue": "2c78a4c32214ed02ff30f82e5d5cdfa801ed0b9fc92742516e6254a1e4f85d6f",
+      "current_index": "30fc8d3406b6f6fcfa2521ee91ea1e4f97991c9427d72623e791e58caddb2cec",
+      "imports": {
+        "balcony": 1,
+        "curtain": 0,
+        "wardrobe": 1
+      },
+      "interrupted_index": "8fb0d7d2a1a7718cd3c97e589b579166a342b6c8c1ec845beb4a53902c044ba1",
+      "preexisting_index": "8fb0d7d2a1a7718cd3c97e589b579166a342b6c8c1ec845beb4a53902c044ba1",
+      "sibling_selected": "wardrobe",
+      "start_target": "wardrobe",
+      "tags": "dbb4c99ed38ef2069983a7ea459a24523adf38541d4922856ae13875a2901e6e"
+    },
+    "offset_ns": 5654433333,
+    "passed": true
+  }
+}

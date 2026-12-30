@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from conftest import git
+from conftest import git, lock_examples
 
 
 def shipped(cli, project: Path, ticket: str, body: str, phase: str | None = "done") -> Path:
@@ -13,8 +13,7 @@ def shipped(cli, project: Path, ticket: str, body: str, phase: str | None = "don
     folder.mkdir(parents=True)
     (folder / "accept-case.sh").write_text(body, encoding="utf-8")
     (folder / "NO_REJECT.md").write_text("No input to refuse.\n", encoding="utf-8")
-    code, data, _ = cli(project, "freeze", ticket)
-    assert code == 0, data
+    lock_examples(project, ticket)
     if phase is not None:
         runs = project / ".factory" / "runs"
         runs.mkdir(parents=True, exist_ok=True)
@@ -52,11 +51,11 @@ def test_markdown_only_ticket_is_skipped_and_noted(cli, project):
     folder.mkdir(parents=True)
     (folder / "accept-prose.md").write_text("Prose only.\n", encoding="utf-8")
     (folder / "NO_REJECT.md").write_text("None.\n", encoding="utf-8")
-    assert cli(project, "freeze", "a")[0] == 0
+    lock_examples(project, "a")
     (project / ".factory" / "runs").mkdir(parents=True)
     (project / ".factory" / "runs" / "a.json").write_text(json.dumps({"phase": "done"}), encoding="utf-8")
     code, data, _ = cli(project, "regress")
-    assert (code, data["cases"], data["skipped"]) == (0, 0, 2)
+    assert (code, data["cases"], data["skipped"]) == (0, 0, 1)  # the example; NO_REJECT.md is none
     assert data["note"]
 
 

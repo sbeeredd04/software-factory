@@ -1,0 +1,542 @@
+[
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "design",
+    "arm": "control",
+    "case": "missing",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "design",
+    "arm": "control",
+    "case": "missing-refresh",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "refresh": "pass",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "control",
+    "case": "note",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "application": "design",
+    "arm": "control",
+    "case": "portable",
+    "execution": "unconfirmed",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "seal": "not_found",
+    "tests": 0
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "control",
+    "case": "replace",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [
+      "reports/low_stock.py:7"
+    ],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "control",
+    "case": "replace-refresh",
+    "execution": "owned",
+    "failures": [
+      "reports/low_stock.py:7"
+    ],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [
+      "reports/low_stock.py:7"
+    ],
+    "independent": true,
+    "merged": false,
+    "refresh": "fail",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "control",
+    "case": "reprove",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "control",
+    "case": "unchanged",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "hold",
+    "arm": "control",
+    "case": "missing",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "hold",
+    "arm": "control",
+    "case": "missing-refresh",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "refresh": "pass",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "control",
+    "case": "note",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "application": "hold",
+    "arm": "control",
+    "case": "portable",
+    "execution": "unconfirmed",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "seal": "not_found",
+    "tests": 0
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "control",
+    "case": "replace",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [
+      "crew/relief.py:21"
+    ],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "control",
+    "case": "replace-refresh",
+    "execution": "owned",
+    "failures": [
+      "crew/relief.py:21"
+    ],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [
+      "crew/relief.py:21"
+    ],
+    "independent": true,
+    "merged": false,
+    "refresh": "fail",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "control",
+    "case": "reprove",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "control",
+    "case": "unchanged",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "design",
+    "arm": "candidate",
+    "case": "missing",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "retry": "pass",
+    "seal": "unbound_verdict",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "design",
+    "arm": "candidate",
+    "case": "missing-refresh",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "refresh": "pass",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "candidate",
+    "case": "note",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "application": "design",
+    "arm": "candidate",
+    "case": "portable",
+    "execution": "unconfirmed",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "seal": "not_found",
+    "tests": 0
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "candidate",
+    "case": "replace",
+    "execution": "owned",
+    "failures": [
+      "reports/low_stock.py:7"
+    ],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [
+      "reports/low_stock.py:7"
+    ],
+    "independent": true,
+    "merged": false,
+    "retry": "fail",
+    "seal": "unbound_verdict",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "candidate",
+    "case": "replace-refresh",
+    "execution": "owned",
+    "failures": [
+      "reports/low_stock.py:7"
+    ],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [
+      "reports/low_stock.py:7"
+    ],
+    "independent": true,
+    "merged": false,
+    "refresh": "fail",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 4
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "candidate",
+    "case": "reprove",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [],
+    "application": "design",
+    "arm": "candidate",
+    "case": "unchanged",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "6d546aab255776d3f7ed94852f7bf05d0bf6ba9cb2e0dff0fca0d736fba8182f",
+    "head": "df15ea71779024a05bf0483792cee80a0dc9f545",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 6
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "missing",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "retry": "pass",
+    "seal": "unbound_verdict",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [
+      "I1"
+    ],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "missing-refresh",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": false,
+    "refresh": "pass",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "note",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "application": "hold",
+    "arm": "candidate",
+    "case": "portable",
+    "execution": "unconfirmed",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "seal": "not_found",
+    "tests": 0
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "replace",
+    "execution": "owned",
+    "failures": [
+      "crew/relief.py:21"
+    ],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [
+      "crew/relief.py:21"
+    ],
+    "independent": true,
+    "merged": false,
+    "retry": "fail",
+    "seal": "unbound_verdict",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "replace-refresh",
+    "execution": "owned",
+    "failures": [
+      "crew/relief.py:21"
+    ],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [
+      "crew/relief.py:21"
+    ],
+    "independent": true,
+    "merged": false,
+    "refresh": "fail",
+    "suggestion": "oldest workable run, in phase integrate; next: factory verify addition --session next",
+    "tests": 7
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "reprove",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  },
+  {
+    "advisory": [],
+    "application": "hold",
+    "arm": "candidate",
+    "case": "unchanged",
+    "execution": "owned",
+    "failures": [],
+    "fixture": "76c3a5b36e028e029c1b63968571704005a22b81569b0755c1de1f6e8c859598",
+    "head": "5ea65efe42b5a1968c981e770a840ee39e55e3d9",
+    "hits": [],
+    "independent": true,
+    "merged": true,
+    "seal": "done",
+    "suggestion": "oldest workable run, in phase integrate; next: factory land addition --session next",
+    "tests": 10
+  }
+]

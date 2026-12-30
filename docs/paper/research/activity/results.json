@@ -1,0 +1,90 @@
+{
+  "plan": {
+    "initial": "allow",
+    "no_change": "allow",
+    "unrelated_updates": [
+      "allow",
+      "allow",
+      "allow",
+      "allow",
+      "allow"
+    ],
+    "no_change_after_notes": "allow",
+    "timestamp_only": [
+      "allow",
+      "allow",
+      "allow",
+      "allow",
+      "allow"
+    ],
+    "final_no_change": "allow",
+    "stock_unchanged": true,
+    "phase_attempts_and_history_unchanged": true
+  },
+  "build": {
+    "initial": "block",
+    "no_change": "allow",
+    "unrelated_updates": [
+      "block",
+      "block",
+      "block",
+      "block",
+      "block"
+    ],
+    "no_change_after_notes": "allow",
+    "timestamp_only": [
+      "block",
+      "block",
+      "block",
+      "block",
+      "block"
+    ],
+    "final_no_change": "allow",
+    "stock_unchanged": true,
+    "phase_attempts_and_history_unchanged": true
+  },
+  "verify": {
+    "initial": "block",
+    "no_change": "allow",
+    "unrelated_updates": [
+      "block",
+      "block",
+      "block",
+      "block",
+      "block"
+    ],
+    "no_change_after_notes": "allow",
+    "timestamp_only": [
+      "block",
+      "block",
+      "block",
+      "block",
+      "block"
+    ],
+    "final_no_change": "allow",
+    "stock_unchanged": true,
+    "phase_attempts_and_history_unchanged": true
+  },
+  "parked": {
+    "initial": "allow",
+    "no_change": "allow",
+    "unrelated_updates": [
+      "allow",
+      "allow",
+      "allow",
+      "allow",
+      "allow"
+    ],
+    "no_change_after_notes": "allow",
+    "timestamp_only": [
+      "allow",
+      "allow",
+      "allow",
+      "allow",
+      "allow"
+    ],
+    "final_no_change": "allow",
+    "stock_unchanged": true,
+    "phase_attempts_and_history_unchanged": true
+  }
+}
