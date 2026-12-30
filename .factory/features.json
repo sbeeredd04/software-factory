@@ -101,16 +101,17 @@
         "plugins/factory/factory_cli/feature_select.py",
         "plugins/factory/factory_cli/features.py",
         "tests/test_feature_reach.py",
-        "tests/test_self_map.py"
+        "tests/test_self_map.py",
+        "tests/test_feature_batch.py"
       ],
       "history": [],
       "reads": [],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py tests/test_feature_batch.py"
       ],
       "title": "Select downstream checks and find overlapping work",
-      "updated": "2026-12-30T15:37:43Z",
+      "updated": "2026-12-30T17:44:41Z",
       "writes": [
         "feature.selection"
       ]
@@ -225,7 +226,8 @@
         "plugins/factory/skills/intake",
         "plugins/factory/skills/loop/references/plan.md",
         "tests/test_plan_approval.py",
-        "tests/test_tickets.py"
+        "tests/test_tickets.py",
+        "tests/test_approval_resume.py"
       ],
       "history": [],
       "reads": [
@@ -234,10 +236,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds tests/test_approval_resume.py"
       ],
       "title": "Plan work, freeze acceptance examples and check approval",
-      "updated": "2026-12-30T15:37:50Z",
+      "updated": "2026-12-30T17:49:14Z",
       "writes": [
         "examples.lock"
       ]
@@ -303,7 +305,9 @@
         "plugins/factory/factory_cli/trailers.py",
         "plugins/factory/factory_cli/unmerged.py",
         "tests/test_binding.py",
-        "tests/test_land.py"
+        "tests/test_land.py",
+        "tests/test_git_reads.py",
+        "tests/test_seal_report_reuse.py"
       ],
       "history": [],
       "reads": [
@@ -316,10 +320,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree tests/test_git_reads.py tests/test_seal_report_reuse.py"
       ],
       "title": "Bind a pass to the patch and check local integration",
-      "updated": "2026-12-30T15:34:16Z",
+      "updated": "2026-12-30T17:44:41Z",
       "writes": [
         "run.landed"
       ]
@@ -375,7 +379,8 @@
         "plugins/factory/factory_cli/remote.py",
         "plugins/factory/skills/stack",
         "tests/test_eval_stack_graders.py",
-        "tests/test_pr_tend.py"
+        "tests/test_pr_tend.py",
+        "tests/test_remote_freshness.py"
       ],
       "history": [],
       "reads": [
@@ -383,10 +388,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_eval_stack_graders.py tests/test_pr_tend.py::test_a_green_pull_request_at_merge_ready_stays_skipped"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_eval_stack_graders.py tests/test_pr_tend.py::test_a_green_pull_request_at_merge_ready_stays_skipped tests/test_remote_freshness.py"
       ],
       "title": "Stack branches and check remote pull request state",
-      "updated": "2026-12-30T15:34:16Z",
+      "updated": "2026-12-30T17:49:14Z",
       "writes": [
         "pr.state"
       ]

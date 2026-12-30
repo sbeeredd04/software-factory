@@ -376,6 +376,7 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str, session:
     if current == "integrate" and target == "report":
         assume.refuse_struck(record)
         if not landed(record):
+            binding.require_plan(ctx, record)
             binding.require_rules(ctx, ticket, binding.latest(record) or {})
     if current == "integrate" and target == "report" and not landed(record) and ending.merges(ctx, record):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "

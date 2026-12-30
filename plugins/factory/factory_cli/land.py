@@ -232,6 +232,7 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
     subject = f"Merge {plan['branch']} ({ticket}) into {plan['into']}"
     with intent.rule_lock(ctx):
         binding.require_rules(ctx, ticket, plan["binding"])
+        binding.require_plan(ctx, runs._require(ctx, ticket))
         committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)
     if committed.returncode != 0:
         _abort(target, check=False)

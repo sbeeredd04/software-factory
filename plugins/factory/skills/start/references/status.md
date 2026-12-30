@@ -3,14 +3,20 @@
 Read-only: never claim, advance or create runs. If the director then asks for work, go to
 step 1 of the skill with that ask, verbatim.
 
+Lead with the effect on the requested outcome and who can unblock it. If the director
+needs to act, ask the smallest question that changes the next action. Otherwise say no
+action is needed and name the next check. Separate a queued job, a failed check, a
+permission denial and a decision. If the queue gives no reason, say so. Give one
+evidence link when available. Keep the full inventory for a requested audit.
+
 For “what can I work on now?” start with `factory status --work --session <session>`.
 Keep a named goal with `--ticket <goal>`. Explain the goal, selected prerequisite, claim,
 checkout, last recorded check, blockers and next step. Stop there when that answers the request.
 Read a named assignment privately for its actual scope. Keep the original request out of a
 shared update. Reconcile jobs and evidence before resuming. A selection grants no permission.
 
-1. `factory status`: show its `state` as it is (`line` holds instructions for you).
-2. `factory run list`: one row per run: ticket, phase, tier, attempts of
+1. For general status use `factory status` and show its `state` as it is (`line` holds instructions for you).
+2. For a requested inventory use `factory run list`. Show each ticket, phase, tier, attempts of
    `budget.max_attempts`, branch. In shared updates say which tickets await a decision.
    Show the full `question` and any `plan_request.plan` only to the director in private.
 3. For one ticket, read `factory run show <id>` privately. Summarise recent events

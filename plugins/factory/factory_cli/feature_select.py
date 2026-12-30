@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from collections import defaultdict, deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
@@ -185,11 +185,31 @@ def judge_rerun(head: dict, before: dict) -> tuple[str, str]:
     return "fail", f"{state}, fails on the change: {head['detail']}"
 
 
-def _conflict(a: dict[str, Any], b: dict[str, Any]) -> dict[str, list[str]] | None:
-    files = sorted({x for x in a["files"] for y in b["files"] if overlaps(x, y)}
-                   | {y for x in a["files"] for y in b["files"] if overlaps(x, y)})
-    data = sorted({x for x in a["reads"] + a["writes"] for y in b["reads"] + b["writes"] if overlaps(x, y)})
-    return {"files": files, "data": data} if files or data else None
+def _conflict_rows(entries: list[dict], *, files: bool) -> Iterator[dict[int, set[str]]]:
+    """For each feature, report overlaps with later owners in the same namespace."""
+    owners = defaultdict(list)
+    declarations = []
+    for i, entry in enumerate(entries):
+        # As in pairwise comparison, leave the last entry's fields unread if it has no peers.
+        if i == len(entries) - 1 and not owners:
+            declarations.append([])
+            break
+        names = entry["files"] if files else entry["reads"] + entry["writes"]
+        declarations.append(names)
+        for name in names:
+            owners[name].append(i)
+    links = _link_index(sorted(owners))
+    for i, names in enumerate(declarations):
+        row = defaultdict(set)
+        for name in names:
+            for other in links(name):
+                for j in owners[other]:
+                    if j > i:
+                        row[j].add(name)
+                        # File conflicts list both declarations. Data lists only the first.
+                        if files:
+                            row[j].add(other)
+        yield row
 
 
 def parallel(feats: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -197,19 +217,24 @@ def parallel(feats: dict[str, dict[str, Any]]) -> dict[str, Any]:
     pending = sorted(f for f, e in feats.items() if e["status"] == "pending")
     busy = sorted(f for f, e in feats.items() if e["status"] == "in_progress")
     pool = busy + pending
-    conflicts, clash = [], {f: set() for f in pool}
-    for i, a in enumerate(pool):
-        for b in pool[i + 1:]:
-            shared = _conflict(feats[a], feats[b])
-            if shared:
-                conflicts.append({"a": a, "b": b, **shared})
-                clash[a].add(b)
-                clash[b].add(a)
-    free = [f for f in pending if not clash[f] & set(busy)]
-    group: list[str] = []
-    for f in free:
-        if not clash[f] & set(group):
-            group.append(f)
+    entries = [feats[f] for f in pool]
+    files = _conflict_rows(entries, files=True)
+    data = _conflict_rows(entries, files=False)
+    conflicts, free, group = [], [], []
+    blocked_by_busy, blocked_by_group = set(), set()
+    for i, (paths, names) in enumerate(zip(files, data, strict=True)):
+        later = paths.keys() | names.keys()
+        for j in sorted(later):
+            conflicts.append({"a": pool[i], "b": pool[j],
+                              "files": sorted(paths.get(j, ())), "data": sorted(names.get(j, ()))})
+        # All busy features and earlier group choices precede a pending candidate in pool order.
+        if i < len(busy):
+            blocked_by_busy.update(later)
+        elif i not in blocked_by_busy:
+            free.append(pool[i])
+            if i not in blocked_by_group:
+                group.append(pool[i])
+                blocked_by_group.update(later)
     unmapped = [f for f in pending if not (feats[f]["files"] or feats[f]["reads"] or feats[f]["writes"])]
     return {"pending": pending, "busy": busy, "conflicts": conflicts, "free": free,
             "group": group, "unmapped": unmapped}

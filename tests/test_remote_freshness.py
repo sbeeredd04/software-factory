@@ -166,3 +166,29 @@ def test_merge_readback_needs_the_bound_head(monkeypatch):
     old = {"state": "MERGED", "headRefOid": "other", "mergeCommit": {"oid": "old"}}
     monkeypatch.setattr(remote, "_gh", Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps(old), "")))
     assert remote._merge(CTX.project, 7, HEAD) == (False, None)
+
+
+@pytest.mark.parametrize("changed_before", ["push", "merge"])
+def test_stale_plan_stops_the_next_remote_action(gate, monkeypatch, changed_before):
+    remote.runs.load.return_value["approved_plan"] = {"plan": "Original"}
+    current = Mock(side_effect=[False] if changed_before == "push" else [True, False])
+    monkeypatch.setattr(remote.runs, "approved", current)
+    with pytest.raises(FactoryError) as error:
+        gate()
+    assert error.value.code == "unbound_verdict"
+    assert remote._push.called == (changed_before == "merge")
+    remote._merge.assert_not_called()
+    land._mark_landed.assert_not_called()
+
+
+def test_no_new_pr_if_scope_changes_during_the_push(gate, monkeypatch):
+    remote._listed.return_value = []
+    remote.runs.load.return_value["approved_plan"] = {"plan": "Original"}
+    monkeypatch.setattr(remote.runs, "approved", Mock(side_effect=[True, False]))
+    monkeypatch.setattr(remote, "_git", Mock(return_value=SimpleNamespace(stdout="Subject")))
+    monkeypatch.setattr(remote.say, "body", Mock(return_value="Approved before push"))
+    with pytest.raises(FactoryError) as error:
+        gate()
+    assert error.value.code == "unbound_verdict"
+    remote._push.assert_called_once()
+    remote._gh.assert_not_called()

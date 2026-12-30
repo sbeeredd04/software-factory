@@ -36,11 +36,11 @@ def _require_committed(ctx: Context, record: dict, session: str) -> None:
 
 def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
     """Which branch the work is on, and what else a merge of it brings."""
-    into, done = unmerged.shared(ctx), unmerged.work(ctx, record)
-    also = ", ".join(held["ticket"] + (" (given up)" if held.get("given_up") else "") for held in builds_on)
     if ending.spike(ctx, record["ticket"]):
         tried = unmerged.holds(ctx, str(record["base_sha"]), "HEAD")
         return " A spike ends with its decision." + ("" if tried else f" What it tried is on branch {record['branch']}, not merged.")
+    into, done = unmerged.shared(ctx), unmerged.work(ctx, record)
+    also = ", ".join(held["ticket"] + (" (given up)" if held.get("given_up") else "") for held in builds_on)
     if into and done and done["merged"]:  # merged between the pass and the seal
         return f" The work is on branch {record['branch']}, and {into[0]} holds it already" + (f"; not merged: {also}" if also else "") + "."
     return (f" The work is on branch {record['branch']}, not merged" + (f" into {into[0]}" if into else "")
@@ -48,7 +48,7 @@ def _where(ctx: Context, record: dict, builds_on: list[dict]) -> str:
 
 
 def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = False) -> dict:
-    into = unmerged.shared(ctx)
+    into = unmerged.shared(ctx) if step == ending.REMOTE and not lane else None
     untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
     summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
@@ -70,7 +70,7 @@ def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = Fa
         "overturned": assume.texts(record, "overturned"),
         "builds_on": builds_on,
         "head": unmerged._tip(ctx, "HEAD"),  # the commit that passed, whatever is committed on the branch later
-        "into": into[0] if into and step == ending.REMOTE and not lane else None,
+        "into": into[0] if into else None,
         "remote": remote,
         "summary": summary,
         "say": say.text(ctx, record, where.strip()),
@@ -119,13 +119,14 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     if step == ending.REMOTE:
         report["body"] = say.body(ctx, record, report["trailers"])
     runs.log_event(ctx, ticket, session, "report", _kept(report))
-    phase, only_here = "integrate", ending.only_here(ctx)
-    next_step = ending.advice(ctx, record, session) + (f"; {only_here}" if only_here else "")
     if step == ending.SEAL:
         runs.advance(ctx, ticket, "report", session, report["summary"], None)
         record = runs.advance(ctx, ticket, "done", session, "nothing to merge here", None)
         runs.release(ctx, ticket, session)
         phase, next_step = record["phase"], "run factory next"
+    else:
+        phase, only_here = "integrate", ending.only_here(ctx)
+        next_step = ending.advice(ctx, record, session) + (f"; {only_here}" if only_here else "")
     return {
         "ticket": ticket,
         "session": session,

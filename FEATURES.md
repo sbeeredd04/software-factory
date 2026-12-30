@@ -12,6 +12,8 @@ Look for `features` in `touched` and follow `reasons.review.via` back through `v
 without executing them. Repeat `--file` for another path or use `--base HEAD`
 to inspect working changes, including untracked files outside `.factory/`.
 
+Starting with a reviewed inventory? [Add the entries in one operation](docs/DEVELOPER.md#map-an-existing-application-in-one-operation) and preview which readers a change reaches.
+
 ## Where to look
 
 Use `feature show ID` for the source paths, inputs, outputs and focused check.

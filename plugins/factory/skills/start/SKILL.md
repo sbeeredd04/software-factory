@@ -99,8 +99,9 @@ commit. Run `factory verify <id> --session <session>` and read all JSON. Follow 
 - On park show the question and full `plan_request.plan` if any privately
   (`references/route.md`). Release with `factory run release <id> --session <session>`.
 
-Only verify's verdict counts. In one message give the change and how to see it in 1–3 lines, seal's
-`report.say` unchanged once, then unresolved director decisions. Omit extra lists, settled
+Only verify's verdict counts. Lead with any decision the director needs to make, or who
+can clear a blocker and what happens next. Give the change and how to see it in 1–3 lines.
+Include seal's `report.say` unchanged once. Omit extra lists, settled
 choices, unchanged details and factory records. If the director rejects a numbered line,
 even later, use `factory strike <id> <n> --session <session> <<'TEXT'`, the publishable
 replacement rule on the next line, then `TEXT`. Check `struck` matches the intended line.

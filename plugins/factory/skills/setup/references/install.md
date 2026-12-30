@@ -65,3 +65,10 @@ overrides for a person, so while they are uncommitted `factory begin` refuses
 - `git_failed`: a commit hook, a missing git identity, or a repository git does not work in, such
   as one of another user. Report its message.
 - `attended_only`: an unattended session cannot do this.
+
+## Existing feature inventory
+
+When asked to register a reviewed inventory, use `factory feature add-many --preview` with the JSON array on stdin.
+Check the paths, statuses and test commands against project evidence and the authorized scope. Apply the same input
+with `factory feature add-many` only for new features. For changes to existing entries use `factory feature update`.
+An unmapped reader needs investigation before parallel work. Ordinary setup needs no inventory.

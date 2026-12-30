@@ -36,9 +36,9 @@ def _tip(ctx: Context, ref: str) -> str | None:
     return _git(ctx, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip() or None
 
 
-def _names(ctx: Context) -> list[str]:
+def _names(ctx: Context, tips: setup_commit.Branches | None = None) -> list[str]:
     """The branches no run works on: the integration branch, then those the repository may start from."""
-    return list(dict.fromkeys(filter(None, (config.load(ctx)["run"].get("integration_branch"), *setup_commit.trunks(ctx)))))
+    return list(dict.fromkeys(filter(None, (config.load(ctx)["run"].get("integration_branch"), *setup_commit.trunks(ctx, tips)))))
 
 
 def checked_out(ctx: Context) -> str:
@@ -48,8 +48,11 @@ def checked_out(ctx: Context) -> str:
 
 def branch_tip(ctx: Context, branch: object) -> str | None:
     """The commit of a branch: here, else on the remote, from where begin brings it back."""
+    here = _tip(ctx, f"refs/heads/{branch}")
+    if here:
+        return here
     remote = setup_commit.remote(ctx)
-    return _tip(ctx, f"refs/heads/{branch}") or (_tip(ctx, f"refs/remotes/{remote}/{branch}") if remote else None)
+    return _tip(ctx, f"refs/remotes/{remote}/{branch}") if remote else None
 
 
 def require_branch(ctx: Context, record: dict) -> None:
@@ -95,8 +98,12 @@ def require_ticket(ctx: Context, ticket: str) -> None:
 def refresh(ctx: Context, *also: str) -> None:
     """What the remote's shared branches hold now, and the branches also named, best effort: without an answer the last
     fetch counts. One the server no longer has is forgotten here too, as git fetch --prune does."""
-    names, remote = [*_names(ctx), *also], setup_commit.remote(ctx)
-    answer = remote and setup_commit.from_remote(ctx, "ls-remote", remote, *(f"refs/heads/{name}" for name in names))
+    known = setup_commit.remotes(ctx)
+    remote = setup_commit.remote(ctx, known)
+    if not remote:
+        return
+    names = [*_names(ctx, setup_commit.branches(ctx, known)), *also]
+    answer = setup_commit.from_remote(ctx, "ls-remote", remote, *(f"refs/heads/{name}" for name in names))
     if answer is None:
         return
     there = [name for name in names if f"\trefs/heads/{name}\n" in answer]
@@ -136,17 +143,18 @@ def merged(ctx: Context, into: str, commit: str) -> bool:
                for at, tree in dict(line.split() for line in (tip, *since)).items())
 
 
-def shared(ctx: Context) -> tuple[str, str] | None:
+def shared(ctx: Context, tips: setup_commit.Branches | None = None) -> tuple[str, str] | None:
     """(name, tip) of the branch finished work goes into, here or on the remote, whichever is further: the integration branch,
     else the one the repository starts from. Once the remote has one of them, a branch that is only here does not count, since
     no pull request can go into it, unless the director's file names it. refresh() first for the server's own answer."""
-    here, there, _head = setup_commit.branches(ctx)
-    names = _names(ctx)
+    tips = tips or setup_commit.branches(ctx)
+    here, there, _head = tips
+    names = _names(ctx, tips)
     remote = any(name in there for name in names)
     for name in names:
         mine, theirs = here.get(name), there.get(name)
         if theirs or (mine and (not remote or name == _named(ctx))):
-            return name, theirs if theirs and (not mine or holds(ctx, theirs, mine)) else mine
+            return name, theirs if theirs and (not mine or mine == theirs or holds(ctx, theirs, mine)) else mine
     return None
 
 
@@ -206,13 +214,14 @@ def _passed(record: dict, here: dict[str, str]) -> str | None:
 def on(ctx: Context, ticket: str, branch: str | None) -> dict | None:
     """The latest run of another ticket on this branch; on a detached HEAD, the latest whose branch or verified work ends
     at the commit checked out. None when it is no other run's."""
-    here, at = setup_commit.branches(ctx)[0], _tip(ctx, "HEAD")
-
-    def there(record: dict) -> bool:
-        ends = (here.get(str(record.get("branch"))), _passed(record, here))
-        return record.get("branch") == branch if branch else bool(at) and at in ends
-
-    found = [record for record in runs.list_runs(ctx) if record.get("ticket") != ticket and there(record)]
+    others = [record for record in runs.list_runs(ctx) if record.get("ticket") != ticket]
+    if not others:
+        return None
+    if branch:
+        found = [record for record in others if record.get("branch") == branch]
+    else:
+        here, at = setup_commit.branches(ctx)[0], _tip(ctx, "HEAD")
+        found = [record for record in others if at and at in (here.get(str(record.get("branch"))), _passed(record, here))]
     return max(found, key=_begun, default=None)
 
 
@@ -241,34 +250,39 @@ def _left(ctx: Context, record: dict, here: dict[str, str], asking: object) -> s
 
 def _beyond(ctx: Context, commit: str, shas: set[str]) -> set[str]:
     """Those of the commits that hold commit, asked at once."""
+    if not shas:
+        return set()
     real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
     path = _git(ctx, "rev-list", "--ancestry-path", "--stdin", given="\n".join([*real, f"^{commit}"])) if real else None
     return real.intersection(path.stdout.split()) if path and path.returncode == 0 else set()
 
 
-def has(ctx: Context, into: str, commit: str) -> bool:
+def has(ctx: Context, into: str, commit: str, tips: setup_commit.Branches | None = None) -> bool:
     """Whether the shared branch holds the work of the run that passed at commit, asked here and nowhere else: merging
     that commit in changes nothing (merged), or the branch holds a later verified commit that contains it. The follow-up of
     a struck line and the next ask go on from a run's commit, so a squash of their branch carries later edits of the same
     files, and the older commit alone no longer merges clean."""
     if merged(ctx, into, commit):
         return True
-    here = setup_commit.branches(ctx)[0]
+    here = (tips or setup_commit.branches(ctx))[0]
     later = {_passed(record, here) for record in runs.list_runs(ctx)} - {commit, None}
     return any(merged(ctx, into, other) for other in _beyond(ctx, commit, later))
 
 
-def work(ctx: Context, record: dict | None, left: str | None = None) -> dict | None:
+def work(ctx: Context, record: dict | None, left: str | None = None, *, tips: setup_commit.Branches | None = None) -> dict | None:
     """Where the verified work of a run is: {ticket, commit, branch, worktree, merged}. commit is the one that passed,
     not what the branch points to now; worktree is the checkout that has the branch checked out, if one has; merged says
     that the shared branch holds the work (has). None for a run with no verified work, or whose commit git no longer has.
     left: the commit that a run which was given up left (_left); then the answer says given_up."""
-    commit = left or (_passed(record, setup_commit.branches(ctx)[0]) if record else None)
+    if not record:
+        return None
+    tips = tips or setup_commit.branches(ctx)
+    commit = left or _passed(record, tips[0])
     if not commit or not _tip(ctx, commit):
         return None
-    into, branch = shared(ctx), record.get("branch")
+    into, branch = shared(ctx, tips), record.get("branch")
     return {"ticket": record["ticket"], "commit": commit, "branch": branch, "worktree": _checkouts(ctx).get(str(branch)),
-            "merged": bool(into) and has(ctx, into[1], commit), **({"given_up": True} if left else {})}
+            "merged": bool(into) and has(ctx, into[1], commit, tips), **({"given_up": True} if left else {})}
 
 
 def follows(ctx: Context, ticket: str) -> dict | None:
@@ -298,9 +312,14 @@ def pushed(ctx: Context, ticket: str) -> tuple[str, str, dict] | None:
     """(branch, tip, {branch, commits}) when the branch a new run of ticket would get, factory/<id>, is only on the remote
     and holds commits the shared branch lacks: another checkout pushed work for this ticket. A second branch of that name,
     cut here, could never be pushed without force, so the run goes on from the remote's. commits counts what was there."""
-    name, remote, into = f"factory/{ticket}", setup_commit.remote(ctx), shared(ctx)
-    tip = None if _tip(ctx, f"refs/heads/{name}") else branch_tip(ctx, name)
-    if not tip or (into and holds(ctx, into[1], tip)):
+    name, remote = f"factory/{ticket}", setup_commit.remote(ctx)
+    if not remote or _tip(ctx, f"refs/heads/{name}"):
+        return None
+    tip = _tip(ctx, f"refs/remotes/{remote}/{name}")
+    if not tip:
+        return None
+    into = shared(ctx)
+    if into and holds(ctx, into[1], tip):
         return None
     count = _git(ctx, "rev-list", "--count", tip, *([f"^{into[1]}"] if into else [])).stdout.strip()
     return name, tip, {"branch": f"{remote}/{name}", "commits": int(count or 0)}
@@ -315,23 +334,28 @@ def begin_step(ctx: Context, ticket: str, session: str, branch: str | None = Non
 
 def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:
     """Those of the commits that commit holds, asked at once: a project has as many as it had runs."""
+    if not shas:
+        return set()
     real = set(_git(ctx, "rev-list", "--no-walk", "--ignore-missing", "--stdin", given="\n".join(shas)).stdout.split())
     beyond = _git(ctx, "rev-list", "--stdin", given="\n".join([*real, f"^{commit}"])) if real else None
     return real.difference(beyond.stdout.split()) if beyond and beyond.returncode == 0 else set()
 
 
-def _held(ctx: Context, ticket: str, commit: str, given_up: bool = False) -> list[dict]:
+def _held(ctx: Context, ticket: str, commit: str, given_up: bool = False, *, tips: setup_commit.Branches | None = None) -> list[dict]:
     """work() of the other tickets whose verified work commit holds and the shared branch does not, oldest first. With
     given_up, also what a run that was given up left there (_left): nobody answers for that work."""
     runs_ = sorted(runs.list_runs(ctx), key=_begun)
     others = [record for record in runs_ if record.get("ticket") != ticket]
-    here, mine = setup_commit.branches(ctx)[0], next((r.get("branch") for r in runs_ if r.get("ticket") == ticket), None)
+    if not others:
+        return []
+    tips = tips or setup_commit.branches(ctx)
+    here, mine = tips[0], next((r.get("branch") for r in runs_ if r.get("ticket") == ticket), None)
     left = {record["ticket"]: _left(ctx, record, here, mine) if given_up else None for record in others}
     passed = {record["ticket"]: _passed(record, here) or left[record["ticket"]] for record in others}
     inside = _within(ctx, commit, set(filter(None, passed.values())))
-    into = shared(ctx) if inside else None
+    into = shared(ctx, tips) if inside else None
     apart = inside - _within(ctx, into[1], inside) if into else inside  # less what the shared branch has as it is
-    found = [work(ctx, record, left[record["ticket"]]) for record in others if passed[record["ticket"]] in apart]
+    found = [work(ctx, record, left[record["ticket"]], tips=tips) for record in others if passed[record["ticket"]] in apart]
     return [where for where in found if where and not where["merged"]]
 
 
@@ -353,10 +377,10 @@ def _joined(ctx: Context, one: str, two: str) -> str:
     return two
 
 
-def _shared_refs(ctx: Context, mine: object) -> list[str]:
+def _shared_refs(ctx: Context, mine: object, remotes: list[str], tips: setup_commit.Branches) -> list[str]:
     """Every shared branch, here and on each remote: a fork takes work in from a remote that is not the one it pushes to."""
-    places = ("refs/heads", *(f"refs/remotes/{name}" for name in setup_commit.remotes(ctx)))
-    return [f"{place}/{name}" for name in _names(ctx) if name != mine for place in places]
+    places = ("refs/heads", *(f"refs/remotes/{name}" for name in remotes))
+    return [f"{place}/{name}" for name in _names(ctx, tips) if name != mine for place in places]
 
 
 def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
@@ -371,10 +395,13 @@ def own_start(ctx: Context, record: dict, tip: str | None = None) -> str:
     if tip is None and checked_out(ctx) != mine:
         return start
     tip = tip or "HEAD"
-    took = [_git(ctx, "merge-base", tip, ref).stdout.strip() for ref in _shared_refs(ctx, mine)]
-    took += [below["commit"] for below in _held(ctx, str(record.get("ticket")), tip) if below["branch"] != mine]
+    # Share this one reading of the branches only within this comparison. The checks can move them.
+    remotes = setup_commit.remotes(ctx)
+    tips = setup_commit.branches(ctx, remotes)
+    took = [_git(ctx, "merge-base", tip, ref).stdout.strip() for ref in _shared_refs(ctx, mine, remotes, tips)]
+    took += [below["commit"] for below in _held(ctx, str(record.get("ticket")), tip, tips=tips) if below["branch"] != mine]
     for taken in filter(None, took):
-        if not holds(ctx, start, taken):
+        if taken != start and not holds(ctx, start, taken):
             start = taken if holds(ctx, taken, start) else _joined(ctx, start, taken)
     return start
 
@@ -383,9 +410,13 @@ def require_own(ctx: Context, record: dict, changed: list[str], session: str) ->
     """Refuse to judge a run of which nothing is left to tell apart: a shared branch holds every commit of its branch, and
     the tree adds no change. Which of the two took the other's commits git does not record, and own_start reads it the
     strict way, as the run's branch taking them in, so none of them is the run's."""
+    if changed:
+        return
     mine, ticket = record.get("branch"), record.get("ticket")
-    where = next((ref for ref in _shared_refs(ctx, mine) if holds(ctx, ref, "HEAD")), None)
-    if changed or not where or holds(ctx, str(record.get("base_sha")), "HEAD"):
+    remotes = setup_commit.remotes(ctx)
+    refs = _shared_refs(ctx, mine, remotes, setup_commit.branches(ctx, remotes))
+    where = next((ref for ref in refs if holds(ctx, ref, "HEAD")), None)
+    if not where or holds(ctx, str(record.get("base_sha")), "HEAD"):
         return
     name = where.removeprefix("refs/heads/").removeprefix("refs/remotes/")
     at = next((commit for commit in reversed(bound(record)) if _tip(ctx, commit) and not holds(ctx, where, commit)), None)
@@ -433,8 +464,10 @@ def newest(ctx: Context, branch: str | None, head: str) -> str:
     them along."""
     remote = setup_commit.remote(ctx)
     there = _tip(ctx, f"refs/remotes/{remote}/{branch}") if remote and branch in _names(ctx) else None
+    if not there:
+        return head
     changed = _git(ctx, "status", "--porcelain", "--untracked-files=no", "--", ":/", ":(exclude).factory/intent",
                    *status_line.less(ctx.project, "HEAD")).stdout.strip()
-    if not there or changed or not holds(ctx, there, head):
+    if changed or not holds(ctx, there, head):
         return head
     return there

@@ -319,9 +319,13 @@ def _open(
     record = runs.load(ctx, ticket) or record
     approval = (
         record.get("tier") == "high"
+        and (record["phase"] in ("plan", "ground", "intake", "parked")
+             or (record["phase"] in ("build", "verify", "integrate") and bool(record.get("approved_plan"))))
         and not runs.approved(ctx, record)
-        and record["phase"] in ("plan", "ground", "intake", "parked")
     )
+    if approval and record["phase"] == "build":
+        record = runs.advance(ctx, ticket, "parked", session, "scope changed",
+                              "The approved scope changed. Which revised plan should be proposed?")
     result = {
         "lane": chosen,
         "phase": record["phase"],

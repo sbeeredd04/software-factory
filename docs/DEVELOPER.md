@@ -26,6 +26,29 @@ what must stay the same and how far it can go.
    “On preview-order, change item 2. Keep the original order for equal dates.” The agent can record
    the ruling and revisit the open ticket or create a follow-up for finished work. Recheck both outputs.
 
+## Map an existing application in one operation
+
+When the owner already has an inventory, review it once and use the batch command. Skip this step on projects that do not use a feature map. Use the live project as the source for paths and data names. Treat unknown ownership as a reason to check before running workers together.
+
+Here is an example of a project file named `inventory.json`.
+
+```json
+[
+  {"id": "summary", "title": "Daily summary", "files": ["src/summary.py"], "writes": ["day"]},
+  {"id": "export", "title": "Download summary", "files": ["src/export.py"], "reads": ["day"]}
+]
+```
+
+```sh
+sstack feature add-many --preview < inventory.json
+sstack feature add-many < inventory.json
+sstack feature affected --file src/summary.py
+```
+
+The preview lists the new IDs without writing the map. The last command should reach both entries through `day`. Each row needs an `id` and `title`. Optional text fields are `status`, `lane` and `ticket`. Lists of strings are `files`, `reads`, `writes` and `tests`. The default status is `pending`. Record a verified or shipped status only when there is evidence. Inspect every test command before importing it because later verification may run it. Never treat an imported command as permission to execute it.
+
+One invalid entry or duplicate ID rejects the entire batch. Resolve an existing ID with `sstack feature update`. Use `sstack feature show` to inspect the whole map in one read. Keep the reviewed inventory with the project if it is useful. The CLI owns the resulting map.
+
 ## Choose how much to record
 
 | What you need | What to ask for |
@@ -165,6 +188,8 @@ sstack run advance ID plan --session S
 sstack run advance ID build --session S \
   --detail 'Round seed orders to packs of five and test that watering keeps its order.'
 ```
+
+If the acceptance criteria change after the plan is approved, confirm the new scope and verify again. Even a passing test can describe an outdated requirement. Other authorized work can continue while this decision is open.
 
 The build detail must match `approved_plan.plan` exactly. A fast resume with
 `sstack begin ID --session S` uses that text automatically. Leave approval

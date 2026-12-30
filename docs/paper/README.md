@@ -1359,6 +1359,14 @@ One branch description appeared twice in each completion report. Computing it on
 
 [Repair study and replay](research/parcel/README.md) · [Kernel design and implementation tradeoffs](research/parcel/runtime.md) · [Original stage shares](research/switchboard/workflow/share.txt)
 
+### Is setup the same problem as delivery?
+
+A large inventory creates a different bottleneck. We started each project with 204 reviewed feature definitions. The previous interface needed one command per new entry. The new one validated a preview and applied the same input in one write. Both produced identical maps. In six blocks covering every order of three workflows, median paired speedup was 105.32× for recording the inventory and 15.81× for setup including the inventory. The setup commands alone changed little. A project without a large inventory should not expect this gain.
+
+On the mapped project an agent would next change a wholesale price rule while preserving public prices. We supplied the edit and checked both prices independently. Indexed conflict selection and fewer repeated Git reads helped the updated Python workflow finish delivery 1.31× as fast. The entire scripted transaction reached 4.84×. Replacing two reads with a native wrapper saved a further 1.15% of delivery time at the paired median. These timings exclude reasoning and review and precede a separate correction to high-risk approval after handoff.
+
+[Inventory and delivery measurements](research/sprint/README.md) · [Handoff regression](research/sprint/handoff.md)
+
 ### A one-hour pilot before a larger comparison
 
 Give two isolated workflows an hour each on the same repair shop. Match tools, randomize order and time developer attention and review. Supply a fixed policy after ten minutes. Save the commit at minute forty before revealing a change. Test the final commit on fresh and populated storage.

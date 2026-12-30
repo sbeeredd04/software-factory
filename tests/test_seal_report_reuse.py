@@ -25,6 +25,7 @@ class TestSealReport(TestCase):
         self.assertEqual(report["say"], "Checked: lint passes.")
         self.assertIsNone(report["into"])
         self.assertEqual(report["builds_on"], [])
+        self.refs.shared.assert_not_called()
         self.refs.held.assert_not_called()
         self.where.assert_not_called()
 
@@ -49,6 +50,13 @@ class TestSealReport(TestCase):
         self.assertEqual(report["say"], f"Checked: lint passes.\n{where}")
         self.assertIsNone(report["into"])
         self.refs.holds.assert_called_once_with(self.ctx, self.record["base_sha"], "HEAD")
+
+    def test_remote_report_keeps_the_target_for_a_spike(self):
+        self.spike.return_value = True
+        report = seal._report(self.ctx, self.record, ending.REMOTE, remote=True)
+        self.assertEqual(report["into"], "dev")
+        self.refs.shared.assert_called_once_with(self.ctx)
+        self.refs.work.assert_not_called()
 
     def test_a_merge_seen_on_the_next_read_changes_only_the_next_report(self):
         self.refs.work.side_effect = [{"merged": False}, {"merged": True}]

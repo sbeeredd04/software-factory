@@ -58,18 +58,21 @@ def remotes(ctx: Context) -> list[str]:
     return _git(ctx, "remote").stdout.split()
 
 
-def remote(ctx: Context) -> str | None:
+def remote(ctx: Context, known: list[str] | None = None) -> str | None:
     """The remote that finished work goes to: origin when there is one, else the only one there is. None without one, and
     with several of which none is origin, since nothing tells which."""
-    found = remotes(ctx)
+    found = remotes(ctx) if known is None else known
     return "origin" if "origin" in found else found[0] if len(found) == 1 else None
 
 
-def branches(ctx: Context) -> tuple[dict[str, str], dict[str, str], str]:
+Branches = tuple[dict[str, str], dict[str, str], str]
+
+
+def branches(ctx: Context, known: list[str] | None = None) -> Branches:
     """(the branches here, the remote's as last fetched, each with its tip, and the one the remote starts from). git leaves
     out a remote HEAD whose branch is gone, as it is after a rename on the server."""
     here, there, head = {}, {}, ""
-    name = remote(ctx)
+    name = remote(ctx, known)
     theirs = f"refs/remotes/{name}/"
     listed = _git(ctx, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", *([theirs] if name else []))
     for ref, tip, points_at in (line.split(" ") for line in listed.stdout.splitlines()):
@@ -82,13 +85,13 @@ def branches(ctx: Context) -> tuple[dict[str, str], dict[str, str], str]:
     return here, there, head
 
 
-def trunks(ctx: Context) -> list[str]:
+def trunks(ctx: Context, tips: Branches | None = None) -> list[str]:
     """The branches this repository may start from, the likeliest first: the one overrides.toml names, the one the remote
     starts from and the shipped default, as far as they exist here or on the remote; else main, master, the integration
     branch or the remote's only one. Never the one checked out, which may be a run's own. It asks no server, since the guard
     calls it. A main or master that the remote no longer has comes last: it is the old name of the trunk there."""
     own, run = config.overrides(ctx).get("run"), config.load(ctx)["run"]
-    here, there, head = branches(ctx)
+    here, there, head = tips or branches(ctx)
     recorded = own.get("default_branch") if isinstance(own, dict) else None
     found = [name for name in (recorded, head, run["default_branch"]) if name in here or name in there]
     usual = [name for name in ("main", "master", run.get("integration_branch")) if name in here or name in there]

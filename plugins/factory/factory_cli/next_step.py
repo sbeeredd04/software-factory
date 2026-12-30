@@ -70,6 +70,10 @@ def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
                 unmerged.begin_step(ctx, ticket, session, record.get("branch")), *later]
     if phase not in ("build", "verify", "integrate"):
         return [f"factory run show {ticket}", f"go on with phase {phase}", *later]
+    if record.get("approved_plan") and not here:
+        return ["check approval_required from begin on the run's branch before editing"]
+    if (phase == "build" or rework) and record.get("approved_plan") and not runs.approved(ctx, record):
+        return ["revisit the changed scope before editing", verify]
     if rework or phase == "verify":
         return rework or [verify]
     if phase == "build":

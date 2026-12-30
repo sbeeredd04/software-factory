@@ -8,6 +8,16 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.3] - 2026-12-30
+
+- Add a reviewed inventory of project features in one operation. Preview the IDs first. An invalid row leaves the entire map unchanged. [Setup example](docs/DEVELOPER.md#map-an-existing-application-in-one-operation).
+- Index file and data ownership when proposing parallel groups. Preserve ordering and conflict labels. Unknown coverage still needs a scope check.
+- Load only the command area in use. Reduce repeated Git queries during verification and completion, with a fresh reading for each new operation.
+- Keep approved principles active until an authorized replacement takes effect. Revalidate test requirements before reusing a pass. A pass without this evidence needs fresh verification.
+- Respect push decisions and refresh checks before integration. Check the verified revision and tree before advising shipment. Continue eligible work when a different pull request has exhausted its budget.
+- Check a prior high-risk approval again on handoff. A later scope correction can make a previous pass stale. Lead status answers with the blocker and who can act.
+- Keep the original request separate from a BMad story and document how to [repeat a project-specific application check](plugins/factory/references/app-check.md).
+
 ## [1.1.0-rc.2] - 2026-12-30
 
 - Start the `sstack` command in a single Python interpreter on supported versions. [Paired local measurements](docs/paper/research/startup/README.md) cover six commands and retain the interpreter fallback.

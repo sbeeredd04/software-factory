@@ -4,6 +4,7 @@ The [working paper](../README.md) combines analyses of saved trials, executable 
 
 ## Where should a worker spend the next minute?
 
+[Inventory and delivery](sprint/README.md) separates the cost of recording 204 features from the cost of a subsequent fix.
 [Parcel](parcel/README.md) studies whether an inline observation changes a repair and [which work takes time](parcel/runtime.md).
 [Compass](compass/README.md) compares a retry hint with ordinary guidance in twelve repairs.
 [Detours](detours/README.md) varies the cost of diagnosis under four simulated policies.

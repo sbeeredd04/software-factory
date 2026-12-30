@@ -123,14 +123,17 @@ def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
     push = authority.check(ctx, "push-feature")
     if not push["allowed"]:
         raise FactoryError("push_refused", f"Cannot push {plan['branch']}. {push['reason']}.")
+    binding.require_plan(ctx, record)
     _push(ctx, plan["branch"])
     known = next((entry for entry in found if entry.get("state") == "OPEN"), None)
     if known:
         return int(known["number"])
     subject = _git(lane, "log", "-1", "--format=%s", plan["head"]).stdout.strip()
+    body = say.body(ctx, record, plan["trailers"])
+    binding.require_plan(ctx, record)
     made = _gh(lane, "pr", "create", "--base", plan["into"], "--head", plan["branch"],
                "--title", f"{record['ticket']}: {subject}",
-               "--body", say.body(ctx, record, plan["trailers"]))
+               "--body", body)
     number = re.search(r"/pull/(\d+)", made.stdout)
     if made.returncode != 0 or not number:
         raise FactoryError("gh_failed", f"gh pr create failed: {_said(made)}")
@@ -360,6 +363,7 @@ def land(ctx: Context, ticket: str, session: str, report: dict | None = None) ->
             f"{why}; the claim is released: factory pr sync sees when it finishes, and factory next picks the run then"))
     merge = merged or tip
     if not external:
+        binding.require_plan(ctx, runs._require(ctx, ticket))
         binding.require_rules(ctx, ticket, plan["binding"])
         done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
         merge = oid or tip

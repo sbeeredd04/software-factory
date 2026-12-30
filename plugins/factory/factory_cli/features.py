@@ -8,11 +8,12 @@ in feature_select. The rule is docs/ARCHITECTURE.md AD-17.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 from typing import Any
 
-from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
+from factory_cli.common import Context, FactoryError, file_lock, given, is_text, now, read_json, write_json
 
 MAP_NAME = "features.json"
 SCHEMA = 1
@@ -90,26 +91,89 @@ def _check_status(status: str) -> str:
     return status
 
 
-def add(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
-    """Add a feature. Refuses an id already in the map."""
+def _entry(fid: str, fields: dict[str, Any]) -> dict[str, Any]:
     validate_id(fid)
     status = _check_status(fields.get("status") or "pending")
     if not (fields.get("title") or "").strip():
         raise FactoryError("invalid_feature", "a feature needs --title")
+    entry: dict[str, Any] = {"status": status, "history": []}
+    for key in TEXT_FIELDS:
+        if fields.get(key):
+            entry[key] = fields[key].strip()
+    for key in LIST_FIELDS:
+        entry[key] = _clean_list(fields.get(key)) or []
+    return entry
+
+
+def _check_new(feats: dict, entries: dict) -> None:
+    for fid in entries:
+        if fid in feats:
+            raise FactoryError("exists", f"feature {fid} is already in the map; use factory feature update")
+
+
+def _insert(ctx: Context, entries: dict[str, dict[str, Any]]) -> None:
     from factory_cli import intent
     with file_lock(_lock_path(ctx)), intent.rule_lock(ctx):
         feats = load(ctx) or {}
-        if fid in feats:
-            raise FactoryError("exists", f"feature {fid} is already in the map; use factory feature update")
-        entry: dict[str, Any] = {"status": status, "updated": now(), "history": []}
-        for key in TEXT_FIELDS:
-            if fields.get(key):
-                entry[key] = fields[key].strip()
-        for key in LIST_FIELDS:
-            entry[key] = _clean_list(fields.get(key)) or []
-        feats[fid] = entry
-        _save(ctx, feats)
+        _check_new(feats, entries)
+        timestamp = now()
+        for entry in entries.values():
+            entry["updated"] = timestamp
+        _save(ctx, {**feats, **entries})
+
+
+def add(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """Add a feature. Refuses an id already in the map."""
+    entry = _entry(fid, fields)
+    _insert(ctx, {fid: entry})
     return {"feature": {"id": fid, **entry}, "path": str(map_path(ctx))}
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise FactoryError("invalid_feature", "a feature repeats a field")
+    return row
+
+
+def _valid_field(value: Any) -> bool:
+    return isinstance(value, str) and is_text(value) and "\x00" not in value
+
+
+def _batch(text: str) -> dict[str, dict[str, Any]]:
+    try:
+        rows = json.loads(text, object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError) as exc:
+        raise FactoryError("invalid_feature", "expected a JSON array of features on standard input") from exc
+    if not isinstance(rows, list) or not rows:
+        raise FactoryError("invalid_feature", "expected at least one feature in an array")
+    entries = {}
+    for number, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or "id" not in row:
+            raise FactoryError("invalid_feature", f"row {number} needs an id and title")
+        for name, value in row.items():
+            if name in LIST_FIELDS:
+                valid = isinstance(value, list) and all(_valid_field(item) for item in value)
+            else:
+                valid = name in ("id", "status", *TEXT_FIELDS) and _valid_field(value)
+            if not valid:
+                raise FactoryError("invalid_feature", f"row {number} has an invalid field {name!a}")
+        if "status" in row:
+            _check_status(row["status"])
+        fid = row["id"]
+        if fid in entries:
+            raise FactoryError("exists", f"row {number} repeats feature {fid}")
+        entries[fid] = _entry(fid, row)
+    return entries
+
+
+def _cmd_add_many(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
+    entries = _batch(given())
+    if args.preview:
+        _check_new(load(ctx) or {}, entries)
+        return {"preview": True, "ids": list(entries)}
+    _insert(ctx, entries)
+    return {"added": list(entries), "path": str(map_path(ctx))}
 
 
 def update(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
@@ -203,12 +267,15 @@ def _entry_options(parser: argparse.ArgumentParser) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `feature add|update|show|affected|parallel`."""
+    """Add `feature add|add-many|update|show|affected|parallel`."""
     parser = sub.add_parser("feature", help="read and change the feature map (.factory/features.json)")
     feature_sub = parser.add_subparsers(dest="feature_command", required=True)
     add_p = feature_sub.add_parser("add", help="add a feature")
     _entry_options(add_p)
     add_p.set_defaults(func=_cmd_add)
+    many = feature_sub.add_parser("add-many", help="add a reviewed JSON array from stdin in one write")
+    many.add_argument("--preview", action="store_true", help="validate only and list ids")
+    many.set_defaults(func=_cmd_add_many)
     update_p = feature_sub.add_parser("update", help="checked status move; a list option replaces that list")
     _entry_options(update_p)
     update_p.set_defaults(func=_cmd_update)

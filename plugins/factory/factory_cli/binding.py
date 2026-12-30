@@ -142,6 +142,15 @@ def require_inputs(ctx: Context, ticket: str, checks: dict | None) -> None:
                            f"checks. Run factory verify {ticket} again")
 
 
+def require_plan(ctx: Context, record: dict) -> None:
+    """A local scope correction can invalidate approval without changing the patch."""
+    from factory_cli import runs
+
+    if record.get("approved_plan") and not runs.approved(ctx, record):
+        raise FactoryError("unbound_verdict", f"the approved scope for '{record['ticket']}' changed. "
+                           f"Run factory verify {record['ticket']} again to revisit approval")
+
+
 def require_rules(ctx: Context, ticket: str, bound: dict) -> None:
     """Check coverage against shared state, without running any project command."""
     from factory_cli import principle_checks
@@ -167,6 +176,7 @@ def check(ctx: Context, record: dict, head: str | None = None, less: Sequence[st
         raise FactoryError("unbound_verdict", f"the examples of '{ticket}' were frozen after its last pass, so that pass was "
                            f"not judged by them; run factory verify {ticket} again")
     if not already_merged:  # Recording a completed merge still requires the exact patch and lock.
+        require_plan(ctx, record)
         require_rules(ctx, ticket, bound)
     now = bind(ctx.project, str(record["base_sha"]), head, less)
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):

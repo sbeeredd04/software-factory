@@ -523,6 +523,14 @@ in two sstack windows prevents a speed comparison.
   removed 21 Git calls each and preserved complete reports. Avoid caching across changes
   to authority, evidence or Git state. [Measure the work](paper/research/parcel/runtime.md)
   before considering a larger runtime migration.
+- **Measured · Setup versus repeat use.** [Six matched blocks](paper/research/sprint/README.md)
+  reached a 15.81× speedup on setup with a 204-feature inventory and 1.31× on the following
+  delivery. Keep the latter separate. Prebuilt native reads reduced paired delivery time
+  by another 1.15%. The Rust component remains experimental.
+- **Local candidate · Changed scope.** The [handoff trial](paper/research/sprint/handoff.md)
+  reproduced continued editing and a stale completion after a scope correction. Recheck
+  the approved scope at the next decision. Keep receipts for completed effects distinct
+  from permission to perform new ones. Human interpretation remains unmeasured.
 - **Next · Coverage and verification.** Show unmatched paths, selected features without tests
   and unresolved dependencies before proposing parallel work. Offer to record a reusable,
   project-specific verification procedure from a demonstrated action, expected output,
