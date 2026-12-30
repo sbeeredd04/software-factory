@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -53,6 +55,40 @@ def test_an_example_that_could_never_pass_verify_is_not_frozen(cli, shop: Path, 
     draft(shop, {name: text, "accept-good.sh": RED})
     said = refusal(cli, shop)
     assert f"{name} {why}" in said and "accept-good.sh" not in said
+
+
+def test_unittest_cannot_import_the_hidden_ticket_path(cli, shop: Path):
+    body = """import unittest
+import price
+
+class Price(unittest.TestCase):
+    def test_price(self):
+        self.assertEqual(price.price(2), 210)
+"""
+    draft(shop, {"accept-a.py": f"# run: python3 -m unittest {HERE}/accept-a.py\n" + body})
+    assert "# at:" in refusal(cli, shop)
+    write(shop, {f"{HERE}/accept-a.py": "# run: python3 -m unittest test_price_case.py\n# at: test_price_case.py\n" + body})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0, data
+    assert "200 != 210" in data["fails_today"]["examples/accept-a.py"]
+    assert not (shop / "test_price_case.py").exists()
+
+
+def test_unittest_hidden_path_in_linked_worktree(cli, shop: Path):
+    body = f"# run: python3 -B -m unittest ./{HERE}/accept-a.py\nimport unittest\n"
+    draft(shop, {"accept-a.py": body})
+    lane = shop.parent / "side"
+    git(shop, "worktree", "add", "-q", "-b", "factory/t1", str(lane))
+    assert "# at:" in refusal(cli, lane)
+    assert not (shop / ".factory/tickets/t1/examples.lock").exists()
+
+
+def test_empty_module_error_in_product_code_is_not_a_runner_diagnosis(cli, shop: Path):
+    body = f"# run: python3 {HERE}/accept-a.py\nraise ValueError('Empty module name')\n"
+    draft(shop, {"accept-a.py": body})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0, data
+    assert "Empty module name" in data["fails_today"]["examples/accept-a.py"]
 
 
 def test_an_example_that_writes_beside_itself_is_not_frozen(cli, shop: Path):
@@ -274,3 +310,49 @@ def test_a_refactoring_is_held_by_an_example_that_passes_before_and_after(cli, s
     assert data["verdict"] == "pass", data["brief"]
     summary = cli(shop, "seal", "t1", "--session", "s")[1]["report"]["summary"]
     assert "Said to keep the behaviour: 1. nobody notices a difference" in summary
+
+
+def test_before_build_records_base_and_lock(cli, shop: Path):
+    draft(shop, {"accept-a.sh": RED})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "fast")[0] == 0
+    code, data = cli(shop, "freeze", "t1", "--before-build")[:2]
+    assert code == 0, data
+    lock = (shop / ".factory/tickets/t1/examples.lock").read_bytes()
+    assert data["baseline"] == {"base_sha": git(shop, "rev-parse", "HEAD"), "lock": hashlib.sha256(lock).hexdigest()}
+    assert data["fails_today"]["examples/accept-a.sh"]
+    record = json.loads((shop / ".factory/runs/t1.json").read_text())
+    assert record["history"][-1]["detail"] == data["baseline"]
+
+
+@pytest.mark.parametrize("mode", ["edited", "staged", "index_only", "untracked", "committed", "wrong_branch", "no_run"])
+def test_before_build_refuses_mixed_work_without_discarding_it(cli, shop: Path, mode: str):
+    draft(shop, {"accept-a.sh": RED})
+    if mode != "no_run":
+        assert cli(shop, "begin", "t1", "--session", "s", "--lane", "fast")[0] == 0
+    path = shop / "price.py"
+    if mode == "wrong_branch":
+        git(shop, "switch", "-qc", "elsewhere")
+    elif mode == "committed":
+        write(shop, {"price.py": "new = True\n"})
+    elif mode == "untracked":
+        path = shop / "extra.py"
+        path.write_text("changed = True\n")
+    elif mode != "no_run":
+        path.write_text("changed = True\n")
+        if mode in ("staged", "index_only"):
+            git(shop, "add", "price.py")
+        if mode == "index_only":
+            path.write_text(git(shop, "show", "HEAD:price.py") + "\n")
+    before = path.read_bytes(), git(shop, "diff", "--cached")
+    code, data = cli(shop, "freeze", "t1", "--before-build")[:2]
+    assert code == 1 and data["error"]["code"] == "baseline_changed", data
+    assert not (shop / ".factory/tickets/t1/examples.lock").exists()
+    assert (path.read_bytes(), git(shop, "diff", "--cached")) == before
+
+
+def test_before_build_checks_again_after_example_execution(cli, shop: Path):
+    draft(shop, {"accept-a.sh": "# run: echo changed > price.py && git add price.py && exit 1\n"})
+    assert cli(shop, "begin", "t1", "--session", "s", "--lane", "fast")[0] == 0
+    code, data = cli(shop, "freeze", "t1", "--before-build")[:2]
+    assert code == 1 and data["error"]["code"] == "baseline_changed", data
+    assert not (shop / ".factory/tickets/t1/examples.lock").exists()

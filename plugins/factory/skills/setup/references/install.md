@@ -1,6 +1,11 @@
 # Install
 
-`factory setup` is idempotent; it only adds what is missing:
+Inspect `factory status --files` after setup to locate live records and identify Git exposure.
+Tell the director about untracked host entries and unexpected runtime files in Git.
+On older installations setup can stage removal of tracked runs while leaving them on disk.
+Review `git diff --cached --name-status` before any commit.
+
+Setup maintains the following project files.
 
 - `.factory/` with `intent/`, `tickets/`, `runs/`, `cache/`, an empty
   `intent/log.jsonl`, a `.gitignore` (run records and locks, cache, autopilot's state; reruns

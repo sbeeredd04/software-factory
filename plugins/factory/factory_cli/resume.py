@@ -27,7 +27,7 @@ import subprocess
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import claims, continuation, next_step, project, runs, secret_paths, unmerged, untracked
+from factory_cli import claims, continuation, focus, next_step, project, runs, secret_paths, unmerged, untracked
 from factory_cli.common import Context, FactoryError, event_text, git_names
 
 
@@ -69,9 +69,12 @@ def note(ctx: Context, record: dict, host: str | None = None, own: bool = True) 
     step = next_step.step(ctx, record, host, host)
     if not own:
         step = f"only if this session is to go on with it, {step}"
+    hint = ""
+    if (ctx.state / "cache" / "assignments" / f"{ticket}.json").is_file():
+        hint = f" Review sstack assignment {ticket} for the remaining work and protected outcomes."
     return (f"{'Resume' if own else 'Open'} run {ticket}: phase {record['phase']}, branch {record.get('branch')}, attempts "
             f"{record.get('attempts', 0)}/{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
-            f"claim {claim}; next: {step}.")
+            f"claim {claim}; next: {step}." + runs.job_note(record) + hint)
 
 
 def notes(ctx: Context, host: str, cwd: str | None) -> str:
@@ -79,9 +82,29 @@ def notes(ctx: Context, host: str, cwd: str | None) -> str:
     /clear or a later start nothing tells whether that is its own."""
     found = [record for record, _lane in mine(ctx, host, cwd, bool(host) and project.unattended(ctx, host))]
     known, here = [record["ticket"] for record in found], None if ctx.lane else unmerged.checked_out(ctx)
-    said = [note(continuation.where(ctx, record, cwd), record, host or None) for record in found]
-    said += [note(ctx, record, host or None, own=False) for record in runs.list_runs(ctx)
-             if here and record.get("branch") == here and record.get("phase") in continuation.OPEN and record["ticket"] not in known]
+    from factory_cli import next as next_mod
+
+    try:
+        target = focus.read(ctx, host)
+        allowed = next_mod.focused_tickets(ctx, target) if target else None
+    except (FactoryError, OSError, ValueError):
+        return "Session focus is unreadable. Recover the assignment before selecting more work."
+    found += [record for record in runs.list_runs(ctx)
+              if here and record.get("branch") == here and record.get("phase") in continuation.OPEN and record["ticket"] not in known]
+    said = []
+    for record in found:
+        if allowed is not None and record["ticket"] not in allowed:
+            said.append(f"Outside this assignment, preserve run {record['ticket']} for handoff.")
+            continue
+        if allowed is not None and allowed[record["ticket"]] != []:
+            said.append(f"Run {record['ticket']} has unresolved prerequisites. Check the focused queue."
+                        + runs.job_note(record))
+            continue
+        own = record["ticket"] in known
+        said.append(note(continuation.where(ctx, record, cwd) if own else ctx, record, host or None, own=own))
+    if target:
+        said.append(f"Stay on goal {target} and its unfinished prerequisites. Run factory next --ticket {target} "
+                    "--session <session>. If none is ready, report the reason and stop.")
     return " ".join(said)
 
 

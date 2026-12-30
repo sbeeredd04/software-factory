@@ -5,6 +5,10 @@ run, a ticket that may be finished, or a story from BMad.
 
 ## Which ticket
 
+A one-ticket request stays in force through "keep going", retries, handoffs and suggestions
+from a hook until the director changes it or opens the backlog. Follow the one-ticket rule
+below first. If the ID is lost, recover it from the assignment or ask before choosing work.
+
 1. A ticket id in the ask, a folder below `.factory/tickets/`: use it. A BMad story, named or "the next
    story", in a project with a `_bmad/` or `_bmad-output/` folder: `../../intake/references/bmad.md`, its first section.
 2. None: Glob `.factory/tickets/*/ticket.md` and run `factory run list`; match only a plain
@@ -13,13 +17,37 @@ run, a ticket that may be finished, or a story from BMad.
    `ticket`; `null`: report its `reason`, do what an `offer` beside it says, and stop.
 4. Otherwise a new slug.
 
+## A brief without a local ticket
+
+For a named handoff in a fresh clone, inspect `factory assignment <goal> --session <session>`
+before setting focus. With a portable brief but no local ticket or run, follow
+[resume with a brief only](../../../references/assignment.md#resume-with-a-brief-only).
+Keep the requested goal fixed. Set focus once that ticket exists locally.
+
+## One ticket only
+
+If the director says to stay on one existing ticket, keep its ID as `<goal>` until they change
+it. Set `factory focus --ticket <goal> --session <session>`. On resume inspect
+`factory focus --session <session>`. If the director names a new goal, reconcile open
+claims and set that goal explicitly. Handle an answer to a parked question first as below. Before starting work, use
+`factory next --session <session> --ticket <goal>`. For an existing local ticket without a run, begin with its own ID and no
+`--ask`. For an existing run follow its `reason` and resume its phase. Keep the goal and the original acceptance check with the handoff.
+For a null ticket report the reason and stop. If the director asks to work through the backlog,
+run `factory focus --clear --session <session>` before using the ordinary queue.
+An individual `next --ticket` call never changes the saved target.
+
 ## A run that already exists
 
 `factory run show <id>` (`not_found` is normal: begin creates the run).
 
-- **Parked**: show its `question`. Answered: `factory run advance <id> ground --session
-  <session> --answer "<their answer>"`, then begin again. Unanswered: report it and stop.
+- **Parked**: show its `question`. With an answer, claim the run again before advancing it.
+  Follow `../../loop/references/ground.md` steps 3 and 6 for the answer and retry budget.
+  Without an answer report the question and stop.
 - **Done or closed**: more work is a new ticket with a new slug, except "fix CI on X" or
   "address review comments on X / PR #n", which go to `factory:loop` whatever the phase.
 - **Verify returns `mismatch`**: someone changed frozen examples. Report the paths and stop;
   changing an example after freeze takes a new intent entry.
+
+## Continuity
+
+For external jobs, handoffs or unrelated findings follow the [continuity guide](../../loop/references/continuity.md).

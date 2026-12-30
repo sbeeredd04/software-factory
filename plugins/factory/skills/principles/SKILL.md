@@ -33,9 +33,11 @@ capture was skipped because the run is unattended, and stop.
    which to keep, reword or drop. Record nothing before the answer.
 5. Record per `references/recording.md`: append approved, supersede changed or retired,
    resolve answered pending entries.
-6. Run `factory intent render`.
+6. Run `factory intent render` and `factory principle show`. For each changed rule, check
+   whether a proven check still covers it. Follow the guidance in `references/recording.md`.
 
 ## Report
 
 Entry ids added, ids they supersede, any conflict still pending with its question, and the new
-intent version.
+intent version. For each coverage gap, name the former and current ids, what the checks
+no longer protect and the next step for the new rule.

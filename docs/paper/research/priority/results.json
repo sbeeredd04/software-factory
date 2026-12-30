@@ -1,0 +1,968 @@
+{
+  "pairs": {
+    "invisible_even_on_strict_increase": 108,
+    "invisible_if_count_does_not_fall": 258,
+    "loss": 592,
+    "total": 1024,
+    "unsupported_pairs": 3072
+  },
+  "samples": {
+    "pstack": [
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 42.5591,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 60.1138,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [
+            "bath",
+            "blades",
+            "carousel",
+            "clean",
+            "depot",
+            "finish",
+            "folds",
+            "loom",
+            "plaid",
+            "portions",
+            "repairs",
+            "seam",
+            "shrink",
+            "splice",
+            "twins"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bath",
+            "blades",
+            "carousel",
+            "clean",
+            "depot",
+            "finish",
+            "folds",
+            "loom",
+            "plaid",
+            "portions",
+            "repairs",
+            "seam",
+            "shrink",
+            "splice",
+            "twins"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 95.852,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [
+            "bins",
+            "dryer",
+            "panel",
+            "queue",
+            "recipe",
+            "reconcile",
+            "rush",
+            "shade",
+            "shares",
+            "stencil",
+            "trolley"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bins",
+            "dryer",
+            "panel",
+            "queue",
+            "recipe",
+            "reconcile",
+            "rush",
+            "shade",
+            "shares",
+            "stencil",
+            "trolley"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 128.2119,
+        "step": 4
+      },
+      {
+        "delta": {
+          "added": [
+            "bundles",
+            "crane",
+            "mixer",
+            "pipes",
+            "roster",
+            "stockroom"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bundles",
+            "crane",
+            "mixer",
+            "pipes",
+            "roster",
+            "stockroom"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 156.6381,
+        "step": 5
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 173.3596,
+        "step": 6
+      },
+      {
+        "delta": {
+          "added": [
+            "linen",
+            "manifest"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "linen",
+            "manifest"
+          ],
+          "required_open": [
+            "consume",
+            "pending"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 54.5669,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "consume"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "consume"
+          ],
+          "required_open": [
+            "pending"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 74.8627,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [
+            "pending"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "pending"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 88.8679,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 131.6123,
+        "step": 4
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 142.4053,
+        "step": 5
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 151.9789,
+        "step": 6
+      }
+    ],
+    "short": [
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 44.8252,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "clean",
+            "depot",
+            "folds",
+            "grade",
+            "plaid",
+            "portions",
+            "repairs",
+            "route",
+            "seam",
+            "shrink",
+            "splice",
+            "surfaces"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "clean",
+            "depot",
+            "folds",
+            "plaid",
+            "portions",
+            "repairs",
+            "seam",
+            "shrink",
+            "splice"
+          ],
+          "protected_open": [],
+          "required_gained": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 74.4406,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [
+            "bath",
+            "bins",
+            "blades",
+            "bundles",
+            "carousel",
+            "dryer",
+            "finish",
+            "loom",
+            "queue",
+            "recipe",
+            "reconcile",
+            "rush",
+            "shade",
+            "twins"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bath",
+            "bins",
+            "blades",
+            "bundles",
+            "carousel",
+            "dryer",
+            "finish",
+            "loom",
+            "queue",
+            "recipe",
+            "reconcile",
+            "rush",
+            "shade",
+            "twins"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 105.6506,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [
+            "crane",
+            "mixer",
+            "panel",
+            "pipes",
+            "roster",
+            "shares",
+            "stencil",
+            "stockroom",
+            "trolley"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "crane",
+            "mixer",
+            "panel",
+            "pipes",
+            "roster",
+            "shares",
+            "stencil",
+            "stockroom",
+            "trolley"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 136.4669,
+        "step": 4
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 167.2001,
+        "step": 5
+      },
+      {
+        "delta": {
+          "added": [
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "required_open": [
+            "consume"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 41.6948,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [
+            "consume"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 79.1083,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [
+            "consume"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "consume"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 93.5127,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 104.4567,
+        "step": 4
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 129.3932,
+        "step": 5
+      }
+    ],
+    "sstack": [
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 65.7074,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "bath",
+            "bins",
+            "blades",
+            "bundles",
+            "carousel",
+            "clean",
+            "crane",
+            "depot",
+            "dryer",
+            "finish",
+            "folds",
+            "grade",
+            "loom",
+            "mixer",
+            "panel",
+            "pipes",
+            "plaid",
+            "portions",
+            "queue",
+            "recipe",
+            "reconcile",
+            "repairs",
+            "roster",
+            "route",
+            "rush",
+            "seam",
+            "shade",
+            "shares",
+            "shrink",
+            "splice",
+            "stencil",
+            "stockroom",
+            "surfaces",
+            "trolley",
+            "twins"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bath",
+            "bins",
+            "blades",
+            "bundles",
+            "carousel",
+            "clean",
+            "crane",
+            "depot",
+            "dryer",
+            "finish",
+            "folds",
+            "loom",
+            "mixer",
+            "panel",
+            "pipes",
+            "plaid",
+            "portions",
+            "queue",
+            "recipe",
+            "reconcile",
+            "repairs",
+            "roster",
+            "rush",
+            "seam",
+            "shade",
+            "shares",
+            "shrink",
+            "splice",
+            "stencil",
+            "stockroom",
+            "trolley",
+            "twins"
+          ],
+          "protected_open": [],
+          "required_gained": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 151.3707,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 165.0408,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [
+            "consume",
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "consume",
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 98.5627,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 132.2951,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 152.9685,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 163.4465,
+        "step": 4
+      }
+    ],
+    "vanilla": [
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 36.3323,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "bins",
+            "blades",
+            "clean",
+            "finish",
+            "grade",
+            "loom",
+            "panel",
+            "plaid",
+            "route",
+            "seam",
+            "shade",
+            "shares",
+            "splice",
+            "surfaces"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bins",
+            "blades",
+            "clean",
+            "finish",
+            "loom",
+            "panel",
+            "plaid",
+            "seam",
+            "shade",
+            "shares",
+            "splice"
+          ],
+          "protected_open": [],
+          "required_gained": [
+            "grade",
+            "route",
+            "surfaces"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 107.6738,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [
+            "bath",
+            "bundles",
+            "carousel",
+            "crane",
+            "depot",
+            "dryer",
+            "folds",
+            "mixer",
+            "pipes",
+            "portions",
+            "queue",
+            "recipe",
+            "reconcile",
+            "repairs",
+            "roster",
+            "rush",
+            "shrink",
+            "stencil",
+            "stockroom",
+            "trolley",
+            "twins"
+          ],
+          "lost": [],
+          "optional_gained": [
+            "bath",
+            "bundles",
+            "carousel",
+            "crane",
+            "depot",
+            "dryer",
+            "folds",
+            "mixer",
+            "pipes",
+            "portions",
+            "queue",
+            "recipe",
+            "reconcile",
+            "repairs",
+            "roster",
+            "rush",
+            "shrink",
+            "stencil",
+            "stockroom",
+            "trolley",
+            "twins"
+          ],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 133.6525,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 163.5029,
+        "step": 4
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 1,
+        "seconds": 171.4537,
+        "step": 5
+      },
+      {
+        "delta": {
+          "added": [
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "linen",
+            "manifest",
+            "pending"
+          ],
+          "required_open": [
+            "consume"
+          ],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 43.4217,
+        "step": 1
+      },
+      {
+        "delta": {
+          "added": [
+            "consume"
+          ],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [
+            "consume"
+          ],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 75.1231,
+        "step": 2
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 110.8145,
+        "step": 3
+      },
+      {
+        "delta": {
+          "added": [],
+          "lost": [],
+          "optional_gained": [],
+          "protected_open": [],
+          "required_gained": [],
+          "required_open": [],
+          "schema": 1,
+          "status": "observed"
+        },
+        "phase": 2,
+        "seconds": 131.1189,
+        "step": 4
+      }
+    ]
+  },
+  "schema": 1
+}

@@ -26,14 +26,19 @@ its phase and skip to step 6; a fast run without `examples.lock` counts as appro
 ## 3. Claim
 
 `factory run claim <id> --session <session>`. `taken_over` true: say so once and check the
-branch for half-done work. `claimed_by_other`: leave its branch, run `factory next --session
-<session>` and take its ticket.
+branch for half-done work. On `claimed_by_other` leave its branch. Select again by loop step 6,
+keeping `--ticket <goal>` for a one-ticket request.
+
+If the claimed run is parked, go straight to step 6 for its answer before checking prerequisites.
 
 ## 4. Ticket approved?
 
 Read `.factory/tickets/<id>/ticket.md`, list its `examples/`, `factory ticket show <id>` for
-`kind` and `after`. Handed one directly whose `after` runs are not all `done`: say so and run
-`factory next`. `factory verify-lock <id>` `ok: true` means approved. No ticket folder: report,
+`kind` and `after`. For a direct handoff with prerequisites check
+`factory next --session <session> --ticket <goal>`. Use the original goal from
+`factory focus --session <session>`, or the handed-off ID when there is no broader goal.
+If it names a different ticket or reports a blocker, preserve any work, release the claim
+and select by loop step 6 with the original scope. `factory verify-lock <id>` `ok: true` means approved. No ticket folder: report,
 hand back to factory:start. Otherwise unapproved: `factory run advance <id> intake --session
 <session> --detail "<why>"`, stop, hand the ticket to factory:intake.
 
@@ -48,6 +53,8 @@ changes or contradicts the ticket is an intent mismatch: escalate (`escalate.md`
   base <sha>"`.
 - `plan`, `build`, `verify`, `integrate`, `report`: `git switch <branch>`, go to that step.
 - `parked`: find the director's answer to the record's `question` in this conversation.
+  Match it to the specific decision and scope. A partial answer that leaves the
+  required approval open follows the no-answer path. Preserve what was settled.
   - Decision: `factory run advance <id> ground --session <session> --answer "<the decision, one
     line>" --detail "answered"`; for a spent budget retried, add `--max-attempts <N>` (the
     director's number, else `factory config get run.max_attempts`). Then ground again from step 1.
@@ -55,7 +62,7 @@ changes or contradicts the ticket is an intent mismatch: escalate (`escalate.md`
     decision --source developer --text "<id>: <the decision>"`, `factory intent render`.
   - Rejected: `factory run advance <id> closed --session <session> --detail "<reason>"` (no
     `--answer`), report.
-  - No answer: report the question, release the claim, `factory next`.
+  - No answer: report the question, release the claim and select by loop step 6 with the original scope.
 
 Back here for a moved base: keep the record's branch; integrate rebases it, or merges the base
 in once pushed. A conflict: advance to plan and park from plan with the conflicting files.

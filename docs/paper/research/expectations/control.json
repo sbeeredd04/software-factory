@@ -1,0 +1,88 @@
+{
+  "controls": [
+    {
+      "added": [],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "A"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "inconclusive"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "A",
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "inconclusive"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "inconclusive"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [],
+      "changed": [
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "fail"
+      },
+      "phase": "build",
+      "verdict": "fail"
+    },
+    {
+      "added": [],
+      "base": [
+        "A"
+      ],
+      "changed": [],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "pass"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,10 @@
+{
+  "candidate": "6ff8f9b64501e8f80f1455313f8a6c5afb2ab0093829212021ba44fc0239d6e1",
+  "modules": "22a18063b014cee6b9f2e3767e6e399ff298ac1b078c17f495381e8b9cfe59c6",
+  "original": "27a789e0f6c26081d65dd000451d291a98985435b6aac05d87746249faebe5eb",
+  "pstack": "cf4ff1ef63e49dd48c67dff5411f52faf7611d2de1cee245c6a944b2a1ae06ca",
+  "pstack_upstream": "515153c48278e228906827ef27ff4b20584603b8",
+  "schema": 1,
+  "sstack_base": "3daaa4ca",
+  "sstack_local_changes": true
+}

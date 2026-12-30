@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "stale": [
+    "quiet_adult_weekend_morning.slot_minutes",
+    "study_scholar_weekday_morning.advance_days",
+    "quiet_junior_weekend_evening.slot_minutes",
+    "quiet_scholar_weekday_evening.advance_days"
+  ],
+  "repair": [
+    "study_scholar_weekday_morning.advance_days",
+    "quiet_junior_weekend_evening.print_pages",
+    "quiet_scholar_weekday_evening.advance_days",
+    "study_junior_weekday_evening.print_pages"
+  ],
+  "unresolved": [
+    "study_adult_weekend_evening.check_in"
+  ],
+  "ask_tests": [
+    "quiet_adult_weekend_morning.slot_minutes",
+    "study_scholar_weekday_morning.advance_days",
+    "quiet_junior_weekend_evening.slot_minutes",
+    "quiet_scholar_weekday_evening.advance_days"
+  ],
+  "ask_owner": [
+    "study_adult_weekend_evening.check_in"
+  ]
+}

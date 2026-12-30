@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "catalog",
+            "detail": "Stock mutation reached the ledger. Availability search kept serving the prior count from its cached result.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    },
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "catalog",
+            "detail": "Clearing the item page alone left the search result stale.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b07"
+}

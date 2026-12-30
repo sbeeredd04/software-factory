@@ -8,6 +8,11 @@
 - Prefixes count on the file name (`examples/cli/accept-empty-file.sh`). Verify fails any
   `accept-`/`reject-` file it cannot run: name fixtures otherwise (`examples/input.json`).
 
+For the consequential choice from intake, test the distinguishing sequence
+through the user-visible result. Keep a passing control in the normal suite or
+assert it in the same example. Confirm a changed rule fails on the base for
+the predicted reason. Follow the exceptions by kind below.
+
 ## By kind
 
 - `bug`: the accept case is the reproduction, named `accept-<what-is-fixed>`: fails today,
@@ -34,8 +39,9 @@
 ## Check before freezing
 
 `factory freeze` runs each case once on the current code and locks nothing (`unusable_example`) while
-one cannot run or passes already: a reject case is only for a refusal the change adds. Its
-`fails_today` says how each fails: that must be the missing behaviour, not a slip in the case (then
-correct it and freeze again; in a run that has left intake, `factory freeze <id> --undo` first).
+one cannot run or passes already, except that a refactor needs passing examples.
+For a behaviour change, check `fails_today` for the missing behaviour. Correct
+a slip in the draft during intake and freeze again. Leave an approved or
+verified lock intact. A changed contract needs a new intent entry and intake.
 
 Freeze only when every acceptance item names a file and every file is named; then step 7.

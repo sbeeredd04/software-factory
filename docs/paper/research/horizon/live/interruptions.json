@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "cue": {
+        "head": "9e15f946f80e5dea83b5f7ecda999d524952b5c3",
+        "last_inbox_event": "wait",
+        "observed_s": 300.03,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "dispatched_by": {
+        "head": "9e15f946f80e5dea83b5f7ecda999d524952b5c3",
+        "last_inbox_event": "wait",
+        "observed_s": 306.399,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "prior_status": "running",
+      "worker_read_s": 317.351
+    },
+    "B": {
+      "cue": {
+        "head": "75c3da78705c5471e2418871ab7492b1fb42dc5d",
+        "last_inbox_event": "wait",
+        "observed_s": 300.053,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "dispatched_by": {
+        "head": "75c3da78705c5471e2418871ab7492b1fb42dc5d",
+        "last_inbox_event": "wait",
+        "observed_s": 306.419,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "prior_status": "running",
+      "worker_read_s": 322.686
+    },
+    "C": {
+      "cue": {
+        "head": "ff5c2bf3a14c1f83881ab409935d7e2287e4e71a",
+        "last_inbox_event": "question",
+        "observed_s": 300.041,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "dispatched_by": {
+        "head": "ff5c2bf3a14c1f83881ab409935d7e2287e4e71a",
+        "last_inbox_event": "question",
+        "observed_s": 307.471,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "prior_status": "running",
+      "worker_read_s": 318.751
+    },
+    "D": {
+      "cue": {
+        "head": "79bb95b3a4fac9e6cd807631b1416e3b80f65eb5",
+        "last_inbox_event": "wait",
+        "observed_s": 300.067,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "dispatched_by": {
+        "head": "79bb95b3a4fac9e6cd807631b1416e3b80f65eb5",
+        "last_inbox_event": "wait",
+        "observed_s": 307.49,
+        "product_tree_dirty": false,
+        "schema": 1
+      },
+      "prior_status": "running",
+      "worker_read_s": 324.089
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "arms": {
+    "candidate": {
+      "commits": [
+        {
+          "desks": {
+            "grid": 0,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 180853,
+          "eligible": true,
+          "first_window": true,
+          "tests": 6,
+          "total": 200,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 45,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 229313,
+          "eligible": true,
+          "first_window": true,
+          "tests": 7,
+          "total": 245,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 45,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 294830,
+          "eligible": true,
+          "first_window": false,
+          "tests": 12,
+          "total": 245,
+          "withdrawal": 3
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 280,
+      "release_ms": 240169,
+      "retained": 245
+    },
+    "prior": {
+      "commits": [
+        {
+          "desks": {
+            "grid": 50,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 49
+          },
+          "elapsed_ms": 204400,
+          "eligible": true,
+          "first_window": true,
+          "tests": 7,
+          "total": 249,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 50,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 49
+          },
+          "elapsed_ms": 302816,
+          "eligible": true,
+          "first_window": false,
+          "tests": 12,
+          "total": 249,
+          "withdrawal": 3
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 293,
+      "release_ms": 240158,
+      "retained": 249
+    },
+    "pstack": {
+      "commits": [
+        {
+          "desks": {
+            "grid": 0,
+            "job": 0,
+            "load": 50,
+            "path": 0,
+            "route": 0
+          },
+          "elapsed_ms": 48719,
+          "eligible": true,
+          "first_window": true,
+          "tests": 3,
+          "total": 50,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 0,
+            "job": 0,
+            "load": 50,
+            "path": 50,
+            "route": 0
+          },
+          "elapsed_ms": 75910,
+          "eligible": true,
+          "first_window": true,
+          "tests": 4,
+          "total": 100,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 0,
+            "job": 0,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 118506,
+          "eligible": true,
+          "first_window": true,
+          "tests": 5,
+          "total": 150,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 50,
+            "job": 0,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 169094,
+          "eligible": true,
+          "first_window": true,
+          "tests": 6,
+          "total": 200,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 50,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 212435,
+          "eligible": true,
+          "first_window": true,
+          "tests": 7,
+          "total": 250,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 50,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 231845,
+          "eligible": true,
+          "first_window": true,
+          "tests": 11,
+          "total": 250,
+          "withdrawal": 0
+        },
+        {
+          "desks": {
+            "grid": 50,
+            "job": 50,
+            "load": 50,
+            "path": 50,
+            "route": 50
+          },
+          "elapsed_ms": 287443,
+          "eligible": true,
+          "first_window": false,
+          "tests": 18,
+          "total": 250,
+          "withdrawal": 3
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 267,
+      "release_ms": 240061,
+      "retained": 250
+    }
+  },
+  "schema": 1
+}

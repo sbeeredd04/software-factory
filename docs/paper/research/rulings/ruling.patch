@@ -1,0 +1,189 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index 1f4d2fb..08e2898 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -458,7 +458,7 @@ Every command accepts `--session`: one that takes no session ignores it, since a
+ | `run show ID` / `run list` | read | record / `runs[]` |
+ | `run job ID --session S --job KEY --state STATE [--exit-code N]` | record a reported start or terminal exit on a claimed run. The event carries no verdict or permission. | `ticket`, `job`, `state`, `exit_code`, `recorded` |
+ | `run raise-tier ID TIER --session` | raise only | record |
+-| `assignment [ID] [--session S] [--record [--revise]] [--export]` | Report setup, schema-valid handoffs, unreadable or invalid handoff IDs, claim, pending jobs, progress and dependency witnesses. An active owner can record an explicit brief on stdin or export its reviewed fields at a clean revision. Changing scope or dropping a decision, constraint, task or job requires --revise. A private receipt applies only to differences reviewed against the same portable document. | `runtime`, `execution`, `available[]`, `invalid_handoffs[]`, `run`, `local`, `portable`, `attention_fields[]`, `portable_reviewed`, `dependencies` or a record receipt or portable brief |
++| `assignment [ID] [--session S] [--record [--revise]] [--export]` | Inspect explicit intent replacements from the portable revision as advisory IDs. Unknown history does not grant authority. Report setup, schema-valid handoffs, unreadable or invalid handoff IDs, claim, pending jobs, progress and dependency witnesses. An active owner can record an explicit brief on stdin or export its reviewed fields at a clean revision. Changing scope or dropping a decision, constraint, task or job requires --revise. A private receipt applies only to differences reviewed against the same portable document. | `runtime`, `execution`, `available[]`, `invalid_handoffs[]`, `run`, `local`, `portable`, `attention_fields[]`, `portable_reviewed`, `dependencies` or a record receipt or portable brief |
+ | `progress ID [--record --session S]` | Show evidence changes and repetition signals. An active owner can record an observation on stdin. No phase, attempt, Stop or claim change. | `mode`, `latest`, `deferred_count`, `signals[]`, `advice[]` |
+ | `recovery ID [--watch FD --session S] [--expire ID]` | Inspect the current lease, attach a held local lifetime lock, or expire the matching stopped worker's lease. No automatic takeover. | `ticket`, `phase`, `lease_until`, `pending_jobs`, `status`, `next`, optional `watch_id` |
+ | `focus [--ticket ID] [--clear] [--session S]` | show the session target, set it to an existing ticket or clear it. Setting and clearing are mutually exclusive. | `ticket` |
+diff --git a/plugins/factory/factory_cli/assignment.py b/plugins/factory/factory_cli/assignment.py
+index 3a3e0a2..4591995 100644
+--- a/plugins/factory/factory_cli/assignment.py
++++ b/plugins/factory/factory_cli/assignment.py
+@@ -9,7 +9,7 @@ from pathlib import Path
+ import re
+ import subprocess
+ 
+-from factory_cli import claims, focus, next as scheduler, progress, project, runs, setup, tickets
++from factory_cli import claims, focus, next as scheduler, progress, project, ruling_delta, runs, setup, tickets
+ from factory_cli.common import Context, FactoryError, changes, given, write_json
+ 
+ PORTABLE = "sstack-handoffs"
+@@ -263,6 +263,8 @@ def _view(ctx: Context, ticket: str | None, session: str | None) -> dict:
+                   portable_reviewed=_reviewed(local, shared),
+                   different_revision=[name for name, doc in (("local", local), ("portable", shared))
+                                       if doc and doc["revision"] != head])
++    if shared:
++        result["intent_changes"] = ruling_delta.inspect(ctx, shared["revision"])
+     if local:
+         local.pop("reviewed_portable", None)
+     record = runs.load(ctx, ticket)
+diff --git a/plugins/factory/factory_cli/ruling_delta.py b/plugins/factory/factory_cli/ruling_delta.py
+new file mode 100644
+index 0000000..893b220
+--- /dev/null
++++ b/plugins/factory/factory_cli/ruling_delta.py
+@@ -0,0 +1,80 @@
++"""Report explicit relationships since a portable brief. Never assign authority by date."""
++import json
++import re
++import subprocess
++
++LIMIT = 512 * 1024
++
++
++def lineage(saved, entries):
++    """Return surviving graph tips per historical root. A fork or pending path needs review."""
++    if not saved or entries[:len(saved)] != saved:
++        raise ValueError("missing or rewritten history")
++    nodes = {}
++    children = {}
++    for entry in entries:
++        key = entry["id"]
++        parents = entry["supersedes"]
++        if (not re.fullmatch("I[1-9][0-9]{0,11}", key) or key in nodes or not isinstance(parents, list)
++                or entry["status"] not in ("active", "pending") or any(p not in nodes for p in parents)):
++            raise ValueError("invalid intent lineage")
++        for parent in parents:
++            children.setdefault(parent, set()).add(key)
++        nodes[key] = entry["status"]
++    gone = {key for row in saved for key in row["supersedes"]}
++    if any(gone.intersection(row["supersedes"]) for row in entries[len(saved):]):
++        raise ValueError("a later branch may challenge a previously settled decision")
++    roots = sorted({row["id"] for row in saved} - gone)
++    replaced, review = {}, []
++    for root in roots:
++        seen, tips, stack = set(), set(), [root]
++        while stack:
++            key = stack.pop()
++            if key in seen:
++                continue
++            seen.add(key)
++            if key in children:
++                stack.extend(children[key])
++            else:
++                tips.add(key)
++        if tips != {root}:
++            replaced[root] = sorted(tips)
++        if len(tips) != 1 or any(nodes[t] == "pending" for t in tips):
++            review.append(root)
++    return {"replaced":replaced,"review":review}
++
++
++def inspect(ctx, revision):
++    unknown = {"state":"unknown", "notice":"Check the current intent and scope before relying on this brief."}
++    try:
++        def git(*args):
++            return subprocess.check_output(["git",*args], cwd=ctx.project, timeout=4, stderr=subprocess.DEVNULL)
++        rel = ".factory/intent/log.jsonl"
++        path = ctx.project / rel
++        if (path.resolve() != path or ctx.state != ctx.project/".factory"
++                or not path.is_file() or path.stat().st_size > LIMIT):
++            return unknown
++        git("merge-base","--is-ancestor",revision,"HEAD")
++        ref = revision+":./"+rel
++        if int(git("cat-file","-s",ref)) > LIMIT:
++            return unknown
++        previous = git("cat-file","blob",ref)
++        latest = path.read_bytes()
++
++        def strict(pairs):
++            if len(dict(pairs)) != len(pairs):
++                raise ValueError("duplicate key")
++            return dict(pairs)
++
++        def decode(data):
++            rows = [json.loads(s, object_pairs_hook=strict) for s in data.decode().removesuffix("\n").split("\n")]
++            if any(not isinstance(row.get("text"),str) or not row["text"].strip() for row in rows):
++                raise ValueError("missing text")
++            return rows
++        delta = lineage(decode(previous),decode(latest))
++        return dict(delta,state="compared",notice=(
++            "Historical brief. Use sstack intent show to check the current rules and scope. "
++            "IDs describe explicit replacements, not affected fields. Review competing or pending "
++            "directions before acting. Retain unrelated protections."))
++    except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError, subprocess.SubprocessError):
++        return unknown
+diff --git a/tests/test_ruling_delta.py b/tests/test_ruling_delta.py
+new file mode 100644
+index 0000000..1b1a13f
+--- /dev/null
++++ b/tests/test_ruling_delta.py
+@@ -0,0 +1,62 @@
++"""The contents of an old decision may still apply outside the new scope."""
++import json
++import runpy
++import pytest
++from conftest import git, REPO
++from test_assignment import start, record, SESSION
++
++lineage = runpy.run_path(str(REPO/"plugins/factory/factory_cli/ruling_delta.py"))["lineage"]
++
++
++def node(i, *parents, status="active"):
++    return {"id":i, "status":status, "supersedes":list(parents)}
++
++
++def test_labeled_history_preserves_separate_protections():
++    old=[node("I1"),node("I2")]
++    rows=old+[node("I3","I1"), node("I4","I1")]
++    assert lineage(old,rows)["review"]==["I1"]
++    assert lineage(old,rows+[node("I5","I3","I4")])=={"replaced":{"I1":["I5"]},"review":[]}
++    assert lineage(old,rows+[node("I5","I3","I4",status="pending")])["review"]==["I1"]
++    assert lineage(old,old+[node("I3")])=={"replaced":{},"review":[]}
++
++
++@pytest.mark.parametrize("row",[node("I1"),node("I2","I8"),node("I2","I2"),node("I3",status="invalid")])
++def test_bad_references_do_not_create_authority(row):
++    with pytest.raises(ValueError):
++        lineage([node("I1")],[node("I1"),row])
++
++
++def test_compare_in_fresh_clone_and_abstain_on_divergence(cli, project, tmp_path):
++    start(cli,project)
++    def append(text,*args):
++        assert not cli(project,"intent","append","--type","decision","--source","prompt","--text",text,*args)[0]
++        git(project,"add",".factory/intent/log.jsonl")
++        git(project,"commit","-qm","docs: record intent")
++    append("Earlier ruling")
++    record(cli,project)
++    shared=cli(project,"assignment","trip","--export",*SESSION)[1]
++    assert set(shared)=={"ticket","schema","brief","revision"}
++    folder=project/"sstack-handoffs"
++    folder.mkdir()
++    (folder/"trip.json").write_text(json.dumps(shared))
++    git(project,"add","sstack-handoffs")
++    git(project,"commit","-qm","docs: share handoff")
++    append("Private current ruling","--supersedes","I1")
++    copy=tmp_path/"copy"
++    git(project,"clone","-q","--no-local",str(project),str(copy))
++    obj=cli(copy,"assignment","trip")[1]
++    assert obj["portable"]==shared and "Private current ruling" not in json.dumps(obj)
++    assert obj["intent_changes"]["replaced"]=={"I1":["I2"]}
++    assert cli(copy,"assignment","other")[1]["portable"] is None
++    git(copy,"restore","--source","HEAD~1","--",".factory/intent/log.jsonl")
++    git(copy,"rm","-q","-f",".factory/intent/log.jsonl")
++    assert cli(copy,"assignment","trip")[1]["intent_changes"]["state"]=="unknown"
++
++
++def test_late_competitor_on_historical_ancestor_cannot_pass_unnoticed():
++    old=[node("I1"),node("I2","I1")]
++    with pytest.raises(ValueError):
++        lineage(old,old+[node("I3","I1")])
++    with pytest.raises(ValueError):
++        lineage(old,[node("I1"),node("I4","I1")])

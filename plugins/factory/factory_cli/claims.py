@@ -89,8 +89,10 @@ def host() -> str | None:
 
 
 def foreign(lock: dict, me: str | None = None) -> bool:
-    """The claim was made from another Claude Code session: this one and the claim both name theirs, and they differ."""
+    """Require the identified owner in a portable project. Preserve Claude's external renewals."""
     mine, theirs = me or host(), lock.get("host_session")
+    if lock.get("portable"):
+        return mine != theirs
     return bool(mine and theirs) and mine != theirs
 
 
@@ -100,7 +102,9 @@ def usable(lock: dict, session: str, worktree: str | None = None, lane: bool = F
     pick the same. Another one may use the claim only in its own lane (a linked worktree), under any label: /clear changes
     the id, the lane stays."""
     if foreign(lock, me):
-        return lane and worktree is not None and lock.get("worktree") == worktree
+        # Only two identified sessions can represent a host restart in the same lane.
+        return bool((me or host()) and lock.get("host_session") and lane and worktree is not None
+                    and lock.get("worktree") == worktree)
     return lock.get("session") == session
 
 
@@ -139,7 +143,8 @@ def check_session(folder: Path, ticket: str, session: str, worktree: str | None 
 
 
 def take(folder: Path, ticket: str, session: str, minutes: int,
-         unattended: bool = False, worktree: str | None = None, lane: bool = False) -> tuple[str, str | None, dict]:
+         unattended: bool = False, worktree: str | None = None, lane: bool = False,
+         *, portable: bool = False) -> tuple[str, str | None, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
     An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
@@ -160,6 +165,8 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
     current = host() or (existing.get("host_session") if renewing else None)
     if current:
         new["host_session"] = current
+    if portable or (renewing and existing.get("portable")):
+        new["portable"] = True
     if renewing:
         atomic_write(lock_path(folder, ticket), dumps(new))
         return "renewed", None, new

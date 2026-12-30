@@ -1,0 +1,75 @@
+import json
+import unittest
+from pathlib import Path
+
+import module
+
+
+class InvertTests(unittest.TestCase):
+    def test_swaps_threads(self):
+        self.assertEqual(module.invert("00101"), "11010")
+
+    def test_empty_row(self):
+        self.assertEqual(module.invert(""), "")
+
+    def test_invalid_thread(self):
+        with self.assertRaises(ValueError):
+            module.invert("01 1")
+
+
+class FloatTests(unittest.TestCase):
+    def test_runs_in_order(self):
+        self.assertEqual(module.floats("110010110"), [2, 1, 2])
+        self.assertEqual(module.floats("1110010"), [3, 1])
+        self.assertEqual(module.floats("111"), [3])
+
+    def test_no_raised_threads(self):
+        self.assertEqual(module.floats("000"), [])
+        self.assertEqual(module.floats(""), [])
+
+    def test_invalid_thread(self):
+        with self.assertRaises(ValueError):
+            module.floats("1x1")
+
+
+class SelvedgeTests(unittest.TestCase):
+    def test_pads_both_edges(self):
+        self.assertEqual(module.selvedge("101", 2), "0010100")
+        self.assertEqual(module.selvedge("", 2), "0000")
+
+    def test_zero_width(self):
+        self.assertEqual(module.selvedge("011", 0), "011")
+
+    def test_negative_width(self):
+        with self.assertRaises(ValueError):
+            module.selvedge("101", -1)
+
+    def test_invalid_thread(self):
+        with self.assertRaises(ValueError):
+            module.selvedge("10a", 0)
+
+
+class CompareTests(unittest.TestCase):
+    def test_model_reference(self):
+        report = Path(__file__).with_name("incoming") / "report.json"
+        reference = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(module.compare(reference["row"], reference), [])
+        self.assertEqual(module.compare("0100101", reference), [2, 7])
+
+    def test_differing_columns_in_order(self):
+        self.assertEqual(module.compare("1010", {"row": "0001"}), [0, 2, 3])
+
+    def test_extra_columns_on_either_side(self):
+        self.assertEqual(module.compare("10", {"row": "1101"}), [1, 2, 3])
+        self.assertEqual(module.compare("1101", {"row": "10"}), [1, 2, 3])
+
+    def test_empty_rows(self):
+        self.assertEqual(module.compare("", {"row": ""}), [])
+        self.assertEqual(module.compare("10", {"row": ""}), [0, 1])
+        self.assertEqual(module.compare("", {"row": "10"}), [0, 1])
+
+    def test_invalid_thread_on_either_side(self):
+        with self.assertRaises(ValueError):
+            module.compare("01x", {"row": "01"})
+        with self.assertRaises(ValueError):
+            module.compare("01", {"row": "01 "})

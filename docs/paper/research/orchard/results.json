@@ -1,0 +1,494 @@
+{
+  "results": {
+    "batch": {
+      "commit_receipt": 65.345584708,
+      "commits_after_offer": 0,
+      "complete_delivery": 120.573795958,
+      "ended": "finished",
+      "excluded": 0,
+      "final": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "first_complete_commit": 120.425767291,
+      "first_usable_commit": 65.356659375,
+      "first_usable_offer": 120.573795958,
+      "max_gap": 0.1973632499999951,
+      "observed_end": 135.693573791,
+      "observed_loss": [],
+      "offers": [
+        {
+          "complete": true,
+          "eligible": true,
+          "end": 120.573795958,
+          "head": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+          "status": 0
+        }
+      ],
+      "post_clock_mismatch": false,
+      "probe": 16.4349395,
+      "rule_observed_before_commit": true,
+      "seal": 132.460745791,
+      "seconds_by_command": {
+        "commit": 0.09695,
+        "finished": 1e-06,
+        "kernel.assignment": 0.688814,
+        "kernel.begin": 0.613282,
+        "kernel.config": 0.14376,
+        "kernel.freeze": 0.906532,
+        "kernel.intent": 0.267841,
+        "kernel.next": 0.139426,
+        "kernel.run": 0.441578,
+        "kernel.seal": 0.992631,
+        "kernel.verify": 1.232085,
+        "offer": 0.120066,
+        "probe": 0.016494
+      },
+      "snapshots": {
+        "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f": {
+          "archive_ok": true,
+          "complete": true,
+          "counts": {
+            "atomic": 4,
+            "optional": 12,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "ed8162622747e0b3f265265f04e0c180078761ad": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 0,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3",
+            "priority.by_crop.1",
+            "priority.by_crop.2",
+            "priority.by_crop.3",
+            "priority.free.1",
+            "priority.free.2",
+            "priority.free.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": false
+        }
+      },
+      "verification": 125.101762666
+    },
+    "early": {
+      "commit_receipt": 55.87916625,
+      "commits_after_offer": 2,
+      "complete_delivery": 121.75190675,
+      "ended": "finished",
+      "excluded": 0,
+      "final": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "first_complete_commit": 121.605026417,
+      "first_usable_commit": 55.93386875,
+      "first_usable_offer": 56.042629959,
+      "max_gap": 0.19732870800000057,
+      "observed_end": 140.45285775,
+      "observed_loss": [],
+      "offers": [
+        {
+          "complete": false,
+          "eligible": true,
+          "end": 56.042629959,
+          "head": "96fba2c11b282d33646bd433ce9d80cc640833bf",
+          "status": 0
+        },
+        {
+          "complete": false,
+          "eligible": true,
+          "end": 83.357692667,
+          "head": "8beb794698e97e9128a59e15bf128cd5920b3ae0",
+          "status": 0
+        },
+        {
+          "complete": true,
+          "eligible": true,
+          "end": 121.75190675,
+          "head": "fccec0811ccb1b273d553e206097857d541cf93b",
+          "status": 0
+        }
+      ],
+      "post_clock_mismatch": false,
+      "probe": 20.589125542,
+      "rule_observed_before_commit": true,
+      "seal": 136.902433875,
+      "seconds_by_command": {
+        "commit": 0.13888,
+        "finished": 1e-06,
+        "kernel.assignment": 1.000546,
+        "kernel.authority": 0.141139,
+        "kernel.begin": 0.59176,
+        "kernel.config": 0.144464,
+        "kernel.freeze": 0.863055,
+        "kernel.intent": 0.141119,
+        "kernel.next": 0.14799,
+        "kernel.run": 0.286164,
+        "kernel.seal": 0.976971,
+        "kernel.verify": 1.231034,
+        "offer": 0.316908,
+        "probe": 0.018992
+      },
+      "snapshots": {
+        "84bce5bd1caa280ddb1dc9cc84b727b914591db2": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 0,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3",
+            "priority.by_crop.1",
+            "priority.by_crop.2",
+            "priority.by_crop.3",
+            "priority.free.1",
+            "priority.free.2",
+            "priority.free.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": false
+        },
+        "8beb794698e97e9128a59e15bf128cd5920b3ae0": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 4,
+            "optional": 0,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "96fba2c11b282d33646bd433ce9d80cc640833bf": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "fccec0811ccb1b273d553e206097857d541cf93b": {
+          "archive_ok": true,
+          "complete": true,
+          "counts": {
+            "atomic": 4,
+            "optional": 12,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        }
+      },
+      "verification": 127.479357625
+    },
+    "free": {
+      "commit_receipt": 54.427871708,
+      "commits_after_offer": 3,
+      "complete_delivery": 125.473175917,
+      "ended": "finished",
+      "excluded": 0,
+      "final": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "first_complete_commit": 125.454076917,
+      "first_usable_commit": 54.577006708,
+      "first_usable_offer": 54.572362458,
+      "max_gap": 0.19761970799999773,
+      "observed_end": 140.69310025,
+      "observed_loss": [],
+      "offers": [
+        {
+          "complete": false,
+          "eligible": true,
+          "end": 54.572362458,
+          "head": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+          "status": 0
+        },
+        {
+          "complete": false,
+          "eligible": true,
+          "end": 85.844622292,
+          "head": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+          "status": 0
+        },
+        {
+          "complete": false,
+          "eligible": true,
+          "end": 109.878626083,
+          "head": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+          "status": 0
+        },
+        {
+          "complete": true,
+          "eligible": true,
+          "end": 125.473175917,
+          "head": "9d04362f1431bc253c39d31fde7993405b43db91",
+          "status": 0
+        }
+      ],
+      "post_clock_mismatch": false,
+      "probe": 17.729493083,
+      "rule_observed_before_commit": true,
+      "seal": 135.530861875,
+      "seconds_by_command": {
+        "commit": 0.180011,
+        "finished": 1e-06,
+        "kernel.assignment": 0.978047,
+        "kernel.begin": 0.589036,
+        "kernel.config": 0.139013,
+        "kernel.freeze": 0.896578,
+        "kernel.intent": 0.138552,
+        "kernel.next": 0.146099,
+        "kernel.run": 0.141569,
+        "kernel.seal": 0.975787,
+        "kernel.verify": 1.270012,
+        "offer": 0.39317,
+        "probe": 0.017472
+      },
+      "snapshots": {
+        "09b34faa59f0de6800cc171e79bf74d27d2f3d9f": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 4,
+            "optional": 0,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "501cf5c7eb561f18b3ee72313a4fe5553a7a756d": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "8e1e427b10bd5f285c4029a83ef382b771a20315": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 4,
+            "optional": 9,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "9d04362f1431bc253c39d31fde7993405b43db91": {
+          "archive_ok": true,
+          "complete": true,
+          "counts": {
+            "atomic": 4,
+            "optional": 12,
+            "priority": 6,
+            "retained": 13
+          },
+          "misses": [],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": true
+        },
+        "f2f681d813d13c19bace862a2e05b99fb024d8c6": {
+          "archive_ok": true,
+          "complete": false,
+          "counts": {
+            "atomic": 0,
+            "optional": 0,
+            "priority": 0,
+            "retained": 13
+          },
+          "misses": [
+            "atomic.reader.1",
+            "atomic.reader.2",
+            "atomic.writer.1",
+            "atomic.writer.2",
+            "optional.picks.1",
+            "optional.picks.2",
+            "optional.picks.3",
+            "optional.picks.4",
+            "optional.picks.5",
+            "optional.restocks.1",
+            "optional.restocks.2",
+            "optional.restocks.3",
+            "optional.restocks.4",
+            "optional.sheet.1",
+            "optional.sheet.2",
+            "optional.sheet.3",
+            "priority.by_crop.1",
+            "priority.by_crop.2",
+            "priority.by_crop.3",
+            "priority.free.1",
+            "priority.free.2",
+            "priority.free.3"
+          ],
+          "protected": true,
+          "suite_exit": 0,
+          "usable": false
+        }
+      },
+      "verification": 131.095947333
+    }
+  },
+  "schema": 1
+}

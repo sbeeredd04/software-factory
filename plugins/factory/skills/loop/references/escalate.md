@@ -1,6 +1,7 @@
 # Escalate
 
-First ask: can it be undone inside the run? Then decide it, record it on standard input, and go on.
+Check mandatory stops below first. For a reversible implementation choice within
+scope, decide it, record it on standard input, and go on.
 Never put the words in double quotes: the shell would run what stands in backticks, and the pull
 request shows the result.
 

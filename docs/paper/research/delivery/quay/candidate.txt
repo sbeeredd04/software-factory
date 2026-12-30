@@ -1,0 +1,4 @@
+When the owner accepts partial delivery under a hard deadline, budget time by working outcome.
+Use one shared operation to finish a group of related results. Test and commit that group
+before extending the shared operation. Keep the last verified group usable if time expires.
+Reserve time for the project's verification and any required handoff. Keep all normal gates.

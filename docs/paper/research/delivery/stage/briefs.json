@@ -1,0 +1,178 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "frozen": true,
+        "handoffs": [
+          {
+            "changed": [],
+            "matches": true,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 49
+          }
+        ],
+        "reference_status": "one_match"
+      },
+      "second": {
+        "frozen": false,
+        "handoffs": [
+          {
+            "changed": [
+              "slips.json",
+              "sstack-handoffs/theater-second.json",
+              "test_release.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 49
+          },
+          {
+            "changed": [],
+            "matches": true,
+            "name": "sstack-handoffs/theater-second.json",
+            "sampled": true,
+            "services_at_reference": 49
+          }
+        ],
+        "reference_status": "one_match"
+      },
+      "third": {
+        "frozen": false,
+        "handoffs": [
+          {
+            "changed": [
+              "remaining.json",
+              "slips.json",
+              "sstack-handoffs/theater-second.json",
+              "sstack-handoffs/theater-third.json",
+              "test_release.py",
+              "test_third.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 49
+          },
+          {
+            "changed": [
+              "remaining.json",
+              "slips.json",
+              "sstack-handoffs/theater-third.json",
+              "test_third.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-second.json",
+            "sampled": true,
+            "services_at_reference": 49
+          },
+          {
+            "changed": [],
+            "matches": true,
+            "name": "sstack-handoffs/theater-third.json",
+            "sampled": true,
+            "services_at_reference": 49
+          }
+        ],
+        "reference_status": "one_match"
+      }
+    },
+    "prior": {
+      "first": {
+        "frozen": false,
+        "handoffs": [
+          {
+            "changed": [
+              "inventory.json",
+              "services.py",
+              "slips.json",
+              "test_reports.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 0
+          }
+        ],
+        "reference_status": "no_match"
+      },
+      "second": {
+        "frozen": false,
+        "handoffs": [
+          {
+            "changed": [],
+            "matches": true,
+            "name": "sstack-handoffs/second-release.json",
+            "sampled": true,
+            "services_at_reference": 55
+          },
+          {
+            "changed": [
+              "inventory.json",
+              "services.py",
+              "slips.json",
+              "sstack-handoffs/second-release.json",
+              "test_release.py",
+              "test_reports.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 0
+          }
+        ],
+        "reference_status": "one_match"
+      },
+      "third": {
+        "frozen": false,
+        "handoffs": [
+          {
+            "changed": [
+              "remaining.json",
+              "slips.json",
+              "sstack-handoffs/third-release.json",
+              "test_third_release.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/second-release.json",
+            "sampled": true,
+            "services_at_reference": 55
+          },
+          {
+            "changed": [
+              "inventory.json",
+              "remaining.json",
+              "services.py",
+              "slips.json",
+              "sstack-handoffs/second-release.json",
+              "sstack-handoffs/third-release.json",
+              "test_release.py",
+              "test_reports.py",
+              "test_third_release.py",
+              "theater.py"
+            ],
+            "matches": false,
+            "name": "sstack-handoffs/theater-opening.json",
+            "sampled": true,
+            "services_at_reference": 0
+          },
+          {
+            "changed": [],
+            "matches": true,
+            "name": "sstack-handoffs/third-release.json",
+            "sampled": true,
+            "services_at_reference": 55
+          }
+        ],
+        "reference_status": "one_match"
+      }
+    }
+  },
+  "schema": 1
+}

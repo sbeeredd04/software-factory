@@ -1,7 +1,22 @@
 # Report
 
-Seal returned `done`: say what is different now in one to three lines, then `report.say` as it is, since the director
-strikes by its numbers, and go to the next ticket (loop step 6, Continue). Read on only for an open PR or a parked run.
+Keep the assigned outcome first. For side findings follow `continuity.md` and give
+one short reference outside `report.say`. State any missing checks and uncollected jobs.
+
+## A recurring check
+
+For a ticket with retries, a park, a rerun or a mismatch, run
+`factory improve --brief --ticket <id>` once before reporting, including after seal.
+Use the ID of the ticket being reported. If unavailable, continue with the assignment.
+
+Mention at most one lead outside `report.say`. Require this ticket in `examples`,
+an unresolved case (`unknown` or `still_failing` above zero) and a passing `comparison`.
+Name the check, both examples, the comparison and `sstack improve` for investigation.
+Skip leads already mentioned in this assignment. A shared label leaves the cause
+open. This step is read-only. Do not propose fixes or start a retro or trial.
+
+After `done`, return to loop step 6, Continue, to report and resume the assignment. Only an open PR or a
+parked run needs the numbered steps below.
 
 ## 1. Report
 

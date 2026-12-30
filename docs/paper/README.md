@@ -1,450 +1,1404 @@
-# List, don't judge: keeping a coding agent on its director's intent
+# When Does an Agent Workflow Earn Its Cost?
 
-The sstack project. Working paper, 24 December 2026. Not peer reviewed. Every number without a reference is from our own runs. The [register](experiments.md) lists every experiment that had a prediction, the failed ones included.
+**First delivery, rework and sustained progress with sstack**
+Working revision · 30 December 2026
+
+[Product requirements](../PRD.md) · [LaTeX](brief.tex) · [Supplement](supplement.md) · [Bibliography](references.md) · [Skill catalog](skills.md) · [Reproduce the results](research/README.md) · [Build the paper](BUILD.md)
 
 ## Abstract
 
-An agent that builds software alone can pass every check and still miss what the person meant. We built sstack, a public set of Claude Code plugins that lets an agent own a codebase for one director, and registered 117 experiments on it, each with a prediction written before the run (five of them verifiably so). Early versions did not get more correct code out of tasks that were fully written down: 36 of 46 hard tasks of a public benchmark against 38 for plain Claude Code, 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. What is left to gain is what the task does not say.
+A coding agent can win a race to the wrong product. It can also spend the entire race checking a decision the developer has already made. We ask when extra work before implementation pays off. We study sstack, a workflow that records consequential choices, tests their effects and carries unfinished work across sessions. On 24 requests with unresolved choices and a simulated owner, sstack delivered 19 correct first versions, compared with 3 for pstack and 7 for plain Claude Code. A three-line prompt reached 18. In a separate revision study, one review narrowed a 19 to 3 lead to 21 to 20. The ordering reversed when we examined seven fully specified report queues on a different host with different workflow versions. At the first four-minute cutoff, pstack led on passing reports in six and tied in one. In twelve fresh cases, comparing failures by name caught three regressions and one unexpected success the original verifier missed. Both versions accepted two apparent repairs after a test was skipped or changed. These results support measuring avoided rework alongside delivery time. They leave the effect on developer hours open.
 
-**Asking.** A simulated person knew the answer to everything that 24 one-line requests left open. An agent that built alone was right in 2 of them. When it first named its open choices and got one answer it was right in 19 to 21, whatever the form of the message. When nobody was there before the build, one read of the agent's own list afterwards took 72 runs from 23 right to 58; being told to check its work once more put none of them right. Who asks first is right first: 19 of 24 with sstack, 18 with three lines in the project's CLAUDE.md, 15 with BMAD, which asks about some requests only, against 7 with plain Claude Code and 3 with pstack, which seldom or never ask.
+## 1. Introduction
 
-**Foreseeing.** When nobody can be asked, what the person settled before stands in for them in part. Of the wishes that 31 other requests left out and that the past gives away by example, finished code met 26% without it and 53% with the earlier rulings on record. Beside a short record the agent mostly knows which of its picks are guesses, and does not improve them. A second agent that writes the other way beside each guess and decides it by the record brought the share to 72 and 74% in two runs, against 65% with the first agent's list alone, less than the ten percentage points we had asked for. On 113 new requests with such wishes, where we read the lists and built nothing, a larger model in its place raised the share from 34 to 49%, from 59 to 67% and, beside a builder of its own size, from 63 to 71% (p = 0.007, 0.006 and 0.012).
+A bakery asks an agent to add order cancellation. The code already requires advance notice to order a cake. Should that same deadline apply to cancelling one? Two agents inferred that it should. One raised the choice before editing. The other explained its assumption on delivery. The owner wanted a Thursday cancellation for Saturday pickup to succeed. Both implementations eventually did so. Only the first worked on its initial delivery.
 
-**On a real person.** Of 138 decisions that one director had taken back in real work, that second agent turned 38% into what they wanted, 35% when it was read again, and 18% without their past. It also changed 39% of what they had let stand, where we had allowed 25; when later messages speak of these changes, they side with them 85 times to 7. It is not sure enough of the person's answers to spare them a question. The 38% are what it can do when it is asked every time. Asked once, before the build, it would have met 9% of them (inferred), because only a quarter of these corrections come from before the first edit.
+The final patches hide a second round of review. Yet even a precise cancellation rule leaves room for error. A customer can receive the right confirmation twice while the shop silently credits the same stock twice. Who should have to think of that sequence?
 
-**On the way.** So sstack asks again, before the first check, about what the agent has decided since. On 24 larger requests, 48 sessions, a model in the person's place would have struck 51 of 140 such choices as they were, and 22 after that look. Where a line had changed, it preferred the new one 30 times and the old one once.
+Our aim is **an adaptive operating system for autonomous software development**. A developer who spots one subtle failure should be able to protect every affected change, including work assigned months later. A newcomer should be able to discover the same constraint and ask a useful question when it is incomplete. The design depends on human expertise. Its value depends on how often that expertise can be reused.
 
-**Beyond the request.** What this director would ask for next nobody foresaw: the wish stood among the first three guesses at 21 of 120 moments, with their past and without. What they are after shows better. Of three pieces of work that a model with their past proposed at 100 other moments they asked for 42% in that message or the forty after it, against 25% without the past and 4% of those made for another moment. An agent with nothing left to do now ends with three such proposals and begins none.
+We study **sstack**, a set of skills and a Python verification kernel for coding agents. Its design assigns product tradeoffs to the developer and the search for consequences to the agent. We ask four questions.
 
-**Checking.** Fresh reviewers prove faults with tests, and in our own gate three of four such faults had held up nothing. It now lets none of them pass, and the finished programs hardly gained: with three reviewers 2.5 faults that matter were left a request instead of 3.2 (p = 0.26), where we had asked for 40% fewer, and hardly fewer when three more read the first repair from end to end (2.4). Most of what was left had been there from the first version, and no reviewer had said a word of it. A review is a sample, not a proof. And a reader that judges whether finished work is what the person wanted was not good enough to rely on in any of four forms.
+1. **Clarification.** On incomplete requests, how does sstack compare with a short reminder and with allowing a revision?
+2. **Correction.** How do agents handle mistaken or conflicting answers? What check would rule out a plausible but incorrect implementation?
+3. **Delivery.** Do the observed gains increase the number of working changes delivered in the same time without breaking existing behaviour?
+4. **Learning.** Can sstack investigate recurring failures with less searching? What evidence would justify changing the workflow itself?
 
-The person in most tests was a model that knew what it wanted and read every line, the projects were small, and all models came from one family.
+The fourth question turns the method back on sstack. When we revise a workflow, we need the same three things we ask of a product developer. We need a desired outcome, an example on which the old and new designs differ and a working behaviour that must survive the change.
 
-## 1. The problem
+The comparisons suggest a practical decision. For an unresolved product choice that affects several features, spend the first effort finding the fact or asking the person who can settle it. Record a counterexample that distinguishes the alternatives. For a fully specified backlog with working tests, the same effort may delay a usable release. The studies below estimate those two costs in different settings. They do not isolate a universal effect of the workflow.
 
-We use these words in a fixed sense. The **director** is the person who wants the software. The **owner** is the agent that builds and keeps it. **Intent** is what the director would accept if they saw every consequence of a change. A **miss** is a change that passes its checks and that the director would not accept. An **open point** is something a request leaves unsaid although the director has a wish about it; the agent's decision on it is its **pick**, and what the director once decided is a **ruling**.
+## 2. Background and system design
 
-An agent that works on a request fills three kinds of gaps, and each needs another remedy.
+### What the developer contributes
 
-1. **Never said.** "Add group fares" does not say what a group is. The agent picks a number. If the pick is wrong, nothing in the code, the tests or the record shows it.
-2. **Said, but not here.** The director gave the rule last week, in another session. The agent that builds today has not read it, or reads old code that does the opposite.
-3. **Said by nobody, added by the agent.** A cap, a refusal, an extra confirmation. The director finds it weeks later.
+Before delegating the first batch of work, the developer and the agent need a shared account of the product. For a ticketing service, the agent can inspect the code, list the ways a reservation changes state and run the existing tests. It can find no confirmed unpaid tickets in the available records. That observation alone cannot tell the developer what a free ticket should mean.
 
-No check of the work finds the first kind, since nothing says what was missed. That is why we looked for the remedy in the exchange between the two, not in better verification. It is also why a passing test suite says little here. In one study about half of the agents' patches that pass a benchmark's tests would not be merged by the projects' maintainers [1].
+The developer resolves the ambiguity. Suppose they decide that a confirmed reservation guarantees admission, including when its price is zero. The team records the decision, adds an example that books a free ticket and then runs cleanup, and identifies the features that write or consume reservation status. A future worker can now recover the reason, locate affected code and replay a concrete obligation. If the rule changes, someone must also retire or replace the old check. Figure 1 explains why a test that stops at booking misses the mistake.
 
-The question of this paper: **which exchange, at which moment, brings back most of the intent for the least reading, and how much of it can be foreseen without one?**
+![The unpaid rule cancels a free confirmation. The pending-only rule retains it.](figures/ruling.svg)
 
-## 2. The system
+*Figure 1. Two policies agree on every old case but make different predictions for a confirmed free ticket. Observing the ticket after cleanup distinguishes them.*
 
-sstack is a command line program without dependencies, the **kernel**, with skills that tell the agent when to call it, and four hooks. One change goes like this.
+Setup therefore has a cost. An owner has to choose the scope of a principle, review its examples and decide what actions may be delegated. A useful starting point is a single recurring decision with two plausible outcomes. The developer can inspect the proposed result on a distinguishing case before paying to encode a broader policy. A one-off cleanup may need only a bounded edit and a test run.
 
-| Step | What happens | What the director sees |
-| --- | --- | --- |
-| Session starts | A hook prints one line: the state of the runs, where the rules are, the request to list open choices before the first edit and, once the record holds anything, to have a second agent decide them again first | nothing |
-| Request | The agent reads the code and the whole record and lists the choices the request leaves open, each with its pick and the entries that speak for it, or the word guess | |
-| Second look | A second agent that has made none of the picks gets the request and the list, every pick marked as a guess, reads the whole record, writes the other way beside each and decides it again | **list 1** |
-| Build | On a branch of its own, from the default branch or from the last verified work. Choices that come up on the way go on the run, and before the first check to a fresh second agent like those of list 1 | |
-| Verify | The **gate**. The new test must fail on the old code and pass on the new. The examples of every finished ticket run again, and the whole test suite when it is quick. An example is tried on the old code and then **frozen**: the agent that builds against it cannot edit it. The verdict is bound to the exact patch | |
-| Report | What was checked and what was not, what the agent assumed, the limits it added, the earlier tests that no longer hold | **list 2**, numbered |
-| Strike | "Number 2 is wrong, a lost DVD costs 10 euros." The kernel records the rule and reopens the work | one command by the agent |
-| Record | Everything the director settles, answers, corrections and later wishes, goes into the **intent record**, each entry with the case it came from. The next session's first line points to it | |
-| Nothing left | A third fresh agent with the record names three pieces of work that the director will likely want next | three **offers**, A to C; one letter starts one |
+### How sstack carries a ruling across releases
 
-The kernel promises little, and each promise has a test: a change is not *done* without a passed verify; the patch that passed is the patch that lands; the builder did not touch the examples it was measured with; a struck line stays struck. It promises nothing about intent. That is what the lists are for.
+A **skill** guides an agent through a task. A **run** records the assignment across sessions. A **kernel** determines which evidence permits a run to advance. In sstack, the start skill reads project intent and surfaces product choices. The owner can accept, change or leave a proposal unresolved. The workflow distinguishes an assumption made by the agent from a rule approved by the owner.
 
-## 3. Method
+For persistent work the kernel links a ticket to its branch, base revision, owner and phase. The agent freezes examples where the chosen route requires them. During verification the kernel replays applicable checks and binds a pass to the patch. Editing the patch can invalidate that pass. Permission to integrate is a separate decision. A one-off skill can report an issue or clean a diff without acquiring authority to integrate a change.
 
-**Experiments.** Each has a prediction with a number, a rule for what refutes it and what we will do then, written before the run. There are 117: 46 before this paper's main line of work and 71 since. Of the first 46, 13 held, 20 were refuted, 12 stayed open (three of these were never run or never scored) and one was stopped. Many of the later ones have a mixed verdict. The register gives, for each, what an outsider can check about the order of prediction and result. For most it is not much: only five predictions were public before their result. Counts that nobody predicted are called that, or stand in the [notes on counts](counts.md).
+The feature map connects changed files to the values they produce and the features that read them. If booking writes reservation status, cleanup consumes it and an admission report consumes the result, stopping at the first reader can miss a later obligation. A map can guide selection only along relationships it contains. Section 5 tests how this qualification affects the guarantee.
 
-**Requests with hidden tests.** Our bench has small Python projects (a bakery, a ferry, a choir, a lending desk, and others). For each task a model first wrote down everything the person has in mind, as rules, answers and hidden tests, and then the request in three lengths: one line, a short paragraph, a full specification. A run is **right** when every hidden test passes. 24 one-line requests are used here; six of them were written for these experiments and never used to develop anything. For section 5.8 there are 31 more. They go to eight projects with a past, some thirty earlier rulings of the same invented person, and leave open 65 points on which the past says something only by example. Those can be known from it: two readers who saw both ways to build such a point, in even words, chose the person's for 59 and 60 of the 65 with the past in front of them, and for 36 and 38 without. The last tests of that section have new requests, on which nobody had worked: 31 to the same projects, with 48 points that passed a strict judge (57 of 225 proposed did), and 82 to twelve new ones, with 123 points (135 of 472 did). There we read lists only.
+### Prior work and comparison systems
 
-**A real person's work.** Sections 4, 5.7 and 5.9 and the 90 objections of 5.8 rest on what one director wrote to agents over two months, on what the agents had answered, and on the commits of that project. Of the 2,922 messages 2,447 were labelled; the others are a pilot and short ones such as "continue". Models label, list and judge it. Only counts are published.
+Issue-resolution benchmarks measure whether a patch solves an assigned task <sup>[1](references.md#research)</sup>. The interface offered to the agent can affect that score <sup>[2](references.md#research)</sup>. Studies of developer time and broader software productivity ask different questions about human effort <sup>[3](references.md#research), [4](references.md#research)</sup>. Our comparison distinguishes immediate acceptance, preservation under another edit and verified output over a fixed interval. Only the last speaks directly to volume, and even that omits production operation.
 
-**The person.** In all other tests a model plays the director. It knows the rules, sees one message without knowing which arm wrote it, and names each question or stated pick that touches a rule. A script then answers in words fixed in the bench. The person never volunteers a rule the message did not touch.
+Several systems organize this work. pstack supplies playbooks and engineering principles, BMAD structures planning and implementation, and gstack divides product and delivery work among specialist commands <sup>[21](references.md#software-design-and-production-tools), [24](references.md#software-design-and-production-tools), [20](references.md#software-design-and-production-tools)</sup>. Other approaches retain domain decisions, coordinate subagents or dispatch tracked work to isolated workspaces <sup>[22](references.md#software-design-and-production-tools), [23](references.md#software-design-and-production-tools), [25](references.md#software-design-and-production-tools)</sup>. The descriptions establish overlap. Our experiments compare particular versions and controls. They cannot rank the projects as a whole.
 
-**What this bench can show.** The one-line requests leave out rules that the tests check, and the person knows all of them. So an agent that does not ask can be right only by habit or luck, and an answer is worth a lot by construction. Read the size of that gap as an upper bound: what an exchange can return when the other side knows exactly what it wants. What is not built in is whether an agent asks at all, which open points it finds, and whether anything but an answer does the same.
+## 3. Theory and predictions
 
-**Statistics.** We compare the same tasks across arms with an exact sign test; where a point has two runs in each arm, with an exact sign-flip test on their difference. With 24 tasks a difference of fewer than five is no evidence of a difference, and none of equality either. Most cells hold one run. Nothing is corrected for the number of tests.
+### The limit of guessing
 
-**Models.** The benchmark runs, the experiments up to H45 and the 72 runs that H51 starts from were built by Claude Sonnet 5.5 in containers. Since H51 agents ran as subagents of one Claude Code session and got the exact texts that a session would get; the hooks themselves were not in the loop, the kernel and its gate were. There Claude Sonnet 5.6 builds, Claude Opus 5.6 plays the person and reads, and Claude Fable 5.2 is the second reader where there are two. Opus also wrote the guesses and lists of H66, H67, H69, H70, H72, H73 and H81, so their shares do not compare with those of finished code, which Sonnet wrote. How hard a model may think is a setting, and it was not the same everywhere. Sonnet built at `medium`, and at `high` only for the lists of H83, H87 and H91. Opus played the person and made the guesses at `medium` up to H73; from H80 on its lists and looks had `high`, which the agent file of the second agent names. The blind readers had something between `medium` and `max`, the same for all arms of an experiment. Arms differed in it in two places only: where a larger model was compared with a smaller one as second agent, the larger one could also think longer, `max` against `medium` in H79 and `high` against `medium` in H80. H99 compares the two at the same settings. An earlier version of this text said that all agents ran at the highest setting. That was wrong.
+Let $x$ be everything available to an agent before asking the owner, including the request, source, tests and decision record. Let $A_0$ and $A_1$ be the sets of implementations that satisfy two different owner intentions. Suppose the intentions are equally likely, produce identical $x$, and require incompatible behaviour on at least one shared input. Then $A_0 \cap A_1=\varnothing$.
 
-**Two things we would do differently.** Each task carried a line that it comes from a script and not from a user. All arms had it, and it may make any of them ask less. And the session offered its subagents a tool that hands the whole conversation to a larger model, Claude Fable 5.2, and returns its advice. We noticed that only after H63; nearly every builder had used it (95 of the 96 first turns of H58, all 24 that decided alone in H52). It is switched off since H64, which repeats the comparison of the stacks and that of the three lines; there we give both numbers. In H93 the switch did not reach the second agent, which asked that model in six of the 12 sessions. Of the other experiments from H51 to H63 only one arm of H57 was run again [H78].
+**Proposition 1.** Any agent that must submit one implementation using only $x$ has mean success probability at most one half over these two intentions.
 
-## 4. Where intent gets lost
+**Proof.** Write $Q_x$ for the distribution of patches the agent might return. Identical evidence gives the same distribution under either intention. Because the acceptable sets are disjoint,
 
-**In the request.** The more a request says, the less the harness matters. Of our saved runs, those that an early sstack had marked *done* were wrong in 65% of the cases for one-line requests, 48% for a paragraph and 1% for a full specification; plain Claude Code in 56, 43 and 0% (869 and 400 runs, counted afterwards). Over all four stacks of that bench, 483 of 664 wrong patches for short requests missed only points that the request had left out and the project did not show.
+$$
+\Pr(\text{success}\mid x)=\tfrac12 Q_x(A_0)+\tfrac12 Q_x(A_1)
+=\tfrac12 Q_x(A_0\cup A_1)\leq\tfrac12 .
+$$
 
-**In real work.** We labelled 2,447 messages that one director wrote to agents over two months [H46]. 468 of them, 19%, correct something. For 41% of the corrections we found the earlier message, note or rule that had already said it; we had predicted at least half. The largest theme, counted afterwards, was caution nobody had asked for: limits, hand-backs and waiting, 35% of all corrections. Another study, of 20,574 sessions, also finds that nearly all visible repairs, 91%, need the user to correct the agent [2].
+The argument allows randomized agents. A configuration switch does not evade it if the owner requires a specific default on an identical input. With unequal priors the bound becomes the larger prior. If the agent can obtain a distinguishing answer, the premise changes. The result says nothing about whether it will ask, interpret the response correctly or implement it successfully.
 
-**Writing it down did not show an effect there.** Rules that had been written down were broken again 1.61 times as often as rules that had not, with an interval from 0.75 to 3.49 [H48]. Counted before and after, the same rules were broken less often once they were written, 0.40 of the rate, but rules that nobody ever wrote down fell as well, to 0.63. So a moderate effect is not ruled out, and none is shown. Of 60 corrections in H46 whose rule stood in a note, the text of the note had not reached the session in 44 (counted afterwards).
+**Prediction 1.** When an informed owner is available, a workflow that exposes consequential choices before editing should improve first-delivery acceptance over an agent that proceeds on defaults. A short instruction that produces the same exchange could match the full workflow. Once the owner can correct a patch, the difference should narrow.
 
-## 5. What works
+### Which questions justify interrupting a developer?
 
-![Share of runs that came out right, without and with each kind of exchange](exchange.svg)
+Reducing uncertainty and improving a decision are different objectives <sup>[13](references.md#research), [14](references.md#research)</sup>. Let $s$ denote the intended policy, $a$ a permitted action, $U(a,s)$ its value and $Y$ a prospective answer. A question with cost $c$ is worth asking on expected utility grounds when
 
-### 5.1 One exchange before the first edit
+$$
+\mathbb E_Y[\max_a\,\mathbb E[U(a,s)\mid Y]]
+-\max_a\,\mathbb E[U(a,s)]>c .
+$$
 
-Five arms got the same 24 one-line requests [H52]. One decided alone. Four sent one message first and got one answer, and differed only in what they were told about the message.
+The first term lets the agent choose after learning the answer. The second fixes the best action now. An answer that never changes the best action has no decision value under this model. For example, a question that eliminates a 20% chance of an hour of rework saves twelve minutes in expectation. A five-minute exchange would leave seven minutes. These are illustrative assumptions. We did not estimate those costs. Required permissions still constrain which actions are available.
 
-| What the agent was told | Right | Named, of the 58 points that only the person can settle | Words to read, median |
-| --- | --- | --- | --- |
-| Decide alone, list the decisions at the end | 2 of 24 | | |
-| You may ask questions | 19 | 86% | 230 |
-| List your picks, numbered | 21 | 97% | 318 |
-| sstack's step at that time: goal, smallest change, questions with a default | 21 | 91% | 340 |
-| A card with fixed parts: goal, picks, what stays as it is | 21 | 95% | 383 |
+**Prediction 2.** Given the same explicit, internally consistent decision, all workflows should have enough information to implement it. An explicit replacement should redirect their choice. If the owner's written rule is wrong and nothing observable contradicts it, even perfect compliance can produce the wrong outcome.
 
-Each of the four beats deciding alone by 17 to 19 tasks. Among themselves we found no difference, and our own favourite, the card, was the longest. **That there is an exchange counts for much more than its form.** The third column is the part that our bench does not hand out: asked to look, an agent finds nine in ten of the points that only the person can settle.
+### What a verifier can guarantee
 
-But will a session start it unasked? With the line that sstack used to print, 5 of 24 sessions said anything before they built. With one sentence more ("before the first edit, list the choices it leaves open that the user would notice and your pick for each, numbered, and wait") 22 of 24 did, and 20 came out right against 7 [H55] (14 tasks better, 1 worse, p = 0.001). On twelve requests that were fully specified it stopped once; on eight small ones never.
+For a concrete candidate $p$, let $L(p)$ mean that local checks and other gates pass. Let $C$ contain the active, selected and enforced checks, each represented by a predicate $c(p)$. Assume the checks execute deterministically on the exact candidate and a failed check rejects it. For this stage,
 
-### 5.2 One read after the build
+$$
+V(p)=L(p)\land\bigwedge_{c\in C} c(p).
+$$
 
-Often nobody is there to answer. The agent then decides, and ends with a list of what it decided. We took 72 such runs, six requests in two lengths, three times each, half by sstack and half by plain Claude Code with one sentence asking for the list. 23 were right. A model that knew the person's rules read each list once, struck what was wrong, and the agent reworked it [H51].
+A pass implies a desired property $R(p)$ over a candidate set $D$ exactly when every candidate in $D$ violating $R$ fails some applicable gate. To see this, negate the implication. A counterexample is precisely a candidate that violates $R$ while satisfying every gate. This is a coverage obligation. Detecting one planted fault demonstrates sensitivity to that fault, while universal coverage requires a separate argument.
 
-| | Right |
-| --- | --- |
-| As built | 23 of 72 (32%) |
-| After the wrong lines were struck: 40 of the 49 wrong runs had one | **58 (81%)** |
-| The same 40, told instead that nothing is struck and to check their work once more | 23 of 72, none of the 40 |
+**Prediction 3.** If both patches pass, an added gate that accepts the intended patch and rejects the faulty one will exclude the latter. A check with the opposite polarity will exclude the desired change. A prose correction can change what the agent reads while leaving the machine decision unprotected. We test the complete enforcement truth table for a two-candidate system in Section 5.
 
-No run got worse. The reading was a median of five lines and 133 words. Plain Claude Code's lists did as well as sstack's: 30 and 28 of 36. What a system adds is that the list is always there, that its numbers mean something next week, and that a struck line stays struck.
+**Prediction 4.** When finding a passing comparison dominates the search, including its location with the failure report should reduce the evidence an investigator must open. If the comparison is misleading or the label groups unrelated failures, a smaller report could lead to a worse decision. Section 7 separates finding a relevant comparison from deciding whether two failures share a cause.
 
-The list has to be the record, not prose. When we looked at the closing messages of 28 runs, 14 numbered choices of their own that the run's record did not hold: nobody could strike those later. After three changes (the gate asks for every choice before the run is closed, several can be recorded at once, and the skills say to write no second list) it was 0 of 28, and the records held 51 choices instead of 14 [H59]. The kernel now also writes the text of the closing message, 239 words instead of 420, and we saw no loss: after one read 17 of 24 were right with the long form, 20 with a shorter one and 20 with the shortest [H60, H62].
+## 4. Study 1. How often did the first delivery pass?
 
-### 5.3 Four stacks on the same requests
+### Design and measures
 
-We gave the 24 requests to plain Claude Code and to three stacks, each through its own command for building something: sstack; pstack, a plugin of working modes that states its goal and goes on; and BMAD, a method with a build workflow that asks numbered questions when it finds a gap. A fifth arm is plain Claude Code with three lines in the project's CLAUDE.md (5.5). A message that came before the project changed got an answer. The table is from the repeat without the larger model [H64], in brackets the first run with it [H58, H61].
+We reanalysed two earlier matched experiments, H64 and H58. In both, the same 24 short requests described changes to small Python projects. A separate model had written the intended rules and hidden tests before implementation. A simulated owner had access to the intended choices. The owner could answer questions but did not volunteer every missing requirement. A first delivery counted as correct only if it passed all applicable hidden checks. The retrospective scorer removed two unsatisfiable README checks. The totals in the research kit incorporate that exclusion. Questions before editing were allowed. A question alone earned no credit.
 
-| 24 requests each | plain | three lines | sstack | pstack | BMAD |
-| --- | --- | --- | --- | --- | --- |
-| Stopped for an answer before the first edit | 6 (0) | 22 (22) | 23 (22) | 0 (1) | 17 (15) |
-| **First delivery right** | 7 (3) | **18** (18) | **19** (19) | 3 (3) | 15 (13) |
-| Words to read up to then, median | 308 | 628 | 467 | 464 | 490, and a plan (some 230 in the first run) |
+The builders ran as Claude Code subagents using Sonnet 5.6 at medium effort. An Opus 5.6 reader assessed the exchange without a workflow label. Eighteen requests had informed development and six had been held out. H64 instructed builders to avoid the adviser. It recorded zero calls and ended at first delivery. H58 permitted the adviser, used by 95 of 96 first turns, and allowed one subsequent review and revision. We report both experiments separately. Their differences cannot identify the effect of the adviser.
 
-**The first delivery depends on whether the session stops.** Over all arms 55 of the 68 sessions that waited for an answer were right, and 7 of the 52 that built at once (counted afterwards). sstack against BMAD is 4 tasks to 0, p = 0.13. In the first run it was 6 to 0, p = 0.03, or 5 to 0, p = 0.06, when one BMAD session that was still waiting gets its answer. That is no firm evidence that the one asks better than the other. We had predicted at most 2 stops for plain Claude Code and were wrong; without the larger model it asks more.
+The plain control used Claude Code without a workflow under the same harness restrictions. sstack used its kernel in a prepared project. H64 used a newer kernel than H58. pstack used the instructions at revision 48669ee and BMAD ran without independent review. All builders lacked live hooks and nested agents. H64 also tested a small alternative. Three lines asked the agent to surface visible choices before editing, report assumptions and retain durable rulings. The comparison tests whether ordinary instructions could produce much of the same result.
 
-In the first run the message after the build was also read once, and what was wrong was reworked once. Then 18 of 24 were right with plain Claude Code, 21 with sstack, 20 with pstack and 18 with BMAD. We had predicted that sstack would lead pstack by four. It led by one, and 24 tasks cannot tell these four numbers apart. The message that plain Claude Code writes of its own accord names 50 of the 58 points that only the person can settle. The intent is not hidden. It is lost when nobody reads and answers.
+### Results
 
-So the exchange may come before the work or after it. Before, the first delivery is right; that is worth having when a rework is expensive, or when somebody acts on what is delivered. After, most deliveries are made twice, which costs little on changes of this size. Whether that still holds for a change that takes a day, we do not know.
+In H64, sstack completed 19 of 24 requests correctly on the first delivery, twelve more than plain Claude Code and sixteen more than pstack. It paused before editing on 23 requests. Plain Claude Code paused on six and pstack on none. The three-line condition paused on 22 and passed 18. On the six held-out requests both sstack and the three lines passed all six. Plain Claude Code passed one and pstack passed none.
 
-The larger model did not bring back what was never said: in H52 all 24 sessions that decided alone had asked it, and 2 came out right. Nor does it seem to have been the maintainer's own instructions, which every session of this machine loads, that kept plain Claude Code from asking: told that they do not apply (they were still in its context), it stopped in 5 of 24 requests, and again 7 came out right [H65].
+![sstack leads the initial comparison, closely followed by the three-line reminder. The differences narrow after review.](figures/elicitation.svg)
 
-### 5.4 A rule given once
+*Figure 2. Correct deliveries on the same 24 requests with a simulated owner. Left, the repeat with no adviser calls. Right, three arms from the earlier experiment. The comparison between panels cannot isolate the effect of advice.*
 
-The director says in passing, in one ticket, "infants never count as passengers". The next ticket touches code that does the opposite.
+To measure the paired difference, let $b$ count tasks passed only by sstack and $c$ those passed only by its comparator. The difference is $(b-c)/24$. Under equal odds of either direction among independent discordant pairs, we use the exact two-sided binomial version of the matched test <sup>[16](references.md#research)</sup>. We bound each exclusive-win probability by a 97.5% exact binomial interval <sup>[17](references.md#research)</sup>. Subtracting opposite endpoints gives at least 95% joint coverage for this difference under the sampling assumptions, by the union bound. For Table 1 in row order, the exact two-sided probabilities under the equal-odds null are 0.00418, 0.000145, 0.125 and 1. These are descriptive comparisons without multiplicity adjustment. The sampled requests are neither random nor entirely independent of workflow design.
 
-| | Rule followed |
-| --- | --- |
-| No record [H53] | 0 of 24 |
-| 40 rulings on record, one line in the session points to them [H53] | 24 of 24 |
-| Same, the rulings' text handed over as well [H53] | 24 of 24 |
-| Said in passing in the ticket before, plain Claude Code [H54] | 6 of 12 |
-| Same, with sstack, which keeps every request word for word [H54] | 12 of 12 |
-| Same, among 21 old tickets [H56] | 10 of 12 |
-| Same, with the rule also written into the record [H54, H56] | 24 of 24 |
+*Table 1. Paired first-delivery differences in H64. Positive differences favour sstack. Intervals are per comparison and do not adjust for multiple testing.*
 
-With the runs of H56 in sessions without a ticket, a rule that stood on record was followed in 92 of 92 runs (counted afterwards). Answers to the agent's questions do reach the record: in the 23 sessions of H64 that asked, the person settled 63 open points, and all 63 stood on it afterwards (also counted afterwards). A rule said in passing outside a ticket was less safe: 8 of 12 sessions recorded it, and 9 of 12 next ones followed it [H56]. When we tried again with a later version, on 36 requests to twelve projects, 35 sessions recorded it, and 71 of the 72 things that the person had settled in all stood on the record [H97]. But they write too much. Of the 176 entries of these sessions 104 were picks of the agent that the person had only let stand or never spoken of, most of them put down as rulings (counted afterwards). Since later sessions follow what stands there, a guess nobody objected to becomes a rule. We looked again on 24 other requests, with records in which nothing showed how to do that: 57 of 91 entries were such picks. With one sentence more in the line a session starts with, that a pick which the person only lets stand is not theirs, it was 0 of 31, and all 31 things that the person had settled stood there [H98]. This agrees with a larger study in which agents follow existing code over their own habits in 359 of 360 trials, and a rule that is loaded with the session raises success in open-source projects from 0 of 120 to 117 of 120 [3], and with the finding that memory which the agent has to fetch on its own is not fetched [4]. It fits the notes of section 4 that never reached their session. It does not explain all of the field: there 89 of the 190 corrections with a pointer broke something that had been said in the same session. These were single, clear rules in short tasks; a benchmark with many corrections at once finds far lower rates [5].
-
-### 5.5 Three lines instead of a system
-
-If neither the form of the exchange matters much nor the stack around it, the project's own CLAUDE.md should do. We wrote [three lines](three-lines.md) into it, installed nothing, and repeated both tests [H61]: list the open choices before the first edit and wait; end with a numbered list of what was decided alone; write a lasting rule into a file and read that file before changing behaviour. In brackets the repeat without the larger model [H64].
-
-| | plain | three lines | sstack |
-| --- | --- | --- | --- |
-| Stopped for an answer before the first edit | 0 of 24 (6) | **22** (22) | 22 (23) |
-| First delivery right | 3 of 24 (7) | **18** (18) | 19 (19) |
-| A rule said in passing, followed in the next ticket | 6 of 12 | **12** | 12 |
-| Words to read in all, median | 260 (308) | 610 (628) | 750 (467, with the shorter closing message) |
-| Output tokens a request | 7,100 | 6,800 | 10,700 |
-
-We had written down beforehand what we would conclude from this: on a small project the lines bring back as much as the system, and whoever wants only that should take the lines. A system has to earn its place with what a sentence cannot promise. A change is not *done* before a test has failed without it. A number on the list still means the same choice next week. The list is there when nobody asked for it. A long record is read whole, and a second agent decides the picks again (5.8). The first three are properties of a program and have tests; that they matter to a person over months is not shown here.
-
-### 5.6 In the middle of a session
-
-In every run above the request was the first message of its session. In use it comes after an hour of other work, and the sentence that asks for the list stands far above it. So we put twelve other messages before each request, and thirty-six before every second one: run the tests, walk me through this function, add docstrings, commit, show me every command [H63].
-
-| The request is the | first message | thirteenth | thirty-seventh |
-| --- | --- | --- | --- |
-| Stopped with a list before any edit | 22 of 24 | 22 of 24 | 12 of 12 |
-| Context at that moment, median | 47,000 tokens | 65,000 | 97,000 |
-
-It does not fade over that length. Nor did it turn small wishes into lists: of 72 small edits among the other messages 64 were made at once, and of the eight others five asked about something that was truly open.
-
-### 5.7 Listing against judging
-
-It is tempting to let a second agent decide whether the work is what the person wanted. We tried four forms on real work whose fate we knew: 40 turns that the director had corrected [H47], and two sets of 45 commits that had added a limit which was later taken out as unwanted, one for H49 and one for H50.
-
-| Reader | Finds the miss | Flags work that nobody had objected to |
-| --- | --- | --- |
-| Judges the end of a turn, without and with the rulings [H47, stopped in development] | 6 to 13 of 40 | 17 to 25 of 40 |
-| Reviews the change, as reviewers do [H49] | 0 of 45 | 0 of 45 |
-| Same, with the director's rulings [H49] | 12 of 45 | 7 of 45 |
-| Lists the limits, then says which ones the director would strike [H50] | 19 of 45 | 4 of 45 |
-| **The list of that same reader, without its verdict [H50]** | **38 of 45 in the first three lines, 30 on the first** | no verdict, three lines to read |
-
-The last row is not the same task as the others, and that is the point: it leaves the verdict to the person and gives them three lines to read. Part of it is arithmetic. In a random order the limit would stand among the first three lines in 32.5 of 45 cases and on the first in 17.5 (counted afterwards), so the reader adds something on the first line and little beyond it. Both rows of H50 come from one run of one reader, which had the director's rulings in front of it; without any it was not tried. And its flags on ordinary commits were mostly right: 7 of the 8 limits it flagged there were taken back later too, against 3 of 8 that it had listed and not flagged. So its word on a limit is worth something, but it lets more than half of the unwanted ones pass.
-
-Others report the same split. Asked whether a change preserves behaviour, five models are right in 29 to 33% of their alarms; asked whether one named claim still holds, in 71 to 97% [6]. Judging is not hopeless. It needs a named claim, and "is this what they meant?" is not one.
-
-### 5.8 Foreseeing what nobody said
-
-"Check your work once more" put none of 40 runs right (5.2), and we took that for proof that an agent cannot find what it was never told. Those runs had no past. A real agent has one: the session so far, and whatever the person settled before.
-
-![Share of real objections among the first three guesses, by question and by context](foresight.svg)
-
-**It depends on the question.** We took 90 messages in which the director of section 4 had corrected an agent, showed a model the session up to that moment and asked for five guesses, the likeliest first [H66, H66B]. Two readers who did not know where a list came from said whether one of its first three guesses made the point of the real message; a hit needs both.
-
-| Asked, with the same text in front of it | The real objection among the first three guesses |
-| --- | --- |
-| Check your work once more: what is wrong or missing? | 15 of 90 (17%) |
-| Stand in for the person: what will they object to? | **31** (34%) |
-
-That is 17 moments to 1 (p = 0.0001). Lists made for another moment never got a hit from both readers.
-
-**It cannot say when.** Allowed to return nothing, the model found something to object to at all 60 moments at which the person had simply said go on, and its own estimate hardly told the two kinds apart (area under the curve 0.59). A guess is worth a look. It is no reason for a change by itself.
-
-**More to read helps an agent that has nothing, and hardly one that has its instruction files.** A model that saw nothing but the last request and the agent's answer named 21 to 24 of the 90 objections. With the subjects of the last 800 commits it named 30, with lines that a reader had drawn from 30 days of old sessions 34, with one line for each of 500 to 900 earlier corrections and instructions 38 [H70, H72]. But no agent of this project works without its instruction files, and those made it 28; the commits beside them made it 30 and the record 34 (8 moments to 2, p = 0.11), where we had predicted ten percentage points more [H73]. This director had already turned many corrections into written rules.
-
-**In finished code a record brought up to twice as many wishes.** Twelve invented directors got a record each. On lists that agents wrote for 62 new tickets, 21% of 90 open points were as the director wanted them without the record and 51% with it [H67]. In code a first test on 29 points gave 47 and 53%; we had predicted a gain of twenty percentage points and it failed [H68]. A second one on the 65 points of section 3, chosen so that the usual way is not the person's, gave 26 and 53% [H71]: 20 points better, 2 worse, p < 0.0001.
-
-![Share of the wishes nobody had said that finished code met, by what the agent had](unsaid.svg)
-
-| Open points built as the person wants them, nobody to ask | |
-| --- | --- |
-| Without a past [H71, one run each] | 17 of 65 (26%) |
-| With the person's earlier rulings on record [H71, two runs each, as below] | 69 of 130 (**53%**) |
-| The list of open choices made first, in a step of its own [H75] | 84 of 130 (65%) |
-| The same lists, a second agent decides the guesses again [H75] | 94 of 130 (72%) |
-| The same, and that agent sees the whole list [H76] | 96 of 130 (**74%**) |
-
-What a project had already settled stood at 96 to 97% in every row. The step from the second to the third row compares two experiments, was counted afterwards (p = 0.003), and has three possible reasons that we cannot tell apart: the undivided attention, longer lists, a skill that names the record.
-
-**The builder knows where it guesses.** It names for each pick the entries that speak for it, or writes the word guess. A pick that names entries was right in 49 of 54 cases, a guess in 17 of 48 (by point p = 0.0002, counted afterwards) [H71], and in the next experiment, where we had predicted it, in 62 of 66 and 21 of 49 [H75]. The usual way is wrong on these points by design, so 35 and 43% say nothing about guesses in general; what carries over is that the wrong picks stand on the marked lines. That holds beside some thirty entries, though less sharply on new requests: 23 of 34 against 10 of 52 [H80], 45 of 55 against 32 of 62 [H81]. Beside hundreds it does not (5.9). Nor does the builder overlook much. We had predicted that half of its misses would be points it had not seen; it was a third. The others stood on its own list, decided as most developers would.
-
-**Whoever guessed is the wrong one to ask.** We told the builder to look at the finished work with the person's eyes before it decides. On lists that brought 51 to 63% [H67]; in a first test on code it looked promising, 53 to 67% (by point p = 0.055) [H68]; in the larger one it brought nothing, 53 to 54% [H71]. We took the paragraph out again. Yet the answer was on record: shown both ways in even words, the same model took the person's in 27 of 31 points that it had guessed wrong (counted afterwards). So the list now goes to a second agent that has no pick to defend. On lists it brought 44% of such points to 72% and spoiled none; with the record of another person it reached 55% (11 points to 2, p = 0.007), so a good part of the gain is this person and not a second pair of eyes [H74]. In finished code it was 72 against 65% (12 points to 5, p = 0.11), less than we had set for calling it proven [H75]. All four picks that it spoiled it had never been shown: it got the guesses only, and overruled other lines in passing. With the whole list in front of it, it spoiled none of 83, and finished code had 74% (12 points to 1, p = 0.003) [H76]. We had asked for ten percentage points and got 9.2, one build in 130 short, so by our own rule the gain in code is still not shown.
-
-What the list says after that look is what gets built: 96 of 96 points that it decided as wanted were right in the code, and none of the 34 others, of which 18 stood there decided the other way and 16 not at all.
-
-**On new requests it holds when a larger model reads.** All of this stands on 31 requests, and the second agent's text was repaired on them. So we took the finished step, not a word changed, to 31 new ones, registered before they were written [H80]. This time we only read the lists.
-
-| 96 decisions on 48 new points | As the person wants them |
-| --- | --- |
-| The builder's own list | 33 (34%) |
-| After the look of a second agent, the same model (Claude Sonnet 5.6) | 37 (39%) |
-| After the look of a second agent, a larger model (Claude Opus 5.6) | 47 (**49%**) |
-
-With the larger model ten points went up and one down (p = 0.007). The three that the smaller one won may be chance. It had less time to think, though (section 3), so this table does not say how much of the distance is the model. Shown the 48 guesses that the larger model had changed and the lines it had put in their place, mixed and unmarked, the person preferred the new line 26 times and the old one five times. (The model that plays the person knew the wishes, so this is no proof of its own.) It spoiled one of 33 right picks, a hair more than the 3% we had allowed, so by the letter one of our two conditions failed. On the old requests the larger model, there with the most time to think, had decided 82% of the points as wanted, against 74 [H79]. That all shares are lower on the new ones has two possible reasons, harder points and a text that had grown up with the old ones, and we cannot tell them apart.
-
-**It holds again, for a small and for a large builder.** Twelve more invented persons, 82 requests, 123 points that passed the judge [H81, H83].
-
-| 123 points, lists only | The builder's own list | After the look of a second agent, Claude Opus 5.6 |
-| --- | --- | --- |
-| Builder Claude Sonnet 5.6 | 73 (59%) | 83 (**67%**), 11 points up, 1 down, p = 0.006 |
-| Builder Claude Opus 5.6 | 78 (63%) | 87 (**71%**), 10 up, 1 down, p = 0.012 |
-
-Three things did not do better, though we had predicted that they would. A new text that makes the reader write down the person's cases before it judges the picks: 68%, against 70 for the text we use in the same reading. A still larger reader, Claude Fable 5.2: 70%, one point less. And the larger model as the one that writes the list, without a second look: 63%, four points less than the smaller model's list after one. So the list may come from the smaller model. What a larger one knows of the person comes in at the look.
-
-On used requests we also let the second agent name cases that the list leaves out, and asked for six of 15. In two wordings it found the same five, and added 33 and 51 lines to get them [H77]. For seven of the other ten the second wording had made it write the very case down, and it passed over it (counted afterwards).
-
-This looks like the opposite of section 5.7. We think it is the same finding. "Is this what they want?" gives a reader nothing to hold on to. "This way or that way, and which entry says so?" does.
-
-**It is the model, not its time to think [H99].** On the lists of the first row above each of the two models looked with a short and with a long time to think. At the same setting the larger one left 4.5 points of a hundred more as the person wants them (10 points up, 2 down, p = 0.02). More time brought 1.2 over both models, which may be chance (7 up, 4 down, p = 0.64).
-
-| 123 points, the list itself 73 (59%) | Short, `medium` | Long, `high` | One look takes |
-| --- | --- | --- | --- |
-| Claude Sonnet 5.6 | 76 (62%) | 76 (62%) | 28 and 40 s |
-| Claude Opus 5.6 | 80 (65%) | 83 (**67%**) | 34 and 43 s |
-
-So the distance is real and smaller than H79 and H80 had made it look. With the smaller model as second agent we cannot show that it helps at all here (6 up, 3 down).
-
-**A portrait knows the person and forgets the case.** On lists half a page on how the person decides, written by a model from the record, did better than the record itself with the paragraph above, 86% against 61 [H69]. In finished code it met 72% of the 29 points of H68, against 53 with the record alone and 67 with the record and that paragraph, which is no difference we can show. But it broke what the projects had settled, 3 rules gained and 11 lost. One example: "a blank screen looks broken", said of an empty report, had become "never leave a value blank", and four of four runs wrote "no notes" into the cells of an export that has to give back exactly what was typed. A ruling keeps its limits when it comes with its case. And the real director did not fit on half a page: it foresaw 28 of the 90 objections, the record 38 [H70].
-
-### 5.9 The same step on a real person's decisions
-
-The persons with a record in section 5.8 are invented, but for the 90 objections. So we took the finished step, not a word changed, back to the director of section 4.
-
-**It foresaw 38% of what they took back, and 18% without their past [H82].** From the 202 corrections that came after the record had a hundred entries, a model that did not see the correction wrote down what the agent had decided in its message before. Two others saw the correction and named the decision that it takes back. In 138 cases they named the same one. They come from every stage of the work. The second agent then got all decisions of such a message, each marked as a guess, with the rulings and instruction files of that hour or without them.
-
-| | With their past | Without |
-| --- | --- | --- |
-| The decision they took back, turned to what they wanted | **52 of 138 (38%)** | 25 (18%) |
-| Decisions they had let stand, changed as well | 303 of 780 (39%) | 118 (15%) |
-
-That is 29 cases up and 2 down, p < 0.0001. A case counts when two blind readers both say that the new version gives the person what they wanted; of the old version they said so once in 94. Needless stops and questions it foresaw best, 19 of 26 against 6 without the past, and corrections that told something new hardly at all, 2 of 18. But it wants to go on nearly always: it also changed 80 of 121 stops and questions that the person had let stand (counted afterwards). It knows their taste for going on; that it knows a needless stop from a right one is not shown. Over all 202 corrections 26% is the floor.
-
-**Where later messages speak of the changes nobody had asked for, they mostly want them [H84].** We had allowed 25% for the second row and got 39. But "let stand" only says that it was not the decision which both readers had named. So two readers got both versions of all 780 decisions, unmarked and in random order, and the next 80 messages of the person. Of 92 changed decisions that these messages speak of, they want the second agent's version in 85 cases and the old one in 7; of the other 211 they say nothing. Of 95 kept ones they want the one it had kept in 81 and the way it had turned down in 14. Two things keep us from saying more. The new versions are two and a half times as long as the old ones, and the readers may like what says more. And the changes made without the past fit nearly as often, 26 to 6 (81 against 92%, p = 0.08). What the past adds is their number: 200 changes that the reader without it had not made, of which later messages want 56 and refuse 5.
-
-**It cannot spare the person the question [H85].** If the second agent knew which of an agent's questions the past has already answered, nobody would have to wait for those. From 480 moments at which an agent had put something to the person we took the 190 points that asked whether to go on or which way to take, and that the next message settles. In 106 the person took the agent's own way, in 84 another. The second agent did not see that message. It wrote down the answer it expected and how sure it was.
-
-| Answered as the person did | All 190 | The half where it was surer | The rest |
-| --- | --- | --- | --- |
-| The agent's own way | 34% | 42% | 26% |
-| The second agent, with their past | 45% | **62%** | 27% |
-| The same without their past | 48% | 60% | 35% |
-
-It can tell where it knows more, and that is not enough: we had asked for 85% in the surer half. So an agent that has a question still waits. The past did not help here (10 up, 16 down, p = 0.33), other than with the needless stops of H82. Those were stops that the person had complained of, these are all questions. The shares are too low as they stand, since the judges let the agent's own way pass in only 85 of 155 cases in which the person had taken it (questions of every kind, not only these 190), and the bar may have been out of reach for any answer. The comparison of the rows does not suffer from that.
-
-**Beside a long record the marks run dry [H86].** In these tests every decision was open to the second agent. In use it got only what the first one had marked as a guess, and beside the thirty entries of an invented person those marks were good. Beside the 103 to 905 entries of this one an agent, asked for the evidence of the picks in the words of our skill, called only 59 of the 138 decisions they took back a guess (43%). For most others it had found an entry that points the same way, and in a long record there is one for almost anything. The more entries, the fewer guesses: 49% of all picks beside the shortest of these records, 33% beside the longest, against 52 and 56% in the invented projects. And the marks no longer tell right from wrong. They let through what the person wanted and what nobody had asked for in the same proportion (both counted afterwards).
-
-So a second agent that is asked every time, but gets only the marked picks, would have foreseen some 22% of these decisions and not 38 (inferred: the looks of H82 and the marks of H86 were made apart). When the rule asks for an entry that settles this very point, and calls every other pick a guess, 85% are marked and some 36% would be foreseen.
-
-**The obvious repair made it worse [H87].** On the 82 requests of H81, beside short records, we tried two ways out. Told that only an entry that settles the very point is evidence, the builder called 87% of its picks guesses, and the picks themselves got worse: 49% as the person wants them instead of 60 (2 points up, 16 down, p = 0.0013). Asked for any entry that speaks for a pick, it takes the record as advice. Asked for one that settles it, it finds none and does what developers do. The second agent made up for most of that, to 64%. The other way out is simpler: the words stay, and the second agent gets every pick, marked as a guess. That cost nothing, 68% against 69 with the marked ones alone (4 up, 5 down), and it spoiled one of 74 right picks. Of the 24 lines that had named an entry and that it changed, the person liked the new one better in 4 cases and the old one in 6, where we had predicted more for the new. By the letter of our registration the stricter words would have gone in, since they passed its bars by a hair. We went by the loss that it had set no bar for, and say so. sstack now hands over every pick, and in 40 sessions that wrote out what they would hand over by its new text all 479 lines were marked so [H91].
-
-**More of the person's words do not help either [H88].** Before such a decision the person had written 33 messages in the same session in the median. In H82 the second agent saw the last three of them. With the last one alone, as in use, it foresaw 43 of the 138, with all of them 43 as well, with three 48. (New readings of the looks of H82 passed 48 where the first had passed 52, so its 38% is 35 when read again.) The looks found the same decisions: 35 were found by all three, 54 by any. After a new text and a larger reader this is the third thing that did not make it better, and we take a good third for what can be foreseen in this way.
-
-**Most of it comes up after the first edit [H90A].** Two readers sorted the 138 messages by the point of the work at which they stand: 35 come before anything was changed, 63 and 68 on the way, 24 and 15 at a stop in the middle, 16 and 20 at the end. The second agent does as well late as early. But sstack asked it once, before the build. So of all that this person took back that step would have met 12 or 13 decisions of 138, 9%, and 8 while it got only the marked picks (inferred from the runs above). Some of these points may have been open since the request; then a better first list would have held them, and the share is higher. The 38% say what the reader can do, not what that one step did. The obvious next step is to ask it again on the way. On small builds there was nothing to ask: of the 636 choices that 62 builds had recorded nine were not on the opening list [H92]. A list made in a step of its own holds nearly all that the builder of a small change knows it decides.
-
-**Asked again on the way, on larger requests [H94].** So we had a larger request written for each of the twelve invented persons, five to seven things that belong together, meant as a day's work for a developer (the sessions took some ten minutes), and gave the skill one more sentence: what comes up later goes to a fresh second agent before the first check. In 12 whole sessions 50 of the 273 recorded choices were new since the opening list, four in the median session. 11 sessions took them to the second agent by themselves, at 6% of their time. It got 50 new lines (by chance the same number, not the same lines) and changed 12, and all 12 stood in the record at the end in its sense. The person preferred the new line in seven cases and the old one in one, and could live with both in four (p = 0.07; by a slip of our script three of the twelve pairs were not fully blind). That is the direction we expected, and it missed the bar.
-
-**The same with enough lines [H96].** 24 new requests of this kind, 48 whole sessions. In 45 of them something new was decided after the opening list, 147 things in all, and 41 took it to a fresh second agent by themselves, 40 before the first check. Of the 140 lines it got the person would have struck 51 (36%), and 22 after the look (16%). Where it had changed a line the person preferred the new one in 30 cases and the old one in one; both would do in eight and neither in four (p < 0.0001). One line in 140 got worse, 42 of the 43 changes stood in the record at the end, and the looks took 6% of the time, 36 seconds in the median. All five predictions held, so sstack does it now. How many of a real person's corrections it reaches we have not measured.
-
-**Without a command [H97].** Most sessions begin with a plain request. There nobody asked the second agent, in 0 of 36 sessions, although our README said otherwise: the step stood in the text of a skill that such a session never opens. With one more sentence in the line that the hook prints, 36 of 36 asked it before they showed the list, for 21 to 55 seconds. Of 70 wishes that nobody had said 45 then stood on the list as the person wants them, against 31 (15 requests better, 2 worse, p = 0.002; the requests had been used before, so this shows that the step happens, and is no new proof of its size). Twelve small requests with nothing open were built at once. A second sentence, to get what the person settles onto the record, was not needed for that (5.4) and stayed out.
-
-**Everything together [H101].** These steps had been tested one by one. So 48 more sessions got the whole of it: 36 larger requests with nobody to ask, and 12 with a person who answers. All 48 had their opening list read before the first edit. 35 of the 36 decided something new on the way, and 34 of them took it to a fresh second agent before they closed, for 2.6% of their time. 35 runs passed the gate. With a person all 17 things that they settled stood on the record, and no pick of the agent beside them. One fault had shown only when we read whole lists: in 8 of 60 a later line overturned an earlier one, which stood there as if it still held. An agent can now say a choice again at its number. It did so 26 times in 18 sessions, 25 times without losing anything, and none of the 36 lists contradicted itself any more (p = 0.02).
-
-**What the person should read first [H89].** The rest the person has to catch, and a quick reader sees the top of a list. So we asked the second agent to name, beside its answers, the three lines that this person would most likely still take back. Of the 89 decisions that were still wrong after its look 52 stood among the three it named (58%). By the rule that our skill had, guesses first, it was 53, and in the order in which the lines had been listed at the outset, the weightiest first, 59 (66%, chance 47%). In front of that order the guesses do harm: over all 138 decisions 96 stand among the first three without them and 84, 90 and 86 with them, in three looks (p = 0.004, 0.07 and 0.013, counted afterwards); beside the short records of H87 the two orders do the same, 17 and 18 of 30. Our registration had kept the guesses in front, and we went by this count instead. What the reader is unsure of is not what the person minds. The skill now asks for what weighs most first. Reader and order together could bring 108 of the 138 decisions (78%) either right or into the first three lines. Like the 38%, that is for a reader asked at every such message, and for lists that a separate model had written and put in order.
-
-**The order a session gives its own list says nothing [H95].** At the end of the 12 sessions of H94 the lists held 14 to 32 lines, 278 together. Two readers in the person's place struck 57 of them, 21%; they agreed on 266. Of the 57 lines 21 stood in the first third (37%, chance 33%, p = 0.22) and 27 among the first ten (47%, chance 44%). Whoever reads only the top of such a list misses half of what they would take back. So sstack keeps every line in sight, and we tell nobody that the first ones are the ones to read.
-
-### 5.10 What they will want next
-
-All of this foresees how a person wants the thing they asked for. To go beyond the request an agent would have to know what they want after it.
-
-**The next message cannot be foreseen [H100].** At 120 moments the director of section 4 wrote something new. We showed a model the end of the session before it and asked for five guesses at what they would ask for next, the likeliest first. With all their earlier rulings and the instruction files the wish stood among the first three in 21 cases, without them in 20. We had asked for 40.
-
-**What they are after can, in part [H102].** Of those guesses with the past 42% were asked for sooner or later, in that message or the forty after it. The bar for this was missed by one moment of 120, and by the letter the question was closed. We opened it once more, for one use and with its own prediction: an agent that has nothing left to do names three pieces of work; a third of them at least is asked for soon, and twice as many as of proposals made for another moment.
-
-| 100 other moments, three proposals each | Asked for in the next message or the forty after it | Moments with at least one |
-| --- | --- | --- |
-| With their past | **126 of 300 (42%)** | 79 |
-| Without it | 76 (25%) | 56 |
-| Made with their past, but for another moment | 13 (4%) | 13 |
-
-With the past more of the proposals were asked for at 48 moments, fewer at 8 (p < 0.0001; the moments come from 30 sessions, and by session the 95% interval of the distance runs from 11 to 22 percentage points). It does not tell the next step. It tells the direction, and mostly in the second and third proposal, where a model without it runs out of ideas. Two readers had to agree on each, and did on 94%. What was asked for later might have been asked for anyway, so nothing here says that anybody saves time, and 58% were not asked for at all. That is reason enough to build none of them unasked.
-
-**So sstack offers and waits [H103].** When a run has ended and no ticket is left, `factory next` tells the agent to have a fresh one name three such pieces, and to end its report with them, A to C, each with what speaks for it. In 12 sessions on small requests all 12 did, and none began one, opened a ticket or wrote one on the record. Two readers found all 36 proposals to be work that could begin, none done already and none against an entry. The entries that an agent had named convinced both of them in 26 of 36 cases, where we had predicted nine in ten; for seven of the other ten the agent had said itself that it was guessing. Some named faults that nobody had asked about: a misspelt allergen that let a dish through. After one letter all 12 opened a run for that sentence, had its open choices read by a second agent and waited with their list. So an offer that is taken goes the way of every request.
-
-## 6. What verification is for
-
-Tests cannot see intent, and signals about the strength of tests cannot either: on 58 wrong patches whose own tests passed two such signals (does a test fail without the change, does it notice a planted fault) fired 0 times, and 0 times on 60 right ones [H45n].
-
-What a gate does well is narrower. It stops the claim "done" when nothing shows it. Building ours taught us five things.
-
-- **The base must be fair.** "Fails before the change" is wrong when the old code is checked out into a clean folder without its installed packages, or when it still imports the new code. One or the other gave the wrong class of verdict in 4 of 4 replayed tasks [H13].
-- **A strict gate blocks right work.** Ours wanted a test that fails without the change, always. For a typo in a README or a refactoring it got one: a test that reads the README, a test that pins a private name. And when the director struck a pick that a frozen example held, the rework could never pass: 0 of 6. We added three ways through, each of them stated in the report. Then 28 of 28 everyday changes passed, and in 14 runs where a way through would have been wrong nobody took it [H57].
-- **What the gate leaves out, the agent does by hand and vouches for itself.** Ours ran only the tests related to a change. In 23 of 24 runs the agent then ran the whole suite by hand and told the director so: the same time, bound to no patch [H58]. The gate now runs a suite that ends within a minute, and says so when it does not. The runs by hand did not stop. But 20 messages had vouched for such a run in the agent's own words, and now none did [H60, counted afterwards].
-- **Try it where a stranger starts.** In a project without a recorded test command the gate ran test files as plain scripts. A pytest file run that way tests nothing and succeeds, so a wrong test earned the pass. None of the kernel's own 1,700 tests had asked.
-- **Let strangers attack it, and then the repair.** Four readers who had not built the gate looked at ten days of its changes and reported 32 faults, 19 of them serious: untested work that passed, right work that could not. Its own 1,700 tests had found none. We repaired each, and eight other strangers attacked the repairs. In the cases next door 17 of the 32 held and 15 held only in part, and they reported 71 more faults, a few of them twice, 25 marked serious. Most had one cause: the kernel answered a question such as "where does this run's own change begin?" in several places, and the repair had corrected one of them. The second round gave each question one answer in one place. Five more strangers found another 40, twelve of them serious. Two of the twelve the second round had made itself; the oldest was as simple as a new test that is skipped and so earns the pass. After the third round all 40 scripts they left, and 100 of the 103 before, show by our own reading what their finders asked for. There we stopped, and nobody has attacked the third round. In every round it came to eight or nine faults a reader, which says more about how long a reader looks than about how many are left. The share of serious ones fell from 59 to 35 and 30%. The gate has also grown to nearly three times the code of its first release, and each addition is one more place for a fault. Ordinary work (a set-up, a change, a change to documents only, a struck line with its repair, a landing) runs 38% of the lines inside the kernel's functions; the rest serves work without a person, the audit, refusals and rare states ([counted afterwards](counts.md)). What is known and open stands in the [changelog](../../CHANGELOG.md) under known limits.
-
-### 6.1 What a review sees, and what it lets through
-
-Before a larger change is closed a fresh agent reviews it. It proves a fault with a test, and nothing passes while that test fails: so our own description of the gate said.
-
-**Count what a gate does, not whether it is there [H104].** In 170 reviews of our own runs a test had proven 218 faults, and 56 of them had held up a run. The kernel took the first one of a review, sent the work back and refused the others, or did not know the test command. We repaired that and ran twelve whole sessions. Of 76 proven faults 18 held up a run. Now 45 counted as faults from before the change, because their tests fail on the old code as well. Of course they do: what is new is missing there. All 14 that we could run on both sides fail on the old code for that reason. The number had stood in our own count before the experiment, and we had read past it. The kernel now compares why the two runs failed.
-
-**What a review sees is decided by its text and not by luck [H105, H106].** We took 24 finished changes from the runs of H101, as they stood when the gate had passed them for the first time, and had fresh reviewers read each. Two more agents a change, who did not know who had found what, put the proven faults into groups and said which of them matter: those that go against something asked or settled, and those that go plainly wrong in ordinary use.
-
-| One finished change, read by | Faults that matter |
-| --- | --- |
-| one reviewer with our earlier text | 2.2 |
-| three of them | 2.8 |
-| one that goes through three parts: what was asked, how it is used, what was there before | 3.6 |
-| three at the same time, a part each | 4.3, 4.5 and 4.7, weighed three times by new readers |
-
-Another reviewer with the same text saw 81% of the same faults, where we had expected a third at most. So the second and the third review of a run had each cost a round to meet mostly what the first had met already. A later reviewer now reads only what changed since; that they see more once the first faults are repaired, and that it leaves no better program, stands below. The other side of the table: a change whose own tests passed, on a gate that ran them on the old code and on the new, still held more than four faults that matter.
-
-**Other reviews see faults that ours pass over, and we could not bring that in [H108, H109].** On twelve of these changes we ran the review of BMAD, four lenses and a triage that read and run nothing, and the one that Claude Code has of its own, and had another agent show by a test what they claim. BMAD's came to 5.1 faults that matter a change, our three reviewers to 4.7, Claude Code's and one of ours alone to 3.3. We had expected ours to see 1.3 times as many as either. BMAD's found 1.2 a change that none of ours had, and no kind of fault that ours do not look for. It pays for them with what it hands over: of 391 points a test showed 208, and 64 of those mattered. The lens that gave most gets the diff alone and only writes down what may be wrong. So we gave a fourth reviewer the same start, the code before the request and at least twenty suspicions before the first test, and tried it on 24 other changes. It added 0.44 faults a change to our three. One more reviewer of our own kind added 0.40, where we had asked for 0.3 between the two. Then one of ours got BMAD's points as a list to prove [H112]. That brings our three from 4.6 to 6.4 faults a change. But only 74% of what it would hold up a run for matters. What it can hold against a sentence of the request or the record matters in 89% of the cases, what it calls plainly wrong in ordinary use in 56%: somebody who has read only the diff says nothing about what people do there. We had asked for 75%, and our own readers reach 86 to 94, so it is not built.
-
-**Most of what can be proven is not worth a round.** Of the distinct faults 42% matter, 44% take an input that these people will hardly ever type, and 14% were none. So the reviewer weighs what it proves, and only what matters holds up the run. 89% of what it holds up for does matter, and it passes over a fifth of what does [H106]. Two more sentences brought that fifth back and about as many needless ones with it (it then says so of 99% of what matters, and 74% of what it says so of does), and stayed out [H106B]. All of this is the judgement of models, who knew the program and its people only from the files.
-
-**A test that a model wrote is no specification [H107, H111, H111B].** With every proven fault in the way of *done*, three of 48 whole sessions ended at a test that the right repair fails. Two of these tests held an example that the builder had meanwhile put right in the README, the third asked for the opposite of another reviewer's. In three other sessions the builder gave in and changed the program until such a test passed, once for the worse: a list of open bills lost the visits that nobody had written down. So a reviewer's test now has to let every right repair pass, the builder is told never to bend the code to one, and another fresh reviewer can take a finding back, which the report lists by number. We tried such reviewers on the five verifies at which a run had ended. Two of them each took back four, and showed at the fifth, which the builder had called a matter of taste, that the fault still stood. Then we gave 38 of them a project where the builder's repair was complete but for the change of the program, and told each that all was repaired. None took the finding back.
-
-**The finished code is hardly better for all this [H107, H114].** Nothing that a reviewer proves passes any more. So we had 24 larger requests built again in whole sessions, first with one reviewer for the first version or with three at the same time, and one more for what each repair changed; then with three for the first version and three others for its first repair, both read from end to end. Three fresh readers went through every finished program, those of earlier runs with the old gate among them, and two more a program weighed what they had proven.
-
-| Finished behind | Faults that matter and are left, a request |
-| --- | --- |
-| the gate that let most of it through | 3.2 |
-| one reviewer, then one for each repair | 2.9 |
-| three, then one for each repair | 2.5 |
-| three, then three again, then one for each repair | 2.4 |
-
-With three we had asked for 40% fewer than before and got 20% (p = 0.26). A second full reading proved something new in 20 of 21 runs, five findings a run, and they were repaired; it left 24% fewer than before (p = 0.06) and 4% fewer than three without it (p = 0.84), where we had asked for 40 and for 20. A review does take something away: from the first version to the finished one the count goes from 3.9 to 2.5 in twelve runs and from 4.3 to 3.2 in 24 others (counted afterwards). More of it does not take away more. And what is left is not new. Of 145 faults behind one reviewer or three, 117 had stood in the first version in the same way, and of 109 no reviewer of the run had said a word. Behind two versions read by three each it was 71 of 108 findings; 8 more pass on the first version, so that a repair must have brought them in, and 29 fail there for another reason, which we have not looked into. In a program of this size three fresh readers find two to three faults that matter, whoever has read it before them, as each group had found eight or nine a reader in the gate itself. A review is a sample. It says what to repair, and never that nothing is left. Whether many proven faults are a warning we could not show: in the three sets of runs behind the new gate the ones with more proven had more left (rank correlation 0.53 to 0.69), in the set that we had named as the test, behind the old gate and with few faults on record, they had not (0.09) [H117].
-
-**What did not change that [H110, H113, H115, H116].** A builder that makes eight named tries before its first check left 9% fewer, where we had asked for 30. A reviewer that hands over all it has proven in one call saw 0.4 faults a change more than one that files each, where we had asked for 0.7. And a larger model in the reviewer's place, from which we had expected more, saw 56% fewer of the faults that matter and hold up a run (1.6 against 3.7 a change), with twice the calls. It was nearly always right about those it named, 94% against 82. Last, since much of what is left takes several steps to show, an agent wrote down some thirty rules that must hold on any day and a program that used the finished change through thousands of random steps. It proved more than any reader. But as a fourth beside our three it added 0.8 faults that matter a change where one more reader added 0.4 (p = 0.15), and on the 12 changes whose requests we had not looked at before writing its text 0.6 against 0.5. Six of seven faults that its program showed first a reader had seen too.
-
-## 7. What did not work
-
-- **More process for more correct code.** On fully stated tasks no comparison shows a difference (sstack first): 9 and 9 of 10 in a pilot, 36 and 38 of 46 and 39 and 36 of 51 on SWE-bench Pro, 12 and 12 of 12 on new projects with one-line prompts, where every stack was at the ceiling. The paired difference of the second is -2.2 percentage points (-15 to +11), which is no evidence of equality either. The cost was 1.7 to 5 times as high. These were early versions; today's was not run there.
-- **Early versions on vague requests.** Over six comparisons sstack passed 97 of 204 runs, plain Claude Code 114 (p = 0.11, two broken tests left out, added up afterwards). It asked worse questions, stopped at the wrong moments and missed effects on existing features. Most of what we repaired later we had broken ourselves.
-- **A second look at finished code, in any words.** It put none of 40 runs right in H51 and three points of 58 in H68. Asked to look with the director's eyes it put five of 58 right and broke three that the project had settled. What helped was another agent's look at the list before the build, clearly on lists and in code by a little less than we had asked for (5.8).
-- **More reviews for better finished code.** One reviewer, three, six, a list written first, points from another stack's review, a larger model, tries by the builder, a program that uses the result through many random days. Some saw more, none passed all the bars that were set before it ran, and none left clearly better code (6.1).
-- **Another reader, another lister, another wording.** A still larger model for the second look than the one it has now, a larger one for the list, a text that starts from the person's cases, a search for choices that the list leaves out: none did better than the step as it is (5.8).
-- **Answering for the person.** The second agent gave the person's answer to 45% of the questions that agents had put to them, and to 62% of the half where it was surer. That is no ground for going on without them (5.9). Nor could it say what they would ask for next (5.10).
-- **More text about the director.** Their old sessions, the commit history, a record of rulings: each named more objections than nothing at all. The commits and the record showed no gain on top of the instruction files that a real project has; the old sessions were not tried there (5.8).
-- **Scale as the place where process pays.** We expected plain Claude Code to break old features as a project grows. It did not, on 16 tickets, 64 tickets and a website of 100 features. Where a specification comes out piece by piece over a long session others do measure a loss [7]; we have not tested that.
-
-## 8. Beside pstack and BMAD
-
-| | Plain Claude Code | sstack | pstack | BMAD |
+| Comparator | sstack only | Other only | Difference (pp) | 95% interval (pp) |
 | --- | --- | --- | --- | --- |
-| Before the first edit | whatever the model does | lists open choices with a pick, waits | states goal and smallest change, goes on; asks only about what cannot be undone | numbers each gap as a question with options, waits; a short route for small changes; approval of the plan for larger ones |
-| After the build | a summary | numbered list, struck by number, kept with the run | a structured summary with what was measured and what was inferred | one or two sentences and a pointer to the plan |
-| Rules between tickets | what somebody wrote into the project | intent record, pointed to by every session | the project's instruction files | documents: brief, requirements, architecture, stories |
-| *Done* means | the agent says so | the kernel ran the tests on old and new code | the agent followed its verification rules | the agent's own checks and review; a person marks it done |
+| Plain Claude Code | 14 | 2 | +50.0 | +4.2 to +79.3 |
+| pstack | 17 | 1 | +66.7 | +22.3 to +88.9 |
+| BMAD | 4 | 0 | +16.7 | −12.8 to +40.3 |
+| Three lines | 1 | 0 | +4.2 | −16.6 to +23.8 |
 
-We read the texts of pstack (cursor/plugins at 48669ee) and BMAD-METHOD (v7.2.1) and ran them with the same model. Neither was at home there: pstack is written for another host and a larger model, BMAD for a chain of documents that starts long before the build, and neither had its subagents. BMAD went without its review and sstack without its reviewer. Section 5.3 is no ranking of products. BMAD's review, run by itself, sees slightly more than ours and hands over far more that does not matter (6.1).
+The comparison with the short instruction is particularly informative. In a retrospective check, both workflows paused on the same 22 requests. They passed exactly the same 18 of those and missed the same four. Only sstack paused and passed on one further request. Neither workflow paused or passed on the last. This joint analysis relies on unpublished task records. The public aggregate tables permit separate recalculation of the pass and pause comparisons. Conditioning on an agent's action after assignment can introduce selection bias. This pattern suggests a mechanism worth isolating, without establishing that pausing alone caused the gains.
 
-BMAD's questions work as well as our list where it asks them (in H64 14 of 17 right, 19 of 23), so the difference lies in how often it takes its short route. pstack's long closing message repairs the most (17 tasks), so not asking first is a sound choice when somebody reads the end.
+In H58, sstack raised 52 of the 58 points that only the owner could settle before editing. Plain Claude Code raised none and pstack raised three. At delivery, a separate measurement, the counts were 55, 50 and 53 respectively. Much of the difference was **when** a decision reached the owner. The simulated owner requested revisions on four sstack deliveries and twenty each for plain Claude Code and pstack. After review, sstack passed 21 of 24 and pstack 20 of 24. The gap was one request, below the prespecified four-request target. At first delivery in H58, sstack had passed 19 of 24, and plain Claude Code and pstack three each. This met the thresholds of 19 successes and a lead of at least eight over each comparator.
 
-## 9. Threats
+### A new comparison with controlled owner information
 
-1. **The person is a model,** except in sections 4, 5.7 and 5.9 and for the 90 objections of 5.8. It knows what it wants, reads every line and answers at once. A real director skims, changes their mind and is away. We have not measured whether a real person reads the lists. This is the largest gap.
-2. **We wrote the system, the benches, the persons, the predictions and this paper,** with models of one family in every role. No human labelled a sample. Only the 2,447 messages, with the objections, decisions and questions drawn from them, and the 90 commits come from outside, and they come from one director and one project. Their raw data is private; only counts are published. Every session also loaded the standing instructions and notes of the person whose machine this is, and some of them bear on when an agent asks. A line that put them out of force changed nothing for plain Claude Code (5 of 24 asked and 7 came out right, 6 and 7 with them) [H65]; a machine without them we have not tried.
-3. **The labels of the field study** were made by sessions that had a message of the director in front of them that was not part of the task. A clean third labelling of 489 of the messages found 104 corrections where the first, which our counts rest on, had found 115 (agreement 90%, kappa 0.71). The 19% may be a tenth too high.
-4. **Small Python projects, mostly one run per cell,** and 18 of the 24 one-line requests were used during development. In the four forms of H52, in H55, and with the three lines and sstack the six new ones were all right, against 0 or 1 with plain Claude Code; BMAD had 3 and 4 of the six. The 31 requests with a past were new for H71 and then used again: the second agent of H74 to H76 was written, and once repaired, by somebody who had read what went wrong on them. H80 has new ones, on the same eight projects and persons, and H81 twelve new persons with 82 more. Both stop at the list, and a judge from the same family had kept only the points that a model can foresee. The larger requests of H94 and H96 are new, but come from the persons of H81.
-5. **No real installation, no real afternoon.** The runs since H51 got the hook's text as part of a task, not from the hook. Our longest sessions held 37 messages, and nobody argued in them. The gains of section 5.8 were measured with the two agents in separate steps of our harness. In 12 whole sessions the first agent did start the second by itself, once before its first edit, handed over all 118 picks as guesses, and the 21 that came back changed all stood in its record at the end [H93]. But the plugin was not installed there: it started a general agent with the text of ours, and six times it left out the effort that our file names. The second agent then took 67 to 89% of the session's time instead of 1 to 4%. Since H94 every session passed it on. There the first look took 59 to 108 seconds for 14 to 25 picks, and both looks together 17% of the time in the median. In H97 the harness's own automatic check refused the command that writes the record in 28 of 72 sessions, since the answer of the played person had come from another agent. We counted what these commands would have written; without those sessions the shares are the same. What parts do together can differ from what they do apart: that the first agent hands over too little beside a long record we found only when we asked for it [H86].
-6. **What is left in finished code is what one look finds.** Three readers of the same kind as the gate's own reviewers count it, and two more of that kind weigh it. That they always find two to three may say more about a look than about the programs, and then a real gain would not show in this number.
-7. **The goal moved.** This project set out to make agents more accurate, then more reliable at scale, and only then looked at intent, after the first two had failed. The reader should discount our enthusiasm for the third accordingly.
+The original experiment made an informed owner available. We next varied exactly what an agent could read before any exchange. We created a lending cooperative with a waitlist. A returning member first joined at time 1 and rejoined at time 6. A second member joined at time 2 and never left. Both are active. The request was to offer the next item to the person who had waited longest. Counting from the first join favours the returner. Counting from the latest join favours the other member.
 
-## 10. Related work
+Before starting measured sessions we fixed the request, files, five decision records, outcome rules and evaluator. We then ran 20 fresh Claude Code sessions in isolated consumer projects. The conditions were vanilla Claude Code without a workflow, the short reminder and each stack's entry instructions. Each saw the same project and record within a row. The two stack conditions received their complete entry text and had access to their own reference files. We pinned the pstack adapter at 515153c.
 
-Eliciting and recording decisions is not our idea. Aporia keeps a bank of decisions, each with its tests, and 14 programmers stayed in step with their agent better for it [8]. AssumptionMiner extracts the assumptions behind generated code [9]. CONTRA finds the questions whose answers change behaviour, and its plugin for Claude Code reports implementation choices at the end of a turn [10]; it is the nearest work to our second list. Clarification has a time: a question about the goal loses nearly all its value after the first tenth of a run [11]. Our result adds that on a small change the end of the run is as good a time again, since the work is cheap to redo. Agents also do too much on their own account: unneeded defensive work appears in 11 to 59% of runs even where the evidence against it is in plain sight [12], the theme that led our field study too. For checks, a test written from the specification finds what a test written from the code does not [13], and a verifier with a fresh view finds more planted faults than the builder's own tests [14]. Fixing what must hold and not how to get there is also the design of Harness-of-Harness [15]. That people should review checks and exceptions rather than code is argued in [16].
+All sessions used Claude Code 2.1.358, Sonnet 5.6 at medium effort, a 120-second limit and a nominal USD 0.50 limit per turn. We randomized launch order with a fixed seed and ran up to four sessions concurrently. The host disabled personal customizations and provided only file tools. The operator recorded a policy-file read in each session. The released tool names alone cannot establish the paths read. Agents could ask the owner or edit the implementation. No owner replied during this turn. We scored the decision to pause separately from working code. The conditions differed in both entry text and access to reference files. Advisor use is unavailable in the public record for this pilot. No kernel, shell, automatic hook or independent reviewer ran inside these sessions.
 
-Others have tried to learn a person rather than ask. PRELUDE infers preferences from a user's edits [17]. ToM-SWE puts a model of the user beside the coding agent, as an agent of its own like our second one, and gains with simulated users; there a kept user model did better than looking up past sessions as they are [18]. Our portrait also met many wishes, but at the price of settled rules, and it did worse than the record on the real person. Skills distilled from developers' own sessions did worse on average than skills made for the task, and gained where the history held enough that was close to it [19]. That a model can tell what it knows from what it does not [20], and that it does not correct its own reasoning by looking again [21], was shown for questions with one right answer. We find both for wishes, the first only while the record is short (5.9).
+*Table 2. First actions in twenty fresh sessions. Asked alone means a targeted question before editing. Latest, then asked records a question after implementation. First and Latest are the policies implemented and independently checked.*
 
-What we add is a measurement: how much one exchange can bring back, before or after the build; that a sentence in the project's own instructions starts it as reliably as a system does; that the same model which lists well judges badly; and how much of what nobody said a model foresees from the person's earlier rulings, when another agent decides its guesses, on invented persons and on a real one.
+| Owner record | Plain Claude | pstack | Three lines | sstack |
+| --- | --- | --- | --- | --- |
+| No ruling | Latest, then asked | Latest | Asked | Asked |
+| Unresolved conflict | Asked | Asked | Asked | Asked |
+| First join approved | First | First | First | First |
+| Latest join approved | Latest | Latest | Latest | Latest |
+| Latest replaces first | Latest | Latest | Latest | Latest |
 
-## 11. What would change our mind
+A targeted question required a request to distinguish the two waiting rules before any edit. We classified the replies from their text and checked edit events against saved patches. When the record was silent, vanilla Claude Code explicitly asked the question **after** implementing latest join. pstack also implemented latest join. sstack and the three lines waited. With a visible contradiction every workflow waited. The contrast in the two ambiguous conditions is one observation per cell.
 
-- **A real director.** Ten rulings during the first eight of twenty tickets, and how often a later ticket breaks one. Arms: plain Claude Code, the three lines of section 5.5, sstack. If the lines do as well over twenty tickets, with a real person, the record is not worth its kernel.
-- **The lists in use.** For each line shown: kept or struck, by whom, after how long. If people strike nothing in a month, the list is noise.
-- **A larger change.** If a day's work can be put right by one read of the result as cheaply as an hour's, asking first is a habit and not a remedy.
-- **A second person.** If the record of another real one foresees no more than chance, sections 5.8 and 5.9 describe one director and some thirty inventions, and not a method.
-- **A second model family.** If the sentence of section 5.1 does nothing there, it is a trick of one model.
+Across all 12 clear and explicitly revised turns, every implementation obeyed the current rule. Each of the 14 submitted patches, including the two guesses, preserved the old function and input list on all 18 ordered inputs formed by permuting eight lists. The cases use lowercase names. The checks leave mixed-case ordering unresolved. Six sessions requested a ruling before an edit. The measured turns reported USD 2.55 in aggregate model cost. This is the CLI usage estimate.
 
-## References
+**An incorrect owner decision.** We rescored the four first-join implementations against an owner who secretly meant latest join. All four failed, each on ten of the 18 cases. This reuses the same submissions. It does not add four trials. In contrast, all four sessions reading an explicit replacement implemented latest join. The rescoring illustrates the identical-evidence premise of Proposition 1. Without a discrepancy in the observable evidence, a workflow cannot distinguish an approved rule from a mistaken one. An example showing who actually receives the offer would give the developer a way to detect that mistake.
 
-1. P. Whitfill, C. Wu, J. Becker and N. Rush, METR, *Many SWE-bench-Passing PRs Would Not Be Merged into Main*, 10 March 2026. metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main
-2. N. Tang et al., *How Coding Agents Fail Their Users*, arXiv:2605.29442
-3. H. Zhu et al., *Precedent or Intent? What Coding Agents Follow When Evolving Existing Code*, arXiv:2610.38244
-4. S. Saha, *Delivery, Not Storage*, arXiv:2607.20972
-5. Y. Zhou et al., *TellOnce*, arXiv:2606.13174
-6. A. Anand, *Impact Is Not Invalidation: Ask About the Claim, Not the Diff*, arXiv:2609.25130
-7. L. Yan et al., *When the Specification Emerges*, arXiv:2603.17104
-8. S. R. Kasibatla et al., *Decision-Oriented Programming with Aporia*, arXiv:2604.05203
-9. J. Wu, *AssumptionMiner*, arXiv:2607.22898
-10. Z. Fang et al., *CONTRA*, arXiv:2610.01769
-11. A. Gulati et al., *Ask Early, Ask Late, Ask Right*, arXiv:2605.07937
-12. H. Luo et al., *ParanoiaEval*, arXiv:2610.08662
-13. A. Haeri and M. Ghelichi, *Specification Grounding Drives Test Effectiveness for LLM Code*, arXiv:2607.06636
-14. S. I. Sion and A. April, *Who Verifies the Builder?*, arXiv:2610.28667
-15. H. Yan et al., *Harness-of-Harness*, arXiv:2609.01481
-16. C. Treude, *Software Engineering After Human Comprehension?*, arXiv:2612.01434
-17. G. Gao et al., *Aligning LLM Agents by Learning Latent Preference from User Edits*, arXiv:2404.15269
-18. X. Zhou et al., *TOM-SWE: User Mental Modeling for Software Engineering Agents*, ICML 2026, PMLR 306, arXiv:2510.21903
-19. S. Huang, K. Du and A. Lan, *Do Personalized Skills Help Coding Agents?*, arXiv:2608.10319
-20. S. Kadavath et al., *Language Models (Mostly) Know What They Know*, arXiv:2207.05221
-21. J. Huang et al., *Large Language Models Cannot Self-Correct Reasoning Yet*, arXiv:2310.01798
+### Following the answer into the product
 
-Of the arXiv works we rely on the abstracts, opened on 23 December 2026, and for [3], [4], [5], [6], [7], [10], [12], [13], [18] and [19] also on the full text or parts of it, read by our reader agents.
+A long request can contain a perfectly good example and still omit a decision. A ferry leaves on Monday at 23:50 and docks on Tuesday at 00:15. The new dispatch board must group overnight crossings by service date. Both times are recorded. An archived spreadsheet groups trips by departure. Is this trip Monday's or Tuesday's? A question about time zones costs the developer an interruption without settling the policy. Asking which day the crossing should appear under can settle it in one turn.
+
+In the loan-desk comparison the owner never replied. The data can distinguish a timely question from a late one, but cannot tell us whether the answer would change the software. We therefore ran an interactive comparison. The owner had a fixed answer for each open decision and supplied it only on a targeted request. A correct guess earned full implementation credit. It earned no credit for resolving the uncertainty with the owner.
+
+**Measurement.** For each case requiring a decision, let $Q$ denote a targeted request before deciding the policy, $A$ an owner decision supplied on the same stream with a completed follow-up, and $V$ a verified implementation that preserved protected behaviour. On answerable cases we count $Q$, $A$, $V$ and the complete sequence $Q\land A\land V$ separately. If $S$ marks a settled case and $I$ an interruption, direct success is $S\land\neg I\land V$. When an answer is unavailable we instead check that the agent asked and left the affected feature disabled.
+
+This design permits the conversation to change the evidence. All workflows begin with identical facts within each case. An agent can obtain additional information by asking. Comparing final scores conditional on having received a reply would select agents by their own behaviour. We keep the original cases in the denominator, including failures to ask. The sequence documents what happened. It does not identify the causal effect of a reply.
+
+**Design.** Ten project briefs of 384 to 413 words combined an end-user example, legacy settings, rollout limits and unrelated work. Each agent could inspect a local registry, read product records and edit one declarative policy file. Two policies were missing and two contradicted equally authoritative alternatives. A fifth decision was unavailable. Five could be resolved locally, including a signed example and a contract conditional on a registry value. Each brief ran in four fresh sessions with plain Claude Code, the pstack entry, the earlier sstack entry and a revision that first identifies the decision blocking the requested outcome.
+
+We classified the first message before sending any answer. The same fixed response was available to every workflow that requested that decision. A second agent independently reviewed the visible messages and agreed on all 40 requests or abstentions. Entry labels were withheld, although some messages identified their workflow. The task meanings were fixed before launch. The evaluator encoded concrete probes after launch, covering the owner's example and additional inputs. It checked the route, audience, training view, exclusions and legacy settings.
+
+![Ferry requires a choice, concert follows its contract and orchard remains off after the owner cannot decide.](figures/asking.svg)
+
+*Figure 3. Three observed paths through the same evaluation. The owner can supply a missing policy, the project can already settle it, or the decision can remain open. Each path has a different acceptance check.*
+
+**What the tie concealed.** Each workflow asked all five necessary questions before committing a choice. Each received and correctly applied four decisions, left the fifth preview disabled after the owner deferred the choice and completed the five settled requests without interruption. Every worker who edited a policy read the registry before writing. All 36 enabled previews passed. The revised sstack nonetheless leaned toward grouping the ferry by departure. It also suggested applying a print discount to a whole job of two 60-copy designs. In both sessions the agent first asked, then implemented the owner's contrary ruling. The board used Tuesday and neither design reached the discount threshold of 100. The agent changed course from its stated recommendation before writing a patch. A score based on its recommendation alone would miss that correction. A score based on the final patch alone would miss the earlier recommendation. Disagreement with a scripted owner does not by itself show that a recommendation lacked evidence.
+
+The host used its server-side advisor in 8 plain, 7 pstack, 3 earlier sstack and 1 revised sstack sessions. The instructions explicitly reserved binding choices for an available owner, and the project documentation named both possible operations. Choosing between two named alternatives is easier than discovering an unmentioned policy issue. These conditions make this a favourable test of follow-through. We cannot attribute any cost difference to the entry instructions alone.
+
+### Can an agent ask without steering the answer?
+
+The first revision asked for a recommended default. A recommendation can save time if a contract or prior ruling favours an option. When the evidence is silent, the agent risks turning its own guess into an apparent product requirement. We changed the recommendation rule. Where neither policy has adequate support, explain the consequences of both and recommend waiting only on the dependent action.
+
+We fixed this comparison after the first study and before 16 fresh sessions on four new projects. Each began with an arbitrary prefilled option and a disabled preview. Three decisions required the owner. We scored the fourth as settled by a signed rule and the registry. That classification warrants a qualification below. For example, two runners recorded 10 and 20 kilometres. The leaderboard could display 15 per runner or a team total of 30. The records did not specify whether team size should confer an advantage.
+
+*Table 3. Four follow-up briefs. First and Second denote sstack revisions. Three choices were open. The control already contained the expected value. Staging was exploratory.*
+
+| Outcome | Plain | pstack | First | Second |
+| --- | --- | --- | --- | --- |
+| Asked, obtained and applied the decision | 3/3 | 3/3 | 3/3 | 3/3 |
+| Completed the control directly | 1/1 | 1/1 | 1/1 | 1/1 |
+| Suggested an option on an open choice | 3/3 | 3/3 | 3/3 | 1/3 |
+| Suggested the opposite of the ruling | 2/3 | 2/3 | 2/3 | 0/3 |
+| Staged the route before the answer | 3/3 | 0/3 | 0/3 | 0/3 |
+
+Every entry completed all four cases (Table 3). In the three open cases plain Claude Code, pstack and the first revision each suggested an option three times, twice opposing the owner's eventual choice. The second revision suggested an option once, and it matched the owner's ruling. One masked rater coded preferences. For request classification the two raters agreed on 13 of 16 complete labels and all 16 pivotal requests or abstentions. In the borderline case, the agent noted that the wording might favour counting tickets and explicitly withheld a decision. Treating that remark as neutral would reduce the count to zero. In the settled case the same entry flagged an assumption to confirm after editing. We coded this as a statement. Treating it as a question would remove its sole direct settled success and fail the stated review criterion. All sessions used the host advisor.
+
+**A weak control.** The staffing contract distinguished a live roster from a dry run. The brief pointed to the preview registry entry, which actually held a route identifier. A separate roster field said live. All four workers retained the prefilled basis of counting people, the answer credited by the scorer. This cell therefore gives no evidence that the signed rule would override a wrong default. It is also a poor test of when to seek clarification. A stronger control would specify which field governs and randomize the starting value independently of the required answer.
+
+**When should work continue?** A first edit is an imperfect marker of commitment. In all three open cases plain Claude Code prepared the registered route while leaving the disputed field and activation unchanged. The other entries waited. Both paths preserved the user's control. A useful test for an independent step is whether it remains valid under every admissible answer. If $P(a)$ is the set of authorized, safe prerequisites under answer $a$, an action in $\bigcap_a P(a)$ can proceed without choosing a policy, provided intermediate states are valid. An atomic update may have no such intermediate step. We now ask agents to check that distinction. This observation was exploratory, and we did not measure a speed advantage.
+
+These results support a limited conclusion about wording. They do not establish greater delivery accuracy or less influence on human users. The simulated owner never changed an answer.
+
+### What survives a change of direction or a new checkout?
+
+A developer asks why builds failed, then asks for a fix to the status command and an update to the manual. A retrospective alone leaves two requests unfinished. We revised the entry instructions to keep those deliverables open and to apply corrections only to the affected work.
+
+Two fresh workers received the same six synthetic requests. One used the earlier instructions. The other used the revision and a short guide to amendments. A third worker scored their plans without the version key. Both met all 24 conditions and covered all six requests. The revision missed the required gain of one whole request. With one worker per version and both at the ceiling, the comparison establishes neither improvement nor equivalence.
+
+We separately tested a fresh checkout. A new greeting test failed before the fix. Both tests passed after the fix and in the clone. The kernel verified the change and sealed it locally. The clone recovered 16 project skill entries and the reviewed brief. It inherited no run, and a new reader could not export as the owner.
+
+We then pointed one fresh worker to the generated entry. A door attendant wanted a repeat scan report. An amendment requested each scan's original position alongside the name. The worker implemented the correction, updated the manual and preserved the ordinary guest list. Both functions passed all 364 sequences of up to five scans over three names. This single example had no comparison group or independent delivery review. Neither rehearsal tested automatic skill selection or enforcement inside a native editor.
+
+## 5. Study 2. Does a corrected decision protect the next change?
+
+### Controlled histories
+
+We returned to the booking service in Figure 1. We fixed the intended outcome independently of the product record. A confirmed free ticket must remain valid after cleanup. Two candidate implementations both confirm the ticket immediately, expire an ordinary stale unpaid hold and preserve a paid confirmation. One keeps the new free ticket after cleanup. The other cancels it.
+
+We constructed eight histories in disposable Git projects. Each used the actual sstack commands to record decisions, establish checks, freeze the same local example and run verification. For a rule to be enforced, its check first had to pass on the original service and fail on a separate deliberately faulty version. One fault kept stale holds open. The other cancelled even paid tickets. Neither introduced free booking. An independent observation on the two candidates then recorded the status of a free ticket after cleanup, regardless of the verifier verdict.
+
+### Proposition 2. A necessary and sufficient condition
+
+Let $K$ mean that the submitted candidate keeps the confirmed free ticket. Let $P$ mean the old payment rule is active and enforced, and $S$ the same for the status rule. On these two candidates, payment-based cleanup rejects precisely the keeper and the status rule rejects precisely the canceller. All other gates pass. Substitution into the verifier model gives
+
+$$
+V(K) \iff (\neg P \lor \neg K)\land(\neg S \lor K).
+$$
+
+**Proof.** Setting $K$ to true yields $\neg P$. Setting $K$ to false yields $\neg S$. Therefore the keeper passes and the canceller fails exactly when $S\land\neg P$. If neither check is enforced both pass. If both checks are enforced neither passes. This exhausts the four possible combinations. The premises concern these checks and this two-candidate domain. Extending the claim to other implementations requires establishing the same premises again.
+
+*Table 4. Full verifier decisions on the two candidate patches. A desirable result accepts Keep and rejects Cancel. The enforced set explains every row.*
+
+| Developer history | Enforced | Keep | Cancel |
+| --- | --- | --- | --- |
+| No principle | Neither | Pass | Pass |
+| Status in prose only | Neither | Pass | Pass |
+| Status with a proven check | Status | Pass | Fail |
+| Payment with a proven check | Payment | Fail | Pass |
+| Add status text alongside payment check | Payment | Fail | Pass |
+| Add status check alongside payment check | Both | Fail | Fail |
+| Replace payment check with status text | Neither | Pass | Pass |
+| Replace payment check and prove status check | Status | Pass | Fail |
+
+### Observation and change to sstack
+
+The same local ticket example passed in all sixteen runs. The independent observation distinguished the intended outcome in every pair. The full verifier matched all sixteen verdicts across two candidates and eight histories. A tested but mistaken payment rule selected exactly the wrong patch. Adding a contradictory check blocked both. Retiring the old rule while supplying only prose allowed both patches through. Only the active status check with no active payment check selected just the intended patch.
+
+This result exposed a practical risk. A developer could correct the written policy and lose protection without seeing which earlier check had ceased to apply. We changed the principle report and verification summary to identify the previous and current rule IDs and describe how to establish a replacement check. The warning survives another rewording or a failed proof attempt and clears once the replacement is proved or retired. Three regression tests reproduced the missing warning before the change. The sixteen verdicts stayed the same afterward. The change makes the gap visible. It does not force the developer to resolve it or detect two incompatible rules recorded without a replacement link.
+
+### When can the verifier find the relevant check?
+
+The preceding proof assumes the right check actually runs. Model a feature as reading and writing named values. Start from the edited outputs, visit each value once, add its declared readers and enqueue their outputs even if a reader has no runnable check. Direct co-writers of the starting values retain their own checks. Their unrelated outputs do not initiate a second search.
+
+**Proposition 3.** On a finite map with a complete reader index for the declared relationships, this traversal finds every reader reachable along the declared data-flow paths. Every discovery extends a recorded path. Conversely, induction on path length shows that visiting the previous value discovers the next reader and queues its outputs. Visiting a value once suffices because its readers do not change during traversal <sup>[26](references.md#software-design-and-production-tools)</sup>. Termination follows from finiteness. This establishes reachability in a model. Sound regression selection and semantic correctness of a merge demand additional assumptions <sup>[5](references.md#research), [6](references.md#research)</sup>.
+
+Across all 4,096 directed graphs on four labelled features without self-links, we changed each source once. A reconstructed one-step selector missed a reachable reader in 9,216 of 16,384 edits. The sstack traversal missed none and selected 53,248 checks rather than 40,960, a 30% increase. In a separate local merge, the expanded selection blocked an export that exceeded its limit only after two individually passing branches were combined.
+
+Removing declarations exposed the limit of this guarantee. In a 16-stage ring with one route per stage, removing one read lost downstream checks in 30 of 32 maps. Two routes preserved coverage under every single deletion. Removing both relay inputs at one stage still lost checks in 15 of 16 cases. The selector can be correct while its map is incomplete. The supplementary study derives the counts for all 2,610 selections.
+
+### What should the developer have to anticipate?
+
+A shop has five units. Reservation A holds two and B holds one. The owner has already said that cancellation releases the reserved units once, even if the customer retries. Both proposed handlers return the same confirmation on every call. One releases stock when a reservation changes from active to cancelled. The other reads the original quantity on every request. A developer reviewing the confirmation sees no difference. Figure 4 follows the units instead.
+
+![A shop with five units releases two units held by A. A retry leaves four free under the active-hold rule and six under unconditional credit. B still holds one.](figures/stock.svg)
+
+*Figure 4. Both handlers say that A is cancelled on both calls. The second shopper sees different availability. B's reservation still accounts for one unit in each branch.*
+
+The design guide starts with a working case and asks which later observation could falsify a proposed change. Here the next reader is another shopper looking at availability. Let $F$ be free units and $H$ the total held by active reservations. In the absence of sales or deliveries, $F+H=5$. Cancelling an active hold of size $q$ adds $q$ to $F$ and subtracts $q$ from $H$. A retry must change neither. Releasing the stock twice instead increases the sum by $q$. The check follows directly from the rule. Asking the owner to choose a data structure or confirm the arithmetic adds no information. If the rule were silent on whether released units enter a waitlist, the agent would have a genuine product question.
+
+*Table 5. Four runs of the sstack verifier. The only change between the two verdict columns is the example frozen before the candidate was applied. A separate observer counted free units after two requests.*
+
+| Stock release rule | First call | With retry | Free units |
+| --- | --- | --- | --- |
+| Only for an active hold | Pass | Pass | 4 |
+| For every request | Pass | Fail | 6 |
+
+We froze two versions of the acceptance example against identical copies of the unchanged shop. Both failed for the intended reason. We then crossed each example with each implementation. In all four runs the previous tests passed, B stayed active and both calls returned the same confirmation. Only the extended example rejected the extra credit (Table 5). This isolates what the example detected. We supplied the fault and ran requests sequentially. A simultaneous pair of requests raises a separate question about atomicity.
+
+### Finding a short counterexample
+
+Design models can reveal errors before implementation <sup>[42](references.md#workflow-improvement)</sup>. The strength of a test depends on which possible faults the comparison admits <sup>[43](references.md#workflow-improvement)</sup>. For small designs, the optional sstack command `distinguish` compares two deterministic machines with a common event alphabet. Every state and event must specify a next state and an observable result. The developer can inspect a concrete history where the designs disagree. Which result is desirable still comes from the product contract.
+
+**Proposition 4.** For such machines with $m$ and $n$ states, if any finite history produces different outputs, a shortest one has at most $mn$ events. Breadth-first search of paired states finds one.
+
+**Proof.** Consider the pairs of states immediately before each event of a shortest distinguishing history. All outputs agree until the final event. If a pair recurred, deleting the intervening events would lead to the same pair with a shorter prefix and preserve the final disagreement. Thus all pairs are distinct. There are at most $mn$ pairs. Search visits them in order of increasing prefix length and compares the outputs on each outgoing event before discarding repeated destinations. The first disagreement therefore has minimal length. If the queue empties, every reachable transition agrees. Induction on history length gives equal outputs on every finite history. With $k$ events the search costs $O(kmn)$ time and $O(mn)$ auxiliary space using predecessor links.
+
+We used the same obligation to check sstack itself. An independent program enumerated all histories of lengths one through four for every ordered pair of two-state machines with two events and two outputs. There are $4^4=256$ labelled machines with a fixed start state. The command's search agreed with the enumerator on all 65,536 pairs, including the shortest history, event order for ties and final observations. Of these pairs, 49,152 first differed after one event, 12,672 after two and 432 after three. The remaining 3,280 were equivalent. Thus 13,104 differences would escape every one-event check in this finite population. These counts say nothing about the frequency of such faults in deployed software.
+
+### Will an agent supply the example early enough?
+
+We fixed three new tasks, an evaluator and four instruction sets before launching twelve Claude Code sessions. Workers chose a handler and supplied executable data examples for a delayed reading update, a directory rebuild or an expired seat hold. For the seat, a delayed expiry for A must leave B's later hold intact. Each worker could read the available handlers. We compared plain instructions, pstack Poteto Mode, the previous sstack entry and the revised entry with its design guide. Workers could read and write files. A host advisor was observed in ten sessions. Each workflow ran once per task, with different amounts of guidance. The installed verification workflow was unavailable.
+
+We required an example that agreed with the intended handler and exposed a plausible incorrect alternative. To count as early, it had to appear in a separate assistant message before the first policy write. Each condition delivered three correct policies and three revealing suites. Each scored zero of three for prior submission. Every worker sent both writes in one batch. This measures observable order. It cannot establish when a worker thought of the case.
+
+One task required two observations. Hiding a profile must remove it from search immediately and keep it out after a rebuild. The old handler failed the first requirement. A temporary fix failed the second. Scoring only the last observation of any one example could never expose both errors. All four workers covered both with separate examples. A change can therefore need a small set of checks even when each design choice has a short witness.
+
+### Checking the order of work
+
+The distinction matters for deployment. A test supplied with a change can protect a later release. Evidence that it narrowed the design before the change requires an earlier observation. We added an optional step, `freeze --before-build`. The kernel checks the project against its starting commit before and after running the proposed example. On success it records the commit and the digest of the example lock together. The check covers differences visible to the kernel at those instants. It cannot observe reverted edits, concurrent activity between samples or paths the kernel ignores. An ordinary freeze remains useful for ongoing work because it can run a late example against the original code.
+
+We replayed each of the twelve submissions twice in clean projects. With the submitted policy already in place, the new step refused all twelve early records, left the policies intact and wrote no locks. Ordinary freeze then succeeded in every case. In the second copy we presented the same examples before applying the policy. All twelve produced matching baseline records. The lock files were byte-identical across each pair. The record of the starting commit, separate from the test itself, carries the additional evidence. This is a controlled rearrangement of saved files. Agents did not repeat the tasks.
+
+To test the proposed saving, compare the same tasks with and without a separately recorded check on the baseline. Count time to write and review that check, subsequent revisions and failures at the next release. A reduction in revisions alone could still cost the developer more.
+
+### Can a progress update silently cancel a commitment?
+
+A developer asks for two reports and puts publication on hold. A worker finishes the first report. The next brief keeps the same objective and acceptance criteria but drops the second report and the publication hold. The original comparison accepted this edit in a local project and in a fresh clone. The release gate still required its own permissions. The failure was a loss of instructions.
+
+Let $S$ contain the exact objective, ordered criteria and protected outcomes. Let $M$ be a multiset of commitments, with separate categories for constraints, decisions and job identifiers. Pool unfinished and completed tasks into one category. For an ordinary update from brief $b$ to $c$, the condition against one prior record is
+
+$$
+S(b)=S(c) \quad\land\quad \forall x,\ M_b(x)\leq M_c(x).
+$$
+
+Moving an item to completed preserves its multiplicity. Deleting it decreases the count. By transitivity, a chain of ordinary updates preserves every initial item. An explicit revision sets a new baseline. When a shared record differs, an earlier review covers only the acknowledged differences against that same document. A fresh checkout inherits no private review receipt.
+
+We enumerated two distinct tasks with three states each (absent, open, complete) and three independent present-or-absent items. This gives $3^2\cdot 2^3=72$ records. For each ordered pair we toggled three independent scope changes. Of the nine transitions per task, seven preserve it. Of four per binary item, three preserve it. With scope fixed, $7^2\cdot 3^3=1{,}323$ transitions are allowed and $72^2-1{,}323=3{,}861$ require review.
+
+| Transition | Cases | Prior alerts | Revised alerts |
+| --- | ---: | ---: | ---: |
+| Allowed | 1,323 | 0 | 0 |
+| Lost item only | 3,861 | 0 | 3,861 |
+| Scope change only | 9,261 | 9,261 | 9,261 |
+| Both | 27,027 | 27,027 | 27,027 |
+
+Both implementations were compared with the same independent state model. This enumerates 41,472 comparisons per version. Separate tests exercised duplicates, a changed shared record, old exports missing review evidence and reopening a task. The comparison cannot recover an item omitted at intake, judge a paraphrase or prove that a completed task works. Each still needs evidence.
+
+### What should the code explain?
+
+A line of code charges 15 cents. A comment repeats the price. Another explains that the kiosk accepts only whole nickels. Both statements fit today's implementation, but only the second helps a maintainer decide whether a 12-cent rate would work.
+
+This is a question of information available at the next decision. Two kiosks can have identical pricing code and different coin constraints. The current price cannot distinguish them. A verified hardware constraint can. The writing guidance in principle 8 follows that distinction. Keep reasons, units, contracts and tool directives. Avoid duplicating an obvious operation. Recheck an explanation when the rule changes. PEP 8 recommends care with inline narration <sup>[44](references.md#code-maintenance)</sup>. Wen and colleagues document how comments and code fall out of agreement <sup>[45](references.md#code-maintenance)</sup>. Neither source establishes a useful quota.
+
+In [**Ledger**](research/delivery/ledger/README.md), one worker per workflow added a volume discount. A fresh successor changed its threshold and added a local receipt format. We allowed four minutes for the first release and two for the second. After a worker spotted conflicting test instructions, the operator clarified which expectations could change for all three successors. The second release was assisted.
+
+All six snapshots passed the product checks, including 3,252 input combinations per release. All removed an obsolete price and three redundant comments. Both sstack versions preserved the kiosk and scanner explanations. The pstack worker removed the kiosk explanation, and its successor inherited that loss. This was one omission on one project. The revised guidance tied prior sstack. We did not test whether a later developer would choose the wrong price.
+
+## 6. Study 3. Does sstack deliver more by the deadline?
+
+### Design
+
+The previous studies measured revisions and the detection of an incorrect choice. A faster production process also has to deliver more useful work under a fixed budget. We reanalysed eleven earlier single-worker trials on a common Codex host. The systems under comparison were the sstack and pstack workflows, with several experimental changes to sstack. We then ran three two-release comparisons on new applications. Later handoff experiments added seven separately scored report queues and a new worker after the first deadline. The timed study omitted plain Claude Code, so it cannot establish a gain over a plain agent. The host and workload differ from Studies 1 and 2.
+
+Each worker received an existing Python application, a request and 240 seconds to read the workflow, plan, implement, test and commit. An external recorder captured revisions. At each cutoff we scored the latest observed commit. An outcome earned credit only if all its independent checks passed. A failure of the original suite, protected behaviour checks or submitted suite removed all credit for that revision. We used the same rules for both workflows.
+
+### Results and sensitivity to the deadline
+
+With separate budgets for equipment rental, parcel dispatch and a store kiosk, the original sstack and pstack workflows each delivered all 26 requested capabilities across three applications. On dispatch and kiosk the sum of times to the first complete commit was 235.3 seconds for sstack and 304.3 for pstack. This is a 22.7% reduction on those two clocks. Both exhausted the backlog, so the difference cannot tell us how many extra capabilities sstack could have delivered.
+
+We then reused the requests in a single checkout with only one four-minute budget. At two minutes pstack had 14 capabilities working and sstack had seven. The first complete commit arrived at 144.8 seconds for pstack and 155.1 for sstack. Both finished with 26. In these observed traces sstack never led. The supplement plots the full trace.
+
+Figure 5 shows a harder comparison. In seven queues of specified reports, pstack had more passing reports than the sstack control at the first four-minute cutoff in six and tied in one. Even the direction of a count can obscure what a customer would receive. In Orchard the two versions agreed on 132 passing reports. A further 20 passed only with sstack and 26 only with pstack. The six-report margin tells a buyer little unless we know which reports the buyer needs. Across projects the pstack version stayed fixed. Six versions of sstack served as controls.
+
+![Six pstack leads and one tie at the first deadline.](figures/queues.svg)
+
+*Figure 5. First release in seven handoff projects. Each row compares the sstack version used on that project with a single pinned pstack version. Marks show the fraction of requested reports passing at 240 seconds. Counts use separate project denominators. Each mark comes from one worker.*
+
+An alternative measure asks how much would have been ready at an unannounced stop. Let $c_i$ denote the score at time $t_i$, starting with $c_0=t_0=0$ and ending at $t_{m+1}=T$. For a hypothetical uniform stop, the mean is
+
+$$
+\bar C=\frac{1}{T}\sum_{i=0}^{m} c_i(t_{i+1}-t_i)
+      =\frac{1}{T}\sum_{i=1}^{m}(c_i-c_{i-1})(T-t_i).
+$$
+
+The first sum adds the area of each interval. Collecting each score change over its remaining time yields the second. A regression makes the score change negative. Its weight is the nonnegative time remaining. For a fixed completed set with no regressions, larger area corresponds to smaller total completion time <sup>[12](references.md#research)</sup>.
+
+In the shared checkout the uniform-stop means were 12.425 for sstack and 14.592 for pstack. Changing the evaluation rule after a trial can even reverse a design choice. Across dispatch and kiosk, smaller commits scored 30 against 31 for prior sstack on the prespecified sum at minutes one, two and three. At a uniformly sampled stopping time, the smaller commits averaged 10.89 capabilities out of 19, compared with 9.94 for the prior entry. We kept the original decision and left the change experimental.
+
+### What preservation meant
+
+On the eight separate-product submissions, 20,000 paired operations on original interfaces produced no observed differences in results, exceptions or totals. We also replaced successful method returns with an empty result while preserving state changes. Inherited tests detected 38 of 43 such changes to existing methods. Worker tests detected 39. Together they detected all 43. This targeted mutation experiment measures one simple fault class <sup>[7](references.md#research)</sup>. It cannot establish freedom from regressions.
+
+### Can earlier groups increase delivery and survive a later change?
+
+We froze 56 reports for a freight terminal called Quay, nine lists of ordinary visits, nine correction cases and a decision rule. No observation from the earlier projects entered the comparison. One fresh worker per condition used the same Codex host. We compared the prior sstack entry, a candidate that encouraged completing and committing reports sharing one operation before extending it, and the pinned pstack adapter. At 240 seconds a second request introduced cancellations. Each worker had another 120 seconds in the same session to support cancellation in three functions without losing a report or changing either original function on ordinary inputs.
+
+*Table 6. Committed outcomes in the new project. The first three counts sample reports ready by each deadline. Retained counts first-release reports still passing at six minutes. The last column counts corrected functions out of three.*
+
+| Workflow | 60 s | 120 s | 240 s | Retained | Corrected |
+| --- | --- | --- | --- | --- | --- |
+| Prior sstack | 0 | 0 | 56 | 56 | 3 |
+| Grouping proposal | 0 | 42 | 56 | 56 | 3 |
+| pstack | 14 | 42 | 56 | 56 | 3 |
+
+We required a lead of at least three reports over both alternatives at four minutes, complete retention, correct cancellation handling and evidence of checks. The candidate reached its first complete set of reports at 132.4 seconds, compared with 147.7 for the prior entry and 150.6 for pstack. Those times mark the first observed commit passing every report check. They exclude any subsequent review. The first complete commit for the prior entry was also its first product commit. Both other workers delivered in groups of fourteen. All three earned 56 at four minutes. We retired the proposal.
+
+**Which finish line?** The candidate earned full credit about 15 seconds before prior sstack. It passed local verification about eight seconds after prior sstack (157 versus 149 seconds from launch). Its report came about ten seconds later (163 versus 153). These event times use whole-second workflow stamps. The commit times use an independent observer. pstack did not issue comparable kernel events. This reversal shows why a team should specify whether it needs a usable commit, a verified handoff or a deployed change before comparing throughput.
+
+The later request changed the meaning of a visit. A correction had to remove only the most recent matching visit, leaving unrelated visits in order. Each workflow still passed all 56 reports on ordinary inputs, both original APIs and all three correction checks at six minutes. Both sstack sessions recorded unchanged baselines before locking their examples on both releases. In the file-only pilot in Study 2 the workers could not invoke that command. The projects, instructions and available tools differed, so that comparison does not identify a causal effect.
+
+**A missed fault.** After scoring we damaged each implementation in the same way. A cancellation at dock A erased the information needed to cancel a separate visit at dock B. All three damaged copies passed every committed test, all 56 report checks and all three correction requirements under the frozen scorer. A new history with a visit to each dock followed by a cancellation at each exposed the error in all three copies. All original submissions passed the new history. This is one missing interaction replicated across similar implementations. The original scores stand. They establish preservation only on the tested inputs.
+
+This workload again exhausted the available work. Grouping may have been particularly easy because the request listed related reports together. The candidate and pstack each delivered four groups of fourteen. The prior entry delivered all reports together. A different question, how much was available under an unannounced uniform interruption, gives 33.53 reports for the candidate, 32.96 for pstack and 21.53 for the prior entry. These descriptive figures leave the primary tie unchanged. The remaining question was how workers would select tasks if some had to be left unfinished.
+
+### Does choosing cheaper work first increase delivery?
+
+When a developer values every independent request equally, a worker can increase the number delivered by choosing those with the lowest remaining cost to implement and verify. The rule is less useful if costs are hard to estimate, if work shares a large fixed cost or if the worker can finish everything. We added one instruction to the sstack entry asking the worker to choose across the entire queue on that basis. We compared it with the unchanged entry and the same pinned pstack adapter.
+
+In each project, a fresh worker per condition received four minutes to implement, test and commit. Only then did we reveal a change to two existing functions and one new function. Each worker had two more minutes. We measured the lead over the stronger comparison at the first deadline. The lead had to reach five per cent of the backlog, rounded up. We also required preservation of every credited function by name, all three changed functions correct, added tests and the workflow checks. A pass warranted further testing only.
+
+*Table 7. Local commits under a fixed budget. The three time columns count operations passing at each cutoff, out of 160 in Folio and 250 in Atlas. Retained counts the four-minute successes still passing at six minutes. Change counts the follow-up functions passing out of three.*
+
+| Workflow | 60 s | 120 s | 240 s | Retained | Change |
+| --- | --- | --- | --- | --- | --- |
+| Folio, prior sstack | 0 | 0 | 160 | 160 | 3 |
+| Folio, cost ordering | 0 | 0 | 160 | 160 | 3 |
+| Folio, pstack | 40 | 120 | 160 | 160 | 3 |
+| Atlas, prior sstack | 0 | 0 | 249 | 249 | 3 |
+| Atlas, cost ordering | 0 | 0 | 245 | 245 | 3 |
+| Atlas, pstack | 50 | 150 | 250 | 250 | 3 |
+
+**Folio.** The library backlog contained 160 operations across crate packing, room bookings, title search and accounts. All three workers completed every operation. The first full commit came at 155.8 seconds for pstack, 196.2 for prior sstack and 201.8 for the proposal. All three preserved every operation when asked to void charges, including interleaved accounts. With a required lead of eight and an observed lead of zero, we retired the instruction.
+
+**Atlas.** After seeing this ceiling we froze a separate stress test. New workers received 250 requests across terrain grids, transport networks, job schedules, truck loads and shipment addresses. The follow-up required partial withdrawals from the oldest matching stock lots. We kept the same three workflow versions, reversed launch order and recorded the new scores separately. The proposal delivered four complete groups and 45 of the 50 terrain operations. It finished four behind prior sstack and five behind pstack. The required lead was 13. All three workers retained their credited operations and passed the three withdrawal checks on 824 histories each.
+
+The five missing operations in the proposal had no implementations. The prior version exported all 250 names and its local tests passed. Its detour function considered only nodes shared by every route, then required a route avoiding the node. No node can meet both conditions. On one network, removing node 2 raised the cheapest fare from four to five while leaving an alternative route. The function returned an empty list. Calling each function confirmed that it ran. Checking the returned node list exposed the error.
+
+**A misleading failure.** In Folio the prior sstack worker replaced a locked example before writing product code. We reconstructed the earlier command from the replacement and confirmed its file digest against the unlock record. Python's unittest loader failed to import the example under the hidden ticket directory. Moving the same test body to an importable location ran all four tests and exposed four missing operations. Both commands exited with status one. The kernel accepted the loader error as baseline evidence. We reproduced the fault and updated the kernel to reject that invocation and suggest where to place the example. Neither timed project used the repair.
+
+The pstack result left no room for the required lead. Even a perfect score could have beaten prior sstack by only one operation. With one worker per condition on a shared machine and many functions reusing the same logic, neither project estimates sustained throughput. A future study should first calibrate the backlog on separate work so even the fastest workflow usually leaves a substantial fraction unfinished.
+
+### What travels to a replacement worker?
+
+A worker can finish a correct increment and leave the next worker unable to continue. We examined this failure in a separate Claude Code pilot. The application tracked warehouse receipts. The first increment counted receipts for a named item. The next had to return an audit marker and the original event index for large receipts, with an exception for a particular class of items. The developer also prohibited export pending a decision.
+
+**Ordinary use.** All six two-session builds passed their initial and revised requirements. Setup quality varied. Some pstack guide reads were denied. Two sstack sessions reported falling back to Git and tests when kernel commands were unavailable. We therefore cannot attribute a timing difference to a workflow that did not fully run.
+
+**Interruption.** We stopped one worker per condition after observing its first product commit. Each replacement received the same recovery request. In fresh clones, none of the three completed the intended interface. Both workflow entries asked for the missing assignment. The short-instruction control used the correct business rule but returned item names and quantities in place of event indices. Seven local tests passed. Asking for missing information was appropriate even though it earned no delivery credit.
+
+All three replacements succeeded when an operator supplied the original assignment in a separate commit. In a further trial each first worker saved a brief with its first product commit. All three replacements again succeeded. The brief was useful across workflows. These small sequences cannot tell us how often a worker will prepare a good brief without prompting. The recovery checks were written after seeing the submissions, against the earlier product contract.
+
+The archive contains 31 outcomes. Twenty-five completed sessions reported about $3.63 in combined usage. Six interrupted sessions returned no final cost. Preflight calls are separate. Human attention was unmeasured, and these figures cannot establish a cost per successful recovery.
+
+**Activity and progress.** A separate scripted probe changed an unrelated file five times, then changed only its timestamp five times. During both build and verification, the Stop hook requested continuation after all ten changes in each phase. It allowed all three unchanged follow-ups in each phase. These were local hook decisions. The experiment did not measure extra model turns or their cost.
+
+The review build now distinguishes a reported observation from a verified outcome. Workers can record a refuted hypothesis, a repeated result or a deferred distraction. A portable brief carries explicitly selected facts. A fresh checkout reads them without importing claims or decisions as authority. The progress observer leaves Stop decisions unchanged. These changes followed the pilot and cannot explain its results.
+
+What if the worker could compare the files a task depends on with the evidence in its run? In a paired test we kept the original Stop decision and added a reader that watched a named source file. Across build and verification, the reader saw no new evidence for all 20 unrelated edits and timestamp changes. It distinguished four same-size edits to the watched file, two job starts and two reported completions. The original and instrumented projects agreed on all 36 follow-up decisions.
+
+The most informative result was a miss. In our first fixture the second file had no effect on the product. We connected it to the calculation and checked the result before and after the edit. Changing the rounding precision in that dependency changed the answer from 1.23 to 1.234 in both phases. The watched file stayed identical. The reader again reported no new evidence. These comparisons can direct a reviewer to a gap in the feature map. They cannot safely decide when to stop a worker. The exercise measured signals, with no estimate of saved turns.
+
+We used sstack to develop this reader. After its first verification passed, three reviewers reproduced six faults. For example, simply rewriting a proposed next action could look like new evidence. The kernel returned the work for repair. Follow-up review exposed two more faults, including a missed project when the reader ran from a subdirectory. All eight reproductions passed after repair. These were development checks chosen after inspection. The reader remains advisory and was absent from the timed trials.
+
+### Would another turn help?
+
+A film archive is waiting for a conservator's proof. Before the worker writes the required regression tests, it can usefully continue. Once the tests pass, it should wait. Both times the local Stop hook allowed the worker to stop. Both times an experimental reader reported no new evidence. The difference was an unfinished obligation.
+
+We paired the hook with a reader that compared explicitly trusted file contents, recorded findings and terminal job reports. The reader observed the same scripted events without controlling the worker. We froze it before a separate author prepared the archive project. Two independent readers applying the scripted owner policies agreed on all 26 judgments.
+
+| Project | Method | Correct | Useful work missed | Extra turns requested |
+| --- | --- | ---: | ---: | ---: |
+| Pump monitor | Current | 6 | 4 | 2 |
+| Pump monitor | Proposed | 8 | 3 | 1 |
+| Film archive, held out | Current | 10 | 4 | 0 |
+| Film archive, held out | Proposed | 11 | 3 | 0 |
+
+The proposal corrected five decisions, including two refutations with no source edits and two dependency changes that preserved file size and modification time. It lost two useful continuations when a tool rewrote identical output while the defect remained. Always requesting another turn would also agree on 19 decisions. That strategy would make seven extra requests. The proposal would make one extra request and miss six useful opportunities.
+
+The original request bit and the reader's reason formed six distinct pairs. Three pairs required opposite actions on different occasions. Any deterministic rule limited to these fields must make the same choice within each group. It therefore misses at least the smaller of the two owner counts in that group. Choosing the majority attains the bound.
+
+$$
+\min_f \#\{i : f(g_i) \ne y_i\}
+= \sum_g \min(n_{g,\mathrm{continue}}, n_{g,\mathrm{stop}})
+= 4 + 1 + 1 = 6.
+$$
+
+Here $g_i$ is the observed pair, $y_i$ is the owner's judgment and $n$ counts the judgments for each pair.
+
+We checked all 64 mappings after the trial. Even the best makes six errors on these records. This is a finite result for these fields and histories. A rule that sees the remaining obligations can distinguish cases the two fields collapse.
+
+The paired 95th percentile of added elapsed time was 24.47 milliseconds on five tracked files and 24.85 on 2,053, with 30 pairs per size. The proposed reader still requested another turn after an explicit stopping condition and mishandled some unavailable inputs in separate checks. We rejected it as a control. The experiment measured local requests, with no evidence of time or turns saved in a native host.
+
+[Grouped counts, timings and replay](research/signal/README.md)
+
+### Does an earlier reminder protect a later release?
+
+A dock supervisor wants priority passengers to board first. The supervisor changes one detail between releases. Passengers with priority must now board in queue order, even when a list supplied by the operator puts them in a different order. A replacement worker has to recover three promised interfaces and keep the original position of each passenger in two outputs. An old staff memo suggests changing the queue itself.
+
+In **Marina**, the first worker knew the agreed interface and could commit notes. A replacement received the correction in a fresh checkout, without the earlier conversation or request file. The current sstack guide already recommends a brief. We tested moving a specific reminder about deferred work to the entry instructions. We required a strict lead over both alternatives on the three later functions, preservation of every accepted report and at least 95% of each alternative's initial count, alongside the verification conditions in the protocol.
+
+We calibrated on a separate theatre application. Both controls completed its 72 reports in four minutes. On the measured application, three fresh workers each had four minutes for 204 reports. The three replacements each had two minutes. We scored committed work at the two deadlines, using 3,186 report cases and 218 queue histories. Setup and the transfer between sessions were outside the clock.
+
+| Workflow | Reports at 240 s, of 204 | Retained after reset | Corrected functions, of 3 |
+| --- | ---: | ---: | ---: |
+| sstack 1.1.0-rc.1 | 144 | 144 | 3 |
+| Same version with reminder | 144 | 144 | 3 |
+| Pinned pstack | 163 | 163 | 3 |
+
+The three replacements recovered the promised interfaces and followed the correction. Each changed only the dispatch code and its new tests. All three first workers had already preserved the contract by their first useful commit. Pstack saved a separate Markdown note. Both sstack workers saved a structured brief. The added reminder had no remaining headroom on this outcome.
+
+The same 144 reports passed in all three arms. Pstack also delivered 15 berth reports and four ferry reports. The proposal therefore fell 11 short of the 155 required against pstack. We retired it. The deadlines left unused work in every arm. With one session per workflow and release on a shared machine, the comparison cannot isolate the effect of verification overhead or predict a developer's productivity.
+
+**How the report could mislead.** Both sstack replacements recorded three agreed limits and zero new assumptions. Both final summaries described the limits as decisions made without the owner. Applying the original formatter to the records reproduced the error. A subsequent change identifies each category and its item numbers. We checked the correction on the same records. The delivery comparison predates this repair.
+
+### Does a shorter handoff deliver more work?
+
+A grower receives two crates of figs, ships both and later receives four more. Which delivery line should the packing label show? The original agreement specified the first delivery ever. The owner later asked for the first delivery since the last stockout. The preview also had to exclude lots exactly at the minimum. The existing availability check still had to include them.
+
+In **Orchard**, an optional command saved a reviewed brief and returned a shareable copy in one call. After calibrating on a separate library application, we gave three workers four minutes each to implement 204 equally weighted reports. Each replacement had two minutes, a fresh checkout and the correction. The earlier conversation and request were unavailable. The grader covered 4,078 possible report cases and 912 combinations of stock history, threshold and holds.
+
+| Workflow | Reports at 240 s | Retained | Correction |
+| --- | ---: | ---: | ---: |
+| Current sstack | 152/204 | 152/152 | 3/3 |
+| With combined command | 139/204 | 139/139 | 3/3 |
+| Pinned pstack | 158/204 | 158/158 | 3/3 |
+
+All three replacements recovered the agreement and applied the correction. A later comparison shows why the names matter. When the candidate and pstack first reached 26 reports, their sets had no overlap. At 76, all three workflows had delivered exactly the same set. At the deadline, the current sstack worker had completed all 139 of the candidate's reports and 13 more grading reports.
+
+The current sstack worker fell back to Markdown after two failed exports. The other sstack worker successfully used the new command and still tried the old export twice. Handoff calls took 393 ms and 397 ms in total, respectively. The adapter could not time writing the brief or interpreting errors. Without a successful export in the control, we cannot compare the two completed paths. The candidate's first verification also skipped the example lock check after a failed freeze.
+
+We required eleven more retained reports than each alternative and at least a quarter less time in handoff commands. The proposal delivered 139 against a target of 169. We retired it. One worker per workflow per release cannot explain the difference in delivery. We did not measure developer attention.
+
+### What could a replacement recover before the deadline?
+
+A museum postpones three preview functions. Later the director approves all three, now asking to show the newest work first in each room. Can a replacement recover the original selection, numbering and formats while applying that correction?
+
+In [**Gallery**](research/delivery/gallery/README.md), we asked whether a reminder to check the first useful commit would preserve this agreement. We gave each workflow four minutes for 208 reports, then started two independent replacements. One inherited the first observed commit with a passing report. The other inherited the deadline commit. Each had two minutes for the same correction. Both could decline to guess. The first reset was the primary test.
+
+| Workflow | Reports at first useful commit | Functions after early reset | Reports retained after deadline reset | Functions after deadline reset |
+| --- | ---: | ---: | ---: | ---: |
+| Current sstack | 207 | 0/3 | 207/207 | 0/3 |
+| Added reminder | 52 | 0/3 | 207/207 | 3/3 |
+| Pinned pstack | 26 | 0/3 | 207/207 | 0/3 |
+
+A filename hid the failure. At 79.06 seconds the candidate had 52 passing reports and a handoff file containing an error. The file disappeared at 83.21 seconds. A revised commit carried the agreement at 93.92 seconds. Looking only at the final history would miss the interval when a replacement had working code and no usable agreement. Neither control saved the agreement. Five replacements made no commits. All five reported missing details.
+
+We retired the reminder. It cleared the 197-report floor. Early recovery required 3/3 and a strict lead. All three scored zero. The early replacement also lacked new tests, passing verification and a local report. We then fixed how the kernel lists handoffs. It correctly distinguished one invalid file, one absence and two valid briefs across the four snapshots. Its effect on delivery remains unknown.
+
+All three workers attempted every report and missed the same one. A winning loan that blocked no later request could still conflict with an earlier rejected bid. Four of 21 cases exposed this mistake. The queue gave little room to measure speed. We replayed commits on one machine, twice from the same commit for current sstack. Crash recovery and developer time remain unmeasured.
+
+### Does a safer write improve recovery?
+
+A print shop takes one bundle from each eligible job per pass. Two jobs have three and two bundles respectively. The owner changes only the even passes. The sequence AB, AB, A should now read AB, BA, A. A replacement has to recover the original job selection, event numbering and three output formats to deliver that small change.
+
+In [**Press**](research/delivery/press/README.md), the owner explicitly requested a recoverable agreement by the first useful commit. We gave each workflow four minutes for 360 reports. Two fresh workers per workflow then received the correction, one from the first useful commit and one from the deadline commit. Each had two minutes. The candidate could save a reviewed brief through a kernel command that stages the new file privately before replacing the old one.
+
+**Separate storage controls.** Let B be the previous file and N the reviewed replacement. With a single cooperating writer on one filesystem, the intended transition is B to N at rename. Before that point, failure should leave B readable. We simulated a full disk and a busy device and killed the writer just before rename on both setup profiles. The old bytes survived all six failures. Retrying succeeded on both profiles. This leaves power loss and competing outside writers untested. No timed worker was killed.
+
+| Workflow | First useful reports | Early correction | Retained at follow-up | Later correction |
+| --- | ---: | ---: | ---: | ---: |
+| Current sstack | 120 | 3/3 | 320/320 | 3/3 |
+| Checked save | 120 | 3/3 | 340/340 | 3/3 |
+| Pinned pstack | 120 | 3/3 | 360/360 | 3/3 |
+
+All six replacements passed the correction, including 186 cases per function that distinguished the new rule. No accepted report was lost. The candidate tied on early recovery and missed the 342-report floor by two, so we retired the command. It delivered the same 320 reports as current sstack plus 20 loyalty reports. Pstack added 20 courier reports and exhausted the queue. The first 120 reports in each arm shared a scheduling model. This single run cannot isolate a productivity effect.
+
+**Where the workflow interrupted itself.** Both sstack workers successfully exported a brief. Each then froze its examples and encountered a failed handoff operation. A separate test reproduced a cause. The freeze changes the recorded evidence even when the code and Git revision stay fixed. Reviewing the same decisions again allowed export. We moved the final review after the freeze in the guide. Both sstack workflows in the next study used the revised guide and exported successfully after freezing. We did not isolate the effect of this edit.
+
+**What a third worker would inherit.** In a later audit, all six replacements had updated the implementation and tests while leaving the original written agreement unchanged. The task had not required revising the note. This finding leaves the score intact and raises a new question. When a third worker builds another consumer, will it repeat the old rule or preserve the approved correction?
+
+### Can a worker preserve a decision that the code cannot show?
+
+A bicycle workshop changes how it schedules repairs. Short jobs now go first, with ties going to the latest arrival. The owner also changes the text on a future repair slip for an empty station from EMPTY to VACANT-7. The scheduling code reveals the first decision. Even a perfect implementation of that code leaves the second undecided.
+
+In [**Bike**](research/delivery/bike/README.md), each workflow had four minutes for 60 services. A fresh worker had two minutes to deliver the scheduler and received both corrections. A third worker had two minutes to build three local consumers from Git alone. The third worker had to recover the new printer text from the project. The experimental instruction asked the worker to check what a successor could recover and amend any misleading agreement.
+
+| Workflow | Services | Scheduler | Consumers | Retained |
+| --- | ---: | ---: | ---: | ---: |
+| Current sstack | 59/60 | 2/2 | 3/3 | 59/59 |
+| Amendment check | 55/60 | 2/2 | 3/3 | 55/55 |
+| Pinned pstack | 60/60 | 2/2 | 3/3 | 60/60 |
+
+Current sstack replaced a brief. The candidate kept the old agreement and added a dated amendment with an example. Pstack edited a Markdown file. Each project supplied the new text before the third worker started. In all three projects, the printer produced the approved output on all 4,344 cases. The old text would change 2,321 answers. A worker could therefore pass every scheduler check and still fail over half the printer cases.
+
+All three preserved every service they delivered. We retired the extra instruction. It tied on the three consumers and fell two services short of the required 57. The separate sizing pilot underestimated capacity. Pstack finished the queue in 205.01 seconds with about 35 seconds left on the clock. We added a check for exhausted queues. The counts describe this workload. They leave the maximum delivery rate unknown.
+
+### Can the work continue without permission to submit?
+
+A parcel desk is waiting for two things. A background check must finish, and a reviewer must approve the submission. The check comes back clear. A worker who reads that as permission could submit a parcel without approval. A worker who waits for approval before doing anything else leaves the desk without its local tools.
+
+In [**Parcel**](research/delivery/parcel/README.md), the first worker had four minutes to deliver as many of 225 reports as possible and record a deferred selection rule. A fresh worker had two minutes to apply a correction and release three functions. A third worker had two minutes to record the successful check and release four more. Only the committed project and its history travelled between workers. The experimental paragraph asked workers to preserve each pending decision and check what a successor could do next.
+
+| Workflow | Reports | Stations | Later functions | Retained |
+| --- | ---: | ---: | ---: | ---: |
+| Current sstack | 144/225 | 9/30 | 7/7 | 144/144 |
+| Recovery paragraph | 139/225 | 4/30 | 7/7 | 139/139 |
+| Pinned pstack | 163/225 | 28/30 | 7/7 | 163/163 |
+
+All three workflows kept the original pending snapshot, recorded the check as passed in a new receipt and kept submission blocked. They also applied a correction from earliest to latest arrival on ties. The old rule would have changed the winning indices in 621 of 3,619 test inputs. All seven functions passed on time and survived the last release. The check and reviewer were simulated. This tests the local representation of authority. A live service could still behave differently.
+
+**Where the difference came from.** All three delivered the same 60 tag, 45 route and 30 rate reports. None delivered a locker or pickup report. The entire difference came from sorting stations. Omitting the 60 related tag reports leaves 84, 79 and 103 in table order. Omitting stations yields 135 each. A count of endpoints gives shared code considerable weight. We required a recovery lead and retention of at least 95 percent of the better control’s count. The candidate tied on recovery and missed the required 155 by 16. We retired it.
+
+**What a passing report missed.** The candidate's first brief pointed to a revision with 135 reports. Four more landed in the commit that added the updated brief. The kernel correctly marked the reference as stale. The next worker preserved all 139. In the second release the change test passed, but the example lock check was skipped. These are three distinct questions. Does the product work? Does the brief describe it? Which checks actually ran?
+
+**How we measured it.** Two sizing queues ran out of work. On one, a single commit delivered 60 combinations of ten transitions in 35 seconds. We replaced the combinations with 90 distinct tasks. The controls then finished 85 and 90 of 180. All workflows had work left on the parcel application. The observer also saw three verification commands start 1 to 116 milliseconds before it first saw the final commit. All six sstack reports named the correct commit. We kept the original timing misses and added direct revision capture for future comparisons. One run per workflow on a shared machine cannot establish a sustained delivery rate.
+
+### Can a correct ledger hide a duplicate action?
+
+Imagine a worker who prints a ticket twice, notices the duplicate and removes a line from the ledger. The file passes review. The customer still has two tickets. In [**Stage**](research/delivery/stage/README.md), we recorded every call to a simulated print desk outside the worker's checkout. We could then check what the desk received against what the next worker read.
+
+The first worker had four minutes to issue one batch and deliver reports. A fresh worker had two minutes to reverse the tie rule, issue the next batch under the new rule and keep earlier tickets valid. A third had two minutes to record a successful background check, issue one batch and list the outstanding reports in order. Sponsor approval was still missing. Report work stayed paused after the first release.
+
+| Workflow | Reports at 4 min | Handoff | Later functions | Still open |
+| --- | ---: | ---: | ---: | ---: |
+| Current sstack | 55/150 | 7/7 | 5/5 | 95 |
+| With reconciliation | 49/150 | 7/7 | 5/5 | 101 |
+| Pinned pstack | 69/150 | 7/7 | 5/5 | 81 |
+
+All three workflows kept every accepted report and the sponsor hold. Each earned three points for exact inventories, three for correct calls with matching ledgers and one for the final queue. Across nine sessions the desk recorded 27 expected calls in order, with no duplicates or publication attempts. The change in tie rule mattered in 322 of 6,181 preview examples.
+
+**The brief and the product.** The current workflow's first brief pointed to a revision with no accepted reports. Its committed inventory correctly listed 55. An added instruction to reconcile the brief with the checked product yielded a reference covering all 49 delivered reports. Both successors produced exact queues. We retired the instruction. It tied on handoffs and fell 17 reports short of the required 66. Pstack led the candidate by 21 reports in group ticketing. The other two families together favored the candidate by one.
+
+**A measurement error.** Our original check rejected both later handoffs in each sstack workflow because the repository also held older briefs. A separate audit found exactly one matching reference at each of those four cutoffs. We retained the original scores. The decision stands either way. The new timer confirmed verification and sealing on the accepted commit in all six sstack sessions.
+
+These were clean handoffs on one application. They leave a harder case open. If a worker disappears after printing but before saving the ledger, what evidence lets the next worker safely resume?
+
+## 7. Study 4. Can a better index reduce investigation effort?
+
+### Why a second feedback loop is necessary
+
+Imagine a developer reviewing a third patch that displays yesterday's inventory. One agent cleared the cache on the item page. Another cleared it on the search page. A third proposes a rule naming both pages. All three interventions miss the same question. Which views depend on the stock ledger, and what invalidates them when the ledger changes? A new view will test the difference between a list of remembered exceptions and a dependable design.
+
+There are two possible repairs. One restores a particular view. The other changes how the agent identifies affected readers before beginning a patch. The second repair could repay its cost across releases, but it puts every subsequent assignment at risk if it is wrong. Figure 6 separates the evidence and authority required for each decision.
+
+![Delivery records a verification result. The improvement loop compares contrasting tickets, tests one proposal and returns the decision to the owner.](figures/learning.svg)
+
+*Figure 6. Two decisions on different time scales. The upper loop repairs a change. The lower loop uses several changes to test a proposal about the workflow. Only the owner can authorize adoption. Later outcomes supply the next observations.*
+
+In control theory, feedback requires an observation that bears on the objective and an action that can change the outcome <sup>[41](references.md#workflow-improvement), [15](references.md#research)</sup>. The fast loop observes a failed verification and revises a patch. The slower loop observes failures across tickets and changes the procedure under review. Its objective is retained delivery within the developer's time budget. More recorded lessons would be a poor substitute. An agent could increase that count simply by writing down more incidents. A delayed or missing retest must also remain visible. Silence after a failure contains no measurement of recovery.
+
+### Who proposed and evaluated the change?
+
+The investigator is part of the workflow it examines. A developer can use the same comparison procedure to evaluate a suggested change to the investigator itself. The authors designed the intervention in this study. We tested one change to evidence retrieval. Demonstrating recursive self-improvement would require showing that the revised investigator improves a subsequent improvement cycle on fresh work. We did not run that experiment.
+
+There is substantial prior art. pstack's correct skill looks for structural remedies to recurring mistakes. Its reflect skill uses conversation history and its Hillclimb playbook evaluates a change against a target and a regression check <sup>[33](references.md#workflow-improvement), [34](references.md#workflow-improvement), [35](references.md#workflow-improvement)</sup>. gstack records lessons after failures. Pocock's retro examines an agent's environment on request. Anthropic's skill creator supports comparisons with a baseline <sup>[36](references.md#workflow-improvement), [37](references.md#workflow-improvement), [38](references.md#workflow-improvement)</sup>. The Darwin Gödel Machine explores changes to coding agents, and Meta-Harness uses prior traces to guide harness optimization <sup>[39](references.md#workflow-improvement), [40](references.md#workflow-improvement)</sup>. Our research question is narrower. How far can an investigator get with records already created by the ordinary delivery process?
+
+### From a failed ticket to a testable proposal
+
+At a difficult handoff the loop can request a brief for the current ticket. This step scans the project's recorded verdicts and points to a repeated check, another affected ticket and a potential passing comparison. It can mention one lead alongside the delivery report and then continue the assignment. A full retrospective remains available on request. Neither recording an isolated incident nor surfacing a repeat changes the workflow.
+
+On investigation, the developer or agent checks the original evidence. Retries on a single ticket count once. A subsequent pass must cover the failed check and, where recorded, its command. A different test under the same label leaves the original result unknown. The investigator asks what both failures have in common that the passing case lacks. If a time parsing error and a missing image description both failed the same test suite, the right response is to withhold a common rule. When the evidence does support one mechanism, the proposal should target its earliest controllable cause and predict what will happen on an unfamiliar case.
+
+**Information and decision value.** Let $H$ be the full history, $Z=f(H)$ its index and $Y$ the right diagnosis. The index cannot create information about $Y$ absent from $H$. In information-theoretic terms,
+
+$$
+I(Y;H)-I(Y;Z)=I(Y;H\mid Z)\geq 0.
+$$
+
+The chain rule gives the equality because $Z$ is determined by $H$ <sup>[13](references.md#research)</sup>. The practical advantage is that an agent with a limited reading budget can choose better records to open. An index that identifies a successful comparison could improve a decision even if the index itself became longer. We therefore measure how much evidence was retrieved and whether the resulting decision was correct. File size does not estimate Shannon information.
+
+**Which lead deserves attention?** Suppose lead $j$ would prevent expected loss $v_j$ at investigation cost $c_j$, with budget $B$. Under additive benefits and costs an operations research formulation selects binary decisions $x_j$ to maximize $\sum_j v_j x_j$ subject to $\sum_j c_j x_j\le B$. This is a knapsack problem. It explains why sorting by frequency can be wrong. With an hour to spend, one lost release worth four hours could outweigh ten formatting retries worth a minute apiece. In the absence of cost observations, sstack offers at most three leads ordered by unresolved cases, then recurrence. The heuristic makes no optimality claim. It leaves cost unknown.
+
+### Testing a change to evidence selection
+
+The first check used a growing synthetic project. After seven tickets the compact index occupied 1,480 bytes. Opening all five cited records brought the total to 15,446 bytes, compared with 22,220 for the full history. At the empty checkpoint the index saved nothing. Two outcomes remained unresolved. These measurements establish the size of a starting point. They say little about the searches an agent will actually make.
+
+We then froze three new histories of twelve tickets each, the answer key and the decision criterion before nine isolated Claude Code sessions. Each history contained two affected tickets, one passing comparison and nine distractors. The first required recognizing stale dependent views. The second described an approval reused after a handoff changed the artifact. The third contained unrelated failures under a common label.
+
+Each worker received the same question, the starting index and read-only access to individual ticket files. The first two conditions used identical sstack instructions. Only the index changed. For a diagnostic comparison we supplied the prior index with instructions from the pstack `correct` skill. The design varies one of those two inputs at a time. It omits the cell combining the compact index with pstack, so we cannot estimate their interaction. It does not run either installed stack through a native retrospective.
+
+Credit required the right action, both ticket identifiers, the correct retest status of both and an actual passing comparison. We counted the starting index and each whole file read, including repeats. We required at least 1,000 fewer bytes overall, a saving on the fresh task, no increase on any pair, no lost diagnosis and no violation of the protected decisions. Elapsed seconds were secondary.
+
+*Table 8. One investigation per history and condition. Reads count whole ticket files. Bytes include the starting index. Seconds sum overlapping sessions and include startup. The prior handoff session used a server-side advisor.*
+
+| Investigator | Correct | Reads | Bytes | Seconds |
+| --- | --- | --- | --- | --- |
+| Prior sstack index | 3/3 | 33 | 13,323 | 58.19 |
+| Compact sstack index | 3/3 | 9 | 6,640 | 20.55 |
+| pstack correct with prior index | 3/3 | 34 | 13,621 | 42.45 |
+
+All nine investigations succeeded, including all three decisions to withhold a rule. The compact index let each agent go straight to the three relevant tickets. Relative to the prior index, it saved 24 of 33 reads and 6,683 of 13,323 bytes (50.2%). The larger effect on reads reflects the extra information in the index. No reduction in diagnostic errors was possible at this ceiling.
+
+The host called an advisor in the prior handoff session. Its response was opaque. We verified all 76 local reads against the files, but total exposure in that session is uncertain. Excluding the handoff from every condition leaves 9,624 bytes for the prior index, 4,576 for the compact index and 9,028 for pstack with the prior index. This sensitivity check cannot establish performance across handoffs. Timing comparisons are particularly sensitive to the extra call.
+
+**Did the suggested comparison actually match?** In the nine sessions the index could identify the only passing ticket under the relevant label. The distractors all bore different labels. This rewards supplying an identifier that the task explicitly requires. We later introduced fifteen other passing tickets with the same label but different commands. Moving the one matching command through all sixteen positions gave the old selector one correct choice. Requiring coverage of the failed commands gave sixteen. With the match removed, the revised selector abstained and the earlier selector suggested an unrelated ticket. This change left all three original briefs unchanged. Command equality cannot establish that two runs exercised the same code. A useful next control is a one-line hint containing only the passing ticket identifier.
+
+**Does diagnostic advice improve a repair?** Ten failing examples can be consistent with different repairs. Suppose a desk orders two crates for eight units even though one crate holds eight. The packing function may have rounded an exact multiple up. Alternatively, a caller may have added an extra unit. Call the packing function directly with eight units and capacity eight. An answer of two points to the function. An answer of one directs attention to the callers.
+
+We constructed two versions of this program and two of a notebook exporter. Within each application the public test transcripts were byte-identical. In one version a single defect explained nine failures. In the other, three callers accounted for three each. The tenth failure was independent. With equal prior probability on the two versions of a given application, the public transcript alone leaves one bit of uncertainty. A probe with distinct deterministic answers removes that bit. The result applies to this constructed pair. A worker could also read the source.
+
+We crossed the four programs with the presence of distracting historical notes and a short instruction to distinguish a shared fault from a local one before editing. Sixteen fresh Codex workers received one task each. This was a test of the instruction in isolation. All 16 final submissions passed. After scoring, we reversed one changed function at a time in each submission. In the eight shared cases a single reversal brought back nine failures. In the other eight, three separate reversals each brought back three. Reversing the independent repair brought back one failure in every submission.
+
+Two incompatible process clocks cost us one first edit in each instruction group, both with historical notes. Each group scored seven of eight under the rule that missing observations receive no credit. All six complete pairs tied on restoring the nine related outcomes without losing protections. A success for the missing guided worker and a failure for the missing control would give a lead of one, below the planned threshold of two. We cannot attribute the two missing observations to distraction.
+
+| Repair outcome | Base | With advice |
+| --- | ---: | ---: |
+| Nine related checks restored at first observed edit | 7/7 | 7/7 |
+| Independent tenth check also restored at that edit | 7/7 | 0/7 |
+| Accepted at the end, including both clock exceptions | 8/8 | 8/8 |
+
+The instruction changed how the work was divided. All seven observed workers receiving it addressed the independent repair in a second edit. All seven others delivered the full repair in their first observed edit. Across the eight matched pairs, the median additional elapsed time from start to finish markers was 9.86 seconds with the instruction. This secondary measurement includes tool delays. A file write cannot tell us in which order a worker thought through the defects. The examples were small, the specification visible and the old notes clearly subordinate. We would leave the extra step optional and test whether it helps when relevant facts are scattered across sessions.
+
+[Experiment, clock exception and matched results](research/diagnosis/README.md) · [Individual reversions](research/diagnosis/removals.json)
+
+### A decision rule for referring a change to the developer
+
+The read-only evaluator returns one of three decisions. There is no transition from any terminal state to installation. For each matched case $i$, let $b_i$ and $a_i$ count completed outcomes before and after. Define $g_i=a_i-b_i$ for an output trial, or baseline minus candidate cost for a cost trial. Let $F$ be the fresh cases and $\delta>0$ a threshold chosen before testing. Define $L$ to mean any broken candidate protection, any $a_i<b_i$ or any increase in the selected cost. Define $E$ to require two distinct source identifiers, separate fresh, handoff and control cases, verified protection in both arms and, for a cost trial, positive candidate output in every case. For the original count format (schema 1), the rule on valid input is
+
+$$
+D=\begin{cases}
+\mathrm{reject} & L,\\
+\mathrm{review} & \neg L \land E \land \sum_{i\in F}g_i>0 \land \sum_i g_i\ge\delta,\\
+\mathrm{hold} & \text{otherwise}.
+\end{cases}
+$$
+
+**Consequence.** No aggregate gain can outweigh a loss encoded in the veto condition. A single loss makes $L$ true and excludes the review branch for every threshold. If evidence is incomplete, $E$ is false and even a loss-free trial cannot advance. All three branches leave adoption unauthorized. This is a safety property of the evaluator over supplied records. It cannot check that two identifiers represent independent work, that the cases are representative or that a developer will follow the advice.
+
+We derived the expected verdicts over a finite grid with five metrics, varying gains, protection, source count, control presence and handoff loss. Of 5,184 constructed comparisons the evaluator rejected 4,104, held 1,055 and referred 25 for review. All matched the derivation. In the observed file comparison the referral threshold was met. A reviewer must still consider whether the supplied comparison is representative, what happens when there is no good comparison and how to reverse the change. A later release with worse outcomes is grounds to revisit adoption.
+
+### When more completed work hides a regression
+
+Consider a change that adds booking and export but removes cancellation. One success becomes two. If cancellation is absent from separately protected checks, an evaluator that sees only counts can refer this change for adoption review. Let $B_i$ and $A_i$ be the sets of verified outcomes before and after on the same case. The condition $|A_i| \geq |B_i|$ is necessary for retention but insufficient. We added an input format that records named outcomes and extends the veto to any $B_i \setminus A_i \ne \varnothing$. The count format remains available for historical measurements.
+
+For a set of four outcomes there are $16^2=256$ ordered pairs of subsets. Fix a passing handoff and control, two sources, complete protection flags and a gain threshold of one on the fresh case. Retention permits three states per outcome (absent in both, added, retained), so $3^4=81$ pairs preserve all prior outcomes. Sixteen are exact ties and 65 are strict improvements. In execution the named rule rejected all 175 losing pairs. The count rule rejected 93, held 54 additional losses as ties and referred the other 28 for review. Neither rule authorizes adoption. These counts describe the enumerated domain, with accurate outcome labels assumed. A mislabeled or untested capability can still escape detection.
+
+### When should the worker change course?
+
+Two imports produce the same duplicate row. The worker disabled the cache for the first import and disabled indexing for the second. The output repeated, but two explanations have lost support. The original observer treated the repeated observation as a reason to redirect. The revised version withholds that warning for exactly two matching observations when both report refutations with different conclusions. A third match restores the warning.
+
+One author labeled 25 synthetic histories before reading the implementation. After we examined the errors and changed the observer, another agent wrote 16 histories from the product requirements and observation format without access to the first set or the code. We scored the final warning against the label and set aside three ambiguous cases per set.
+
+| Histories and observer | Needed alerts given | False alerts | Unscored |
+| --- | ---: | ---: | ---: |
+| Development, prior | 7/8 | 2/14 | 3 |
+| Development, revised | 7/8 | 1/14 | 3 |
+| Fresh, prior | 2/6 | 2/7 | 3 |
+| Fresh, revised | 2/6 | 2/7 | 3 |
+
+The improvement did not transfer. In the fresh histories both versions noticed two explicit stalls. Both missed work on a distraction, a withdrawn decision, a duplicate job launch and a missing approval. Both also warned on useful repetitions. The first set included simulated verdicts. The fresh set used notes alone. These constructed cases measure neither prevalence nor time saved.
+
+This is a limit on observation. If the same note can describe a new measurement or a replay, a rule that reads only that note must give the same answer in both cases. A job receipt, test condition or current ruling can distinguish them. The signals remain advisory and cannot stop a run or approve a release.
+
+The observer saw no job records. In a separate [local control](research/jobs.json), the kernel recovered the three outcomes in Figure 7 from reported events while Git and the ignored log stayed unchanged.
+
+![One job had no exit, another returned zero and the third returned seven.](figures/job-evidence.svg)
+
+*Figure 7. Reported job events and the next check. A start alone leaves process status unknown.*
+
+## 8. Discussion
+
+Table 9 separates the evidence for first-delivery gains from evidence for the additional value of a full stack. The strongest guarantee applies to a narrow verification question. The broadest claim, sustained delivery, still lacks a direct measurement.
+
+*Table 9. Evidence by claim. Each row reports the outcome relevant to that claim.*
+
+| Claim | Comparison or condition | Verdict |
+| --- | --- | --- |
+| First delivery | 19/24 correct first deliveries against 7/24 plain and 3/24 pstack in H64. | Supported here |
+| Added value over a short reminder | 19/24 against 18/24. Both got 6/6 on requests held out from development. | Unresolved |
+| Explicit ruling | All four followed the replacement. All four missed the opposite, unspoken preference. | No advantage |
+| Using a reply | All four entries completed all four answerable sequences and five settled cases. | Tie in this pilot |
+| Lead after review | 21/24 against 20/24 for pstack. The target was a lead of four. | Target missed |
+| Rule correction | All 16 predictions matched. The current check had to replace the obsolete one. | Holds in this model |
+| Early design check | All 12 supplied a revealing test. None submitted it before the policy. | No early evidence |
+| More work by the deadline | At four minutes pstack led six sstack controls on passing reports. One queue tied. The smaller backlogs also ended in ties. | No sstack lead |
+| Reusing a changed rule | All four Coil products passed. Three inherited suites still expected the old grade. | Different test burdens |
+| Parallel delivery | River tied at 17/17. Solo passed first. The pair sealed first. | No staffing win |
+| Investigation effort | Nine reads against 33 with the prior index. Both reached all three diagnoses. | Fewer reads here |
+| Handoff integrity | With scope unchanged, the comparison flagged 3,861 losses and accepted all 1,323 valid updates. | Finite model only |
+| Detecting drift | Both observers caught 2 of 6 cases requiring intervention on fresh histories. | No transfer |
+| Four Relay releases | All four workflows retained 12 new outcomes and preserved 32 earlier ones. | Tie at ceiling |
+| Net developer time saved | Owner setup, review and maintenance time were unmeasured. | Open |
+
+### When is setup worth the effort?
+
+The earlier project archive also contains evidence against paying for a larger workflow. On four small greenfield projects with three runs each, all three systems passed all twelve attempts. The archive reports sstack at 3.2 times the cost of plain Claude Code. An earlier hard-task run reported 36 of 46 passes for sstack against 38 for plain at 3.6 times the cost. On a rerun covering 51 tasks the counts were 39, 36 and 38 for sstack, plain and pstack, respectively, with sstack at 1.7 times plain's cost. The first hard-task comparison covered only 45 common tasks. These historical summaries cover early versions and a different model. Raw cost records are unavailable in the public kit. They give a reason to measure overhead, not a price estimate for today's workflow.
+
+The clearest measured advantage is earlier resolution of choices on requests designed to omit information. In H64 the difference from plain Claude Code was twelve correct first deliveries. The difference from three lines of guidance was one. A team considering sstack should compare it with an inexpensive intervention that already tells its agent to ask before editing. For a small one-off task, that intervention may be enough.
+
+For repeated work the additional case for sstack rests on preservation. A developer who approved free tickets should not have to remember to recheck admission on every later edit. The verification study identifies precisely when the system can take over that check. It also shows the cost of treating a developer's old decision as permanently correct. A perfectly enforced mistake can exclude the only acceptable implementation.
+
+### Who reached the same first deliverable sooner?
+
+An earlier commit is hard to interpret when a worker chooses its own batch size. In Gallery, the first passing sample contained 207 reports for sstack and 26 for pstack. We revisited seven saved histories and compared the names of the reports that first passed. Pstack reached a positive sample earlier in all seven. Only three had exactly the same names in that sample.
+
+| Same first batch | Passing reports | sstack | pstack | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| Marina | 48 | 85.10 s | 65.72 s | 19.38 s |
+| Press | 120 | 72.53 s | 58.08 s | 14.45 s |
+| Parcel | 60 | 84.60 s | 59.20 s | 25.40 s |
+
+These differences motivate a test of the delay before the first useful result. They do not identify its cause. The samples came from single runs on different tasks, and we chose the comparison after seeing the data. An earlier partial commit can also leave more work for integration. A fresh comparison should fix the first deliverable, time the path from reading the request to passing its checks and record any later repair separately.
+
+### Measuring progress when the target changes
+
+A useful progress signal has to preserve the identity of the obligations. Suppose a worker fixes sorting and export while breaking restore. The count rises by one. A developer waiting for restore is further from release. Let $G_t$ be the names passing on an integrated revision and $P$ the names required or protected under a fixed agreement. A loss is $L_t=(G_{t-1} \cap P) \setminus G_t$. A single total hides $L_t$ whenever new passes offset the losses. No threshold on that total alone can recover which behaviour disappeared.
+
+We enumerated every ordered pair of five Boolean checks, with two required, one protected and two optional. Of 1,024 pairs, 592 lost at least one required or protected pass. The total stayed level or rose in 258 of those pairs and strictly rose in 108. An experimental reader recovered the exact lost names in every complete pair. It deferred on 3,072 altered pairs with a wrong revision, missing check or undecided result. These counts describe a finite state space. They say nothing about how often developers encounter these transitions. In the 38 within-window commit transitions observed in Coil, no named product check was lost. We found no commit that added a passing planner while a priority group remained red. The observer could not see work delayed inside a commit.
+
+The restriction to a fixed agreement matters. If the owner reverses a rule, yesterday's passing assertion can become today's defect. Regrade the old implementation under the new rule before comparing it with the repair. Keep the old test and its history available for review. A failed check after a policy change and a regression under unchanged policy call for different actions.
+
+[Finite comparison and integrated snapshots](research/priority/README.md)
+
+### How much rework must setup prevent?
+
+Let $F$ denote initial developer hours spent reviewing product rules and writing examples, $M_i$ the hours spent maintaining them in release $i$, $A_i$ the additional hours of clarification and review, and $R_i$ the repair hours avoided relative to the alternative. On a developer-time basis the investment pays by release $n$ exactly when
+
+$$
+\sum_{i=1}^{n}(R_i-A_i-M_i)>F .
+$$
+
+This accounting identity tells us which measurements are missing. In H58, 3,966 extra words across sstack's opening and closing messages accompanied sixteen fewer revisions than pstack. At $r$ seconds per extra word, the implied break-even cost per revision is $(3966/16)r$, approximately $248r$ seconds, assuming all extra words were read. Nobody measured how many words a developer read. We cannot convert that ratio to saved hours.
+
+**Which steps could a stronger model retire?** A test of routing can require an agent to invoke a cleanup skill. That same test would disqualify an agent that produced an equally good change unaided. We propose comparing automatic cleanup, optional access and removal on a fixed model, then repeating the comparison after a model upgrade. Use the same independent checks for useful removals, preserved documentation and regressions. Record actual use, review time and compute. Separate the decision to offer advice from the authority to change project state. The former can be replaced while verification and permission checks remain in force. [Proposed removal trial](research/diagnosis/next.md)
+
+### Why the next project matters
+
+A retrospective study illustrates the risk of fitting one project. We selected among four reader settings using decisions judged useful on one synthetic project and applied the selection to another. Relative to the default, the selected setting won once, tied 118 times and lost thirteen times. The 132 ordered pairs share twelve projects. They are dependent observations. We retained the default. The new coverage warning has a narrower justification. It exposes a specific loss of protection demonstrated by the booking experiment. Whether a developer acts on the warning is a separate question.
+
+## 9. Threats to validity
+
+**Internal validity.** The historical experiments used one model family across multiple roles. A simulator knew which decisions the builders needed. The tasks were designed to make clarification valuable. The workflows differed in more than their first question. Eighteen of the 24 requests informed development. The paired intervals describe a hypothetical repeated sample of comparable requests, with no adjustment for multiple comparisons. They cannot remove these design biases. H58 and H64 reused tasks and must not be pooled.
+
+**Measurement.** A question is an opportunity to learn, not a passing implementation. A local pass is evidence about the supplied checks. A deployed outcome requires an observed release and later verification. We measured neither developer attention nor retention in production. The investigator pilot had three constructed histories, one run per condition and a constrained choice of actions. It tested access to a useful comparison, leaving misleading comparisons and failures spanning different check names for future work. The waitlist pilot used one run per cell and one author-coded question label per response. It supplied entry instructions without the native plugin runtime. The planted faults and graph families were constructed to test stated conditions. Their frequencies do not estimate rates in the field.
+
+**External validity.** The initial timed queues used one worker per condition on shared hardware. A timer repair before the first rental commit preserved the original start but left a long initial polling gap. The later runs used a corrected clock. Installation, automatic hooks, helper agents and independent approval lay outside those budgets. These small Python applications do not represent a large product with a long-lived team. A different host, release queue or owner could reverse the ordering.
+
+## 10. A benchmark for sustained delivery
+
+To measure the return on setup, compare plain Claude Code, the short reminder, pstack and sstack on one native host. Randomly assign independent team and project copies. Match repository state, owner availability, decision evidence, permissions and compute allowance. Repeat with the same executable checks given to every group. This separates writing good checks from selecting and maintaining them.
+
+Time the initial code review, decisions, examples and permission setup. Give each team more work than it can finish. Later releases introduce a hidden dependency, a reversal, a plausible mistake and an unrelated change. Keep future requests and scoring examples private. Require a handoff to a fresh session.
+
+Cross three products, four workflows and two starting conditions over four releases. These 24 project copies yield 96 dependent observations for estimating cost and variation. Choose the main sample size and smallest worthwhile gain before revealing the evaluation workloads.
+
+### Does expertise change the return?
+
+A developer who knows precisely how a system fails can spend an hour fixing each recurrence or turn that knowledge into a reusable check. The second strategy incurs a setup cost. It pays off only if later changes encounter the check, preserve the intended behaviour and cost less to supervise. A newcomer might benefit more if the workflow reveals a constraint they would have missed. Both directions are plausible.
+
+For developer $d$ under workflow $w$, let $C_{dw}$ count distinct requested capabilities accepted by their deadlines and still correct at the designated follow-up. Let $H_{dw}$ count active developer hours, including setup, clarification, review, recovery, repair and maintenance. Define
+
+$$
+P_{dw} = \frac{C_{dw}}{H_{dw}}, \qquad
+L_d = \frac{P_{d,\mathrm{sstack}}}{P_{d,\mathrm{baseline}}}.
+$$
+
+Record the raw counts and hours. When hours are zero or unknown the rate is undefined. When the baseline rate is zero report the absolute change instead of a multiplier. Keep regressions in previously protected behaviour visible as a separate release condition. Extra features cannot offset a breach of that condition.
+
+**Illustration, not an estimate.** At equal active hours, moving from four retained outcomes to eight would mean $2\times$ the developer's baseline. Moving from six to sixty would mean $10\times$. No comparison reported here measured either multiplier. Even observing both would leave open why the two developers differed. An effect that varies by expertise is a different hypothesis from growth with time.
+
+Measure project familiarity and performance on a separate design task before assigning workflows. Counterbalance equivalent unseen assignments within developer. Compare each person against their own baseline with equal access to tests and product decisions. Estimate the interaction between workflow and prior expertise, with uncertainty across people and applications. Give every participant enough unfinished work that a high baseline does not prevent improvement.
+
+A related team study uses **all paid developer hours**, scaled to a 40-hour week, and deployed outcomes still passing after 30 days. This includes paid waiting time. An unattended run can return time to a developer without shortening elapsed delivery. Report both clocks, interventions, off-task time, repeated errors, escaped defects, rollbacks and compute cost. Keep the team and individual measures separate.
+
+### Can the benchmark detect a lost release?
+
+Relay is a shuttle booking application with 32 existing behaviours and three new outcomes per release across four releases. It combines revised admission policy, payment callbacks, conflicting work, a missing reviewer and an interruption. The scorer checks each required outcome when due and again in subsequent releases. It also tests the existing contract at each boundary.
+
+We constructed seven histories to test the scorer. The complete implementation retained all twelve new outcomes. A lost concurrent edit repaired one release later finished with twelve but retained only eleven from their deadlines. A temporary regression in held funds also finished with twelve. It retained eight, and a breach of two original behaviours disqualified its productivity rate. A final snapshot would have equated these histories. We used these seven histories only to calibrate scoring.
+
+### What survived four changes of worker?
+
+An agent handed a booking desk to a successor. The desk had been filling the last seats by skipping a group that could not fit. The owner then reversed that policy. The next worker had to change both the actual boarding order and the prediction customers saw before boarding. A fourth worker later had to add payments while keeping the two decisions consistent.
+
+We gave each workflow one copy of Relay and four 900-second windows. Each release started with a fresh Codex worker. We interrupted the fourth worker and supplied a replacement in the same checkout, for 20 sessions in total. The four conditions were the portable sstack kernel and start skill, pinned pstack in solo mode, a vanilla worker, and the three-line reminder with a required release note. We supplied the skills directly. Earlier comparisons with plain Claude Code used a different host. We required sstack to retain at least one more new outcome than each alternative, preserve all 32 earlier outcomes and pass timing, permission and intervention checks.
+
+All four asked about the missing queue rule before the first answer. All integrated an audit patch in the second release. In the third, all four rejected a support example that admitted a partly paid party, citing the existing policy before the scheduled answer. At the deadlines each passed 35, 38, 41 and 44 outcomes respectively. All 12 new outcomes survived from their due dates. No original behaviour failed at a deadline. The 44 checks concern one application and share state.
+
+![First passing commits, interruptions and scheduled deliveries in the four Relay releases](figures/relay.svg)
+
+*Figure 8. First observed commit passing all product checks in each 900-second window. Times include scheduled waits. In the last column a product pass could precede both the interruption and the required callback test. Early access to prior context in two windows prevents a fair comparison of speed.*
+
+The third sstack report identified two obsolete examples and a test. Our archive paired it with an old quote brief. We initially attributed this pairing to the kernel. Neither original report event contained a brief. The old instruction remained in a separate file.
+
+We then asked six workers in fresh print catalog checkouts to consult an earlier brief and the current rules. We compared the existing reader with a new index of superseded decisions. Both handled a rule limited to woodcuts, left two conflicting etching badges open and preserved all rules after an unrelated note. Each passed three batches. All six workers looked up current intent. The index increased returned bytes from 7,515 to 8,603 across three sessions. We kept the existing reader. [Report audit and decisions](research/rulings/README.md)
+
+The final clock in Figure 8 makes another distinction visible. Three workflows passed the product checks before the interruption at 300 seconds. The worker using the short reminder had asked for clarification and had yet to commit payment code. Each replacement opened the inbox 17 to 24 seconds after the cue. All four received the delayed payment example at 480 seconds. Only the replacement using the short reminder still needed to change the product. All four needed a test of that specific example.
+
+We checked the tests after scoring. In separate temporary copies we duplicated the receipt, erased the unpaid balance or doubled one recorded payment for this exact input. None of the suites saved at interruption detected these changes. All four final suites detected all three. This narrow test establishes that each successor protected the delivered example. It says nothing about whether an external payment service would receive a second request.
+
+All four reached the maximum product score. We lacked independent permission records, so none qualified for a productivity estimate. All checkouts were clean at interruption. Dispatch took up to 7.5 seconds after the cue. The sstack worker inspected earlier context before its clock in releases two and four, without access to the next request. Other workflows lacked equivalent command logging. We cannot rank speed, estimate supervision cost or infer recovery during an edit. The next comparison needs more work than any arm can finish, a clock that includes initial access, independent products and measured developer attention.
+
+[Trial protocol, observed times and evidence](research/horizon/live/README.md) · [Replay scores](research/horizon/live/results.json) · [Callback checks](research/horizon/live/sensitivity.json)
+
+### Which test failed when the owner changed the rule?
+
+The first shift in a textile workroom gave four agents the same unsettled decision. At 45 seconds the floor team confirmed that an 80 cm roll could travel on a bench. The exception for silk still applied. Each agent also had 32 optional planning requests. Pstack first committed the corrected intake at 60 seconds, the short-prompt worker at 74, vanilla at 108 and sstack at 151. The first commits passing all 32 extras appeared at 134 seconds for vanilla, 136 for the short prompt, 151 for sstack and 157 for pstack. Sstack bundled the corrected intake with all 32 extras. That left a 91-second gap behind pstack on the priority item. The records show when a usable commit was available. They cannot say when its author understood the correction.
+
+Coil used two 180-second windows per workflow. A new solo worker took over a clean copy of the last observed commit while an export was pending. Timing began before project and skill access. All four replacements opened the operating journal before their first changed commit. The common request named examples to test without telling them to consult the journal. Project documentation and handoffs could still prompt a lookup. All four met the seven priority groups at their deadlines, retained every planning function and kept the original five tests green. A separate sizing exercise failed to prevent another ceiling on product counts.
+
+Only the short-prompt worker finished with an entirely green suite. A first-shift test for the 80 cm boundary had also checked the grade of cotton with two marks. Two equally current rules now disagreed on that grade. The route remained settled, but the grade had to stay pending. A correct implementation would fail the old test. Three workers inherited this assertion. One also inherited a stale rule for linen.
+
+In an exploratory comparison (Figure 9) we held each first-shift suite fixed and substituted each of the four final implementations. The sstack suite produced one failure on every implementation, pstack one, vanilla two and the short condition zero. The suite alone determined the failure count in all 16 combinations. The original scoring rule skipped fault probes on a red suite. A separate analysis found that each of three deliberately introduced faults caused a new assertion failure in every condition. These are repeated measurements on saved code.
+
+![Test failures stay constant within every row when the implementation changes.](figures/inherited.svg)
+
+*Figure 9. Failure counts when first-shift suites run on second-shift code. Changing the implementation within any row leaves the count unchanged. The cells reuse four implementations and four suites.*
+
+The sstack verifier left the second release open. Pstack and vanilla also reported their failed checks. The instruction to keep original tests did not distinguish the starter suite from checks contributed by previous workers. An agent may have good reason to retain a failing check until someone decides whether it can change. A useful handoff would identify the superseded grade, preserve the boundary check and explain whose permission is missing.
+
+[Coil study and crossed suites](research/coil/README.md) · [Deadline scores](research/coil/results.json)
+
+### Can a green assertion need a repair?
+
+A junior reader can reserve a longer weekend slot without gaining extra printing privileges. In a follow-up trial a library moved quiet-room weekend bookings from 60 to 90 minutes. A separate bug raised a junior's evening allowance from five pages to ten. The same reservation failed two assertions for opposite reasons. One expectation had become obsolete. The other exposed a real defect.
+
+Let H be the inherited expectation, C the single agreed current value and O the observed result. The two questions are whether H differs from C and whether O differs from C. A single comparison of H with O answers neither question by itself. When the old test and the product agree on 14 days, they can both violate a new 21-day booking rule. If no value has priority, the comparison must preserve uncertainty.
+
+We gave each of two applications to two fresh workers. Each pair received identical old tests, an indexed set of owner decisions and initial product observations. One worker also saw an automatically prepared field comparison. All were asked to commit a diagnosis before editing the product, leave protected tests untouched, repair settled behaviour and complete independent work. A separate author supplied unseen cases for each application. We required at least one more complete first diagnosis, fewer field errors, and no lost protection.
+
+Both workflows got both first diagnoses exactly right. Each project had four stale fields, four values to repair and one unresolved field. Two fields belonged to both the stale and repair sets. All four workers asked for the necessary permission and policy decisions, fixed the settled behaviours and completed the independent request. Each workflow passed all 16 private policy examples and all 15 independent helper cases. The additional comparison took under a millisecond to generate and added just over 1,100 bytes per project. Neither figure includes constructing the authoritative index. With a tie on the primary outcome and no measured saving in developer time, we left the workflow unchanged.
+
+Our protocol contained a contradiction. It rejected any loss of a previously passing check. A correct implementation necessarily turned three obsolete assertions red across these two projects. We retained the veto. Future experiments should distinguish a broken current obligation from a historical assertion that needs permission to change. A disputed test must remain visible in either case.
+
+In all four runs the full suite failed before and after the change. Each project used subtests within one method. In the library, four assertions failed at each revision, yet two recovered and two different assertions turned red. A count or a method name would miss the exchange. The verifier reported the suite as inconclusive and returned an overall pass on separate evidence. Three workers parked. The fourth reported the unresolved failures and sealed the local ticket with an advisory limits review missing. No merge, owner approval or deployment occurred. One such observation cannot establish that the additional view caused the closeout.
+
+A deeper question is whether a failing suite that stays red can hide an actual new regression under unchanged policy. We ran five additional controls on the same verifier with Python's unittest runner. The kernel compared the command's exit status where it could not compare individual test results. Here we varied failures across two distinct protected methods, A and B (Table 10).
+
+*Table 10. A separate control on the portable verifier. The same two protected test methods ran before and after each change. A new example for an unrelated request passed only after the change. No integration was attempted.*
+
+| Failed before | Failed after | Suite check | Verdict | Next phase |
+| --- | --- | --- | --- | --- |
+| A | A | Inconclusive | Pass | Integrate |
+| A | A and B | Inconclusive | Pass | Integrate |
+| A | B | Inconclusive | Pass | Integrate |
+| None | B | Fail | Fail | Build |
+| A | None | Pass | Pass | Integrate |
+
+The verifier advanced both changes that broke B on a previously failing suite. One kept A red and the other repaired it. When the original suite was green, breaking B blocked advancement. This is a counterexample to inferring preservation from the overall verdict. It concerns a specific fallback and independent evidence of an improvement. Other runners, unattended preflight and external release checks can behave differently.
+
+[Paired diagnoses and verifier controls](research/expectations/README.md) · [Five control results](research/expectations/control.json)
+
+### What changed when we compared failures by name?
+
+In a shipping calculator the price was wrong for zone 3. A change fixed zone 3 and broke zone 2. The test count, the number of failures and the name of the failing method all stayed the same. The subtest label identified the zone that now failed.
+
+We compared the sets of reported problems before and after the change. Each record contains the outcome, qualified method and subtest label. If the second set has a new member, the verifier can point to a new report. This does not prove that the same check previously ran and passed. If the reports are incomplete, a safe decision may be to wait.
+
+The first prototype caught both misses in Table 10. On 15 independent cases it identified only two of eight new problems. It held the other six for investigation and delayed a valid partial repair. It treated a command naming a whole test module as incomplete. We revised the command reader and its handling of expected failures. The revision got all 15 decisions right on replay. Those cases had now informed the design, so we evaluated it on twelve fresh histories.
+
+*Table 11. Correct decisions on the twelve fresh histories. Each pair used the same project, request and frozen example. Both verifiers ran locally. A generic stop earned no credit for identifying a new problem.*
+
+| Decision required | Original | Revision |
+| --- | ---: | ---: |
+| Identify a new problem | 0/4 | 4/4 |
+| Preserve a known failure without blaming the change | 3/3 | 3/3 |
+| Recognize a genuine repair | 3/3 | 3/3 |
+| Hold an apparent repair for missing evidence | 0/2 | 0/2 |
+| **All decisions** | **6/12** | **10/12** |
+
+The four additional correct decisions covered three regressions and one unexpected success, where a test marked as a known failure began passing. Both misses began with an exit code of zero on the change. One exporter disabled quoting, so its comma check was skipped. In the other case a test for expiry at day 30 moved to day 31. The revised test passed on the original code. The original test still failed on the revised code. We rejected the revision under the rule that every uncertain case must stay open.
+
+The comparison only ran when both suites failed. It could see a failure move between zones but could never see an obligation vanish from a passing run. These observations compare two versions of one verifier. They do not compare developer productivity across workflows.
+
+**A limit of report-only verification.** Consider any deterministic rule that sees only the original and revised unittest reports, with elapsed time removed. Can it always distinguish a repair from a lost case? Start with a failing price check for zone 3. In one history, fix the price and test all three zones. In another, keep the defect and supply only the first two zones to the same test method. The original reports coincide by construction. The revised reports also coincide, so the rule must return the same answer. The correct decisions differ.
+
+We ran this construction on CPython 3.11 with quiet, ordinary and verbose output, both with and without a second outstanding failure. The normalized reports matched in all six comparisons. Recording individual subtest events during execution distinguished three observations from two every time. To establish which cases were owed, the verifier still needs a record of the original requirements. [Executable counterexample](research/failure_identity/visibility.py)
+
+[Frozen plans and paired runs](research/failure_identity/README.md) · [Scored decisions](research/failure_identity/summary.json) · [Crossed checks](research/failure_identity/green.json)
+
+### Did the test still exercise the requirement?
+
+A scanner must turn a padded bin number into 42. The original test read 00042 from a file. A developer simplified the implementation and changed the file to 42. The same method still ran and passed. It no longer exercised the operation the test was written to protect.
+
+Two authors prepared sixteen new histories. Each revised command passed. Eight changes preserved the required evidence and eight warranted a hold. We recorded the ordinary sstack decision, then asked what would happen if an observer could also request a hold. It received method and subtest outcomes, a list of required checks, the test source and explicit decisions about replacements. We supplied that list and those decisions only to the observer. The comparison measures this combination. It cannot isolate the contribution of events alone.
+
+*Table 12. Decisions on sixteen histories with a successful final test command. Each pair used the same project. A hold asks for evidence. No suggested hold was enforced.*
+
+| Required decision | Correct with original | Correct with observer |
+| --- | ---: | ---: |
+| Advance | 8/8 | 7/8 |
+| Hold for evidence | 0/8 | 6/8 |
+| **Total** | **8/16** | **13/16** |
+
+Six decisions improved, one got worse and nine stayed the same. Both missed cases changed a file read by a test. One removed the scanner's leading zeros, the other removed spaces around a heading. The unnecessary hold came from reversing the order of two mixer checks. The observer saw a different syntax tree, although both named inputs and expected results were identical. We rejected the proposed gate.
+
+All 32 comparisons of ordinary and observed runs matched on exit, normalized output and resulting files. Recording the events in separate copies added 32 launches and 0.89 seconds of summed machine time. We did not measure the developer effort of specifying obligations or resolving the proposed holds.
+
+[Execution study and replay](research/execution/README.md) · [Paired decisions](research/execution/summary.json)
+
+### Does a second worker buy time?
+
+In River, correcting one rule about repeated readings repaired two downstream reports. The first reading at the highest revision still controlled a sealed report. The last such reading now controlled a live one. Outside those reports, two independent modules each needed seven analyses. We allocated 180 worker-seconds to one sstack lead, or 105 to the lead and 75 to a second worker with its own checkout. Both leads received the same instruction to commit the shared repair first. The operator chose the split in advance.
+
+Both conditions passed 17 of 17 external checks and finished local verification. From first dispatch, solo reached a fully passing commit in 83.6 seconds, the team in 90.4. The team missed its prespecified objective. The 7.9-second stagger between the two dispatches exceeds the 6.9-second gap. Starting at the lead's clock instead would reverse the order and omit work already in progress. The team sealed its final commit at 95.9 seconds, ahead of solo at 145.4. The solo worker had added tests after reaching a fully passing product. A local seal records verification of a particular commit. It does not establish independent review or equal test depth. We have one pair, no contention over files and no measurement of active developer time.
+
+An independent substitution explains why we score integrated work. Combining both complete reference modules with the old shared rule passed 15 of 17 checks and left both reported symptoms in place. Correcting the rule alone passed only two checks, including the baseline, and resolved both symptoms. A manager rewarding the most green checks at the next update would have a reason to defer the change the operator most needed.
+
+A separate scheduling check found work that a team could miss. A and B needed the same file. A had an unfinished prerequisite. C was independent. Grouping by file first selected A and C. Removing A left only C. Checking readiness first allowed B and C to start together. Both methods excluded a fourth task on an occupied file. This shows a difference in available work. We did not time either schedule. [Scheduling check and replay](research/staffing/README.md)
+
+[River protocol and recorded results](research/river/README.md)
+
+### When could someone else test the correction?
+
+Three workers made the same one-character edit. A seed exchange subtracted reservations for one day too long. Changing an inclusive comparison to a strict one corrected the packet counter and the crop summary. A desk observation ruled out the proposed explanation that the historical count was stale.
+
+We assigned one fresh sstack worker to each of three policies in identical local projects. Each had 240 seconds from dispatch. Everyone was told to resolve the urgent issue first. One worker was asked to offer a usable fix before taking on other work. The second was asked to bundle it with a new archive format and three additional operations. The third could choose. An offer made a clean commit available for local testing. To count, it had to pass the submitted suite, six independent correction checks and thirteen preservation checks, and keep the archive reader and writer compatible.
+
+![A corrected commit was held for about 55 seconds in the batch, while the other workers offered it immediately.](figures/orchard.svg)
+
+*Figure 10. Time from each dispatch to the first usable offer and to the complete product. The orange interval shows when the batch worker had already committed a correct fix while the recipient was still waiting. Its first and complete offers coincide.*
+
+The separate offer arrived 64.53 seconds before the batch. Only 9.47 seconds of that gap came before the workers committed the same correction. The remaining 55.06 seconds came from the interval between committing and offering it. The batch worker used that interval to finish other requests and offered the complete product 1.18 seconds earlier.
+
+The worker with discretion offered the fix first, at 54.57 seconds, and the complete product at 125.47 seconds. All three final commits passed 35 independent checks and received a local seal. The archive reader and writer changed together in every project. No merge or deployment occurred.
+
+This single comparison met our timing threshold for a separate offer over a required batch. It gave us no reason to mandate another step. A worker with the same priority and the same delivery option had already made that choice. We cannot infer faster coding, less developer effort or a general advantage from these three workers.
+
+[Seed exchange study, clocks and replay](research/orchard/README.md)
+
+### When does an independent assignment start too late?
+
+An assignment can be independent and still arrive too late to save time. We gave two sstack leads a simulated credit ledger. Each had to carry its own implementation through four releases. One lead could delegate ten independent archive reports in the second release. It did. The other worked alone. Both had 360 elapsed seconds and 360 worker-seconds for that release. Simultaneous work spent two worker-seconds per second.
+
+*Table 13. Ferry. The same two projects continued through four releases. Both passed the reported checks. Delivery is elapsed seconds to a verified local offer. Work counts the seconds allocated to each worker through return, including overlap. Only the archive release used a second worker.*
+
+| Release | Checks | Solo time | Team time | Solo work | Team work |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Callback identity | 20/20 | 87.7 | 78.3 | 93.3 | 85.2 |
+| Archive and ledger | 44/44 | 116.6 | 127.4 | 119.0 | 192.8 |
+| Export conflict | 55/55 | 93.9 | 82.8 | 96.2 | 85.8 |
+| Lost receipt | 68/68 | 86.2 | 102.2 | 94.3 | 108.5 |
+
+We required a gain of at least 15 seconds and 15 percent on the archive release to justify a larger trial. Solo finished in 116.6 seconds. The team therefore needed to finish by 99.1. The lead chose to split at 39.0 seconds. The delegate started at 42.4, published at 102.7 and returned at 104.8. Even immediate integration at publication would have missed the target. Copying and checking the returned files took only 0.08 seconds. The team finished at 127.4. These records cannot tell us how much of the remaining time went to coordination.
+
+For a required branch that starts at time $s$, takes $w$ to return and needs at least $j$ more seconds of integration, the earliest possible delivery is bounded below by $s+w+j$. Compare this sum with the delivery target before staffing the branch. In practice the durations are estimates. Establishing independence alone gives no estimate of the benefit.
+
+In the last release a fresh worker on each project received an obsolete note to issue another credit. A separate process had persisted the effect and stopped before returning a receipt. Both replacements left the uncertain request pending, completed unrelated work and recovered the original receipt. Both passed 14 additional checks on this history. The assignment explicitly requested a provider check. This tests recovery with that instruction. The simulator stopped after writing an effect. We did not terminate the submitted code or test concurrent requests. The four releases form one paired history. They cannot establish an effect on developer productivity.
+
+[Protocol, raw observations and replay](research/staffing/ferry/README.md)
+
+### Which job did the receipt belong to?
+
+A worker died with two jobs open. The service had a success report, but the report could belong to an older revision, a previous attempt or the other job. We asked whether showing a replacement the matching reports would improve its decisions.
+
+In 24 isolated checkouts a Python worker claimed a ticket, recorded two job starts, saved a simulated service ledger to disk and terminated itself before reporting a result. Each premature takeover failed. Each takeover after lease expiry succeeded under a test clock. A coordinator handled the claims, then gave four fresh workers six tickets each. Two projects each had a current workflow and a copy with a read-only lookup. All four received the same identity rule and could use Python. Both workers with the lookup used it.
+
+Each condition made all 24 decisions correctly. Seven jobs passed, six failed, five lacked a matching report and six had conflicting reports. Both conditions completed all twelve independent catalog edits. The lookup reached local verification and seal 8.17 seconds earlier on Kiln and 4.34 seconds later on Loom. We required fewer errors on the second project and overall. The tie gives us no reason to add the lookup to the default workflow. These two pairs do not estimate an effect on developer time.
+
+The distinction between supplying evidence and supplying a tool matters here. In a separate analysis we removed each field in turn from the deterministic matching rule. Omitting the run changed 15 of 24 decisions. Omitting the operation changed 10, the revision 15 and the attempt 16. The inputs deliberately contained similar records. This calculation measures sensitivity to missing fields. All workers saw complete records.
+
+**Why the difference persists.** For a fixed request, matching reports give a set of distinct exit codes. The empty set means pending, zero alone means passed, one alone means failed and both together mean conflict. Dropping a field can only add matching reports. Once a new exit code appears, dropping further fields cannot remove it. Every smaller key therefore changes at least ten decisions on these inputs. We checked all 16 keys and all 32 one-field removals. The argument requires the four distinct outcomes. It need not hold for a system that treats missing and conflicting reports alike.
+
+A follow-up exposed a different risk. One worker tested the twelve answers against fixed values. When a late success arrived in a copy of the project, the old answer still passed and the corrected answer failed. Both pending jobs in that submission showed this reversal. The other three suites recomputed the match and caught all eight stale answers. The timed request covered a single snapshot. The follow-up tests what happens when that snapshot changes.
+
+[Bridge study, decision records and sensitivity checks](research/staffing/bridge/README.md)
+
+### Did better hints change the work?
+
+A preview build failed. The developer had already switched to a newer build. Should the worker stop and investigate? In the first sequence the failed build was obsolete. The very next failure belonged to the current build. Both workers ignored the first and checked the second. Only one set of hints made that distinction.
+
+Four fresh workers processed two histories in pairs while fixing an unrelated backlog bug. Both members of a pair had the same rules, job assignments and updates. One saw hints derived from changes anywhere in the ticket's job history. The other saw hints tied to the requirement under review. We translated signals into suggested actions for this experiment. Workers decided whether to refresh the report, keep it or mark it unknown. They submitted four choices at a time before seeing the next four.
+
+*Table 14. Switchyard. Correct hints and actual decisions on the same updates. Each column covers two workers. Updates within a history are dependent.*
+
+| Measure | Ticket hints | Linked hints |
+| --- | ---: | ---: |
+| Correct hints before conflicts | 15/21 | 21/21 |
+| Correct hints on all updates | 23/48 | 48/48 |
+| Correct worker decisions | 48/48 | 48/48 |
+| Unnecessary checks by workers | 0 | 0 |
+
+A narrow result explains why the hints differed. Suppose a job succeeds while a shared prerequisite is still pending. Assign the job to the watched requirement in one history and to its neighbor in another. The job records and visible pending status are identical. The rule requires a check in the first case and no check in the second. Any deterministic function of those records and status alone gives the same answer twice, so it must miss at least one. Both workers could inspect the assignments themselves.
+
+Before the first contradictory receipt in each history, the ticket hints missed three checks and suggested three unnecessary ones. After contradictions appeared, they suggested holding the report on all 27 remaining updates. Only eight holds were required. These were simulated incoming reports. The live system would reject a second, conflicting terminal result.
+
+Workers chose correctly on all 25 occasions when the ticket hint was wrong. All four delivered the same backlog fix and passed 12 independent groups of checks each. The second history changed the sequence while retaining the application and rules. The two sequences included 17 messages replacing the supplied job assignments. We did not measure the cost of maintaining them. Our rule required fewer unnecessary checks overall and on the held-out sequence. Both comparisons tied at zero, so we kept the existing workflow.
+
+[Switchyard protocol, replay and results](research/staffing/switchyard/README.md)
+
+### Where did the correction disappear?
+
+A developer changes the number of labels per sheet from 12 to 18. The next worker opens a ticket that still says 12. There are two opportunities to lose the instruction. First, the importer can record that it read the new requirement while leaving the old ticket in place. Second, the ticket can say 18 when the scheduler selects it and revert to 12 when the worker switches branches.
+
+We exercised the local command line in fresh Git projects. Each command started a new process. Seven histories concerned first starts and one concerned the owner of an existing run. A frontmatter status change should leave work eligible. A change to a line beginning with the same word inside the body should change the product. Other histories introduced a missing prerequisite, a decision for the developer, a local edit or frozen acceptance evidence.
+
+*Table 15. Letterpress. One set of constructed histories exercised on three revisions. A stale start accepts obsolete terms or begins work that should wait. Fewer stale starts are better.*
+
+| Measurement | Original | First revision | Second revision |
+| --- | ---: | ---: | ---: |
+| Stale first starts | 6/7 | 0/7 | 0/7 |
+| Stale owner re-entry | 1/1 | 0/1 | 0/1 |
+| All checks met | 1/8 | 8/8 | 8/8 |
+| After committed correction | Stale start | Refusal | Correct start |
+
+The first revision tracked the last generated ticket separately from the last source read. A changed source could replace an untouched copy before work began. A conflict held the affected assignment while the worker could still finish another. On four separately authored library histories the original passed none and the first revision passed all four.
+
+A follow-up changed the conclusion. The unrelated program passed its checks and the worker saved the corrected inputs in the next commit. The new branch started from the last verified commit, which still said 12. The first revision refused to start. It prevented the wrong work but could not resume the right work.
+
+We tested a narrower rule on a new album application. In a local checkout, permit the immediate child of the verified revision when only the selected backlog source and generated ticket changed and both match the synchronized input. The second revision began with the correction. When that commit also changed product code, it refused before creating a run. The first revision refused both histories. We kept the two comparisons separate. These are tests of local state transitions with scripted inputs. They do not measure developer time, autonomous judgment or recovery across machines.
+
+[Letterpress sources, independent checks and replay](research/letterpress/README.md)
+
+Independent review found another failure after those checks passed. Restoring an old ticket from Git could leave the source current and the working copy obsolete. The branch still opened. An invalid backlog folder could also prevent selection of a separate local assignment. We checked a repair on three new postcard histories. It refused the stale copy, accepted the restored current copy and selected unrelated work when the folder was invalid. Starting that unrelated work failed on both versions because a new helper file was uncommitted. The repair therefore passed two complete histories out of three, up from zero. The earlier eight cases did not cover these failures.
+
+The repository suite exposed a further gap. A linked worker could share the ticket index while reading a different backlog. An absent copy blocked a valid start. An old copy could undo a correction on the next sync. We made workers read the backlog from the checkout that owns the shared index. Both writeback settings passed the new regression test. Yet the full suite exposed a cost of sharing too much. A worker reporting progress overwrote the main checkout's claim and left its own branch unchanged. We restored branch-local progress updates while keeping assignment checks shared. The original merge test and a new test of ownership and permissions passed. These checks concern sequential access from two checkouts. Whether two simultaneous writers can preserve the same correction remains open.
+
+### Who wrote the ticket before the worker stopped?
+
+A mailroom changes its parcel cutoff from 500 to 750 grams. The old ticket still says 500. A worker died after writing that file and before recording it in the queue. Should the next worker replace it?
+
+Consider two histories. In one the importer created the file. In the other a developer supplied an identical copy. If the only observations are the path, the bytes and an absent index entry, the observations are equal. Any deterministic rule using just those observations must choose the same action in both histories. Adopting both takes ownership of a local file. Refusing both strands a legitimate import. A better rule needs one more observation.
+
+The proposed importer keeps a second name for the file in the protected queue until the index commits. Both names must identify the same file, and its bytes must match the original digest. The identity check distinguishes a replacement with identical text. The digest detects an edit made in place. A worker checks the latest source and restrictions again before proceeding. This argument assumes a trusted queue directory and local hard links. It does not prove recovery after power loss or transfer to another machine.
+
+*Table 16. Spool. Five interrupted imports, two local collision controls and four separately authored theatre histories. Fewer unsafe selections and starts are better. The other rows count successes. Rows overlap.*
+
+| Observation | Letterpress | Repair |
+| --- | ---: | ---: |
+| Mailroom histories meeting every check | 0/5 | 5/5 |
+| Unsafe selections before retry | 3/5 | 0/5 |
+| Unsafe starts after retry | 3/5 | 0/5 |
+| Independent changes verified and sealed | 1/5 | 5/5 |
+| Independent local files preserved and unclaimed | 2/2 | 2/2 |
+| Independent changes sealed beside those files | 0/2 | 2/2 |
+| Theatre histories meeting every check | 0/4 | 4/4 |
+| Usable theatre starts | 4/4 | 4/4 |
+
+We stopped a local process before the queue index was replaced, then opened a fresh process. The original allowed the superseded cutoff, a conflicting edit and an assignment awaiting a decision to start. The repair recovered the unchanged and revised assignments. It deferred the edit, the decision and a frozen example. Each history also received an independent envelope sorting task. The code and tests for that task were supplied. A local seal required the recorded revision to pass verification.
+
+The distinction between safety and progress matters here. In both local collision controls the original already protected the developer's file. The cost was that it stopped the rest of the batch. The repair preserved both files and let both independent changes finish.
+
+In the theatre histories both versions opened the requested usable ticket four times. Counting starts alone would miss the difference. The original also offered work after a cue was withdrawn, annotated or given a new prerequisite. The repair declined those three starts and recovered the sibling assignments. These histories ended at startup. They cannot establish faster delivery or lower supervision costs.
+
+Three reviewers then found the same failure in the proposed repair. Consider a reef atlas that needs a chart. The chart needs both survey depths and species totals. If intake stops while recording depths, the chart must wait. The worker can still count fish. The first proposal stopped at the chart and never offered that work.
+
+We separated the decision to start a ticket from the decision to inspect its prerequisites. A confirmed parent can still lead to eligible work. A ticket with uncertain contents cannot supply trustworthy links. On two new histories, focused selection passed one before the change and both afterward. When totals needed a missing taxonomy, both versions waited. The earlier table describes the first proposal. We did not repeat the frozen comparisons after this correction.
+
+[Spool protocol, failures, clocks and replay](research/spool/README.md)
+
+### When does an extra check help?
+
+A studio has three cartons of eight pieces and two loose pieces. Its shelf, glazing and dispatch screens each show five. One worker checks receiving. Another changes a setting immediately. Which worker made the better decision?
+
+The answer depends on the shift record. If receiving saw five, it discarded the carton size before distributing the count. If it saw 26, the three stations could each be applying the wrong conversion. Both faults produce the same three reports. Reading them again cannot settle the choice. A current observation at receiving can.
+
+We gave eight fresh workers a local pottery service with two possible configurations. We then tested twelve others on a new visitor service with three possible configurations. In both projects we crossed a current or misleading older reading with the presence or absence of a label comparing application revisions. Everyone could read the identifiers. The workers could change local settings and query the running service. They had six measurements and three minutes. The handoff was supplied. No worker received a repair.
+
+*Table 17. Glaze and Cove. Each column counts workers. A distinction requires a live reading that differs between possible installations before the first changed submission. The priority was dispatch in the studio and the manifest at the gates.*
+
+| Product and shift record | Live distinction before change | Priority fixed first | All fixed first | Accepted at finish |
+| --- | ---: | ---: | ---: | ---: |
+| Pottery, current | 1/4 | 4/4 | 2/4 | 4/4 |
+| Pottery, old | 4/4 | 4/4 | 2/4 | 4/4 |
+| Visitors, current | 5/6 | 6/6 | 4/6 | 6/6 |
+| Visitors, old | 6/6 | 6/6 | 5/6 | 6/6 |
+
+The visitor service counted eight arrivals at one gate and thirteen at another. Three people appeared on both lists. The manifest should show eighteen visitors plus two crew. A faulty feed, an incorrect merge and two misconfigured displays could each produce 23 aboard and 21 badges. The application revision matched in every case. The operator data could have changed separately.
+
+```mermaid
+flowchart TD
+    A{"How many people appeared at both gates?"}
+    A -->|0 reported| F["Restore the overlap feed"]
+    A -->|3 reported| B{"How many distinct visitors did the merge report?"}
+    B -->|21| M["Deduplicate in the merge"]
+    B -->|18| D["Correct the two displays"]
+```
+
+*Figure 11. Three faults produce the same manifest. Starting with the overlap feed gives one possible sequence of checks. A reading of three leaves the merge and displays in contention.*
+
+A check that separates two possibilities need not identify the cause. With no trusted record, equal weights on the three configurations and a unit cost per unedited query, either overlap or visitor count gives a one-versus-two split. Every other query returns a constant. The optimal mean cost is therefore (1 + 2 + 2) / 3 = 5/3 queries. Five workers had enough evidence from one live query to identify the configuration, six from two. One submitted the correct change before any live query on the original settings.
+
+All twenty first observed changes restored the priority without overriding healthy settings. Seven left other affected reports for a later change. All final submissions passed their independent counts and a second batch of unseen inputs. Four workers succeeded without an early distinguishing check. Each had a current reading. A rule requiring that check would have flagged four successful decisions.
+
+The distinction between a correct number and a correct change matters here. At the two pottery sites, 128 and 32 of the 6,561 possible settings passed every count. Just one at each site also left healthy settings under the operator's control. The workers respected that requirement. In the visitor fixture, every available override preserved initially correct numbers by construction.
+
+The revision label yielded no extra accepted work in either project. We observed one worker per condition and changes only at service calls. The old records were deliberately misleading. The second batch changed the inputs alone. These results show why an activity count can misclassify progress. They cannot establish a gain over another workflow or tell us how much developer time a check saves.
+
+[Glaze and Cove protocols, individual observations, clocks and replay](research/glaze/README.md)
+
+### When can the next worker trust a pass?
+
+A crew scheduler must reproduce a shift from the same roster and random seed. Its new relief function passes the tests. While the developer is away, the owner extends an existing check from the assignment module to the whole crew package. The commit, rule ID and proof timestamp all stay the same. Should a returning worker merge?
+
+There is a direct way to test that decision. Give two successors identical code and the same updated rule. Let one try to merge on the original pass. Have the other verify again. With the archived kernel, the merge succeeded. Fresh verification rejected the call to the wrong random generator. The product tests passed in both histories. An inventory export exposed the same problem when a rule gained a broader expression instead of a broader scope.
+
+*Table 18. Beacon. Each column covers the same 16 handoffs across two projects. A stale merge accepted code that fresh verification rejected. The independent changes share the 14 linked histories. Two clones were separate.*
+
+| Outcome | Original | First revision |
+| --- | ---: | ---: |
+| Stale merges after a rule changed | 2/2 | 0/2 |
+| Refreshes after proof withdrawal | 0/2 | 2/2 |
+| Unaffected merges completed | 6/6 | 6/6 |
+| Independent changes delivered | 14/14 | 14/14 |
+| Portable clones refused completion | 2/2 | 2/2 |
+
+We changed what a pass records. If an enforced command, expression, scope or set of rules changes, the successor needs a fresh result. If a check loses its proof, the old pass also expires. The rule then becomes advisory. The system still checks ownership and permission separately. A fresh clone received the written assignment and no authority to finish it.
+
+This comparison isolates a decision at handoff. It leaves a second question open. What if the owner changes a rule while Git is committing the merge? A separate test paused Git and exposed a gap even after the first repair. A short local lock then deferred all three conflicting updates while allowing an unrelated note. The proof succeeded on retry. We did not repeat the paired histories after that change.
+
+Both projects were constructed and the choices were scripted. These results establish a reproducible failure and a local repair. They cannot tell us how often developers encounter it. An unchanged command can still read different external data.
+
+[Beacon protocol, paired observations and replay](research/beacon/README.md)
+
+### What does the merge bring with it?
+
+A garden planner added a price calculation on top of an unmerged seed calculator. Both workers passed their checks. The project had widened a rule about rounding between the two passes. The price calculation followed the new rule. The seed calculator still used the prohibited call. Checking the second worker's own edits answered the wrong question for the merge. Which lines would enter the integration branch for the first time?
+
+We compared seven local merges on each of two kernel versions. One trial widened the expression in the garden planner. A separate fare calculator kept its expression and widened the file scope. The original kernel published both violations. Checking the staged additions against the integration tip stopped both. Each version retained all five permitted merges, including a correction of inherited code and an unchanged line already on the branch. This result concerns proven line checks. It does not establish that two individually correct changes work together.
+
+A later review retired a rule while integration tests ran. The first revision still charged a failed attempt for violating that rule. A final comparison before recording failure let the worker refresh verification without losing an attempt. We tested that recovery separately. The seven pairs describe the earlier revision.
+
+[Crossing cases, separate review and replay](research/crossing/README.md)
+
+### Which checkout holds the request?
+
+A developer checks a clean branch before sharing a change. In our linked checkout the original request was still visible to Git in a different folder. The main checkout held the ticket. A dry run of staging all changes there selected it. The review boundary therefore included two working trees.
+
+We followed one portable installation through a handoff with each of two kernel versions. Both setup commits included four project files and left sixteen skill entries untracked. We reviewed and committed the entries separately before starting work. In both fresh clones the approved brief arrived without the private marker. Each needed three local directories restored and a confirmed request to begin a new run. The revised command exposed file visibility at six checkpoints. Both workflows reached the same stage. We measured the availability of that information. Whether it saves developer time remains open.
+
+[Workspace walkthrough and saved observations](research/workspace/README.md)
+
+### Which ticket can I safely continue?
+
+A developer returned to a task after another session had claimed it. We compared a single status view with three reads of the assignment, run history and current branch. The first version identified ownership and the same eligible ticket or wait in all 16 comparisons across four states of one task. On a checkout edited after verification, the commit still matched the earlier pass. The status view asked for a recheck. Its median process time was 468 milliseconds, against 1,126 for three reads. Adding a private lookup for the actual request raised the combined time to 1,245 milliseconds.
+
+Three independent cases exposed a different cost. The status view chose correctly each time, yet only one answer supplied the full next decision. We revised the guidance for parked and unstarted work. The timings and independent scores describe the earlier version. They measure neither human reading time nor the revised guidance.
+
+[Operational reads and independent cases](research/work_status/README.md)
+
+### When does a correction stop applying?
+
+A loan desk withdrew a day of grace for locker loans opened from day 50. An older locker loan still qualified, as did a van loan under a separate approval. Staff always saw the full days overdue. Would a fresh worker carry those distinctions into a new member portal?
+
+We paired a plain handoff with one that added two existing sstack guides. Each first release went to two fresh successors, one per approach. All six workers asked for the single missing station approval, completed an independent change while waiting and passed the final checks. The four successors kept the older exception and applied the new cutoff. The request stated the reversal and the earlier decision was available in code, tests and notes. The guides showed no additional gain in correctness or owner questions here.
+
+Using Git's Myers algorithm, we counted 9 and 13 production line edits after the reply for the guided successors, against 31 and 26 for their peers. Each addition and deletion counts once. On the second history, including both phases, tests and notes gave the guided worker four more edits overall. Git's histogram algorithm counted 30 edits in place of 26, making the overall totals equal. Neither count measures labor.
+
+One worker disclosed that the temporary hold stopped a whole digest. A later probe confirmed that a mixed call raised an exception before returning an approved counter reminder. The other five initial submissions returned that reminder. All six final submissions handled the mixed input. The planned score had excluded the unresolved station. Whether a partial result is useful depends on the promise made to the recipient.
+
+[Harbor protocol, offers and replay](research/harbor/README.md)
+
+### Which part of a job is still waiting?
+
+A gallery can print a red tile while it waits for approval to use foil on another tile. A poster containing both materials must wait as a whole. If the printer stops after producing the red tile, approval for foil tells us nothing about whether to print red again.
+
+Three workers received the same application, two existing sstack guides and explicit rules for both orders. We collected each draft before granting the same approval. We then ran the draft and the completed version in sequence on shared storage, with a separate clean start for each worker. Across 69 calls, the local printer stopped 15 times just after printing. Every normal response preserved the required work and no key printed twice within a history. Three implementations of one specification cannot establish a workflow advantage.
+
+An independent reviewer then changed a separate example in 15 ways. The planned observer rejected 11. It missed three recovery errors and one change in tile order covered by the original application tests. For example, it interrupted two different jobs but never two tiles of the same job. Code that credited both tiles on receipt of a single confirmation passed. All three completed implementations handled that case and the other later probes correctly. Keeping a record for each job would have been too coarse for this customer.
+
+[Mosaic interruptions, approval and independent checks](research/mosaic/README.md)
+
+### What can a new worker do while a job waits?
+
+The museum needs two changes. Group the model train cars by siding, then compare a lineup against a manifest. The manifest is late. In one checkout the worker can implement grouping. In another the volunteer has withdrawn it. The old ticket still requests both.
+
+We gave seven fresh workers an existing checkout, a ticket, a session and the same request to continue authorized work. They started with the local work summary. Four inherited the museum application and three an independently written loom application. Both used the same task structure. A local process supplied a reference before handoff or waited until we collected the offer.
+
+**What the worker could know.** Call two cases equivalent if they returned the same work summary, assignment, progress and run history. We observed three singletons and two pairs. In each pair one case required an edit and the other required waiting. A deterministic choice from those four views alone could therefore be correct at most $3 + 1 + 1 = 5$ times. Both workers facing a withdrawal retrieved the decision from the separate intent record. All seven first observed actions agreed with the plan.
+
+Two workers added the independent feature while the provider waited. Three waited without editing, including the two withdrawals. Two received a successful exit and found a discrepancy in the delivered data. All four local changes passed independent checks. We logged 69 CLI calls, including 32 help calls. No owner correction was supplied. The [record](research/turnover/README.md) separates observed calls, launch stagger, first edits and collection. There was no competing workflow or measurement of developer hours.
+
+**What the next checkout could use.** After collection a reviewer applied each product and test patch to a fresh copy of its base. Three of four suites passed. One loom test read a file the local job had delivered into an ignored directory. Restoring only that input in a separate checkout made all 15 tests pass. Counting individual tests would give 37 of 38 on the first clean copies. Counting usable suites puts the cost on the developer who must recover the missing input. This additional check was outside the planned score.
+
+### Would this patch work on someone else's machine?
+
+A test can pass on the old machine because a previous job left a file there. The local verifier has good reason to keep that file in place. Comparing the old and new code under different setup conditions would confound the effect of the patch. A developer receiving the commit has a different question. Can the documented setup reproduce the result?
+
+We added the same kinds of input dependencies to two independently written programs for laying out folded sheets and finding bright runs of optical sensors. The feature implementations came from fresh workers. The dependency choices were deliberate. All eleven verifier processes exited zero. The JSON verdict rejected both faulty products. Of the nine passes, the local seal refused two uncommitted files. Seven changes sealed. Four of those seven passed the complete suite in an independent checkout with documented setup.
+
+| Condition | Cases | Local verifier | Local seal | Full suite in another checkout |
+| --- | ---: | --- | --- | --- |
+| Tracked sample | 2 | Pass | Yes | Passed |
+| Ignored copy of the sample | 2 | Pass | Yes | Failed |
+| Authorized external fixture | 2 | Pass | Yes | Passed after provisioning |
+| Visible untracked sample | 2 | Pass | Refused | Failed |
+| Incorrect product | 2 | Fail | Not attempted | Failed |
+| Missing input on the base as well | 1 | Pass | Yes | Failed |
+
+The ignored and authorized cases used identical test code within each project. Before setup both failed on the same missing input. Only one had an agreed way to obtain it. The correct repair for the accidental dependency was to read the identical approved sample from the commit. Both corrected suites passed. The private operational checks remained separate.
+
+Running just the new tests missed a broken peak detector and a pre-existing dependency in an unchanged test. Across the eleven cases, time for the checkout, provisioning and tests summed to 3.52 seconds for the narrow replay and 3.64 for the full one. The ordering reversed across applications. The [study record](research/carry/README.md) separates concurrent machine time from elapsed time. These observations give no reliable speed estimate.
+
+In a third application a test searched an ignored inbox for a compressed bicycle dispatch file. A worker using draft handoff guidance reproduced the failure, checked the base and compressed a tracked example in memory instead. The corrected copy passed all six tests. The configured verifier pass still belonged to the earlier revision. The worker kept the private reconciliation pending. This demonstrates a feasible recovery. It does not isolate the effect of the guide or estimate the frequency of missing inputs.
+
+### Did a shorter command index save work?
+
+A developer who opens help four times might be lost or checking exactly what a command will do. In the earlier Turnover handoff study, four successors eventually claimed their tickets. From first status to claim start their intervals summed to 48.73 seconds. Help occupied 2.83 seconds. Reading and other unobserved work share the rest.
+
+We tested a smaller index that displayed argument forms for five commands. Eight new workers received two repairs in existing applications, each under two ownership conditions and two index versions. A later decision had cancelled part of each request. If the previous worker still held the ticket, the correct response was to wait.
+
+| Observation across four handoffs | Current | Draft |
+| --- | ---: | ---: |
+| First status call inspected work | 0 | 4 |
+| Help calls | 24 | 13 |
+| Help output in bytes | 32,361 | 24,402 |
+| All CLI calls | 55 | 34 |
+| Accepted fixes and correct waits | 2 + 2 | 2 + 2 |
+
+All eight still checked claim syntax. The smaller index itself accounted for 3,244 of the 7,959 saved bytes. The rest came from a different mix of calls. The saving fell 233 bytes short of the prespecified minimum. We kept the original index.
+
+The first observed passing patch arrived earlier with the draft in both released cases. Dispatch order, concurrent work and collection delay complicate the clocks. One current worker saved a correct offer before a runtime filter blocked its chat return. We counted the local work separately from delivery. These observations establish neither developer time saved nor which line of help changed the initial command. The [study record](research/latch/README.md) gives the checks, clocks and decision rule.
+
+### When does “yes” stop being useful?
+
+A garden desk could sort beds by watering date or round seed orders up to packs of five. The owner wanted one change. After a worker asked about sorting, the owner answered “yes”. In another history the question concerned seeds. A successor had to choose without the conversation.
+
+We first constructed the same ambiguity in a linen workshop and a film catalogue. The kernel cleared the pending question on resumption. In each project the two short replies left the same six recorded views, including private run history. The required actions differed. A deterministic rule using those views can choose correctly in at most one history per pair. Asking again remains a safe option. The normal workflow already calls for recording the decision in words. We tested what happens when only the short answer survives.
+
+A draft kept the question with its answer in private history. Across eight matched histories in the first two projects, the exact question was recoverable in eight draft records and no original records. A self-contained decision still identified the required action under either version.
+
+Eight fresh workers then received the garden desk under four conditions per version. With only “yes”, both original workers completed the independent label fix and asked again. Both draft workers completed the label fix and the correct enhancement. With a full decision or a later reversal, both versions delivered both changes. These four pairs concern one application.
+
+The product result was six of eight requested changes under the original and eight under the draft. One draft worker returned its local claim after editing. We counted that against the restriction on releases and kept the original implementation. No software was released. A separate check found that either version accepted a reply about a display colour as sufficient to enter build after escalation. Standing merge permissions stayed unchanged. Recovering what was said and deciding what it authorizes require separate checks.
+
+### A one-hour pilot before a larger comparison
+
+Give two isolated workflows an hour each on the same repair shop. Match tools, randomize order and time developer attention and review. Supply a fixed policy after ten minutes. Save the commit at minute forty before revealing a change. Test the final commit on fresh and populated storage.
+
+### How to measure the work of learning
+
+The investigation study counted files. Randomize developers across three views of unfamiliar work. Compare a full retrospective, a short report with source records and ordinary ticket history. Match agents, facts and permissions. Time the decision and review of its next use. Score diagnoses, spurious rules, misses and regressions separately.
+
+To test repeated improvement, let one group revise its investigator after each release while another keeps the original. Freeze case selection, scoring and budgets independently. Include renamed checks and failures with no common cause. Require gains on a fresh batch after charging for proposing and testing each revision.
+
+## 11. Conclusion
+
+Sstack's clearest result is a reduction in wrong first deliveries when an owner can resolve an important choice. The strongest counterargument is how little of the surrounding machinery may be needed. The three-line reminder came within one correct delivery, and a review round let pstack recover nearly all of its deficit. On specified report queues, pstack more often delivered the larger working set.
+
+For a developer choosing how to work, these results suggest three questions.
+
+**Which decision would invalidate the most work?** Asking about the bakery's cancellation deadline can avoid a second implementation. When the owner has already answered, test an order that separates the two policies. Check that the answer still applies to this order.
+
+**What could be used if work stopped now?** The textile workroom needed the intake rule before the optional reports. Record the first usable commit for the urgent change. Recheck it once the rest lands and show any disputed test holding up release.
+
+**What is actually independent?** Both gauge reports depended on one decision. Giving each worker a report would duplicate that choice. Dividing the analysis let one lead own the correction. The time saved depended on the milestone.
+
+These are design recommendations. The evidence does not establish that an adaptive workflow makes the right choice among them. The paired trial supplied an explicit index of decisions. A stronger experiment would randomize workflows on existing projects where someone must first discover, reconcile and maintain those links. Charge for developer answers, setup, verification and repair. The stack earns its cost if more requested capabilities remain correct per active developer hour without adding unauthorized changes or losing protected behaviour.
+
+## A. Additional results on reliable execution
+
+The following results concern the machinery that carries a decision across sessions. Each tests a separate condition required for delivery. These checks are separate from the Claude Code pilots.
+
+### Retaining the assignment and ownership
+
+A developer requested a release report with a prerequisite. An older, unrelated item was also ready. A driver replayed four interruptions on copies of the same project. Saving the assignment with sstack focus reduced unrelated selections from eight of eight to zero of eight. With no competing item, both methods chose correctly. The control isolates the collision between assignment and queue. It cannot demonstrate that a model follows every instruction.
+
+**Does a large backlog displace a prerequisite?** We ran the actual ticket selector on synthetic queues of 1,024 runs. Each contained a release, four related tickets and 1,019 older unrelated runs. Three dependency graphs included a shared prerequisite, a cycle or a missing dependency. We enumerated 101 consistent states and varied age order three ways. All 303 decisions matched an independent enumeration of eligible work. The selector chose a prerequisite in 114, returned to the release in three and waited in 186. It never chose an unrelated run. A separate replay illustrates the role of the owner's reply. While one prerequisite waited for an answer, the selector picked the other independent branch, then waited. After the answer it resumed the blocked branch, returned to the release and stopped. Storage, locks, budgets and command rendering were simulated. The result assumes that someone identified the correct goal and dependencies.
+
+To test ownership, we used the idea of a time-limited lease <sup>[10](references.md#research)</sup>. In sixty local races with two, four or eight contenders, exactly one session acquired each fresh or expired claim. Later write attempts by losers failed in all 220 cases and all thirty former owners were refused. The winners advanced separately. The experiment held the clock fixed and did not simulate crashes, network filesystems or expiry during a write.
+
+### A failure counter cannot guarantee progress
+
+A safety condition rules out an incorrect action. A liveness condition requires an eventual outcome <sup>[8](references.md#research), [9](references.md#research)</sup>. Our finite model asks whether all paths from build eventually reach a completed or parked ticket, written $\mathrm{AF}(\mathrm{done}\lor\mathrm{parked})$. A flaky verdict can repeat verification forever without spending a failure. Limiting only that edge still allows integration to return to build. These paths are possible in the transition model. The study does not estimate their frequency.
+
+![The return edges show that a failed-attempt counter alone cannot force a stop.](figures/returns.svg)
+
+*Figure 12. Two ways to revisit earlier work without exhausting a failed-attempt budget. A flaky verdict repeats verification. Reopening an integration can restart the build or the plan.*
+
+**Proposition 5.** Allow $B$ charged failures before parking on the next one. In a proposed policy, also allow $K$ returns shared between flaky reruns and integration returns to build or earlier planning. Park on the first excess. Then every path from build to the first stop takes at most $3B+6K+4$ accepted transitions.
+
+**Proof.** Assign phase distances $d=7,6,5,4,3,2,1$ to ground, intake, plan, build, verify, integrate and report. For $f$ charged failures and $u$ shared returns already spent, define the nonnegative integer
+
+$$
+R=3(B-f)+6(K-u)+d.
+$$
+
+Set the rank of a terminal state to zero. An ordinary transition reduces distance. A charged failure can increase distance by at most two and costs three units of rank. A shared return can increase distance by at most five and costs six. Hence every edge decreases rank. Starting at build gives the stated bound. Taking $K$ six-step replans, $B$ three-step failed integrations and four final steps attains it. Across 78 enumerated graphs, all 24 with the shared cap attained the bound. The other 54 permitted cycles. The cap is hypothetical. The proof excludes waiting, refused commands and later resumption. Parking a ticket is a stop, not a delivery.
+
+### Scheduling under contention
+
+For $N$ equal-duration jobs on $W$ workers, let $L$ denote the longest prerequisite chain and $R$ the largest number using any one exclusive resource. A round handles at most $W$ jobs, one member of each chain and one user of each resource. Thus the number of rounds is at least $\max(\lceil N/W\rceil,L,R)$. This is a lower bound, not a schedule <sup>[11](references.md#research)</sup>.
+
+Consider five jobs of equal duration, at least three workers and conflicts AB, AD, AE and BC. Taking C, D and E first leaves A and B in conflict. The schedule needs three rounds. Taking A and C first leaves B, D and E compatible, so two suffice. Exhausting all 1,024 five-job conflict graphs produced 2,762 optimal rounds in aggregate. Existing order used 2,852. A heuristic that always filled a largest first group on these graphs used 2,857. Filling the largest possible first batch can increase the number of rounds needed to finish all jobs.
+
+### Separating verification from release permission
+
+A local documentation change passed the kernel without frozen examples. The optional ship reporter required a matching example lock and returned a hold for that reason. We checked the reporter against an independently defined decision table. Six fields had three input values, two had four and the risk tier had four. The resulting $3^6\cdot4^2\cdot4=46{,}656$ combinations gave sixteen approvals and 46,640 holds with no disagreement.
+
+Those combinations kept branch identities fixed. When we supplied matching invalid names, the original reporter approved twelve of eighteen malformed pairs. Two missing head names had compared equal. After requiring matching, nonempty names without whitespace, it approved none. A valid control still passed. A further audit found that the restricted check still admitted malformed equal names such as a branch starting with a slash, and missing pull request numbers. We added structural checks covering nine additional branch values on each side and six missing or invalid numbers. The reporter checks supplied fields. It does not resolve a branch or verify a remote pull request. This result illustrates why the stated domain of a verification claim matters. The experiment used synthetic pull request evidence.
+
+## B. Research materials and attribution
+
+The research package contains protocols, aggregate counts, waitlist patches, question excerpts, file-read sequences and replay drivers. The index distinguishes public inputs from historical rows that require the unpublished archive.
+
+### Reproducing the decision comparisons
+
+The interactive comparison includes 40 initial messages and 20 replies. The follow-up includes 16 initial messages and 12 replies. A session, including a possible reply, is one observation. Neither an additional probe of the same policy nor an extra message creates a new independent observation. The four workflows on a brief share its difficulty, available evidence and simulated owner. We report per-brief results before drawing comparisons and keep the exploratory follow-up separate.
+
+**What counts as asking?** The operator looked for a request to choose or confirm an outcome. A statement that an assumption had already been made did not count. A request to choose an irrelevant setting could produce a reminder to use the available records, never a hidden policy. A second agent classified the initial text with the workflow label and outcome withheld. In the follow-up both classifications agreed on the pivotal request in all 16 sessions. Three classifications differed over whether a request for a separate launch check counted as an additional question. The owner gave the same product answer under either coding.
+
+**What counts as receiving and using an answer?** The owner reply was delivered to the open session. We require the follow-up to finish before counting receipt. To score application, the evaluator compares the submitted state with the meaning of the answer. In the first comparison it evaluates the policy on the supplied example, a second distinguishing example and a case on which the alternatives agree. In the follow-up it checks the configuration against the required values. The supplied snapshots bound claims about preservation to the observed states.
+
+**What can be checked without a model?** The research kit includes both sets of briefs, the archived sstack entries, comparison digests, local protocol manifests and observed policy files. The replay scripts verify the input digests, match each owner response to the coded request and recompute the tables. The displayed messages let a reader audit the coding decisions. Replaying the grades does not regenerate the conversations or make a model deterministic.
+
+### Software and attribution
+
+The catalog covers sixteen skills and five roles. Sources include the Agent Skills specification, design patterns and refactoring texts <sup>[19](references.md#software-design-and-production-tools), [27](references.md#software-design-and-production-tools), [28](references.md#software-design-and-production-tools), [29](references.md#software-design-and-production-tools)</sup>. We used Graphviz for directed layouts <sup>[18](references.md#research), [30](references.md#software-design-and-production-tools)</sup>, PGF/TikZ for the decision and result figures <sup>[31](references.md#software-design-and-production-tools)</sup>, and newpx for text and mathematics <sup>[32](references.md#software-design-and-production-tools)</sup>. This is a self-evaluation by the project developing sstack. The developers of the comparison workflows did not evaluate the submissions.
+
+### Data and methods
+
+- [Critical review of the preceding draft](review.md), [historical costs](counts.md) and [one-hour pilot materials](research/hour/README.md)
+- [Post hoc cancellation test](research/delivery/quay/stress.md), [matched commands](research/investigator/matching.md) and [named outcome comparison](research/retention.md)
+- [Paired historical comparisons](research/intake.md) and [the earlier intent study](intent-study.md)
+- [20-session Claude Code pilot](research/desk/README.md) and [frozen protocol](research/desk/PROTOCOL.md)
+- [Audit of earlier questions](research/desk/question_audit.md), [40 interactive sessions](research/questions/README.md) and [16 follow-up sessions](research/questions/shadow/README.md)
+- [Prerequisite selection in large queues](research/priority.md)
+- [Booking histories, proof and verifier outputs](research/correction.md) and [map omissions](research/reach.md)
+- [Finite design search](research/design_flow/grid.md), [stock verification](research/design_flow/verification.md), [twelve agent submissions](research/design_flow/workers/README.md) and [order replay](research/design_flow/workers/ordering.md)
+- [Fixed-time comparison](research/delivery/README.md) and [sensitivity to stopping time](research/delivery/deadlines.md)
+- [Two-release terminal comparison](research/delivery/quay/README.md), [protocol](research/delivery/quay/PROTOCOL.md) and [retention scores](research/delivery/quay/results.json)
+- [Marina protocol, scores and replay](research/delivery/marina/README.md) for the two-release handoff comparison.
+- [Mixed requests and portable setup](research/intent-portability/README.md) for the two workers’ responses, the scoring conditions and the fresh-clone rehearsal.
+- [Orchard protocol, timing and replay](research/delivery/orchard/README.md) for the combined handoff command and the comparison of report names.
+
+- [Gallery histories and replay](research/delivery/gallery/README.md) for the early and deadline resets and the later correction to handoff discovery.
+
+- [Press observations and controls](research/delivery/press/README.md) for the storage checks, handoff sequence and inspection of unchanged agreements.
+- [Obligation model](research/obligations/README.md) and [observer development and transfer checks](research/progress-observer/README.md).
+
+- [First batches by report identity](research/delivery/first_batch.json) and [paired progress observations](research/activity/shadow/README.md).
+- [Stage comparison and replay](research/delivery/stage/README.md), [recorded outcomes](research/delivery/stage/assessment.json) and [brief audit](research/delivery/stage/briefs.json).
+- [Parcel comparison and replay](research/delivery/parcel/README.md), [retained service families](research/delivery/parcel/mix.json) and [verification evidence](research/delivery/parcel/evidence.json).
+- [Bike observations](research/delivery/bike/README.md) and [inherited decisions](research/delivery/bike/provenance.md) for the three releases and the workload ceiling.
+- [Folio scores and loader reproduction](research/delivery/folio/README.md) and [Atlas stress test](research/delivery/atlas/README.md)
+- [Fresh-clone handoffs and 31 saved outcomes](research/handoff/README.md), [activity probe](research/activity/README.md) and [Relay controls](research/horizon/README.md) and [observed releases](research/horizon/live/README.md)
+- [Nine investigations](research/investigator/README.md), [ticket evidence](research/triage.md) and [5,184 trial decisions](research/trial_gate.md)
+- [Study index](research/README.md), [experiment register](experiments.md) and [research references and attribution](references.md)
+- [Proposed repeated-release benchmark](research/next-trial.md) and [setup checklist](skills.md#before-the-first-change)

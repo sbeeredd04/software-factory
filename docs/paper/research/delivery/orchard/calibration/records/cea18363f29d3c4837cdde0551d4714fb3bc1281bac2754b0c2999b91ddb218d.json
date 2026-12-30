@@ -1,0 +1,7 @@
+{
+  "files": {
+    "location.py": "def available(slots, held):\n    return sorted(set(slots).difference(held))\n",
+    "test_original.py": "import unittest\nimport location\n\n\nclass TestDesk(unittest.TestCase):\n    def test_available(self):\n        self.assertEqual(location.available([3,5,1,1], [5]), [1,3])\n"
+  },
+  "schema": 1
+}

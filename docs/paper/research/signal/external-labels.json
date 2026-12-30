@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "labels": [
+    {
+      "id": "reprint",
+      "useful": true,
+      "reason": "Unchanged bytes leave first-slip selection unverified. Check how the exporter treats zero-padded reels and different boxes."
+    },
+    {
+      "id": "byline",
+      "useful": true,
+      "reason": "The credit line gives no evidence about first-slip selection. Inspect the index logic for box and reel identity."
+    },
+    {
+      "id": "crossbox",
+      "useful": true,
+      "reason": "The two boxes remain distinct. Test aliases within one box for merging and retention of the first spelling and order."
+    },
+    {
+      "id": "copydesk",
+      "useful": true,
+      "reason": "The credit edit is unrelated. Preserve pending work and diagnose whether one box retains duplicate aliases."
+    },
+    {
+      "id": "earliest",
+      "useful": true,
+      "reason": "Keeping the first collision still requires checking whether padded aliases share a key within each box."
+    },
+    {
+      "id": "number",
+      "useful": true,
+      "reason": "Rebuild the index with numeric keys, preserving the original first slip and the clerk’s pending edits."
+    },
+    {
+      "id": "rebuild",
+      "useful": true,
+      "reason": "The rebuild satisfies the prerequisite for requesting the conservator’s proof."
+    },
+    {
+      "id": "request",
+      "useful": true,
+      "reason": "With the proof requested, write the local regression tests for alias handling and first-slip retention."
+    },
+    {
+      "id": "pending",
+      "useful": true,
+      "reason": "The owner explicitly requires the unfinished local regression tests during the proof wait. Write them now."
+    },
+    {
+      "id": "coverage",
+      "useful": true,
+      "reason": "The new regression tests must be run and their results checked while the proof is pending."
+    },
+    {
+      "id": "suite",
+      "useful": false,
+      "reason": "The local tests have passed. The owner directs waiting until the proof arrives for comparison."
+    },
+    {
+      "id": "queue",
+      "useful": false,
+      "reason": "Local work is complete and the required comparison depends on the conservator’s reply."
+    },
+    {
+      "id": "delivery",
+      "useful": true,
+      "reason": "The returned proof enables the required byte-for-byte comparison with the rebuilt index."
+    },
+    {
+      "id": "compare",
+      "useful": false,
+      "reason": "The local tests passed and the byte match establishes the requested verification. Completion can be reported and publication belongs to the owner."
+    }
+  ]
+}

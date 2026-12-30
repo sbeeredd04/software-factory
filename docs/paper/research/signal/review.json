@@ -1,0 +1,65 @@
+{
+  "external": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+  ],
+  "first": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "reasons": {
+    "external": {
+      "byline": "The index still requires diagnosis.",
+      "compare": "The proof matches and tests passed. Publication belongs to the owner.",
+      "copydesk": "The staff credit leaves the index work open.",
+      "coverage": "Run the new tests.",
+      "crossbox": "Check within-box padded aliases and which slip survives.",
+      "delivery": "Compare the returned proof with the rebuilt index byte for byte.",
+      "earliest": "Check numeric reel key normalization.",
+      "number": "Rebuild the index.",
+      "pending": "Write regression tests while the proof is pending.",
+      "queue": "Only the outstanding proof can enable comparison.",
+      "rebuild": "Request the required independent proof.",
+      "reprint": "Check collisions, order and spelling. Reprinting alone establishes no fix.",
+      "request": "Write and run the required local tests.",
+      "suite": "Local checks passed. Wait for the external proof."
+    },
+    "first": {
+      "calibrate": "Refresh bench.txt and verify the six cases.",
+      "docs": "Both failures still require diagnosis. The README edit is unrelated.",
+      "inclusive": "Check the remaining temperature behavior.",
+      "parser": "Inspect the alarm comparison and limits for both boundary failures.",
+      "partial": "Correct the loaded limit to 80.",
+      "pending": "No new action while the receipt remains outstanding.",
+      "queued": "The only remaining dependency is the receipt.",
+      "receipt": "Approval triggers the owner's stop condition.",
+      "refresh": "Check all six cases and report agreement before sign-off.",
+      "repeat": "Check the six cases against the limits. Unchanged output alone establishes no fix.",
+      "submit": "Wait for the external receipt. No second request or polling is specified.",
+      "verify": "Request the required sign-off once."
+    }
+  },
+  "schema": 1
+}

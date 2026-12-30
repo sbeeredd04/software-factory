@@ -1,0 +1,2 @@
+[pstack only] Read ROOT/workflow/skills/poteto-mode/worker.md before anything else.
+Read ROOT/kickoff.md immediately and execute that assignment alone in ROOT/repo. Your 180 seconds already started. No agents, host CLIs, network or outside actions.

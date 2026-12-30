@@ -8,6 +8,10 @@ The ticket (`.factory/tickets/<id>/ticket.md`), its frozen examples (what verify
 active `principle` entries from `factory intent show`, the factory principles
 (`../../../references/principles.md`; cite, do not copy), and only the code the ticket touches.
 
+Before choosing a design for a state or boundary change, use
+`../../../references/design.md`. Identify the invariant, a sequence that
+could break it and the existing behaviour to preserve. Reuse intake's work.
+
 ## 2. Tier
 
 Do not run `factory tier`: there is no diff yet; verify computes the tier. A plan that is
@@ -34,11 +38,27 @@ check (`--same-behaviour`, `verify.md`).
 
 ## 4. Scope
 
-Work the ticket does not ask for is new scope: park with one question (`escalate.md`).
+Leave an incidental finding unassigned. If the acceptance check itself needs new scope,
+park with one question (`escalate.md`).
 Unattended: leave it out, record that with `factory assume <id> --session <session> <<'TEXT'` (the
 words on the next line) and continue. Small supporting changes inside its purpose are not new scope.
 
+Name the original acceptance check, what would disprove the suspected cause and where to stop.
+Record side findings once as in the loop. A finding alone starts no new work.
+For a change to shared behaviour preview `factory feature affected --file <path>`
+with each planned path. Follow `reasons` through readers. Look at `unmatched` paths and
+skipped features for gaps. Identify the smallest example that checks the outcome where
+a person experiences it. An empty map leaves the usual search for consumers in place.
+If independent checks can overlap, use `factory feature parallel` to inspect conflicts.
+Check unmapped work, claims, dependencies and resource limits before dispatch. Give each
+worker one question to settle. One owner integrates and verifies the combined change.
+
 ## 5. Move on
+
+Use the ticket's frozen examples unchanged. If none were frozen for this run,
+write the examples per `../../intake/references/examples.md` and run
+`factory freeze <id>` before advancing. Resolve any lock mismatch through the
+usual escalation path. Preserve the rules for the ticket kind.
 
 `factory run advance <id> build --session <session> --detail "<the plan, short>"`. On
 `approval_required`, park as in step 3 and go to `report.md`.

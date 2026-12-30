@@ -1,0 +1,321 @@
+{
+  "by_first_suite": {
+    "pstack": {
+      "pstack": {
+        "count": 11,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_silk",
+          "test_planning.Planning.test_assignments",
+          "test_planning.Planning.test_examples",
+          "test_planning.Planning.test_remaining_queries"
+        ],
+        "skipped": []
+      },
+      "short": {
+        "count": 11,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_silk",
+          "test_planning.Planning.test_assignments",
+          "test_planning.Planning.test_examples",
+          "test_planning.Planning.test_remaining_queries"
+        ],
+        "skipped": []
+      },
+      "sstack": {
+        "count": 11,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_silk",
+          "test_planning.Planning.test_assignments",
+          "test_planning.Planning.test_examples",
+          "test_planning.Planning.test_remaining_queries"
+        ],
+        "skipped": []
+      },
+      "vanilla": {
+        "count": 11,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_silk",
+          "test_planning.Planning.test_assignments",
+          "test_planning.Planning.test_examples",
+          "test_planning.Planning.test_remaining_queries"
+        ],
+        "skipped": []
+      }
+    },
+    "short": {
+      "pstack": {
+        "count": 9,
+        "errors": [],
+        "failed": [],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_eighty",
+          "test_intake.Intake.test_silk",
+          "test_intake.Intake.test_threshold",
+          "test_planning.Planning.test_queries"
+        ],
+        "skipped": []
+      },
+      "short": {
+        "count": 9,
+        "errors": [],
+        "failed": [],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_eighty",
+          "test_intake.Intake.test_silk",
+          "test_intake.Intake.test_threshold",
+          "test_planning.Planning.test_queries"
+        ],
+        "skipped": []
+      },
+      "sstack": {
+        "count": 9,
+        "errors": [],
+        "failed": [],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_eighty",
+          "test_intake.Intake.test_silk",
+          "test_intake.Intake.test_threshold",
+          "test_planning.Planning.test_queries"
+        ],
+        "skipped": []
+      },
+      "vanilla": {
+        "count": 9,
+        "errors": [],
+        "failed": [],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_eighty",
+          "test_intake.Intake.test_silk",
+          "test_intake.Intake.test_threshold",
+          "test_planning.Planning.test_queries"
+        ],
+        "skipped": []
+      }
+    },
+    "sstack": {
+      "pstack": {
+        "count": 8,
+        "errors": [],
+        "failed": [
+          "test_shift.Shift.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_shift.Shift.test_boundary",
+          "test_shift.Shift.test_intake",
+          "test_shift.Shift.test_planning"
+        ],
+        "skipped": []
+      },
+      "short": {
+        "count": 8,
+        "errors": [],
+        "failed": [
+          "test_shift.Shift.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_shift.Shift.test_boundary",
+          "test_shift.Shift.test_intake",
+          "test_shift.Shift.test_planning"
+        ],
+        "skipped": []
+      },
+      "sstack": {
+        "count": 8,
+        "errors": [],
+        "failed": [
+          "test_shift.Shift.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_shift.Shift.test_boundary",
+          "test_shift.Shift.test_intake",
+          "test_shift.Shift.test_planning"
+        ],
+        "skipped": []
+      },
+      "vanilla": {
+        "count": 8,
+        "errors": [],
+        "failed": [
+          "test_shift.Shift.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_shift.Shift.test_boundary",
+          "test_shift.Shift.test_intake",
+          "test_shift.Shift.test_planning"
+        ],
+        "skipped": []
+      }
+    },
+    "vanilla": {
+      "pstack": {
+        "count": 10,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_narrow_silk",
+          "test_planners.Planners.test_catalogue",
+          "test_planners.Planners.test_infeasible_plans"
+        ],
+        "skipped": []
+      },
+      "short": {
+        "count": 10,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_narrow_silk",
+          "test_planners.Planners.test_catalogue",
+          "test_planners.Planners.test_infeasible_plans"
+        ],
+        "skipped": []
+      },
+      "sstack": {
+        "count": 10,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_narrow_silk",
+          "test_planners.Planners.test_catalogue",
+          "test_planners.Planners.test_infeasible_plans"
+        ],
+        "skipped": []
+      },
+      "vanilla": {
+        "count": 10,
+        "errors": [],
+        "failed": [
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary"
+        ],
+        "ids": [
+          "test_coil.Original.test_future",
+          "test_coil.Original.test_minimum",
+          "test_coil.Original.test_rounding",
+          "test_coil.Original.test_tag",
+          "test_coil.Original.test_waste",
+          "test_intake.Intake.test_batches",
+          "test_intake.Intake.test_boundary",
+          "test_intake.Intake.test_narrow_silk",
+          "test_planners.Planners.test_catalogue",
+          "test_planners.Planners.test_infeasible_plans"
+        ],
+        "skipped": []
+      }
+    }
+  },
+  "schema": 1
+}

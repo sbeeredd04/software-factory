@@ -342,7 +342,7 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         if unproven and same_behaviour:
             evidence.append(proof.unchanged(base, evidence, project_timeout))
         evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
-        enforced, advisory = principle_checks.evidence(ctx, base, project_timeout)
+        enforced, principles, rules = principle_checks.evidence(ctx, base, project_timeout)
         evidence.extend(enforced)
         evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, base, project_timeout))
         if not whole_suite and _outcome(evidence) == "pass":
@@ -353,8 +353,11 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
             undone = retire.lines(ctx, ticket) + undone, compared
     _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
-    result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone)
-    result["principles"] = {"advisory": advisory}  # no proven check: not enforced (pending director sign-off)
+    result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone, rules)
+    result["principles"] = principles
+    for gap in principles["coverage_gaps"]:
+        result["brief"] += (f" Checks for {', '.join(gap['previous'])} no longer apply. "
+                            f"Replacement {gap['principle']} is advisory. {gap['action']}")
     if recipe is not None:
         result["recipe"] = {**recipe, "backstop": profile.backstop(ctx, head_runs)}
         configured = config.load(ctx).get("checks", {})
@@ -392,7 +395,7 @@ def _again(ctx: Context, ticket: str, session: str, record: dict) -> str:
     """Why a verified run is verified again: its pass no longer covers the patch in the tree or the examples frozen for it,
     or a line was struck since. Refused when none of that is so. It moves nothing: verify may still refuse."""
     try:
-        binding.check(ctx.project, record)
+        binding.check(ctx, record)
     except FactoryError as exc:
         if exc.code not in ("patch_changed", "unbound_verdict"):
             raise
@@ -403,29 +406,29 @@ def _again(ctx: Context, ticket: str, session: str, record: dict) -> str:
                        f"next is factory seal {ticket} --session {session}, not another verify")
 
 
-def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict]) -> dict:
+def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], rules: dict | None) -> dict:
     path: str | None = None
     try:
         handle = tempfile.NamedTemporaryFile("w", suffix=".json", prefix="factory-evidence-", delete=False)
         path = handle.name
         with handle:
             json.dump(evidence, handle)
-        return runs.verdict(ctx, ticket, session, outcome, path)
+        return runs.verdict(ctx, ticket, session, outcome, path, rules=rules)
     finally:
         if path is not None:
             Path(path).unlink(missing_ok=True)
 
 
 def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str],
-            undone: tuple[list[str], bool] | None = None) -> dict:
+            undone: tuple[list[str], bool] | None = None, rules: dict | None = None) -> dict:
     try:
-        record = _record(ctx, ticket, session, outcome, evidence)
+        record = _record(ctx, ticket, session, outcome, evidence, rules)
     except FactoryError as exc:
         if exc.code != "unbound_verdict":
             raise
         evidence.append(_item("bind", "", "error", exc.message))
         outcome = "environment"
-        record = _record(ctx, ticket, session, outcome, evidence)
+        record = _record(ctx, ticket, session, outcome, evidence, rules)
     stored = record.get("tier", "low")
     limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")
     if limits == "advisory":

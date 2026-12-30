@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "head": "241848f899dccd368b0762ce02e4c647be1dd502",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-terms.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    },
+    {
+      "head": "fa8a9f89e34c6797b8f4b57c2cb9e2101ebb65bb",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-terms.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "phase": "parked",
+  "schema": 1
+}

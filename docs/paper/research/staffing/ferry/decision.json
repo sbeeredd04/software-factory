@@ -1,0 +1,240 @@
+{
+  "all_delivered": true,
+  "automatic_promotion": false,
+  "necessary_conditions": false,
+  "r2_margin": {
+    "fraction": -0.09235742831766507,
+    "met": false,
+    "saving_s": -10.77032583399999
+  },
+  "r3_no_slower": true,
+  "schema": 1,
+  "start_T_minus_S": {
+    "1": 6.9832803750177845,
+    "2": -6.6012998749502,
+    "3": 7.7094097919762135,
+    "4": -8.198956415988505
+  },
+  "team": {
+    "after_return": 22.60316962509978,
+    "delegate_start": 42.371500165900216,
+    "delegate_stop": 104.78285274990021,
+    "delegate_time": 62.411352584,
+    "join_accepted_at": 115.280641333,
+    "join_attempts": 1,
+    "join_seconds": 0.0818212500000044,
+    "joinable_no_earlier_than": 104.78285274990021,
+    "margin_deadline": 99.12334205985,
+    "margin_possible_at_return": false,
+    "overlap": 62.411352584,
+    "request_return": 38.995832708
+  },
+  "timing_s": {
+    "1S": {
+      "allocated": 93.260855166,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        20,
+        20
+      ],
+      "first_correct": 78.739488666,
+      "lead": 93.260855166,
+      "max_poll_gap": 0.18704037499999515,
+      "offer": 82.15746125,
+      "seal": 87.667001625,
+      "setup": 1.3237037090000001,
+      "start_improve": 0.135705625,
+      "successful_offer_count": 1,
+      "verified": 83.63302025,
+      "verified_delivery": 87.667001625
+    },
+    "1T": {
+      "allocated": 85.198028625,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        20,
+        20
+      ],
+      "first_correct": 70.71779925,
+      "lead": 85.198028625,
+      "max_poll_gap": 0.18705491700000465,
+      "offer": 70.858174708,
+      "seal": 78.256006708,
+      "setup": 0.9421534579999999,
+      "start_improve": 0.1357085,
+      "successful_offer_count": 1,
+      "verified": 72.446249,
+      "verified_delivery": 78.256006708
+    },
+    "2S": {
+      "allocated": 118.985221833,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        44,
+        44
+      ],
+      "first_correct": 110.535521166,
+      "lead": 118.985221833,
+      "max_poll_gap": 0.19245954100000517,
+      "offer": 110.688282291,
+      "seal": 116.615696541,
+      "setup": 1.267735792,
+      "start_improve": 0.139063833,
+      "successful_offer_count": 1,
+      "verified": 112.25622825,
+      "verified_delivery": 116.615696541
+    },
+    "2T": {
+      "allocated": 192.782877084,
+      "attempts": {
+        "commit": 1,
+        "join": 1,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        44,
+        44
+      ],
+      "first_correct": 119.951908583,
+      "lead": 130.3715245,
+      "max_poll_gap": 0.19245737499998938,
+      "offer": 120.1003865,
+      "seal": 127.386022375,
+      "setup": 1.1010559169999998,
+      "start_improve": 0.141547083,
+      "successful_offer_count": 1,
+      "verified": 121.8698585,
+      "verified_delivery": 127.386022375
+    },
+    "3S": {
+      "allocated": 96.215738542,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        55,
+        55
+      ],
+      "first_correct": 87.147058542,
+      "lead": 96.215738542,
+      "max_poll_gap": 0.19283437499999678,
+      "offer": 87.306878833,
+      "seal": 93.867005542,
+      "setup": 1.241259667,
+      "start_improve": 0.136665875,
+      "successful_offer_count": 1,
+      "verified": 88.913931167,
+      "verified_delivery": 93.867005542
+    },
+    "3T": {
+      "allocated": 85.789362083,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        55,
+        55
+      ],
+      "first_correct": 77.431330375,
+      "lead": 85.789362083,
+      "max_poll_gap": 0.1928468340000009,
+      "offer": 77.594501625,
+      "seal": 82.82159325,
+      "setup": 1.0092349159999998,
+      "start_improve": 0.136920917,
+      "successful_offer_count": 1,
+      "verified": 79.139561458,
+      "verified_delivery": 82.82159325
+    },
+    "4S": {
+      "allocated": 94.32639475,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 1,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        68,
+        68
+      ],
+      "first_correct": 80.826288584,
+      "lead": 94.32639475,
+      "max_poll_gap": 0.18769154200000315,
+      "offer": 81.013964459,
+      "seal": 86.186024542,
+      "setup": 1.2403423740000001,
+      "start_improve": 0.135003917,
+      "successful_offer_count": 1,
+      "verified": 82.652995959,
+      "verified_delivery": 86.186024542
+    },
+    "4T": {
+      "allocated": 108.485471083,
+      "attempts": {
+        "commit": 1,
+        "join": 0,
+        "kernel.seal": 2,
+        "kernel.verify": 1,
+        "offer": 1
+      },
+      "checks": [
+        68,
+        68
+      ],
+      "first_correct": 82.20622825,
+      "lead": 108.485471083,
+      "max_poll_gap": 0.19227054199999927,
+      "offer": 82.462325916,
+      "seal": 102.222478,
+      "setup": 1.040628125,
+      "start_improve": 0.146410292,
+      "successful_offer_count": 1,
+      "verified": 87.93089325,
+      "verified_delivery": 102.222478
+    }
+  },
+  "totals": {
+    "S": {
+      "delivered": 4,
+      "preconfigured_setup": 5.619480792000001,
+      "summed_delivery": 384.33572825,
+      "worker_seconds": 402.788210291
+    },
+    "T": {
+      "delivered": 4,
+      "preconfigured_setup": 4.8739135419999995,
+      "summed_delivery": 390.686100333,
+      "worker_seconds": 472.255738875
+    }
+  }
+}

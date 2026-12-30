@@ -30,9 +30,12 @@ def _list(raw: str) -> list[str]:
 
 
 def _digest(text: str) -> str:
-    """sha256 of the file without its status line: a status write is not a change."""
-    kept = [line for line in text.splitlines() if not status_line.LINE.match(line)]
-    return hashlib.sha256("\n".join(kept).encode("utf-8")).hexdigest()
+    """Only the field rewritten by set_status is metadata. The body may also say 'status:'."""
+    lines = text.splitlines()
+    index, _ = status_line._find(lines)
+    if index is not None:
+        del lines[index]
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 RESERVED = {"src", "tests", "test", "lib", "app", ".git", ".factory", ".claude"}
@@ -107,7 +110,15 @@ class LocalBackend:
 
     def items(self) -> list[dict]:
         """Every ticket in the folder, in file-name order."""
-        return [self._read(path) for path in self._files()]
+        found = {}
+        for path in self._files():
+            item = self._read(path)
+            ticket = item["id"]
+            if ticket in found:
+                found[ticket].update(error="multiple backlog files share this id", digest="ambiguous", ambiguous=True)
+            else:
+                found[ticket] = item
+        return list(found.values())
 
     def get(self, ticket: str) -> dict:
         for item in self.items():
@@ -119,7 +130,10 @@ class LocalBackend:
         """Rewrite only the status line of the ticket's frontmatter (insert it when absent; status_line.py)."""
         if state not in STATES:
             raise FactoryError("invalid_state", f"state must be one of {', '.join(STATES)}")
-        status_line.write(self.project, Path(self.get(ticket)["path"]).relative_to(self.project).as_posix(), state)
+        item = self.get(ticket)
+        if item.get("ambiguous"):
+            raise FactoryError("ambiguous_ticket", f"multiple backlog files share id {ticket}")
+        status_line.write(self.project, Path(item["path"]).relative_to(self.project).as_posix(), state)
 
 
 def backend(ctx: Context, queue_cfg: dict) -> LocalBackend:

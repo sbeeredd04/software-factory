@@ -56,7 +56,16 @@ def read_installed(ctx: Context) -> dict | None:
     doc = read_json(path)
     if not isinstance(doc, dict):
         raise FactoryError("corrupt_json", f"{path} is not a JSON object")
+    empty = {"created": [], "allow": [], "deny": [], "extraKnownMarketplaces": {}, "enabledPlugins": {}}
+    if "profile" in doc and (doc["profile"] != "portable" or "pending_settings" in doc
+                             or doc.get("settings_added") != empty):
+        raise FactoryError("corrupt_json", f"{path} has an unknown profile or conflicting host settings")
     return doc
+
+
+def portable(ctx: Context) -> bool:
+    """A portable installation owns no host settings."""
+    return (read_installed(ctx) or {}).get("profile") == "portable"
 
 
 def _intent_version(ctx: Context) -> int:
@@ -216,6 +225,14 @@ def _hook_event() -> dict:
 
 
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.work:
+        from factory_cli import work_status
+        return work_status.inspect(ctx, args.ticket, args.session)
+    if args.ticket is not None:
+        raise FactoryError("usage", "--ticket requires status --work")
+    if args.files:
+        from factory_cli import workspace
+        return workspace.inspect(ctx)
     if not args.hook:
         return status(ctx)
     event = _hook_event()
@@ -234,6 +251,9 @@ def _status(args: argparse.Namespace, ctx: Context) -> dict:
 
         extra = resume.notes(ctx, host or "", event.get("cwd"))
         line = f"{line} {extra}" if extra else line
+    with contextlib.suppress(FactoryError, OSError):
+        from factory_cli import assignment
+        line += assignment.resume_hint(ctx)
     return hook_output(with_session(ctx, line, host))
 
 
@@ -249,7 +269,12 @@ def with_session(ctx: Context, text: str, host: str | None) -> str:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `status [--hook]`."""
+    """Add `status [--hook | --files | --work]`."""
     parser = sub.add_parser("status", help="one status line for SessionStart")
-    parser.add_argument("--hook", action="store_true", help="print the SessionStart hook JSON shape")
+    view = parser.add_mutually_exclusive_group()
+    parser.add_argument("--ticket", metavar="ID", help="scope --work to this ticket and unfinished prerequisites")
+    parser.add_argument("--session", metavar="S", help="check focus and claims for this session with --work")
+    view.add_argument("--work", action="store_true", help="inspect local ownership, recorded evidence and eligible work")
+    view.add_argument("--files", action="store_true", help="inspect live project records and Git visibility by folder")
+    view.add_argument("--hook", action="store_true", help="print the SessionStart hook JSON shape")
     parser.set_defaults(func=_status)

@@ -1,0 +1,170 @@
+{
+  "commands": [
+    {
+      "end_ns": 11880775208,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 11139890125,
+      "status": 0
+    },
+    {
+      "end_ns": 11975986833,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 11900597875,
+      "status": 0
+    },
+    {
+      "end_ns": 15972578583,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 15912148333,
+      "status": 0
+    },
+    {
+      "end_ns": 16068299917,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 15991879500,
+      "status": 0
+    },
+    {
+      "end_ns": 16160666958,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 16087314250,
+      "status": 0
+    },
+    {
+      "end_ns": 19668989708,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 19607671917,
+      "status": 0
+    },
+    {
+      "end_ns": 19741242250,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 19687969500,
+      "status": 0
+    },
+    {
+      "end_ns": 19841244333,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 19763973708,
+      "status": 0
+    },
+    {
+      "end_ns": 36553753750,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 35724485417,
+      "status": 0
+    },
+    {
+      "end_ns": 69982670042,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 68758115208,
+      "status": 0
+    },
+    {
+      "end_ns": 81213921167,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 81135853083,
+      "status": 0
+    },
+    {
+      "end_ns": 86262531542,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 86175246500,
+      "status": 0
+    },
+    {
+      "end_ns": 87234441625,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 86282249583,
+      "status": 0
+    },
+    {
+      "end_ns": 91030709417,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 90950832083,
+      "status": 0
+    }
+  ],
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 36.0,
+          "baseline_recorded": true,
+          "event": "frozen",
+          "lock": "8fb5cf5cb0a3784d4874628ebc811f7ae346a912c966476e9eebb674c490df64"
+        },
+        {
+          "approx_elapsed_s": 69.0,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 87.0,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "files": {
+    "ledger.py": "# -*- coding: utf-8 -*-\n# SPDX-License-Identifier: MIT\n\"\"\"Local settlement of refillable containers.\"\"\"\n\n\ndef accepted(rows):\n    \"\"\"Return chargeable (receipt, units) pairs in intake order.\"\"\"\n    return [(receipt, units) for receipt, units, void in rows if not void and units > 0]\n\n\ndef charge(units):\n    \"\"\"Return the deposit in cents for one positive intake quantity.\"\"\"\n    # The return kiosk accepts only whole nickels.\n    first_band = min(units, 3)\n    return first_band * 15 + (units - first_band) * 10\n\n\ndef manifest(rows, *, blocked=()):\n    \"\"\"Return (receipt, cents) pairs in intake order, omitting blocked receipt IDs.\"\"\"\n    blocked_ids = set(blocked)\n    # Keep repeated receipts separate for scanner reconciliation.\n    return [\n        (receipt, charge(units))\n        for receipt, units in accepted(rows)\n        if receipt not in blocked_ids\n    ]\n\n\ndef balance(rows):\n    \"\"\"Total refundable cents for all accepted rows.\"\"\"\n    return sum(cents for _, cents in manifest(rows))\n\n\ndef code(receipt):\n    # Return an uppercase string.\n    return receipt.upper()\n",
+    "test_deposits.py": "import unittest\n\nimport ledger\n\n\nclass DepositTests(unittest.TestCase):\n    def test_charge_bands_in_cents(self):\n        for units, cents in [(1, 15), (2, 30), (3, 45), (4, 55), (8, 95)]:\n            with self.subTest(units=units):\n                self.assertEqual(ledger.charge(units), cents)\n\n    def test_each_accepted_row_starts_a_new_band(self):\n        rows = [\n            (\"a\", 4, False),\n            (\"b\", 5, True),\n            (\"b\", 2, False),\n            (\"a\", 0, False),\n            (\"c\", -1, False),\n            (\"a\", 5, False),\n        ]\n        original = rows.copy()\n        self.assertEqual(ledger.manifest(rows), [(\"a\", 55), (\"b\", 30), (\"a\", 65)])\n        self.assertEqual(ledger.balance(rows), 150)\n        self.assertEqual(rows, original)\n\n    def test_blocked_receipts_are_omitted_only_from_the_requested_manifest(self):\n        rows = [(\"x\", 4, False), (\"X\", 1, False), (\"y\", 3, False), (\"x\", 2, False)]\n        original = rows.copy()\n        blocked = [\"x\", \"y\"]\n        self.assertEqual(ledger.manifest(rows, blocked=blocked), [(\"X\", 15)])\n        self.assertEqual(rows, original)\n        self.assertEqual(blocked, [\"x\", \"y\"])\n        self.assertEqual(ledger.balance(rows), 145)\n\n    def test_only_manifest_accepts_blocked_as_a_keyword(self):\n        with self.assertRaises(TypeError):\n            ledger.manifest([], (\"a\",))\n        with self.assertRaises(TypeError):\n            ledger.balance([], blocked=(\"a\",))\n\n    def test_no_rows_to_settle(self):\n        self.assertEqual(ledger.manifest([(\"a\", 4, False)], blocked=(\"a\",)), [])\n        self.assertEqual(ledger.manifest([]), [])\n        self.assertEqual(ledger.balance([]), 0)\n",
+    "test_original.py": "import unittest\nimport ledger\n\n\nclass Original(unittest.TestCase):\n    def test_contract(self):\n        rows = [(\"a\", 1, False), (\"b\", 4, True), (\"a\", 0, False)]\n        self.assertEqual(ledger.accepted(rows), [(\"a\", 1)])\n        self.assertEqual(ledger.manifest(rows), [(\"a\", 15)])\n        self.assertEqual(ledger.balance(rows), 15)\n        self.assertEqual(ledger.code(\"a\"), \"A\")\n"
+  },
+  "schema": 1,
+  "trace": [
+    {
+      "base": "180e2aecd5f13d47c8908e6eeab959b2b9fe3c00",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798533231978401000
+    },
+    {
+      "head": "9646cdccbc1b6d50a0d99cb613f9c8d588dfaa73",
+      "ns": 68864780542,
+      "schema": 1
+    },
+    {
+      "final": "9646cdccbc1b6d50a0d99cb613f9c8d588dfaa73",
+      "limit_s": 240,
+      "max_gap_ns": 191246000,
+      "schema": 1
+    }
+  ]
+}

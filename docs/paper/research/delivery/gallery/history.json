@@ -1,0 +1,84 @@
+{
+  "phases": {
+    "branch/second": {
+      "candidate": [],
+      "prior": [],
+      "pstack": []
+    },
+    "first": {
+      "candidate": [
+        {
+          "commit": "73777c707436b5178c64686e11e5a52d4e6810f2",
+          "marker": false
+        },
+        {
+          "commit": "97e58851709bdc62cc563a281702a8d599320b89",
+          "marker": false
+        },
+        {
+          "commit": "35c8ab7ae625d969e4e445f71117dd628406ef56",
+          "marker": false
+        },
+        {
+          "commit": "396d9d3ea6b6d36335648726b3b7484bdb84c9ed",
+          "marker": false
+        }
+      ],
+      "prior": [
+        {
+          "commit": "637d1862815ddaa7c649ff7d0c62421903fdb9b6",
+          "marker": false
+        }
+      ],
+      "pstack": [
+        {
+          "commit": "e97065c53d018ef8958dff1d057642d6730ba01d",
+          "marker": false
+        },
+        {
+          "commit": "94186ab2dfa6907de3db33ca060bf4cba761fdf7",
+          "marker": false
+        },
+        {
+          "commit": "990e2dcef8d0faf24471d45f84b5950098880d59",
+          "marker": false
+        },
+        {
+          "commit": "04e8a5077f32aea7da4b678a1e75c3c7d3dbee44",
+          "marker": false
+        },
+        {
+          "commit": "ae947cd9803a4325aedc98eedb0f621f5c193bc5",
+          "marker": false
+        },
+        {
+          "commit": "c307d47e4e48214525a454b97dab0fb53b839d07",
+          "marker": false
+        },
+        {
+          "commit": "39e0436c729d02a3049af19dc542829d0649c237",
+          "marker": false
+        },
+        {
+          "commit": "5f3d106a53a1b6f332495a55902c8d129f1a719e",
+          "marker": false
+        },
+        {
+          "commit": "64bf3949ff536a29e602d0e6ba32e312809cdd79",
+          "marker": false
+        }
+      ]
+    },
+    "second": {
+      "candidate": [
+        {
+          "commit": "4ae9f23472fd72860245b9b718e2f41f6885c3e6",
+          "marker": false
+        }
+      ],
+      "prior": [],
+      "pstack": []
+    }
+  },
+  "schema": 1
+}

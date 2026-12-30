@@ -34,11 +34,23 @@ def name(ctx: Context, record: dict, session: str | None, me: str | None) -> str
     return shlex.quote(known) if known else "<session>"
 
 
-def _covered(ctx: Context, record: dict) -> bool:
-    """Whether the pass is of the tree as it is; verify runs again when it is not (verify_run._reopen)."""
+def _covered(ctx: Context, record: dict, here: bool) -> bool:
+    """Shared definitions are visible before switching. Only the lane can tell us about its working tree."""
     try:
-        binding.check(ctx.project, record)
+        if here:
+            binding.check(ctx, record)
+        else:
+            binding.require_rules(ctx, record["ticket"], binding.latest(record) or {})
     except FactoryError as exc:
+        if exc.code == "unbound_verdict" and ending.step(ctx, record) == ending.LAND:
+            head = unmerged._tip(ctx, f"refs/heads/{record['branch']}")
+            if land_approve.contained(ctx, head, unmerged.into(ctx)[0]):
+                # The change is already in the integration branch. Only its receipt can be recorded.
+                try:
+                    binding.check(ctx, record, None if here else head, already_merged=True)
+                except FactoryError:
+                    return False
+                return True
         return exc.code not in ("patch_changed", "unbound_verdict")
     return True
 
@@ -58,8 +70,8 @@ def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
         return rework or [verify]
     if phase == "build":
         return ["finish the change, commit it", verify]
-    if here and not _covered(ctx, record):
-        return ["commit what belongs to the change, since the pass does not cover the tree as it is", verify]
+    if not _covered(ctx, record, here):
+        return ["commit any pending edits"] * (here and bool(seal.loose(ctx))) + [verify]
     return ["commit the verified change"] * (here and bool(seal.loose(ctx))) + [ending.command(ctx, record, session)]
 
 

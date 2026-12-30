@@ -221,7 +221,7 @@ def freezable(ctx: Context, ticket: str) -> dict[str, str]:
     return files
 
 
-def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict[str, Any]:
+def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None, *, baseline: str | None = None) -> dict[str, Any]:
     """Hash examples/ and write examples.lock. The command runs them first (freeze_check.py) and passes how each failed.
     A run that exists notes the lock it is judged by from here on; one that begins later notes it then (runs.create)."""
     files = freezable(ctx, ticket)
@@ -229,7 +229,10 @@ def freeze(ctx: Context, ticket: str, red: dict[str, str] | None = None) -> dict
     kind = meta(ctx, ticket)["kind"]
     write_json(ticket_dir(ctx, ticket) / LOCK_NAME, {"schema": LOCK_SCHEMA, "kind": kind, "files": files, **seen})
     if runs.load(ctx, ticket) is not None:
-        runs.note(ctx, ticket, binding.FROZEN, {"lock": lock_id(ctx, ticket)})
+        detail = {"lock": lock_id(ctx, ticket)}
+        if baseline:
+            detail["base_sha"] = baseline
+        runs.note(ctx, ticket, binding.FROZEN, detail)
     return {"ticket": ticket, "files": files}
 
 

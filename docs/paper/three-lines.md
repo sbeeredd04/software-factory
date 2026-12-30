@@ -1,6 +1,6 @@
 # The three lines
 
-What [section 5.5 of the paper](README.md#55-three-lines-instead-of-a-system) tested instead of sstack. Copy them into the `CLAUDE.md` of your project, or of your home folder.
+What [section 5.5 of the paper](intent-study.md#55-three-lines-instead-of-a-system) tested instead of sstack. Copy them into the `CLAUDE.md` of your project, or of your home folder.
 
 ```markdown
 # Working with me

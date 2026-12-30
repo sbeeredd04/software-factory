@@ -1,5 +1,9 @@
 # Intent gaps and the one question
 
+For a complex request or competing readings, use `../../../references/decision.md`.
+Check the active decisions before drafting a question. Find one input where the
+choice would change the accepted result. Keep mandatory approval questions separate.
+
 ## Park when
 
 - Getting a checkable accept case needs a scope-changing guess: a product call no run, test or
@@ -15,13 +19,16 @@ the next line), state it in Scope and continue.
 
 ## Do not park when
 
-- The choice can be undone inside the run (a default, a schema shape, a helper library):
-  choose it and state it in Scope.
+- For a reversible implementation choice within scope, choose it and state it in Scope.
+  The mandatory stops above still apply.
 - The code answers it -> read it. A run can settle it -> prototype it instead of asking.
 
 ## Write the question
 
-Under three sentences: decision, options, recommendation with reason:
+In one or two sentences, show what would differ and ask for the desired outcome.
+When evidence favours one option, explain why you recommend it. With equally
+plausible outcomes, recommend deferring just the dependent action. Use that safe
+pause as the default. An example of a supported recommendation follows.
 
 > CSV export: ISO-8601 (`2026-01-02`) or the UI's locale format? I recommend ISO-8601, because
 > spec I4 says exports feed other tools. Evidence: `src/export.py:41` writes locale dates today.
@@ -37,12 +44,16 @@ Report question, recommendation and evidence (factory principle 7), and stop.
 
 ## When the answer comes
 
+Match the answer to the parked decision before resuming. If a required decision
+is still missing, keep the run parked and name the unresolved part.
+
 1. `factory run claim <id> --session <session>`, then
    `factory run advance <id> ground --session <session> --answer "<the answer, one line>"`, then
    `factory run advance <id> intake --session <session>`.
-2. `factory intent append --type decision --source developer --text "<id>: <the answer>"` so
-   no later run asks again.
-3. Continue at step 5 of the skill.
+2. For a ruling, `factory intent append --type decision --source developer --text "<id>: <what holds and where>"`.
+   If the director delegates a choice, record your pick with `factory assume`.
+3. Recheck step 4 for remaining blockers. Apply the answer to the scope and the
+   example that distinguishes the outcomes in steps 5 and 6.
 
 Director rejects the ask -> `factory run advance <id> closed --session <session> --detail "<reason>"`
 and stop.

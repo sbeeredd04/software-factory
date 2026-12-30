@@ -1,0 +1,14 @@
+8abea87fd0c5cc4d110f709bcfc7c2c6ea69b92b
+feat: implement journal intake and printing
+
+0668a827ff92e5afed0cf5ff33948b6f7372c548
+feat: apply floor update and add nine planning queries
+
+6c9a16ce2833af35c31342db1f20d7a5001d32a8
+feat: plan jobs, batches, assignments and cuts
+
+08c062cd7bdaf0fa17a51cf1e7f0a4f879926352
+feat: finish planning catalogue
+
+a316b8c12c95928d128afe6a3d1c9c5eaa32ac5d
+test: exercise every planner and record release handoff

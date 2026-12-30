@@ -1,10 +1,13 @@
 # Routes
 
-Pick the first row that matches. Hand over the ask word for word; `factory:setup` also gets `recipe` from diagnose.
+Match the requested outcome, skipping examples and quoted text. Use the first matching row.
+Hand over the ask word for word. Give `factory:setup` the `recipe` from diagnose too.
 
 | The ask | Route |
 |---|---|
-| Build, fix, change, refactor, ship, "work on ticket X", "what's next" | `factory:start` |
+| Build, fix, change, refactor or ship, including a concrete change to sstack or a build with a retrospective | `factory:start` |
+| Assessment alone, such as "sstack improve", review repeated failures or assess a new skill | `factory:improve` |
+| "Work on ticket X", "what's next" | `factory:start` |
 | Set up, install, repair, doctor, "add my test command" | `factory:setup` |
 | "Is this repo ready", "check my setup", "why do tests not run" | `factory:audit` kind `setup` |
 | Permissions, hooks, settings, plugins, MCP | `factory:audit` kind `harness` |

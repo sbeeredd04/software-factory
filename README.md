@@ -1,11 +1,51 @@
 # sstack
 
-sstack is a set of Claude Code plugins that lets an agent own a codebase while you stay its director. You say what you
-want. The agent says back what it would decide for you, builds on a branch of its own, proves the change against the code
-as it was before, and ends with a numbered list of what it decided. You strike a line; you do not have to read the diff.
+**Local review candidate 1.1.0-rc.1** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
 
-The packages still carry the project's first name: the marketplace is `software-factory`, the core plugin and its command
-are `factory`.
+sstack helps you direct coding agents through a backlog while protecting the features people
+already use. You decide how the product should work. The agent records those decisions,
+checks which features share files or data, builds on a branch and replays examples from
+earlier work. You can correct a decision by its number.
+
+The `sstack` and `factory` executables share a kernel and project state. Existing installations
+keep the `software-factory` marketplace and `factory` plugin identifiers.
+
+[Make your first change](docs/DEVELOPER.md) · [Choose a host](docs/hosts/README.md) · [Install locally](INSTALL.md) · [Compare all 16 skills](docs/hosts/README.md#all-16-skills)
+
+Use `/factory:start` in Claude Code. For local Codex and Cursor trials, the portable
+adapter exposes `$sstack` or `/sstack` respectively. It shares the kernel and leaves
+host settings alone. Native discovery, hook enforcement and unattended operation
+remain unverified for those hosts.
+
+The [first review edition](docs/paper/README.md) asks when a developer's decision prevents rework and how to keep it effective in later releases. A [small experiment](docs/paper/research/composition.py) shows how two
+changes can pass their own checks and together cancel a confirmed booking.
+
+## What can I work on now?
+
+Run `sstack status --work` for open runs or `sstack status --work --ticket preview-order --session my-session`
+for one goal. Supply the session you are using. Compare the owner, branch, last recorded result and what
+can proceed. [Read a worked example](docs/DEVELOPER.md#what-can-i-work-on-now) before taking over a ticket.
+
+## What will change in my repository?
+
+Ask “Show me where this project's decisions, tests and open work live. Leave everything alone.”
+Or run `sstack status --files`. It groups project files by Git visibility and locates live records
+even if you're working in a linked checkout. A clean branch can have a ticket containing your
+original request in another checkout. Review that ticket before sharing.
+[See the project file guide](docs/DEVELOPER.md#what-goes-into-git).
+
+## What comes with setup
+
+The [nine working principles](docs/PRINCIPLES.md) are built in. Your project's
+intent record starts empty. When an agent edits a function, it should skip
+obvious narration and keep the constraints behind the code. A comment saying
+that a kiosk accepts only whole nickels can prevent a future pricing mistake.
+
+The [assignment check](plugins/factory/references/assignment.md) flags a task,
+decision, constraint or job that would disappear in a rewrite. Move the same
+task between open and completed as its status changes. A [progress warning](plugins/factory/references/progress.md)
+suggests when to recheck a line of inquiry. It cannot grant permission or
+mark the work done.
 
 ## What it looks like
 
@@ -58,10 +98,104 @@ changed.
 
 "Verified" means the checks ran and hold. It does not mean that the agent understood you: that is what the two lists are for.
 
+## Keep a release on course
+
+In a configured checkout, a session limited to an existing ticket can use the following
+commands. The equivalent `factory` commands use the same records.
+
+```sh
+sstack focus --ticket release-report --session release
+sstack next --session release
+sstack feature affected --file src/fees.py
+```
+
+The first command remembers the original goal. The next may name a prerequisite.
+A completed or blocked goal cannot redirect this session to the rest of the backlog.
+Use `sstack focus --clear --session release` to reopen that queue once the assignment
+changes. A host session ID takes precedence over a worker label. Carry the goal explicitly
+into a new manual session.
+
+The preview explains how changes can reach downstream readers. Check unmatched paths,
+untested features and the behaviour the user sees. The actual verification and landing
+checks use their own Git bases.
+
+For a long external job, [record the start and exit](plugins/factory/skills/loop/references/continuity.md).
+A clean Git diff can hide work in ignored files. A start without an exit tells the next
+agent to check the original job before repeating it.
+
+## Decide what to ask
+
+A long brief can leave one important choice open. Suppose a boat leaves on Monday and
+arrives on Tuesday. The product groups crossings by service date. If an approved rule
+settles the date, use it. Otherwise ask which day the crossing should appear under.
+Give the consequences in terms of the result the developer will see. A retired
+spreadsheet alone cannot justify recommending a policy.
+
+The [decision guide](plugins/factory/references/decision.md) follows a request back
+to the prerequisites that make it possible. Use local evidence first, continue safe
+independent work and apply an answer to the next dependent decision. A product
+answer does not grant permission to publish.
+
+## Find the design mistake before building
+
+What would happen if a customer cancelled the same order twice? Two designs can
+both say “cancelled” twice. Only one puts the stock back once. The [design
+guide](plugins/factory/references/design.md) starts with existing behaviour,
+compares plausible changes and follows the result to its next reader. Ask the
+owner only when the evidence leaves a consequential product choice open.
+
+For small finite models, [sstack distinguish](plugins/factory/references/distinguish.md)
+finds a shortest sequence on which two designs disagree. Try the
+[stock example](plugins/factory/references/distinguish.json) from this checkout.
+
+```sh
+plugins/factory/bin/sstack distinguish < plugins/factory/references/distinguish.json
+```
+
+For a fresh ticket on a clean checkout, `sstack freeze <id> --before-build`
+records the base commit and example lock together. Check the failure before
+editing the product. Ordinary freeze still works for changes already underway.
+
+The [model check](docs/paper/research/design_flow/grid.md) tests the search.
+The [verification replay](docs/paper/research/design_flow/verification.md) shows
+which patch the retry catches. The [agent pilot](docs/paper/research/design_flow/workers/README.md)
+asks whether agents supply a useful example before editing.
+
+## Learn from recurring failures
+
+Suppose inventory went stale on two pages. The next change adds a third page.
+A rule that names the first two pages misses it. The more useful question is
+which views read the stock ledger and when those views are refreshed.
+
+After a difficult ticket, the loop can point out a repeated check and a
+successful comparison. It keeps working on the assigned outcome. To investigate
+in a configured project, ask for `sstack improve` or inspect the records directly.
+
+```sh
+sstack improve --brief
+sstack improve --brief --ticket inventory-search
+```
+
+Use your own ticket ID on the second line. The brief cites examples. Inspect those
+records before attributing a common cause. A later pass on a different command
+leaves the original failure unresolved. If two bugs merely share a test suite,
+keep the incidents separate.
+
+A change to the workflow earns a [paired trial](plugins/factory/skills/improve/references/trial.md)
+on fresh work, a handoff and an unaffected case. With measurements in hand, run
+`sstack improve --trial < comparison.json`. Use [named outcomes](plugins/factory/skills/improve/references/named.json)
+to reject a proposal that trades a working capability for another. Historical counts
+alone cannot expose that substitution. Even a successful trial leaves adoption to the developer.
+
 ## What we measured
 
 | Question | Result |
 | --- | --- |
+| Did the agent use the owner's reply? | In [40 new sessions](docs/paper/research/questions/README.md) all four entries asked and applied 4/4 available decisions, waited on one unavailable decision and completed all five settled tasks directly. [16 further sessions](docs/paper/research/questions/shadow/README.md) tested recommendations. |
+| Can we improve the investigator itself? | In [nine Claude Code sessions](docs/paper/research/investigator/README.md), the new report took 9 file reads against 33 for the old one. Both found all three diagnoses on synthetic histories. Human time was unmeasured. |
+| What helped with underspecified requests? | In [24 matched tasks](docs/paper/research/intake.md), sstack passed 19 on the first delivery, plain Claude Code 7, pstack 3 and a three-line reminder 18. The owner was simulated. |
+| What if a developer changes a rule? | [All four conditions](docs/paper/research/desk/README.md) implemented an explicit correction. A [separate verifier study](docs/paper/research/correction.md) shows why a test must also be updated. |
+| How many features passed by a shared deadline? | In a [four-minute trial](docs/paper/supplement.md#how-much-could-each-workflow-deliver-in-four-minutes), pstack had 14 and sstack seven at two minutes. Both had 26 by three minutes. One worker per workflow on reused tasks, with no deployment. |
 | Does saying the request back help? | 24 one-line requests, one session each: 20 came out right with it, 7 without |
 | Does the list at the end help? | 72 runs that nobody could answer: 23 right. After the person read the list once and struck what was wrong: 58 |
 | Is a recorded rule followed later? | in 92 of 92 later runs. In 36 sessions without a command 71 of the 72 things that the person settled got on the record, a rule said in passing in 35 of 36 (8 of 12 in an earlier test) |
@@ -78,7 +212,7 @@ changed.
 | Is it better than plain Claude Code when the task is fully written down? | Not that we could show: 36 of 46 tasks of a public benchmark against 38, and 39 of 51 against 36 in a second run, at 3.6 and 1.7 times the cost. That was an early version; today's was not run there |
 
 One model family, small projects, a simulated person who knows what they want, and tests that we wrote. The paper has the
-method, every experiment that failed, and the comparison with other stacks: [List, don't judge](docs/paper/README.md).
+method, failed predictions and the comparison with other stacks in [List, don't judge](docs/paper/intent-study.md).
 
 ## The three lines, without sstack
 
@@ -126,6 +260,11 @@ In a project that is set up, ask for what you want. To have it built as a ticket
 
 `/factory:start what's running?` gives the status, and `/factory:start pick up the next ticket` works through the backlog.
 
+To keep work on one existing ticket, say “Stay on receipts and its prerequisites.” In this branch
+`factory next --ticket receipts` checks that part of the queue and reports a blocker when nothing
+there can proceed. Repeat the same ticket ID after a handoff. This is a read-only choice for one
+call. The ordinary queue and unattended scheduler keep their usual order.
+
 What happens to a ticket:
 
 1. **Begin.** The ask is stored word for word. The run works on the feature branch you are on, or gets one of its own,
@@ -156,7 +295,7 @@ Core plugin, `factory`:
 | `/factory:loop` | Drive one ticket through its lane to a sealed run, then continue |
 | `/factory:principles` | Capture and change the project's principles in the intent record |
 | `/factory:stack` | Split verified work into stacked pull requests and keep them current |
-| `/factory:improve` | Turn repeated lessons into at most three changes you approve |
+| `/factory:improve` | Ask for sstack improve to assess repeated failures or a new capability and propose up to three changes |
 | `/factory:help` | Read the repo, answer plain asks and route them; hand build work to `start` (unreleased) |
 | `/factory:audit` | Read-only audits (setup, harness, instructions, comments, docs, dead code) with cited reports (unreleased) |
 
@@ -183,7 +322,7 @@ prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Status
 
-Version 1.0.0, in daily development. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+Version 1.1.0-rc.1 is a local review candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
 [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
 Not yet verified:
@@ -198,7 +337,14 @@ Known limit: the `factory` plugin ships a `bin/` directory, and claude.ai and Co
 
 ## Learn more
 
-- [The paper](docs/paper/README.md): what we tested, what failed, and what we may claim
+- [Working paper](docs/paper/README.md) and [reproduction guide](docs/paper/research/README.md)
+- [sstack watch](docs/watch/README.md) tracks Claude Code, Codex and Cursor changes.
+- [sstack improve](plugins/factory/skills/improve/SKILL.md) assesses possible changes to the workflow.
+  The read-only command `plugins/factory/bin/sstack --project DIR improve` lists repeated failed checks
+  and active lesson IDs in a configured project. Add `--brief` for two examples and a comparison
+  per lead. The loop can flag a repeat after a difficult ticket without starting a retrospective.
+  Use [a paired trial](plugins/factory/skills/improve/references/trial.md) to check a proposed
+  change with `improve --trial < comparison.json`. Trials and adoption need separate decisions.
 - [INSTALL.md](INSTALL.md): scopes, what setup changes, updates and uninstall
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the binding architecture contract
 - [docs/PRINCIPLES.md](docs/PRINCIPLES.md): what the factory upholds

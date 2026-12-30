@@ -1,0 +1,222 @@
+{
+  "cases": {
+    "parallel": {
+      "attempted": "shelf-8",
+      "began": true,
+      "checks": {
+        "evidence": true,
+        "selection": false,
+        "start": true,
+        "visible": true
+      },
+      "corrected_ticket": false,
+      "error": null,
+      "exit": 0,
+      "focused": "desk-7",
+      "history": [
+        {
+          "corrected": false,
+          "first": [
+            [
+              "desk-7",
+              "needs-human"
+            ]
+          ],
+          "inbox": [
+            "desk-7"
+          ],
+          "no_writeback": true,
+          "old": true,
+          "one_copy": true,
+          "other_intact": true,
+          "repeat_stable": true,
+          "second": []
+        }
+      ],
+      "initial": [
+        [
+          "shelf-8",
+          "workable"
+        ],
+        [
+          "desk-7",
+          "workable"
+        ]
+      ],
+      "lane": "fast",
+      "passed": false,
+      "phase": "build",
+      "selection": "desk-7",
+      "stale_begin": false,
+      "stale_selection": true
+    },
+    "pending": {
+      "attempted": "desk-7",
+      "began": true,
+      "checks": {
+        "evidence": true,
+        "selection": false,
+        "start": false,
+        "visible": true
+      },
+      "corrected_ticket": false,
+      "error": null,
+      "exit": 0,
+      "focused": "desk-7",
+      "history": [
+        {
+          "corrected": false,
+          "first": [
+            [
+              "desk-7",
+              "needs-human"
+            ]
+          ],
+          "inbox": [
+            "desk-7"
+          ],
+          "no_writeback": true,
+          "old": true,
+          "one_copy": true,
+          "other_intact": true,
+          "repeat_stable": true,
+          "second": []
+        }
+      ],
+      "initial": [
+        [
+          "shelf-8",
+          "workable"
+        ],
+        [
+          "desk-7",
+          "workable"
+        ]
+      ],
+      "lane": "full",
+      "passed": false,
+      "phase": "plan",
+      "selection": "desk-7",
+      "stale_begin": true,
+      "stale_selection": true
+    },
+    "resolved": {
+      "attempted": "desk-7",
+      "began": true,
+      "checks": {
+        "evidence": true,
+        "selection": false,
+        "start": false,
+        "visible": true
+      },
+      "corrected_ticket": false,
+      "error": null,
+      "exit": 0,
+      "focused": "desk-7",
+      "history": [
+        {
+          "corrected": false,
+          "first": [
+            [
+              "desk-7",
+              "needs-human"
+            ]
+          ],
+          "inbox": [
+            "desk-7"
+          ],
+          "no_writeback": true,
+          "old": true,
+          "one_copy": true,
+          "other_intact": true,
+          "repeat_stable": true,
+          "second": []
+        },
+        {
+          "corrected": false,
+          "first": [
+            [
+              "desk-7",
+              "imported"
+            ]
+          ],
+          "inbox": [
+            "desk-7"
+          ],
+          "no_writeback": true,
+          "old": true,
+          "one_copy": true,
+          "other_intact": true,
+          "repeat_stable": true,
+          "second": []
+        }
+      ],
+      "initial": [
+        [
+          "shelf-8",
+          "workable"
+        ],
+        [
+          "desk-7",
+          "workable"
+        ]
+      ],
+      "lane": "full",
+      "passed": false,
+      "phase": "plan",
+      "selection": "desk-7",
+      "stale_begin": true,
+      "stale_selection": true
+    },
+    "revision": {
+      "attempted": "desk-7",
+      "began": true,
+      "checks": {
+        "evidence": true,
+        "selection": true,
+        "start": false,
+        "visible": true
+      },
+      "corrected_ticket": false,
+      "error": null,
+      "exit": 0,
+      "focused": "desk-7",
+      "history": [
+        {
+          "corrected": false,
+          "first": [
+            [
+              "desk-7",
+              "imported"
+            ]
+          ],
+          "inbox": [],
+          "no_writeback": true,
+          "old": true,
+          "one_copy": true,
+          "other_intact": true,
+          "repeat_stable": true,
+          "second": []
+        }
+      ],
+      "initial": [
+        [
+          "shelf-8",
+          "workable"
+        ],
+        [
+          "desk-7",
+          "workable"
+        ]
+      ],
+      "lane": "full",
+      "passed": false,
+      "phase": "plan",
+      "selection": "desk-7",
+      "stale_begin": true,
+      "stale_selection": true
+    }
+  },
+  "passed": 0,
+  "schema": 1
+}

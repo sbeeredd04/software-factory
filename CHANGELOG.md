@@ -8,7 +8,102 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+- Explain [how to preserve a decision](docs/DEVELOPER.md#what-did-the-owner-say-yes-to) across a change of worker. The [short-answer study](docs/paper/research/echo/README.md) separates successful recovery from approval. No runtime change.
+- Add a [command guide](docs/DEVELOPER.md#which-command-answers-my-question) for resuming work and [measure the cost of help](docs/paper/research/latch/README.md) in eight handoffs. Keep the original CLI.
+- Add [optional handoff checks](plugins/factory/references/assignment.md) for tests that need local inputs. The [recipient study](docs/paper/research/carry/README.md) separates a local pass from evidence that another checkout works.
+- Show [where to check a changed request](docs/DEVELOPER.md) during a wait and [what a fresh checkout lost](docs/paper/research/turnover/README.md).
+- Explain [when to wait for an outside result](docs/DEVELOPER.md) and [why unchanged output can hide unfinished work](docs/paper/research/signal/README.md). The Stop hook is unchanged.
+- Show [what can keep working during a decision](docs/DEVELOPER.md) and replay [the interrupted print jobs](docs/paper/research/mosaic/README.md), including three recovery errors that the initial checks could miss.
+- Add a [two-release walkthrough](docs/DEVELOPER.md) and [six replayable handoffs](docs/paper/research/harbor/README.md). Compare the same correction on two inherited versions, including what still works during an open decision.
+
+- Check every new line a local merge would add against proven grep rules, including work inherited from another branch. A blocked merge names the rule and the affected lines.
+
+- Add `sstack status --work` for a read-only overview of active claims, checkouts, dependencies and historical verification. A named ticket keeps its own scope.
+- Add [a developer walkthrough](docs/DEVELOPER.md) and `sstack status --files` to locate shared project records and check Git visibility on demand. Explain blocked handoffs when the checkout has uncommitted changes.
+
+- Protect the commitments in an assignment during replacement and export, including across upgrades. See the [finite comparison](docs/paper/research/obligations/README.md).
+- Keep progress advice separate from authority. Compare [two sets of labeled traces](docs/paper/research/progress-observer/README.md) before considering further interventions.
+- Apply [principle 8](docs/PRINCIPLES.md) during ordinary edits. Keep the reasons a maintainer needs, update stale explanations and skip narration. Leave each project's intent to its owner.
+
+- Record [three releases and two handoffs](docs/paper/research/delivery/bike/README.md). All workflows recovered the amendment. Keep the extra instruction experimental. Add a research check for workloads that run out of work before the deadline.
+
+- Review the shareable assignment after freezing examples and before product edits. A [new regression test](tests/test_press_delivery.py) reproduces a stale export at unchanged Git HEAD. The [Press study](docs/paper/research/delivery/press/README.md) keeps its checked-save experiment separate from the release.
+
+- Separate malformed handoff files from available briefs in `sstack assignment`. The [Gallery study](docs/paper/research/delivery/gallery/README.md) records the failure, the discovery repair and the limits of the early recovery test.
+- Add the [Codex and Cursor entries](docs/hosts/README.md) and an opt-in portable setup profile. Preserve existing Claude settings and block automatic wake launches in portable projects. Protect host configuration during risk classification.
+- Preserve separate deliverables when a request mixes assessment, implementation and status. Keep a correction scoped to the work it changes. The first six reading cases tied.
+
+- Separate assumptions, limits and test changes in the numbered session report. Keep the existing numbers for corrections. A recorded limit can come from the owner.
+
+## 1.1.0-rc.1 · 2026-12-28 · Local review
+
+- Reconstruct a ticket and its remaining criteria with `sstack assignment`. A portable brief cannot confer ownership, authorization or a verdict.
+- Record refutations, stalled work and deferred findings with `sstack progress`. These observations do not change Stop or approval decisions.
+- Inspect a lease with `sstack recovery`. A local supervisor can bind early expiry to a lock held for the lifetime of all writers.
+- Surface missing prerequisites and dependency cycles. Reject a unittest loader error before it can become a frozen example.
+- Include the [product requirements](docs/PRD.md), the first review edition of the paper, and replayable retention tests.
+
 ### Added
+
+- The [one-hour pilot](docs/paper/research/hour/README.md) records developer attention,
+  retained outcomes and regressions separately. The start skill now distinguishes
+  a pending decision from independent work the developer explicitly requested.
+- The optional release reporter checks branch name structure and pull request numbers.
+
+- The trial evaluator can compare [named outcomes](plugins/factory/skills/improve/references/named.json)
+  and identify each missing capability, even when the candidate completes more work overall.
+  The investigator now checks command coverage before suggesting a passing comparison.
+- `freeze --before-build` checks the checkout before and after the example
+  runs and records the starting commit with the example lock. Ordinary freeze
+  remains available for tickets already in progress.
+- A [design guide](plugins/factory/references/design.md) and optional
+  [sstack distinguish](plugins/factory/references/distinguish.md) command
+  for finding a shortest observable difference between two finite designs.
+  The [replication material](docs/paper/research/design_flow/verification.md)
+  shows how the resulting example changes a verification verdict.
+
+- A [decision guide](plugins/factory/references/decision.md) for multi-step requests.
+  The [interactive comparison](docs/paper/research/questions/README.md) separates
+  asking, receiving an answer, acting correctly and proceeding without interruption.
+
+- `sstack improve --brief` points from recurring checks to contrasting ticket outcomes.
+  The loop can surface a lead at a difficult handoff. `improve --trial` reads paired
+  evidence and recommends rejection, more evidence or owner review without applying a change.
+
+- The [paper](docs/paper/README.md) compares first deliveries, explicit reversals and
+  fixed-time outcomes. The [new pilot](docs/paper/research/desk/README.md) includes
+  twenty Claude Code sessions and a plain control.
+- Replacing a checked principle with an advisory one now surfaces the previous and
+  current IDs in the principle and verification reports. The warning explains how to
+  prove the replacement. The [correction study](docs/paper/research/correction.md)
+  reproduces the case. Verification requirements are unchanged.
+
+- The [working paper](docs/paper/README.md) adds a guide to one-off skills and
+  persistent runs, proofs, editable figures, references and studies of release
+  evidence, incomplete feature maps and alternative deadlines.
+- A [timed comparison](docs/paper/research/delivery/README.md) records committed
+  outcomes at a common deadline and replays existing behaviour on every final submission.
+- Verification now explains how to report an unavailable independent reviewer. Only
+  independent evidence can satisfy a fresh review. Approval and finding gates are unchanged.
+- `sstack focus` keeps one assignment and its prerequisites through session handoffs.
+  A focused Stop hook leaves unrelated queue items for later. Unscoped selection stays available.
+- `sstack run job` records external starts and exits under a live claim. A missing exit
+  leaves the result unknown. Duplicate reports add no history or artificial progress.
+- `sstack feature affected` explains downstream checks and identifies unmatched paths.
+  Verification and local integration now follow readers through intermediate features,
+  including those without runnable tests. Long chains can select more commands.
+
+- `sstack improve` reads existing project records and suggests up to three investigations.
+  The skill separates proposals, controlled trials and approval to adopt. The existing
+  `factory` command, plugin identifiers and state remain compatible.
+- [sstack watch](docs/watch/README.md) records host changes and proposed experiments.
+  `python3 scripts/watch.py --refresh` checks public release metadata on request.
+- A [research guide](docs/paper/research/README.md) with reproducible scheduling, regression
+  and retry studies and a reanalysis of earlier delivery trials.
+
+- `factory next --ticket ID` limits a selection to one ticket and its unfinished prerequisites.
+  A blocked request reports why it cannot proceed. Repeat the ID after a handoff. The ordinary
+  queue is unchanged. The selector and its use in start and loop await director sign-off.
 
 - A fresh reader decides the agent's picks again (pending director sign-off). In `factory:start` each pick on the list of choices names the
   entries of the record that make the agent expect that, or says guess, and what weighs most comes first (H89). Before anything is asked or
@@ -172,6 +267,9 @@ director sign-off.
 
 ### Fixed
 
+- The optional ship report now holds a pull request if matching branch fields are
+  missing, empty, non-text or contain whitespace. Two absent head names could
+  previously count as a match.
 - **32 faults that an outside look at the changes above found in the kernel, 19 of them serious.** Its own 1,700 tests had not. Each is
   repaired with a test that failed before. The list also holds what a second look at these repairs found, and a third at the repairs of
   the second:

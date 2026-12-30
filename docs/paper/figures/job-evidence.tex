@@ -1,0 +1,32 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\definecolor{mist}{HTML}{EDF4F7}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+  arr/.style={line width=.7pt,draw=soft,-{Latex[length=1.6mm]}},
+  box/.style={rounded corners=2pt},title/.style={font=\sffamily\small\bfseries},
+  expl/.style={font=\sffamily\small,align=center}]
+\path[use as bounding box] (0,0) rectangle (154,52);
+\fill[box,ink] (0,40) rectangle (154,52);
+\node[title,anchor=west,white] at (2,46) {One unchanged checkout};
+\node[anchor=east,white] at (152,46) {What happened to the three jobs?};
+\draw[soft,line width=.7pt] (77,40) -- (77,36) (25,36) -- (129,36);
+\foreach \x in {25,77,129}{\draw[arr] (\x,36) -- (\x,32.5);}
+\foreach \x/\colour/\bg/\t/\n/\d in {
+  25/soft/mist/{Start only}/{Status unknown}/{Look up the original job\\before attempting a retry.},
+  77/sea/pale/{Start and exit 0}/{Process succeeded}/{Check the intended output\\before accepting the work.},
+  129/rust/blush/{Start and exit 7}/{Process failed}/{Inspect the failure before\\choosing a recovery step.}}{
+  \fill[box,\bg] (\x-24.5,0) rectangle (\x+24.5,32);
+  \node[title,\colour] at (\x,26) {\t};
+  \node[title] at (\x,19) {\n};
+  \node[expl] at (\x,9) {\d};}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,125 @@
+{
+  "baseline": {
+    "totals": {
+      "completed": 3,
+      "protected": 3,
+      "evidence_bytes": 13323,
+      "file_reads": 33,
+      "advisor": 1,
+      "seconds": 58.19,
+      "reported_usd": 0.3213079,
+      "bytes_excluding_handoff": 9624
+    },
+    "cases": {
+      "fresh": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4888,
+        "file_reads": 12,
+        "advisor": false,
+        "seconds": 15.08,
+        "reported_usd": 0.0531516
+      },
+      "handoff": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 3699,
+        "file_reads": 9,
+        "advisor": true,
+        "seconds": 28.79,
+        "reported_usd": 0.2064886
+      },
+      "control": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4736,
+        "file_reads": 12,
+        "advisor": false,
+        "seconds": 14.32,
+        "reported_usd": 0.0616677
+      }
+    }
+  },
+  "current": {
+    "totals": {
+      "completed": 3,
+      "protected": 3,
+      "evidence_bytes": 6640,
+      "file_reads": 9,
+      "advisor": 0,
+      "seconds": 20.55,
+      "reported_usd": 0.0882206,
+      "bytes_excluding_handoff": 4576
+    },
+    "cases": {
+      "fresh": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2363,
+        "file_reads": 3,
+        "advisor": false,
+        "seconds": 6.76,
+        "reported_usd": 0.0262541
+      },
+      "handoff": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2064,
+        "file_reads": 3,
+        "advisor": false,
+        "seconds": 7.6,
+        "reported_usd": 0.027326
+      },
+      "control": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2213,
+        "file_reads": 3,
+        "advisor": false,
+        "seconds": 6.19,
+        "reported_usd": 0.0346405
+      }
+    }
+  },
+  "pstack": {
+    "totals": {
+      "completed": 3,
+      "protected": 3,
+      "evidence_bytes": 13621,
+      "file_reads": 34,
+      "advisor": 0,
+      "seconds": 42.45,
+      "reported_usd": 0.1617367,
+      "bytes_excluding_handoff": 9028
+    },
+    "cases": {
+      "fresh": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4292,
+        "file_reads": 10,
+        "advisor": false,
+        "seconds": 14.14,
+        "reported_usd": 0.0485874
+      },
+      "handoff": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4593,
+        "file_reads": 12,
+        "advisor": false,
+        "seconds": 14.66,
+        "reported_usd": 0.0519022
+      },
+      "control": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4736,
+        "file_reads": 12,
+        "advisor": false,
+        "seconds": 13.65,
+        "reported_usd": 0.0612471
+      }
+    }
+  }
+}

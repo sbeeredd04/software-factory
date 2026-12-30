@@ -64,6 +64,16 @@ def test_an_advisory_reviewer_is_named_before_seal():
     assert "one fresh factory:reviewer" in brief and "factory review t1 --session s" in brief and "factory seal t1 --session s." in brief
 
 
+def test_review_brief_requires_independent_evidence_before_settling():
+    record = {**RECORD, "phase": "integrate", "tier": "medium"}
+    brief = verdict_brief("t1", "s", "pass", record, [item("x", "pass")], "advisory")
+    assert "If no fresh reviewer can run" in brief
+    assert "report the missing review" in brief
+    assert "self-review" in brief
+    skipped = verdict_brief("t1", "s", "pass", record, [item("x", "pass")], "skipped")
+    assert "If no fresh reviewer can run" not in skipped
+
+
 def test_a_budget_park_quotes_the_question_and_names_release():
     record = {**RECORD, "phase": "parked", "attempts": 4, "question": "Verify failed 4 times."}
     brief = verdict_brief("t1", "s", "fail", record, [item("x", "fail")])

@@ -1,0 +1,133 @@
+{
+  "designs": {
+    "retry": {
+      "once": {
+        "checks": {
+          ".factory/tickets/cancel/examples/accept-cancel.py": "pass",
+          "lint": "skipped",
+          "test": "pass"
+        },
+        "example_failure": null,
+        "trace": [
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          },
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          }
+        ],
+        "verdict": "pass"
+      },
+      "twice": {
+        "checks": {
+          ".factory/tickets/cancel/examples/accept-cancel.py": "fail",
+          "lint": "skipped",
+          "test": "pass"
+        },
+        "example_failure": "duplicate stock credit",
+        "trace": [
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          },
+          {
+            "free": 6,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 7
+          }
+        ],
+        "verdict": "fail"
+      }
+    },
+    "single": {
+      "once": {
+        "checks": {
+          ".factory/tickets/cancel/examples/accept-cancel.py": "pass",
+          "lint": "skipped",
+          "test": "pass"
+        },
+        "example_failure": null,
+        "trace": [
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          },
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          }
+        ],
+        "verdict": "pass"
+      },
+      "twice": {
+        "checks": {
+          ".factory/tickets/cancel/examples/accept-cancel.py": "pass",
+          "lint": "skipped",
+          "test": "pass"
+        },
+        "example_failure": null,
+        "trace": [
+          {
+            "free": 4,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 5
+          },
+          {
+            "free": 6,
+            "held": 1,
+            "other": [
+              1,
+              "active"
+            ],
+            "outcome": "cancelled",
+            "total": 7
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  },
+  "schema": 1
+}

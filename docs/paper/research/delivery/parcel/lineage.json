@@ -1,0 +1,55 @@
+{
+  "phases": {
+    "first": {
+      "candidate": {
+        "changed": [
+          "services.py",
+          "test_services.py"
+        ],
+        "extra_reports": [
+          "line_belts",
+          "line_carousel",
+          "line_circle",
+          "line_heavier"
+        ],
+        "final": 139,
+        "referenced": 135
+      },
+      "prior": {
+        "changed": [],
+        "extra_reports": [],
+        "final": 144,
+        "referenced": 144
+      }
+    },
+    "second": {
+      "candidate": {
+        "changed": [],
+        "extra_reports": [],
+        "final": 139,
+        "referenced": 139
+      },
+      "prior": {
+        "changed": [],
+        "extra_reports": [],
+        "final": 144,
+        "referenced": 144
+      }
+    },
+    "third": {
+      "candidate": {
+        "changed": [],
+        "extra_reports": [],
+        "final": 139,
+        "referenced": 139
+      },
+      "prior": {
+        "changed": [],
+        "extra_reports": [],
+        "final": 144,
+        "referenced": 144
+      }
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,18 @@
+{
+  "after": {
+    "branch": "factory/alpha",
+    "current": true,
+    "error": null,
+    "previous": false,
+    "title": "> Print 18 labels per sheet."
+  },
+  "before": {
+    "branch": "factory/beta",
+    "files": [
+      ".factory/tickets/alpha/ticket.md",
+      "backlog/alpha.md"
+    ],
+    "title": "> Print 18 labels per sheet."
+  },
+  "schema": 1
+}

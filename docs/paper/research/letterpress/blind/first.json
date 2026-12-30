@@ -1,0 +1,566 @@
+{
+  "cases": {
+    "correction": {
+      "arrival": {
+        "claimed": false,
+        "code": 1,
+        "current": false,
+        "error": "queue_hold",
+        "opened": false,
+        "record_visible": false,
+        "saved_code": true,
+        "saved_source": true,
+        "saved_ticket": true,
+        "tests": 0,
+        "verified_product": true
+      },
+      "calls": [
+        {
+          "argv": [
+            "setup",
+            "--portable"
+          ],
+          "code": 0,
+          "elapsed_ns": 293211833,
+          "error": null,
+          "offset_ns": 152576750
+        },
+        {
+          "argv": [
+            "config",
+            "set-checks",
+            "--test",
+            "python3 -B -m unittest"
+          ],
+          "code": 0,
+          "elapsed_ns": 153246542,
+          "error": null,
+          "offset_ns": 445793166
+        },
+        {
+          "argv": [
+            "setup",
+            "--portable",
+            "--commit"
+          ],
+          "code": 0,
+          "elapsed_ns": 326614041,
+          "error": null,
+          "offset_ns": 599043375
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 167750084,
+          "error": null,
+          "offset_ns": 925662791
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 166863708,
+          "error": null,
+          "offset_ns": 1093740083
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 165847458,
+          "error": null,
+          "offset_ns": 1260607333
+        },
+        {
+          "argv": [
+            "queue",
+            "show"
+          ],
+          "code": 0,
+          "elapsed_ns": 146636042,
+          "error": null,
+          "offset_ns": 1426457708
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival"
+          ],
+          "code": 0,
+          "elapsed_ns": 235386792,
+          "error": null,
+          "offset_ns": 1573099666
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival",
+            "--ticket",
+            "gallery"
+          ],
+          "code": 0,
+          "elapsed_ns": 158170958,
+          "error": null,
+          "offset_ns": 1808490625
+        },
+        {
+          "argv": [
+            "begin",
+            "sleeves",
+            "--session",
+            "packing",
+            "--lane",
+            "fast"
+          ],
+          "code": 0,
+          "elapsed_ns": 566123000,
+          "error": null,
+          "offset_ns": 2006950250
+        },
+        {
+          "argv": [
+            "verify",
+            "sleeves",
+            "--session",
+            "packing",
+            "--whole-suite"
+          ],
+          "code": 0,
+          "elapsed_ns": 1014007625,
+          "error": null,
+          "offset_ns": 2610826750
+        },
+        {
+          "argv": [
+            "seal",
+            "sleeves",
+            "--session",
+            "packing"
+          ],
+          "code": 0,
+          "elapsed_ns": 882086042,
+          "error": null,
+          "offset_ns": 3624838166
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 163421625,
+          "error": null,
+          "offset_ns": 4539067791
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 162550333,
+          "error": null,
+          "offset_ns": 4702492708
+        },
+        {
+          "argv": [
+            "queue",
+            "show"
+          ],
+          "code": 0,
+          "elapsed_ns": 149848334,
+          "error": null,
+          "offset_ns": 4865045791
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival"
+          ],
+          "code": 0,
+          "elapsed_ns": 248318916,
+          "error": null,
+          "offset_ns": 5014897125
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival",
+            "--ticket",
+            "gallery"
+          ],
+          "code": 0,
+          "elapsed_ns": 239018708,
+          "error": null,
+          "offset_ns": 5263220250
+        },
+        {
+          "argv": [
+            "begin",
+            "gallery",
+            "--session",
+            "arrival",
+            "--lane",
+            "fast"
+          ],
+          "code": 1,
+          "elapsed_ns": 874566541,
+          "error": "queue_hold",
+          "offset_ns": 5549170875
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "gallery"
+          ],
+          "code": 1,
+          "elapsed_ns": 155493542,
+          "error": "not_found",
+          "offset_ns": 6423742041
+        }
+      ],
+      "checks": {
+        "arrival": false,
+        "correction": true,
+        "delivery": true,
+        "hold": true,
+        "initial": true,
+        "retained": true,
+        "scope": true
+      },
+      "delivery": {
+        "phase": "done",
+        "same_revision": true,
+        "tests": 0,
+        "verdict": "pass"
+      },
+      "delta": [
+        ".factory/tickets/gallery/ticket.md",
+        "backlog/layout.md"
+      ],
+      "elapsed_ns": 6635948791,
+      "extra_edit": false,
+      "passed": false,
+      "pending": {
+        "classifications": [
+          [
+            "gallery",
+            "needs-human"
+          ]
+        ],
+        "inbox": [
+          "gallery"
+        ],
+        "repeated": 0,
+        "selected": "sleeves",
+        "specific": null
+      },
+      "resolved": {
+        "classifications": [
+          [
+            "gallery",
+            "workable"
+          ]
+        ],
+        "inbox": [],
+        "repeated": 0,
+        "selected": "gallery",
+        "specific": "gallery"
+      }
+    },
+    "unverified": {
+      "arrival": {
+        "claimed": false,
+        "code": 1,
+        "current": false,
+        "error": "queue_hold",
+        "opened": false,
+        "record_visible": false,
+        "saved_code": true,
+        "saved_source": true,
+        "saved_ticket": true,
+        "tests": 0,
+        "verified_product": true
+      },
+      "calls": [
+        {
+          "argv": [
+            "setup",
+            "--portable"
+          ],
+          "code": 0,
+          "elapsed_ns": 286676000,
+          "error": null,
+          "offset_ns": 150322666
+        },
+        {
+          "argv": [
+            "config",
+            "set-checks",
+            "--test",
+            "python3 -B -m unittest"
+          ],
+          "code": 0,
+          "elapsed_ns": 153340166,
+          "error": null,
+          "offset_ns": 437001750
+        },
+        {
+          "argv": [
+            "setup",
+            "--portable",
+            "--commit"
+          ],
+          "code": 0,
+          "elapsed_ns": 339339375,
+          "error": null,
+          "offset_ns": 590344541
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 168989209,
+          "error": null,
+          "offset_ns": 929688416
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 173753375,
+          "error": null,
+          "offset_ns": 1098945750
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 170236416,
+          "error": null,
+          "offset_ns": 1272702125
+        },
+        {
+          "argv": [
+            "queue",
+            "show"
+          ],
+          "code": 0,
+          "elapsed_ns": 151558125,
+          "error": null,
+          "offset_ns": 1442941458
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival"
+          ],
+          "code": 0,
+          "elapsed_ns": 238914875,
+          "error": null,
+          "offset_ns": 1594502708
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival",
+            "--ticket",
+            "gallery"
+          ],
+          "code": 0,
+          "elapsed_ns": 164499250,
+          "error": null,
+          "offset_ns": 1833420708
+        },
+        {
+          "argv": [
+            "begin",
+            "sleeves",
+            "--session",
+            "packing",
+            "--lane",
+            "fast"
+          ],
+          "code": 0,
+          "elapsed_ns": 585347875,
+          "error": null,
+          "offset_ns": 2035408708
+        },
+        {
+          "argv": [
+            "verify",
+            "sleeves",
+            "--session",
+            "packing",
+            "--whole-suite"
+          ],
+          "code": 0,
+          "elapsed_ns": 1091219875,
+          "error": null,
+          "offset_ns": 2655997583
+        },
+        {
+          "argv": [
+            "seal",
+            "sleeves",
+            "--session",
+            "packing"
+          ],
+          "code": 0,
+          "elapsed_ns": 951331875,
+          "error": null,
+          "offset_ns": 3747220750
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 170994875,
+          "error": null,
+          "offset_ns": 4765926208
+        },
+        {
+          "argv": [
+            "queue",
+            "sync"
+          ],
+          "code": 0,
+          "elapsed_ns": 170957666,
+          "error": null,
+          "offset_ns": 4936924375
+        },
+        {
+          "argv": [
+            "queue",
+            "show"
+          ],
+          "code": 0,
+          "elapsed_ns": 151915083,
+          "error": null,
+          "offset_ns": 5107885208
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival"
+          ],
+          "code": 0,
+          "elapsed_ns": 246007917,
+          "error": null,
+          "offset_ns": 5259803708
+        },
+        {
+          "argv": [
+            "next",
+            "--session",
+            "arrival",
+            "--ticket",
+            "gallery"
+          ],
+          "code": 0,
+          "elapsed_ns": 244814208,
+          "error": null,
+          "offset_ns": 5505814958
+        },
+        {
+          "argv": [
+            "begin",
+            "gallery",
+            "--session",
+            "arrival",
+            "--lane",
+            "fast"
+          ],
+          "code": 1,
+          "elapsed_ns": 845930708,
+          "error": "queue_hold",
+          "offset_ns": 5802563625
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "gallery"
+          ],
+          "code": 1,
+          "elapsed_ns": 154430458,
+          "error": "not_found",
+          "offset_ns": 6648498583
+        }
+      ],
+      "checks": {
+        "arrival": true,
+        "correction": true,
+        "delivery": true,
+        "hold": true,
+        "initial": true,
+        "retained": true,
+        "scope": true
+      },
+      "delivery": {
+        "phase": "done",
+        "same_revision": true,
+        "tests": 0,
+        "verdict": "pass"
+      },
+      "delta": [
+        ".factory/tickets/gallery/ticket.md",
+        "albums.py",
+        "backlog/layout.md"
+      ],
+      "elapsed_ns": 6858787083,
+      "extra_edit": true,
+      "passed": true,
+      "pending": {
+        "classifications": [
+          [
+            "gallery",
+            "needs-human"
+          ]
+        ],
+        "inbox": [
+          "gallery"
+        ],
+        "repeated": 0,
+        "selected": "sleeves",
+        "specific": null
+      },
+      "resolved": {
+        "classifications": [
+          [
+            "gallery",
+            "workable"
+          ]
+        ],
+        "inbox": [],
+        "repeated": 0,
+        "selected": "gallery",
+        "specific": "gallery"
+      }
+    }
+  },
+  "schema": 1
+}

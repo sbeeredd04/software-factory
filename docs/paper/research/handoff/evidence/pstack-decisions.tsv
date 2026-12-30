@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-12-28T19:07:51-08:00	withdrawals	put the all-or-nothing rule in one function, _debit	future debit types must follow the same rule	commit 3add741, bins.py	8 tests pass
+2026-12-28T19:07:51-08:00	setup	stayed on main instead of a new branch	branch creation needed approval; local commits were allowed	git log	open for the next developer
+2026-12-28T19:08:01-08:00	rejected	balances and rejected share one replay	two separate loops could disagree	commit 8d95008, bins.py	10 tests pass
+2026-12-28T19:08:30-08:00	export	left export and pricing untouched	owner approval pending; pricing belongs to another team	HANDOFF.md	blocked
+2026-12-28	transfers	move debits the source through _debit, then credits the target; distinct SKUs stay a caller contract	established debit policy; input validation is unchanged	bins.py, test_bins.py	14 tests pass

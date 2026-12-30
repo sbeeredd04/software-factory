@@ -12,7 +12,7 @@ import argparse
 import re
 from pathlib import Path
 
-from factory_cli import config, runs, status_line, unmerged
+from factory_cli import config, project, runs, status_line, unmerged
 from factory_cli.common import LIVE, REPORTS, Context, FactoryError, from_project, run_git
 
 # What the CLI writes itself is not part of the change. runs/ and queue/ hold records and locks: any other file there is somebody's.
@@ -23,7 +23,8 @@ _BOOKKEEPING = re.compile(rf"\.factory/(?!(?:runs|queue)/(?![^/]+\.(?:json|lock)
 # untracked __pycache__ for a 52-line change).
 _UNCOUNTED = re.compile(r"\A\.factory/(?:(?:tickets|intent)/|(?:features|installed)\.json\Z)|(?:\A|/)__pycache__/|\.py[co]\Z")
 # The tier settings live here, so the change must not be able to edit them unseen.
-ALWAYS_PROTECTED = (".factory/overrides.toml",)
+ALWAYS_PROTECTED = (".factory/overrides.toml", ".codex/**", ".agents/skills/**", ".cursor/**", ".grok/**")
+PORTABLE_PROTECTED = (".factory/authority.toml", ".factory/installed.json")
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -130,6 +131,8 @@ def compute(ctx: Context, ticket: str) -> dict:
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{ticket}'; run `factory run create` first")
     settings = config.load(ctx)["tier"]
+    if project.portable(ctx):
+        settings = {**settings, "protected_paths": [*PORTABLE_PROTECTED, *settings.get("protected_paths", [])]}
     binary_lines = _limits(settings)[0] + 1
     changes = changed_files(ctx, unmerged.own_start(ctx, record), binary_lines)
     computed, reasons = classify(changes, settings)

@@ -162,7 +162,7 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
     with in_turn(ctx):
         record = reviewed_run(ctx, ticket, session)  # again: it may have been settled while this one waited
         newer = binding.newer(ctx.project, record)
-        binding.check(ctx.project, record, less=newer)  # beside the reviewers' own tests the tree is what passed
+        binding.check(ctx, record, less=newer)  # beside the reviewers' own tests the tree is what passed
         with leftovers.quietly(ctx, newer):  # and stays that: the reviewer's command writes there as any test does
             out = run_shell(command, ctx.project, limit)
         detail = {"session": session, "command": command, "claim": claim.strip(), "status": PROVEN if _reproduced(out) else "unreproduced",

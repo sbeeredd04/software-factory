@@ -1,0 +1,52 @@
+diff --git a/MANUAL.md b/MANUAL.md
+index 60291e5..23bbf86 100644
+--- a/MANUAL.md
++++ b/MANUAL.md
+@@ -1 +1,8 @@
+-guests(scans) returns unique visitors in order of first scan.
++`guests(scans)` lists each visitor once, in order of first arrival. It skips
++later scans because the guest list counts people. Use `repeats(scans)` to see
++every later scan in order, paired with its position in the full list starting at 1.
++
++For example, with `scans = ["A", "B", "B", "A", "B"]`,
++
++- `guests(scans)` returns `["A", "B"]`.
++- `repeats(scans)` returns `[("B", 3), ("A", 4), ("B", 5)]`.
+diff --git a/attendance.py b/attendance.py
+index d852cd6..7168fcd 100644
+--- a/attendance.py
++++ b/attendance.py
+@@ -1,2 +1,14 @@
+ def guests(scans):
+     return list(dict.fromkeys(scans))
++
++
++def repeats(scans):
++    """Return each repeat with its one-based position in the scan list."""
++    seen = set()
++    repeated = []
++    for position, name in enumerate(scans, start=1):
++        if name in seen:
++            repeated.append((name, position))
++        else:
++            seen.add(name)
++    return repeated
+diff --git a/test_repeats.py b/test_repeats.py
+new file mode 100644
+index 0000000..db19901
+--- /dev/null
++++ b/test_repeats.py
+@@ -0,0 +1,13 @@
++import unittest
++
++import attendance
++
++
++class Repeats(unittest.TestCase):
++    def test_every_repeat_keeps_its_position_in_the_original_list(self):
++        scans = ["A", "B", "B", "A", "B"]
++        self.assertEqual(attendance.repeats(scans), [("B", 3), ("A", 4), ("B", 5)])
++
++    def test_no_repeats(self):
++        self.assertEqual(attendance.repeats([]), [])
++        self.assertEqual(attendance.repeats(["A", "B"]), [])

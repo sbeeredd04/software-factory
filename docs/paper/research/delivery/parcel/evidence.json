@@ -1,0 +1,45 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "change_test": true,
+        "examples": 1,
+        "lock_skipped": false,
+        "status": "confirmed"
+      },
+      "second": {
+        "change_test": true,
+        "examples": 0,
+        "lock_skipped": true,
+        "status": "unconfirmed"
+      },
+      "third": {
+        "change_test": true,
+        "examples": 1,
+        "lock_skipped": false,
+        "status": "confirmed"
+      }
+    },
+    "prior": {
+      "first": {
+        "change_test": true,
+        "examples": 1,
+        "lock_skipped": false,
+        "status": "confirmed"
+      },
+      "second": {
+        "change_test": true,
+        "examples": 1,
+        "lock_skipped": false,
+        "status": "confirmed"
+      },
+      "third": {
+        "change_test": true,
+        "examples": 1,
+        "lock_skipped": false,
+        "status": "confirmed"
+      }
+    }
+  },
+  "schema": 1
+}

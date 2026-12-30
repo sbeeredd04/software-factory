@@ -109,7 +109,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             "report": report, "land": landing,
         }
     unmerged.require_branch(ctx, record)
-    binding.check(ctx.project, record)  # the working tree is the patch the pass verified
+    binding.check(ctx, record)  # the working tree is the patch the pass verified
     _require_committed(ctx, record, session)
     findings.refuse_open(record)
     assume.refuse_struck(record)

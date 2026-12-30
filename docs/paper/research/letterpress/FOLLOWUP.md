@@ -1,0 +1,3 @@
+# Additional recovery control before the candidate
+
+In recover-human the independent product sealed successfully, but opening another assignment on that branch with uncommitted source changes returned uncommitted. Keep this refusal and the original sequence in both arms. The scheduling endpoint is eligibility on the new input. For actual resumption also exercise the normal path that commits pending changes on their own branch before switching assignments. Commit only fixture edits. Repeat this history once per arm with that difference. Require the original refusal to remain intact and the additional path to begin with corrected text after that commit. Count the extra commit as a workflow step. This is a post-baseline control. All further criteria are unchanged.

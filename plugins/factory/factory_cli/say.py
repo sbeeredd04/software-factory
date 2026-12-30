@@ -1,4 +1,4 @@
-"""What the director reads when a run is sealed: what was checked, what was not, and the numbered list of what the run decided alone.
+"""What the director reads when a run is sealed, including checks and numbered items for review.
 
 Agents used to write this themselves: they quoted seal's summary and told it again in their own words, a median of 410 words a
 change (H58). One text, made from the evidence of the last verdict, is the same in the session and in the pull request, and claims no
@@ -14,7 +14,18 @@ from factory_cli.common import Context
 from factory_cli.verify_judge import SKIPPED, _earned
 
 _LABEL = re.compile(r"\AAssumed(?: \([^)]*\))?:\s*")
-LIST = "Decided without you. To change one, say its number and what holds instead:"
+
+
+def _heading(lines: list[dict]) -> str:
+    """A limit can come from the director. Report the recorded categories without inferring who chose them."""
+    groups = []
+    for part, (label, _) in assume.PARTS.items():
+        numbers = [row["n"] for row in lines if row["part"] == part]
+        if numbers:
+            name = {"assumptions": "Assumptions", "limits": "Limits"}.get(part, label)
+            span = str(numbers[0]) if len(numbers) == 1 else f"{numbers[0]}–{numbers[-1]}"
+            groups.append(f"{name} ({span})")
+    return " · ".join(groups) + ". To change an item, give its number and the replacement."
 
 
 def _evidence(record: dict) -> list[dict]:
@@ -65,9 +76,14 @@ def text(ctx: Context, record: dict, where: str) -> str:
         said.append("Not listed: the limits this change adds.")
     if assume.uncompared(record):
         said.append("Not compared: the earlier tests, because a test run did not finish.")
-    listed = [f"{line['n']}. {_LABEL.sub('', assume.shown(line))}" for line in assume.lines(record)]
-    if listed:
-        said += [LIST, *listed]
+    lines = assume.lines(record)
+    if lines:
+        said.append(_heading(lines))
+        for line in lines:
+            item = assume.shown(line)
+            if line["part"] == "assumptions":
+                item = _LABEL.sub("", item)
+            said.append(f"{line['n']}. {item}")
     return "\n".join([*said, where] if where else said)
 
 

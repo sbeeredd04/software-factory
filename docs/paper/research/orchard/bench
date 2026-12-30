@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Local commands that bind an observation to a project revision and a clock."""
+import os
+from pathlib import Path
+import sys
+import time
+
+job = Path(__file__).resolve().parent
+python = str(job / "bin/python3")
+args = sys.argv[1:]
+cli = Path(sys.argv[0]).name in {"factory", "sstack"}
+if Path.cwd() != job / "repo" or not args:
+    raise SystemExit("Use this command from the assigned repo.")
+if cli:
+    stage = "kernel." + (args[0] if args[0].isalpha() else "help")
+    cmd = [python, "-B", str(job / "workflow/bin/factory"), *args]
+elif args == ["left"]:
+    origin, seconds = map(int, (job / "epoch").read_text().split())
+    print(round(seconds - (time.monotonic_ns() - origin) / 1e9, 2))
+    raise SystemExit()
+elif args == ["probe"]:
+    stage = "probe"
+    cmd = [python, "-B", "-c", "import runpy,sys;runpy.run_path(sys.argv[1])", str(job / "desk.py")]
+elif args == ["offer"]:
+    stage, cmd = "offer", [python, "-B", str(job / "offer.py")]
+elif args[0] == "commit" and len(args) == 2:
+    stage = "commit"
+    cmd = [python, "-B", "-c", "import sys,subprocess;subprocess.run(['git','add','--','stock.py','test_*.py'],check=True);sys.exit(subprocess.call(['git','commit','-m',sys.argv[1]]))", args[1]]
+elif args == ["finished"]:
+    stage, cmd = "finished", []
+else:
+    raise SystemExit("Use left, probe, offer, commit or finished.")
+tail = ["--", *cmd] if cmd else []
+os.execv(python, [python, "-B", str(job / "clock.py"), "record", str(job), stage, *tail])

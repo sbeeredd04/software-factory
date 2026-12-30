@@ -1,0 +1,53 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{line}{HTML}{BCD0D3}
+\definecolor{mist}{HTML}{EDF4F7}
+\begin{document}
+% Counts from research/paired.json. H64 and H58 use the same requests under different conditions.
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+    lefttext/.style={anchor=west,inner sep=0pt,text height=2.1mm,text depth=.55mm},
+    num/.style={font=\sffamily\bfseries\small,fill=white,inner sep=.45mm},
+    head/.style={font=\sffamily\bfseries\small,lefttext,text height=2.3mm,text depth=.6mm}]
+\path[use as bounding box] (0,0) rectangle (152,62);
+\fill[mist,rounded corners=2pt] (0,54) rectangle (152,62);
+\node[head] at (2,58) {Requests completed correctly out of 24};
+\node[anchor=east,inner sep=0pt,soft] at (150,58) {Higher is better};
+\draw[line] (76,1) -- (76,51);
+\node[head,sea] at (0,49) {H64};
+\node[head] at (10,49) {First delivery without the adviser};
+\node[head,sea] at (80,49) {H58};
+\node[head] at (90,49) {One owner review, adviser available};
+\node[lefttext,soft,font=\sffamily\footnotesize] at (0,43) {Plain is Claude Code without a stack};
+\draw[ink,line width=.75pt,fill=white] (81.2,43) circle (1.1);
+\node[lefttext,soft,font=\sffamily\footnotesize] at (84,43) {First delivery};
+\fill[sea] (111,43) circle (1.25);
+\node[lefttext,soft,font=\sffamily\footnotesize] at (114,43) {After review};
+% Both panels have 2 mm per request. Review points share a row.
+\foreach \base in {23,101}{
+  \foreach \tick in {0,6,12,18,24}{
+    \draw[line,line width=.35pt] ({\base+2*\tick},6) -- ++(0,33);
+    \node[soft,font=\sffamily\footnotesize] at ({\base+2*\tick},2.5) {\tick};
+  }
+}
+\foreach \arm/\count/\y/\shade in {
+  sstack/19/36/sea,Three lines/18/29.25/soft,BMAD/15/22.5/soft,
+  Plain/7/15.75/soft,pstack/3/9/soft}{
+  \node[lefttext] at (0,\y) {\arm};
+  \fill[\shade] (23,\y-1.65) rectangle ({23+2*\count},\y+1.65);
+  \node[num,anchor=west] at ({24+2*\count},\y) {\count};
+}
+\foreach \arm/\first/\postscore/\y in {
+  sstack/19/21/35,Plain/3/18/22.5,pstack/3/20/10}{
+  \node[lefttext] at (80,\y) {\arm};
+  \draw[sea,line width=1.25pt] ({101+2*\first},\y) -- ({101+2*\postscore},\y);
+  \draw[ink,line width=.75pt,fill=white] ({101+2*\first},\y) circle (1.1);
+  \fill[sea] ({101+2*\postscore},\y) circle (1.25);
+  \node[num,anchor=east] at ({99+2*\first},\y) {\first};
+  \node[num,anchor=west,text=sea] at ({103+2*\postscore},\y) {\postscore};
+}
+\end{tikzpicture}
+\end{document}

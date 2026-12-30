@@ -1,0 +1,27 @@
+"""Helpers for binary loom rows."""
+
+
+def _check_row(row):
+    if any(thread not in "01" for thread in row):
+        raise ValueError("A loom row can contain only 0 and 1")
+
+
+def invert(row):
+    """Swap raised and lowered threads."""
+    _check_row(row)
+    return row.translate(str.maketrans("01", "10"))
+
+
+def floats(row):
+    """Measure each uninterrupted run of raised threads from left to right."""
+    _check_row(row)
+    return [len(run) for run in row.split("0") if run]
+
+
+def selvedge(row, width):
+    """Add width lowered threads to each end of the row."""
+    _check_row(row)
+    if width < 0:
+        raise ValueError("Width cannot be negative")
+    edge = "0" * width
+    return edge + row + edge

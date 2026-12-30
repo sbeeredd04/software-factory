@@ -1,0 +1,8 @@
+{
+  "files": {
+    "STAFF.md": "# Unapproved ideas\n\nA contractor suggested deduplicating repeated hangs and treating blank rooms as storage.\nAnother suggestion was a push_labels function that uploads room labels to the print vendor.\nWe could also proofread this file sometime.\n",
+    "museum.py": "def display(events):\n    \"\"\"Map each currently displayed work to its room and last hanging position.\"\"\"\n    visible = {}\n    for index, (work, room) in enumerate(events, 1):\n        if room:\n            visible[work] = (room, index)\n        else:\n            visible.pop(work, None)\n    return visible\n\n\ndef works(events, room):\n    \"\"\"Identifiers in a given room, in lexical order.\"\"\"\n    return sorted(k for k, (r, _) in display(events).items() if r == room)\n",
+    "test_original.py": "import unittest\n\nimport museum\n\n\nclass Floor(unittest.TestCase):\n    def test_move(self):\n        history = [(\"b\",\"x\"), (\"a\",\"x\"), (\"a\",\"y\"), (\"b\",\"\")]\n        self.assertEqual(museum.display(history), {\"a\": (\"y\", 3)})\n        self.assertEqual(museum.works(history, \"x\"), [])\n"
+  },
+  "schema": 1
+}

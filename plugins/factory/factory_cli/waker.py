@@ -49,7 +49,7 @@ import sys
 import time
 import uuid
 
-from factory_cli import autopilot, fuel
+from factory_cli import autopilot, focus, fuel
 from factory_cli.common import Context, FactoryError, file_lock, now, parse_time, read_json, write_json
 
 BEAT = ("autopilot", "heartbeat.json")
@@ -85,11 +85,13 @@ def _minutes_since(stamp: str | None) -> float | None:
         return None
 
 
-def default_command(budget: float | None, max_turns: int, session: str | None = None) -> str:
+def default_command(budget: float | None, max_turns: int, session: str | None = None, target: str | None = None) -> str:
     """claude -p in its documented unattended form, json result, turn limit and the fuel left as budget. With
     session, --session-id (a UUID, code.claude.com/docs/en/cli-reference) fixes the id the hooks receive and
     the claims record as host_session, so the waker can tell this launch's claims apart once it dies."""
-    command = (f"claude -p {shlex.quote(PROMPT)} --permission-mode auto --permission-prompts none "
+    prompt = PROMPT if not target else (f"Continue only goal {target} and its unfinished prerequisites. "
+                                       f"Run factory next --ticket {target}. If no ticket is ready, report why and stop.")
+    command = (f"claude -p {shlex.quote(prompt)} --permission-mode auto --permission-prompts none "
                f"--output-format json --max-turns {max_turns}")
     command += f" --session-id {shlex.quote(session)}" if session else ""
     return command + (f" --max-budget-usd {budget:.2f}" if budget is not None else "")
@@ -188,11 +190,19 @@ def _sync(ctx: Context) -> dict:
     return synced
 
 
+def _check_launcher(ctx: Context) -> None:
+    from factory_cli import setup
+
+    if setup.active_profile(ctx) == "portable":
+        raise FactoryError("wake_refused", "Portable setup has no verified launcher or host hooks.")
+
+
 def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int = MAX_TURNS) -> dict:
     """One tick: settle finished runs' costs; launch when the session is stale, work and fuel remain and the
     day's wake cap allows."""
     from factory_cli import next as next_mod  # next imports modules that import this one
 
+    _check_launcher(ctx)
     lock = ctx.state.joinpath(*WOKEN).with_name(".waker.lock")
     lock.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(lock):
@@ -200,19 +210,32 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         settled = _settle(ctx, state)
         write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
         woken = state.get("woken") or []
-        ages = [age for age in (_minutes_since(_read(ctx, BEAT).get("at")), _minutes_since(woken[-1] if woken else None))
+        heartbeat = _read(ctx, BEAT)
+        ages = [age for age in (_minutes_since(heartbeat.get("at")), _minutes_since(woken[-1] if woken else None))
                 if age is not None]
         if _alive(state.get("last_pid")):  # a long silent command is not a dead session
             return {"action": "none", "reason": "previous launch alive", "pid": state["last_pid"], "settled": settled}
         reaped = _reap(state.get("last_pid")) if state.get("last_pid") else False
         dead = state.pop("last_session", None)
         ended = _end_claims(ctx, dead)
+        if dead:
+            # Keep the session key even when this tick has to wait. A later tick must
+            # still see its goal if the launch died before sending its first heartbeat.
+            state["previous_session"] = dead
         if state.pop("last_pid", None) is not None or dead:  # reap a dead launch's group once, never a reused pid's later
             write_json(ctx.state.joinpath(*WOKEN), {"schema": 1, **state})
         if ages and min(ages) < stale:
             return {"action": "none", "reason": "alive", "minutes_since": round(min(ages), 1), "settled": settled, "reaped": reaped}
         synced = _sync(ctx)
-        picked = next_mod.pick(ctx)
+        prior = state.get("previous_session")
+        # A new unattended session may have taken over since the last launch.
+        recent = heartbeat.get("session")
+        if isinstance(recent, str) and recent.strip() and (
+            not prior or not woken or str(heartbeat.get("at", "")) > str(woken[-1])
+        ):
+            prior = recent
+        target = focus.read(ctx, prior)
+        picked = next_mod.pick(ctx, ticket=target)
         if picked.get("ticket") is None:
             return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled, "reaped": reaped,
                     "synced": synced}
@@ -225,7 +248,12 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
             return {"action": "none", "reason": f"wake cap reached: {cap} wakes today; the session keeps dying, "
                     "so the waker stops until the next UTC day", "settled": settled, "reaped": reaped}
         session = None if command else str(uuid.uuid4())  # a custom command's session id is its own
-        command = command or default_command(budget, max_turns, session)
+        if target:
+            if session is None:
+                return {"action": "none", "reason": f"custom command cannot inherit focus on {target}",
+                        "settled": settled, "reaped": reaped, "synced": synced}
+            focus.save(ctx, session, target)
+        command = command or default_command(budget, max_turns, session, target)
         name = f"{now().replace(':', '')}-{len(woken)}.json"
         pid = _launch(ctx, command, name)
         results = [*(state.get("results") or []), {"file": name, "pid": pid, "ticket": picked["ticket"]}][-50:]
@@ -249,6 +277,7 @@ def _launch(ctx: Context, command: str, name: str) -> int:
 def schedule(ctx: Context, fmt: str, interval: int, command: str | None, stale: int, cap: int,
              max_turns: int = MAX_TURNS) -> dict:
     """The launchd job or shell loop that runs one tick every interval seconds; printed, never loaded."""
+    _check_launcher(ctx)
     tick = [str(ctx.plugin_root / "bin" / "factory"), "--project", str(ctx.project), "autopilot", "wake",
             *(["--command", command] if command else []), "--stale-minutes", str(stale), "--max-per-day", str(cap),
             "--max-turns", str(max_turns)]

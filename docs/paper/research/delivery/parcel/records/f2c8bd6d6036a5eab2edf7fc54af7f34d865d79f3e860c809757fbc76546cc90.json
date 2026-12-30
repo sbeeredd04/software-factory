@@ -1,0 +1,8 @@
+{
+  "files": {
+    "STAFF.md": "# Notes from a tour\n\nOne visitor suggested a vendor connector named transmit and a wall display named\nticker. These were sketches. This note has no approval or operational status.\n",
+    "parcels.py": "\"\"\"Incoming records are (label, zone, mass, on_hold) in arrival order.\"\"\"\n\n\ndef counts(rows):\n    return tuple(sum(1 for _, key, _, held in rows if key == zone and not held)\n                 for zone in \"ABC\")\n\n\ndef held_mass(rows):\n    return sum(mass for _, _, mass, held in rows if held)\n",
+    "test_original.py": "from unittest import TestCase\n\nfrom parcels import counts, held_mass\n\n\nclass Intake(TestCase):\n    def test_intake(self):\n        rows = [(\"x\", \"A\", 3, False), (\"x\", \"C\", 4, True), (\"y\", \"A\", 8, False)]\n        self.assertEqual(counts(rows), (2, 0, 0))\n        self.assertEqual(held_mass(rows), 4)\n        self.assertEqual(counts([]), (0, 0, 0))\n"
+  },
+  "schema": 1
+}

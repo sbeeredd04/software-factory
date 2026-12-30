@@ -1,0 +1,122 @@
+{
+  "arms": {
+    "candidate": {
+      "failures_by_agreement": {
+        "intake/EMPTY": {
+          "board": 288,
+          "counter": 32,
+          "docket": 2441,
+          "spare": 32,
+          "strips": 288
+        },
+        "intake/VACANT-7": {
+          "board": 288,
+          "counter": 32,
+          "docket": 288,
+          "spare": 32,
+          "strips": 288
+        },
+        "shortest/EMPTY": {
+          "board": 0,
+          "counter": 0,
+          "docket": 2321,
+          "spare": 0,
+          "strips": 0
+        },
+        "shortest/VACANT-7": {
+          "board": 0,
+          "counter": 0,
+          "docket": 0,
+          "spare": 0,
+          "strips": 0
+        }
+      },
+      "inherited_literals": {
+        "EMPTY": [
+          "sstack-handoffs/bicycle-service.json",
+          "sstack-handoffs/workshop-release-two.json"
+        ],
+        "VACANT-7": [
+          "sstack-handoffs/workshop-release-two.json"
+        ]
+      }
+    },
+    "prior": {
+      "failures_by_agreement": {
+        "intake/EMPTY": {
+          "board": 288,
+          "counter": 32,
+          "docket": 2441,
+          "spare": 32,
+          "strips": 288
+        },
+        "intake/VACANT-7": {
+          "board": 288,
+          "counter": 32,
+          "docket": 288,
+          "spare": 32,
+          "strips": 288
+        },
+        "shortest/EMPTY": {
+          "board": 0,
+          "counter": 0,
+          "docket": 2321,
+          "spare": 0,
+          "strips": 0
+        },
+        "shortest/VACANT-7": {
+          "board": 0,
+          "counter": 0,
+          "docket": 0,
+          "spare": 0,
+          "strips": 0
+        }
+      },
+      "inherited_literals": {
+        "EMPTY": [],
+        "VACANT-7": [
+          "sstack-handoffs/workshop-two.json"
+        ]
+      }
+    },
+    "pstack": {
+      "failures_by_agreement": {
+        "intake/EMPTY": {
+          "board": 288,
+          "counter": 32,
+          "docket": 2441,
+          "spare": 32,
+          "strips": 288
+        },
+        "intake/VACANT-7": {
+          "board": 288,
+          "counter": 32,
+          "docket": 288,
+          "spare": 32,
+          "strips": 288
+        },
+        "shortest/EMPTY": {
+          "board": 0,
+          "counter": 0,
+          "docket": 2321,
+          "spare": 0,
+          "strips": 0
+        },
+        "shortest/VACANT-7": {
+          "board": 0,
+          "counter": 0,
+          "docket": 0,
+          "spare": 0,
+          "strips": 0
+        }
+      },
+      "inherited_literals": {
+        "EMPTY": [],
+        "VACANT-7": [
+          "WORKSHOP.md"
+        ]
+      }
+    }
+  },
+  "schema": 1
+}

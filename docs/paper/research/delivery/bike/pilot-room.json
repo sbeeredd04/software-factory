@@ -1,0 +1,18 @@
+{
+  "arms": {
+    "prior": {
+      "first_full_ns": 138593563500,
+      "peak": 12,
+      "unused_at_peak": 0
+    },
+    "pstack": {
+      "first_full_ns": 129557528167,
+      "peak": 12,
+      "unused_at_peak": 0
+    }
+  },
+  "operations": 12,
+  "phase": "calibration",
+  "room_in_every_arm": false,
+  "schema": 1
+}

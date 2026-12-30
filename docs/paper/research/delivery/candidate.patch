@@ -1,0 +1,16 @@
+--- a/plugins/factory/skills/start/SKILL.md
++++ b/plugins/factory/skills/start/SKILL.md
+@@ -75,6 +75,13 @@
+ change shows only in a running app), feature map (test every feature shared code reaches),
+ `factory intent show` principles for product calls, and `factory-design` skills on a large refactor.
+ 
++When a request contains several independent outcomes, group those that share a rule or
++write the same state. Start with a small useful group that unblocks the others. Test the
++new behaviour and an existing use of the same state, then commit that working group with
++its tests before moving on. Keep coupled changes together. Reuse the setup and the same
++branch. Each commit leaves a working stopping point, never a claim that the run is done.
++Check the groups together before final verification.
++
+ **5. End only through factory verify.** Add or edit a test in the project's style that fails
+ on the base and passes on the change (none: verify fails `discriminate`). Only documentation needs
+ none; a change nobody can notice, such as a refactoring, takes `--same-behaviour` on verify and,

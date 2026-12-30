@@ -1,0 +1,12 @@
+{
+  "changed_evidence_invalidates_export": true,
+  "creates_no_shared_file": true,
+  "dirty_revision_preserves_previous": true,
+  "explicit_revision": true,
+  "export_equivalent": true,
+  "public_fields_only": true,
+  "released_owner_blocked": true,
+  "schema": 1,
+  "scope_change_blocked": true,
+  "wrong_branch_blocked": true
+}

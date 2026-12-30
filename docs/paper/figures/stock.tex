@@ -1,0 +1,47 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\definecolor{mist}{HTML}{EDF4F7}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+ label/.style={anchor=west,inner sep=0pt},
+ head/.style={label,font=\sffamily\small\bfseries},
+ block/.style={draw=sea,line width=.45pt,fill=pale,minimum height=6mm,minimum width=6mm,inner sep=0pt,text=sea,font=\sffamily\bfseries\footnotesize},
+ held/.style={block,draw=ink,fill=mist,text=ink},
+ extra/.style={block,draw=rust,fill=blush,text=rust},
+ flow/.style={draw=soft,line width=.72pt,-{Latex[length=1.65mm]}}]
+\fill[ink,rounded corners=2pt] (0,54) rectangle (155,63);
+\node[head,white] at (3,58.5) {Before};
+\node[head,white] at (45,58.5) {Cancel A};
+\node[head,white] at (92,58.5) {Retry cancellation of A};
+\draw[soft!40] (39,16)--(39,52) (84,8)--(84,52);
+\node[label] at (3,42) {5 units in stock};
+\node[label] at (45,42) {Says ``cancelled''};
+\node[head,sea] at (92,49) {Release only active holds};
+\node[head,rust] at (92,24) {Release on every call};
+\foreach \i/\letter in {0/F,1/F}{\node[block] at (5+7*\i,32) {\letter};}
+\foreach \i/\letter in {2/A,3/A,4/B}{\node[held] at (5+7*\i,32) {\letter};}
+\foreach \i in {0,1,2,3}{\node[block] at (48+7*\i,32) {F};}
+\node[held] at (76,32) {B};
+\draw[flow] (36.5,32)--(43.5,32);
+\draw[flow,rounded corners=2] (80.5,32)--(84,32)--(84,41)--(90,41);
+\draw[flow,rounded corners=2] (80.5,32)--(84,32)--(84,16)--(90,16);
+\foreach \y in {41,16}{
+\foreach \i in {0,1,2,3}{\node[block] at (95+7*\i,\y) {F};}
+\node[held] at (123,\y) {B};}
+\foreach \i in {0,1}{\node[extra] at (130+7*\i,16) {+};}
+\node[label] at (3,22.5) {2 free, 3 held};
+\node[label] at (45,22.5) {4 free, 1 held};
+\node[label,sea] at (92,33) {4 free, 1 held \enspace = \enspace 5 units};
+\node[label,rust] at (92,8) {6 free, 1 held \enspace = \enspace 7 units};
+\node[label,soft,font=\sffamily\footnotesize] at (3,10) {F = free unit \quad A and B = reserved units};
+\node[label,soft,font=\sffamily\footnotesize] at (3,4) {+ = extra credit with no stock behind it};
+\end{tikzpicture}
+\end{document}

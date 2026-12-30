@@ -1,0 +1,23 @@
+{
+  "events": [],
+  "schema": 1,
+  "snapshots": {
+    "64bf3949ff536a29e602d0e6ba32e312809cdd79": "f2e506e4e75e2e525545f6c6e6821ecb1ff7c4029fc23702b49d28da865589b6"
+  },
+  "trace": [
+    {
+      "base": "64bf3949ff536a29e602d0e6ba32e312809cdd79",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798527074102246000
+    },
+    {
+      "final": "64bf3949ff536a29e602d0e6ba32e312809cdd79",
+      "limit_s": 120,
+      "max_gap_ns": 181389541,
+      "schema": 1
+    }
+  ]
+}

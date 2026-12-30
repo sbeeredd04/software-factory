@@ -1,0 +1,11 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "680fe8945f3e89bdec56d6336ad559f527e756537520cfcf62b88743c21d1b69",
+    "examples/accept-terms.py": "be923d7f1dd0246a718c68132072892bd4b7613b019bf9b9f598578ef7d30c66"
+  },
+  "kind": "feature",
+  "red_at_freeze": {
+    "examples/accept-terms.py": "exit 1: FFF ====================================================================== FAIL: ... vance_days\"], 21) AssertionError: 14 != 21 ---------------------------------------------------------------------- Ran 3 tests in 0.000s FAILED (failures=3)"
+  },
+  "schema": 1
+}

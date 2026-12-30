@@ -1,0 +1,248 @@
+diff --git a/plugins/factory/factory_cli/unittest_failures.py b/plugins/factory/factory_cli/unittest_failures.py
+new file mode 100644
+index 0000000..062ca71
+--- /dev/null
++++ b/plugins/factory/factory_cli/unittest_failures.py
+@@ -0,0 +1,114 @@
++"""A veto from two failing TextTestResult transcripts. Never earns a pass."""
++from __future__ import annotations
++
++import re
++import shlex
++from dataclasses import dataclass
++from pathlib import Path
++
++from factory_cli import fair_base
++
++_PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?(?: -B)? -m unittest(?: |$)")
++_END = re.compile(r"-{70}\nRan ([1-9]\d{0,8}) tests? in \d+(?:\.\d+)?s\n\nFAILED \(([^)]+)\)\s*\Z")
++_HEADER = re.compile(r"(FAIL|ERROR|UNEXPECTED SUCCESS): (\w+) \(((?:\w+\.)+\w+\.\2)\)((?: \[.+\])?(?: \(.+=.+\))?)")
++Record = tuple[str, str, str]
++
++
++@dataclass(frozen=True)
++class Report:
++    count: int
++    records: frozenset[Record]
++    expected: int
++
++
++def _report(text: str) -> Report | None:
++    end = _END.search(text)
++    if not end or len(re.findall(r"(?m)^Ran \d+ tests? in ", text)) != 1:
++        return None
++    blocks = text[:end.start()].split("=" * 70 + "\n")
++    records: set[Record] = set()
++    if re.search(r"(?m)^(?:FAIL|ERROR|UNEXPECTED SUCCESS): |^FAILED \(", blocks[0]):
++        return None
++    for block in blocks[1:]:
++        label, _, body = block.partition("\n")
++        match = _HEADER.fullmatch(label)
++        if not match or re.search(r"(?m)^(?:FAIL|ERROR|UNEXPECTED SUCCESS): |^FAILED \(", body):
++            return None
++        kind, _, name, subtest = match.groups()
++        if kind == "UNEXPECTED SUCCESS":
++            if body.strip() or subtest:
++                return None
++        elif not re.match(r"(?:[^\n]*\n)?-{70}\n\S", body):
++            return None
++        record = (kind, name, subtest)
++        if record in records or "._FailedTest." in name or re.search(r" at 0x[0-9a-fA-F]+", subtest):
++            return None
++        records.add(record)
++    counts = [(key, sum(k == kind for k, _, _ in records))
++              for key, kind in (("failures", "FAIL"), ("errors", "ERROR"))]
++    expected = re.search(r"(?:^|, )expected failures=([1-9]\d{0,8})(?:, |$)", end[2])
++    xfail = int(expected[1]) if expected else 0
++    counts.extend([("expected failures", xfail),
++                   ("unexpected successes", sum(k == "UNEXPECTED SUCCESS" for k, _, _ in records))])
++    if not records or end[2] != ", ".join(f"{k}={n}" for k, n in counts if n):
++        return None
++    if len({name for _, name, _ in records}) + xfail > int(end[1]):
++        return None
++    return Report(int(end[1]), frozenset(records), xfail)
++
++
++def _start(command: str, files: frozenset[str]) -> Path | None:
++    try:
++        args = shlex.split(command.split("-m unittest", 1)[1])
++    except ValueError:
++        return None
++    start, top = Path("."), None
++    while args:
++        arg = args.pop(0)
++        if arg in ("-s", "--start-directory") and args:
++            start = Path(args.pop(0))
++        elif arg in ("-t", "--top-level-directory") and args:
++            top = Path(args.pop(0))
++        elif arg in ("-p", "--pattern") and args:
++            args.pop(0)
++        elif arg in ("discover", "-v", "-q", "--verbose", "--quiet", "-b", "--buffer"):
++            continue
++        elif not re.fullmatch(r"\w+(?:[./]\w+)*", arg) or (arg.removesuffix(".py").replace(".", "/") + ".py") not in files:
++            return None
++    root = top or start
++    return None if root.is_absolute() or ".." in root.parts else root
++
++
++def _describe(report: Report | None) -> str:
++    if report is None:
++        return "unreadable"
++    shown = [f"{kind} {name[:80]}" + (" (subtest)" if sub else "")
++             for kind, name, sub in sorted(report.records)[:3]]
++    return f"{len(report.records)} in {report.count} tests, {report.expected} expected failures [" + ", ".join(shown) + "]"
++
++
++def compare(command: str, base: dict, head: dict, project: Path, sha: str, files: frozenset[str]) -> tuple[str, str] | None:
++    if not _PYTHON.match(command) or re.search(r"[;&|<>$\x60\n]", command):
++        return None
++    before, after = (_report(run.get("output", "")) for run in (base, head))
++    evidence = f"base {_describe(before)}, change {_describe(after)}"
++    start = _start(command, files)
++    if not start or not before or not after or head["code"] != 1 or after.count < before.count:
++        return "error", "unverified unittest comparison, check coverage and runner output. " + evidence
++    changed = set(fair_base.changed_paths(project, sha))
++    edited = False
++    for _, name, _ in before.records | after.records:
++        source = (start / (name.rsplit(".", 2)[0].replace(".", "/") + ".py")).as_posix()
++        path = project / source
++        if source not in files or path.resolve() != path.absolute() or not path.is_file():
++            return "error", "unverified unittest source, check the protected expectation. " + evidence
++        edited |= source in changed
++    added = after.records - before.records
++    if added:
++        kind, name, sub = sorted(added)[0]
++        first = f"{kind} {name[:80]}" + (" (subtest)" if sub else "")
++        note = " Test source changed, reconcile the expectation." if edited else ""
++        return "fail", f"new unittest records ({len(added)}), first {first}.{note} " + evidence
++    if edited or before.expected != after.expected:
++        return "error", "unverified unittest expectations, reconcile the test change. " + evidence
++    return "inconclusive", "no new reported unittest failure. " + evidence
+diff --git a/plugins/factory/factory_cli/verify_judge.py b/plugins/factory/factory_cli/verify_judge.py
+index 728ae42..0812664 100644
+--- a/plugins/factory/factory_cli/verify_judge.py
++++ b/plugins/factory/factory_cli/verify_judge.py
+@@ -10,7 +10,7 @@ from pathlib import Path
+ 
+ from factory_cli import (
+     assume, facts, failing_units, fair_base, feature_select, findings, lanes, principle_checks, quick_suite, regress, runs,
+-    tally, unmerged, verify_scope,
++    tally, unittest_failures, unmerged, verify_scope,
+ )
+ from factory_cli.common import Context
+ from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
+@@ -258,6 +258,10 @@ def _judge_units(key: str, command: str, base: dict, head: dict, side: _Base, fi
+     """
+     if key != "test" or base["code"] != 1:
+         return None
++    if _UNITTEST in command:
++        compared = unittest_failures.compare(command, base, head, side.ctx.project, side.sha, files)
++        if compared:
++            return _item(key, command, *compared)
+     kind = failing_units.runner(command)
+     units = failing_units.failing(kind, head.get("output", "")) if kind else None
+     if not units:
+diff --git a/tests/test_unittest_failures.py b/tests/test_unittest_failures.py
+new file mode 100644
+index 0000000..9a5f1a5
+--- /dev/null
++++ b/tests/test_unittest_failures.py
+@@ -0,0 +1,98 @@
++"""Real CPython reports, including a parent with more failures than test methods."""
++import subprocess
++import sys
++
++import pytest
++
++from factory_cli import unittest_failures as unit
++
++
++def _run(tree, body, *args):
++    (tree / "test_unit.py").write_text("import unittest\nclass T(unittest.TestCase):\n" + body)
++    result = subprocess.run([sys.executable, "-B", "-m", "unittest", *args], cwd=tree,
++                            text=True, capture_output=True)
++    assert result.returncode == 1
++    return {"code": 1, "output": result.stderr}
++
++
++def _compare(monkeypatch, tree, base, head, command="python3 -B -m unittest", changed=()):
++    monkeypatch.setattr(unit.fair_base, "changed_paths", lambda *_: changed)
++    return unit.compare(command, base, head, tree, "HEAD", frozenset({"test_unit.py"}))
++
++
++def test_subtests(tmp_path, monkeypatch):
++    def run(items):
++        return _run(tmp_path, " def test_parent(self):\n"
++                    f"  for item in {items!r}:\n"
++                    "   with self.subTest('test', item=item): self.fail()\n")
++    first = run(["hidden"])
++    for names in (["hidden", "second"], ["second"]):
++        result, detail = _compare(monkeypatch, tmp_path, first, run(names))
++        assert result == "fail" and "subtest" in detail and "hidden" not in detail
++    assert _compare(monkeypatch, tmp_path, first, run(["hidden", "hidden"]))[0] == "error"
++
++
++@pytest.mark.parametrize("args", [(), ("-v",), ("-q",)])
++def test_methods_and_errors(tmp_path, monkeypatch, args):
++    before = _run(tmp_path, " def test_x(self): self.fail()", *args)
++    after = _run(tmp_path, " def test_x(self): raise RuntimeError()", *args)
++    assert _compare(monkeypatch, tmp_path, before, after)[0] == "fail"
++    assert _compare(monkeypatch, tmp_path, before, before)[0] == "inconclusive"
++    for text in ("", before["output"] * 2, before["output"].replace("failures=1", "failures=2"),
++                 before["output"][:-9], "FAIL: stray\n" + before["output"]):
++        assert _compare(monkeypatch, tmp_path, before, dict(after, output=text))[0] == "error"
++    assert _compare(monkeypatch, tmp_path, before, before, changed=["test_unit.py"])[0] == "error"
++    status, detail = _compare(monkeypatch, tmp_path, before, after, changed=["test_unit.py"])
++    assert status == "fail" and "Test source changed" in detail
++    assert _compare(monkeypatch, tmp_path, before, after, "python -m unittest -f")[0] == "error"
++    assert _compare(monkeypatch, tmp_path, before, after, "python -m unittest | cat") is None
++    assert _compare(monkeypatch, tmp_path, before, after, "go test ./...") is None
++
++
++def test_lost_coverage(tmp_path, monkeypatch):
++    one = " def test_x(self): self.fail()\n"
++    before = _run(tmp_path, one + " def test_y(self): pass")
++    for source in (one, one + " def test_y(self): self.skipTest('skip')"):
++        assert _compare(monkeypatch, tmp_path, before, _run(tmp_path, source))[0] == "error"
++
++
++def test_expected_and_unexpected(tmp_path, monkeypatch):
++    body = " def test_one(self): self.fail()\n @unittest.expectedFailure\n def test_two(self): "
++    command = "python3 -m unittest test_unit"
++    base = _run(tmp_path, body + "self.fail()", "test_unit")
++    head = _run(tmp_path, body + "pass", "test_unit")
++    assert _compare(monkeypatch, tmp_path, base, base, command)[0] == "inconclusive"
++    status, detail = _compare(monkeypatch, tmp_path, base, head, command)
++    assert status == "fail" and "UNEXPECTED SUCCESS" in detail
++    assert _compare(monkeypatch, tmp_path, base, head, command + " -k one")[0] == "error"
++
++
++def test_configured_reuses_both_runs(tmp_path, monkeypatch):
++    from contextlib import nullcontext
++    from types import SimpleNamespace
++
++    from factory_cli import verify_run
++
++    command = "python3 -B -m unittest test_unit"
++    record = _run(tmp_path, " def test_one(self): self.fail()")
++    outcome = dict(record, detail="", result="fail")
++    ctx = SimpleNamespace(project=tmp_path)
++    side = SimpleNamespace(ctx=ctx, sha="HEAD", window=lambda **_: nullcontext())
++    seen = []
++
++    def run(cmd, *_):
++        seen.append(cmd)
++        return outcome
++
++    monkeypatch.setattr(verify_run, "run_shell", run)
++    monkeypatch.setattr(verify_run, "_change_files", lambda _: frozenset({"test_unit.py"}))
++    monkeypatch.setattr(unit.fair_base, "changed_paths", lambda *_: [])
++    monkeypatch.setattr(unit.fair_base, "base_env", lambda _: {})
++    cache = {}
++    for expected in (2, 3):
++        item, = verify_run._configured(ctx, "test", 5, side, cache, [command])
++        assert item["result"] == "inconclusive"
++        assert seen == [command] * expected
++    partial = command + ".T.test_one"
++    item, = verify_run._configured(ctx, "test", 5, side, cache, [partial])
++    assert item["result"] == "error"

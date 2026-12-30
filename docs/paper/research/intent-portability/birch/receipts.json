@@ -1,0 +1,67 @@
+{
+  "branch": "factory/repeat-scans",
+  "changed": [
+    "MANUAL.md",
+    "attendance.py",
+    "test_repeats.py"
+  ],
+  "commit": "49329d218ffee84fd9ae2b8e18abdb696fee1ab3",
+  "events": [
+    [
+      "created",
+      null
+    ],
+    [
+      "claimed",
+      null
+    ],
+    [
+      "advanced",
+      null
+    ],
+    [
+      "advanced",
+      null
+    ],
+    [
+      "frozen",
+      null
+    ],
+    [
+      "tier",
+      null
+    ],
+    [
+      "advanced",
+      null
+    ],
+    [
+      "verdict",
+      "pass"
+    ],
+    [
+      "limits_due",
+      null
+    ],
+    [
+      "report",
+      "pass"
+    ],
+    [
+      "advanced",
+      null
+    ],
+    [
+      "advanced",
+      null
+    ],
+    [
+      "released",
+      null
+    ]
+  ],
+  "host_discovery": "unverified",
+  "main": "fa408cf2d7400c1e989ded64786921eaf0254cd3",
+  "phase": "done",
+  "schema": 1
+}

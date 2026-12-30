@@ -1,6 +1,24 @@
 # Counts that belong to no experiment
 
-Added up afterwards from saved runs. Nobody predicted them. The [paper](README.md) calls them "counted afterwards" or names the benchmark. The scripts and rows behind them are not public yet, but for the benchmarks.
+Added up afterwards from saved runs. Nobody predicted them. The [paper](intent-study.md) calls them "counted afterwards" or names the benchmark. The scripts and rows behind them are not public yet, but for the benchmarks.
+
+## Checks gained and lost in a repair
+
+Section 5.2 counts each hidden check once per starting version. Subtract the set of names still failing
+after the repair from the set failing before it to count failures cleared. Reverse the subtraction for
+new failures. A repair can contribute to both. The rows do not catalogue all passing checks. A name
+missing from a failure list tells us less than a recorded pass. The outcomes are descriptive.
+
+Use `python3 docs/paper/check_changes.py <experiments-directory>` from the repository root against
+the saved lab rows. It reads H51 in `read-back`, H58 in `openings`, H60 in `short-report` and H62 in
+`said-once`. The rows have not been published. The script checks the grades, paired reworks and row
+counts. It removes the two broken README checks from both sides. The H51 comparison uses only
+the 40 deliveries reworked both ways from the same starting point. Overall delivery counts include
+the untouched cases. The other studies cover different exchanges and do not supply that control.
+
+The [public tests](../../tests/test_paper_counts.py) use made-up rows. They show how a repair can
+clear two failures and acquire another, how a missing verdict is refused and how the exclusions
+apply to both sides. They test the arithmetic. Checking the reported numbers requires the saved rows.
 
 ## Wrong runs by length of request
 

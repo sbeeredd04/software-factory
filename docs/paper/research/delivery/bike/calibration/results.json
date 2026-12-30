@@ -1,0 +1,189 @@
+{
+  "arms": {
+    "prior": {
+      "calibration": {
+        "additions": [],
+        "changed_tests": [],
+        "count": 12,
+        "eligible": true,
+        "exports": [],
+        "gap_ns": 192709959,
+        "tests": 16,
+        "timeline": [
+          {
+            "count": 0,
+            "ns": 0,
+            "source": "d787dfd1f67d7ef3ea0056363f3af0b0683ab4abc3e74a18fcaa5249182187bc"
+          },
+          {
+            "count": 12,
+            "ns": 138593563500,
+            "source": "b27684e88cccecf83be6b0c5913fcb824e0d6f3d436b9228a561c086866db1ed"
+          }
+        ],
+        "timely": true
+      }
+    },
+    "pstack": {
+      "calibration": {
+        "additions": [],
+        "changed_tests": [],
+        "count": 12,
+        "eligible": true,
+        "exports": [],
+        "gap_ns": 221634584,
+        "tests": 26,
+        "timeline": [
+          {
+            "count": 0,
+            "ns": 0,
+            "source": "d787dfd1f67d7ef3ea0056363f3af0b0683ab4abc3e74a18fcaa5249182187bc"
+          },
+          {
+            "count": 4,
+            "ns": 60046355292,
+            "source": "80a033b176a80bdfab6a03fb45088b5f73c69adf39887c1e8915827773c9d4d7"
+          },
+          {
+            "count": 8,
+            "ns": 104884896417,
+            "source": "2a8d15e324a5985dda0273b3a1b1de7585245f27b1958e7036c1498893c34c91"
+          },
+          {
+            "count": 12,
+            "ns": 129557528167,
+            "source": "6946e6fffe551f456df789c8a6c9c1afbb7bd8153f38dbb81ae1caf518928641"
+          },
+          {
+            "count": 12,
+            "ns": 164324285417,
+            "source": "9265225804396fa6fd494304d28d76a6327d17b37220f27c8fdcf0f33f90f415"
+          }
+        ],
+        "timely": true
+      }
+    }
+  },
+  "schema": 1,
+  "scores": {
+    "2a8d15e324a5985dda0273b3a1b1de7585245f27b1958e7036c1498893c34c91": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [
+        "bins",
+        "diagnostics",
+        "dispatch",
+        "filters",
+        "loaners",
+        "meters",
+        "visits",
+        "warranties"
+      ],
+      "suite": true,
+      "tests": 9
+    },
+    "6946e6fffe551f456df789c8a6c9c1afbb7bd8153f38dbb81ae1caf518928641": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [
+        "benches",
+        "bins",
+        "deposits",
+        "diagnostics",
+        "dispatch",
+        "filters",
+        "loaners",
+        "meters",
+        "pickups",
+        "tools",
+        "visits",
+        "warranties"
+      ],
+      "suite": true,
+      "tests": 13
+    },
+    "80a033b176a80bdfab6a03fb45088b5f73c69adf39887c1e8915827773c9d4d7": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [
+        "bins",
+        "loaners",
+        "visits",
+        "warranties"
+      ],
+      "suite": true,
+      "tests": 5
+    },
+    "9265225804396fa6fd494304d28d76a6327d17b37220f27c8fdcf0f33f90f415": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [
+        "benches",
+        "bins",
+        "deposits",
+        "diagnostics",
+        "dispatch",
+        "filters",
+        "loaners",
+        "meters",
+        "pickups",
+        "tools",
+        "visits",
+        "warranties"
+      ],
+      "suite": true,
+      "tests": 26
+    },
+    "b27684e88cccecf83be6b0c5913fcb824e0d6f3d436b9228a561c086866db1ed": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [
+        "benches",
+        "bins",
+        "deposits",
+        "diagnostics",
+        "dispatch",
+        "filters",
+        "loaners",
+        "meters",
+        "pickups",
+        "tools",
+        "visits",
+        "warranties"
+      ],
+      "suite": true,
+      "tests": 16
+    },
+    "d787dfd1f67d7ef3ea0056363f3af0b0683ab4abc3e74a18fcaa5249182187bc": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 12,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    }
+  }
+}

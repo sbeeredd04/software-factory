@@ -1,0 +1,101 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{line}{HTML}{BCD0D3}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{purple}{HTML}{624899}
+\definecolor{pale}{HTML}{E1F2EC}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize,text=ink]
+\path[use as bounding box] (0,0) rectangle (166,48);
+\node[font=\sffamily\scriptsize] at (44.0,44) {Absent};
+\node[font=\sffamily\scriptsize] at (58.3,44) {Null};
+\node[font=\sffamily\scriptsize] at (72.6,44) {Empty};
+\node[font=\sffamily\scriptsize] at (86.9,44) {Spaces};
+\node[font=\sffamily\scriptsize] at (101.2,44) {a b};
+\node[font=\sffamily\scriptsize] at (115.5,44) {Bool};
+\node[font=\sffamily\scriptsize] at (129.8,44) {Int};
+\node[font=\sffamily\scriptsize] at (144.10000000000002,44) {List};
+\node[font=\sffamily\scriptsize] at (158.4,44) {Object};
+\node[anchor=west,font=\sffamily\small] at (0,35) {Before / Head};
+\fill[rust,rounded corners=1.3pt] (37.4,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (44.0,35) {ship};
+\fill[rust,rounded corners=1.3pt] (51.7,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (58.3,35) {ship};
+\fill[rust,rounded corners=1.3pt] (66.0,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (72.6,35) {ship};
+\fill[rust,rounded corners=1.3pt] (80.3,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (86.9,35) {ship};
+\fill[rust,rounded corners=1.3pt] (94.6,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (101.2,35) {ship};
+\fill[rust,rounded corners=1.3pt] (108.9,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (115.5,35) {ship};
+\fill[rust,rounded corners=1.3pt] (123.2,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (129.8,35) {ship};
+\fill[rust,rounded corners=1.3pt] (137.5,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (144.1,35) {ship};
+\fill[rust,rounded corners=1.3pt] (151.8,31) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (158.4,35) {ship};
+\node[anchor=west,font=\sffamily\small] at (0,26) {Before / Base};
+\fill[pale,rounded corners=1.3pt] (37.4,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (44.0,26) {hold};
+\fill[pale,rounded corners=1.3pt] (51.7,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (58.3,26) {hold};
+\fill[rust,rounded corners=1.3pt] (66.0,22) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (72.6,26) {ship};
+\fill[rust,rounded corners=1.3pt] (80.3,22) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (86.9,26) {ship};
+\fill[rust,rounded corners=1.3pt] (94.6,22) rectangle ++(13.2,8);
+\node[white,font=\sffamily\bfseries\scriptsize] at (101.2,26) {ship};
+\fill[pale,rounded corners=1.3pt] (108.9,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (115.5,26) {hold};
+\fill[pale,rounded corners=1.3pt] (123.2,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (129.8,26) {hold};
+\fill[pale,rounded corners=1.3pt] (137.5,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (144.1,26) {hold};
+\fill[pale,rounded corners=1.3pt] (151.8,22) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (158.4,26) {hold};
+\node[anchor=west,font=\sffamily\small] at (0,14) {After / Head};
+\fill[pale,rounded corners=1.3pt] (37.4,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (44.0,14) {hold};
+\fill[pale,rounded corners=1.3pt] (51.7,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (58.3,14) {hold};
+\fill[pale,rounded corners=1.3pt] (66.0,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (72.6,14) {hold};
+\fill[pale,rounded corners=1.3pt] (80.3,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (86.9,14) {hold};
+\fill[pale,rounded corners=1.3pt] (94.6,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (101.2,14) {hold};
+\fill[pale,rounded corners=1.3pt] (108.9,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (115.5,14) {hold};
+\fill[pale,rounded corners=1.3pt] (123.2,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (129.8,14) {hold};
+\fill[pale,rounded corners=1.3pt] (137.5,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (144.1,14) {hold};
+\fill[pale,rounded corners=1.3pt] (151.8,10) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (158.4,14) {hold};
+\node[anchor=west,font=\sffamily\small] at (0,5) {After / Base};
+\fill[pale,rounded corners=1.3pt] (37.4,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (44.0,5) {hold};
+\fill[pale,rounded corners=1.3pt] (51.7,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (58.3,5) {hold};
+\fill[pale,rounded corners=1.3pt] (66.0,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (72.6,5) {hold};
+\fill[pale,rounded corners=1.3pt] (80.3,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (86.9,5) {hold};
+\fill[pale,rounded corners=1.3pt] (94.6,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (101.2,5) {hold};
+\fill[pale,rounded corners=1.3pt] (108.9,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (115.5,5) {hold};
+\fill[pale,rounded corners=1.3pt] (123.2,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (129.8,5) {hold};
+\fill[pale,rounded corners=1.3pt] (137.5,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (144.1,5) {hold};
+\fill[pale,rounded corners=1.3pt] (151.8,1) rectangle ++(13.2,8);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (158.4,5) {hold};
+\draw[line] (1,20) -- (165,20);
+\end{tikzpicture}
+\end{document}

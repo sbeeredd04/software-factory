@@ -12,7 +12,7 @@ import argparse
 import json
 import re
 import shlex
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -90,15 +90,18 @@ def _require_host(ctx: Context) -> None:
                            "to claim or change a run; none was found, so the command is refused")
 
 
-def _check_session(ctx: Context, ticket: str, session: str, own: bool = False) -> None:
+def _check_session(ctx: Context, ticket: str, session: str, own: bool = False, *, live: bool = False) -> None:
     """Whether this session may write to the run: the one answer for every command (AD-8). A claim that ran out is renewed when it
     is the session's own, and taken over when it is another's; a live one of another session is refused. own: nothing is taken
-    over, for the end of work that was begun under the claim."""
+    over, for the end of work that was begun under the claim. live: never renew or take over a claim."""
     _require_host(ctx)
     here = (str(ctx.project.resolve()), ctx.lane)
     lock = claims.read_lock(runs_dir(ctx), _check_ticket(ticket))
-    if lock and claims.expired(lock) and (not own or claims.usable(lock, session, *here)):
-        claim(ctx, ticket, session, _lease_minutes(ctx, None))
+    if lock and claims.expired(lock):
+        if live:
+            raise FactoryError("claim_expired", f"run '{ticket}' needs a live claim before recording an observation")
+        if not own or claims.usable(lock, session, *here):
+            claim(ctx, ticket, session, _lease_minutes(ctx, None))
     claims.check_session(runs_dir(ctx), ticket, session, *here)
 
 
@@ -175,12 +178,15 @@ def checkout(ctx: Context, ticket: str, session: str, given: str = "") -> Iterat
 def claim(ctx: Context, ticket: str, session: str, minutes: int) -> dict:
     """Claim, renew your own claim, or take over an expired one."""
     _require_host(ctx)
+    from factory_cli import queue
+
     _require(ctx, ticket)  # before the locks: a refusal leaves no file behind
+    queue.require_current(ctx, ticket)
     with checkout(ctx, ticket, session), _open_record(ctx, ticket) as record:
         fuel.refuse_claim(ctx, record)
         event, previous, new = claims.take(runs_dir(ctx), ticket, session, minutes,
                                            claims.sticky(record, project.unattended(ctx)), str(ctx.project.resolve()),
-                                           ctx.lane)
+                                           ctx.lane, portable=project.portable(ctx))
         record["claim"] = {key: value for key, value in new.items() if key != "worktree"}  # tracked: no paths
         _event(record, event, {"session": session, "previous": previous})
         _save(ctx, record)
@@ -203,7 +209,10 @@ def release(ctx: Context, ticket: str, session: str) -> dict:
 def create(ctx: Context, ticket: str, branch: str, base_sha: str, max_attempts: int | None) -> dict:
     if max_attempts is None:
         max_attempts = int(config.load(ctx)["run"]["max_attempts"])
+    from factory_cli import queue
+
     _check_budget(max_attempts)
+    queue.require_current(ctx, ticket)
     with claims.record_lock(runs_dir(ctx), ticket):
         if load(ctx, ticket) is not None:
             raise FactoryError("exists", f"a run for '{ticket}' already exists; use `factory run show {ticket}`")
@@ -244,6 +253,73 @@ def _move(record: dict, target: str, event: str, detail: object, question: str |
 def _detail(entry: dict) -> dict:
     detail = entry.get("detail")
     return detail if isinstance(detail, dict) else {}
+
+
+def _job_detail(key: str, state: str, code: int | None) -> dict:
+    if not isinstance(key, str) or not _TICKET_RE.fullmatch(key) or ".." in key:
+        raise FactoryError("invalid_job", "--job needs a short id in the same format as a ticket id")
+    valid = state == "started" and code is None
+    if type(code) is int:
+        valid = state == ("finished" if code == 0 else "failed")
+    if not valid:
+        raise FactoryError("invalid_job", "omit --exit-code for started, use 0 for finished or a nonzero integer for failed")
+    return {"job": key, "state": state, "exit_code": code}
+
+
+def _receipts(history: Iterable[dict]) -> Iterator[dict]:
+    """Only return validated fields, even when reading a run from another checkout."""
+    for entry in history:
+        if isinstance(entry, dict) and entry.get("event") == "job":
+            detail = _detail(entry)
+            try:
+                yield _job_detail(detail.get("job"), detail.get("state"), detail.get("exit_code"))
+            except FactoryError:
+                continue
+
+
+def job_summary(record: dict) -> dict:
+    """A reported start says nothing about whether the job is still running."""
+    active, latest = set(), None
+    for detail in _receipts(record.get("history") or []):
+        if detail["state"] == "started":
+            active.add(detail["job"])
+        else:
+            active.discard(detail["job"])
+            latest = detail
+    return {"active": sorted(active), "latest": latest}
+
+
+def job_note(record: dict) -> str:
+    """Only validated job identifiers enter hook context. These observations confer no verdict."""
+    summary = job_summary(record)
+    active, last = summary["active"], summary["latest"]
+    text = ""
+    if active:
+        more = f" and {len(active) - 3} more" if len(active) > 3 else ""
+        text += (f" Started jobs {', '.join(active[:3])}{more}, current state unknown. "
+                 "Check for a result before launching again.")
+    if last:
+        text += f" Last reported job {last['job']} {last['state']} (exit {last['exit_code']})."
+    return text
+
+
+def job(ctx: Context, ticket: str, session: str, key: str, state: str, exit_code: int | None) -> dict:
+    """Report an external job once. A duplicate must not change the Stop hook's progress fingerprint."""
+    detail = _job_detail(key, state, exit_code)
+    with _open_record(ctx, ticket) as record:
+        _check_session(ctx, ticket, session, live=True)
+        if record["phase"] in IDLE:
+            raise FactoryError("idle_run", f"cannot record a job while run '{ticket}' is {record['phase']}")
+        previous = next((item for item in _receipts(reversed(record["history"])) if item["job"] == key), None)
+        if previous == detail:
+            return {"ticket": ticket, **detail, "recorded": False}
+        if previous is None and state != "started":
+            raise FactoryError("job_not_started", f"no start was recorded for job '{key}' on run '{ticket}'")
+        if previous and previous["state"] != "started":
+            raise FactoryError("job_ended", f"job '{key}' already ended on run '{ticket}', use a new id for a new job")
+        _event(record, "job", detail)
+        _save(ctx, record)
+        return {"ticket": ticket, **detail, "recorded": True}
 
 
 def approved(record: dict) -> bool:
@@ -293,6 +369,8 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str, session:
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
     if current == "integrate" and target == "report":
         assume.refuse_struck(record)
+        if not landed(record):
+            binding.require_rules(ctx, ticket, binding.latest(record) or {})
     if current == "integrate" and target == "report" and not landed(record) and ending.merges(ctx, record):
         raise FactoryError("not_landed", f"run '{ticket}' was verified in a lane, so it is done only once it has "
                            f"landed: run `{ending.command(ctx, record, session)}` in the lane")
@@ -391,13 +469,18 @@ def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
         return None
 
 
-def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str) -> dict:
+def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str, *, rules: dict | None = None) -> dict:
     """Record a verify result and apply the budget."""
     with _held(ctx, ticket, session, own=True) as record:
         if record["phase"] != "verify":
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
                   "binding": _bound(ctx, record, outcome)}
+        if outcome == "pass":
+            if rules is None:  # A manual verdict has no kernel witness for a proven check.
+                binding.require_rules(ctx, ticket, {})
+            elif rules:
+                detail["binding"]["principles"] = rules
         if ctx.lane:
             detail["lane"] = True
         _apply_verdict(record, outcome, detail)
@@ -475,6 +558,7 @@ _HANDLERS = {
     "create": lambda a, c: create(c, _check_ticket(a.ticket), a.branch, a.base_sha, a.max_attempts),
     "claim": lambda a, c: claim(c, _check_ticket(a.ticket), a.session, _lease_minutes(c, a.lease_minutes)),
     "release": lambda a, c: release(c, _check_ticket(a.ticket), a.session),
+    "job": lambda a, c: job(c, _check_ticket(a.ticket), a.session, a.job, a.state, a.exit_code),
     "advance": lambda a, c: advance(c, _check_ticket(a.ticket), a.phase, a.session, a.detail, a.question,
                                     a.answer, a.max_attempts),
     "verdict": lambda a, c: verdict(c, _check_ticket(a.ticket), a.session, a.verdict, a.evidence_file),
@@ -500,7 +584,7 @@ def _add(run_sub: argparse._SubParsersAction, name: str, help_text: str,
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `run create|claim|release|advance|verdict|show|list|raise-tier`."""
+    """Add `run create|claim|release|job|advance|verdict|show|list|raise-tier`."""
     parser = sub.add_parser("run", help="run records, claims and phases")
     run_sub = parser.add_subparsers(dest="run_command", required=True)
     create_p = _add(run_sub, "create", "new run record in phase ground", session=False)
@@ -510,6 +594,10 @@ def register(sub: argparse._SubParsersAction) -> None:
     claim_p = _add(run_sub, "claim", "claim a run for a session")
     claim_p.add_argument("--lease-minutes", type=int)
     _add(run_sub, "release", "release your claim")
+    job_p = _add(run_sub, "job", "record an external job's reported start or result")
+    job_p.add_argument("--job", required=True, help="unique job id within this run")
+    job_p.add_argument("--state", required=True, choices=("started", "finished", "failed"))
+    job_p.add_argument("--exit-code", type=int, help="omit for started, 0 for finished, nonzero for failed")
     adv = _add(run_sub, "advance", "checked phase transition")
     adv.add_argument("phase", choices=PHASES)
     adv.add_argument("--detail")

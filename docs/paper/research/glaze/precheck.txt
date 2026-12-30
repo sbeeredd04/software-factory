@@ -1,0 +1,3 @@
+north 8 choices pass four public counts
+south 2 choices pass four public counts
+profiles and live discrimination checked 21114333

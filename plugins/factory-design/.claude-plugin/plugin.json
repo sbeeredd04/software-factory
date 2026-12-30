@@ -1,6 +1,6 @@
 {
   "name": "factory-design",
-  "version": "1.0.0",
+  "version": "1.1.0-rc.1",
   "description": "Software design palette: smell audit, refactoring moves, pattern judgment and code-slop cleanup.",
   "license": "MIT",
   "dependencies": ["factory"]

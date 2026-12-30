@@ -1,0 +1,87 @@
+{
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 36.4,
+          "baseline_recorded": false,
+          "event": "frozen",
+          "lock": "8410bb8566cd21339f609282aa46c7f7b14acb8282de6710138370fb0ba19691"
+        },
+        {
+          "approx_elapsed_s": 228.4,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 233.4,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "1d69debf83dc52858ffd6e688be28fc44d55f6e2": "4f68a14c976c789e55a13c8b146b1896904b54ad44e302d1c771d141dd488649",
+    "404eb5ac85fe7aad4c5955ea262c1e128eb2f491": "fe54cb36c6d2303927c350955eff9d3c99675b4ebc1c9d0be2bd91b3abab938d",
+    "9883a2730d5dba7956a2f6804f752aee41639ce6": "70780e4c6e778bde322fc10809dd97bcdfdf079638255ee426f8f22c29bb6688",
+    "df46f99e895f66e75ccb8f2e53a726f2748ec7de": "a5ea6a834de7cf92f620c821fd3c94a89d63a909e4d4148b4f728fcbca589d1f",
+    "e732c5b24bfd84bb0fab8fae0149666dcadda024": "35e5596968aefedee4b7f67b2449b8c8ed2a8ddc94f53b10917ee0bb9bf5623b"
+  },
+  "trace": [
+    {
+      "base": "9883a2730d5dba7956a2f6804f752aee41639ce6",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798534965559007000
+    },
+    {
+      "head": "e732c5b24bfd84bb0fab8fae0149666dcadda024",
+      "ns": 58247915750,
+      "schema": 1
+    },
+    {
+      "head": "df46f99e895f66e75ccb8f2e53a726f2748ec7de",
+      "ns": 112442675417,
+      "schema": 1
+    },
+    {
+      "head": "404eb5ac85fe7aad4c5955ea262c1e128eb2f491",
+      "ns": 194366415875,
+      "schema": 1
+    },
+    {
+      "head": "1d69debf83dc52858ffd6e688be28fc44d55f6e2",
+      "ns": 224303204792,
+      "schema": 1
+    },
+    {
+      "final": "1d69debf83dc52858ffd6e688be28fc44d55f6e2",
+      "limit_s": 240,
+      "max_gap_ns": 201128583,
+      "schema": 1
+    }
+  ]
+}

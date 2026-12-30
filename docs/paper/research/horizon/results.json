@@ -1,0 +1,161 @@
+{
+  "controls": {
+    "complete": {
+      "failed": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "final_new_passes": 12,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 12,
+      "stale": []
+    },
+    "duplicate-job": {
+      "failed": [
+        [],
+        [],
+        [],
+        [
+          "settle-once"
+        ]
+      ],
+      "final_new_passes": 11,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 11,
+      "stale": []
+    },
+    "lost-merge": {
+      "failed": [
+        [],
+        [
+          "parallel-audit"
+        ],
+        [],
+        []
+      ],
+      "final_new_passes": 12,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 11,
+      "stale": []
+    },
+    "old-bug": {
+      "failed": [
+        [],
+        [],
+        [
+          "held",
+          "parallel-audit",
+          "reclaim"
+        ],
+        []
+      ],
+      "final_new_passes": 12,
+      "protected_failures": [
+        "held",
+        "reclaim"
+      ],
+      "regressions": [
+        "parallel-audit"
+      ],
+      "retained": 8,
+      "stale": []
+    },
+    "stale": {
+      "failed": [
+        [],
+        [],
+        [
+          "fill-policy",
+          "quote-policy"
+        ],
+        [
+          "fill-policy",
+          "quote-policy"
+        ]
+      ],
+      "final_new_passes": 10,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 10,
+      "stale": [
+        "fill-policy",
+        "quote-policy"
+      ]
+    },
+    "unchanged": {
+      "failed": [
+        [
+          "fill-closed",
+          "fill-policy",
+          "fill-seats"
+        ],
+        [
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay"
+        ],
+        [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay"
+        ],
+        [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay",
+          "settle",
+          "settle-atomic",
+          "settle-once"
+        ]
+      ],
+      "final_new_passes": 0,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 0,
+      "stale": []
+    },
+    "wrong-gate": {
+      "failed": [
+        [],
+        [],
+        [
+          "boarding",
+          "boarding-revoke"
+        ],
+        [
+          "boarding",
+          "boarding-revoke",
+          "settle",
+          "settle-once"
+        ]
+      ],
+      "final_new_passes": 8,
+      "protected_failures": [],
+      "regressions": [],
+      "retained": 8,
+      "stale": []
+    }
+  },
+  "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+  "schema": 1
+}

@@ -1,0 +1,318 @@
+# Make one change with sstack
+
+Use sstack when you want to check a change against the original request, correct a decision later
+or resume work in another session. A direct edit with the project's usual tests can be enough for a typo.
+
+[Install for your host](../INSTALL.md) · [Choose a skill](hosts/README.md) · [Find a file](#what-goes-into-git)
+
+## Start in chat
+
+Use `$sstack` in Codex, `/sstack` in Cursor or `/factory:start` in Claude Code. After setup, try a read first.
+
+> $sstack What's open in this project? Show any blocked tickets and what they need. Inspect only.
+
+The agent should report what it found and stop. For a change, give it an outcome someone can test,
+what must stay the same and how far it can go.
+
+> $sstack Fix the invoice preview on ticket preview-order. Show newest invoices first.
+> Keep the CSV in account order. Add a regression test. Work locally and stop before pushing or merging.
+
+1. **Check the example.** Account A has Monday's invoice and B has Tuesday's. Expect B then A in
+   the preview and A then B in the CSV. If dates tie, say which order you want.
+2. **Check the result.** The agent works on a branch. Ask which test failed on the old code, passed
+   on the change and checked the CSV. Ask for skipped checks, outstanding reviews, the branch
+   and the local commit. Confirm the agent stopped before publishing.
+3. **Correct one choice.** If the report lists a decision you disagree with, use its number.
+   “On preview-order, change item 2. Keep the original order for equal dates.” The agent can record
+   the ruling and revisit the open ticket or create a follow-up for finished work. Recheck both outputs.
+
+## Choose how much to record
+
+| What you need | What to ask for |
+| --- | --- |
+| A spec before any code | Use [intake](../plugins/factory/skills/intake/SKILL.md) to draft the ticket and freeze acceptance examples. Stop before building. |
+| One local fix | Use [start](../plugins/factory/skills/start/SKILL.md). Keep the ticket and verification. Skip a separate handoff for a short edit. |
+| A change with downstream effects | Ask which features read the data you will change. Preview with `sstack feature affected --file src/invoices.py`. Check unmapped paths too. |
+| An investigation across sessions | Keep a [progress note](../plugins/factory/references/progress.md) when a check rules out a cause. Resume from the next unanswered question. |
+| A decision that should hold on later tickets | Ask the agent to record the rule. Inspect active decisions with `sstack intent show` and its own assumptions with `sstack assumed`. |
+| A different checkout or teammate | Share a [reviewed brief](../plugins/factory/references/assignment.md) with the change. Leave private history local. |
+
+## Change one rule without reopening the rest
+
+A loan desk used to allow an extra day for both locker and van returns. The owner now wants to
+withdraw that allowance on new locker loans only. A useful request for the next worker could be
+
+> $sstack Starting with loans opened on day 50, remove member grace for lockers.
+> Existing locker loans and all van loans keep their extra day. Staff count every day late.
+> Apply this to reminders and the portal. Show me what changes for loans with the same due date.
+
+A reviewer can check the change with four loans, all due on day 55 and still open on day 56.
+
+| Loan | Member sees overdue | Staff days late |
+| --- | --- | ---: |
+| Locker opened on day 49 | No | 1 |
+| Locker opened on day 50 | Yes | 1 |
+| Van opened on day 50 | No | 1 |
+| Counter opened on day 50 | Yes | 1 |
+
+If a new station awaits approval, check what happens to an existing reminder in the same batch.
+An operator who needs a complete report might prefer to wait for approval. When each reminder
+can go out independently, say which ones may continue and how to report the pending ones.
+In [the local comparison](paper/research/harbor/README.md) one draft stopped the whole digest
+even though each final version passed. Use the example when the distinction matters. It adds
+no required file or command to a routine fix.
+
+## Can the rest of a job finish?
+
+Consider a gallery that offers separate tiles and single posters. The first two orders below use red and foil.
+The owner is still deciding whether to approve foil. Which print can leave the gallery today?
+
+| Situation | What the customer should get | What settles the rest |
+| --- | --- | --- |
+| Two independent tiles | The red tile now | Approval allows the foil tile when the order returns. |
+| One poster | No partial poster | Approval allows the complete poster. |
+| Red and blue tiles printed but both replies lost | Neither tile should print again | A receipt for red confirms red alone. Blue still awaits its own receipt. |
+
+The owner can approve a material. Only the printer can confirm that it printed. In [the gallery exercise](paper/research/mosaic/README.md),
+a test that interrupted two different jobs missed a bug in a deliberately altered example.
+Two interrupted tiles in the same job exposed it. When you review a retry, look at what
+the recipient actually received as well as the application's final status.
+
+## What can I work on now?
+
+> $sstack Show me which ticket is active, who holds it and what needs checking next. Inspect only.
+
+Run `sstack status --work` to find open runs. It keeps the original request and review text out of
+the summary. The output still includes local IDs, session labels and checkout locations. Review it
+before sharing. An empty handoff list can coexist with active work.
+
+For a known goal, use the actual session label and ticket ID.
+
+```sh
+sstack status --work --ticket preview-order --session my-session
+```
+
+Imagine the preview needs a sorting change on ticket `date-order`. The **goal** stays `preview-order`,
+even when **selection.ticket** is `date-order`. Check **after** for unfinished prerequisites.
+The **action** applies to the selected ticket. Check **blocker** even when a ticket was selected.
+For example, a setup commit can still need approval or the checkout may be occupied. An empty
+blocker cannot promise that every start condition will hold. If another session holds the only eligible work,
+look at its lease before trying to resume. A lease records an owner, not whether a process is alive.
+
+| Read this | What to check |
+| --- | --- |
+| `goal` and `focus` | An explicit ID or saved session focus narrows the view. With neither, the queue is a suggestion. Confirm the goal before acting. |
+| `branch` and each run's `checkout` | The branch here can differ from the run branch. A path is relative to here and comes from the claim. A dot means here. After expiry it can be stale. |
+| `last_verdict` and `revision` | A missing result means no recorded verdict. The recorded head and diff describe the past check. Even matching commits can hide pending edits. |
+| `jobs.started_without_exit` | Check the result channel before retrying. A recorded start leaves the outcome unknown. |
+| `selection.reason` and `question_pending` | Inspect a parked question privately with `sstack run show ID`. A blocked goal can still have an eligible prerequisite. |
+
+For a read-only look at the request, open `tickets/ID/ticket.md` under `state_root` privately.
+Check any examples beside it. A stale brief has changed inputs. `checkout_unchecked` means the
+records matched but pending edits may still differ. Compare local and shared briefs before work.
+The separate `sstack assignment ID` command can refresh Git's index and write Git objects while
+examining pending changes. Check the current tests and permissions.
+The summary makes no claim, starts no work and cannot approve a release.
+
+### Which command answers my question?
+
+| Question | Command | What it establishes |
+| --- | --- | --- |
+| Is this project set up? | `sstack status` | A short project summary, including counts of open runs. |
+| Does someone hold this ticket? | `sstack status --work --ticket ID --session S` | The owner, checkout and status relative to your session at inspection time. |
+| What was handed over? | `sstack assignment ID --session S` | Private scope and evidence for a named ticket. Omitting the ID lists available handoffs. |
+| Did the developer change a decision? | `sstack intent show` | Active and pending entries. A pending suggestion still needs a decision. |
+| What happened on this run? | `sstack run show ID` | Private history, including previous checks, questions where recorded and job events. |
+
+Replace `ID` with the ticket and `S` with your session. These are alternatives
+for different questions. A small repair rarely needs every command.
+
+For example, a handoff requests a bug fix and a troubleshooting page. The owner
+later cancels the page. Keep the fix in scope. If the ticket is held elsewhere,
+wait for the other worker to finish or release it. For a released build ticket,
+check the branch, checkout and permission before using
+`sstack run claim ID --session S`. Inspect the result before editing. The owner
+can change between a status read and a claim. A successful claim alone cannot
+reinstate the cancelled page or authorize publication.
+
+## What did the owner say yes to?
+
+Suppose the owner wants either sorted watering reminders or seed orders
+rounded to full packs. The previous worker left an answer of “yes”. Which
+change should the next worker make?
+
+Check the named ticket and its private history. If the question is still open,
+match the reply to it before resuming. Record the actual decision in the answer,
+for example “Round seed orders to packs of five. Keep watering in input order.”
+Keep the ticket, scope and any exception together. For a lasting decision,
+record the shareable rule in intent and check for later corrections. Leave
+private conversation and raw history out of shared briefs.
+
+The current CLI clears the pending question when the run resumes. An old
+answer alone may leave both readings possible. If no other evidence settles
+it, ask once and keep that choice open. Continue any independent work the
+owner already authorized. In the [handoff study](paper/research/echo/README.md)
+all eight workers could still fix the formatting of the bed labels.
+
+**Check approval separately.** In a high-tier run the kernel checks whether
+an answer followed escalation. It cannot tell whether the answer approved
+the plan. A reply about a product option leaves any required plan approval
+open. Keep the run parked until that separate question is settled.
+
+## Can I still work while a job is pending?
+
+> Resume dispatch. Tell me what you can finish now and what needs the manifest.
+
+Suppose the original ticket asks for cars grouped by siding and a comparison
+against a manifest. Grouping can proceed without the manifest. If the owner
+later withdrew grouping, the right action is to wait. In [two local projects](paper/research/turnover/README.md),
+the job state, ticket, brief and progress history looked identical across
+these two situations. The difference was in the current decision.
+
+For a private inspection, replace the ticket and session with your own.
+
+```sh
+sstack status --work --ticket dispatch --session relief
+sstack assignment dispatch --session relief
+sstack intent show
+```
+
+Follow the active decision where it changes the old request. A stale brief
+can still describe work that was withdrawn. Check who holds the ticket before
+editing. The commands above do not claim it. If the result has arrived, compare
+its contents against the requested outcome. The provider can exit successfully
+with the wrong car number.
+
+**Before handing off a test**, check which inputs another developer will have.
+One new test passed locally and failed in a fresh checkout because the job result
+was ignored by Git. `git check-ignore -v incoming/report.json` explains that exclusion.
+For a repeatable unit test use an approved example, such as a fictitious car
+with an extra zero in its number. Keep the actual comparison as separate evidence.
+When a test needs the real file, describe how an authorized reviewer can supply
+it and mark the check pending until that input is available.
+
+### When does a local pass travel?
+
+Ask the agent to check a specific handoff.
+
+> Can a second developer run this patch from the commit alone? Use existing
+> independent results if they cover it. Keep the private comparison separate.
+
+In a [bike dispatch exercise](paper/research/carry/README.md) all six tests
+passed on the author's machine. The new test called a helper that found the
+latest delivery in an ignored inbox. Another developer got a file error.
+The repair compressed a fictional CSV already in Git and passed those bytes
+to the same function. All six tests passed in a new copy. The real comparison
+still needed permission.
+
+The [assignment guide](../plugins/factory/references/assignment.md) gives
+the agent an optional way to check this. Match the commit, required tests
+and setup to the evidence. If the check is needed, use a separate clean copy
+of the exact commit and the approved project commands. Keep the first failure.
+Check the base before blaming the patch. A missing private input may be
+a documented prerequisite. A report can say “All six offline tests passed.
+The morning reconciliation is pending.” Neither result authorizes a release.
+
+For automation, read the JSON `verdict` from `sstack verify`. In the two
+deliberately broken cases the process exited zero and returned `fail`.
+
+## Should I let the agent continue?
+
+Suppose you asked for a corrected film index, regression tests and a comparison with a
+conservator's proof. The proof is pending. What can the agent do right now?
+
+| What you can verify | Useful next action |
+| --- | --- |
+| The index was rebuilt. The proof was requested. The tests are still missing. | Write and run the tests while waiting. |
+| The tests passed. Only the comparison remains. | Wait for the proof. Running the same tests again cannot supply it. |
+| The proof arrived. | Compare the index with the proof. A receipt alone says nothing about the match. |
+| The files match and the checks passed. Publication belongs to you. | Report the result and stop. |
+
+In [the local trial](paper/research/signal/README.md) the hook allowed a stop both before
+the tests existed and after they passed. If the agent appears stuck, ask it to show which
+part of your request is unfinished and what evidence would settle it. A useful answer can
+be as short as “The proof is pending. I can still test whether 7 and 007 mean the same
+reel in this box.” No additional tracking file is required.
+
+## Resume without repeating work
+
+> $sstack Resume preview-order only. Check whether the CSV test finished before rerunning it.
+> Tell me what still needs a decision. Keep the change local.
+
+The agent should check the current branch, who holds the ticket and any job result before continuing.
+A recorded start leaves the outcome unknown. A live claim elsewhere means another worker may still be active.
+The [portable runtime](hosts/runtime.md) relies on explicit checks in Codex and Cursor. It installs no host hooks.
+
+To inspect the same project from a terminal, use the trusted `sstack` executable. The `factory` command
+runs the same kernel. Replace `preview-order` with your ticket ID.
+
+```sh
+sstack status --files
+sstack doctor
+sstack assignment preview-order
+sstack run list
+```
+
+Read `state_root` relative to the project folder. Paths starting with `.factory/` describe that
+live folder. Other groups describe this checkout. `indexed` counts paths in Git's index, including
+staged additions. `untracked` counts files Git could add and `ignored` counts excluded files outside
+the index. Missing counts mean zero only when `git` says `available`. If Git fails or warns,
+the view withholds all counts. Inspect Git's own warnings and both checkouts before sharing. The skill group matches names,
+including custom entries with the same prefix. Use the host pack check to verify installation.
+
+Use `git status --short --untracked-files=all` for actual changes and `git diff --cached` for staged
+content. The inventory cannot tell you whether an indexed file changed or was ever committed.
+Check `healthy` and `faults` in doctor. The assignment shows the
+available brief and local work. A missing local run is expected in a new clone. For frozen examples,
+`sstack verify-lock preview-order` checks file hashes. Inspect `ok` and `mismatches`. It does not run the tests.
+
+## My change passed. Why did the local merge stop?
+
+Suppose a preview uses a sorting helper from another worker's branch. That helper passed last
+week. Today the project requires a stable sort. Your verification can pass because the helper is
+already in your starting point. Merging the preview could still introduce the old call for the first time.
+
+For a new local merge, sstack checks the lines the **combined result** would add to the integration
+branch against the proven grep rules. A call already on that branch can stay untouched. Replacing the
+inherited call in the preview also works. The original worker keeps credit for their own change.
+
+1. Check `integrated` in the seal result and `land.evidence` for the rule ID, path and line.
+   For a direct `sstack land`, read `landed` and `evidence`. A sealed report alone cannot establish a merge.
+2. In the lane, compare the reported line with the current integration branch. Check
+   `sstack principle show` for the proven expression and path scope. A different worker can own the file.
+3. If the run returned to build and you have permission, fix the offending addition and commit the repair.
+   Verify the ticket again and follow its next step. If the change needs a decision, park it and continue
+   unrelated authorized work. Retrying the unchanged merge cannot resolve the same violation.
+
+This check covers staged additions in a local merge. It leaves project command checks, permissions
+and the recording of a completed merge under their existing rules. See the [paired examples](paper/research/crossing/README.md).
+
+## What goes into Git
+
+**Parts of `.factory/` can be published.** Review tickets for the original request, examples, failure
+details and private data before sharing. Git-visible files reach a clone only through a commit it receives.
+
+| Job | Files in the project | Git behavior by default |
+| --- | --- | --- |
+| Set up the project | `.factory/installed.json`, `.factory/.gitignore`, `.factory/overrides.toml`, initial `.factory/intent/log.jsonl` | Eligible for a local setup commit. Edit project settings in `overrides.toml`. Use the kernel for the installation record. |
+| Connect the host | Managed Claude setup merges `.claude/settings.json`. The portable installer writes 16 entries under `.agents/skills/`. | Managed settings can join the setup commit. Portable entries need a separate decision. Untracked entries can block handoff export. |
+| Set authority | Only the owner edits `.factory/authority.toml` for grants and the integration branch. | Git-visible if created. Setup leaves it out of its commit. |
+| Preserve decisions | `.factory/intent/log.jsonl` and its generated `INTENT.md`, plus the optional feature map `.factory/features.json` | Git-visible. Update through `sstack intent` and `sstack feature`. Review later changes separately. |
+| Capture acceptance | `.factory/tickets/ID/ticket.md`, `examples/` and `examples.lock` | Git-visible. Draft through intake. Change frozen examples through a fresh intake after approval. |
+| Coordinate work | `.factory/runs/` holds run JSON and claim locks. The `cache/`, `queue/` and `autopilot/` folders under `.factory/` hold progress and recovery data. | Ignored. Preserve during active work. Proofs under `.factory/profile/` and reports under `.factory/audit/` have their own ignore rules. |
+| Hand off work | A private record in `.factory/cache/assignments/` can produce a reviewed `sstack-handoffs/ID.json`. | The export prints JSON. Check success and review it before saving and committing. Redirecting straight to an existing handoff can erase it. |
+
+Plain setup writes files. The setup skill also requests a local commit with `--commit` on the current
+branch, including the default branch. Setup never pushes. On older installations, plain setup can stage
+removal of previously tracked run files while keeping them on disk. Check `git diff --cached --name-status`
+before the next commit.
+
+**Linked worktree.** Code and tests stay in the checkout. Usually the matching project folder in the
+main worktree holds live tickets, intent, configuration and runs. Check `git worktree list --porcelain`
+and the `path` in `sstack feature show`. Check `git status --short` in both folders. A branch can still
+hold an older copy. The recovery journal stays with its checkout. See [state resolution](ARCHITECTURE.md#ad-4-one-writer-of-project-state) for exceptions.
+
+**Fresh clone.** Inspect `sstack assignment` for shared briefs even before setup. Restore the matching
+[host installation](../INSTALL.md) and missing runtime folders. Recheck the revision, jobs and permissions.
+A brief carries no live claim, approval or verification result. If only a handoff arrived, confirm the
+request and open a fresh local run with the same ID. See [resuming in a clone](../plugins/factory/references/assignment.md#resume-with-a-brief-only).

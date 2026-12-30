@@ -90,6 +90,24 @@ def _slip(ctx: Context, path: Path, command: str) -> str:
     return ""
 
 
+def _hidden_unittest(ctx: Context, path: Path, command: str, output: str) -> bool:
+    """unittest turns a .factory/... argument into a dotted name with an empty first component."""
+    if not output.rstrip().endswith("ValueError: Empty module name"):
+        return False
+    local = ctx.project / state_rel(ctx, path)
+    for words, cwd in _steps(command, ctx.project):
+        if not _PYTHON.fullmatch(shell.command_name(words)) or "-m" not in words:
+            continue
+        index = words.index("-m")
+        if any(not flag.startswith("-") or flag in ("--", "-c", "-") for flag in words[1:index]):
+            continue
+        if words[index + 1:index + 2] == ["unittest"] and any(
+            word.startswith((".factory/", "./.factory/")) and _at(cwd, word) == local for word in words[index + 2:]
+        ):
+            return True
+    return False
+
+
 def _to_come(ctx: Context, output: str, place: str | None) -> bool:
     """Whether what could not be started is a path inside the project that is not there yet, so the change can add it. The
     shell, or a script it runs, names it on the last line that is theirs, since a trap may print after it. A bare name that
@@ -130,6 +148,9 @@ def _unusable(ctx: Context, path: Path, keeps: bool, env: dict[str, str]) -> tup
         return f"cannot run here: {seen['detail']}", ""
     if seen["code"] == _NO_TEST and "pytest" in command:
         return "holds no test that pytest finds", ""
+    if _hidden_unittest(ctx, path, command, seen.get("output", "")):
+        return ("cannot be imported by unittest under .factory/. Use `# run: python3 -m unittest test_example.py` "
+                "and `# at: test_example.py` on line two, choosing an unused module name", "")
     broken = _unparsed(ctx, path, command)
     if broken:
         return f"does not parse: {broken}", ""
@@ -205,17 +226,44 @@ def _undo(ctx: Context, ticket: str) -> dict:
     return {"ticket": ticket, "frozen": False}
 
 
+def _baseline(ctx: Context, ticket: str) -> str:
+    """Check the current worktree, index and tip, without hiding any change for the base replay."""
+    record = runs.load(ctx, ticket) or {}
+    if not record.get("base_sha") or not record.get("branch") or unmerged.checked_out(ctx) != record["branch"]:
+        raise FactoryError("baseline_changed", "an early freeze needs a run with its starting commit and its own branch checked out")
+    start = _start(ctx, ticket)
+    if not start or start != record["base_sha"]:
+        raise FactoryError("baseline_changed", "the original starting commit is unavailable or the run has taken in changes")
+    paths = set(fair_base.changed_paths(ctx.project, start))
+    for revisions in (("--cached", start), (start, "HEAD")):
+        paths.update(git_names(ctx.project, "diff", "--name-only", "-z", "--no-renames", *revisions, "--", ".", ":(exclude).factory"))
+    if paths:
+        raise FactoryError("baseline_changed", f"work outside .factory differs from the start ({', '.join(sorted(paths)[:3])}). "
+                           "Keep existing edits. An ordinary freeze can still check the base, without an early snapshot")
+    return start
+
+
 def _cmd_freeze(args: argparse.Namespace, ctx: Context) -> dict:
     if args.undo:
         return _undo(ctx, args.ticket)
-    tickets.freezable(ctx, args.ticket)
+    draft = tickets.freezable(ctx, args.ticket)
+    if args.before_build:
+        fair_base.recover(ctx)
+        start = _baseline(ctx, args.ticket)
     today = fails_today(ctx, args.ticket)
+    if args.before_build:
+        if _baseline(ctx, args.ticket) != start or tickets.freezable(ctx, args.ticket) != draft:
+            raise FactoryError("baseline_changed", "the starting point or examples changed during the check")
+        locked = tickets.freeze(ctx, args.ticket, today, baseline=start)
+        return {**locked, "fails_today": today, "baseline": {"base_sha": start, "lock": tickets.lock_id(ctx, args.ticket)}}
     return {**tickets.freeze(ctx, args.ticket, today), "fails_today": today}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `freeze ID [--undo]`."""
+    """Add `freeze ID [--undo | --before-build]`."""
     parser = sub.add_parser("freeze", help="run a ticket's examples once on the code without the change, then hash them into examples.lock")
     parser.add_argument("ticket")
-    parser.add_argument("--undo", action="store_true", help="take the lock off to correct an example; only until the run changes any code")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--undo", action="store_true", help="take the lock off to correct an example; only until the run changes any code")
+    mode.add_argument("--before-build", action="store_true", help="record the starting commit and lock only on an unchanged project")
     parser.set_defaults(func=_cmd_freeze)

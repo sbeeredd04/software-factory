@@ -3,13 +3,21 @@
 Verify already ran the gate: do not grade the change or dispatch `factory:verifier`. Verify
 again only after a change; each run reruns every check and a fail spends an attempt.
 
+- `principles.coverage_gaps` lists replacements for previously checked rules. Report
+  the former and current ids and the proposed check. A pass can leave this gap open.
+  Keep a repair outside this ticket as a separate finding.
 - `inconclusive` not empty: those checks failed on the base too; name each in the report.
+- When the host cannot run a fresh reviewer, report the missing independent review. A
+  self-check can find mistakes but cannot clear that gap. Without a review or findings
+  to settle, leave `factory review` uncalled. Keep open findings and mandatory approvals
+  blocking. Where independent review is required, hand off the version for review.
 - `reviewer` `advisory`: before seal, one fresh `factory:reviewer` for each part in `review_parts`, all in one message, not in the
   background, each given the ticket, branch, base sha, tier and its `part`. An empty list means one for the whole, given
   `review_since` as `since` when that is not empty: an earlier review has read the rest. They read this checkout side by side, so
   change nothing until the last is done. Then `factory review <id> --session <session>` asks the old code about all they proved:
-  - `blocking`: the run is back in build. Repair all of them as one failed verify, each in every place where the same fault can
-    stand, and with them what else the reviewers name and takes a line or two.
+  - `blocking`: the run is back in build. Repair every blocking finding. Group by shared
+    cause, then recheck each failure. Route unrelated observations through `continuity.md`
+    even when the local edit looks small.
   - `pre-existing`: the old code fails in the same way. Repair it too when the ticket asks for what is missing there.
   - The rest is named in the report.
   - Never bend the code to a test. When a fault is gone and only its test still fails, because it asks for an example that the

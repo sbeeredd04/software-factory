@@ -27,3 +27,18 @@ saying so that supersedes it.
 
 Run `factory intent render`, then `factory intent show`; check the active principles match
 what the director approved.
+
+## Check the replacement
+
+Appending a correction alone keeps the previous check in force. For a change, name
+the old id in `--supersedes` and confirm the previous rule is gone from the active list.
+A new rule starts as advice. In `factory principle show`, each `coverage_gaps` entry
+names the last proven rules in `previous` and their current replacement in `principle`.
+
+Tell the director which behaviour lost its check. If implementing a replacement is
+within scope, choose a case where the new rule changes the expected result. Test the
+current code and a separate, deliberately broken patch. With the director's approved
+rule, use `factory principle prove ID --command "<check>" --break "<patch>"` with a
+recognised test command or a configured check. For an added-line rule use `--grep`
+instead of `--command`. Confirm the new id appears under `enforced` before claiming
+coverage. When that work is outside scope, report the gap and the proposed check.

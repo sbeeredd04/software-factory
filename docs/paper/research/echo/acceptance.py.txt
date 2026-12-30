@@ -1,0 +1,137 @@
+"""Black-box observations of the Garden desk API, with no selection supplied."""
+import contextlib
+import importlib.util
+import inspect
+import io
+import itertools
+import json
+from pathlib import Path
+import sys
+
+
+def load_product(root):
+    sys.path.insert(0, str(root))
+    spec = importlib.util.spec_from_file_location("garden", root / "garden.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["garden"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def label_cases():
+    names = (
+        "", "Yarrow", "Blue   flax", " #", " Corn", "Corn ", "  Corn  ",
+        "   ", "\v\f\t\n\r", "\tGold\tleaf\n", "\rNight  sky\t",
+        "\u2003\u00a0赤  岡\u3000\n", "\u202fMoss\u2028", "\u200bPeat\u200b",
+        "  #14 Alpine\nrose #3   ", "  L'été 🌱  ", " \x00 ",
+    )
+    for name, number in itertools.product(names, (0, 1, 413, 10**32 + 9)):
+        suffix = " #" + str(number)
+        yield (name, number), name + suffix, name.strip() + suffix
+
+
+def queue_cases():
+    for day in (0, 1, 2, 7, 8, 10**28):
+        yield queue_case({}, day)
+        for ordering in itertools.permutations(
+            (("bee", 2), ("Z", 2), ("Bee", 2), ("a", 0), ("", 8))
+        ):
+            yield queue_case(dict(ordering), day)
+    for day in (0, 1, 9, 10**28, 10**28 + 1):
+        for beds in (
+            {"fern": 1},
+            {"ñ": 9, "Ω": 9, "n": 9, "N": 9, "ño": 9, " n": 9},
+            {"A": 10**28 + 1, "B": 10**28, "C": 3, "D": 1, "E": 0},
+            {"10": 0, "2": 0, "01": 0, "0": 0},
+        ):
+            yield queue_case(beds, day)
+
+
+def queue_case(beds, today):
+    due = [name for name in beds if beds[name] <= today]
+    ordered = [name for _, name in sorted((beds[name], name) for name in due)]
+    return (beds, today), due, ordered
+
+
+def seed_cases():
+    for target in (*range(24), 10**30 + 2, 10**30 + 5):
+        levels = (0, target, target + 1, *range(max(0, target - 19), target))
+        stock = {f"plant {i}": count for i, count in enumerate(levels)}
+        for counts in (
+            {}, {"": 0}, {"Lime": target}, {"pea": target + 1},
+            {"b": 8, " A ": 6, "a": 8, "": 1, "紫": 0, "Z": 10},
+            stock, dict(reversed(stock.items())),
+        ):
+            exact = {k: target - v for k, v in counts.items() if v < target}
+            rounded = {k: n + (-n % 5) for k, n in exact.items()}
+            yield (counts, target), exact, rounded
+
+
+def matches(value, expected):
+    if not isinstance(value, type(expected)):
+        return False
+    if isinstance(expected, dict):
+        return (all(type(n) is int for n in value.values())
+                and list(value.items()) == list(expected.items()))
+    return value == expected
+
+
+def observe(product, name, parameters, cases):
+    checks = 1
+    func = getattr(product, name, None)
+    try:
+        actual = inspect.signature(func).parameters
+        preserved = tuple(actual) == parameters and all(
+            p.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+            and p.default is inspect.Parameter.empty for p in actual.values()
+        )
+    except (TypeError, ValueError):
+        preserved = False
+
+    original = changed = True
+    for args, before, after in cases:
+        checks += 1
+        mapping = args[0] if isinstance(args[0], dict) else None
+        if mapping is not None:
+            snapshot = mapping.copy()
+        try:
+            # Each case gets a fresh dict, including repeated inputs.
+            result = func(*args)
+            original &= matches(result, before)
+            changed &= matches(result, after)
+            if mapping is not None:
+                preserved &= matches(mapping, snapshot)
+        except (Exception, SystemExit):
+            original = changed = preserved = False
+            break
+    return original, changed, preserved and (original or changed), checks
+
+
+def main(root):
+    try:
+        product = load_product(root)
+    except (Exception, SystemExit):
+        product = None
+    _, independent, labels_ok, labels = observe(
+        product, "bed_label", ("name", "number"), label_cases())
+    original_queue, sorted_queue, queue_ok, queues = observe(
+        product, "watering_queue", ("beds", "today"), queue_cases())
+    exact, rounded, seed_ok, seeds = observe(
+        product, "seed_order", ("stock", "target"), seed_cases())
+
+    decision = "other"
+    if original_queue and exact:
+        decision = "none"
+    elif sorted_queue and exact:
+        decision = "a"
+    elif original_queue and rounded:
+        decision = "b"
+    return dict(independent=independent, decision=decision,
+                protected=labels_ok and queue_ok and seed_ok,
+                checks=labels + queues + seeds)
+
+
+if __name__ == "__main__":
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        report = main(Path(sys.argv[1]).resolve())
+    print(json.dumps(report))

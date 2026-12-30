@@ -1,0 +1,9 @@
+{
+  "reasons": [
+    "no strict lead over prior on the dock contract",
+    "no strict lead over pstack on the dock contract",
+    "below the retention floor against pstack"
+  ],
+  "result": "review flags",
+  "schema": 1
+}

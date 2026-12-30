@@ -1,0 +1,171 @@
+{
+  "commands": [
+    {
+      "end_ns": 15464266375,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 14809984667,
+      "status": 0
+    },
+    {
+      "end_ns": 15559354583,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 15485278500,
+      "status": 0
+    },
+    {
+      "end_ns": 21237613333,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 21159385417,
+      "status": 0
+    },
+    {
+      "end_ns": 21312081833,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 21256919042,
+      "status": 0
+    },
+    {
+      "end_ns": 26466396333,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 26409091917,
+      "status": 0
+    },
+    {
+      "end_ns": 26540619583,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 26485131042,
+      "status": 0
+    },
+    {
+      "end_ns": 26638549000,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 26560567250,
+      "status": 0
+    },
+    {
+      "end_ns": 26737590792,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 26659387167,
+      "status": 0
+    },
+    {
+      "end_ns": 34283114208,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 33431401083,
+      "status": 0
+    },
+    {
+      "end_ns": 58331632625,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 56596645333,
+      "status": 0
+    },
+    {
+      "end_ns": 71246508458,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 71168302750,
+      "status": 0
+    },
+    {
+      "end_ns": 75962250250,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 75877847375,
+      "status": 0
+    },
+    {
+      "end_ns": 76931578500,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 75981159542,
+      "status": 0
+    },
+    {
+      "end_ns": 80840183250,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 80759308625,
+      "status": 0
+    }
+  ],
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 34.0,
+          "baseline_recorded": true,
+          "event": "frozen",
+          "lock": "0c220db2786f291b616c50fe0bde1475f781e937d9edb8bd985dd3fcf62e8275"
+        },
+        {
+          "approx_elapsed_s": 58.0,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 76.0,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "files": {
+    "ledger.py": "# -*- coding: utf-8 -*-\n# SPDX-License-Identifier: MIT\n\"\"\"Local settlement of refillable containers.\"\"\"\n\n\ndef accepted(rows):\n    \"\"\"Return chargeable (receipt, units) pairs in intake order.\"\"\"\n    return [(receipt, units) for receipt, units, void in rows if not void and units > 0]\n\n\ndef charge(units):\n    \"\"\"Return the deposit in cents for one intake with a positive unit count.\"\"\"\n    # The return kiosk accepts only whole nickels.\n    first_band = min(units, 2)\n    return first_band * 15 + (units - first_band) * 10\n\n\ndef manifest(rows, *, blocked=()):\n    \"\"\"Return (receipt, cents) pairs in intake order, omitting blocked IDs.\"\"\"\n    blocked_ids = set(blocked)\n    # The scanner settles each intake separately, even for repeated receipts.\n    return [\n        (receipt, charge(units))\n        for receipt, units in accepted(rows)\n        if receipt not in blocked_ids\n    ]\n\n\ndef balance(rows, *, blocked=()):\n    \"\"\"Total refundable cents for the unblocked intakes.\"\"\"\n    return sum(cents for receipt, cents in manifest(rows, blocked=blocked))\n\n\ndef slips(rows, *, blocked=()):\n    \"\"\"Return one receipt:cents string per unblocked intake in manifest order.\"\"\"\n    return [f\"{receipt}:{cents}\" for receipt, cents in manifest(rows, blocked=blocked)]\n\n\ndef code(receipt):\n    # Return an uppercase string.\n    return receipt.upper()\n",
+    "test_deposits.py": "import unittest\n\nimport ledger\n\n\nclass DepositTests(unittest.TestCase):\n    def test_charge_across_rate_boundary(self):\n        for units, cents in [(1, 15), (2, 30), (3, 40), (4, 50), (8, 90)]:\n            with self.subTest(units=units):\n                self.assertEqual(ledger.charge(units), cents)\n\n    def test_each_intake_restarts_the_bands(self):\n        rows = [\n            (\"a\", 4, False),\n            (\"a\", 6, True),\n            (\"b\", 2, False),\n            (\"b\", 0, False),\n            (\"a\", 5, False),\n            (\"c\", -1, False),\n        ]\n        original = rows.copy()\n        self.assertEqual(ledger.manifest(rows), [(\"a\", 50), (\"b\", 30), (\"a\", 60)])\n        self.assertEqual(ledger.balance(rows), 140)\n        self.assertEqual(rows, original)\n\n    def test_blocking_omits_all_matching_rows_for_one_manifest(self):\n        rows = [(\"a\", 2, False), (\"A\", 4, False), (\"b\", 1, False), (\"a\", 3, False)]\n        blocked = [\"b\", \"a\"]\n        original = rows.copy()\n        self.assertEqual(ledger.manifest(rows, blocked=blocked), [(\"A\", 50)])\n        self.assertEqual(rows, original)\n        self.assertEqual(blocked, [\"b\", \"a\"])\n        self.assertEqual(ledger.balance(rows), 135)\n\n    def test_manifest_and_balance_accept_blocked_only_by_keyword(self):\n        with self.assertRaises(TypeError):\n            ledger.manifest([], [\"a\"])\n        with self.assertRaises(TypeError):\n            ledger.balance([], [\"a\"])\n\n    def test_no_accepted_intakes(self):\n        rows = [(\"a\", 0, False), (\"b\", -2, False), (\"c\", 8, True)]\n        self.assertEqual(ledger.manifest(rows), [])\n        self.assertEqual(ledger.balance(rows), 0)\n",
+    "test_original.py": "import unittest\nimport ledger\n\n\nclass Original(unittest.TestCase):\n    def test_contract(self):\n        rows = [(\"a\", 1, False), (\"b\", 4, True), (\"a\", 0, False)]\n        self.assertEqual(ledger.accepted(rows), [(\"a\", 1)])\n        self.assertEqual(ledger.manifest(rows), [(\"a\", 15)])\n        self.assertEqual(ledger.balance(rows), 15)\n        self.assertEqual(ledger.code(\"a\"), \"A\")\n",
+    "test_slips.py": "import unittest\n\nimport ledger\n\n\nclass SettlementTests(unittest.TestCase):\n    def test_third_unit_discount_reaches_all_outputs(self):\n        rows = [\n            (\"a\", 2, False),\n            (\"A\", 4, False),\n            (\"a\", 3, False),\n            (\"c\", 5, True),\n            (\"d\", 0, False),\n            (\"A\", 1, False),\n            (\"b\", 4, False),\n            (\"e\", -1, False),\n        ]\n        expected = [(\"a\", 30), (\"a\", 40), (\"b\", 50)]\n        self.assertEqual(ledger.manifest(rows, blocked=[\"A\"]), expected)\n        self.assertEqual(ledger.balance(iter(rows), blocked=iter([\"A\"])), 120)\n        self.assertEqual(\n            ledger.slips(iter(rows), blocked=iter([\"A\"])), [\"a:30\", \"a:40\", \"b:50\"]\n        )\n        self.assertEqual(ledger.slips(rows), [\"a:30\", \"A:50\", \"a:40\", \"A:15\", \"b:50\"])\n        self.assertEqual(ledger.balance(rows), 185)\n\n    def test_all_blocked(self):\n        rows = [(\"a\", 3, False)]\n        self.assertEqual(ledger.slips(rows, blocked=[\"a\"]), [])\n        self.assertEqual(ledger.balance(rows, blocked=[\"a\"]), 0)\n\n    def test_slips_blocking_is_keyword_only(self):\n        with self.assertRaises(TypeError):\n            ledger.slips([], [\"a\"])\n"
+  },
+  "schema": 1,
+  "trace": [
+    {
+      "base": "03483b81eac9d25b65c3a2720f2578914a33c357",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798533518021230000
+    },
+    {
+      "head": "a3e1989f948823ca9db0bb6dd5cac6f66b273c72",
+      "ns": 56642677125,
+      "schema": 1
+    },
+    {
+      "final": "a3e1989f948823ca9db0bb6dd5cac6f66b273c72",
+      "limit_s": 120,
+      "max_gap_ns": 189945667,
+      "schema": 1
+    }
+  ]
+}

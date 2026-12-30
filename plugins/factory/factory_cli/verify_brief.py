@@ -68,7 +68,9 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
             elif shares:
                 who, over = f"{len(shares)} fresh factory:reviewer agents at the same time, each given its part ({', '.join(shares)})", "all are"
             due.append(f"{who}; when {over} done, factory review {ticket} --session {session} (what blocks sends the run back to build,"
-                       " all of it one repair)")
+                       " all of it one repair). If no fresh reviewer can run, report the missing review. Do not submit"
+                       " self-review or call factory review without independent findings or a completed review."
+                       " Keep every required approval and open finding in force")
         due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
                    f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
                    " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")

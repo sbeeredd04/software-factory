@@ -1,0 +1,18 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "catalog",
+            "detail": "A price update refreshes every dependent catalog projection. Both search and detail read the new price.",
+            "result": "pass"
+          }
+        ],
+        "verdict": "pass"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b04"
+}

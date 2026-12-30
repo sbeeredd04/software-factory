@@ -1,0 +1,12 @@
+--- observer.py
++++ second-observer.py
+@@ -15 +15 @@
+-from factory_cli.common import Context, FactoryError, _set_up_above, above, state_home
++from factory_cli.common import Context, FactoryError, state_home
+@@ -57,2 +57 @@
+-        home = _set_up_above(project) or above(project)[-1]
+-        ctx = Context(project=home, plugin_root=ROOT/"plugins/factory", home=state_home(home))
++        ctx = Context(project=project, plugin_root=ROOT/"plugins/factory", home=state_home(project))
+@@ -76 +75 @@
+-    except (FactoryError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
++    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

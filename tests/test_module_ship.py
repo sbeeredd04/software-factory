@@ -104,9 +104,32 @@ FAILING = [
 ]
 
 
+@pytest.mark.parametrize("number", [_DELETE, None, "1", 0, -1, True])
+def test_pr_requires_a_positive_number(number):
+    result = report.evaluate(seeded(("pr", "number"), number))
+    assert result["verdict"] == "hold"
+    assert [item["id"] for item in result["blocking"]] == ["pr_open"]
+
+
 def test_clean_bundle_ships():
     result = report.evaluate(copy.deepcopy(CLEAN))
     assert (result["verdict"], result["blocking"]) == ("ship", [])
+
+
+@pytest.mark.parametrize("value", [_DELETE, None, "", "  ", "feat/with space", True, 1, [], {}, "topic..foo",
+                                    "/topic", "foo.lock", "a//b", "a/.hidden", "a/", "bad.", "a@{1}", "ab:cd"])
+@pytest.mark.parametrize("side", ["head", "base"])
+def test_matching_missing_or_invalid_branch_names_hold(value, side):
+    bundle = copy.deepcopy(CLEAN)
+    owner, name, ref = ((bundle["run"], "branch", "headRefName") if side == "head"
+                        else (bundle, "integration_branch", "baseRefName"))
+    if value is _DELETE:
+        del owner[name], bundle["pr"][ref]
+    else:
+        owner[name] = bundle["pr"][ref] = value
+    result = report.evaluate(bundle)
+    assert result["verdict"] == "hold"
+    assert [item["id"] for item in result["blocking"]] == ["pr_open"]
 
 
 @pytest.mark.parametrize(("path", "value", "item"), FAILING)
@@ -200,7 +223,7 @@ def test_module_check_passes_with_core(tmp_path: Path):
 
 def test_plugin_json_declares_core_dependency():
     doc = json.loads((SHIP / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.0.0", ["factory"])
+    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.1", ["factory"])
 
 
 def test_skill_lint_passes():

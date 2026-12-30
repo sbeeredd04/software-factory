@@ -166,10 +166,11 @@ def test_a_pass_is_bound_to_the_lock_it_was_judged_by(cli, project: Path):
 def test_a_pass_from_before_the_notes_seals_as_it_did():
     """binding.check asks about the lock only where the pass names one."""
     from factory_cli import binding
+    from factory_cli.common import Context
     record = {"ticket": "t", "history": [
         {"event": "verdict", "detail": {"verdict": "pass", "binding": {"patch_id": "p", "diff_sha256": "d"}}},
         {"event": "frozen", "detail": {"lock": "x"}}]}
     assert binding.judged_by(record) == "x"
     with pytest.raises(Exception) as refused:  # past the lock, the patch is asked of git, which this record has none for
-        binding.check(PLUGIN, {**record, "base_sha": "0" * 40})
+        binding.check(Context(PLUGIN, PLUGIN), {**record, "base_sha": "0" * 40})
     assert getattr(refused.value, "code", "") != "unbound_verdict"

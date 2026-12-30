@@ -1,0 +1,48 @@
+{
+  "before": "exit 1",
+  "checks": [
+    {
+      "check": ".factory/tickets/handoff-ruling/examples/accept-ruling.py",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_ruling_evidence.py",
+      "detail": "base exit 1; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "change-test",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_ruling_delta.py",
+      "detail": "base exit 2; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "test",
+      "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py tests/test_assignment_continuity.py",
+      "detail": "scope fell back to the configured command (this runner cannot be aimed at files); ................... [100%]",
+      "result": "pass"
+    },
+    {
+      "check": "lint",
+      "command": "",
+      "detail": "no command is configured",
+      "result": "skipped"
+    }
+  ],
+  "improve": {
+    "active_lesson_count": 0,
+    "read_only": true,
+    "recommendations": [],
+    "repeated_check_count": 0,
+    "runs_examined": 0,
+    "skill": "/factory:improve"
+  },
+  "integrated": false,
+  "limits": [
+    "A later fork from a previously superseded entry suppresses the whole comparison. (plugins/factory/factory_cli/ruling_delta.py)",
+    "Only multiple surviving tips or pending tips automatically mark a root for review. (plugins/factory/factory_cli/ruling_delta.py)",
+    "The comparison needs local default state, an ancestral revision, logs up to 512 KiB and at most four seconds per Git command. (plugins/factory/factory_cli/ruling_delta.py)"
+  ],
+  "phase": "done",
+  "pushed": false,
+  "reviewer": "skipped",
+  "schema": 1,
+  "verdict": "pass"
+}

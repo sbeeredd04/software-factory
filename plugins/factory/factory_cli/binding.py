@@ -16,6 +16,7 @@ verified uncommitted and then committed unchanged has the same id. The binding i
 - `loose`: the untracked files in it, so that a reviewer's own test, which came later, can be told from the change;
 - `skipped`: untracked paths git cannot add (untracked.py), when there are any. They are in no
   patch; one that becomes readable later changes the diff, so `land` and `seal` refuse it;
+- `principles`: the active, proven definitions used by verify, independent of their proof dates and examples;
 - `lock`: the examples.lock in the tree at verify (tickets.lock_id), None for a ticket with no frozen examples.
 
 A run knows the lock it is judged by (judged_by): freeze, its undo, retire and the start of a run for a frozen ticket
@@ -37,7 +38,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from factory_cli import status_line, untracked
-from factory_cli.common import FactoryError
+from factory_cli.common import Context, FactoryError
 
 SKIPPED_SHOWN = 20
 FROZEN, UNFROZEN = "frozen", "unfrozen"  # the notes on a run that say which lock its examples have, or that it was taken off
@@ -117,7 +118,18 @@ def newer(project: Path, record: dict) -> list[str]:
     return sorted(set(untracked.split(project)[0]) - set(bound["loose"])) if "loose" in bound else []
 
 
-def check(project: Path, record: dict, head: str | None = None, less: Sequence[str] = ()) -> dict:
+def require_rules(ctx: Context, ticket: str, bound: dict) -> None:
+    """Check coverage against shared state, without running any project command."""
+    from factory_cli import principle_checks
+
+    current = principle_checks.definitions(principle_checks.show(ctx)["enforced"])
+    if bound.get("principles", {}) != current:
+        raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current principle checks. "
+                           f"Run factory verify {ticket} again")
+
+
+def check(ctx: Context, record: dict, head: str | None = None, less: Sequence[str] = (), *,
+          already_merged: bool = False) -> dict:
     """Refuse unless the patch at head (or the working tree, without the untracked files that less names) is the one the latest pass
     verified, by the examples the run is judged by now."""
     bound = latest(record)
@@ -128,10 +140,14 @@ def check(project: Path, record: dict, head: str | None = None, less: Sequence[s
     if "lock" in bound and judged_by(record) not in (None, bound["lock"]):
         raise FactoryError("unbound_verdict", f"the examples of '{ticket}' were frozen after its last pass, so that pass was "
                            f"not judged by them; run factory verify {ticket} again")
-    now = bind(project, str(record["base_sha"]), head, less)
+    if not already_merged:  # Recording a completed merge still requires the exact patch and lock.
+        require_rules(ctx, ticket, bound)
+    now = bind(ctx.project, str(record["base_sha"]), head, less)
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
         raise FactoryError("patch_changed", f"the patch changed after verify passed ({_difference(bound, now)}); "
                            f"run factory verify {ticket} on the change as it is now")
+    if bound.get("principles"):
+        now["principles"] = bound["principles"]
     return now
 
 

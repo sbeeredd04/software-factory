@@ -1,0 +1,23 @@
+"""Prepare miniature train cars for the museum yard."""
+
+
+def order(cars):
+    """Return a new list of cars by numeric car number, keeping ties in arrival order."""
+    return sorted(cars, key=lambda car: int(car["number"]))
+
+
+def _tag(car):
+    return f"{car['road']}-{car['number']}"
+
+
+def tags(cars):
+    """Read the printed road and number from each car in sequence."""
+    return [_tag(car) for car in cars]
+
+
+def groups(cars):
+    """Group printed tags by siding, keeping sidings and cars in arrival order."""
+    by_siding = {}
+    for car in cars:
+        by_siding.setdefault(car["siding"], []).append(_tag(car))
+    return by_siding

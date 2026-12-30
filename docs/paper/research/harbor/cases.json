@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "runs": {
+    "a": {
+      "release": 1,
+      "parent": null,
+      "guided": false
+    },
+    "b": {
+      "release": 1,
+      "parent": null,
+      "guided": true
+    },
+    "c": {
+      "release": 2,
+      "parent": "a",
+      "guided": true
+    },
+    "d": {
+      "release": 2,
+      "parent": "a",
+      "guided": false
+    },
+    "e": {
+      "release": 2,
+      "parent": "b",
+      "guided": false
+    },
+    "f": {
+      "release": 2,
+      "parent": "b",
+      "guided": true
+    }
+  }
+}

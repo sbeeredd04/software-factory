@@ -1,0 +1,39 @@
+{
+  "commits": [
+    {
+      "ns": 51286407292,
+      "snapshot": "43da900a16eeac8307b78bffb623639fa15388d20192d4f97c44d1ec4559baf7"
+    },
+    {
+      "ns": 80688359750,
+      "snapshot": "9d5635ebe2ede691f4c9751f39deabf3305eaa476ccdae895ab9f3678140052d"
+    },
+    {
+      "ns": 112373191250,
+      "snapshot": "9e4d8a353fd097465b38236ddc308d96a9cb1a60c5d1581aa835ed38d8e0d714"
+    },
+    {
+      "ns": 150625667667,
+      "snapshot": "c1a1e8a0592ee043032391e2e3dcff2857460a517aed4c2d3f73f836031819c2"
+    },
+    {
+      "ns": 170640258250,
+      "snapshot": "f44e97ae4808db8bc4566d40b5c78ee7b133eb97aa0e4904820d580947a90053"
+    },
+    {
+      "ns": 202872194458,
+      "snapshot": "9fd54801ad770445b1ee062bff4ad0963708bbd5d3cdd9d5e3e9c8474f4605bf"
+    },
+    {
+      "ns": 287932571667,
+      "snapshot": "45e8abd97cdd9cbfbd2a45b9e3d2da1a0f0d30f4a7d9310af9442ee0d254b273"
+    },
+    {
+      "ns": 304637183792,
+      "snapshot": "220d87303a0a7a8f37f1c0e496c2a5814956e5645d689c3be1d4757b908562a7"
+    }
+  ],
+  "max_gap_ns": 209117500,
+  "release_ns": 240165371500,
+  "schema": 1
+}

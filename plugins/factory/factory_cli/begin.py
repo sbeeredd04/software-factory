@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    config, intent, land_approve, preflight, profile, project, runs, seal, setup, setup_commit, status_line, tickets, unmerged,
+    config, intent, land_approve, preflight, profile, project, queue, runs, seal, setup, setup_commit, status_line, tickets, unmerged,
 )
 from factory_cli.common import Context, FactoryError, atomic_write
 
@@ -150,7 +150,11 @@ def _default_base(ctx: Context, ticket: str, requested: str | None) -> str:
     if before is None:
         return unmerged.newest(ctx, branch, head)
     apart = project.unattended(ctx) and land_approve.has_remote(ctx) and before["ticket"] not in after
-    return setup_commit.beyond(ctx, unmerged.start(ctx, before, apart), head)
+    base = setup_commit.beyond(ctx, unmerged.start(ctx, before, apart), head)
+    if (base != head and before["phase"] == "done" and unmerged.bound(before)[-1:] == [base]
+            and branch and not land_approve.has_remote(ctx) and not _branch_exists(ctx.project, f"factory/{ticket}")):
+        return queue.corrected_base(ctx, ticket, base, head)
+    return base
 
 
 def _refuse_carry(ctx: Context, ticket: str, to: str | None) -> None:
@@ -273,6 +277,7 @@ def _open(
         raise FactoryError("invalid_base", "--base-sha must be a hex commit")
     existing = runs.load(ctx, ticket)
     if existing is None:
+        queue.require_current(ctx, ticket)
         setup_commit.require(ctx)
     elif branch not in (None, existing["branch"]):
         raise FactoryError("invalid_branch", f"run '{ticket}' is on branch '{existing['branch']}'; --branch names the branch of "
@@ -281,6 +286,7 @@ def _open(
     was_on, head = _current_branch(ctx.project), _git(ctx.project, "rev-parse", "HEAD").stdout.strip()
     if existing is not None:
         _take_up(ctx, existing, session, ask)  # before the ticket is read: its file may be on the run's branch only
+        queue.require_current(ctx, ticket)
     kind = _kind(ctx, ticket)
     chosen, reason = infer_lane(ask, kind, lane, _ticket_text(ctx, ticket))
     created_ticket = kind is None and (existing is None or bool(ask.strip()))

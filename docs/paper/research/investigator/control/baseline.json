@@ -1,0 +1,22 @@
+{
+  "active_lesson_ids": [],
+  "read_only": true,
+  "recommendations": [
+    {
+      "check": "suite",
+      "investigation": "Compare the failing cases and later verdicts across these tickets. Did the same condition fail each time?"
+    }
+  ],
+  "repeated_checks": [
+    {
+      "check": "suite",
+      "run_count": 2,
+      "tickets": [
+        "b03",
+        "b08"
+      ]
+    }
+  ],
+  "runs_examined": 12,
+  "skill": "/factory:improve"
+}

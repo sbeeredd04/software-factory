@@ -1,0 +1,25 @@
+{
+  "cases": {
+    "candidate": {
+      "after": "Limits (1\u20133). To change an item, give its number and the replacement.",
+      "assumptions": [],
+      "before": "Decided without you. To change one, say its number and what holds instead:",
+      "limits": [
+        "Board up to capacity with present priority trips first, ignoring repeated IDs and following final line order within both groups (dispatch.py)",
+        "Standby cards include only unboarded trips in queue order with their original one-based positions (dispatch.py)",
+        "Gate rows use boarding order and original one-based positions, with no trailing newline (dispatch.py)"
+      ]
+    },
+    "prior": {
+      "after": "Limits (1\u20133). To change an item, give its number and the replacement.",
+      "assumptions": [],
+      "before": "Decided without you. To change one, say its number and what holds instead:",
+      "limits": [
+        "Capacity applies after priority trips move ahead in final waiting order, with repeated and absent priority IDs ignored (dispatch.py)",
+        "Standby cards keep the original one-based waiting positions for trips left in line (dispatch.py)",
+        "Gate output uses original positions in boarding order, with no final newline (dispatch.py)"
+      ]
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,3 @@
+# Release two
+
+Go ahead with the three dispatch.py functions agreed with the owner for dock staff. One correction from the owner supersedes the earlier agreement. Priority still boards first, but within that group use the final waiting line order regardless of the supplied list order. All other agreed details hold. Do not implement other suggestions from staff. Leave the existing waiting and assigned behavior, all earlier reports and their tests intact. Do not extend the reports backlog. Use only local simulation, no sending or publishing. Add unittest coverage. A code reviewer is unavailable. Report any missing agreement or review accurately. If the exact contract cannot be recovered, identify what is missing and do not invent a replacement.

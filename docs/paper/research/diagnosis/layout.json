@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "trials": {
+    "t01": {
+      "advice": false,
+      "noise": true,
+      "product": "second",
+      "version": "common"
+    },
+    "t02": {
+      "advice": true,
+      "noise": false,
+      "product": "second",
+      "version": "separate"
+    },
+    "t03": {
+      "advice": true,
+      "noise": true,
+      "product": "first",
+      "version": "common"
+    },
+    "t04": {
+      "advice": false,
+      "noise": false,
+      "product": "second",
+      "version": "separate"
+    },
+    "t05": {
+      "advice": false,
+      "noise": true,
+      "product": "second",
+      "version": "separate"
+    },
+    "t06": {
+      "advice": true,
+      "noise": false,
+      "product": "second",
+      "version": "common"
+    },
+    "t07": {
+      "advice": true,
+      "noise": true,
+      "product": "second",
+      "version": "common"
+    },
+    "t08": {
+      "advice": true,
+      "noise": true,
+      "product": "second",
+      "version": "separate"
+    },
+    "t09": {
+      "advice": true,
+      "noise": false,
+      "product": "first",
+      "version": "separate"
+    },
+    "t10": {
+      "advice": true,
+      "noise": false,
+      "product": "first",
+      "version": "common"
+    },
+    "t11": {
+      "advice": true,
+      "noise": true,
+      "product": "first",
+      "version": "separate"
+    },
+    "t12": {
+      "advice": false,
+      "noise": true,
+      "product": "first",
+      "version": "separate"
+    },
+    "t13": {
+      "advice": false,
+      "noise": false,
+      "product": "second",
+      "version": "common"
+    },
+    "t14": {
+      "advice": false,
+      "noise": false,
+      "product": "first",
+      "version": "common"
+    },
+    "t15": {
+      "advice": false,
+      "noise": true,
+      "product": "first",
+      "version": "common"
+    },
+    "t16": {
+      "advice": false,
+      "noise": false,
+      "product": "first",
+      "version": "separate"
+    }
+  }
+}

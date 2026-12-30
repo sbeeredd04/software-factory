@@ -11,18 +11,23 @@ Numbered, in this shape:
    Why it helps: <one line>
 ```
 
-Question: "Apply which of these: 1, 2, 3, all or none?" Unattended -> apply none: list the
-proposals in the report and stop.
+When unattended, list proposals and stop. Otherwise ask which numbered local principles
+or checks to apply. Describe any settings, permissions and commits the change requires.
+Ask separately about trials and publication. Keep their scopes distinct.
 
-Pick the lightest kind that stops the repeat:
-- Habit to keep -> **principle**: one-sentence project rule that would have prevented it.
-- Mistake a command always catches -> **check**: test or lint command the verifier runs.
-- Factory gap (misleading skill step, kernel refusal with no way forward) -> **factory
-  change**: skill or kernel fix, filed as an issue.
+- **Principle.** A project rule the director agrees should hold next time.
+- **Check.** A test or lint command that reliably catches the mistake.
+- **Trial.** A proposed change to a skill, design workflow or host capability. Follow
+  `trial.md`. Include scope, contrary evidence, the outcome to measure, protected cases
+  and how to reverse it. Permission covers the comparison alone.
+- **Factory change.** A reproducible defect or a change approved after a trial.
+  Draft an upstream issue for review.
 
 ## Apply
 
 Write every text yourself in one line, with no quotes, backticks or `$`.
+Use `--supersedes` only for active lessons the approved change resolves. Omit the flag
+when the evidence consists solely of ticket IDs.
 
 ### principle
 
@@ -31,9 +36,16 @@ then `factory intent render`.
 
 ### check
 
-- Existing command: `factory config set-checks` replaces each passed flag's whole list; pass
-  every command read in gather plus the new one, e.g.
-  `factory config set-checks --lint "<existing 1>" --lint "<new command>"`. Then
+- For a new command, read `factory config get checks.test` and
+  `factory config get checks.lint` before proposing it and again immediately
+  before applying it. Stop on an unreadable list or changed scope. Reconcile
+  any drift with the director. Skip a command already present.
+  `factory config set-checks` replaces each supplied list. Keep the other flag
+  absent and preserve every existing entry in order, appending only the
+  approved command. For a single existing lint command this means
+  `factory config set-checks --lint "<existing 1>" --lint "<new command>"`.
+  Read both lists again and inspect the diff. Stop before setup if any
+  unrelated change or lost entry appears. Otherwise run
   `factory setup --commit`, which allows the command in the project's settings and commits both files: without it the next
   `factory begin` stops at `unhealthy`. Then
   `factory intent append --type decision --source developer --supersedes <lesson ids> --text "Added check <command>: <the repeat it stops>."`
@@ -45,11 +57,11 @@ then `factory intent render`.
 
 1. Repository: `extraKnownMarketplaces.software-factory.source.repo` (`owner/name`) in
    `.claude/settings.json`; missing -> ask the director for it as your one question.
-2. `gh repo view --json nameWithOwner` shows this project is that repository and
-   `factory-bugs:report` is installed -> use it for a bug. Else search first:
+2. Check the destination and search for an open issue first.
    `gh issue list --repo <owner/name> --search '<three plain words>' --state open`.
-3. No match -> file it, body via quoted heredoc, free of secrets, home paths and project
-   code the director did not approve sharing:
+3. If there is no match, show the director the destination, title and body. Exclude
+   secrets, private paths and project code. Publish only after explicit approval of
+   this exact message and destination. Otherwise keep the draft local.
 
    ```text
    gh issue create --repo <owner/name> --title "<kind>: <short title>" --body-file - <<'FACTORY_IMPROVE_BODY'
@@ -57,5 +69,6 @@ then `factory intent render`.
    FACTORY_IMPROVE_BODY
    ```
 
-4. `factory intent append --type note --source developer --supersedes <lesson ids> --text "Filed factory issue <url>: <title>."`
-   and `factory intent render`.
+4. Record an approved filing with
+   `factory intent append --type note --source developer --text "Filed factory issue <url>."`
+   and `factory intent render`. Keep unresolved lessons active.

@@ -1,0 +1,14 @@
+{
+  "commits": [
+    {
+      "ns": 105450074542,
+      "snapshot": "771bb71dee148bbb7352233a460d3ace403505124dd5ede81468c8f04b20d0d7"
+    },
+    {
+      "ns": 157908114250,
+      "snapshot": "16ab2f7e92959b593d4cfa9ef56f464b5239002e7052adca1ce1154b6e8a7177"
+    }
+  ],
+  "max_gap_ns": 235872125,
+  "schema": 1
+}

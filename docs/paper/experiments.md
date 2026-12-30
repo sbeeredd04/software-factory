@@ -1,6 +1,6 @@
 # Register of experiments
 
-Every experiment of the [paper](README.md) that had a prediction or a bar written down first, with what came out. The numbers are ours. The scripts, rows and full
+Every experiment of the [paper](intent-study.md) that had a prediction or a bar written down first, with what came out. The numbers are ours. The scripts, rows and full
 write-ups of H7 to H45 are on the research branch `feat/factory-lab-losses` under `docs/research/factory-v2/lab/experiments/`. The results of H45n and everything of H46
 and later are not public yet.
 
@@ -31,6 +31,8 @@ Only the five marked `P` meet the usual meaning of *pre-registered*.
 | H38b | Does a sweep of the consequences repair that? | 11 of 11 on that task; on the other one 7 of 12 runs right against 9 before | held on one task | S |
 | H39 | Four stacks on six held-out vague tasks | 15, 15, 14, 15 of 36 | open | S |
 | H40 | The same with nobody to answer | 9 of 36 in every arm as graded, 10 to 12 without the two broken tests | refuted | S |
+
+H39 includes two attempts marked valid for which no task verdict was saved. The original scorer counted both as misses. Section 8.2 of the [paper](intent-study.md) gives the arms and the difference between the totals here and the selected tasks.
 
 Two hidden tests of the set behind H39 and H40 could not pass for any patch. The rows give the results as graded, where nothing else is said. In H21 to H30 a script played the
 person, by matching keywords. H31 found that it misses a quarter to a third of the questions; for H29 we checked that the order of the arms stands.

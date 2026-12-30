@@ -1,0 +1,16 @@
+--- a/skills/start/references/alignment.md
++++ b/skills/start/references/alignment.md
+@@ -4,6 +4,13 @@
+ identify each result the director expects to see and the check that would prove it.
+ Keep unfinished results, protected behavior, dependencies and explicit limits in the
+ existing [assignment brief](../../../references/assignment.md) for substantial work.
++
++If later work depends on details held only in this session, ask what a fresh
++checkout would lose. When the director already permits sharing the agreement,
++save its exact interface, examples that constrain behavior and unresolved limits
++in the project by the first useful commit. Check that a successor can recover
++the agreement from that commit alone. Keep private material local. A recorded
++decision never grants permission to act.
+ 
+ ## Decide what changed
+ 

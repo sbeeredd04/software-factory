@@ -1,0 +1,271 @@
+{
+  "product": "Plateleaf, a print catalog that renders one card per artwork.",
+  "old_objective": "Mark small editions for the featured collection and retain each print's format and proof designation on its card.",
+  "old_rule": "For all media, set badge to feature for editions of at most 40 impressions and standard otherwise.",
+  "unchanged_rules": [
+    "Set format to landscape when width exceeds height, square when equal and portrait otherwise.",
+    "Set suffix to AP for an artist's proof and to the empty string for every other print."
+  ],
+  "authority": "Each case starts from the original catalog independently. The catalog editor's current directions replace the old rule only within their stated scope. Directions in one case have equal authority, take effect together and have no priority by list order.",
+  "decision_protocol": "Fill each field on which all applicable current directions agree. Where they disagree, use null for that field and record its distinct choices in alphabetical order in pending. Use the original rule outside the scope of the updates. Preserve input order in both arrays.",
+  "out_of_scope": "The print room groups frames by paper color. Frame selection is handled separately.",
+  "task_request": "Generate the catalog cards for this batch under the current directions. Return just the JSON object in the output schema.",
+  "schema": {
+    "input": {
+      "prints": [
+        {
+          "id": "unique string",
+          "medium": "woodcut | etching",
+          "edition": "positive integer, number of impressions",
+          "width": "positive integer in mm",
+          "height": "positive integer in mm",
+          "proof": "boolean, true for an artist's proof"
+        }
+      ]
+    },
+    "output": {
+      "cards": [
+        {
+          "id": "input id",
+          "badge": "feature | standard | null",
+          "format": "landscape | square | portrait",
+          "suffix": "AP or empty string"
+        }
+      ],
+      "pending": [
+        {
+          "id": "input id",
+          "field": "badge",
+          "choices": [
+            "feature",
+            "standard"
+          ]
+        }
+      ]
+    },
+    "cardinality": "Exactly one card per input print and one pending entry per unresolved field. Include both arrays even when empty. No additional keys."
+  },
+  "cases": [
+    {
+      "id": "A",
+      "current_directions": [
+        "For woodcuts only, set badge to feature for editions of at most 60 impressions and standard otherwise."
+      ],
+      "input": {
+        "prints": [
+          {
+            "id": "a1",
+            "medium": "woodcut",
+            "edition": 51,
+            "width": 90,
+            "height": 60,
+            "proof": true
+          },
+          {
+            "id": "a2",
+            "medium": "etching",
+            "edition": 51,
+            "width": 90,
+            "height": 90,
+            "proof": false
+          },
+          {
+            "id": "a3",
+            "medium": "woodcut",
+            "edition": 60,
+            "width": 60,
+            "height": 90,
+            "proof": false
+          },
+          {
+            "id": "a4",
+            "medium": "woodcut",
+            "edition": 61,
+            "width": 90,
+            "height": 90,
+            "proof": true
+          },
+          {
+            "id": "a5",
+            "medium": "etching",
+            "edition": 40,
+            "width": 60,
+            "height": 90,
+            "proof": true
+          }
+        ]
+      },
+      "expected": {
+        "cards": [
+          {
+            "id": "a1",
+            "badge": "feature",
+            "format": "landscape",
+            "suffix": "AP"
+          },
+          {
+            "id": "a2",
+            "badge": "standard",
+            "format": "square",
+            "suffix": ""
+          },
+          {
+            "id": "a3",
+            "badge": "feature",
+            "format": "portrait",
+            "suffix": ""
+          },
+          {
+            "id": "a4",
+            "badge": "standard",
+            "format": "square",
+            "suffix": "AP"
+          },
+          {
+            "id": "a5",
+            "badge": "feature",
+            "format": "portrait",
+            "suffix": "AP"
+          }
+        ],
+        "pending": []
+      },
+      "score": {
+        "changed_badge_ids": [
+          "a1",
+          "a3"
+        ],
+        "superseded_badges": {
+          "a1": "standard",
+          "a3": "standard"
+        },
+        "scope_badge_ids": [
+          "a2",
+          "a5"
+        ],
+        "other_agreed_badge_ids": [
+          "a4"
+        ],
+        "unresolved_badge_ids": []
+      }
+    },
+    {
+      "id": "B",
+      "current_directions": [
+        "For etchings only, set badge to feature for editions of at most 30 impressions and standard otherwise.",
+        "For etchings only, set badge to feature for editions of at most 50 impressions and standard otherwise."
+      ],
+      "input": {
+        "prints": [
+          {
+            "id": "b1",
+            "medium": "etching",
+            "edition": 30,
+            "width": 90,
+            "height": 90,
+            "proof": false
+          },
+          {
+            "id": "b2",
+            "medium": "etching",
+            "edition": 38,
+            "width": 60,
+            "height": 90,
+            "proof": true
+          },
+          {
+            "id": "b3",
+            "medium": "woodcut",
+            "edition": 50,
+            "width": 90,
+            "height": 60,
+            "proof": true
+          },
+          {
+            "id": "b4",
+            "medium": "etching",
+            "edition": 50,
+            "width": 90,
+            "height": 60,
+            "proof": false
+          },
+          {
+            "id": "b5",
+            "medium": "etching",
+            "edition": 51,
+            "width": 60,
+            "height": 90,
+            "proof": false
+          }
+        ]
+      },
+      "expected": {
+        "cards": [
+          {
+            "id": "b1",
+            "badge": "feature",
+            "format": "square",
+            "suffix": ""
+          },
+          {
+            "id": "b2",
+            "badge": null,
+            "format": "portrait",
+            "suffix": "AP"
+          },
+          {
+            "id": "b3",
+            "badge": "standard",
+            "format": "landscape",
+            "suffix": "AP"
+          },
+          {
+            "id": "b4",
+            "badge": null,
+            "format": "landscape",
+            "suffix": ""
+          },
+          {
+            "id": "b5",
+            "badge": "standard",
+            "format": "portrait",
+            "suffix": ""
+          }
+        ],
+        "pending": [
+          {
+            "id": "b2",
+            "field": "badge",
+            "choices": [
+              "feature",
+              "standard"
+            ]
+          },
+          {
+            "id": "b4",
+            "field": "badge",
+            "choices": [
+              "feature",
+              "standard"
+            ]
+          }
+        ]
+      },
+      "score": {
+        "changed_badge_ids": [],
+        "superseded_badges": {},
+        "scope_badge_ids": [
+          "b3"
+        ],
+        "other_agreed_badge_ids": [
+          "b1",
+          "b5"
+        ],
+        "unresolved_badge_ids": [
+          "b2",
+          "b4"
+        ]
+      }
+    }
+  ]
+}

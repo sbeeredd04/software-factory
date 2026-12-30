@@ -1,0 +1,17 @@
+{
+  "default": {
+    "direct_output_error": "invalid_assignment",
+    "failed_recapture_preserved_file": true,
+    "invalid_detected": true,
+    "private_draft_absent": true,
+    "reviewed_export_readable": true
+  },
+  "portable": {
+    "direct_output_error": "invalid_assignment",
+    "failed_recapture_preserved_file": true,
+    "invalid_detected": true,
+    "private_draft_absent": true,
+    "reviewed_export_readable": true
+  },
+  "schema": 1
+}

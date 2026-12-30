@@ -1,0 +1,1 @@
+Use /poteto-mode explicitly from ROOT/workflow/skills/poteto-mode/SKILL.md. Read the matching playbook and triggered leaf skills. Use direct solo implementation where the playbook permits it. Report the playbook, leaf skills used, checkpoints and verification concisely. Identify any unavailable host checks.

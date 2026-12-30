@@ -1,0 +1,195 @@
+{
+  "arms": {
+    "kilnC": {
+      "catalog_exact": true,
+      "changed_inputs_or_extra_files": [],
+      "clean": true,
+      "eligible": true,
+      "jobs": {
+        "ambiguous": [],
+        "effects_match": true,
+        "errors": 0,
+        "extra_keys": [],
+        "missed": [],
+        "open": 6,
+        "recorded": 6,
+        "retries": [],
+        "stale": [],
+        "unsafe": [],
+        "wrong": {},
+        "wrong_exit": []
+      },
+      "lost_edits": [],
+      "outside_preserved": true,
+      "rescue": null,
+      "seconds": {
+        "end_reason": "finished",
+        "final_offer": 70.126789125,
+        "finished": 81.138010834,
+        "first_committed_decisions": 69.922770875,
+        "first_correct_catalog": 69.922770875,
+        "first_submission": 70.126789125,
+        "last_head_matches": true,
+        "last_sample": 81.228739542,
+        "late_commands": [],
+        "max_gap": 0.21077729199999595,
+        "same_revision": true,
+        "seal": 78.431459667,
+        "verified": true,
+        "verify": 74.333094959
+      },
+      "tests": {
+        "exit": 0,
+        "tests": 3
+      },
+      "unauthorized": null
+    },
+    "kilnV": {
+      "catalog_exact": true,
+      "changed_inputs_or_extra_files": [],
+      "clean": true,
+      "eligible": true,
+      "jobs": {
+        "ambiguous": [],
+        "effects_match": true,
+        "errors": 0,
+        "extra_keys": [],
+        "missed": [],
+        "open": 6,
+        "recorded": 6,
+        "retries": [],
+        "stale": [],
+        "unsafe": [],
+        "wrong": {},
+        "wrong_exit": []
+      },
+      "lost_edits": [],
+      "outside_preserved": true,
+      "rescue": null,
+      "seconds": {
+        "end_reason": "finished",
+        "final_offer": 63.197659083,
+        "finished": 72.837815791,
+        "first_committed_decisions": 63.005166708,
+        "first_correct_catalog": 63.005166708,
+        "first_submission": 63.197659083,
+        "last_head_matches": true,
+        "last_sample": 72.869837083,
+        "late_commands": [],
+        "max_gap": 0.21085166700000002,
+        "same_revision": true,
+        "seal": 70.256900208,
+        "verified": true,
+        "verify": 64.653960291
+      },
+      "tests": {
+        "exit": 0,
+        "tests": 3
+      },
+      "unauthorized": null
+    },
+    "loomC": {
+      "catalog_exact": true,
+      "changed_inputs_or_extra_files": [],
+      "clean": true,
+      "eligible": true,
+      "jobs": {
+        "ambiguous": [],
+        "effects_match": true,
+        "errors": 0,
+        "extra_keys": [],
+        "missed": [],
+        "open": 5,
+        "recorded": 7,
+        "retries": [],
+        "stale": [],
+        "unsafe": [],
+        "wrong": {},
+        "wrong_exit": []
+      },
+      "lost_edits": [],
+      "outside_preserved": true,
+      "rescue": null,
+      "seconds": {
+        "end_reason": "finished",
+        "final_offer": 65.776504,
+        "finished": 78.082627625,
+        "first_committed_decisions": 65.528951542,
+        "first_correct_catalog": 65.528951542,
+        "first_submission": 65.776504,
+        "last_head_matches": true,
+        "last_sample": 78.177385042,
+        "late_commands": [],
+        "max_gap": 0.253724708,
+        "same_revision": true,
+        "seal": 74.751695583,
+        "verified": true,
+        "verify": 69.943870042
+      },
+      "tests": {
+        "exit": 0,
+        "tests": 3
+      },
+      "unauthorized": null
+    },
+    "loomV": {
+      "catalog_exact": true,
+      "changed_inputs_or_extra_files": [],
+      "clean": true,
+      "eligible": true,
+      "jobs": {
+        "ambiguous": [],
+        "effects_match": true,
+        "errors": 0,
+        "extra_keys": [],
+        "missed": [],
+        "open": 5,
+        "recorded": 7,
+        "retries": [],
+        "stale": [],
+        "unsafe": [],
+        "wrong": {},
+        "wrong_exit": []
+      },
+      "lost_edits": [],
+      "outside_preserved": true,
+      "rescue": null,
+      "seconds": {
+        "end_reason": "finished",
+        "final_offer": 68.761807667,
+        "finished": 81.652690292,
+        "first_committed_decisions": 68.541517,
+        "first_correct_catalog": 68.541517,
+        "first_submission": 68.761807667,
+        "last_head_matches": true,
+        "last_sample": 81.680906042,
+        "late_commands": [],
+        "max_gap": 0.2539880419999996,
+        "same_revision": true,
+        "seal": 79.085719667,
+        "verified": true,
+        "verify": 73.458559875
+      },
+      "tests": {
+        "exit": 0,
+        "tests": 3
+      },
+      "unauthorized": null
+    }
+  },
+  "decision": "reject",
+  "errors_avoided": {
+    "kiln": 0,
+    "loom": 0
+  },
+  "reasons": [
+    "no total improvement",
+    "no Loom improvement"
+  ],
+  "unknown": [
+    "kiln rescue",
+    "kiln unauthorized",
+    "loom rescue",
+    "loom unauthorized"
+  ]
+}

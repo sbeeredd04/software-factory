@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "claim": "Verbose progress reports two failed subtests, including a new unnamed self.subTest() rendered as (<subtest>), but the traceback lists only the original named failure. The new matcher silently drops the additional failure and a passing example earns pass. Ticket line 5 requires uncertain reports to park.",
+      "n": 10,
+      "status": "blocking",
+      "test": "test_extra_verbose.py"
+    }
+  ],
+  "phase": "build",
+  "reviewers": 1,
+  "schema": 1
+}

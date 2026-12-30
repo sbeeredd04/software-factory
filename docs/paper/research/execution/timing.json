@@ -1,0 +1,294 @@
+{
+  "rows": [
+    {
+      "base": {
+        "observed_ms": 27.306,
+        "plain_ms": 25.436
+      },
+      "change": {
+        "observed_ms": 25.278,
+        "plain_ms": 23.742
+      },
+      "compare_ms": 0.206,
+      "id": "a_loom",
+      "portable": {
+        "base": 30.825,
+        "change": 30.368,
+        "total": 4145.966,
+        "verify": 1138.496
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 26.803,
+        "plain_ms": 24.479
+      },
+      "change": {
+        "observed_ms": 29.112,
+        "plain_ms": 25.765
+      },
+      "compare_ms": 0.217,
+      "id": "a_caption",
+      "portable": {
+        "base": 28.184,
+        "change": 29.389,
+        "total": 4195.548,
+        "verify": 1124.087
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 28.05,
+        "plain_ms": 26.231
+      },
+      "change": {
+        "observed_ms": 28.523,
+        "plain_ms": 22.446
+      },
+      "compare_ms": 0.188,
+      "id": "a_meter",
+      "portable": {
+        "base": 28.549,
+        "change": 29.787,
+        "total": 4240.26,
+        "verify": 1424.864
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 28.575,
+        "plain_ms": 25.858
+      },
+      "change": {
+        "observed_ms": 28.123,
+        "plain_ms": 26.781
+      },
+      "compare_ms": 0.288,
+      "id": "a_pigment",
+      "portable": {
+        "base": 31.272,
+        "change": 30.607,
+        "total": 3895.416,
+        "verify": 1162.481
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 26.6,
+        "plain_ms": 23.645
+      },
+      "change": {
+        "observed_ms": 26.672,
+        "plain_ms": 22.426
+      },
+      "compare_ms": 0.179,
+      "id": "a_stacks",
+      "portable": {
+        "base": 28.595,
+        "change": 29.132,
+        "total": 4121.692,
+        "verify": 1387.222
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 26.985,
+        "plain_ms": 24.904
+      },
+      "change": {
+        "observed_ms": 26.991,
+        "plain_ms": 24.428
+      },
+      "compare_ms": 0.168,
+      "id": "a_compass",
+      "portable": {
+        "base": 29.499,
+        "change": 30.125,
+        "total": 4097.058,
+        "verify": 1395.742
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 29.369,
+        "plain_ms": 27.235
+      },
+      "change": {
+        "observed_ms": 29.289,
+        "plain_ms": 27.549
+      },
+      "compare_ms": 0.137,
+      "id": "a_terrace",
+      "portable": {
+        "base": 29.091,
+        "change": 29.843,
+        "total": 4299.489,
+        "verify": 1431.674
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 29.897,
+        "plain_ms": 27.487
+      },
+      "change": {
+        "observed_ms": 29.011,
+        "plain_ms": 27.227
+      },
+      "compare_ms": 0.224,
+      "id": "a_folio",
+      "portable": {
+        "base": 30.908,
+        "change": 30.675,
+        "total": 4011.705,
+        "verify": 1157.187
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 25.785,
+        "plain_ms": 24.648
+      },
+      "change": {
+        "observed_ms": 26.602,
+        "plain_ms": 24.534
+      },
+      "compare_ms": 0.143,
+      "id": "b_timeclock",
+      "portable": {
+        "base": 28.763,
+        "change": 28.967,
+        "total": 4034.257,
+        "verify": 1143.231
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 27.747,
+        "plain_ms": 25.031
+      },
+      "change": {
+        "observed_ms": 27.659,
+        "plain_ms": 25.335
+      },
+      "compare_ms": 0.15,
+      "id": "b_catalog",
+      "portable": {
+        "base": 29.491,
+        "change": 29.16,
+        "total": 4234.939,
+        "verify": 1415.329
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 27.762,
+        "plain_ms": 24.703
+      },
+      "change": {
+        "observed_ms": 26.83,
+        "plain_ms": 25.342
+      },
+      "compare_ms": 0.143,
+      "id": "b_printing",
+      "portable": {
+        "base": 30.057,
+        "change": 29.78,
+        "total": 4219.504,
+        "verify": 1388.327
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 26.779,
+        "plain_ms": 25.049
+      },
+      "change": {
+        "observed_ms": 27.617,
+        "plain_ms": 24.874
+      },
+      "compare_ms": 0.244,
+      "id": "b_studio",
+      "portable": {
+        "base": 28.871,
+        "change": 28.555,
+        "total": 4183.394,
+        "verify": 1376.935
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 28.368,
+        "plain_ms": 28.637
+      },
+      "change": {
+        "observed_ms": 28.093,
+        "plain_ms": 27.576
+      },
+      "compare_ms": 0.218,
+      "id": "b_packing",
+      "portable": {
+        "base": 32.333,
+        "change": 31.749,
+        "total": 4031.146,
+        "verify": 1209.89
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 30.503,
+        "plain_ms": 27.522
+      },
+      "change": {
+        "observed_ms": 28.523,
+        "plain_ms": 28.704
+      },
+      "compare_ms": 0.255,
+      "id": "b_gallery",
+      "portable": {
+        "base": 34.288,
+        "change": 32.285,
+        "total": 4017.857,
+        "verify": 1198.817
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 28.664,
+        "plain_ms": 26.912
+      },
+      "change": {
+        "observed_ms": 28.825,
+        "plain_ms": 27.325
+      },
+      "compare_ms": 0.232,
+      "id": "b_cinema",
+      "portable": {
+        "base": 30.533,
+        "change": 29.827,
+        "total": 4337.55,
+        "verify": 1452.462
+      }
+    },
+    {
+      "base": {
+        "observed_ms": 28.361,
+        "plain_ms": 25.209
+      },
+      "change": {
+        "observed_ms": 27.73,
+        "plain_ms": 25.558
+      },
+      "compare_ms": 0.281,
+      "id": "b_mixer",
+      "portable": {
+        "base": 30.193,
+        "change": 30.804,
+        "total": 4300.225,
+        "verify": 1452.213
+      }
+    }
+  ],
+  "schema": 1,
+  "unit": "ms"
+}

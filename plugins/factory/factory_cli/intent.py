@@ -13,7 +13,7 @@ import argparse
 import json
 import subprocess
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import IO, Any
 
@@ -109,6 +109,21 @@ def _lock(handle: IO[str]) -> None:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
 
 
+@contextmanager
+def rule_lock(ctx: Context) -> Iterator[None]:
+    """Serialize rule publication with the final local merge commit. A Git hook cannot wait on its own parent."""
+    path = ctx.state / "cache" / "principles.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        if fcntl is not None:
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise FactoryError("principles_busy", "a rule update or local merge is in progress. "
+                                   "Retry this command when it finishes") from exc
+        yield
+
+
 def _behind(existing: str, entries: list[dict]) -> str:
     """The lines that add these entries to a log with this text."""
     prefix = "\n" if existing and not existing.endswith("\n") else ""
@@ -124,7 +139,9 @@ def append(
     olds = list(dict.fromkeys(supersedes or []))
     path = log_path(ctx)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+", encoding="utf-8") as handle:
+    # A new entry has no proven check. Only a supersession can retire one.
+    guard = rule_lock(ctx) if olds else nullcontext()
+    with guard, path.open("a+", encoding="utf-8") as handle:
         _lock(handle)
         handle.seek(0)
         existing = handle.read()

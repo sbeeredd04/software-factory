@@ -30,12 +30,13 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import re
+import shlex
 import subprocess
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import claims, config, next as next_mod, next_step, project, queue, runs, trailers, untracked
+from factory_cli import claims, config, focus, next as next_mod, next_step, project, queue, runs, trailers, untracked
 from factory_cli.common import Context, FactoryError, changes, read_json, worktrees, write_json
 
 ACTIVE = ("build", "verify", "integrate")
@@ -112,7 +113,7 @@ def _host_owns(ctx: Context, record: dict, host: str) -> bool:
 
 
 def _queue_work(ctx: Context) -> str | None:
-    folder = ctx.project / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
+    folder = (ctx.home or ctx.project) / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
     if not folder.is_dir():
         return None
     new = [item["id"] for item, verdict in queue.pull(ctx)["items"] if verdict["class"] == "workable"]
@@ -134,6 +135,18 @@ def reason(ctx: Context, event: dict) -> str | None:
     host = str(event.get("session_id") or "")
     held = owned(ctx, host, event.get("cwd"))
     alone = project.unattended(ctx, host)
+    target = focus.read(ctx, host)
+    if target and held:
+        allowed = next_mod.focused_tickets(ctx, target)
+        other = [r for r in held if r["ticket"] not in allowed and r["phase"] in ACTIVE and not next_step.waits(ctx, r)]
+        held = [r for r in held if allowed.get(r["ticket"]) == []]
+        if other and not any(r["phase"] in ACTIVE for r in held):
+            return (f"Run {other[0]['ticket']} still has work outside goal {target}. Preserve it for handoff. "
+                    "Report the open claim and any required review. Do not begin more work on that ticket.")
+    if target and alone and not held:
+        # A parked or completed assignment must not restart on an unrelated queue item
+        # or a question in the report. Existing claims still take the safety path below.
+        return _focused_next(ctx, host, target)
     if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
         low = [r for r in held if r.get("tier", "low") != "high"]
         if held and not low:
@@ -155,7 +168,8 @@ def reason(ctx: Context, event: dict) -> str | None:
         at = where(ctx, run, event.get("cwd"))
         park = (f" Or park it: `factory ask --ticket {run['ticket']} --session {next_step.name(at, run, host, host)} --action ... "
                 "--cost ... --risk ... --default ... --yes-no ...` records the park.") if next_step.parks(run) else ""
-        return f"Run {run['ticket']} is claimed and in {run['phase']}; next: {next_step.step(at, run, host, host)}.{park}"
+        return (f"Run {run['ticket']} is claimed and in {run['phase']}; next: {next_step.step(at, run, host, host)}.{park}"
+                + runs.job_note(run))
     if active:  # held only by working in the lane, and not marked: a person's session, at most once a turn
         if event.get("stop_hook_active"):
             return None
@@ -165,12 +179,25 @@ def reason(ctx: Context, event: dict) -> str | None:
                 "leave the lane to it.")
     if not alone:
         return None
+    if target:
+        return _focused_next(ctx, host, target)
     picked = next_mod.pick(ctx)
     if picked["ticket"]:
         return f"Unattended and ticket {picked['ticket']} is workable: run factory next --session <session> and work it."
     fresh = _queue_work(ctx)
     if fresh:
         return f"Unattended and the queue has a new workable ticket ({fresh}): run factory queue sync, then factory next."
+    return None
+
+
+def _focused_next(ctx: Context, host: str, target: str) -> str | None:
+    # A session can claim a prerequisite under a separate worker label. Keep the
+    # label on the command we suggest, exactly as the claim check requires.
+    for label in dict.fromkeys([host, *claims.labels(runs.runs_dir(ctx), host).values()]):
+        picked = next_mod.pick(ctx, label, target)
+        if picked["ticket"]:
+            return (f"Unattended goal {target}: ticket {picked['ticket']} is workable. "
+                    f"Run factory next --ticket {target} --session {shlex.quote(label)}.")
     return None
 
 
@@ -203,13 +230,25 @@ def fingerprint(ctx: Context, host: str, cwd: str | None = None) -> str:
     queue state and the main checkout."""
     digest = hashlib.sha256()
     mine = owned(ctx, host, cwd)
-    for record in mine:
-        _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
+    target = focus.read(ctx, host)
+    if target:
+        chain = next_mod.focused_tickets(ctx, target)
+        digest.update(target.encode())
+        mine = [record for record in mine if record["ticket"] in chain]
+        for ticket, blockers in sorted(chain.items()):
+            digest.update(repr((ticket, blockers)).encode())
+            _stat(digest, runs.runs_dir(ctx) / f"{ticket}.json")
+            _stat(digest, ctx.state / "tickets" / ticket / "ticket.md")
+            _stat(digest, ctx.state / "tickets" / ticket / "examples.lock")
+    else:
+        for record in mine:
+            _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
     trees = _worktrees(ctx, {str(r["branch"]) for r in mine if r.get("branch")})
     if project.unattended(ctx, host):
         trees.append(ctx.project)
-        for path in sorted((ctx.state / "queue").glob("*.json")):
-            _stat(digest, path)
+        if not target:
+            for path in sorted((ctx.state / "queue").glob("*.json")):
+                _stat(digest, path)
     for where in sorted(set(trees)):
         _tree_state(digest, where)
     return digest.hexdigest()

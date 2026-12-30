@@ -78,6 +78,17 @@ def check_lock(lock: Any) -> dict:
     return _item("examples_lock", True, "examples match examples.lock", fix)
 
 
+def _matches_branch(expected: Any, observed: Any) -> bool:
+    """Check the structure of the supplied branch names without resolving a ref."""
+    if not isinstance(expected, str) or not expected or expected != observed:
+        return False
+    if expected.startswith("-") or expected.endswith(".") or ".." in expected or "@{" in expected:
+        return False
+    if any(not part or part.startswith(".") or part.endswith(".lock") for part in expected.split("/")):
+        return False
+    return not any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "~^:?*[\\" for c in expected)
+
+
 def check_pr(pr: Any, run: Any, integration: Any) -> dict:
     fix = (f"Open a ready (not draft) pull request from the run's branch into {integration}; "
            "the factory loop's integrate step does this.")
@@ -85,14 +96,16 @@ def check_pr(pr: Any, run: Any, integration: Any) -> dict:
         return _item("pr_open", False, "no pull request found", fix)
     branch = run.get("branch") if isinstance(run, dict) else None
     problems = []
+    if type(pr.get("number")) is not int or pr["number"] <= 0:
+        problems.append("missing or invalid pull request number")
     if pr.get("state") != "OPEN":
         problems.append(f"state {pr.get('state')}")
     if pr.get("isDraft") is not False:
         problems.append("draft or unknown draft state")
-    if not isinstance(integration, str) or pr.get("baseRefName") != integration:
-        problems.append(f"base {pr.get('baseRefName')} is not {integration}")
-    if pr.get("headRefName") != branch:
-        problems.append(f"head {pr.get('headRefName')} is not the run branch {branch}")
+    if not _matches_branch(integration, pr.get("baseRefName")):
+        problems.append("missing, invalid or mismatched integration branch")
+    if not _matches_branch(branch, pr.get("headRefName")):
+        problems.append("missing, invalid or mismatched run branch")
     detail = "; ".join(problems) or f"pull request {pr.get('number')} open into {integration}"
     return _item("pr_open", not problems, detail, fix)
 

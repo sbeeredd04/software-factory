@@ -1,0 +1,37 @@
+{
+  "findings": [
+    {
+      "claim": "A recognised python3 -u -m unittest command skips comparison and lets an independent example conceal the newly failing second test. The ticket says to keep such a regression from passing on a broken base.",
+      "n": 1,
+      "status": "pre-existing",
+      "test": "test_unittest_flag.py"
+    },
+    {
+      "claim": "An unchanged, fully reported failure under unittest discover -t . -s tests parks the run, while reversing the two flags works. The last -s wrongly overrides the explicit top level, so the judge looks under tests/tests. This loses working evidence.",
+      "n": 2,
+      "status": "blocking",
+      "test": "test_discovery.py"
+    },
+    {
+      "claim": "An aborted unittest base run (exit 2 during discovery, no report) bypasses comparison. The revised suite reports a failure but an independent example still earns a pass. The ticket requires uncertain reports to park.",
+      "n": 3,
+      "status": "pre-existing",
+      "test": "test_aborted_unittest.py"
+    },
+    {
+      "claim": "A valid direct unittest command with two spaces after -m skips the literal command guard. Failure B replaces A, yet a passing independent example still yields pass. This violates failure-identity ticket line 5.",
+      "n": 4,
+      "status": "pre-existing",
+      "test": "test_spaces.py"
+    },
+    {
+      "claim": "A conflicting unittest -v report says B failed and A passed in its progress lines but lists only the old A failure in its final block. The judge returns inconclusive, so independent evidence can allow a pass. The ticket says to park uncertain reports.",
+      "n": 5,
+      "status": "blocking",
+      "test": "test_conflict.py"
+    }
+  ],
+  "phase": "build",
+  "reviewers": 3,
+  "schema": 1
+}

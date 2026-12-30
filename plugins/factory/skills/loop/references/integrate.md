@@ -11,9 +11,13 @@ before: `git rev-parse --verify origin/<branch>` succeeds. Base moved:
 
 ## 2. Commit the factory records
 
-The PR carries the ticket, examples and intent, and a dirty tree blocks a rebase.
-`factory intent render`, then `git status --short .factory/tickets/<id> .factory/intent`.
-Anything listed: `git add .factory/tickets/<id> .factory/intent/log.jsonl
+Check `factory status --files` for the live state root. Review the ticket, examples and intent
+there for private material, including the original request. Keep private records out of the PR.
+If sharing required records is unresolved, hold that step and report the missing decision.
+A linked checkout can have stale copies. Never stage another checkout's work on its behalf.
+For authorized records in this checkout run `factory intent render`, then
+`git status --short .factory/tickets/<id> .factory/intent`. After reviewing all listed paths,
+`git add .factory/tickets/<id> .factory/intent/log.jsonl
 .factory/intent/INTENT.md`, read `git diff --cached` for secrets (`build.md` step 3),
 `git commit -m "chore(factory): record ticket <id>"`. Never add anything under
 `.factory/runs/`: run records and claims are git-ignored and live in the main checkout.

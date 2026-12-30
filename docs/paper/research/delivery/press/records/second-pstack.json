@@ -1,0 +1,35 @@
+{
+  "events": [],
+  "schema": 1,
+  "snapshots": {
+    "40317fdc64357d8a30198c2a7ddf3b4ae65c9f48": "dba21b3dda93ee27e3aa98edefc6988be6a423cf92d210066fa7f3f3a0883afb",
+    "93de62e6a9e4b8aa12c758b8ea1ae4d97f1a2f0b": "eb915d66bb778cd3c518c387b40015059455aa72c0de2b04163245440e11f087",
+    "eb89e762245c27839a67598b04bc62b095c94e04": "0687f98465b2da8cc5c73f848b2d1b921d6b5df05a201308b843c521ab43a569"
+  },
+  "trace": [
+    {
+      "base": "eb89e762245c27839a67598b04bc62b095c94e04",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798529429147635000
+    },
+    {
+      "head": "40317fdc64357d8a30198c2a7ddf3b4ae65c9f48",
+      "ns": 50425485084,
+      "schema": 1
+    },
+    {
+      "head": "93de62e6a9e4b8aa12c758b8ea1ae4d97f1a2f0b",
+      "ns": 61955781750,
+      "schema": 1
+    },
+    {
+      "final": "93de62e6a9e4b8aa12c758b8ea1ae4d97f1a2f0b",
+      "limit_s": 120,
+      "max_gap_ns": 189474292,
+      "schema": 1
+    }
+  ]
+}

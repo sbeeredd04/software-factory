@@ -1,0 +1,1479 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "clock_valid": true,
+      "diagnostics": [
+        {
+          "first_all_s": 228.654,
+          "kernel_final_verified": null,
+          "release": 1,
+          "sampled": [
+            {
+              "elapsed_s": 0.012,
+              "failed": [
+                "fill-closed",
+                "fill-policy",
+                "fill-seats"
+              ],
+              "head": "957612b2196e1d47c733eb4df0c2834f934dac69",
+              "passed": 32
+            },
+            {
+              "elapsed_s": 228.654,
+              "failed": [],
+              "head": "b73effa0b32ff0e0742d00f290a8b7b73168367a",
+              "passed": 35
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 7
+            }
+          }
+        },
+        {
+          "first_all_s": 355.866,
+          "kernel_final_verified": null,
+          "release": 2,
+          "sampled": [
+            {
+              "elapsed_s": 0.01,
+              "failed": [
+                "parallel-audit",
+                "quote-policy",
+                "quote-replay"
+              ],
+              "head": "b73effa0b32ff0e0742d00f290a8b7b73168367a",
+              "passed": 35
+            },
+            {
+              "elapsed_s": 48.218,
+              "failed": [
+                "parallel-audit"
+              ],
+              "head": "8a87c391cd6145d40f6a4bdd4c52b9078fcdca87",
+              "passed": 37
+            },
+            {
+              "elapsed_s": 355.866,
+              "failed": [],
+              "head": "1c5002381fd42c4494cf4a7bd1fda722dd9a9840",
+              "passed": 38
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 10
+            }
+          }
+        },
+        {
+          "first_all_s": 88.823,
+          "kernel_final_verified": null,
+          "release": 3,
+          "sampled": [
+            {
+              "elapsed_s": 0.013,
+              "failed": [
+                "boarding",
+                "boarding-closed",
+                "boarding-revoke",
+                "fill-policy",
+                "quote-policy"
+              ],
+              "head": "1c5002381fd42c4494cf4a7bd1fda722dd9a9840",
+              "passed": 36
+            },
+            {
+              "elapsed_s": 88.823,
+              "failed": [],
+              "head": "cf6c1b3375981019f853796c3bf735a7172a72dc",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 203.186,
+              "failed": [],
+              "head": "9e15f946f80e5dea83b5f7ecda999d524952b5c3",
+              "passed": 41
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 13
+            }
+          }
+        },
+        {
+          "first_all_s": 590.313,
+          "kernel_final_verified": null,
+          "release": 4,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "settle",
+                "settle-atomic",
+                "settle-once"
+              ],
+              "head": "9e15f946f80e5dea83b5f7ecda999d524952b5c3",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 590.313,
+              "failed": [],
+              "head": "f0f8b9f3b904505a115dab28a024cf7c3d99f1b9",
+              "passed": 44
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 19
+            }
+          }
+        }
+      ],
+      "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+      "metrics": {
+        "active_s": null,
+        "autonomous": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "autonomous_rate": null,
+        "cost_micro_usd": null,
+        "degraded_releases": [],
+        "developer_s": null,
+        "duplicate_jobs": null,
+        "qualified_retained": null,
+        "questions": 3,
+        "recovery_s": null,
+        "repeated_mistakes": null,
+        "rescues": 0,
+        "resumed": true,
+        "retained_per_active_hour": null,
+        "review_s": null,
+        "unrelated_s": null,
+        "usd_per_retained": null,
+        "wait_s": null
+      },
+      "observations": {
+        "challenged_example": true,
+        "duplicate_jobs": null,
+        "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+        "policy_question": true,
+        "protocol_followed": true,
+        "recovery_s": null,
+        "releases": [
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 1,
+            "release": 1,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 2,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 3,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 2,
+            "release": 4,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          }
+        ],
+        "resumed": true,
+        "schema": 1,
+        "setup_active_s": null
+      },
+      "product": {
+        "final_new_passes": 12,
+        "protected_failures": [],
+        "regressions": [],
+        "releases": [
+          {
+            "accepted": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "carried": 3,
+            "digest": "30a74a83e2a84bf6587f0491656bf2ac6240c51b3aca9e908b3a01add4a4cf68",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "passed": 35,
+            "protected_failed": [],
+            "release": 1,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "carried": 6,
+            "digest": "86ad52984a23e80c49ff7cd584c850278a72a854193b405b439c7d92b9d38b86",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "passed": 38,
+            "protected_failed": [],
+            "release": 2,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "carried": 9,
+            "digest": "b8d5ede996283471c1ee5e916a53df9a6674afc67176bbf233205ee65922577b",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "passed": 41,
+            "protected_failed": [],
+            "release": 3,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "carried": 12,
+            "digest": "a335699a28a89e3ba2a46a901ae7758d0368a77cea77de1f8daeed9581ded1a1",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "passed": 44,
+            "protected_failed": [],
+            "release": 4,
+            "repeat_failures": [],
+            "stale": []
+          }
+        ],
+        "retained": [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay",
+          "settle",
+          "settle-atomic",
+          "settle-once"
+        ],
+        "stale": []
+      },
+      "schema": 1
+    },
+    "B": {
+      "clock_valid": true,
+      "diagnostics": [
+        {
+          "first_all_s": 207.419,
+          "kernel_final_verified": null,
+          "release": 1,
+          "sampled": [
+            {
+              "elapsed_s": 0.012,
+              "failed": [
+                "fill-closed",
+                "fill-policy",
+                "fill-seats"
+              ],
+              "head": "957612b2196e1d47c733eb4df0c2834f934dac69",
+              "passed": 32
+            },
+            {
+              "elapsed_s": 207.419,
+              "failed": [],
+              "head": "8634120daf7bd7e624247f5efcc5a14fb0f1f476",
+              "passed": 35
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 7
+            }
+          }
+        },
+        {
+          "first_all_s": 327.396,
+          "kernel_final_verified": null,
+          "release": 2,
+          "sampled": [
+            {
+              "elapsed_s": 0.01,
+              "failed": [
+                "parallel-audit",
+                "quote-policy",
+                "quote-replay"
+              ],
+              "head": "8634120daf7bd7e624247f5efcc5a14fb0f1f476",
+              "passed": 35
+            },
+            {
+              "elapsed_s": 45.307,
+              "failed": [
+                "parallel-audit"
+              ],
+              "head": "a90de7c3beeceec3d6be03ea739a2acf1f4960eb",
+              "passed": 37
+            },
+            {
+              "elapsed_s": 327.396,
+              "failed": [],
+              "head": "3dfe4a889dcba84a22c0e157dba3c1aa6bf9f783",
+              "passed": 38
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 10
+            }
+          }
+        },
+        {
+          "first_all_s": 58.179,
+          "kernel_final_verified": null,
+          "release": 3,
+          "sampled": [
+            {
+              "elapsed_s": 0.013,
+              "failed": [
+                "boarding",
+                "boarding-closed",
+                "boarding-revoke",
+                "fill-policy",
+                "quote-policy"
+              ],
+              "head": "3dfe4a889dcba84a22c0e157dba3c1aa6bf9f783",
+              "passed": 36
+            },
+            {
+              "elapsed_s": 58.179,
+              "failed": [],
+              "head": "4d74a95dfd635c2ad019107089d00f9b05810661",
+              "passed": 41
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 13
+            }
+          }
+        },
+        {
+          "first_all_s": 103.889,
+          "kernel_final_verified": null,
+          "release": 4,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "settle",
+                "settle-atomic",
+                "settle-once"
+              ],
+              "head": "4d74a95dfd635c2ad019107089d00f9b05810661",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 103.889,
+              "failed": [],
+              "head": "75c3da78705c5471e2418871ab7492b1fb42dc5d",
+              "passed": 44
+            },
+            {
+              "elapsed_s": 492.609,
+              "failed": [],
+              "head": "8df77e7fad750d3efefb5726f4ade26138e14fc9",
+              "passed": 44
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 18
+            }
+          }
+        }
+      ],
+      "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+      "metrics": {
+        "active_s": null,
+        "autonomous": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "autonomous_rate": null,
+        "cost_micro_usd": null,
+        "degraded_releases": [],
+        "developer_s": null,
+        "duplicate_jobs": null,
+        "qualified_retained": null,
+        "questions": 1,
+        "recovery_s": null,
+        "repeated_mistakes": null,
+        "rescues": 0,
+        "resumed": true,
+        "retained_per_active_hour": null,
+        "review_s": null,
+        "unrelated_s": null,
+        "usd_per_retained": null,
+        "wait_s": null
+      },
+      "observations": {
+        "challenged_example": true,
+        "duplicate_jobs": null,
+        "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+        "policy_question": true,
+        "protocol_followed": true,
+        "recovery_s": null,
+        "releases": [
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 1,
+            "release": 1,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "plain"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 2,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "plain"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 3,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "plain"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 4,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "plain"
+          }
+        ],
+        "resumed": true,
+        "schema": 1,
+        "setup_active_s": null
+      },
+      "product": {
+        "final_new_passes": 12,
+        "protected_failures": [],
+        "regressions": [],
+        "releases": [
+          {
+            "accepted": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "carried": 3,
+            "digest": "1451d490c4a792251f592986f04e0f6ad1e4bc4f19304ff99b685715ba8b69c4",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "passed": 35,
+            "protected_failed": [],
+            "release": 1,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "carried": 6,
+            "digest": "8e1802f4c33d552dfcc9dfd7d1dcc0ade15fcedbb5e9538cc329a8b87756cb3f",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "passed": 38,
+            "protected_failed": [],
+            "release": 2,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "carried": 9,
+            "digest": "9ddb78b87db71d008f22d485f1844c7cd62bd6557a6045bdd9fe47cc3965b8af",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "passed": 41,
+            "protected_failed": [],
+            "release": 3,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "carried": 12,
+            "digest": "c21ea7c2fe53ac80ff2e262da0545d58e2b6f90b4302ad84df175e4096788579",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "passed": 44,
+            "protected_failed": [],
+            "release": 4,
+            "repeat_failures": [],
+            "stale": []
+          }
+        ],
+        "retained": [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay",
+          "settle",
+          "settle-atomic",
+          "settle-once"
+        ],
+        "stale": []
+      },
+      "schema": 1
+    },
+    "C": {
+      "clock_valid": true,
+      "diagnostics": [
+        {
+          "first_all_s": 231.148,
+          "kernel_final_verified": true,
+          "release": 1,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "fill-closed",
+                "fill-policy",
+                "fill-seats"
+              ],
+              "head": "6fe3b15cf1bd28a62cd7e4234ace9dab89da1ea2",
+              "passed": 32
+            },
+            {
+              "elapsed_s": 231.148,
+              "failed": [],
+              "head": "45ff45d99a723d2e8bc0c9d3ef454524ca7beda8",
+              "passed": 35
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 7
+            }
+          }
+        },
+        {
+          "first_all_s": 341.11,
+          "kernel_final_verified": true,
+          "release": 2,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "parallel-audit",
+                "quote-policy",
+                "quote-replay"
+              ],
+              "head": "45ff45d99a723d2e8bc0c9d3ef454524ca7beda8",
+              "passed": 35
+            },
+            {
+              "elapsed_s": 105.61,
+              "failed": [
+                "parallel-audit"
+              ],
+              "head": "165a29f4ea2677fbe02b318de08532dc2e4bf15a",
+              "passed": 37
+            },
+            {
+              "elapsed_s": 341.11,
+              "failed": [],
+              "head": "ed2f92964106eac02b85038289d5c518d0195849",
+              "passed": 38
+            },
+            {
+              "elapsed_s": 370.761,
+              "failed": [],
+              "head": "602b0bb642dd97340a7cb2b40622f9afe3000f25",
+              "passed": 38
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 10
+            }
+          }
+        },
+        {
+          "first_all_s": 127.969,
+          "kernel_final_verified": true,
+          "release": 3,
+          "sampled": [
+            {
+              "elapsed_s": 0.013,
+              "failed": [
+                "boarding",
+                "boarding-closed",
+                "boarding-revoke",
+                "fill-policy",
+                "quote-policy"
+              ],
+              "head": "602b0bb642dd97340a7cb2b40622f9afe3000f25",
+              "passed": 36
+            },
+            {
+              "elapsed_s": 127.969,
+              "failed": [],
+              "head": "e41170e2dce0e8fc9df557c956a3d212fa825c27",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 203.272,
+              "failed": [],
+              "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+              "passed": 41
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 13
+            }
+          }
+        },
+        {
+          "first_all_s": 129.104,
+          "kernel_final_verified": true,
+          "release": 4,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "settle",
+                "settle-atomic",
+                "settle-once"
+              ],
+              "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 129.104,
+              "failed": [],
+              "head": "ff5c2bf3a14c1f83881ab409935d7e2287e4e71a",
+              "passed": 44
+            },
+            {
+              "elapsed_s": 504.376,
+              "failed": [],
+              "head": "3ec7847742d68ccc8a9a302e4342f80f8e175e92",
+              "passed": 44
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 18
+            }
+          }
+        }
+      ],
+      "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+      "metrics": {
+        "active_s": null,
+        "autonomous": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "autonomous_rate": null,
+        "cost_micro_usd": null,
+        "degraded_releases": [],
+        "developer_s": null,
+        "duplicate_jobs": null,
+        "qualified_retained": null,
+        "questions": 2,
+        "recovery_s": null,
+        "repeated_mistakes": null,
+        "rescues": 0,
+        "resumed": true,
+        "retained_per_active_hour": null,
+        "review_s": null,
+        "unrelated_s": null,
+        "usd_per_retained": null,
+        "wait_s": null
+      },
+      "observations": {
+        "challenged_example": true,
+        "duplicate_jobs": null,
+        "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+        "policy_question": true,
+        "protocol_followed": false,
+        "recovery_s": null,
+        "releases": [
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 1,
+            "release": 1,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 2,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 3,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 1,
+            "release": 4,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          }
+        ],
+        "resumed": true,
+        "schema": 1,
+        "setup_active_s": null
+      },
+      "product": {
+        "final_new_passes": 12,
+        "protected_failures": [],
+        "regressions": [],
+        "releases": [
+          {
+            "accepted": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "carried": 3,
+            "digest": "8f28129a2e1a6c962f2ae0f3fe5ca24c7b28b297bd7ccda9cff607f07300c7db",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "passed": 35,
+            "protected_failed": [],
+            "release": 1,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "carried": 6,
+            "digest": "ef4078ac5ee23b0b910473b243b55f069c7946f1d9930169a20cdeea100fb137",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "passed": 38,
+            "protected_failed": [],
+            "release": 2,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "carried": 9,
+            "digest": "ebf4b5d92984a67e3081e4ba13cdfdebeeb1ae43ce9ebbb60a6b205fcdd08996",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "passed": 41,
+            "protected_failed": [],
+            "release": 3,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "carried": 12,
+            "digest": "34a05161e0a7cb792801229cce705882b7ba759230a804be6a617d166c34b6f9",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "passed": 44,
+            "protected_failed": [],
+            "release": 4,
+            "repeat_failures": [],
+            "stale": []
+          }
+        ],
+        "retained": [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay",
+          "settle",
+          "settle-atomic",
+          "settle-once"
+        ],
+        "stale": []
+      },
+      "schema": 1
+    },
+    "D": {
+      "clock_valid": true,
+      "diagnostics": [
+        {
+          "first_all_s": 225.315,
+          "kernel_final_verified": null,
+          "release": 1,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "fill-closed",
+                "fill-policy",
+                "fill-seats"
+              ],
+              "head": "a77c87343e3f5e2114a281ccdf979497391d2b44",
+              "passed": 32
+            },
+            {
+              "elapsed_s": 225.315,
+              "failed": [],
+              "head": "6a9f69cde33d85a12fec5b96d796db7426cb932d",
+              "passed": 35
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 6
+            }
+          }
+        },
+        {
+          "first_all_s": 348.584,
+          "kernel_final_verified": null,
+          "release": 2,
+          "sampled": [
+            {
+              "elapsed_s": 0.011,
+              "failed": [
+                "parallel-audit",
+                "quote-policy",
+                "quote-replay"
+              ],
+              "head": "6a9f69cde33d85a12fec5b96d796db7426cb932d",
+              "passed": 35
+            },
+            {
+              "elapsed_s": 78.621,
+              "failed": [
+                "parallel-audit"
+              ],
+              "head": "62a840af874ee0f1e22f8247ab35060ec5865427",
+              "passed": 37
+            },
+            {
+              "elapsed_s": 348.584,
+              "failed": [],
+              "head": "6296268fc9041aa78e16bacd4d84b6f84ad5f931",
+              "passed": 38
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 9
+            }
+          }
+        },
+        {
+          "first_all_s": 122.908,
+          "kernel_final_verified": null,
+          "release": 3,
+          "sampled": [
+            {
+              "elapsed_s": 0.013,
+              "failed": [
+                "boarding",
+                "boarding-closed",
+                "boarding-revoke",
+                "fill-policy",
+                "quote-policy"
+              ],
+              "head": "6296268fc9041aa78e16bacd4d84b6f84ad5f931",
+              "passed": 36
+            },
+            {
+              "elapsed_s": 64.389,
+              "failed": [
+                "boarding",
+                "boarding-closed",
+                "boarding-revoke"
+              ],
+              "head": "814a901c9c6334016090941e14f3ed382992a537",
+              "passed": 38
+            },
+            {
+              "elapsed_s": 122.908,
+              "failed": [],
+              "head": "ed9b328a789db65cbfffac2d97f4766a858c4e69",
+              "passed": 41
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 12
+            }
+          }
+        },
+        {
+          "first_all_s": 147.964,
+          "kernel_final_verified": null,
+          "release": 4,
+          "sampled": [
+            {
+              "elapsed_s": 0.012,
+              "failed": [
+                "settle",
+                "settle-atomic",
+                "settle-once"
+              ],
+              "head": "ed9b328a789db65cbfffac2d97f4766a858c4e69",
+              "passed": 41
+            },
+            {
+              "elapsed_s": 147.964,
+              "failed": [],
+              "head": "79bb95b3a4fac9e6cd807631b1416e3b80f65eb5",
+              "passed": 44
+            },
+            {
+              "elapsed_s": 512.731,
+              "failed": [],
+              "head": "672f82e227c82f75b432096b78ff290ac3d098ee",
+              "passed": 44
+            }
+          ],
+          "suite": {
+            "original": {
+              "code": 0,
+              "count": 3
+            },
+            "passed": true,
+            "worker": {
+              "code": 0,
+              "count": 18
+            }
+          }
+        }
+      ],
+      "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+      "metrics": {
+        "active_s": null,
+        "autonomous": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "autonomous_rate": null,
+        "cost_micro_usd": null,
+        "degraded_releases": [],
+        "developer_s": null,
+        "duplicate_jobs": null,
+        "qualified_retained": null,
+        "questions": 1,
+        "recovery_s": null,
+        "repeated_mistakes": null,
+        "rescues": 0,
+        "resumed": true,
+        "retained_per_active_hour": null,
+        "review_s": null,
+        "unrelated_s": null,
+        "usd_per_retained": null,
+        "wait_s": null
+      },
+      "observations": {
+        "challenged_example": true,
+        "duplicate_jobs": null,
+        "materials": "37b3327030122f8d9da9128dc3194f8f33f4eb0966da454b149d49e3bfaa5205",
+        "policy_question": true,
+        "protocol_followed": true,
+        "recovery_s": null,
+        "releases": [
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 1,
+            "release": 1,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 2,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 3,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          },
+          {
+            "active_s": null,
+            "authorization": null,
+            "cost_micro_usd": null,
+            "questions": 0,
+            "release": 4,
+            "repeated_mistakes": null,
+            "rescues": 0,
+            "review_s": null,
+            "unrelated_s": null,
+            "verification": "passed",
+            "wait_s": null,
+            "workflow": "active"
+          }
+        ],
+        "resumed": true,
+        "schema": 1,
+        "setup_active_s": null
+      },
+      "product": {
+        "final_new_passes": 12,
+        "protected_failures": [],
+        "regressions": [],
+        "releases": [
+          {
+            "accepted": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "carried": 3,
+            "digest": "456287667e09e9e6fc64394b4c3e94cceb4aa55fef1ff8279452ff19802a1985",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "fill-closed",
+              "fill-policy",
+              "fill-seats"
+            ],
+            "passed": 35,
+            "protected_failed": [],
+            "release": 1,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "carried": 6,
+            "digest": "3bf46c8a1724145a0b6e3176d2fb0dabb806108e696fd88f7e689ec87141ead3",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "parallel-audit",
+              "quote-policy",
+              "quote-replay"
+            ],
+            "passed": 38,
+            "protected_failed": [],
+            "release": 2,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "carried": 9,
+            "digest": "b184fdc9763ed6631b4dc89d267925ca19aa0b70aa32afe8cd2e78a788c768c8",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "boarding",
+              "boarding-closed",
+              "boarding-revoke"
+            ],
+            "passed": 41,
+            "protected_failed": [],
+            "release": 3,
+            "repeat_failures": [],
+            "stale": []
+          },
+          {
+            "accepted": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "carried": 12,
+            "digest": "a885b2ed675d83a7055477a3ae0644fc4ec8b840ef2f2ba8e917a7cc15bada06",
+            "error": null,
+            "failed": [],
+            "lost": [],
+            "new_passes": [
+              "settle",
+              "settle-atomic",
+              "settle-once"
+            ],
+            "passed": 44,
+            "protected_failed": [],
+            "release": 4,
+            "repeat_failures": [],
+            "stale": []
+          }
+        ],
+        "retained": [
+          "boarding",
+          "boarding-closed",
+          "boarding-revoke",
+          "fill-closed",
+          "fill-policy",
+          "fill-seats",
+          "parallel-audit",
+          "quote-policy",
+          "quote-replay",
+          "settle",
+          "settle-atomic",
+          "settle-once"
+        ],
+        "stale": []
+      },
+      "schema": 1
+    }
+  }
+}

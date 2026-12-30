@@ -1,0 +1,34 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+ label/.style={anchor=west,inner sep=0pt},
+ head/.style={label,font=\sffamily\small\bfseries}]
+\path[use as bounding box] (0,0) rectangle (154,76);
+\node[head] at (0,73) {Which component determines the failure count?};
+\node[font=\sffamily\footnotesize,text=soft,anchor=east,inner sep=0pt] at (154,73) {16 combinations of saved files};
+\draw[ink!55] (0,69)--(154,69);
+\node[head] at (0,59) {Inherited tests};
+\node[font=\sffamily\bfseries\small] at (95,64.6) {Implementation after the handoff};
+\foreach \x/\lab in {51/sstack,80/pstack,109/Vanilla,138/Short} {
+   \node at (\x,58.5) {\lab};
+}
+\foreach \lab/\y/\n/\tint/\colorname in {sstack/50/1/blush/rust,pstack/40/1/blush/rust,Vanilla/30/2/blush/rust,Short/20/0/pale/sea}{
+  \node[label] at (0,\y) {\lab};
+  \foreach \x in {51,80,109,138}{
+     \fill[\tint] (\x-14,\y-4.5) rectangle (\x+14,\y+4.5);
+     \node[font=\sffamily\bfseries,text=\colorname] at (\x,\y) {\n};
+  }
+}
+\draw[ink!55] (0,13)--(154,13);
+\node[head,sea] at (0,8.5) {All four implementations passed the seven required product groups.};
+\node[label,text=soft] at (0,3) {Three suites still expected the old grade. One also expected the old route.};
+\end{tikzpicture}
+\end{document}

@@ -161,6 +161,8 @@ def waiting(ctx: Context) -> list[str]:
     """Setup's files with lines that no commit holds yet, less those that git ignores. The intent log is one only while it is
     new: what is recorded there later is no set-up."""
     changed = {name for _state, name in changes(ctx.project)}
+    if settings.SETTINGS_REL in changed and project.portable(ctx):
+        changed.remove(settings.SETTINGS_REL)
     return [name for name in FILES if name in changed and not (name == INTENT and _tracked(ctx, INSTALLED))]
 
 
@@ -168,6 +170,23 @@ def _held(ctx: Context, name: str) -> str | None:
     """The file as the commit checked out has it."""
     found = _git(ctx, "show", f"HEAD:./{name}")
     return found.stdout if found.returncode == 0 else None
+
+
+def prior_profile(ctx: Context) -> str | None:
+    """When the installation record is missing, keep the committed host choice."""
+    home = Context(project=ctx.home, plugin_root=ctx.plugin_root) if ctx.lane else ctx
+    raw = _held(home, INSTALLED)
+    if raw is None:
+        return None
+    try:
+        saved = json.loads(raw)
+        if isinstance(saved, dict) and "profile" not in saved:
+            return "claude"
+        if isinstance(saved, dict) and saved.get("profile") == "portable":
+            return "portable"
+    except ValueError:
+        pass
+    raise FactoryError("corrupt_json", "Restore a valid installation profile before setup.")
 
 
 def _settings_theirs(ctx: Context) -> bool:

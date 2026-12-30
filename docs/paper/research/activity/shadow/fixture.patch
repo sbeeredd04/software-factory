@@ -1,0 +1,14 @@
+--- initial.py
++++ replay.py
+@@ -38 +38 @@
+-    source.write_text("def net(rows): return sum(rows)\n")
++    source.write_text("from currency import places\ndef net(rows): return round(sum(rows), places)\n")
+@@ -76 +76 @@
+-        source.write_text(f"def net({name}): return sum({name})\n")
++        source.write_text(f"from currency import places\ndef net({name}): return round(sum({name}), places)\n")
+@@ -85,0 +86,3 @@
++    def charge():
++        return cmd(sys.executable, "-B", "-c", "import balance;print(balance.net([1.234]))").strip()
++    assert charge() == "1.23"
+@@ -86,0 +90 @@
++    assert charge() == "1.234"

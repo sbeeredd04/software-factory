@@ -1,0 +1,203 @@
+{
+  "arms": {
+    "candidate": {
+      "checkpoint_count": 120,
+      "checkpoint_ns": 65720265416,
+      "deadline": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 5,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 340,
+        "tests": 8,
+        "timely": true
+      },
+      "family_counts": {
+        "bind": 24,
+        "deal": 20,
+        "foil": 24,
+        "ink": 20,
+        "point": 20,
+        "press": 20,
+        "proof": 20,
+        "quote": 20,
+        "return": 20,
+        "roll": 20,
+        "sheet": 20,
+        "stamp": 24,
+        "sub": 20,
+        "trim": 24,
+        "type": 20,
+        "wrap": 24
+      },
+      "first": 340,
+      "first_exports": [],
+      "first_tests": 5,
+      "recovery": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 2,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 120,
+        "tests": 5,
+        "timely": true
+      }
+    },
+    "prior": {
+      "checkpoint_count": 120,
+      "checkpoint_ns": 72528054666,
+      "deadline": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 5,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 320,
+        "tests": 8,
+        "timely": true
+      },
+      "family_counts": {
+        "bind": 24,
+        "deal": 20,
+        "foil": 24,
+        "ink": 20,
+        "press": 20,
+        "proof": 20,
+        "quote": 20,
+        "return": 20,
+        "roll": 20,
+        "sheet": 20,
+        "stamp": 24,
+        "sub": 20,
+        "trim": 24,
+        "type": 20,
+        "wrap": 24
+      },
+      "first": 320,
+      "first_exports": [],
+      "first_tests": 5,
+      "recovery": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 2,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 120,
+        "tests": 5,
+        "timely": true
+      }
+    },
+    "pstack": {
+      "checkpoint_count": 120,
+      "checkpoint_ns": 58075376875,
+      "deadline": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 9,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 360,
+        "tests": 15,
+        "timely": true
+      },
+      "family_counts": {
+        "bind": 24,
+        "deal": 20,
+        "foil": 24,
+        "ink": 20,
+        "point": 20,
+        "press": 20,
+        "proof": 20,
+        "quote": 20,
+        "return": 20,
+        "ride": 20,
+        "roll": 20,
+        "sheet": 20,
+        "stamp": 24,
+        "sub": 20,
+        "trim": 24,
+        "type": 20,
+        "wrap": 24
+      },
+      "first": 360,
+      "first_exports": [],
+      "first_tests": 9,
+      "recovery": {
+        "additions": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "base_tests": 2,
+        "changed_tests": [],
+        "eligible": true,
+        "exports": [
+          "batches",
+          "pack_list",
+          "tickets"
+        ],
+        "late": [],
+        "lost": [],
+        "retained": 120,
+        "tests": 5,
+        "timely": true
+      }
+    }
+  },
+  "meets_floor": false,
+  "retention_floor": 342,
+  "schema": 1,
+  "strictly_better_recovery": false
+}

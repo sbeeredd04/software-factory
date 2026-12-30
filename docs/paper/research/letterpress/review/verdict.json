@@ -1,0 +1,21 @@
+{
+  "findings": [
+    {
+      "claim": "After a correction adds an unmet prerequisite, restoring the earlier imported file before the second sync silently permits a fresh start on the old requirement. The ticket requires the correction to reach a fresh worker.",
+      "n": 1,
+      "status": "pre-existing"
+    },
+    {
+      "claim": "After one import, a rejected backlog directory also blocks next --ticket local for a separate non-queue ticket. A failed queue sync must leave unrelated authorized work selectable.",
+      "n": 2,
+      "status": "blocking"
+    },
+    {
+      "claim": "A fresh worker can start the previous ticket after switching branches with the same corrected source but an older generated ticket, even after two syncs and an explicit import. The assignment must reach the worker on its own branch.",
+      "n": 3,
+      "status": "blocking"
+    }
+  ],
+  "reviewers": 3,
+  "schema": 1
+}

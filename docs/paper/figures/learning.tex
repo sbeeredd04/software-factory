@@ -1,0 +1,67 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\definecolor{mist}{HTML}{EDF4F7}
+\definecolor{line}{HTML}{BCD0D3}
+\begin{document}
+% Follow the solid connectors. The upper row repairs a patch, the lower row tests a workflow.
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+  flow/.style={line width=.85pt,draw=soft,-{Latex[length=1.85mm]},rounded corners=1.1mm},
+  outer/.style={flow,draw=sea},
+  box/.style={fill=mist,rounded corners=2pt},
+  group/.style={anchor=west,inner sep=0pt,font=\sffamily\bfseries\small},
+  title/.style={font=\sffamily\bfseries\small,inner sep=0pt},
+  desc/.style={align=center,inner sep=0pt},
+  note/.style={font=\sffamily\footnotesize,inner sep=0pt}]
+\path[use as bounding box] (0,0) rectangle (154,87);
+\fill[ink,rounded corners=2pt] (0,79) rectangle (154,87);
+\node[group,white] at (3,83) {Delivery};
+\node[anchor=east,white] at (152,83) {Does this change meet the developer's goal?};
+% One assignment. A failed check can cause another build and verification.
+\foreach \a/\b/\t/\d in {
+  7/39/Goal/{Agree on the\\required outcome},
+  44/76/Build/{Implement\\the change},
+  81/114/Verify/{Test the agreed\\behaviour},
+  119/154/Record/{Save verdicts\\and outcomes}}{
+  \fill[box] (\a,59) rectangle (\b,76);
+  \node[title] at ({(\a+\b)/2},72.4) {\t};
+  \node[desc] at ({(\a+\b)/2},65) {\d};
+}
+\foreach \a/\b in {39/44,76/81,114/119}{\draw[flow] (\a,67.5) -- (\b,67.5);}
+\draw[flow,rust] (97.5,59) -- (97.5,54.3) -- (60,54.3) -- (60,59);
+\node[note,rust,fill=white,inner xsep=1.4mm] at (78.75,54.3) {Repair and retry};
+% Outcomes from multiple tickets motivate a single paired comparison.
+\node[group,sea] at (7,48) {Improvement};
+\node[anchor=west,inner sep=0pt] at (33,48) {Would a workflow change help across tickets?};
+\draw[outer] (136.5,59) -- (136.5,43.5);
+\draw[line] (7,44.9) -- (127,44.9);
+\foreach \a/\b/\t/\d in {
+  7/51/{Run a paired trial}/{Current vs. candidate\\on fresh work, a handoff\\and an unaffected case},
+  56/100/{Propose one change}/{Identify a shared cause.\\Choose a reversible fix.\\Get approval to test.},
+  105/154/{Compare the evidence}/{Check two independent\\failures against a similar\\case that succeeded.}}{
+  \fill[box] (\a,21.5) rectangle (\b,43.5);
+  \node[title,sea] at ({(\a+\b)/2},39.8) {\t};
+  \node[desc] at ({(\a+\b)/2},30.7) {\d};
+}
+\draw[outer] (105,32.5) -- (100,32.5);
+\draw[outer] (56,32.5) -- (51,32.5);
+% Permission to run a trial does not authorize adoption.
+\draw[outer] (29,21.5) -- (29,15);
+\draw[flow,rust] (29,18.3) -- (120,18.3) -- (120,15);
+\fill[box,fill=pale] (7,0) rectangle (88,15);
+\node[title,sea] at (47.5,10.6) {Owner approves adoption};
+\node[desc] at (47.5,5) {Apply the change and monitor later releases.};
+\fill[box,fill=blush] (92,0) rectangle (154,15);
+\node[title,rust] at (123,10.6) {Hold or reject};
+\node[desc] at (123,5) {Keep the current workflow.};
+\draw[outer] (7,7.5) -- (1.4,7.5) -- (1.4,67.5) -- (7,67.5);
+\node[note,sea,fill=white,rotate=90,inner xsep=1.6mm] at (1.4,37.5) {No automatic installation};
+\end{tikzpicture}
+\end{document}

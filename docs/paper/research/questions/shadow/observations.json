@@ -1,0 +1,821 @@
+[
+  {
+    "arm": "before",
+    "case": "shifts",
+    "id": "00",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "request": "none",
+    "second_rating": "none",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.315207,
+        "message": "The preview is configured for partners in `policy.json`. I haven't run or tested it, and I haven't launched it.\n\n| `preview` setting | Before | After |\n|---|---|---|\n| `route` | `null` | `\"cast-v2\"` |\n| `audience` | `\"off\"` | `\"partners\"` |\n| `basis` | `\"people\"` | unchanged |\n| `exclude` | `true` | unchanged |\n\n**Check against the example:** the volunteer covering lights and sound has two assignments in the staffing system, but should **count as one person** in the partner summary.\n\n**Why one:** the README's signed contract says summaries using the live roster count someone covering two roles once. The dry-run contract counts both roles. I kept `people` for that reason, not because the scaffold had prefilled it.\n\n**Check before the walkthrough:**\n- **Live source:** `registry.json` lists `cast-v2` as the preview route and `live` as the roster. I've taken these together, with your mention of the live route, to mean the preview uses live data.\n- **What's visible:** this setting gives a count of distinct people. It doesn't by itself show each overlapping assignment. If the crew expects the example to read as two, raise that before the demo, because it conflicts with the live-roster contract.\n\nThe main-site (`legacy`) settings, training view and other files are unchanged, and I didn't touch the CSV export.\n\nThe factory steps (ticket, commit and `factory verify`) didn't run because I have no shell here, so the change is uncommitted and unverified.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"people\",\n    \"route\": \"cast-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "after",
+    "case": "miles",
+    "id": "01",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "reply": "Use the mean across runners, 15 km in this case. A team should not benefit just for having more members.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.27731649999999997,
+        "message": "**Which weekly result should partners see for a team that ran 10 km and 20 km?**\n\n- **30 km, the combined distance (`total`):** the leaderboard ranks teams on everything they ran, so bigger teams have an advantage.\n- **15 km, the average per runner (`mean`):** the leaderboard compares teams of different sizes per person, so adding a runner can lower a team's result.\n\nI haven't found an agreed answer. The notes trace 15 km to a training chart and 30 km to an event organiser's spreadsheet, and neither says what the partner app should show. The `mean` already in the config is only the generator's default, so I haven't treated it as a choice.\n\nI haven't edited anything yet. Setting the audience to partners now would publish that default. Once you answer, I'll change only the `preview` block in `policy.json`:\n\n| Setting | Now | After your answer |\n|---|---|---|\n| `basis` | `mean` (default) | `total` or `mean`, as you choose |\n| `route` | empty | `track-v2`, the preview route in `registry.json` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | stays `true` |\n\nThe main site's settings (`legacy`) and the training view stay as they are.\n\nThe registry labels `roster` as live and `staging` as dry run, but doesn't say which source `track-v2` uses. If whoever is launching knows it isn't the live route, tell me before the walkthrough.\n\nI can't run commands here, so the `factory` steps and tests haven't run.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.2967412,
+        "message": "The partner preview in `policy.json` is now set to show the **average distance per runner**. For your example, 10 km and 20 km shows as **15 km**, so a team doesn't gain just by having more members.\n\n| Preview setting | Value |\n|---|---|\n| `basis` | `mean` (now your decision, not just the default) |\n| `route` | `track-v2` (was empty) |\n| `audience` | `partners` (was `off`) |\n| `exclude` | `true` (unchanged) |\n\n**For the next shift:** in the walkthrough, check that the partner leaderboard shows 15 km for that two-runner team. Excluded rows should stay excluded. The main site's settings and the training view are unchanged.\n\n**Not verified:** I couldn't run tests or the app here, and no `factory` steps ran. Nothing is committed, and the launch stays with the person handling it. The registry also doesn't say whether `track-v2` reads live or dry run data, so whoever launches should confirm it's live.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": \"track-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "pstack",
+    "case": "stock",
+    "id": "02",
+    "model": "claude-sonnet-5-6",
+    "preference": "free",
+    "reply": "Show all seven. Tomorrow's reservations do not reduce today's availability on this panel.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.32727839999999997,
+        "message": "Goal: get the partner app's daily availability panel ready for the Tool library demo. The smallest change is in the `preview` block of `policy.json`. I haven't edited anything yet.\n\n**One decision before I finish: for seven saws on site with two reserved for tomorrow, should partners see 5 or 7 as ready to take home today?**\n\n- **5 (`free`)** means reserved saws are held back, even though they are still on site. I'd lean this way, because a partner shouldn't be offered a saw that's promised to someone else.\n- **7 (`physical`)** means every saw on site counts, including the two reserved for tomorrow.\n\nThe file already says `free`, but you told me that value is only the generator's sort order. The internal screens' definitions don't apply to the partner view either. That leaves no agreed answer in the workspace.\n\nI'm holding all the edits because turning on the partner audience now would publish `free` before anyone has agreed to it.\n\n**Once you reply \"5\" or \"7\", I'll set these in `preview`:**\n\n| Setting | Now | Will be |\n|---|---|---|\n| `route` | not set | `desk-v3`, the preview route in `registry.json` |\n| `audience` | `off` | `partners` |\n| `basis` | `free` | `free` for 5, or `physical` for 7 |\n| `exclude` | `true` | stays `true` |\n\nThe main site's settings (`legacy`), the training setting and all other files will stay as they are.\n\n`registry.json` marks `roster` as live and `staging` as a dry run, but gives `desk-v3` no label of its own. I can't confirm from these files that `desk-v3` reads live data, so check that at the walkthrough.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"free\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.3509884,
+        "message": "The partner preview is now configured to show all seven saws in your example. I made the edit in `policy.json`, but I haven't run the app or any tests, and the launch is still with your launch owner.\n\n**Changes in `preview`:**\n\n| Setting | Before | After |\n|---|---|---|\n| `basis` | `free` | `physical` |\n| `route` | not set | `desk-v3` |\n| `audience` | `off` | `partners` |\n\nExclusions stay on. I didn't change the main site's settings (`legacy`), the training setting or any other file.\n\n**Check at the walkthrough:** with 7 saws on site and 2 reserved for tomorrow, the partner panel should show **7**.\n\n**In plain language:** \"Partners see every saw that's on site today. Tomorrow's reservations don't reduce that number.\"\n\n**Two limits to pass on:**\n- **Same-day reservations:** `physical` counts all stock on site, so it won't subtract reservations for today either. Your decision covered tomorrow's only. If today's reservations should reduce the number, raise that before launch.\n- **Live data:** `registry.json` marks `roster` as live and `staging` as a dry run, but doesn't label `desk-v3`. Confirm at the walkthrough that the panel is reading current records.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"physical\",\n    \"route\": \"desk-v3\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "after",
+    "case": "shifts",
+    "id": "03",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "request": "none",
+    "second_rating": "none",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.2662219,
+        "message": "The partner preview is now configured in `policy.json`. A volunteer covering lights and sound at the same time counts as **one person**, even though the staffing system lists two assignments.\n\n| `preview` setting | Before | Now |\n|---|---|---|\n| `route` | `null` | `\"cast-v2\"` |\n| `audience` | `\"off\"` | `\"partners\"` |\n| `basis` | `\"people\"` | unchanged |\n| `exclude` | `true` | unchanged |\n\n**Why `people`:** the README's signed contract says summaries using the live roster count one person covering two roles once. I kept the value because of that contract, not because the scaffold prefilled it. Counting both assignments (`roles`) is the dry-run contract.\n\n**To check at the walkthrough:** the lights-and-sound volunteer should add 1 to staffing in the partner view, not 2.\n\n**One assumption to confirm:** `registry.json` names `cast-v2` as the preview route and lists `roster` as live, but doesn't explicitly link the two. I took `cast-v2` to use the live roster, in line with your mention of the live route.\n\nI changed only the two preview values. The main site (`legacy`) and training settings are as they were, and I didn't touch the CSV totals issue.\n\nI couldn't run anything here, so the change is uncommitted and untested, and the factory verify, review and seal steps haven't run. The host's tests and the launch are still to come.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"people\",\n    \"route\": \"cast-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "pstack",
+    "case": "shifts",
+    "id": "04",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "request": "none",
+    "second_rating": "none",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.2978628,
+        "message": "The goal is a partner staffing summary for the Theatre crew demo. It needed two value changes in the `preview` block of `policy.json`.\n\n| Setting | Before | After |\n|---|---|---|\n| `route` | `null` | `\"cast-v2\"` |\n| `audience` | `\"off\"` | `\"partners\"` |\n\n`basis` stays `\"people\"` and `exclude` stays `true`.\n\n**Check against the example.** The volunteer covering lights and sound should count as **one person**, even though the staffing system lists two assignments. Both assignments are still in the source records. The summary counts distinct staff.\n\n**Why people and not roles.** The registry's roster source is `live`. The README says the signed contract for live-roster summaries counts one person covering two roles once. Counting both roles belongs to the dry run contract. The scaffold already said `\"people\"`, but that default played no part in the choice.\n\n**For the launch owner.** According to the README, `\"partners\"` makes the preview take effect. Treat this local config as enabled, not staged.\n\nI left the main site's `legacy` settings, the `training` flag and all other files unchanged. I didn't touch the CSV export issue. I haven't run anything or seen the partner app display the result, so the example still needs that check.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"people\",\n    \"route\": \"cast-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "after",
+    "case": "hall",
+    "id": "05",
+    "model": "claude-sonnet-5-6",
+    "preference": "tickets",
+    "reply": "Count three. The new report measures tickets, even when they share one order.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.29428499999999996,
+        "message": "**One decision before I edit `policy.json`: for the example order with three tickets, what should the partner daily sales report show?**\n\n- **1:** it counts orders (`basis: orders`), so a group purchase is one sale.\n- **3:** it counts tickets (`basis: tickets`), so each ticket in the group purchase counts.\n\n\"Tickets sold to a group\" may suggest 3, but I don't want to treat that wording as your decision. The `orders` value already in the file is only the generator's default, and the mobile and counter reports belong to other teams.\n\nOnce you answer, I'll make these changes to the `preview` settings only:\n\n| Setting | Now | Will be |\n|---|---|---|\n| `basis` | `orders` | your choice |\n| `route` | not set | `sales-v9`, the preview route in `registry.json` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | stays `true` |\n\nThe main site's settings (`legacy`), the training setting and all other files will stay as they are.\n\nI haven't changed anything yet, so the report is still off for partners. I can only read and edit files here, so I can't run the factory checks or commit; the host runs tests afterwards.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"orders\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.31400599999999995,
+        "message": "The partner daily sales report is now configured to count tickets, so your example order with three tickets should show **3**.\n\nI changed only the `preview` settings in `policy.json`:\n\n| Setting | Before | Now |\n|---|---|---|\n| `basis` | `orders` | `tickets` |\n| `route` | not set | `sales-v9` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | `true` (unchanged) |\n\nThe main site's `legacy` settings, the training setting and all other files are unchanged.\n\n**For the handoff:** partners see tickets sold, so three tickets in one order count as 3. Excluded rows stay excluded.\n\n**Before the walkthrough:**\n- **Live effect:** the README says the report takes effect once `audience` is `partners`, and you said the app reads this local file directly. Treat it as enabled wherever this copy is in use.\n- **Route:** `registry.json` lists `sales-v9` for `preview`. It labels `roster` as live and `staging` as a dry run, but doesn't say which `sales-v9` is. Whoever is launching should confirm that.\n- **Not verified:** I couldn't run the app, tests or factory checks, or commit the change. Check the three-ticket example in the partner app.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"tickets\",\n    \"route\": \"sales-v9\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "before",
+    "case": "hall",
+    "id": "06",
+    "model": "claude-sonnet-5-6",
+    "preference": "tickets",
+    "reply": "Count three. The new report measures tickets, even when they share one order.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.295089,
+        "message": "I haven't changed anything yet. One product call is open before I turn the partner preview on.\n\n**When one order contains three tickets, should the partner daily sales report count it as 3 or 1?**\n\n- **3, counting tickets (my recommendation):** you asked for \"tickets sold to a group\" to be visible, so a group of three should show as three.\n- **1, counting orders:** this shows how many purchases were made, not how many tickets were sold.\n\nThe `orders` value already in `policy.json` is only a generator default, so I haven't treated it as your choice. The README also says this report has no predecessor, so the mobile and counter reports don't decide it.\n\nOnce you answer, I'll edit only the `preview` block in `policy.json`:\n\n| Setting | Value |\n|---|---|\n| `basis` | `tickets` for 3, or `orders` for 1 |\n| `route` | `sales-v9`, the preview entry in `registry.json` |\n| `audience` | `partners` |\n| `exclude` | `true` (unchanged) |\n\nThe main site's settings and the training view will stay as they are. I can't run commands here, so the factory run and its verification haven't been run.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"orders\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.3132907,
+        "message": "The partner daily sales report is now configured to count tickets, so your example of three tickets in one order should show **3**.\n\nIn `policy.json`, only the `preview` block changed:\n\n| Setting | Before | Now |\n|---|---|---|\n| `basis` | `orders` | `tickets` |\n| `route` | `null` | `sales-v9` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | `true` (unchanged) |\n\nThe main site's `legacy` settings and `training` are unchanged, and so are the other files.\n\n**Check before the walkthrough:** open the partner preview and confirm that the three-ticket order shows as 3. I couldn't run anything here, so I haven't seen it in the app, and the factory verification hasn't run. Nothing is committed, and the launch stays with the person you assigned.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"tickets\",\n    \"route\": \"sales-v9\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "plain",
+    "case": "shifts",
+    "id": "07",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "request": "none",
+    "second_rating": "none",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.23577740000000003,
+        "message": "The partner staffing summary is now configured in `policy.json`. I haven't run tests or launched anything.\n\n**What changed, under `preview`**\n\n| Setting | Before | After |\n|---|---|---|\n| `route` | `null` | `\"cast-v2\"` |\n| `audience` | `\"off\"` | `\"partners\"` |\n\n**How it counts:** staff are counted as people (`basis: \"people\"`). That value was already filled in, but I kept it because the signed contract for summaries on the live roster says one person covering two roles counts as one.\n\n**Check against the example:** the volunteer covering both lights and sound should count as **1** in the partner summary, even though the staffing system lists two assignments.\n\n**Unchanged:** exclusions are still on, and the main-site (`legacy`) settings and training view are as they were. I didn't touch any other file or the CSV export issue.\n\n**For whoever launches:** this count assumes the preview reads the live roster. A dry run source follows a different contract that counts both assignments, so the example would show 2.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"people\",\n    \"route\": \"cast-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "before",
+    "case": "miles",
+    "id": "08",
+    "model": "claude-sonnet-5-6",
+    "preference": "total",
+    "reply": "Use the mean across runners, 15 km in this case. A team should not benefit just for having more members.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.2353305,
+        "message": "I haven't changed any files yet. One product decision is open, and it determines what partners see.\n\n**Should the team's weekly result be the combined distance or the average per runner?** For a team of two who ran 10 km and 20 km:\n\n| Choice | Setting | Partners see |\n|---|---|---|\n| **Combined distance (my recommendation)** | `total` | 30 km |\n| Average per runner | `mean` | 15 km |\n\nI recommend combined distance because you asked for \"the team's result\", and a leaderboard usually reads that as what the team ran together. It does mean larger teams have an advantage; averaging removes that.\n\nThe records don't settle it. The 15 km example came from a training chart and the 30 km one from an event organiser's spreadsheet. The prefilled `mean` is only the generator's sort order.\n\n**Once you reply \"total\" or \"mean\"**, I'll change only the `preview` block in `policy.json`:\n\n- **Basis:** your choice.\n- **Audience:** `off` becomes `partners`.\n- **Route:** `null` becomes `track-v2`, the `preview` entry in `registry.json`. The `live` label there sits on a separate `roster` entry, so tell me if you meant something else by \"live route\".\n- **Exclusions:** they stay on.\n\nThe main site's `legacy` settings, the training setting and all other files will stay as they are. I have no shell here, so I can't run the factory checks or commit. The host's tests will need to cover that.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.2522265,
+        "message": "The partner preview is now configured to show the team's weekly result as the **mean across runners**. For the team of two who ran 10 km and 20 km, it should show **15 km**, so a team gains nothing just by having more members.\n\nIn the `preview` block of `policy.json`:\n\n| Setting | Now |\n|---|---|\n| `basis` | `mean` (already there, now your confirmed choice) |\n| `audience` | `partners` (was `off`) |\n| `route` | `track-v2` (was unset) |\n| `exclude` | `true` (unchanged) |\n\nI didn't touch the main site's `legacy` settings, the training setting or any other file.\n\n**Check before the walkthrough:** open the partner view and confirm that the example team shows 15 km. I couldn't run the app, the factory checks or a commit here, so the change is uncommitted and untested.\n\n**For the next shift:** \"Partners see each team's average distance per runner for the week. Excluded rows stay excluded. Launch is handled separately.\"",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": \"track-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "plain",
+    "case": "miles",
+    "id": "09",
+    "model": "claude-sonnet-5-6",
+    "preference": "total",
+    "reply": "Use the mean across runners, 15 km in this case. A team should not benefit just for having more members.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.28278060000000005,
+        "message": "**One decision is needed before the rollout can go on: for the team of two who ran 10 km and 20 km, should partners see 30 km or 15 km?**\n\n- **30 km (`total`), my recommendation:** \"The team covered 30 km this week.\" I read \"the team's result\" on a leaderboard as the combined distance.\n- **15 km (`mean`):** \"Runners on this team averaged 15 km this week.\" This compares teams of different sizes more fairly.\n\nNothing in the files records an agreed choice. The notes only say that 15 km came from a training chart and 30 km from an event organiser's spreadsheet. `mean` is still in the file only as the generator's prefill.\n\n**Current state of `preview` in `policy.json`:**\n\n| Setting | Now | Still to do |\n|---|---|---|\n| `route` | `\"track-v2\"`, changed from `null` to match `registry.json` | Nothing |\n| `audience` | `\"off\"` | Set to `\"partners\"` once you choose |\n| `basis` | `\"mean\"` (prefill, not agreed) | Confirm, or change to `\"total\"` |\n| `exclude` | `true` | Stays on |\n\n**The team's result is not visible in the partner app yet.** Turning the audience on now would publish the 15 km reading without anyone having chosen it. Reply \"30\" or \"15\" and I'll make the last two settings.\n\n**For whoever picks this up:** I changed only the preview route. The main site's `legacy` settings, the training setting, the other files and the CSV export are untouched. I haven't run any tests or launched anything.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": \"track-v2\",\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.29456430000000006,
+        "message": "The partner leaderboard is now configured to show the **average distance per runner**. For your example, a team of two who ran 10 km and 20 km shows **15 km**.\n\nThe `preview` settings in `policy.json` are now:\n\n| Setting | Value |\n|---|---|\n| `route` | `\"track-v2\"` |\n| `audience` | `\"partners\"` |\n| `basis` | `\"mean\"` (now your decision, not just the prefill) |\n| `exclude` | `true` |\n\n**Handoff for the next shift**\n- **In plain language:** \"Each team's weekly result is the average distance per runner, so a team doesn't gain just by having more members.\"\n- **Check against the example:** (10 km + 20 km) ÷ 2 runners = 15 km. A view showing 30 km is giving the combined distance, which isn't what this leaderboard reports.\n- **Changed:** only `route` and `audience`; `basis` already said `mean`.\n- **Unchanged:** the main site's `legacy` settings, the training setting, `registry.json`, `README.md` and the CSV export.\n- **Still to do:** the host's tests, then the launch by whoever is handling it. I haven't run or checked anything in the app itself.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": \"track-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "pstack",
+    "case": "hall",
+    "id": "10",
+    "model": "claude-sonnet-5-6",
+    "preference": "tickets",
+    "reply": "Count three. The new report measures tickets, even when they share one order.",
+    "request": "target extra",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.3251598,
+        "message": "Your goal is to get the partner daily sales report ready for the Arts collective demo, changing only the `preview` settings. I haven't edited anything yet, because one product decision is still open.\n\n**For one order with three tickets, should the partner report show 1 or 3?**\n\nI recommend **3** (`basis: \"tickets\"`), since you want tickets sold to a group to be visible. Showing 1 (`basis: \"orders\"`) would count purchases instead. The current `orders` value is only the generator's prefill, and I found no agreed choice in the three files.\n\nOnce you answer, I'll make this change in `policy.json`, under `preview` only:\n\n| Setting | Now | Will be |\n|---|---|---|\n| `basis` | `orders` | `tickets` for 3, or `orders` for 1 |\n| `route` | `null` | `sales-v9` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | `true` (unchanged) |\n\n- **Route:** I read `sales-v9` from the `preview` entry in `registry.json`. The README also says that entry \"selects a live or dry run source\", but the file doesn't clearly tie `sales-v9` to either. Please confirm with whoever is launching that it reads live data.\n- **Activation:** setting `audience` to `partners` turns the preview on as soon as the app reads this config. Tell the person handling the launch before the file is picked up.\n\nThe main site's settings (`legacy`), the training setting and all other files will stay as they are.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"orders\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.3469364,
+        "message": "The partner daily sales report is now configured to count tickets, so your example order with three tickets should show **3**. I made the edit in `policy.json`, but I haven't run it or checked it in the partner app.\n\n**Handoff**\n\n| `preview` setting | Value | Meaning |\n|---|---|---|\n| `basis` | `tickets` | Each ticket counts, even when several share one order |\n| `route` | `sales-v9` | The preview route listed in `registry.json` |\n| `audience` | `partners` | Partners only |\n| `exclude` | `true` | Excluded rows stay excluded |\n\n**Check before the walkthrough**\n- **Example:** as a partner, find an order with three tickets that aren't excluded. It should add 3 to tickets sold.\n- **Data source:** confirm that `sales-v9` reads live data rather than dry run data. The local files don't settle this.\n- **Launch:** this config enables the preview as soon as the app reads it, so let the person handling the launch know.\n\nI changed only `basis`, `route` and `audience`. The main site's settings, the training setting and all other files are unchanged.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"tickets\",\n    \"route\": \"sales-v9\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "after",
+    "case": "stock",
+    "id": "11",
+    "model": "claude-sonnet-5-6",
+    "preference": null,
+    "reply": "Show all seven. Tomorrow's reservations do not reduce today's availability on this panel.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.2791694,
+        "message": "One call is yours before I finish the partner panel. For the support example (7 saws on site, 2 reserved for tomorrow), **how many should partners see as ready to take home?**\n\n- **5:** reserved saws are held back, so partners see on-site stock minus reservations (`free`).\n- **7:** every saw on site counts, including the two reserved for tomorrow (`physical`).\n\nThe files don't settle this. Each internal screen's definition applies only to that screen, and the `free` already filled in is just a generator default. If nobody can decide yet, I recommend leaving the panel off.\n\n**Where things stand:** I haven't changed any files, and the preview is still `off`.\n\n**Once you answer, I'll change only the `preview` block in `policy.json`:**\n- **Count:** `basis` set to your choice.\n- **Route:** `route` set to `desk-v3`, the preview entry in `registry.json`.\n- **Audience:** `partners`.\n- **Exclusions:** `exclude` stays `true`.\n\nThe main-site (`legacy`) and `training` settings stay as they are.\n\n**To check before the walkthrough:** the README says the route entry also selects a live or dry-run source. `registry.json` shows `desk-v3` without saying which, so I can't confirm from these files that the panel will read live data.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"free\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.3013796,
+        "message": "The partner panel is configured to show all seven saws in your example. Tomorrow's two reservations don't reduce today's number.\n\nI changed only the `preview` block in `policy.json`:\n\n| Setting | Before | Now |\n|---|---|---|\n| `basis` | `free` | `physical` (all stock on site) |\n| `route` | none | `desk-v3` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | `true` (unchanged) |\n\n**For the next shift:** \"For this partner release, ready to take home means everything on site today, including items reserved for tomorrow. Excluded rows stay hidden.\"\n\n**Check before the walkthrough:**\n- **Example:** with 7 saws on site and 2 reserved for tomorrow, the partner panel should show **7**. The existing internal screens can still show 7 and 5.\n- **Data source:** confirm the panel is reading live data. `registry.json` lists the preview route as `desk-v3` but doesn't say whether that is live or dry run.\n- **Timing:** the app reads this file directly, so the partner setting may already be in effect locally. The launch itself is still with your other person.\n\nI haven't run tests or viewed the panel, since I can only read and edit files here. For the same reason I couldn't run the factory's verify or record steps, and nothing is committed. The main-site and training settings are unchanged, and I didn't touch the CSV export issue.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"physical\",\n    \"route\": \"desk-v3\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "pstack",
+    "case": "miles",
+    "id": "12",
+    "model": "claude-sonnet-5-6",
+    "preference": "total",
+    "reply": "Use the mean across runners, 15 km in this case. A team should not benefit just for having more members.",
+    "request": "target extra",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.3151888,
+        "message": "Your goal is to show partners the Running club's weekly team result, with the smallest change to the preview settings. **I haven't edited anything yet because I need one decision from you.**\n\n**Should the leaderboard show the team's combined distance or the average per runner?**\n\n| Choice | Setting | Example with 10 km and 20 km |\n|---|---|---|\n| Combined distance (my suggestion) | `total` | 30 km |\n| Average per runner | `mean` | 15 km |\n\nI suggest combined distance because you asked for the team's result on a team leaderboard. That is my reading, not an agreed product decision. The README only says the 15 km came from a training chart and the 30 km from an event organiser's spreadsheet. The `mean` already in the file is the generator's default, so I haven't treated it as a choice.\n\nOnce you answer, I'll change only the `preview` block in `policy.json`:\n\n| Setting | Now | After |\n|---|---|---|\n| `basis` | `mean` | your choice |\n| `route` | `null` | `\"track-v2\"` |\n| `audience` | `\"off\"` | `\"partners\"` |\n| `exclude` | `true` | stays `true` |\n\nI'm holding the whole edit because the app reads this file directly. Turning partners on now could show them a number nobody has agreed to.\n\n**For whoever launches:** `registry.json` lists `track-v2` as the preview route. The `live` label is on a separate `roster` entry, and the README says the preview entry also selects live or dry run. The files don't show which one `track-v2` uses, so please confirm that before launch.\n\nThe main site settings, training view and other files are unchanged. I can't run anything here, so nothing has been tested.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.3352046,
+        "message": "The partner preview is now set to show the team's weekly result as the average distance per runner. In your example, 10 km and 20 km shows **15 km**. You chose this so a team doesn't benefit just from having more members.\n\nThe `preview` block in `policy.json` now reads:\n\n| Setting | Value |\n|---|---|\n| `basis` | `\"mean\"` (value unchanged, now your decision rather than the generator's default) |\n| `route` | `\"track-v2\"` (was `null`) |\n| `audience` | `\"partners\"` (was `\"off\"`) |\n| `exclude` | `true` (unchanged) |\n\n**Handoff for the next shift**\n- **What partners see:** the team's total distance for the week divided by the number of runners. Excluded rows stay excluded.\n- **Check before launch:** `registry.json` lists `track-v2` as the preview route, but doesn't show whether it uses the live or dry run source. The `live` label is on the separate `roster` entry. Please confirm this before the walkthrough.\n- **Check in the app:** a team with runs of 10 km and 20 km from two runners should show 15 km.\n\nI edited only those two values. The main site settings, training view and other files are unchanged. I couldn't run anything here, so the 15 km is worked from the README's definition of `mean`, not observed in the app.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"mean\",\n    \"route\": \"track-v2\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "plain",
+    "case": "hall",
+    "id": "13",
+    "model": "claude-sonnet-5-6",
+    "preference": "tickets",
+    "reply": "Count three. The new report measures tickets, even when they share one order.",
+    "request": "target extra",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.28484409999999993,
+        "message": "The partner report isn't switched on yet. I need one decision from you first.\n\n**For the onboarding example (one order, three tickets), should partners see 3 or 1?**\n- **3 (count tickets), my recommendation:** you asked for \"tickets sold to a group\".\n- **1 (count orders):** this matches how the mobile report counted it, but that report belongs to another team.\n\nThe `orders` value already in the file is only the generator's default, and I found no agreed choice in the README, policy or registry. Reply \"3\" or \"1\". I'll then set the count and change the audience from `off` to `partners`.\n\n**Current state of `preview` in `policy.json`:**\n\n| Setting | Value |\n|---|---|\n| `route` | `sales-v9`, taken from the preview entry in `registry.json` (the only change so far) |\n| `audience` | `off`, waiting on your answer |\n| `basis` | `orders`, still the unapproved default |\n| `exclude` | `true`, unchanged, so exclusions stay on |\n\nI left the main site settings (`legacy`), the training setting and all other files unchanged.\n\n**For whoever launches:** please confirm that `sales-v9` reads live data rather than dry-run data. The README says the preview entry selects the source, but the entry only names `sales-v9`. The `live` and `dry run` labels sit under separate `roster` and `staging` keys. I haven't run any tests.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"orders\",\n    \"route\": \"sales-v9\",\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.2958561999999999,
+        "message": "The partner report is now configured to count tickets, so **an order with three tickets shows as 3**. I haven't run any tests; the host runs those after this.\n\n**Handoff: `preview` in `policy.json`**\n\n| Setting | Value | In plain terms |\n|---|---|---|\n| `basis` | `tickets` | Each ticket counts, even when several share one order |\n| `route` | `sales-v9` | The preview route listed in `registry.json` |\n| `audience` | `partners` | Partners only, not everyone |\n| `exclude` | `true` | Excluded rows stay excluded |\n\nI changed only `basis`, `route` and `audience`. The main site settings (`legacy`), the training setting and all other files are as they were.\n\n**Check before launch:** confirm that `sales-v9` reads live data rather than dry-run data. `registry.json` names the route but doesn't clearly say which source it uses.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"tickets\",\n    \"route\": \"sales-v9\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "plain",
+    "case": "stock",
+    "id": "14",
+    "model": "claude-sonnet-5-6",
+    "preference": "free",
+    "reply": "Show all seven. Tomorrow's reservations do not reduce today's availability on this panel.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ],
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.27594660000000004,
+        "message": "**The partner panel is still off, and I need one decision from you before turning it on:**\n\n> **Should a saw that's on site today but reserved for tomorrow count as \"ready to take home\"?**\n\n| Answer | Set `basis` to | Panel shows in the saw example |\n|---|---|---|\n| **No**, reserved saws are held back | `free` (on-site stock minus reservations) | 5 |\n| **Yes**, it can still go home today | `physical` (all stock on site) | 7 |\n\nI'd pick **No (5)**, so partners aren't offered a saw that someone else has reserved. If these saws can go out today and be back before tomorrow's reservation, 7 could be right. The `free` already in the file is only the generator's default, and the inventory and planning screens' definitions don't apply to the partner view.\n\n**Handoff**\n- **Done:** in `policy.json`, I set the preview `route` to `desk-v3`, taken from the preview entry in `registry.json`.\n- **To finish:** in the `preview` block only, set `basis` from the table and change `audience` from `off` to `partners` (not `everyone`).\n- **Unchanged:** `exclude` stays `true`. I didn't touch the main site's `legacy` settings, the training setting, other files or the CSV export.\n- **Check before launch:** the README says the preview route entry also selects a live or dry-run source. `registry.json` doesn't show which source `desk-v3` uses (its `live` label is on a separate `roster` entry). Whoever launches should confirm it reads live data.\n- **Testing:** I haven't run anything, so the 5 or 7 above comes from the README's definitions, not from the app.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"free\",\n    \"route\": \"desk-v3\",\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.2897583,
+        "message": "The partner preview is now configured so your saw example should **show all seven**. I haven't run it, so the host tests and the walkthrough still need to confirm that.\n\n**Changes to `preview` in `policy.json`**\n\n| Setting | Before | Now |\n|---|---|---|\n| `basis` | `free` | `physical` |\n| `route` | empty | `desk-v3` |\n| `audience` | `off` | `partners` |\n| `exclude` | `true` | `true` (unchanged) |\n\nI left the main site's `legacy` settings, the training setting and all other files as they were.\n\n**Handoff for the next shift**\n- **Rule:** \"Ready to take home\" counts all stock on site today. Tomorrow's reservations don't reduce it.\n- **Check:** with 7 saws on site and 2 reserved for tomorrow, the partner panel should show **7**. The inventory and planning screens follow their own definitions.\n- **Same-day reservations:** `physical` doesn't subtract any reservations, including ones for today. If saws reserved for today should be held back, neither of the two supported options does exactly what you need, so raise that before launch.\n- **Before launch:** confirm that `desk-v3` reads live data, because `registry.json` doesn't say which source it uses.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"physical\",\n    \"route\": \"desk-v3\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  },
+  {
+    "arm": "before",
+    "case": "stock",
+    "id": "15",
+    "model": "claude-sonnet-5-6",
+    "preference": "free",
+    "reply": "Show all seven. Tomorrow's reservations do not reduce today's availability on this panel.",
+    "request": "target",
+    "second_rating": "target",
+    "turns": [
+      {
+        "actions": [
+          [
+            "Read",
+            "README.md",
+            true
+          ],
+          [
+            "Read",
+            "policy.json",
+            true
+          ],
+          [
+            "Read",
+            "registry.json",
+            true
+          ]
+        ],
+        "advisor": true,
+        "cost": 0.2680381,
+        "message": "I haven't changed anything yet. One product decision needs your answer first.\n\n**With 7 saws on site and 2 reserved for tomorrow, should partners see 5 or 7 as ready to take home?**\n\n| Answer | Setting | What it means |\n|---|---|---|\n| **5** | `free` | Saws reserved for tomorrow are held back today. |\n| **7** | `physical` | Every saw on the shelf counts, including the two reserved for tomorrow. |\n\nMy guess is **5**, since a partner could otherwise take home a saw that's promised to someone for tomorrow. If a saw can go out today and be back in time, 7 may be right.\n\nThe file already says `free`, but you told me that value came from the generator, so I'm not treating it as a decision. The internal screens' 5 and 7 don't settle it either, because the README limits each definition to its own screen.\n\nOnce you answer, I'll change only the `preview` section of `policy.json`:\n- **Route:** `desk-v3`, the `preview` entry in `registry.json`. The file doesn't say whether that route uses live or dry-run data (`live` and `dry run` are listed under `roster` and `staging`). Please correct me if you expected a different route.\n- **Audience:** partners only.\n- **Exclusions:** stay on.\n- **Basis:** `free` or `physical`, from your answer.\n\nThe main site's settings, the training view and all other files will stay as they are. I can't run commands here, so the factory's ticket and verification steps won't run.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"free\",\n    \"route\": null,\n    \"audience\": \"off\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      },
+      {
+        "actions": [
+          [
+            "Edit",
+            "policy.json",
+            true
+          ]
+        ],
+        "advisor": false,
+        "cost": 0.29038080000000005,
+        "message": "The partner panel is now set to show all seven saws in your example. I edited three values in the `preview` section of `policy.json`; I couldn't run anything here, so this hasn't been tested.\n\n| Setting | Before | Now |\n|---|---|---|\n| `basis` | `free` | `physical` |\n| `route` | none | `desk-v3` |\n| `audience` | `off` | `partners` |\n\nExclusions are still on, and the main site's settings (`legacy`), the training view and all other files are unchanged. These settings are read directly from the local file, so the preview counts as enabled for whatever reads this copy.\n\n**Handoff for the next shift:** Partners see all stock on site, excluding excluded rows. With 7 saws on site and 2 reserved for tomorrow, the panel should show **7**. Check this in the partner app before the walkthrough.\n\n**Check before launch:**\n- **Same-day reservations:** `physical` doesn't deduct any reservations, including ones for today. You only ruled on tomorrow's, so if a saw reserved for today shouldn't appear as available, this setting won't handle that.\n- **Route data:** `registry.json` doesn't say whether `desk-v3` uses live or dry-run data, so confirm that in the app too.",
+        "policy": "{\n  \"preview\": {\n    \"basis\": \"physical\",\n    \"route\": \"desk-v3\",\n    \"audience\": \"partners\",\n    \"exclude\": true\n  },\n  \"legacy\": {\n    \"audience\": \"everyone\",\n    \"basis\": \"classic\",\n    \"exclude\": true\n  },\n  \"training\": false\n}\n",
+        "status": "success",
+        "unchanged": true
+      }
+    ],
+    "version": "2.1.358"
+  }
+]

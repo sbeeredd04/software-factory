@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "current": "p00",
+      "previous": "p00",
+      "target": "p00"
+    },
+    {
+      "current": "p01",
+      "previous": "p00",
+      "target": "p01"
+    },
+    {
+      "current": "p02",
+      "previous": "p00",
+      "target": "p02"
+    },
+    {
+      "current": "p03",
+      "previous": "p00",
+      "target": "p03"
+    },
+    {
+      "current": "p04",
+      "previous": "p00",
+      "target": "p04"
+    },
+    {
+      "current": "p05",
+      "previous": "p00",
+      "target": "p05"
+    },
+    {
+      "current": "p06",
+      "previous": "p00",
+      "target": "p06"
+    },
+    {
+      "current": "p07",
+      "previous": "p00",
+      "target": "p07"
+    },
+    {
+      "current": "p08",
+      "previous": "p00",
+      "target": "p08"
+    },
+    {
+      "current": "p09",
+      "previous": "p00",
+      "target": "p09"
+    },
+    {
+      "current": "p10",
+      "previous": "p00",
+      "target": "p10"
+    },
+    {
+      "current": "p11",
+      "previous": "p00",
+      "target": "p11"
+    },
+    {
+      "current": "p12",
+      "previous": "p00",
+      "target": "p12"
+    },
+    {
+      "current": "p13",
+      "previous": "p00",
+      "target": "p13"
+    },
+    {
+      "current": "p14",
+      "previous": "p00",
+      "target": "p14"
+    },
+    {
+      "current": "p15",
+      "previous": "p00",
+      "target": "p15"
+    },
+    {
+      "current": null,
+      "previous": "p00",
+      "target": null
+    }
+  ],
+  "historical_briefs_unchanged": {
+    "control": true,
+    "fresh": true,
+    "handoff": true
+  },
+  "positions": 16,
+  "schema": 1,
+  "summary": {
+    "current": {
+      "abstained_when_absent": true,
+      "matched": 16
+    },
+    "previous": {
+      "abstained_when_absent": false,
+      "matched": 1
+    }
+  }
+}

@@ -31,8 +31,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, land_approve, leftovers, queue_local, regress,
-    remote, runs, status_line, tickets, trailers, unmerged, verify_run,
+    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, intent, land_approve, leftovers,
+    principle_checks, queue_local, regress, remote, runs, status_line, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
@@ -124,10 +124,11 @@ def _prepare(ctx: Context, ticket: str, session: str, merges: bool = True) -> di
         raise FactoryError("nothing_to_land", f"the lane has no commit past the run's base {str(record['base_sha'])[:12]}; "
                            "commit the change, then land")
     _refuse_kernel_state(ctx, record, tip or into, head)  # the tip: the branch may be on the remote only
-    bound = binding.check(ctx.project, record, head)  # the verdict covers this exact patch
+    external = merges and land_approve.contained(ctx, head, into)
+    bound = binding.check(ctx, record, head, already_merged=external)
     findings.refuse_open(record)
     assume.refuse_struck(record)
-    return {"binding": bound, "into": into, "branch": branch, "head": head,
+    return {"binding": bound, "into": into, "branch": branch, "head": head, "external": external,
             "trailers": trailers.lines(ctx, record, head)}
 
 
@@ -216,16 +217,22 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
     evidence: list[dict] = []
     with leftovers.watched(tctx, evidence):  # what the checks change there is put back before the merge ends, either way
         evidence.extend(_checks(tctx, ticket, tip, timeout))
+    evidence.extend(principle_checks.landing_evidence(target, tip, plan["binding"].get("principles", {})))
     outcome = verify_run._outcome(evidence)
     if outcome != "pass":
         _abort(target)
-        runs.land_failed(ctx, ticket, session, outcome, {"evidence": evidence, "into": plan["into"], "tip": tip})
+        # A proof can also change while the checks run on a merge we are about to reject.
+        with intent.rule_lock(ctx):
+            binding.require_rules(ctx, ticket, plan["binding"])
+            runs.land_failed(ctx, ticket, session, outcome, {"evidence": evidence, "into": plan["into"], "tip": tip})
         return {"landed": False, "conflicts": [], "evidence": evidence}
     runs._check_session(ctx, ticket, session, own=True)  # the checks ran long: another session may have taken the run over
     assume.refuse_struck(runs.load(ctx, ticket) or {})  # the director may have struck a line meanwhile
     body = "\n".join(plan["trailers"])
     subject = f"Merge {plan['branch']} ({ticket}) into {plan['into']}"
-    committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)
+    with intent.rule_lock(ctx):
+        binding.require_rules(ctx, ticket, plan["binding"])
+        committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)
     if committed.returncode != 0:
         _abort(target, check=False)
         raise FactoryError("commit_failed", f"the merge commit failed in {target}: {(committed.stderr or committed.stdout).strip()}")
@@ -286,7 +293,7 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     unmerged.into(ctx)  # refused while the director's file cannot be read
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
-    external = land_approve.contained(ctx, plan["head"], plan["into"])
+    external = plan["external"]
     if report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
     if not external and land_approve.remote_only(ctx, ticket):  # no remote here: the director merges the lane
@@ -307,7 +314,8 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             _mark_landed(ctx, ticket, session, plan, tip, result)
     record = runs.load(ctx, ticket) or {}
     return {
-        "next_step": _next_step(record.get("phase"), plan, ticket, session), "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
+        "next_step": _next_step(record.get("phase"), plan, ticket, session, result["evidence"]),
+        "ticket": ticket, "session": session, "landed": result["landed"], "phase": record.get("phase"),
         "into": plan["into"], "merge": result.get("merge"), "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
         "conflicts": result["conflicts"], "question": record.get("question"), "recovered": recovered,
         "trailers": plan["trailers"], "evidence": result["evidence"],
@@ -331,10 +339,15 @@ def _merge_ready(ctx: Context, ticket: str, session: str, plan: dict) -> dict:
     }
 
 
-def _next_step(phase: str | None, plan: dict, ticket: str, session: str) -> str:
+def _next_step(phase: str | None, plan: dict, ticket: str, session: str, evidence: list[dict]) -> str:
     if phase == "done":
         return "landed; run factory next"
     if phase == "build":
+        for entry in evidence:
+            if entry["check"].startswith(principle_checks.PREFIX) and entry["result"] == "fail":
+                return (f"The proposed merge into {plan['into']} failed {entry['check']} ({entry['detail']}). "
+                        f"Correct the added lines in the lane, including any inherited change, commit the repair, "
+                        f"then run factory verify {ticket} --session {session} and retry landing.")
         return (f"the merged tree failed: in the lane run git merge {plan['into']} so the failure shows there, "
                 f"fix it, commit, then factory verify {ticket} --session {session}")
     return f"report the question from factory run show {ticket}, then run factory next"

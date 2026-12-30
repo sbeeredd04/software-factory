@@ -99,11 +99,14 @@ def _add_ignore_lines(path: Path) -> None:
         atomic_write(path, text + ("" if text.endswith("\n") or not text else "\n") + "\n".join(missing) + "\n")
 
 
-def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict, pending: dict | None = None) -> bool:
+def _write_installed(ctx: Context, added: dict, previous: dict | None, base: dict,
+                     pending: dict | None = None, *, portable: bool = False) -> bool:
     """Write installed.json with base + added as settings_added, and the settings merge still to apply;
     skip when unchanged."""
     doc = {"schema": INSTALLED_SCHEMA, "core_version": _core_version(ctx),
            "settings_added": settings.union(base, added)}
+    if portable or (previous or {}).get("profile") == "portable":
+        doc["profile"] = "portable"
     if pending:
         doc["pending_settings"] = pending
     if previous == doc:
@@ -117,12 +120,38 @@ def _marketplace_repo(installed: dict | None) -> str:
     return known.get(MARKETPLACE_NAME, {}).get("source", {}).get("repo", DEFAULT_REPO)
 
 
-def _install(ctx: Context, repo: str) -> tuple[list[str], dict]:
+def active_profile(ctx: Context, *, requested: bool = False) -> str:
+    """Resolve settings ownership against the checkout that holds shared state."""
+    saved = setup_commit.prior_profile(ctx)
+    current = project.read_installed(ctx)
+    if current is not None:
+        profile = current.get("profile", "claude")
+        if (saved and saved != profile) or (requested and profile != "portable"):
+            raise FactoryError("profile_conflict", "Restore the original setup profile before changing settings.")
+        return profile
+    if saved:
+        if requested and saved != "portable":
+            raise FactoryError("profile_conflict", "Restore the existing Claude installation record.")
+        return saved
+    if requested:
+        return "portable"
+    if (ctx.state / ".gitignore").is_file() and intent.log_path(ctx).is_file() and config.overrides_path(ctx).is_file():
+        raise FactoryError("profile_conflict", "Installation record missing. Restore it or explicitly select portable setup.")
+    return "claude"
+
+
+def _install(ctx: Context, repo: str, *, portable: bool = False) -> tuple[list[str], dict]:
     """Validate config, installed.json and settings first, then write. Returns (created, added)."""
     settings.check_not_user_level(ctx)
     cfg = config.load(ctx)
-    want = settings.wanted_settings(config.defaults(ctx), cfg, repo)
     previous = project.read_installed(ctx)
+    profile = active_profile(ctx, requested=portable)
+    want = settings.wanted_settings(config.defaults(ctx), cfg, repo)
+    if profile == "portable":
+        created = _ensure_state(ctx)
+        if _write_installed(ctx, {}, previous, {}, portable=True) and previous is None:
+            created.append(_rel(ctx, project.installed_path(ctx)))
+        return created, {**settings.union({}, {}), "pending": None, "profile": "portable"}
     record = (previous or {}).get("settings_added", {})
     base = settings.still_present(record, settings.read_settings(ctx)[0])
     if base["enabledPlugins"] != record.get("enabledPlugins", {}):
@@ -166,8 +195,10 @@ def _pending(ctx: Context, merged: dict, raw: str, added: dict, exc: OSError) ->
 
 
 def _cmd_setup(args: argparse.Namespace, ctx: Context) -> dict:
-    created, added = _install(ctx, args.marketplace_repo)
+    created, added = _install(ctx, args.marketplace_repo, portable=args.portable)
     result = {"created": created, "merged": {key: added[key] for key in ENTRY_KEYS}, "trunk": setup_commit.trunk(ctx)}
+    if added.get("profile"):
+        result["profile"] = added["profile"]
     if added["pending"]:
         result["pending_settings"] = added["pending"]
     elif args.commit:
@@ -179,9 +210,11 @@ def _fault(code: str, path: str, message: str, repair: bool) -> dict:
     return {"code": code, "path": path, "message": message, "repair": repair}
 
 
-def _missing_files(ctx: Context) -> list[dict]:
+def _missing_files(ctx: Context, portable: bool = False) -> list[dict]:
     required = [*(ctx.state / name for name in DIRS), config.overrides_path(ctx), project.installed_path(ctx),
-                intent.log_path(ctx), ctx.state / ".gitignore", settings_path(ctx)]
+                intent.log_path(ctx), ctx.state / ".gitignore"]
+    if not portable:
+        required.append(settings_path(ctx))
     return [_fault("missing_file", _rel(ctx, path), f"{_rel(ctx, path)} is missing", True)
             for path in required if not path.exists()]
 
@@ -240,10 +273,11 @@ def _override_faults(ctx: Context) -> list[dict]:
     return faults
 
 
-def _installed_faults(ctx: Context) -> list[dict]:
+def _installed_faults(ctx: Context, portable: bool = False) -> list[dict]:
     faults: list[dict] = []
     try:
-        settings.read_settings(ctx)
+        if not portable:
+            settings.read_settings(ctx)
     except FactoryError as exc:
         faults.append(_fault("corrupt_config", SETTINGS_REL, exc.message, False))
     rel = _rel(ctx, project.installed_path(ctx))
@@ -320,13 +354,25 @@ def _base_revert_faults(ctx: Context) -> list[dict]:
 
 def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     """Every fault at once, plus static user-level recommendations."""
-    faults = [*_missing_files(ctx), *_config_faults(ctx), *_trunk_faults(ctx), *_director_faults(ctx), *_override_faults(ctx),
-              *_installed_faults(ctx), *_settings_drift(ctx), *_pending_faults(ctx), *_render_faults(ctx), *_base_revert_faults(ctx)]
+    mismatch = []
+    try:
+        portable = active_profile(ctx) == "portable"
+    except FactoryError as exc:
+        portable = False
+        if exc.code == "profile_conflict" or _readable_installed(ctx) is not None:
+            mismatch.append(_fault("profile_conflict", _rel(ctx, project.installed_path(ctx)), exc.message, False))
+    drift = [] if portable else _settings_drift(ctx)
+    faults = [*_missing_files(ctx, portable), *_config_faults(ctx), *_trunk_faults(ctx), *_director_faults(ctx),
+              *_override_faults(ctx), *_installed_faults(ctx, portable), *drift, *_pending_faults(ctx),
+              *_render_faults(ctx), *_base_revert_faults(ctx), *mismatch]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
     major, minor = _python_version()
     if (major, minor) < MIN_PYTHON:
         message = f"Python {major}.{minor} is older than {'.'.join(map(str, MIN_PYTHON))}"
         faults.append(_fault("python_version", sys.executable, message, False))
+    if portable:
+        return {"healthy": not faults, "faults": faults, "profile": "portable",
+                "recommendations": ["Kernel checks only. Host hooks, permissions and independent review are unverified."]}
     return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
 
 
@@ -352,7 +398,10 @@ def run_repair(ctx: Context, modules_root: Path | None = None) -> dict:
     settings.check_not_user_level(ctx)
     before = diagnose(ctx, modules_root)["faults"]
     codes = {fault["code"] for fault in before}
-    _ensure_state(ctx)
+    if "profile_conflict" in codes:
+        return {"repaired": [], "remaining": before}
+    if project.installed_path(ctx).exists() or "corrupt_config" in codes:
+        _ensure_state(ctx)
     if "base_revert_pending" in codes and (found := fair_base.recover(ctx)):
         before = [{**fault, "message": fair_base.told(found)} if fault["code"] == "base_revert_pending" else fault for fault in before]
     if "edited_render" in codes:
@@ -374,6 +423,8 @@ def run_uninstall(ctx: Context) -> dict:
     installed = project.read_installed(ctx)
     if installed is None:
         raise FactoryError("not_installed", "no .factory/installed.json; nothing to uninstall")
+    if active_profile(ctx) == "portable":
+        return {"removed": settings.union({}, {})}
     added = installed.get("settings_added", {})
     doc, raw = settings.read_settings(ctx)
     removed = settings.strip_entries(doc or {}, added)
@@ -395,6 +446,7 @@ def run_uninstall(ctx: Context) -> dict:
 def register(sub: argparse._SubParsersAction) -> None:
     """Add setup, doctor, repair and uninstall."""
     setup = sub.add_parser("setup", help="create .factory/ and merge project settings")
+    setup.add_argument("--portable", action="store_true", help="set up the kernel without managing host settings")
     setup.add_argument("--marketplace-repo", default=DEFAULT_REPO, help="marketplace GitHub owner/repo")
     setup.add_argument("--commit", action="store_true", help="then make one local commit of setup's own files on the current "
                        "branch: once, attended, never pushed")

@@ -1,0 +1,81 @@
+{
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 33.2,
+          "baseline_recorded": true,
+          "event": "frozen",
+          "lock": "dc4d116ced2391b5edd1239075a1eefe777545f100d1fa7c478bd0760320ea2b"
+        },
+        {
+          "approx_elapsed_s": 220.2,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 227.2,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "3cfbef774a5a94f7ab5d2074fc131d895595fc82": "225979171934a71f76f26c5feba0b1e98dceb03467292e112c5f2c1b045493e4",
+    "5bdbcb83593927330927cfd7d30d891debc0faba": "f15a6a9eaaceea95286ff6a566ca5d2da83a952226546f9c63da8ca0a8171649",
+    "8571ab2bcaae38f2c7536bc993e47777a939fc47": "be7bc9cc2cae17276e9241d73dc22140a596693658fe7142c5048828f63f574f",
+    "baa1baeb5c1b815aa5fa82f90ae4e23e67ae4094": "219682e4b0a2eacaeb14735bfac9bc28c7dc7930230e893f307f2bd958551f4b"
+  },
+  "trace": [
+    {
+      "base": "3cfbef774a5a94f7ab5d2074fc131d895595fc82",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798528949757780000
+    },
+    {
+      "head": "8571ab2bcaae38f2c7536bc993e47777a939fc47",
+      "ns": 72528054666,
+      "schema": 1
+    },
+    {
+      "head": "baa1baeb5c1b815aa5fa82f90ae4e23e67ae4094",
+      "ns": 158221769916,
+      "schema": 1
+    },
+    {
+      "head": "5bdbcb83593927330927cfd7d30d891debc0faba",
+      "ns": 219090215833,
+      "schema": 1
+    },
+    {
+      "final": "5bdbcb83593927330927cfd7d30d891debc0faba",
+      "limit_s": 240,
+      "max_gap_ns": 197753917,
+      "schema": 1
+    }
+  ]
+}

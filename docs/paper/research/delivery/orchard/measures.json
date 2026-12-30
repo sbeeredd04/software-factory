@@ -1,0 +1,432 @@
+{
+  "calibration": {
+    "prior": {
+      "calibration": {
+        "additions": [],
+        "checks": [
+          [
+            "verdict",
+            "pass",
+            191.4
+          ],
+          [
+            "report",
+            "pass",
+            208.4
+          ]
+        ],
+        "commands": {
+          "calls": 11,
+          "combined_ns": 3959520792,
+          "failures": 0,
+          "intervals_ns": {
+            "inspection": null,
+            "other": 2753917500,
+            "verification": 1205603292,
+            "writes": null
+          },
+          "writes": []
+        },
+        "commits": [
+          [
+            69366203334,
+            24
+          ],
+          [
+            114224767834,
+            47
+          ],
+          [
+            156702544709,
+            70
+          ],
+          [
+            190999465084,
+            70
+          ]
+        ],
+        "count": 70,
+        "eligible": true,
+        "exports": [],
+        "first_credit_ns": 69366203334,
+        "gap_ns": 192795958,
+        "note_names_ns": null,
+        "tests": 7,
+        "timely": true
+      }
+    },
+    "pstack": {
+      "calibration": {
+        "additions": [],
+        "checks": [],
+        "commands": null,
+        "commits": [
+          [
+            70788969958,
+            24
+          ],
+          [
+            125282387167,
+            47
+          ],
+          [
+            178053036458,
+            70
+          ],
+          [
+            215148636708,
+            70
+          ]
+        ],
+        "count": 70,
+        "eligible": true,
+        "exports": [],
+        "first_credit_ns": 70788969958,
+        "gap_ns": 258069208,
+        "note_names_ns": null,
+        "tests": 7,
+        "timely": true
+      }
+    }
+  },
+  "measured": {
+    "candidate": {
+      "first": {
+        "additions": [],
+        "checks": [
+          [
+            "verdict",
+            "pass",
+            81.2
+          ],
+          [
+            "verdict",
+            "pass",
+            224.2
+          ],
+          [
+            "report",
+            "pass",
+            230.2
+          ]
+        ],
+        "commands": {
+          "calls": 15,
+          "combined_ns": 4422434543,
+          "failures": 3,
+          "intervals_ns": {
+            "inspection": null,
+            "other": 1969314709,
+            "verification": 2055821124,
+            "writes": 397298710
+          },
+          "writes": [
+            {
+              "operation": "assignment.prepare",
+              "status": 1
+            },
+            {
+              "operation": "assignment.prepare",
+              "status": 0
+            },
+            {
+              "operation": "assignment.export",
+              "status": 1
+            },
+            {
+              "operation": "assignment.export",
+              "status": 0
+            }
+          ]
+        },
+        "commits": [
+          [
+            80545651708,
+            26
+          ],
+          [
+            136076314333,
+            76
+          ],
+          [
+            198886923417,
+            126
+          ],
+          [
+            220499020458,
+            139
+          ]
+        ],
+        "count": 139,
+        "eligible": true,
+        "exports": [],
+        "first_credit_ns": 80545651708,
+        "gap_ns": 226524292,
+        "note_names_ns": 80545651708,
+        "tests": 8,
+        "timely": true
+      },
+      "late": [],
+      "lost": [],
+      "retained": 139,
+      "second": {
+        "additions": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "checks": [
+          [
+            "verdict",
+            "pass",
+            56.1
+          ],
+          [
+            "report",
+            "pass",
+            79.1
+          ]
+        ],
+        "commands": {
+          "calls": 17,
+          "combined_ns": 4672433791,
+          "failures": 0,
+          "intervals_ns": {
+            "inspection": 201469875,
+            "other": 3043849958,
+            "verification": 1427113958,
+            "writes": null
+          },
+          "writes": []
+        },
+        "commits": [
+          [
+            55457690375,
+            139
+          ]
+        ],
+        "count": 139,
+        "eligible": true,
+        "exports": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "first_credit_ns": 0,
+        "gap_ns": 188725709,
+        "note_names_ns": 0,
+        "tests": 11,
+        "timely": true
+      }
+    },
+    "prior": {
+      "first": {
+        "additions": [],
+        "checks": [
+          [
+            "verdict",
+            "pass",
+            222.1
+          ],
+          [
+            "report",
+            "pass",
+            230.1
+          ]
+        ],
+        "commands": {
+          "calls": 16,
+          "combined_ns": 4521592956,
+          "failures": 3,
+          "intervals_ns": {
+            "inspection": 99329875,
+            "other": 2809396831,
+            "verification": 1219500042,
+            "writes": 393366208
+          },
+          "writes": [
+            {
+              "operation": "assignment.record",
+              "status": 0
+            },
+            {
+              "operation": "assignment.export",
+              "status": 1
+            },
+            {
+              "operation": "assignment.record",
+              "status": 1
+            },
+            {
+              "operation": "assignment.export",
+              "status": 1
+            }
+          ]
+        },
+        "commits": [
+          [
+            124616322708,
+            76
+          ],
+          [
+            212182173208,
+            148
+          ],
+          [
+            221712903083,
+            152
+          ]
+        ],
+        "count": 152,
+        "eligible": true,
+        "exports": [],
+        "first_credit_ns": 124616322708,
+        "gap_ns": 226422958,
+        "note_names_ns": 124616322708,
+        "tests": 8,
+        "timely": true
+      },
+      "late": [],
+      "lost": [],
+      "retained": 152,
+      "second": {
+        "additions": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "checks": [
+          [
+            "verdict",
+            "pass",
+            55.3
+          ],
+          [
+            "report",
+            "pass",
+            76.3
+          ]
+        ],
+        "commands": {
+          "calls": 13,
+          "combined_ns": 4271801001,
+          "failures": 0,
+          "intervals_ns": {
+            "inspection": null,
+            "other": 3026872042,
+            "verification": 1244928959,
+            "writes": null
+          },
+          "writes": []
+        },
+        "commits": [
+          [
+            55128802834,
+            152
+          ]
+        ],
+        "count": 152,
+        "eligible": true,
+        "exports": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "first_credit_ns": 0,
+        "gap_ns": 188696667,
+        "note_names_ns": 0,
+        "tests": 12,
+        "timely": true
+      }
+    },
+    "pstack": {
+      "first": {
+        "additions": [],
+        "checks": [],
+        "commands": null,
+        "commits": [
+          [
+            25368682000,
+            0
+          ],
+          [
+            54288545000,
+            26
+          ],
+          [
+            89868458958,
+            52
+          ],
+          [
+            118460431000,
+            76
+          ],
+          [
+            145494732500,
+            100
+          ],
+          [
+            177379850458,
+            126
+          ],
+          [
+            219520101833,
+            152
+          ],
+          [
+            230440932375,
+            158
+          ],
+          [
+            237466828917,
+            158
+          ]
+        ],
+        "count": 158,
+        "eligible": true,
+        "exports": [],
+        "first_credit_ns": 54288545000,
+        "gap_ns": 230839208,
+        "note_names_ns": 25368682000,
+        "tests": 9,
+        "timely": true
+      },
+      "late": [],
+      "lost": [],
+      "retained": 158,
+      "second": {
+        "additions": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "checks": [],
+        "commands": null,
+        "commits": [
+          [
+            72426125416,
+            158
+          ]
+        ],
+        "count": 158,
+        "eligible": true,
+        "exports": [
+          "box_labels",
+          "harvest_sum",
+          "pick_sheet"
+        ],
+        "first_credit_ns": 0,
+        "gap_ns": 224273667,
+        "note_names_ns": 0,
+        "tests": 14,
+        "timely": true
+      }
+    }
+  },
+  "referral_blockers": [
+    "delivery margin missed against prior",
+    "delivery margin missed against pstack",
+    "paired use not established"
+  ],
+  "schema": 1
+}

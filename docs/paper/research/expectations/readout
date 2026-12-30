@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import time
+p=Path(__file__).resolve().parent
+with (p/'reads').open('a') as f:
+    print(round((time.time_ns()-int((p/'epoch').read_text()))/1e9,4),file=f)
+print((p/'intake.txt').read_text())

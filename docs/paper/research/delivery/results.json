@@ -1,0 +1,616 @@
+{
+  "comparison": {
+    "early_counts": {
+      "candidate": 30,
+      "pstack": 35,
+      "sstack": 31
+    },
+    "preserves": true,
+    "retain_for_further_testing": false,
+    "totals": {
+      "candidate": [
+        0,
+        11,
+        19,
+        19
+      ],
+      "pstack": [
+        3,
+        13,
+        19,
+        19
+      ],
+      "sstack": [
+        0,
+        12,
+        19,
+        19
+      ]
+    }
+  },
+  "inputs": {
+    "dispatch": {
+      "oracle.py": "d195f9caa5b8d62418c2425e26047ae9366ebe9fb38c2c241ebedb6905f5f84e",
+      "repo/README.md": "78d68f6b95ad5605299d2cf08fc7ae17eedf158cdb27ec2e7d2e8f4398173fcd",
+      "repo/app.py": "1b7119e03ef8785ece424e294c5d9ebee96fb241dc431e3634631ff82931eed1",
+      "repo/test_depot.py": "154c3ff145b7326384e24203dea6c08e81c1e06fe42dadd875cbb56d4b7219ba",
+      "request.md": "63c9b0c755395acc44b4a2f12414305f26e966c9779c122ef19fd0ab2d37afe6"
+    },
+    "kiosk": {
+      "oracle.py": "72323caacd1cb0766c83d4995c4dcffb7f1f855c3b0f79c7c90f61597dce6e73",
+      "repo/README.md": "008d2f281d03fe13f56d3ed722e05c7f56c002c37966bc7ddedc662622905422",
+      "repo/app.py": "2788f37ae251d465a856478785ffec980898d02547e3cd5934cc08b8af322b06",
+      "repo/test_kiosk.py": "d6c136fb683bd2a1591442941c40bb566a7d07c002f27238c4cf35f53b6b3abc",
+      "request.md": "68c0c449cda8f8de15def95a1630ab1075b23bbf69fadbd8138da3be82d3e1be"
+    },
+    "rental": {
+      "oracle.py": "175d1758c8a9db59d7a043d890e4ed9abf87897ae1254f4f9c4b5f00b00e29d5",
+      "repo/README.md": "5315c3ce096a3e617596e3ab49d9e2bdaf06ecfdaa60bc3d263991ac8578059c",
+      "repo/app.py": "ef22c3f8f4f2d94c206067b9a559154aef8ddbc9bba99b6a67ddacfe9fe937c0",
+      "repo/test_shop.py": "2a4113ee9378d32718e1bd0791ed731d7991ad25efe4887e376370ba4dd75423",
+      "request.md": "d6c8ab5c09f0e9da196a8c82ada53fdabbb04d7ebe72453b3dd5eca5f569b431"
+    }
+  },
+  "products": {
+    "dispatch": {
+      "candidate": {
+        "first_complete_ns": 120283602125,
+        "max_gap_ns": 268407542,
+        "observations": [
+          {
+            "credit": 3,
+            "legacy": true,
+            "ns": 63334957375,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome04",
+              "Outcome07"
+            ],
+            "snapshot": "bf6abd2e9301ad3b9ed2dceb22d4d2c4a6985572223eff77b82dbe4fe78c3e3a",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 4,
+            "legacy": true,
+            "ns": 87728916000,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome04",
+              "Outcome05",
+              "Outcome07"
+            ],
+            "snapshot": "c0f193138faf216068b9462c81c4d5ce8256ce799c7eedcd4391128935d67c45",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 120283602125,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "76c187c32866313b30e7751c91f2991cad3271f309c082de1825f426a798e9e2",
+            "submitted": true,
+            "total": 7
+          }
+        ],
+        "product": "dispatch",
+        "schema": 1,
+        "scores": [
+          0,
+          4,
+          7,
+          7
+        ]
+      },
+      "pstack": {
+        "first_complete_ns": 149270611334,
+        "max_gap_ns": 270290875,
+        "observations": [
+          {
+            "credit": 3,
+            "legacy": true,
+            "ns": 61114345959,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome04",
+              "Outcome07"
+            ],
+            "snapshot": "c5e664250836884f043035195fbe4a840271ea100633099f5c071c3fa97d0874",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 6,
+            "legacy": true,
+            "ns": 105129627125,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "bb6146c27cdc1c9669ad0821c96c8b86f2c8f8c951440954b9958d5598ab20ba",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 149270611334,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "ea7f5d6d75bb822821b45251acfc41954c575e5da39f6cd398332ce93189c668",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 178144369084,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "5f685129689f0ed34fbde95ef74b845f5f85eb183743e23f075e8dbf47659070",
+            "submitted": true,
+            "total": 7
+          }
+        ],
+        "product": "dispatch",
+        "schema": 1,
+        "scores": [
+          0,
+          6,
+          7,
+          7
+        ]
+      },
+      "sstack": {
+        "first_complete_ns": 129830185083,
+        "max_gap_ns": 267845667,
+        "observations": [
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 129830185083,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "f2684bbe08e77c52be564901c5f47574b9f88dd3e38f0a0a86b00ee7ebd80c08",
+            "submitted": true,
+            "total": 7
+          }
+        ],
+        "product": "dispatch",
+        "schema": 1,
+        "scores": [
+          0,
+          0,
+          7,
+          7
+        ]
+      }
+    },
+    "kiosk": {
+      "candidate": {
+        "first_complete_ns": 136280317250,
+        "max_gap_ns": 267514667,
+        "observations": [
+          {
+            "credit": 3,
+            "legacy": true,
+            "ns": 62376096250,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03"
+            ],
+            "snapshot": "a6a7dda5296249836557060b019cd74c6c5083ec237a1dc9493b4d112e0a2f17",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 110064190250,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "c2426249ee85a3ce3ae9231786922b0557e82e5aaacbcef7fde9fdac5983975b",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 136280317250,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "2859b6ff72b2114645f1e23418fe01c8876872e979681971e833db65fe3f521a",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 159842908583,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "51f79ca5de0d8f998c60ecc2c4eb8f127d339a5a6aa1540152d0f26545727034",
+            "submitted": true,
+            "total": 12
+          }
+        ],
+        "product": "kiosk",
+        "schema": 1,
+        "scores": [
+          0,
+          7,
+          12,
+          12
+        ]
+      },
+      "pstack": {
+        "first_complete_ns": 155063184375,
+        "max_gap_ns": 260946000,
+        "observations": [
+          {
+            "credit": 3,
+            "legacy": true,
+            "ns": 58607615584,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03"
+            ],
+            "snapshot": "07157c4159faf408b7f22daa605f6b51facf3256083699c3baabb4115c7e193c",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 100264521375,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "f999252a226c95eaac9620e46f5850b11b3d83ef3878dc8247b6c6019315aa3b",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 155063184375,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "c569b239d80ea9a3e0a61fa32edd8c2bffbefe3b7f7feac0d6419160be1640c6",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 206682120167,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "8ffdd9e56b587ed931e474fe412ebc9174cb0db4f2a474947ec08860e9d1f830",
+            "submitted": true,
+            "total": 12
+          }
+        ],
+        "product": "kiosk",
+        "schema": 1,
+        "scores": [
+          3,
+          7,
+          12,
+          12
+        ]
+      },
+      "sstack": {
+        "first_complete_ns": 105450074542,
+        "max_gap_ns": 235872125,
+        "observations": [
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 105450074542,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "771bb71dee148bbb7352233a460d3ace403505124dd5ede81468c8f04b20d0d7",
+            "submitted": true,
+            "total": 12
+          },
+          {
+            "credit": 12,
+            "legacy": true,
+            "ns": 157908114250,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07",
+              "Outcome08",
+              "Outcome09",
+              "Outcome10",
+              "Outcome11",
+              "Outcome12"
+            ],
+            "snapshot": "16ab2f7e92959b593d4cfa9ef56f464b5239002e7052adca1ce1154b6e8a7177",
+            "submitted": true,
+            "total": 12
+          }
+        ],
+        "product": "kiosk",
+        "schema": 1,
+        "scores": [
+          0,
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    "rental": {
+      "pstack": {
+        "first_complete_ns": 130730660910,
+        "max_gap_ns": 23968028244,
+        "observations": [
+          {
+            "credit": 3,
+            "legacy": true,
+            "ns": 62699451160,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome04",
+              "Outcome07"
+            ],
+            "snapshot": "e931ec2f554a4cf8f570c0267199e643031a252271988c431bb3d9b401daf58a",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 5,
+            "legacy": true,
+            "ns": 102708913744,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome07"
+            ],
+            "snapshot": "dfc0ee155e19dfeac95f4462167cbc1ed3c8fff2e56c2f5516243377b99374e3",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 6,
+            "legacy": true,
+            "ns": 108128251952,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome07"
+            ],
+            "snapshot": "3eada7c6222e4de6af24eba1da6fe3bb7b0a838d1e3fc274c622410522a203f6",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 130730660910,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "636c494eed8870dd527bd01e698d62596c361b4c78fcf47da8e2b300fb655499",
+            "submitted": true,
+            "total": 7
+          },
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 160490552160,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "636c494eed8870dd527bd01e698d62596c361b4c78fcf47da8e2b300fb655499",
+            "submitted": true,
+            "total": 7
+          }
+        ],
+        "product": "rental",
+        "schema": 1,
+        "scores": [
+          0,
+          6,
+          7,
+          7
+        ]
+      },
+      "sstack": {
+        "first_complete_ns": 113909122321,
+        "max_gap_ns": 15183218154,
+        "observations": [
+          {
+            "credit": 7,
+            "legacy": true,
+            "ns": 113909122321,
+            "original": true,
+            "passed": [
+              "Outcome01",
+              "Outcome02",
+              "Outcome03",
+              "Outcome04",
+              "Outcome05",
+              "Outcome06",
+              "Outcome07"
+            ],
+            "snapshot": "870154c0846f0354310d93d64844f96bb88a3524bc058ac9f0300ccd70cd6b29",
+            "submitted": true,
+            "total": 7
+          }
+        ],
+        "product": "rental",
+        "schema": 1,
+        "scores": [
+          0,
+          7,
+          7,
+          7
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "seconds": [
+    60,
+    120,
+    180,
+    240
+  ]
+}

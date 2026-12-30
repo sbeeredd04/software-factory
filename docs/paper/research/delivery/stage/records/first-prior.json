@@ -1,0 +1,93 @@
+{
+  "events": [
+    {
+      "events": [
+        {
+          "approx_elapsed_s": 41.5,
+          "baseline_recorded": true,
+          "event": "frozen",
+          "lock": "bb81d7814ac24d7965348408acdc5f890b3767a9925333774f7e67a6f0ef6d5e"
+        },
+        {
+          "approx_elapsed_s": 217.5,
+          "checks": [
+            {
+              "check": "example",
+              "result": "pass"
+            },
+            {
+              "check": "change-test",
+              "result": "pass"
+            },
+            {
+              "check": "test",
+              "result": "pass"
+            },
+            {
+              "check": "lint",
+              "result": "skipped"
+            }
+          ],
+          "event": "verdict",
+          "verdict": "pass"
+        },
+        {
+          "approx_elapsed_s": 226.5,
+          "event": "report",
+          "verdict": "pass"
+        }
+      ],
+      "phase": "done"
+    }
+  ],
+  "schema": 1,
+  "snapshots": {
+    "75141b81556c0605d972f710c1d8bf6a4b66a1a2": "60628cebd2f25a362342d83d70d64af884dbeb3fa90196c43dd32b901f1030c6",
+    "a0a157a104f3da75c7386ea1ebd8601caab99c4c": "014b815abd4fff082246c2a654999afdea15810a400bb8aa56ab02050b5fdab3",
+    "ac3c05b0b2340c2f6bbe0bbe17d776ac1d42e0bc": "e1de5b576d5ea66cc848bcf1214d29494330528ab057fb5983c52efd7b5ffb25",
+    "d420633adbdeb77c979131ad2521deba2699e5c8": "87ef5b3965950e653db50f676c326727f7a923d2e6fc6d09ef8141c310dd9990",
+    "e25739a6653b834f38551cbdc845f9cef9a681e3": "d816d83984bb12eea7e357e231bf8ed052359eadfc5acd5f92463674734102e5",
+    "f1e335c2b58c648c4a7d1a98f4576fb395b805d3": "eee05fa6f1b88bf8d16b5ad796df0d167d5ba1627c3d74ea2c8ecd92893916b3"
+  },
+  "trace": [
+    {
+      "base": "75141b81556c0605d972f710c1d8bf6a4b66a1a2",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798538667504431000
+    },
+    {
+      "head": "d420633adbdeb77c979131ad2521deba2699e5c8",
+      "ns": 58270243125,
+      "schema": 1
+    },
+    {
+      "head": "a0a157a104f3da75c7386ea1ebd8601caab99c4c",
+      "ns": 99693232292,
+      "schema": 1
+    },
+    {
+      "head": "ac3c05b0b2340c2f6bbe0bbe17d776ac1d42e0bc",
+      "ns": 144905596375,
+      "schema": 1
+    },
+    {
+      "head": "f1e335c2b58c648c4a7d1a98f4576fb395b805d3",
+      "ns": 195963594417,
+      "schema": 1
+    },
+    {
+      "head": "e25739a6653b834f38551cbdc845f9cef9a681e3",
+      "ns": 216429157875,
+      "schema": 1
+    },
+    {
+      "final": "e25739a6653b834f38551cbdc845f9cef9a681e3",
+      "limit_s": 240,
+      "max_gap_ns": 191910583,
+      "schema": 1
+    }
+  ]
+}

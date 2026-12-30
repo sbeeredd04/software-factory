@@ -47,8 +47,8 @@ def load(ctx: Context) -> dict:
     return doc if isinstance(doc, dict) and isinstance(doc.get("checks"), dict) else {"schema": 1, "checks": {}}
 
 
-def _principles(ctx: Context) -> list[str]:
-    active, _pending = intent.current(intent.read_entries(ctx))
+def _principles(entries: list[dict]) -> list[str]:
+    active, _pending = intent.current(entries)
     return [entry["id"] for entry in active if entry.get("type") == "principle"]
 
 
@@ -78,16 +78,33 @@ def _is_text(path: Path) -> bool:
         return False
 
 
-def _unshown(tree: Path, base: str, renamed: str) -> Iterator[list[str]]:
+def _staged_text(tree: Path, rel: str) -> bool:
+    """Read only the prefix of a possibly large binary, from the index rather than a filtered checkout."""
+    with subprocess.Popen(["git", "-C", str(tree), "cat-file", "blob", f":./{rel}"], stdout=subprocess.PIPE) as proc:
+        prefix = proc.stdout.read(8000)
+    if len(prefix) < 8000 and proc.returncode:
+        raise FactoryError("git_failed", f"cannot read the staged content of {rel}")
+    return b"\0" not in prefix
+
+
+def _unshown(tree: Path, base: str, renamed: str, staged: bool) -> Iterator[list[str]]:
     """The text files git only says differ, because an attribute calls them `-diff` or `binary`: their names, some at a time."""
     names: list[str] = []
-    fields = iter(_git(tree, *_DIFF, "--numstat", "-z", renamed, base, "--").split(b"\0"))
+    options = ("--cached", "--diff-filter=d") if staged else ()
+    fields = iter(_git(tree, *_DIFF, "--numstat", "-z", *options, renamed, base, "--").split(b"\0"))
     for field in fields:
         added, _, rest = field.partition(b"\t")
         name = rest.partition(b"\t")[2]
         both = [name] if name or not rest else [next(fields), next(fields)]  # a renamed file names its old path first
-        if added == b"-" and _is_text(tree / both[-1].decode("utf-8", "surrogateescape")):
-            names += [one.decode("utf-8", "surrogateescape") for one in both]
+        if added != b"-":
+            continue
+        rel = both[-1].decode("utf-8", "surrogateescape")
+        if staged:
+            if rel.startswith(".factory/") or not _staged_text(tree, rel):
+                continue
+        elif not _is_text(tree / rel):
+            continue
+        names += [one.decode("utf-8", "surrogateescape") for one in both]
         if len(names) >= NAMES:
             yield names
             names = []
@@ -95,11 +112,12 @@ def _unshown(tree: Path, base: str, renamed: str) -> Iterator[list[str]]:
         yield names
 
 
-def _changed(tree: Path, base: str, renames: bool) -> Iterator[tuple[str, int, str]]:
+def _changed(tree: Path, base: str, renames: bool, *, staged: bool = False) -> Iterator[tuple[str, int, str]]:
     renamed = "-M" if renames else "--no-renames"
-    yield from _added(_git(tree, *_DIFF, "-U0", renamed, base, "--"))
-    for names in _unshown(tree, base, renamed):
-        yield from _added(_git(tree, *_DIFF, "-U0", "--text", renamed, base, "--", *names))
+    diff = (*_DIFF, "-U0", "--cached") if staged else (*_DIFF, "-U0")
+    yield from _added(_git(tree, *diff, renamed, base, "--"))
+    for names in _unshown(tree, base, renamed, staged):
+        yield from _added(_git(tree, *diff, "--text", renamed, base, "--", *names))
 
 
 def _added(diff: bytes) -> Iterator[tuple[str, int, str]]:
@@ -134,9 +152,30 @@ def added_lines(tree: Path, base: str, renames: bool = False) -> list[tuple[str,
 
 def grep(tree: Path, base: str, check: dict) -> list[str]:
     """file:line for each added line in scope that the check's regex matches."""
+    return _matches(added_lines(tree, base), check)
+
+
+def _matches(lines: list[tuple[str, int, str]], check: dict) -> list[str]:
     pattern, scope = re.compile(check["grep"]), check.get("scope") or ["*"]
-    return [f"{rel}:{number}" for rel, number, text in added_lines(tree, base)
+    return [f"{rel}:{number}" for rel, number, text in lines
             if any(fnmatch.fnmatch(rel, glob) for glob in scope) and pattern.search(text)]
+
+
+def _grep_item(name: str, check: dict, hits: list[str]) -> dict:
+    return item(name, f"grep {check['grep']}", "fail" if hits else "pass",
+                ("violates at " + ", ".join(hits[:20])) if hits else "no added line matches")
+
+
+def landing_evidence(tree: Path, tip: str, rules: dict) -> list[dict]:
+    """A merge can bring in a verified prerequisite outside the child's own diff."""
+    checks = [(pid, rule) for pid, rule in rules.items() if "grep" in rule]
+    if not checks:
+        return []
+    try:
+        lines = [row for row in _changed(tree, tip, False, staged=True) if not row[0].startswith(".factory/")]
+    except subprocess.CalledProcessError as exc:
+        raise FactoryError("git_failed", "cannot check staged additions against the integration tip") from exc
+    return [_grep_item(f"{PREFIX}{pid}", rule, _matches(lines, rule)) for pid, rule in checks]
 
 
 def _gate(ctx: Context, command: str) -> None:
@@ -158,7 +197,7 @@ def _run(tree: Path, check: dict, timeout: int) -> dict:
 
 
 def prove(ctx: Context, principle: str, check: dict, patch_file: Path, timeout: int | None) -> dict:
-    if principle not in _principles(ctx):
+    if principle not in _principles(intent.read_entries(ctx)):
         raise FactoryError("unknown_principle", f"'{principle}' is not an active principle in the intent record")
     if "grep" in check:
         try:
@@ -181,34 +220,62 @@ def prove(ctx: Context, principle: str, check: dict, patch_file: Path, timeout: 
             planted._apply(tree, patch, reverse=True)
     proven = untouched["result"] == "pass" and broken["result"] == "fail"
     saved = ctx.state / BREAKS / f"{principle}.patch"
-    profile._ignore_profile(ctx)
-    saved.parent.mkdir(parents=True, exist_ok=True)
-    saved.write_text(patch, encoding="utf-8")
-    entry = {**check, "proven": proven, "untouched": untouched, "broken": broken,
-             "break": saved.relative_to(ctx.state).as_posix(), "proven_at": now()}
-    doc = load(ctx)
-    doc["checks"][principle] = entry
-    write_json(_path(ctx), doc)
+    with intent.rule_lock(ctx):
+        if principle not in _principles(intent.read_entries(ctx)):
+            raise FactoryError("unknown_principle", f"'{principle}' was superseded during the proof")
+        profile._ignore_profile(ctx)
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        saved.write_text(patch, encoding="utf-8")
+        entry = {**check, "proven": proven, "untouched": untouched, "broken": broken,
+                 "break": saved.relative_to(ctx.state).as_posix(), "proven_at": now()}
+        doc = load(ctx)
+        doc["checks"][principle] = entry
+        write_json(_path(ctx), doc)
     return {"principle": principle, **entry}
 
 
+def _coverage_gaps(entries: list[dict], checks: dict, advisory: list[str]) -> list[dict]:
+    """Track the last proven rule through rewordings until a replacement is proven or retired."""
+    prior: dict[str, list[str]] = {}
+    for entry in entries:
+        # A stale reference to an already retired id cannot retire its check again.
+        inherited = [p for old in entry.get("supersedes") or [] for p in prior.pop(old, [])]
+        if entry.get("type") == "principle":
+            pid = entry["id"]
+            prior[pid] = [pid] if checks.get(pid, {}).get("proven") else inherited
+    return [{"principle": pid, "previous": prior[pid],
+             "action": f"Prove a check for the new rule with factory principle prove {pid} "
+                       '--command "<check>" --break "<patch>", then confirm it in factory principle show.'}
+            for pid in advisory if prior.get(pid)]
+
+
 def show(ctx: Context) -> dict:
-    checks, ids = load(ctx)["checks"], _principles(ctx)
+    entries = intent.read_entries(ctx)
+    checks, ids = load(ctx)["checks"], _principles(entries)
+    advisory = [p for p in ids if not checks.get(p, {}).get("proven")]
     return {"enforced": [{"principle": p, **checks[p]} for p in ids if checks.get(p, {}).get("proven")],
-            "unproven": [p for p in ids if p in checks and not checks[p].get("proven")],
-            "advisory": [p for p in ids if not checks.get(p, {}).get("proven")]}
+            "unproven": [p for p in advisory if p in checks],
+            "advisory": advisory, "coverage_gaps": _coverage_gaps(entries, checks, advisory)}
 
 
-def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], list[str]]:
-    """Verify items for the proven checks on the change, and the advisory principle ids."""
+def definitions(enforced: list[dict]) -> dict:
+    """The inputs that decide a check, independent of its proof, order and repeated globs."""
+    return {
+        check["principle"]: ({"grep": check["grep"], "scope": sorted(set(check.get("scope") or ["*"]))}
+                             if "grep" in check else {"command": check["command"]})
+        for check in enforced
+    }
+
+
+def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], dict, dict]:
+    """Return gating evidence and the advisory report from the same check snapshot."""
     state = show(ctx)
     items = []
     for check in state["enforced"]:
         name = f"{PREFIX}{check['principle']}"
         if "grep" in check:
             hits = grep(ctx.project, base.sha, check)
-            items.append(item(name, f"grep {check['grep']}", "fail" if hits else "pass",
-                              ("violates at " + ", ".join(hits[:20])) if hits else "no added line matches"))
+            items.append(_grep_item(name, check, hits))
             continue
         head = run_shell(check["command"], ctx.project, timeout)
         if head["result"] != "fail" or head.get("code") in (126, 127):
@@ -220,7 +287,8 @@ def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], list[str]]:
         items.append(item(name, check["command"], result,
                           ("fails on the change and passes on the base: " if result == "fail" else
                            "fails on the base too: ") + clip(head.get("output", ""))))
-    return items, state["advisory"]
+    report = {"advisory": state["advisory"], "coverage_gaps": state["coverage_gaps"]}
+    return items, report, definitions(state["enforced"])
 
 
 def _prove(args: argparse.Namespace, ctx: Context) -> dict:

@@ -1,0 +1,7 @@
+{
+  "files": {
+    "channel.py": "def printed(copies):\n    return sum(max(0, n) for n in copies)\n",
+    "test_original.py": "import unittest\nfrom channel import printed\n\n\nclass Counts(unittest.TestCase):\n    def test_printed(self):\n        self.assertEqual(printed([1, -3, 2]), 3)\n        self.assertEqual(printed([]), 0)\n"
+  },
+  "schema": 1
+}

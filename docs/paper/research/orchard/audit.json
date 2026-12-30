@@ -1,0 +1,26 @@
+{
+  "jobs": {
+    "A": {
+      "head": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "python_all": [
+        "?? .factory/tickets/stock/examples/accept-expiry.py"
+      ],
+      "root_only": []
+    },
+    "B": {
+      "head": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "python_all": [
+        "?? .factory/tickets/stock/examples/accept-expiry.py"
+      ],
+      "root_only": []
+    },
+    "C": {
+      "head": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "python_all": [
+        "?? .factory/tickets/stock/examples/accept-cutover.py"
+      ],
+      "root_only": []
+    }
+  },
+  "schema": 1
+}

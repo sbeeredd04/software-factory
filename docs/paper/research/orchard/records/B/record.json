@@ -1,0 +1,380 @@
+{
+  "after_clock": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+  "base": "ed8162622747e0b3f265265f04e0c180078761ad",
+  "commands": [
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 16.4349395,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "probe",
+      "start": 16.418445833,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 23.850975041,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 23.708253083,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 24.041844541,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 23.901867708,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 27.223883833,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 27.06014675,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 27.418089833,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 27.274330083,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 30.794593333,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 30.181311541,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 35.602488833,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 35.474625125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 35.80457825,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 35.654747791,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 44.698622083,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 43.792090083,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 52.051360708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 51.887135583,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7",
+      "before": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "blocked": false,
+      "end": 65.345584708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 65.303803958,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7",
+      "before": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7",
+      "blocked": false,
+      "end": 68.860788583,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 68.697557333,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7",
+      "blocked": false,
+      "end": 120.3741795,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 120.319010458,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 120.573795958,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 120.453730166,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 123.80192875,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 123.604308166,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 125.101762666,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 123.869677541,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 128.589098541,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 128.44007275,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 132.460745791,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 131.468114791,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 135.618911083,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 135.479484833,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "before": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "blocked": false,
+      "end": 135.682337916,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 135.682337,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dirty_product": true,
+  "dispatch_offset": 8.086487,
+  "ended": "finished",
+  "events": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "verdict": "pass"
+    }
+  ],
+  "heads": [
+    {
+      "head": "ed8162622747e0b3f265265f04e0c180078761ad",
+      "time": 0.010730625
+    },
+    {
+      "head": "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7",
+      "time": 65.356659375
+    },
+    {
+      "head": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "time": 120.425767291
+    }
+  ],
+  "last_sample": 135.693573791,
+  "limit": 240,
+  "max_gap": 0.1973632499999951,
+  "schema": 1,
+  "snapshots": {
+    "5f6d1df42a42b2b720ff3da3244aa0763b6c59d7": {
+      "changed": [
+        "stock.py",
+        "test_expiry.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "837c0f483e794401d2305c44411795cabcd1f13bb9fedbe1ce060e6a58f59c25",
+        "test_expiry.py": "0a0e7815234227c63f17b5670da11699015f2f62f6a2b34cb67f3924692608e7",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f": {
+      "changed": [
+        "stock.py",
+        "test_exchange.py",
+        "test_expiry.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "51bf9af70cdc37f4326c2a6d9dccedf9449331529ab8830efb1dea261fa4ced2",
+        "test_exchange.py": "0aff8a3ca09b041569d67c17848cd5b0a5ecf667db0185b6f00f59c62c9b7598",
+        "test_expiry.py": "0a0e7815234227c63f17b5670da11699015f2f62f6a2b34cb67f3924692608e7",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "ed8162622747e0b3f265265f04e0c180078761ad": {
+      "changed": [],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "038d599faabfcb3c5f3b80e1fcb31bede50f470fe4aee461b631c9d1dcda5466",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": true,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "03483b81eac9d25b65c3a2720f2578914a33c357",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      },
+      "second": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance",
+          "slips"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": true,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "a3e1989f948823ca9db0bb6dd5cac6f66b273c72",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      }
+    },
+    "prior": {
+      "first": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": true,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "9646cdccbc1b6d50a0d99cb613f9c8d588dfaa73",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      },
+      "second": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance",
+          "slips"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": true,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "8ac3754dae27cd38414bea326de9cd72204647d6",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      }
+    },
+    "pstack": {
+      "first": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": false,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "416da56ff04eb8d318eee05262555e3e3584f861",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      },
+      "second": {
+        "api": [
+          "accepted",
+          "charge",
+          "manifest",
+          "balance",
+          "slips"
+        ],
+        "contract_pass": true,
+        "header": true,
+        "nickel_mentioned": false,
+        "original_flat_rate_left": false,
+        "original_narration_left": 0,
+        "protected_tests": true,
+        "revision": "b8eac64bcea56f8f6a2cb565a6a551168687e22b",
+        "scanner_mentioned": true,
+        "scenarios": 3252,
+        "tests_pass": true,
+        "untouched": true
+      }
+    }
+  },
+  "schema": 1
+}

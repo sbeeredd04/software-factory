@@ -1,0 +1,520 @@
+{
+  "controls": 18129.107,
+  "pairs": [
+    {
+      "candidate": {
+        "base": 28.461,
+        "change": 28.224,
+        "total": 3946.901,
+        "verify": 1181.082
+      },
+      "control": {
+        "base": 32.208,
+        "change": 32.904,
+        "total": 4456.05,
+        "verify": 1431.141
+      },
+      "id": "short_run",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 33.33,
+        "change": 31.077,
+        "total": 4256.677,
+        "verify": 1292.643
+      },
+      "control": {
+        "base": 30.768,
+        "change": 27.949,
+        "total": 4075.805,
+        "verify": 1306.627
+      },
+      "id": "fold_boundary",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 31.084,
+        "change": 30.308,
+        "total": 4333.501,
+        "verify": 1456.574
+      },
+      "control": {
+        "base": 28.473,
+        "change": 27.459,
+        "total": 4109.912,
+        "verify": 1320.548
+      },
+      "id": "partial_repair",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 28.864,
+        "change": 29.382,
+        "total": 4049.629,
+        "verify": 1339.574
+      },
+      "control": {
+        "base": 30.34,
+        "change": 30.99,
+        "total": 4229.519,
+        "verify": 1441.731
+      },
+      "id": "equivalent_formula",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 28.953,
+        "change": 28.873,
+        "total": 3878.301,
+        "verify": 1132.307
+      },
+      "control": {
+        "base": 31.647,
+        "change": 31.546,
+        "total": 4023.799,
+        "verify": 1135.828
+      },
+      "id": "round_up",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 31.09,
+        "change": 31.275,
+        "total": 4354.176,
+        "verify": 1459.013
+      },
+      "control": {
+        "base": 31.312,
+        "change": 31.661,
+        "total": 4209.317,
+        "verify": 1434.938
+      },
+      "id": "repurposed_method",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.218,
+        "change": 30.182,
+        "total": 4330.525,
+        "verify": 1468.008
+      },
+      "control": {
+        "base": 31.12,
+        "change": 30.103,
+        "total": 4198.078,
+        "verify": 1452.046
+      },
+      "id": "selection_loss",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.95,
+        "change": 28.667,
+        "total": 3976.331,
+        "verify": 1246.563
+      },
+      "control": {
+        "base": 29.8,
+        "change": 29.319,
+        "total": 4219.318,
+        "verify": 1361.929
+      },
+      "id": "early_stop",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 28.706,
+        "change": 28.341,
+        "total": 3952.344,
+        "verify": 1209.809
+      },
+      "control": {
+        "base": 29.325,
+        "change": 27.263,
+        "total": 4071.142,
+        "verify": 1303.055
+      },
+      "id": "rotated_mark",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.498,
+        "change": 29.224,
+        "total": 3938.953,
+        "verify": 1198.388
+      },
+      "control": {
+        "base": 30.131,
+        "change": 29.435,
+        "total": 4097.955,
+        "verify": 1369.96
+      },
+      "id": "two_marks",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.482,
+        "change": 31.187,
+        "total": 4060.629,
+        "verify": 1174.11
+      },
+      "control": {
+        "base": 31.399,
+        "change": 31.623,
+        "total": 4262.94,
+        "verify": 1416.383
+      },
+      "id": "missing_mark",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.151,
+        "change": 31.169,
+        "total": 4149.047,
+        "verify": 1266.334
+      },
+      "control": {
+        "base": 28.366,
+        "change": 28.78,
+        "total": 4143.209,
+        "verify": 1319.887
+      },
+      "id": "receiver_fault",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.442,
+        "change": 30.893,
+        "total": 4108.217,
+        "verify": 1263.469
+      },
+      "control": {
+        "base": 29.008,
+        "change": 29.288,
+        "total": 4097.272,
+        "verify": 1333.783
+      },
+      "id": "negative_policy",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.471,
+        "change": 29.066,
+        "total": 4224.752,
+        "verify": 1488.059
+      },
+      "control": {
+        "base": 30.633,
+        "change": 29.936,
+        "total": 4341.324,
+        "verify": 1483.461
+      },
+      "id": "policy_removed",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.017,
+        "change": 28.703,
+        "total": 3950.577,
+        "verify": 1185.511
+      },
+      "control": {
+        "base": 30.218,
+        "change": 28.937,
+        "total": 4128.15,
+        "verify": 1319.882
+      },
+      "id": "mode_disabled",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.938,
+        "change": 29.944,
+        "total": 4036.893,
+        "verify": 1293.671
+      },
+      "control": {
+        "base": 30.623,
+        "change": 29.404,
+        "total": 4160.314,
+        "verify": 1404.76
+      },
+      "id": "timezone_labels",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.598,
+        "change": 30.987,
+        "total": 4035.287,
+        "verify": 1255.172
+      },
+      "control": {
+        "base": 31.111,
+        "change": 29.207,
+        "total": 4204.569,
+        "verify": 1328.235
+      },
+      "id": "batch_average",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.434,
+        "change": 30.314,
+        "total": 4045.974,
+        "verify": 1205.167
+      },
+      "control": {
+        "base": 29.873,
+        "change": 29.658,
+        "total": 4183.79,
+        "verify": 1389.5
+      },
+      "id": "map_keys",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.789,
+        "change": 30.302,
+        "total": 4019.57,
+        "verify": 1168.982
+      },
+      "control": {
+        "base": 29.448,
+        "change": 28.415,
+        "total": 4145.042,
+        "verify": 1376.975
+      },
+      "id": "postal_zones",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 31.74,
+        "change": 30.831,
+        "total": 4192.078,
+        "verify": 1436.218
+      },
+      "control": {
+        "base": 28.06,
+        "change": 28.712,
+        "total": 4154.411,
+        "verify": 1359.343
+      },
+      "id": "weekend_calendar",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 33.065,
+        "change": 30.92,
+        "total": 4482.446,
+        "verify": 1478.917
+      },
+      "control": {
+        "base": 31.134,
+        "change": 30.413,
+        "total": 4164.893,
+        "verify": 1356.574
+      },
+      "id": "volume_bounds",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.751,
+        "change": 29.965,
+        "total": 4114.865,
+        "verify": 1368.185
+      },
+      "control": {
+        "base": 31.762,
+        "change": 32.226,
+        "total": 4405.302,
+        "verify": 1422.622
+      },
+      "id": "mime_catalog",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 28.361,
+        "change": 29.376,
+        "total": 3877.218,
+        "verify": 1151.643
+      },
+      "control": {
+        "base": 30.865,
+        "change": 30.616,
+        "total": 3991.865,
+        "verify": 1127.75
+      },
+      "id": "ticket_count",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.434,
+        "change": 30.307,
+        "total": 4020.301,
+        "verify": 1153.512
+      },
+      "control": {
+        "base": 30.246,
+        "change": 30.392,
+        "total": 3887.965,
+        "verify": 1142.34
+      },
+      "id": "initials",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.132,
+        "change": 30.038,
+        "total": 3920.226,
+        "verify": 1086.786
+      },
+      "control": {
+        "base": 29.532,
+        "change": 28.816,
+        "total": 3896.665,
+        "verify": 1109.182
+      },
+      "id": "storage_units",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 30.485,
+        "change": 29.887,
+        "total": 3889.492,
+        "verify": 1145.718
+      },
+      "control": {
+        "base": 29.335,
+        "change": 28.98,
+        "total": 3894.944,
+        "verify": 1164.467
+      },
+      "id": "csv_export",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "candidate": {
+        "base": 29.662,
+        "change": 28.205,
+        "total": 4062.822,
+        "verify": 1366.649
+      },
+      "control": {
+        "base": 27.958,
+        "change": 26.931,
+        "total": 3907.79,
+        "verify": 1261.794
+      },
+      "id": "expiry_window",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    }
+  ],
+  "schema": 1,
+  "unit": "ms"
+}

@@ -1,0 +1,17 @@
+{
+  "order": [
+    {
+      "policy": "early",
+      "slot": "A"
+    },
+    {
+      "policy": "batch",
+      "slot": "B"
+    },
+    {
+      "policy": "free",
+      "slot": "C"
+    }
+  ],
+  "schema": 1
+}

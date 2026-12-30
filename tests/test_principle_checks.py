@@ -103,3 +103,55 @@ def test_a_command_check_must_pass_untouched_and_fail_on_its_break(cli, project:
                         "--break", str(patch))
     assert code == 0 and (data["untouched"]["result"], data["broken"]["result"], data["proven"]) == (
         "pass", "fail", True), data
+
+
+def replace_entry(cli, project: Path, prior: str, kind: str = "principle") -> str:
+    code, data, _ = cli(project, "intent", "append", "--type", kind, "--supersedes", prior,
+                        "--text", f"New rule replacing {prior}")
+    assert code == 0, data
+    return data["id"]
+
+
+def test_replacement_reports_lost_check_without_changing_verdict(cli, project: Path, tmp_path: Path):
+    old, patch = ready(cli, project, tmp_path)
+    assert cli(project, "principle", "prove", old, "--grep", "print", "--break", str(patch))[1]["proven"]
+    new = replace_entry(cli, project, old)
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "replace principle")
+    state = cli(project, "principle", "show")[1]
+    assert state["enforced"] == [] and state["advisory"] == [new]
+    gap, = state["coverage_gaps"]
+    assert gap["previous"] == [old] and gap["principle"] == new
+    assert f"factory principle prove {new}" in gap["action"] and "--break" in gap["action"]
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    (lane / "value.txt").write_text("new\n", encoding="utf-8")
+    (lane / "lib.py").write_text("print('x')\n", encoding="utf-8")
+    code, data, _ = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)
+    assert code == 0 and data["verdict"] == "pass", data
+    assert data["principles"]["coverage_gaps"] == [gap]
+    assert old in data["brief"] and new in data["brief"] and gap["action"] in data["brief"]
+    assert all(e["check"] != f"principle {old}" for e in data["evidence"])
+
+
+def test_gap_follows_rewording_and_clears_after_proof(cli, project: Path, tmp_path: Path):
+    old, patch = ready(cli, project, tmp_path)
+    assert cli(project, "principle", "prove", old, "--grep", "print", "--break", str(patch))[1]["proven"]
+    mid = replace_entry(cli, project, old)
+    new = replace_entry(cli, project, mid)
+    assert not cli(project, "principle", "prove", new, "--grep", "missing", "--break", str(patch))[1]["proven"]
+    gap, = cli(project, "principle", "show")[1]["coverage_gaps"]
+    assert (gap["previous"], gap["principle"]) == ([old], new)
+    assert cli(project, "principle", "prove", new, "--grep", "print", "--break", str(patch))[1]["proven"]
+    state = cli(project, "principle", "show")[1]
+    assert state["coverage_gaps"] == [] and state["advisory"] == []
+    assert [check["principle"] for check in state["enforced"]] == [new]
+
+
+def test_retirement_and_rewording_advice_have_no_gap(cli, project: Path, tmp_path: Path):
+    old, patch = ready(cli, project, tmp_path)
+    assert cli(project, "principle", "prove", old, "--grep", "print", "--break", str(patch))[1]["proven"]
+    replace_entry(cli, project, old, "note")
+    advice = principle(cli, project, "Prefer short functions.")
+    new = replace_entry(cli, project, advice)
+    state = cli(project, "principle", "show")[1]
+    assert state["coverage_gaps"] == [] and state["advisory"] == [new]

@@ -1,0 +1,12 @@
+{
+  "changed": [
+    {
+      "seconds": 12.222,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    }
+  ],
+  "end": 12.2526,
+  "max_gap": 0.0553,
+  "probes": [],
+  "schema": 1
+}

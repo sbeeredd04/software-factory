@@ -1,0 +1,16 @@
+--- a/references/assignment.md
++++ b/references/assignment.md
+@@ -100,6 +100,13 @@
+ export. The kernel cannot detect every sensitive value in free text. Keep private briefs local.
+ Never stage the runtime cache.
+ 
++Before verification, compare the final product commit with the brief. For a
++partial batch, use the checked results to separate what shipped from what remains.
++Name each completed item once. Give a successor an exact way to find the gaps.
++If sharing is authorized and the product has moved on, review and export at the
++clean product revision. Commit the updated brief separately. Inspect the saved
++assignment and confirm `portable_tree_matches` before relying on the inventory.
++
+ Update the brief after a decision, changed evidence or milestone. Review both local and
+ shared protections before a scope revision. A changed handoff invalidates the previous
+ export. Read both briefs even if the progress cache needs repair, then review the evidence

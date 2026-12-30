@@ -15,6 +15,7 @@ from test_overturned import write
 from test_quick_suite import seconds
 
 CHECKED = "Checked: a test fails without the change and passes with it; the whole test suite passes."
+EDIT = ". To change an item, give its number and the replacement."
 BYE = {"app.py": APP + "\n\ndef part(name):\n    return 'bye ' + name\n",
        "test_bye.py": "from app import part\n\n\ndef test_part():\n    assert part('a') == 'bye a'\n"}
 HELLO = {"app.py": APP.replace("hi ", "hello "), "test_app.py": TEST % "hello"}
@@ -45,7 +46,7 @@ def sealed(cli, project: Path, files: dict[str, str], *choices: str) -> dict:
 def test_the_text_is_ready_to_be_said(cli, desk: Path):
     said = sealed(cli, desk, BYE, "Assumed (product call): the greeting has no comma, because the old one had none", "guests are greeted too")["say"]
     assert said.split("\n") == [
-        CHECKED, say.LIST, "1. the greeting has no comma, because the old one had none", "2. guests are greeted too",
+        CHECKED, "Assumptions (1–2)" + EDIT, "1. the greeting has no comma, because the old one had none", "2. guests are greeted too",
         "The work is on branch factory/t1, not merged into main."]
 
 
@@ -54,7 +55,8 @@ def test_a_run_that_decided_nothing_alone_has_no_list(cli, desk: Path):
 
 
 def test_an_earlier_test_that_no_longer_holds_is_called_one(cli, desk: Path):
-    assert sealed(cli, desk, HELLO)["say"].split("\n")[1:3] == [say.LIST, "1. the earlier test test_greet no longer holds (test_app.py)"]
+    assert sealed(cli, desk, HELLO)["say"].split("\n")[1:3] == [
+        "Earlier tests overturned (1)" + EDIT, "1. the earlier test test_greet no longer holds (test_app.py)"]
 
 
 def test_an_earlier_test_of_a_runner_that_names_none_reads_as_one_sentence(cli, tmp_path: Path):
@@ -65,7 +67,7 @@ def test_an_earlier_test_of_a_runner_that_names_none_reads_as_one_sentence(cli, 
         assert cli(project, *command)[0] == 0
     assert begin(cli, project)[0] == 0
     said = sealed(cli, project, {"app.txt": "new\n", "web/a.test.js": "grep -qx new app.txt\n"})["say"]
-    assert said.split("\n")[1:3] == [say.LIST, "1. an earlier test no longer holds (web/a.test.js)"]
+    assert said.split("\n")[1:3] == ["Earlier tests overturned (1)" + EDIT, "1. an earlier test no longer holds (web/a.test.js)"]
 
 
 def test_what_did_not_run_is_named(cli, tmp_path: Path):
@@ -144,3 +146,19 @@ def test_a_lane_that_landed_says_where(cli, project: Path):
     lane = start(cli, project, "t1", "grep -qx new value.txt")
     finish(cli, lane, "t1", {"value.txt": "new\n"})
     assert cli(lane, "seal", "t1", "--session", "t1")[1]["report"]["say"].split("\n")[-1] == "Merged into dev."
+
+
+@pytest.mark.parametrize("choice", [False, True])
+def test_recorded_limits_do_not_imply_the_worker_decided_them(cli, desk: Path, choice):
+    write(desk, BYE)
+    assert cli(desk, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    args = ("assume", "t1", "--session", "s")
+    if choice:
+        assert cli(desk, *args, stdin="use an informal tone")[0] == 0
+    limits = ["The owner requires a short greeting", "Only returning guests get a farewell"]
+    assert cli(desk, *args, "--limits", stdin="\n".join(limits))[0] == 0
+    report = cli(desk, "seal", "t1", "--session", "s")[1]["report"]["say"].splitlines()
+    heading = "Assumptions (1) · Limits (2–3)" if choice else "Limits (1–2)"
+    assert report[1] == heading + ". To change an item, give its number and the replacement."
+    start = 2 + int(choice)
+    assert report[start:start+2] == [f"{n}. {line}" for n, line in enumerate(limits, 1+int(choice))]

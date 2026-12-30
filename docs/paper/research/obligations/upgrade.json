@@ -1,0 +1,25 @@
+{
+  "profiles": {
+    "default": {
+      "original_restored": true,
+      "prior_export_omits": [
+        "constraints",
+        "jobs"
+      ],
+      "shared_file_preserved": true,
+      "upgrade_export": "stale_assignment",
+      "upgrade_record": "scope_changed"
+    },
+    "portable": {
+      "original_restored": true,
+      "prior_export_omits": [
+        "constraints",
+        "jobs"
+      ],
+      "shared_file_preserved": true,
+      "upgrade_export": "stale_assignment",
+      "upgrade_record": "scope_changed"
+    }
+  },
+  "schema": 1
+}

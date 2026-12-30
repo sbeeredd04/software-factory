@@ -1,0 +1,15 @@
+digraph routes {
+ graph [bgcolor="transparent",rankdir=LR,nodesep=.32,ranksep=.68,pad=.05]
+ node [shape=box,style="rounded,filled",color="#006E68", fillcolor="#E1F2EC",fontname="Helvetica",fontsize=14,fontcolor="#142E42",height=.51,width=1.5]
+ edge [penwidth=1.55,arrowsize=.75,fontsize=12,fontname="Helvetica",fontcolor="#476775",color="#476775"]
+ a [label=<<B>Check i</B>>]
+ b [label=<<B>Check i + 1</B>>]
+ r [label="Relay A",fontcolor="#586770",color="#BACAD2",fillcolor="#EDF4F7"]
+ s [label="Relay B",fontcolor="#586770",color="#BACAD2",fillcolor="#EDF4F7"]
+ c [label="Next stage",fontcolor="#586770",color="#BACAD2",fillcolor="#ffffff",style="rounded,dashed"]
+ a -> r [style=dashed,color="#AE5027",fontcolor="#A34823",label="missing read"]
+ a -> s [style=dashed,color="#AE5027",fontcolor="#A34823",label="missing read"]
+ r -> b [label="read"]
+ s -> b [label="read"]
+ b -> c
+}

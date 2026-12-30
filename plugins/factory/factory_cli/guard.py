@@ -40,7 +40,7 @@ RM_REASON = (
 _PLAIN = r"(?:[\w.:,@%+=/-]+|'[^'\n]*'|\"[^\"$`\\\n]*\")"
 _SESSION = r"\$CLAUDE_CODE_SESSION_ID|\$\{CLAUDE_CODE_SESSION_ID\}"
 _READER = re.compile(
-    rf"((?:cd {_PLAIN} && )?(?:factory (?:assume|strike|intent append)|gh (?:pr|issue) (?:create|edit|comment))"
+    rf"((?:cd {_PLAIN} && )?(?:(?:factory|sstack) (?:assume|strike|intent append)|gh (?:pr|issue) (?:create|edit|comment))"
     rf"(?: (?:{_PLAIN}|{_SESSION}|\"(?:{_SESSION})\"))+) ?<< ?(['\"])(\w+)\2 *")
 _FAULTS = (
     FactoryError, OSError, ValueError, TypeError, KeyError, AttributeError,

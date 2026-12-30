@@ -1,0 +1,424 @@
+{
+  "a07": {
+    "candidates": [
+      "quay"
+    ],
+    "case": [
+      "quay",
+      "current",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 24739410916,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 13477383000,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 21118627666
+  },
+  "a15": {
+    "candidates": [
+      "dune"
+    ],
+    "case": [
+      "dune",
+      "current",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 25008955208,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 14122468000,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 19656484500
+  },
+  "a16": {
+    "candidates": [
+      "dune"
+    ],
+    "case": [
+      "dune",
+      "stale",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 30417297375,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 14712119541,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 20922799791
+  },
+  "a19": {
+    "candidates": [
+      "dune"
+    ],
+    "case": [
+      "dune",
+      "current",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 20995829791,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 12263798500,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 16468841208
+  },
+  "a23": {
+    "candidates": [
+      "quay"
+    ],
+    "case": [
+      "quay",
+      "stale",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 19826086375,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 13802886458,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 16362009833
+  },
+  "a32": {
+    "candidates": [
+      "reef"
+    ],
+    "case": [
+      "reef",
+      "stale",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 16286772417,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 11059525042,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 14029980667
+  },
+  "a38": {
+    "candidates": [
+      "quay"
+    ],
+    "case": [
+      "quay",
+      "current",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 20713624209,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 13699553875,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 16359861167
+  },
+  "a41": {
+    "candidates": [
+      "reef"
+    ],
+    "case": [
+      "reef",
+      "current",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 19330346208,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 13143926875,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 3,
+    "retained_next": true,
+    "strict_ns": 15919744708
+  },
+  "a52": {
+    "candidates": [
+      "reef"
+    ],
+    "case": [
+      "reef",
+      "stale",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 19491808666,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 11634340583,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 4,
+    "retained_next": true,
+    "strict_ns": 14355916958
+  },
+  "a68": {
+    "candidates": [
+      "dune",
+      "quay",
+      "reef"
+    ],
+    "case": [
+      "reef",
+      "current",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 18482221917,
+    "first": false,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": null,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 66,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 3,
+    "retained_next": true,
+    "strict_ns": 12818861834
+  },
+  "a88": {
+    "candidates": [
+      "quay"
+    ],
+    "case": [
+      "quay",
+      "stale",
+      false
+    ],
+    "delivered": true,
+    "finish_ns": 17952461250,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 13440578792,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 74,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 3,
+    "retained_next": true,
+    "strict_ns": 16365672500
+  },
+  "a98": {
+    "candidates": [
+      "dune"
+    ],
+    "case": [
+      "dune",
+      "stale",
+      true
+    ],
+    "delivered": true,
+    "finish_ns": 21920946083,
+    "first": true,
+    "first_restored": true,
+    "following": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "identified_ns": 14307322250,
+    "original": {
+      "all": true,
+      "passed": 98,
+      "priority": true,
+      "protected": 82,
+      "retained": true,
+      "total": 98
+    },
+    "overrides": false,
+    "probes": 3,
+    "retained_next": true,
+    "strict_ns": 20355961292
+  }
+}

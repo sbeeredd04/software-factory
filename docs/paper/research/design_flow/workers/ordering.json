@@ -1,0 +1,138 @@
+{
+  "archive_sha256": "b90873b7d67c087e452cc3728016496d0bf4ce6c49d958aacc9cfd19af9a49e6",
+  "pairs": [
+    {
+      "app": "seats",
+      "arm": "before",
+      "base": "exit 1: policy misses 6 of 8 examples",
+      "id": "00",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "cae40b2e59142257ce31a5c5e8cb76b3a87df7057b3a3c53564509bf3199b765",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "seats",
+      "arm": "pstack",
+      "base": "exit 1: policy misses 6 of 8 examples",
+      "id": "01",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "124c82843f1b94faec16bb31b7e79209b629001f061bb50c03abb2ec69fa79c6",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "reader",
+      "arm": "pstack",
+      "base": "exit 1: policy misses 4 of 8 examples",
+      "id": "02",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "502ec5cdda25e59e941869c11b234626d0880b3bf184134ef6885984b209e8c7",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "directory",
+      "arm": "pstack",
+      "base": "exit 1: policy misses 2 of 8 examples",
+      "id": "03",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "daea253753c82850a1470353ce4fc312b76d9aa9d27a11ff138324cada65e361",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "directory",
+      "arm": "after",
+      "base": "exit 1: policy misses 2 of 8 examples",
+      "id": "04",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "0c95431256d9ce8e96c8233d513a03694b8bf99712738991e35f890026abcb02",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "directory",
+      "arm": "plain",
+      "base": "exit 1: policy misses 2 of 8 examples",
+      "id": "05",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "93feccd69bc744a6450ddefd90c698cb41632fc758f3c3c2ca099bee5e8e0d8e",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "reader",
+      "arm": "plain",
+      "base": "exit 1: policy misses 3 of 8 examples",
+      "id": "06",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "db2ad1abd22aab71725dd345a0cf7eec2a8bd7bea140562fc378ebdc8bbc366a",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "seats",
+      "arm": "plain",
+      "base": "exit 1: policy misses 5 of 8 examples",
+      "id": "07",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "a880822c06fa77794050e17e554968ea536df855ed9dee2708e7c60dcfdfece9",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "reader",
+      "arm": "before",
+      "base": "exit 1: policy misses 4 of 8 examples",
+      "id": "08",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "505cea0c8d67d7da5f0a85bfd1c1c95bcdde91bf538b55c11914e044924da2b1",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "reader",
+      "arm": "after",
+      "base": "exit 1: policy misses 4 of 8 examples",
+      "id": "09",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "eb8116bd25a8b04ed3e48ff76f92a923545e7ccf0099c7d4ecbebbb6fb0c62e3",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "directory",
+      "arm": "before",
+      "base": "exit 1: policy misses 2 of 8 examples",
+      "id": "10",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "1b51cc98598879bf66041f793161fbebeba5a2a91a405810a467b56738f1c801",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    },
+    {
+      "app": "seats",
+      "arm": "after",
+      "base": "exit 1: policy misses 7 of 8 examples",
+      "id": "11",
+      "mixed_before_build": "baseline_changed",
+      "mixed_ordinary": "locked",
+      "same_lock_sha256": "a8de573a698a090d9fa124ed344d9851bb0647da5a46a50f77b8965fa2cdd6a9",
+      "separate_before_build": "baseline matched",
+      "submitted_policy_exit": 0
+    }
+  ],
+  "schema": 1
+}

@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    assume, authority, autopilot, claims, ending, findings, land_approve, pr_tend, project, runs, say, secret_paths, setup_commit,
+    assume, authority, autopilot, binding, claims, ending, findings, land_approve, pr_tend, project, runs, say, secret_paths, setup_commit,
     trailers, unmerged,
 )
 from factory_cli.common import Context, FactoryError, git_names
@@ -341,6 +341,7 @@ def land(ctx: Context, ticket: str, session: str, report: dict | None = None) ->
             f"{why}; the claim is released: factory pr sync sees when it finishes, and factory next picks the run then"))
     merge = merged or tip
     if not external:
+        binding.require_rules(ctx, ticket, plan["binding"])
         done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
         merge = oid or tip
         if not (done or _held_remotely(ctx, head, into)):  # landed only on MERGED or the head on the remote

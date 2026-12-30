@@ -1,8 +1,24 @@
 # Gather
 
-Read only this; open a source file only to cite a line a repeat points at.
+Start with `factory improve --brief`. Its three leads prioritise unresolved cases,
+then recurrence. This ranking measures neither severity nor cost. A retry of
+one ticket counts once. Check the totals before describing coverage.
 
-1. `factory status` says not set up -> stop, hand back to factory:start.
+For a normal investigation, use steps 1 and 2, then `factory run show <id>` for
+the selected lead’s two examples and passing comparison. Check the original
+verdict details. A later pass concerns that check only. An absent check, a rerun
+without evidence or an inconclusive retest leaves the outcome unknown. An
+unrelated pass cannot establish recovery. Look for a common mechanism across
+different features. Two failures of a broad suite may have unrelated causes.
+
+Use `factory improve` for the full ticket index when the brief omits a relevant
+case. Widen only for contrary evidence, a missing comparison, a specific
+question or an explicit full retrospective. Use the relevant steps below.
+If the records cannot settle a cause, state the missing observation and stop.
+For a requested full retrospective follow all eight steps.
+
+1. If `factory status` says the project is not set up, report the missing history.
+   You can assess a requested capability from available sources. Offer setup and stop.
 2. `factory intent show`: keep `active[]` entries with `type` `lesson` (`id`, `text`: your
    main input) and active `principle` entries, so you do not propose an existing one.
 3. `factory run list`, then `factory run show <id>` any run with `attempts` above 0,
@@ -10,6 +26,34 @@ Read only this; open a source file only to cite a line a repeat points at.
    `mismatch`, `environment` or `fail`. From its `history` read `verdict` evidence (which
    check failed, how), any park's `question` and the director's `answer`.
 4. `factory assumed`: a line with `struck` is a pick the director took back, with the rule that holds
-   instead. Picks struck on one subject in two runs are a repeat; so is a struck pick that names an
-   entry (`tally`, `on_entries`): that entry is read wrongly or says too little.
+   instead. Look for the same problem in two independent runs. A single strike naming
+   an entry (`tally`, `on_entries`) is a lead. Check what the entry meant in that case.
 5. `factory config get checks.test` and `factory config get checks.lint`: keep both lists.
+
+6. Look at a later attempt at the same task, a handoff and one comparable success. Record
+   where a correction helped and where it did not apply. Distinguish what the director
+   decided from an agent's guess. Look for evidence that the fix is already in place.
+7. Compare the cost of waiting for decisions, repeated edits, review and verification when
+   recorded. Keep time, token use and lost behaviour separate. Do not invent missing costs.
+8. For interruptions, compare the assigned outcome with the ticket selected on resume.
+   Read any `job` events in run history alongside the result and the verdict. A missing
+   exit is an unresolved observation. It cannot establish inactivity or a failed trial.
+
+## When the problem is a decision
+
+Use this only for the decisions under investigation. Preserve the original request,
+the facts available before action and the first change that depended on the choice.
+Check the actual reply and the resulting behaviour if recorded. A parked ticket,
+an assumed default or a passing final check alone cannot tell you all three.
+
+- For an open owner decision, distinguish a targeted question before commitment,
+  a substantive answer and a verified outcome. Credit each observed step separately.
+  Flag a guess that happened to pass. When the owner cannot decide, check that the
+  dependent step stayed pending and any independent work remained safe.
+- For a decision already settled, check whether the agent used the available
+  evidence without an interruption. For a technical unknown, look for a relevant
+  local check before counting a question as useful.
+- Compare like opportunities. Report counts with denominators for each kind of
+  decision and keep missing observations separate. Never treat more questions as a
+  goal. A better trial should preserve direct successes, scope and permissions while
+  improving the specific failure that triggered it.

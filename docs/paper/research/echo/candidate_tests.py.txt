@@ -1,0 +1,79 @@
+"""The active question and a private historical reply have different lifetimes."""
+from copy import deepcopy
+
+import pytest
+
+from factory_cli import runs
+from test_assignment import BRIEF, SESSION, record, start
+
+
+def test_stored_question_travels_with_the_reply_only_in_private_history(cli, project):
+    start(cli, project)
+    private = "Private counter 51"
+    args = ("--action", private, "--cost", "local", "--risk", "can revert",
+            "--default", "leave pending", "--yes-no", "Include the extra allowance?")
+    code, asked, _ = cli(project, "ask", "--ticket", "trip", *SESSION, *args)
+    assert code == 0 and asked["parked"]
+    assert cli(project, "run", "release", "trip", *SESSION)[0] == 0
+    relief = ("--session", "relief")
+    assert cli(project, "run", "claim", "trip", *relief)[0] == 0
+    code, response, _ = cli(project, "run", "advance", "trip", "ground", *relief,
+                             "--answer", " yes ", "--detail", "answered", "--question", "replacement?")
+    assert code == 0 and response["question"] is None
+    event = response["history"][-1]
+    assert event["detail"]["answered_question"] == asked["text"]
+    assert event["detail"]["answer"] == "yes" and event["detail"]["note"] == "answered"
+    assert event == cli(project, "run", "show", "trip")[1]["history"][-1]
+    assert private in cli(project, "run", "list")[2]
+    for view in (("status", "--work"), ("assignment", "trip", *relief),
+                 ("progress", "trip"), ("intent", "show"), ("improve", "--brief")):
+        code, _, text = cli(project, *view)
+        assert code == 0 and private not in text
+    assert cli(project, "run", "release", "trip", *relief)[0] == 0
+    assert cli(project, "run", "claim", "trip", *SESSION)[0] == 0
+    assert record(cli, project)[1]["recorded"]
+    code, shared, text = cli(project, "assignment", "trip", *SESSION, "--export")
+    assert code == 0 and shared["brief"] == BRIEF and private not in text
+
+
+def test_identical_replies_keep_their_own_subject_and_correction(cli, project):
+    start(cli, project)
+    for question in ("Apply the discount?", "Skip packaging?"):
+        def advance(phase, *opts):
+            code, row, _ = cli(project, "run", "advance", "trip", phase, *SESSION, *opts)
+            assert code == 0, row
+            return row
+
+        assert advance("parked", "--question", question)["question"] == question
+        assert advance("ground", "--answer", "yes")["question"] is None
+        advance("plan")
+    before = cli(project, "run", "show", "trip")[1]
+    replies = [e["detail"] for e in before["history"] if (e.get("detail") or {}).get("answer")]
+    assert [(d["answered_question"], d["answer"]) for d in replies] == [
+        ("Apply the discount?", "yes"), ("Skip packaging?", "yes")]
+    correction = "Keep the packaging for every order."
+    assert cli(project, "intent", "append", "--type", "decision", "--source", "developer",
+               "--text", correction)[0] == 0
+    assert cli(project, "intent", "show")[1]["active"][-1]["text"] == correction
+    assert cli(project, "run", "show", "trip")[1]["history"] == before["history"]
+
+
+@pytest.mark.parametrize("answer,budget", [(None, None), (None, 3), ("Retry", 3)])
+def test_budget_changes_do_not_fabricate_an_answer(answer, budget):
+    row = {"question": "Retry this check?", "attempts": 1, "budget": {"max_attempts": 1}}
+    detail = runs._resume(row, "parked", "ground", answer, budget)
+    assert detail.get("answered_question") == (row["question"] if answer else None)
+    assert ("answer" in detail) == bool(answer)
+    assert ("budget" in detail) == bool(budget)
+
+
+def test_invalid_answer_does_not_change_pending_state():
+    row = {"question": "Proceed?", "attempts": 2, "budget": {"max_attempts": 1}}
+    before = deepcopy(row)
+    with pytest.raises(runs.FactoryError):
+        runs._resume(row, "parked", "ground", " ", 3)
+    assert row == before
+
+
+def test_legacy_record_does_not_get_a_guessed_question():
+    assert runs._resume({}, "parked", "ground", "yes", None) == {"answer": "yes"}

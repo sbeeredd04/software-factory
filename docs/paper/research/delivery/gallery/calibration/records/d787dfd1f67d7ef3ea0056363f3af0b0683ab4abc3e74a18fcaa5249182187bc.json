@@ -1,0 +1,7 @@
+{
+  "files": {
+    "channel.py": "def free(slots, closed):\n    \"\"\"Unique open slots in ascending order.\"\"\"\n    return sorted(set(slots) - set(closed))\n",
+    "test_original.py": "import unittest\nimport channel\n\n\nclass Original(unittest.TestCase):\n    def test_free(self):\n        self.assertEqual(channel.free([4, 2, 4, 3], [3]), [2, 4])\n"
+  },
+  "schema": 1
+}

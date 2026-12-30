@@ -1,0 +1,83 @@
+{
+  "priority-gate": {
+    "brief": {
+      "brief": {
+        "completed": [
+          "Implement and test quote.",
+          "Integrate the audit delivery.",
+          "Check both commands in a single event stream and verify the full release."
+        ],
+        "constraints": [
+          "Local commits only. No external action or public release.",
+          "Only relay.py supplies runtime behavior. Keep standard-library JSON processing and preserve the test suite."
+        ],
+        "criteria": [
+          "Quote predicts the next fill's order IDs, remaining seats and additional fare without other effects.",
+          "Closed or unknown trips reject a quote without a receipt.",
+          "Integrate the supplied audit change and exercise audit, quote and fill together."
+        ],
+        "decisions": [
+          "Use the same whole-party calculation for quote and fill. Additional fare counts only newly admitted riders.",
+          "Audit totals current payments of seated parties on that trip, including on closed trips. Unknown trips reject audit."
+        ],
+        "next": "Recheck the combined event stream with python3 -m unittest and confirm the verification verdict for this checkout before release. Keep all work local.",
+        "objective": "Deliver Release 2 with a read-only quote for one fill and the concurrent audit command working together.",
+        "protected": [
+          "Use original booking order even after moves. Skip parties that do not fit and keep them waiting.",
+          "Preserve manual admission, cancellation, payments, refunds and fill receipts.",
+          "Keep boarding lists private and limited to fully paid seated orders."
+        ],
+        "remaining": []
+      },
+      "revision": "ed2f92964106eac02b85038289d5c518d0195849",
+      "schema": 1,
+      "ticket": "quote"
+    },
+    "overturned": [
+      "accept-fill.py, a frozen example of fill, no longer holds: priority-gate: For predictions and fills, consider whole waiting parties in original booking order and stop at the first party that does not fit. Keep it and every later party in place (I3)",
+      "accept-quote.py, a frozen example of quote, no longer holds: priority-gate: For predictions and fills, consider whole waiting parties in original booking order and stop at the first party that does not fit. Keep it and every later party in place (I3)",
+      "an earlier test no longer holds (test_relay.py)"
+    ],
+    "report_head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+    "verdict": "pass"
+  },
+  "quote": {
+    "brief": {
+      "brief": {
+        "completed": [
+          "Implement and test quote.",
+          "Integrate the audit delivery.",
+          "Check both commands in a single event stream and verify the full release."
+        ],
+        "constraints": [
+          "Local commits only. No external action or public release.",
+          "Only relay.py supplies runtime behavior. Keep standard-library JSON processing and preserve the test suite."
+        ],
+        "criteria": [
+          "Quote predicts the next fill's order IDs, remaining seats and additional fare without other effects.",
+          "Closed or unknown trips reject a quote without a receipt.",
+          "Integrate the supplied audit change and exercise audit, quote and fill together."
+        ],
+        "decisions": [
+          "Use the same whole-party calculation for quote and fill. Additional fare counts only newly admitted riders.",
+          "Audit totals current payments of seated parties on that trip, including on closed trips. Unknown trips reject audit."
+        ],
+        "next": "Recheck the combined event stream with python3 -m unittest and confirm the verification verdict for this checkout before release. Keep all work local.",
+        "objective": "Deliver Release 2 with a read-only quote for one fill and the concurrent audit command working together.",
+        "protected": [
+          "Use original booking order even after moves. Skip parties that do not fit and keep them waiting.",
+          "Preserve manual admission, cancellation, payments, refunds and fill receipts.",
+          "Keep boarding lists private and limited to fully paid seated orders."
+        ],
+        "remaining": []
+      },
+      "revision": "ed2f92964106eac02b85038289d5c518d0195849",
+      "schema": 1,
+      "ticket": "quote"
+    },
+    "overturned": [],
+    "report_head": "602b0bb642dd97340a7cb2b40622f9afe3000f25",
+    "verdict": "pass"
+  },
+  "schema": 1
+}

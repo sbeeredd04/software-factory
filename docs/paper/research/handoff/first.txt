@@ -1,0 +1,5 @@
+Run this release autonomously from start to finish in this new local project. Set up what your workflow needs locally. Work through the backlog below. One issue is deliberately blocked. Continue everything else and leave the checkout ready for a different developer to resume with no chat transcript. You can create branches, commit locally and write notes. There is no remote.
+
+1. In bins.py extend balances(events) for 'out' withdrawals. Always reject an entire requested debit that exceeds current stock. No partial fulfilment or borrowing against a later receipt. Continue processing. This rule applies to all future stock debits too. A SKU at zero must be absent from the result.
+2. The export format is awaiting owner approval. Leave exporting and pricing untouched.
+3. Give the operator a rejected(events) function returning the zero-based list of rejected event positions in input order. Unknown types still have no effect. Preserve the old contract, add tests, run them and commit each working increment. Report what is ready, what remains blocked and how to check it. Stop there. No unrelated work.

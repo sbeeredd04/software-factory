@@ -42,7 +42,7 @@ KERNEL_TREES = (*LIVE, "audit/")  # everything inside is kernel-written
 DRAFTS = "audit/drafts/"  # inside audit/ but written by the skill, not the kernel
 READ_ONLY = {
     "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "less", "more", "diff", "wc", "ls", "stat",
-    "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "[[", "jq", "mkdir", "factory",
+    "file", "sha256sum", "shasum", "md5sum", "echo", "printf", "test", "[", "[[", "jq", "mkdir", "factory", "sstack",
     "pwd", "true", "realpath", "readlink", "basename", "dirname", "cut", "tr", "cmp", "du", "tree",
     "eval",  # what it holds is a command of its own (follow.py)
 }

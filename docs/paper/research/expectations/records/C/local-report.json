@@ -1,0 +1,12 @@
+{
+  "reports": [
+    {
+      "head": "12f91fa511414abb89c5f3f461f0ffc0065b0162",
+      "into": null,
+      "limits_missing": true,
+      "remote": false,
+      "verdict": "pass"
+    }
+  ],
+  "schema": 1
+}

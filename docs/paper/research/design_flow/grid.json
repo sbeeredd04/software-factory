@@ -1,0 +1,21 @@
+{
+  "different": 62256,
+  "equivalent": 3280,
+  "events": [
+    "z",
+    "a"
+  ],
+  "machines": 256,
+  "mismatches": 0,
+  "multiple_shortest_words": 24752,
+  "ordered_pairs": 65536,
+  "schema": 1,
+  "shortest_length": {
+    "1": 49152,
+    "2": 12672,
+    "3": 432,
+    "4": 0
+  },
+  "word_bound": 4,
+  "words_per_machine": 30
+}

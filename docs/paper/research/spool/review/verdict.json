@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "claim": "After an interrupted import needs a decision, a current target that depends on it and a ready sibling yields no next ticket. This strands independent work against the ticket and README lines 249\u2013251.",
+      "n": 1,
+      "status": "blocking"
+    },
+    {
+      "claim": "When one prerequisite has interrupted intake, next --ticket stops at the valid parent and hides its still-eligible sibling. This strands independent work in the requested scope despite AD-16 and the ticket's requirement to keep unrelated work moving.",
+      "n": 2,
+      "status": "blocking"
+    },
+    {
+      "claim": "After an interruption publishing one prerequisite, focused next reports no work even though its sibling remains eligible and ordinary next correctly selects it. README promises a blocker only when nothing in the named chain can proceed.",
+      "n": 3,
+      "status": "blocking"
+    }
+  ],
+  "next_step": "3 proven faults hold up the run: repair all of it, commit, then factory verify interrupted-intake --session spool-local",
+  "phase": "build",
+  "reviewers": 3,
+  "ticket": "interrupted-intake"
+}

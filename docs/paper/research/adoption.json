@@ -1,0 +1,287 @@
+{
+  "projects": [
+    {
+      "lost_from_default": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 1,
+      "points": 4,
+      "requests": 4,
+      "wanted": [
+        2,
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 3,
+      "points": 6,
+      "requests": 5,
+      "wanted": [
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 5,
+      "points": 6,
+      "requests": 4,
+      "wanted": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 5,
+      "points": 7,
+      "requests": 4,
+      "wanted": [
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 2,
+      "points": 8,
+      "requests": 6,
+      "wanted": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 8,
+      "points": 9,
+      "requests": 7,
+      "wanted": [
+        9,
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "lost_from_own": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "own": 7,
+      "points": 11,
+      "requests": 8,
+      "wanted": [
+        7,
+        7,
+        6,
+        6
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lost_from_own": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "own": 6,
+      "points": 12,
+      "requests": 9,
+      "wanted": [
+        5,
+        7,
+        6,
+        7
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "own": 9,
+      "points": 13,
+      "requests": 9,
+      "wanted": [
+        9,
+        9,
+        9,
+        8
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 10,
+      "points": 14,
+      "requests": 9,
+      "wanted": [
+        13,
+        12,
+        11,
+        11
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "own": 8,
+      "points": 16,
+      "requests": 8,
+      "wanted": [
+        8,
+        8,
+        7,
+        9
+      ]
+    },
+    {
+      "lost_from_default": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "lost_from_own": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "own": 9,
+      "points": 17,
+      "requests": 9,
+      "wanted": [
+        11,
+        10,
+        9,
+        9
+      ]
+    }
+  ],
+  "schema": 1,
+  "settings": [
+    "opus-high",
+    "opus-medium",
+    "sonnet-high",
+    "sonnet-medium"
+  ]
+}

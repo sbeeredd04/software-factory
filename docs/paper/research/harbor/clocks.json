@@ -1,0 +1,71 @@
+{
+  "milliseconds": {
+    "a": {
+      "final_observed": 131412.469,
+      "final_saved": 131414.982,
+      "initial_observed": 96531.997,
+      "initial_saved": 96536.836,
+      "join": 131469.455,
+      "launch": 27116.204,
+      "reply": 96584.336,
+      "setup_end": 51.906,
+      "setup_start": 0.0
+    },
+    "b": {
+      "final_observed": 116296.751,
+      "final_saved": 116298.671,
+      "initial_observed": 86716.284,
+      "initial_saved": 86719.124,
+      "join": 131469.549,
+      "launch": 34678.015,
+      "reply": 86746.592,
+      "setup_end": 102.614,
+      "setup_start": 52.016
+    },
+    "c": {
+      "final_observed": 258117.23,
+      "final_saved": 258120.45,
+      "initial_observed": 210065.759,
+      "initial_saved": 210071.448,
+      "join": 276867.915,
+      "launch": 131852.663,
+      "reply": 210130.149,
+      "setup_end": 131580.118,
+      "setup_start": 131524.826
+    },
+    "d": {
+      "final_observed": 276806.754,
+      "final_saved": 276809.855,
+      "initial_observed": 232177.054,
+      "initial_saved": 232179.408,
+      "join": 276868.211,
+      "launch": 141025.052,
+      "reply": 232204.475,
+      "setup_end": 131652.169,
+      "setup_start": 131580.182
+    },
+    "e": {
+      "final_observed": 385579.837,
+      "final_saved": 385582.274,
+      "initial_observed": 349613.144,
+      "initial_saved": 349615.321,
+      "join": 399743.897,
+      "launch": 276917.547,
+      "reply": 349640.78,
+      "setup_end": 131712.401,
+      "setup_start": 131652.546
+    },
+    "f": {
+      "final_observed": 399694.66,
+      "final_saved": 399696.264,
+      "initial_observed": 367288.741,
+      "initial_saved": 367291.673,
+      "join": 399743.992,
+      "launch": 285468.856,
+      "reply": 367317.471,
+      "setup_end": 131766.036,
+      "setup_start": 131712.468
+    }
+  },
+  "schema": 1
+}

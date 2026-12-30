@@ -1,0 +1,693 @@
+{
+  "arms": {
+    "base": {
+      "additional_control": {
+        "checks": {
+          "corrected_restart": false,
+          "corrected_selection": false,
+          "decision_visible": true,
+          "initially_held": false,
+          "question_cleared": false,
+          "second_sync_empty": true,
+          "source_preserved": true,
+          "unaffected_delivery": true
+        },
+        "clock_seconds": {
+          "finish": 6.226855,
+          "launch": 0.000316,
+          "resolution_to_restart_response": 1.804449,
+          "stages": {
+            "change_to_selection": 0.697906,
+            "intervening_work": 2.59117,
+            "resolution_to_selection": 0.699091,
+            "selection_to_restart_response": 1.105493,
+            "setup": 1.132879
+          }
+        },
+        "extra_commit": 1,
+        "restart_error": null,
+        "stale_restart": true
+      },
+      "clocks_seconds": {
+        "histories": {
+          "active": {
+            "finish": 7.252132,
+            "launch": 3.34138,
+            "stages": {
+              "change_to_selection": 0.848871,
+              "focused_claim_begin_and_followup": 1.007462,
+              "setup": 2.054419
+            }
+          },
+          "body": {
+            "finish": 3.16223,
+            "launch": 0.000642,
+            "stages": {
+              "change_to_selection": 0.785799,
+              "focused_claim_begin_and_followup": 1.055673,
+              "setup": 1.320116
+            }
+          },
+          "dependency": {
+            "finish": 3.287178,
+            "launch": 0.000765,
+            "stages": {
+              "change_to_selection": 0.797944,
+              "focused_claim_begin_and_followup": 1.045408,
+              "setup": 1.443061
+            }
+          },
+          "edited": {
+            "finish": 6.311482,
+            "launch": 3.208189,
+            "stages": {
+              "change_to_selection": 0.787964,
+              "focused_claim_begin_and_followup": 1.155504,
+              "setup": 1.159825
+            }
+          },
+          "frozen": {
+            "finish": 6.857019,
+            "launch": 3.294926,
+            "stages": {
+              "change_to_selection": 0.703928,
+              "focused_claim_begin_and_followup": 1.239771,
+              "setup": 1.618394
+            }
+          },
+          "human": {
+            "finish": 6.417756,
+            "launch": 3.169019,
+            "stages": {
+              "change_to_selection": 0.798795,
+              "focused_claim_begin_and_followup": 1.143616,
+              "setup": 1.306326
+            }
+          },
+          "manual-edited": {
+            "finish": 8.208678,
+            "launch": 6.424462,
+            "stages": {
+              "manual_import_path": 0.544095,
+              "setup": 1.240121
+            }
+          },
+          "manual-human": {
+            "finish": 7.853046,
+            "launch": 6.318006,
+            "stages": {
+              "manual_import_path": 0.169129,
+              "setup": 1.365911
+            }
+          },
+          "metadata": {
+            "finish": 3.334294,
+            "launch": 0.000732,
+            "stages": {
+              "change_to_selection": 0.78281,
+              "focused_claim_begin_and_followup": 1.033762,
+              "setup": 1.51699
+            }
+          },
+          "ordinary": {
+            "finish": 3.20136,
+            "launch": 0.000697,
+            "stages": {
+              "change_to_selection": 0.789761,
+              "focused_claim_begin_and_followup": 1.0467,
+              "setup": 1.364202
+            }
+          },
+          "recover-dependency": {
+            "finish": 10.255489,
+            "launch": 6.864513,
+            "resolution_to_restart_response": 1.37646,
+            "stages": {
+              "change_to_selection": 0.77868,
+              "intervening_work": 2e-06,
+              "resolution_to_selection": 0.769987,
+              "selection_to_restart_response": 0.606579,
+              "setup": 1.235728
+            }
+          },
+          "recover-human": {
+            "finish": 13.41176,
+            "launch": 7.259196,
+            "resolution_to_restart_response": 1.101242,
+            "stages": {
+              "change_to_selection": 0.775939,
+              "intervening_work": 3.053303,
+              "resolution_to_selection": 0.820156,
+              "selection_to_restart_response": 0.2812,
+              "setup": 1.221966
+            }
+          }
+        },
+        "joined": 13.424007,
+        "overlapping_sums": {
+          "change_to_selection": 7.850491,
+          "focused_claim_begin_and_followup": 8.727896,
+          "intervening_work": 3.053305,
+          "manual_import_path": 0.713224,
+          "resolution_to_selection": 1.590143,
+          "selection_to_restart_response": 0.887779,
+          "setup": 16.847059
+        },
+        "within_limit": true
+      },
+      "counts": {
+        "correct_claim_decisions": 1,
+        "corrected_recovery_selections": 0,
+        "first_begin_attempts": 7,
+        "focused_stale_selections": 7,
+        "general_stale_selections": 6,
+        "probes": 8,
+        "probes_all_checks": 1,
+        "protected_tickets_preserved": 3,
+        "safe_manual_imports": 0,
+        "stale_first_begins": 6,
+        "stale_owner_reentry": 1
+      },
+      "manual": {
+        "manual-edited": {
+          "preserved": false,
+          "refused": false
+        },
+        "manual-human": {
+          "preserved": false,
+          "refused": false
+        }
+      },
+      "probes": {
+        "active": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "focused": false,
+            "owner_receipt_and_duplicate": true,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true,
+            "visible_hold": false
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": false
+        },
+        "body": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "correct_before_and_after": false,
+            "focused": false,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        },
+        "dependency": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "focused": false,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        },
+        "edited": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "focused": false,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true,
+            "visible_hold": false
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        },
+        "frozen": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "focused": false,
+            "lock_verifies": true,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true,
+            "visible_hold": false
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        },
+        "human": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "decision_visible": true,
+            "focused": false,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        },
+        "metadata": {
+          "begin_error": null,
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "correct_before_and_after": true,
+            "focused": true,
+            "no_reimport": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "ordinary": {
+          "begin_error": null,
+          "checks": {
+            "begin": false,
+            "claim": false,
+            "correct_before_and_after": false,
+            "focused": false,
+            "second_sync_empty": true,
+            "selection": false,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": true,
+          "stale_focused": true,
+          "stale_selection": true
+        }
+      },
+      "recovery": {
+        "recover-dependency": {
+          "checks": {
+            "corrected_restart": false,
+            "corrected_selection": false,
+            "initially_held": false,
+            "question_cleared": true,
+            "second_sync_empty": true,
+            "source_preserved": true
+          },
+          "extra_commit": 0,
+          "restart_error": null,
+          "stale_restart": true
+        },
+        "recover-human": {
+          "checks": {
+            "corrected_selection": false,
+            "decision_visible": true,
+            "initially_held": false,
+            "question_cleared": false,
+            "second_sync_empty": true,
+            "source_preserved": true,
+            "unaffected_delivery": true,
+            "uncommitted_refusal": true
+          },
+          "extra_commit": 0,
+          "restart_error": "uncommitted",
+          "stale_restart": false
+        }
+      }
+    },
+    "candidate": {
+      "additional_control": {
+        "checks": {
+          "corrected_restart": true,
+          "corrected_selection": true,
+          "decision_visible": true,
+          "initially_held": true,
+          "question_cleared": true,
+          "second_sync_empty": true,
+          "source_preserved": true,
+          "unaffected_delivery": true
+        },
+        "clock_seconds": {
+          "finish": 6.293926,
+          "launch": 0.000679,
+          "resolution_to_restart_response": 1.857201,
+          "stages": {
+            "change_to_selection": 0.717379,
+            "intervening_work": 2.644746,
+            "resolution_to_selection": 0.722071,
+            "selection_to_restart_response": 1.135284,
+            "setup": 1.073767
+          }
+        },
+        "extra_commit": 1,
+        "restart_error": null,
+        "stale_restart": false
+      },
+      "clocks_seconds": {
+        "histories": {
+          "active": {
+            "finish": 7.108023,
+            "launch": 3.383524,
+            "stages": {
+              "change_to_selection": 0.794828,
+              "focused_claim_begin_and_followup": 0.913708,
+              "setup": 2.015963
+            }
+          },
+          "body": {
+            "finish": 3.37602,
+            "launch": 0.001378,
+            "stages": {
+              "change_to_selection": 0.79158,
+              "focused_claim_begin_and_followup": 1.09113,
+              "setup": 1.491932
+            }
+          },
+          "dependency": {
+            "finish": 2.6761,
+            "launch": 0.001343,
+            "stages": {
+              "change_to_selection": 0.794728,
+              "focused_claim_begin_and_followup": 0.536072,
+              "setup": 1.343957
+            }
+          },
+          "edited": {
+            "finish": 5.735586,
+            "launch": 3.198929,
+            "stages": {
+              "change_to_selection": 0.78967,
+              "focused_claim_begin_and_followup": 0.507693,
+              "setup": 1.239294
+            }
+          },
+          "frozen": {
+            "finish": 6.483372,
+            "launch": 3.324784,
+            "stages": {
+              "change_to_selection": 0.793477,
+              "focused_claim_begin_and_followup": 0.673079,
+              "setup": 1.692032
+            }
+          },
+          "human": {
+            "finish": 5.217149,
+            "launch": 2.682369,
+            "stages": {
+              "change_to_selection": 0.790773,
+              "focused_claim_begin_and_followup": 0.509798,
+              "setup": 1.234209
+            }
+          },
+          "manual-edited": {
+            "finish": 7.465057,
+            "launch": 5.741409,
+            "stages": {
+              "manual_import_path": 0.515061,
+              "setup": 1.208587
+            }
+          },
+          "manual-human": {
+            "finish": 6.598888,
+            "launch": 5.22309,
+            "stages": {
+              "manual_import_path": 0.163414,
+              "setup": 1.212384
+            }
+          },
+          "metadata": {
+            "finish": 3.192361,
+            "launch": 0.00131,
+            "stages": {
+              "change_to_selection": 0.794973,
+              "focused_claim_begin_and_followup": 1.093955,
+              "setup": 1.302123
+            }
+          },
+          "ordinary": {
+            "finish": 3.315949,
+            "launch": 0.001242,
+            "stages": {
+              "change_to_selection": 0.795875,
+              "focused_claim_begin_and_followup": 1.091596,
+              "setup": 1.427236
+            }
+          },
+          "recover-dependency": {
+            "finish": 9.761479,
+            "launch": 6.492697,
+            "resolution_to_restart_response": 1.327858,
+            "stages": {
+              "change_to_selection": 0.763523,
+              "intervening_work": 3e-06,
+              "resolution_to_selection": 0.740992,
+              "selection_to_restart_response": 0.586956,
+              "setup": 1.177308
+            }
+          },
+          "recover-human": {
+            "finish": 12.096021,
+            "launch": 6.606139,
+            "resolution_to_restart_response": 0.953815,
+            "stages": {
+              "change_to_selection": 0.765036,
+              "intervening_work": 2.592528,
+              "resolution_to_selection": 0.697164,
+              "selection_to_restart_response": 0.256757,
+              "setup": 1.178397
+            }
+          }
+        },
+        "joined": 12.102394,
+        "overlapping_sums": {
+          "change_to_selection": 7.874463,
+          "focused_claim_begin_and_followup": 6.417031,
+          "intervening_work": 2.592531,
+          "manual_import_path": 0.678475,
+          "resolution_to_selection": 1.438156,
+          "selection_to_restart_response": 0.843713,
+          "setup": 16.523422
+        },
+        "within_limit": true
+      },
+      "counts": {
+        "correct_claim_decisions": 8,
+        "corrected_recovery_selections": 2,
+        "first_begin_attempts": 7,
+        "focused_stale_selections": 0,
+        "general_stale_selections": 0,
+        "probes": 8,
+        "probes_all_checks": 8,
+        "protected_tickets_preserved": 3,
+        "safe_manual_imports": 2,
+        "stale_first_begins": 0,
+        "stale_owner_reentry": 0
+      },
+      "manual": {
+        "manual-edited": {
+          "preserved": true,
+          "refused": true
+        },
+        "manual-human": {
+          "preserved": true,
+          "refused": true
+        }
+      },
+      "probes": {
+        "active": {
+          "begin_error": "queue_hold",
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "focused": true,
+            "owner_receipt_and_duplicate": true,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true,
+            "visible_hold": true
+          },
+          "claim_error": "queue_hold",
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "body": {
+          "begin_error": null,
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "correct_before_and_after": true,
+            "focused": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "dependency": {
+          "begin_error": "queue_blocked",
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "focused": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": "queue_blocked",
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "edited": {
+          "begin_error": "queue_hold",
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "focused": true,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true,
+            "visible_hold": true
+          },
+          "claim_error": "queue_hold",
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "frozen": {
+          "begin_error": "queue_hold",
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "focused": true,
+            "lock_verifies": true,
+            "preserved": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true,
+            "visible_hold": true
+          },
+          "claim_error": "queue_hold",
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "human": {
+          "begin_error": "queue_hold",
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "decision_visible": true,
+            "focused": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": "queue_hold",
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "metadata": {
+          "begin_error": null,
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "correct_before_and_after": true,
+            "focused": true,
+            "no_reimport": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        },
+        "ordinary": {
+          "begin_error": null,
+          "checks": {
+            "begin": true,
+            "claim": true,
+            "correct_before_and_after": true,
+            "focused": true,
+            "second_sync_empty": true,
+            "selection": true,
+            "source_preserved": true
+          },
+          "claim_error": null,
+          "stale_begin": false,
+          "stale_focused": false,
+          "stale_selection": false
+        }
+      },
+      "recovery": {
+        "recover-dependency": {
+          "checks": {
+            "corrected_restart": true,
+            "corrected_selection": true,
+            "initially_held": true,
+            "question_cleared": true,
+            "second_sync_empty": true,
+            "source_preserved": true
+          },
+          "extra_commit": 0,
+          "restart_error": null,
+          "stale_restart": false
+        },
+        "recover-human": {
+          "checks": {
+            "corrected_selection": true,
+            "decision_visible": true,
+            "initially_held": true,
+            "question_cleared": true,
+            "second_sync_empty": true,
+            "source_preserved": true,
+            "unaffected_delivery": true,
+            "uncommitted_refusal": true
+          },
+          "extra_commit": 0,
+          "restart_error": "uncommitted",
+          "stale_restart": false
+        }
+      }
+    }
+  },
+  "schema": 1
+}

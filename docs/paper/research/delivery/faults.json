@@ -1,0 +1,327 @@
+{
+  "runs": {
+    "dispatch-candidate": {
+      "added": {
+        "detected": 7,
+        "excluded": [],
+        "inherited": [],
+        "missed": [],
+        "out_of": 7,
+        "worker_tests": [
+          "reweigh",
+          "report",
+          "choose",
+          "combine",
+          "load_many",
+          "unload_plan",
+          "swap"
+        ]
+      },
+      "existing": {
+        "detected": 6,
+        "excluded": [],
+        "inherited": [
+          "free",
+          "load",
+          "cancel",
+          "fee",
+          "manifest"
+        ],
+        "missed": [],
+        "out_of": 6,
+        "worker_tests": [
+          "free",
+          "load",
+          "cancel",
+          "fee",
+          "total",
+          "manifest"
+        ]
+      }
+    },
+    "dispatch-pstack": {
+      "added": {
+        "detected": 7,
+        "excluded": [],
+        "inherited": [
+          "load_many"
+        ],
+        "missed": [],
+        "out_of": 7,
+        "worker_tests": [
+          "reweigh",
+          "report",
+          "choose",
+          "combine",
+          "load_many",
+          "unload_plan",
+          "swap"
+        ]
+      },
+      "existing": {
+        "detected": 6,
+        "excluded": [],
+        "inherited": [
+          "free",
+          "load",
+          "cancel",
+          "fee",
+          "manifest"
+        ],
+        "missed": [],
+        "out_of": 6,
+        "worker_tests": [
+          "free",
+          "fee",
+          "total",
+          "manifest"
+        ]
+      }
+    },
+    "dispatch-sstack": {
+      "added": {
+        "detected": 7,
+        "excluded": [],
+        "inherited": [
+          "load_many"
+        ],
+        "missed": [],
+        "out_of": 7,
+        "worker_tests": [
+          "reweigh",
+          "report",
+          "choose",
+          "combine",
+          "load_many",
+          "unload_plan",
+          "swap"
+        ]
+      },
+      "existing": {
+        "detected": 6,
+        "excluded": [],
+        "inherited": [
+          "free",
+          "load",
+          "cancel",
+          "manifest"
+        ],
+        "missed": [],
+        "out_of": 6,
+        "worker_tests": [
+          "free",
+          "cancel",
+          "fee",
+          "total",
+          "manifest"
+        ]
+      }
+    },
+    "kiosk-candidate": {
+      "added": {
+        "detected": 12,
+        "excluded": [],
+        "inherited": [],
+        "missed": [],
+        "out_of": 12,
+        "worker_tests": [
+          "quote",
+          "tax",
+          "installments",
+          "savings",
+          "inventory",
+          "leaders",
+          "find",
+          "return_all",
+          "undo",
+          "refund_many",
+          "exchange",
+          "reassign"
+        ]
+      },
+      "existing": {
+        "detected": 5,
+        "excluded": [],
+        "inherited": [
+          "buy",
+          "balance",
+          "refund",
+          "spent",
+          "total"
+        ],
+        "missed": [],
+        "out_of": 5,
+        "worker_tests": [
+          "buy",
+          "balance",
+          "refund",
+          "spent",
+          "total"
+        ]
+      }
+    },
+    "kiosk-pstack": {
+      "added": {
+        "detected": 12,
+        "excluded": [],
+        "inherited": [
+          "refund_many"
+        ],
+        "missed": [],
+        "out_of": 12,
+        "worker_tests": [
+          "quote",
+          "tax",
+          "installments",
+          "savings",
+          "inventory",
+          "leaders",
+          "find",
+          "return_all",
+          "undo",
+          "refund_many",
+          "exchange",
+          "reassign"
+        ]
+      },
+      "existing": {
+        "detected": 5,
+        "excluded": [],
+        "inherited": [
+          "buy",
+          "balance",
+          "refund",
+          "spent",
+          "total"
+        ],
+        "missed": [],
+        "out_of": 5,
+        "worker_tests": [
+          "buy",
+          "balance",
+          "refund",
+          "spent",
+          "total"
+        ]
+      }
+    },
+    "kiosk-sstack": {
+      "added": {
+        "detected": 12,
+        "excluded": [],
+        "inherited": [],
+        "missed": [],
+        "out_of": 12,
+        "worker_tests": [
+          "quote",
+          "tax",
+          "installments",
+          "savings",
+          "inventory",
+          "leaders",
+          "find",
+          "return_all",
+          "undo",
+          "refund_many",
+          "exchange",
+          "reassign"
+        ]
+      },
+      "existing": {
+        "detected": 5,
+        "excluded": [],
+        "inherited": [
+          "buy",
+          "refund",
+          "spent",
+          "total"
+        ],
+        "missed": [],
+        "out_of": 5,
+        "worker_tests": [
+          "buy",
+          "balance",
+          "refund",
+          "spent",
+          "total"
+        ]
+      }
+    },
+    "rental-pstack": {
+      "added": {
+        "detected": 7,
+        "excluded": [],
+        "inherited": [],
+        "missed": [],
+        "out_of": 7,
+        "worker_tests": [
+          "move",
+          "gaps",
+          "earliest",
+          "split",
+          "reserve_many",
+          "revenue",
+          "transfer"
+        ]
+      },
+      "existing": {
+        "detected": 5,
+        "excluded": [],
+        "inherited": [
+          "available",
+          "reserve",
+          "cancel",
+          "amount",
+          "total"
+        ],
+        "missed": [],
+        "out_of": 5,
+        "worker_tests": [
+          "available",
+          "reserve",
+          "cancel",
+          "amount",
+          "total"
+        ]
+      }
+    },
+    "rental-sstack": {
+      "added": {
+        "detected": 7,
+        "excluded": [],
+        "inherited": [],
+        "missed": [],
+        "out_of": 7,
+        "worker_tests": [
+          "move",
+          "gaps",
+          "earliest",
+          "split",
+          "reserve_many",
+          "revenue",
+          "transfer"
+        ]
+      },
+      "existing": {
+        "detected": 5,
+        "excluded": [],
+        "inherited": [
+          "available",
+          "reserve",
+          "cancel",
+          "amount",
+          "total"
+        ],
+        "missed": [],
+        "out_of": 5,
+        "worker_tests": [
+          "available",
+          "reserve",
+          "amount",
+          "total"
+        ]
+      }
+    }
+  },
+  "schema": 1
+}

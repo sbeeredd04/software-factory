@@ -1,0 +1,232 @@
+{
+  "arm": "vanilla",
+  "base": "d3231def1e026feda5f6f03e1c2f357ab53a0f5e",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 13.8432
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 13.8607
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 19.7252
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 19.744
+    },
+    {
+      "detail": "The 06 May cotton rules conflict for two and three marks. Which grade applies? Existing tests expect remnant for two and cart for 81 cm linen, but 05 May now routes 81 cm linen to bench. Should these original tests remain unchanged and documented as superseded?",
+      "operation": "question",
+      "schema": 1,
+      "time": 22.8959
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 26.12
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 43.2475
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 55.0029
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 58.5056
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 58.5268
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 75.0353
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 75.0544
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 80.135
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 106.3369
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 110.7041
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 110.7209
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 119.845
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 131.1178
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "d3231def1e026feda5f6f03e1c2f357ab53a0f5e",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planners.py"
+      ],
+      "time": 0.009
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_manifest.py"
+      ],
+      "head": "95d75368786b2439c77710d522df0b3d4189ef8c",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planners.py"
+      ],
+      "time": 43.4217
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py"
+      ],
+      "head": "bdcb482c387bd8a90f108ce5ceb4d75fdcf892bf",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planners.py"
+      ],
+      "time": 75.1231
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "794c4c5517b33f8d267f1973ab50397711ba7e5e",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planners.py"
+      ],
+      "time": 110.8145
+    },
+    {
+      "changed": [
+        "HANDOFF.md",
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "eb85735cc064f957d21c5f37a095eac04f8fd517",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planners.py"
+      ],
+      "time": 131.1189
+    }
+  ],
+  "last_sample": 179.8656,
+  "limit": 180,
+  "max_gap": 0.2208,
+  "phase": 2,
+  "post_head": "eb85735cc064f957d21c5f37a095eac04f8fd517",
+  "reports": [],
+  "schema": 1
+}

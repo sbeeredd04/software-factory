@@ -45,7 +45,9 @@ and state it. Never a second id (`claimed_by_other` later).
    - Any other phase: past intake; stop and report it.
    Write examples only in phase `intake`.
 
-4. **Intent gap?** Read `references/questions.md`; park when it says.
+4. **Intent gap?** For state or boundary changes use `../../references/design.md`
+   to find the shortest sequence on which the designs disagree before settling scope.
+   Read `references/questions.md` and park when it says.
    Unattended (`factory status` shows `unattended: true`): park only for a class-I action
    (`factory authority show`), a high-tier run or a principle conflict. Anything else (new
    scope, an intent mismatch, a spec contradiction): record the narrowest reading with

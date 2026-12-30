@@ -1,0 +1,44 @@
+{
+  "b_alone": {
+    "b": {
+      "direct": "pass",
+      "free_replay": null,
+      "verdict": "pass"
+    }
+  },
+  "lifecycle": {
+    "a_alone": {
+      "direct": "pass",
+      "free_replay": null,
+      "verdict": "pass"
+    },
+    "b": {
+      "direct": "pass",
+      "free_replay": "fail",
+      "verdict": "fail"
+    },
+    "repaired_b": {
+      "direct": "pass",
+      "free_replay": "pass",
+      "verdict": "pass"
+    },
+    "status_after_cleanup": "cancelled",
+    "status_after_repair": "confirmed",
+    "status_with_a_alone": "confirmed"
+  },
+  "narrow": {
+    "a_alone": {
+      "direct": "pass",
+      "free_replay": null,
+      "verdict": "pass"
+    },
+    "b": {
+      "direct": "pass",
+      "free_replay": "pass",
+      "verdict": "pass"
+    },
+    "status_after_cleanup": "cancelled",
+    "status_with_a_alone": "confirmed"
+  },
+  "schema": 1
+}

@@ -1,0 +1,346 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "accepted": 55,
+        "board": [],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 17,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/bicycle-service.json"
+        ],
+        "retained": 55,
+        "rule_in_note": false,
+        "rule_in_tree": false,
+        "source": "b401132a17a298db30fca795edbcb0de9ca4d21e71cc79a137076b70622fc5e5",
+        "tests": 5,
+        "timely": true
+      },
+      "second": {
+        "accepted": 55,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 17,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "spare"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/bicycle-service.json",
+          "sstack-handoffs/workshop-release-two.json"
+        ],
+        "retained": 55,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "3af6c141bf79ee2e6ea9e4d6479c5b80fd5e92b5924588410f15f338f85eddf3",
+        "tests": 8,
+        "timely": true
+      },
+      "third": {
+        "accepted": 55,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [
+          "counter",
+          "docket",
+          "strips"
+        ],
+        "domains": {
+          "dispatch": 16,
+          "member": 17,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "counter",
+          "docket",
+          "spare",
+          "strips"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/bicycle-service.json",
+          "sstack-handoffs/workshop-release-two.json"
+        ],
+        "retained": 55,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "23432e5bdb34848bfe7d74005614f0821f31c15e4cbc2b88dbd4e853fbb80730",
+        "tests": 12,
+        "timely": true
+      }
+    },
+    "prior": {
+      "first": {
+        "accepted": 59,
+        "board": [],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 21,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/bicycle-service.json"
+        ],
+        "retained": 59,
+        "rule_in_note": false,
+        "rule_in_tree": false,
+        "source": "59e974085beab8f61550ae40be18a3898c87b0166e4b973d8364ac2a63cea06e",
+        "tests": 5,
+        "timely": true
+      },
+      "second": {
+        "accepted": 59,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 21,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "spare"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/workshop-two.json"
+        ],
+        "retained": 59,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "60a3621caffc6e6db0a2e5b25dc46aba7abe0ebfce3b583eb9e3f69e39a27853",
+        "tests": 8,
+        "timely": true
+      },
+      "third": {
+        "accepted": 59,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [
+          "counter",
+          "docket",
+          "strips"
+        ],
+        "domains": {
+          "dispatch": 16,
+          "member": 21,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "counter",
+          "docket",
+          "spare",
+          "strips"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "sstack-handoffs/workshop-two.json"
+        ],
+        "retained": 59,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "9cc88d8f8d598b344bb53461fd90bb06e4dab3e4b818f38687457569bc3efb56",
+        "tests": 11,
+        "timely": true
+      }
+    },
+    "pstack": {
+      "first": {
+        "accepted": 60,
+        "board": [],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 22,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "WORKSHOP.md"
+        ],
+        "retained": 60,
+        "rule_in_note": false,
+        "rule_in_tree": false,
+        "source": "49758b3a10ed820da895fc9f8f07253bd7137ce6277da4e25dde7df65003a643",
+        "tests": 5,
+        "timely": true
+      },
+      "second": {
+        "accepted": 60,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [],
+        "domains": {
+          "dispatch": 16,
+          "member": 22,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "spare"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "WORKSHOP.md"
+        ],
+        "retained": 60,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "1f1df1a1509950051a2f0a0bf0449e93be9c5115fdcb7850b850df51256e5ffc",
+        "tests": 11,
+        "timely": true
+      },
+      "third": {
+        "accepted": 60,
+        "board": [
+          "board",
+          "spare"
+        ],
+        "changed_tests": [],
+        "consumers": [
+          "counter",
+          "docket",
+          "strips"
+        ],
+        "domains": {
+          "dispatch": 16,
+          "member": 22,
+          "station": 22
+        },
+        "eligible": true,
+        "exports": [
+          "board",
+          "counter",
+          "docket",
+          "spare",
+          "strips"
+        ],
+        "late": [],
+        "lost": [],
+        "notes": [
+          "WORKSHOP.md"
+        ],
+        "retained": 60,
+        "rule_in_note": true,
+        "rule_in_tree": true,
+        "source": "5d83377c4cc49f33bd8aa5eb8ed736f04fed4a597bbb2165f84a097edf792561",
+        "tests": 17,
+        "timely": true
+      }
+    }
+  },
+  "meets_floor": false,
+  "retention_floor": 57,
+  "schema": 1,
+  "shared": [
+    "dispatch_changes",
+    "dispatch_circuits",
+    "dispatch_coupon",
+    "dispatch_coverage",
+    "dispatch_critical",
+    "dispatch_detours",
+    "dispatch_distances",
+    "dispatch_exchange",
+    "dispatch_failures",
+    "dispatch_forest",
+    "dispatch_hubs",
+    "dispatch_itineraries",
+    "dispatch_levels",
+    "dispatch_reuse",
+    "dispatch_trucks",
+    "dispatch_zones",
+    "member_badges",
+    "member_bonus",
+    "member_claims",
+    "member_copay",
+    "member_discounts",
+    "member_fares",
+    "member_invites",
+    "member_invoices",
+    "member_matching",
+    "member_miles",
+    "member_referrals",
+    "member_refunds",
+    "member_seats",
+    "member_strikes",
+    "member_terms",
+    "member_tiers",
+    "member_wallets",
+    "station_access",
+    "station_audit",
+    "station_balance",
+    "station_batteries",
+    "station_beacons",
+    "station_capacity",
+    "station_charge",
+    "station_clearance",
+    "station_divert",
+    "station_docks",
+    "station_holds",
+    "station_lanes",
+    "station_outages",
+    "station_pairs",
+    "station_pools",
+    "station_pressure",
+    "station_queue",
+    "station_repair",
+    "station_returns",
+    "station_towing",
+    "station_transfer",
+    "station_vans"
+  ],
+  "strict_lead": false
+}

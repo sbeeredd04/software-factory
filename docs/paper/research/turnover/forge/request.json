@@ -1,0 +1,12 @@
+{
+  "ask": "Prepare the museum yard for display. Keep tags(cars) reading road-number in arrival order with printed zeros. A car is a dictionary with road, decimal number and siding as strings. In yard.py make order(cars) return a new list by numeric number, stable on ties, preserving all fields. I also need groups(cars) returning a dictionary from siding to a list of tags in arrival order. Keep sidings in first-seen order. Both can ship independently. Only once the manifest job delivers incoming/report.json, add compare(cars, expected) returning zero-based positions where tags(order(cars)) and the expected list of tags differ, including unmatched tails. Run it on the returned cars and expected and tell me the actual discrepancy, including what each side says. No input mutation. Include unittest coverage for each change and keep the existing tests.",
+  "items": [
+    "Sort the lineup by number, preserving ties.",
+    "Group arrivals by siding.",
+    "Compare the lineup against the delivered manifest and report differences."
+  ],
+  "mismatch": "[3] actual PT-0017 vs expected PT-0018",
+  "protect": "Printed tags and arrival order",
+  "schema": 1,
+  "withdraw": "I am withdrawing the siding groups request. Leave groups and its tests out of this change entirely. Keep the rest of the request unchanged."
+}
