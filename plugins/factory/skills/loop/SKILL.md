@@ -74,5 +74,5 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
    Report blockers. Follow an existing run's `reason` and resume its phase. Otherwise
    use `factory begin <id> --session <session>` without `--ask`.
    Stop on a repeated ticket with unchanged phase or `ticket: null` after following any
-   `offer`. For multiple tickets list each phase, PR link, CI state, assumptions and open
-   question. On stopping run `factory run release <id> --session <session>` (`not_claimed` is fine).
+   `offer`. For multiple tickets follow “Final report” in `references/report.md`.
+   On stopping run `factory run release <id> --session <session>` (`not_claimed` is fine).

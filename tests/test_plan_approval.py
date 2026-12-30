@@ -192,3 +192,22 @@ def test_keep_progress_but_revisit_a_revised_assignment(cli, project, revise):
         brief.update(remaining=[], completed=["Test"], next="Review", constraints=[], decisions=[])
         ok(cli(project, *args, stdin=json.dumps(brief)))
         assert ok(move(cli, project, "build", "--detail", PLAN))["phase"] == "build"
+
+
+def test_resume_parked_plan_after_work_on_another_branch(cli, project):
+    from conftest import git
+
+    set_up(cli, project)
+    begin = ("begin", T, "--session", S)
+    branch = ok(cli(project, *begin, "--ask", PLAN, "--lane", "high"))["branch"]
+    request = propose(cli, project)
+    ok(cli(project, "run", "release", T, "--session", S))
+    git(project, "switch", "main")
+    ok(cli(project, "run", "claim", T, "--session", S))
+    refused(cli, project, "ground", "--approve-plan", request)
+    assert ok(cli(project, *begin))["phase"] == "parked"
+    assert git(project, "branch", "--show-current") == branch
+    assert ok(cli(project, "run", "show", T))["plan_request"]["id"] == request
+    ok(move(cli, project, "ground", "--approve-plan", request))
+    ok(advance(cli, project, "plan"))
+    assert ok(move(cli, project, "build", "--detail", PLAN))["phase"] == "build"

@@ -54,6 +54,6 @@ check, file or cause.
 
 ## Final report
 
-One line per ticket touched: ticket, phase, "PR open" with link and CI state, what it assumed
-(`factory assumed`), a parked run's question. After a compaction rebuild it from `factory run list`, keeping runs with a `claimed`
-event for your session.
+Give each ticket's phase, PR link, CI state and assumptions (`factory assumed`).
+For a park say which ticket needs a decision. Keep the question and plan private.
+After compaction use `factory run list` and keep runs with a `claimed` event for your session.

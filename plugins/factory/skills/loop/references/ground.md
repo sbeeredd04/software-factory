@@ -26,11 +26,15 @@ That exception grants no plan approval.
 
 ## 3. Claim
 
-`factory run claim <id> --session <session>`. `taken_over` true: say so once and check the
-branch for half-done work. On `claimed_by_other` leave its branch. Select again by loop step 6,
-keeping `--ticket <goal>` for a one-ticket request.
+Use `factory run claim <id> --session <session>` on the run's branch. For a pending plan
+on a different branch, follow the run's checkout guidance and use
+`factory begin <id> --session <session>` there to claim and switch in one step.
+On takeover check for half-done work and say so once. On `claimed_by_other` leave the
+branch alone and select again by loop step 6, keeping `--ticket <goal>` for one ticket.
 
-If the claimed run is parked, go straight to step 6 for its answer before checking prerequisites.
+For a park handle the reply in step 6 first. Before reviewing or approving a plan,
+compare `git branch --show-current` and the pending request with `factory run show <id>`.
+Keep the decision open if the branch or request differs.
 
 ## 4. Ticket approved?
 
@@ -76,7 +80,7 @@ changes or contradicts the ticket is an intent mismatch: escalate (`escalate.md`
   - Rejected: `factory run advance <id> closed --session <session> --detail "<reason>"` (no
     `--answer`), report.
   - No answer, unresolved approval or unattended session: keep the run parked,
-    report the open question, release the claim and select by loop step 6 with the original scope.
+    report the pending decision, release the claim and select by loop step 6 with the original scope.
 
 On `invalid_plan_approval` reread the run. If the director has revised the
 scope, resume without approval to propose a fresh plan. Never transfer a yes
