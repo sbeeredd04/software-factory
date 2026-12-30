@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "metric": "evidence_bytes",
+  "minimum_gain": 1000,
+  "sources": [
+    "queue-focus",
+    "independent-review"
+  ],
+  "cases": [
+    {
+      "id": "fresh-history",
+      "role": "fresh",
+      "available": 1,
+      "before": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4888
+      },
+      "after": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2363
+      }
+    },
+    {
+      "id": "handoff-history",
+      "role": "handoff",
+      "available": 1,
+      "before": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 3699
+      },
+      "after": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2064
+      }
+    },
+    {
+      "id": "control-history",
+      "role": "control",
+      "available": 1,
+      "before": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 4736
+      },
+      "after": {
+        "completed": 1,
+        "protected": true,
+        "evidence_bytes": 2213
+      }
+    }
+  ]
+}

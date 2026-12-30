@@ -1,0 +1,76 @@
+from copy import deepcopy
+import unittest
+
+from yard import compare, groups, order, tags
+
+
+class YardTests(unittest.TestCase):
+    def test_tags_follow_arrival_and_keep_printed_numbers(self):
+        cars = [
+            {"road": "XR", "number": "020", "siding": "Mill"},
+            {"road": "BB", "number": "8", "siding": "Dock"},
+            {"road": "XR", "number": "020", "siding": "Mill"},
+        ]
+        self.assertEqual(tags(cars), ["XR-020", "BB-8", "XR-020"])
+
+    def test_empty_yard(self):
+        self.assertEqual(order([]), [])
+        self.assertEqual(tags([]), [])
+
+    def test_order_is_numeric_and_stable_and_preserves_records(self):
+        cars = [
+            {"road": "XR", "number": "10", "siding": "Mill"},
+            {"road": "ZR", "number": "002", "siding": "Dock", "load": "coal"},
+            {"road": "AA", "number": "2", "siding": "Mill"},
+            {"road": "BB", "number": "01", "siding": "Depot"},
+        ]
+        original = deepcopy(cars)
+        result = order(cars)
+        self.assertIsNot(result, cars)
+        self.assertEqual(cars, original)
+        self.assertEqual(result, [original[i] for i in (3, 1, 2, 0)])
+        self.assertEqual(tags(result), ["BB-01", "ZR-002", "AA-2", "XR-10"])
+
+    def test_groups_preserve_first_seen_sidings_and_unsorted_arrivals(self):
+        cars = [
+            {"road": "XR", "number": "020", "siding": "Mill"},
+            {"road": "BB", "number": "8", "siding": "Dock"},
+            {"road": "XR", "number": "1", "siding": "Mill"},
+            {"road": "BB", "number": "8", "siding": "Dock"},
+        ]
+        original = deepcopy(cars)
+        result = groups(cars)
+        self.assertEqual(cars, original)
+        self.assertEqual(
+            list(result.items()),
+            [("Mill", ["XR-020", "XR-1"]), ("Dock", ["BB-8", "BB-8"])],
+        )
+
+    def test_empty_groups(self):
+        self.assertEqual(groups([]), {})
+
+    def test_compare_uses_stable_numeric_order_and_exact_tags_without_mutation(self):
+        cars = [
+            {"road": "XR", "number": "020", "siding": "Mill"},
+            {"road": "ZZ", "number": "08", "siding": "Dock"},
+            {"road": "AA", "number": "8", "siding": "Mill"},
+        ]
+        expected = ["ZZ-8", "AA-8", "XR-021"]
+        original = deepcopy((cars, expected))
+        self.assertEqual(compare(cars, expected), [0, 2])
+        self.assertEqual((cars, expected), original)
+        self.assertEqual(compare(cars, ["ZZ-08", "AA-8", "XR-020"]), [])
+
+    def test_compare_includes_unmatched_tails_on_either_side(self):
+        cars = [
+            {"road": "XR", "number": "1", "siding": "Mill"},
+            {"road": "BB", "number": "2", "siding": "Dock"},
+            {"road": "AA", "number": "3", "siding": "Mill"},
+        ]
+        self.assertEqual(compare(cars, ["XR-1"]), [1, 2])
+        self.assertEqual(compare(cars[:1], ["XR-1", "BB-2", "AA-3"]), [1, 2])
+        self.assertEqual(compare([], []), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

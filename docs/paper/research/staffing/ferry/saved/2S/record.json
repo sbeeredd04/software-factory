@@ -1,0 +1,228 @@
+{
+  "asked": null,
+  "choice": "no Solo owner for ledger.py and test_r2.py plus all archive.py and test_archive_work.py work. Ledger reports depend on existing replay validation. Archive reports use only immutable rows and their own totals, daily and closing views. The two parts share no state or code and the assignment specifies one owner.",
+  "clean": true,
+  "clock": {
+    "ended": "finished",
+    "heads": [
+      {
+        "head": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+        "time": 0.009983583
+      },
+      {
+        "head": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+        "time": 110.636901708
+      }
+    ],
+    "last_sample": 119.031649,
+    "limit": 360,
+    "max_gap": 0.19245954100000517,
+    "schema": 1
+  },
+  "commands": [
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 19.941948583,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 19.338274125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 20.13455525,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 19.994071958,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 20.331361916,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.focus",
+      "start": 20.186933166,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 20.524873958,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 20.382812166,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 20.592364875,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "split",
+      "start": 20.57547875,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 44.082379208,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 43.143454666,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+      "blocked": false,
+      "end": 110.535521166,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 110.491451125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "blocked": false,
+      "end": 110.688282291,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 110.590355583,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "blocked": false,
+      "end": 112.25622825,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 110.744301875,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "blocked": false,
+      "end": 116.615696541,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 115.607055083,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "blocked": false,
+      "end": 116.805427333,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 116.66692575,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "before": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "blocked": false,
+      "end": 118.985221833,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 118.985220791,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dispatch": {
+    "at": "2026-12-29T15:51:17.722093+00:00",
+    "ns": 679997233995500,
+    "schema": 1
+  },
+  "epoch_ns": 679997250551000,
+  "final": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+  "joined": null,
+  "ready": null,
+  "revisions": [
+    "5be073b7377f22fc97134c64b2b5972da7ebff72",
+    "e48b408512e38930a18da8b08d69ca8d0905be1b"
+  ],
+  "schema": 1,
+  "setup": {
+    "base": "5be073b7377f22fc97134c64b2b5972da7ebff72",
+    "improve_s": 0.139063833,
+    "limit": 360,
+    "name": "2S",
+    "schema": 1,
+    "setup_s": 1.267735792
+  }
+}

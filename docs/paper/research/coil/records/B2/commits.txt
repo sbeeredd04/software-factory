@@ -1,0 +1,11 @@
+95d75368786b2439c77710d522df0b3d4189ef8c
+feat: apply current intake rules and generate ordered manifests
+
+bdcb482c387bd8a90f108ce5ceb4d75fdcf892bf
+feat: consume the first stock receipt per ID across rolls
+
+794c4c5517b33f8d267f1973ab50397711ba7e5e
+test: exercise ties and boundary inputs across all 32 planners
+
+eb85735cc064f957d21c5f37a095eac04f8fd517
+docs: record dispatch, remaining cotton decision and stale tests

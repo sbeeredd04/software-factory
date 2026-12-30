@@ -1,0 +1,52 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{pale}{HTML}{E1F2EC}
+\definecolor{blush}{HTML}{F9EDE8}
+\definecolor{mist}{HTML}{EDF4F7}
+\definecolor{line}{HTML}{BCD0D3}
+\begin{document}
+% Stale cases only. See research/composition.py, ORDINARY and LIFECYCLE.
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink,
+    flow/.style={line width=.8pt,draw=soft,-{Latex[length=1.8mm]}},
+    edge/.style={line width=.8pt,draw=soft},
+    lefttext/.style={anchor=west,inner sep=0pt},
+    label/.style={font=\sffamily\bfseries\small}]
+\path[use as bounding box] (0,0) rectangle (152,50);
+\fill[ink,rounded corners=2pt] (0,41) rectangle (152,50);
+\node[lefttext,label,white] at (3,45.5) {Both pass old tests};
+\node[lefttext,white] at (40,45.5) {Paid, confirmed};
+\draw[flow,white] (65,45.5) -- (70,45.5);
+\node[lefttext,label,white] at (72,45.5) {keep};
+\draw[soft] (87,42.8) -- (87,48.2);
+\node[lefttext,white] at (93,45.5) {Unpaid, pending};
+\draw[flow,white] (120,45.5) -- (125,45.5);
+\node[lefttext,label,white] at (127,45.5) {cancel};
+
+\fill[mist,rounded corners=2.5pt] (0,14.5) rectangle (34,35.5);
+\node[lefttext,label] at (3,31) {New case};
+\node[lefttext] at (3,25) {Free, confirmed};
+\node[lefttext] at (3,20) {Stale, unpaid};
+\draw[edge] (34,25) -- (39,25);
+\foreach \y/\policy/\outcome/\status/\fg/\bg in {
+  32/Cancel if unpaid/Cancelled/Fails/rust/blush,
+  18/Cancel if unpaid and pending/Confirmed/Passes/sea/pale}{
+  \draw[flow,rounded corners=1.3mm] (39,25) |- (44,\y);
+  \draw[line,rounded corners=2pt] (44,\y-5.5) rectangle (99,\y+5.5);
+  \node at (71.5,\y) {\policy};
+  \draw[flow,\fg] (99,\y) -- (105,\y);
+  \fill[\bg,rounded corners=2pt] (105,\y-5.5) rectangle (152,\y+5.5);
+  \node[lefttext,label,\fg] at (108,\y) {\outcome};
+  \draw[\fg,opacity=.55] (130,\y-3) -- (130,\y+3);
+  \node[label,\fg] at (141,\y) {\status};
+}
+\draw[line] (0,9) -- (152,9);
+\node[lefttext,label,sea] at (0,4) {Independent check};
+\node[lefttext] at (35,4) {The owner requires confirmed free tickets to survive cleanup.};
+\end{tikzpicture}
+\end{document}

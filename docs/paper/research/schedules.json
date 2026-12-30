@@ -1,0 +1,99 @@
+{
+  "by_minimum_degree_first_group_size": {
+    "equal": {
+      "faster": 0,
+      "slower": 23,
+      "tied": 755
+    },
+    "larger": {
+      "faster": 30,
+      "slower": 12,
+      "tied": 204
+    },
+    "smaller": {
+      "faster": 0,
+      "slower": 0,
+      "tied": 0
+    }
+  },
+  "examples_with_larger_first_group": {
+    "faster": {
+      "edges": [
+        "ad",
+        "ae",
+        "bc",
+        "cd"
+      ],
+      "id_order": [
+        "ab",
+        "ce",
+        "d"
+      ],
+      "minimum_degree": [
+        "bde",
+        "ac"
+      ],
+      "optimum": 2
+    },
+    "slower": {
+      "edges": [
+        "ab",
+        "ad",
+        "ae",
+        "bc"
+      ],
+      "id_order": [
+        "ac",
+        "bde"
+      ],
+      "minimum_degree": [
+        "cde",
+        "a",
+        "b"
+      ],
+      "optimum": 2
+    },
+    "tied": {
+      "edges": [
+        "ab",
+        "ac"
+      ],
+      "id_order": [
+        "ade",
+        "bc"
+      ],
+      "minimum_degree": [
+        "debc",
+        "a"
+      ],
+      "optimum": 2
+    }
+  },
+  "extra_rounds_over_optimum": {
+    "id_order": {
+      "0": 934,
+      "1": 90
+    },
+    "minimum_degree": {
+      "0": 929,
+      "1": 95
+    }
+  },
+  "graphs": 1024,
+  "maximum_first_groups": {
+    "id_order": 778,
+    "minimum_degree": 1024
+  },
+  "minimum_degree_vs_id_order": {
+    "faster": 30,
+    "slower": 35,
+    "tied": 959
+  },
+  "schema": 1,
+  "total_rounds": {
+    "id_order": 2852,
+    "minimum_degree": 2857,
+    "optimum": 2762
+  },
+  "vertices": 5
+}

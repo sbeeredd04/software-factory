@@ -1,0 +1,132 @@
+{
+  "clock_seconds": 240,
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 28073693834,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 27292693542,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 28166179375,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 28093863334,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 33688870167,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 33615395667,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 45019104459,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 44960818000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 48002742292,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 47923770334,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 48074007709,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 48021435334,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 53273307709,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 52798299667,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 57323732959,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 57152398250,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 57798180417,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 57349094959,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 60878534000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 60800399625,
+      "status": 0
+    },
+    {
+      "after": "bd1a7ea48a17f4f0d91a94406f3be965ed554e18",
+      "before": "bd1a7ea48a17f4f0d91a94406f3be965ed554e18",
+      "end_ns": 220742537792,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 219564277584,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 225824564167,
+      "operation": "assume",
+      "schema": 2,
+      "start_ns": 225744193000,
+      "status": 0
+    },
+    {
+      "after": "bd1a7ea48a17f4f0d91a94406f3be965ed554e18",
+      "before": "bd1a7ea48a17f4f0d91a94406f3be965ed554e18",
+      "end_ns": 226734653667,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 225853224709,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 229989806750,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 229912290459,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,11 @@
+a07bc80a18ae7639f2d6baf2b37d4687a0d15bf6
+feat(coil): apply current intake rules and consume each receipt once
+
+c0d7cac48c0dd7828d02e222fffe38d7297b5c89
+test(coil): exercise all 32 planning queries and input preservation
+
+3973ce11d9797ac58981f4f32ab73150cf63cf04
+docs(coil): hand off the pending cotton grade and verification conflict
+
+535532df4d2915c69c5d9b83a09effe15f0b6c8a
+chore(factory): record intent for shift2

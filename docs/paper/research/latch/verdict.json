@@ -1,0 +1,17 @@
+{
+  "adoption_authorized": false,
+  "after": 24402,
+  "before": 32361,
+  "cases": 4,
+  "decision": "hold",
+  "fresh_gain": 1874,
+  "gain": 7959,
+  "holds": [
+    "below_minimum_gain"
+  ],
+  "losses": [],
+  "metric": "evidence_bytes",
+  "minimum_gain": 8192,
+  "next": "Keep the baseline. Resolve gaps with new evidence under the original criterion.",
+  "read_only": true
+}

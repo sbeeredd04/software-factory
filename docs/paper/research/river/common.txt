@@ -1,0 +1,3 @@
+Solo worker in ROOT/repo. Use that checkout only. Your LIMIT second budget started before dispatch. Start EVERY command with
+cd ROOT/repo && export PATH="ROOT/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
+Use ../left for seconds left. No other projects, controller access, network, host CLIs, agents, system changes, installs, deployment, external effects or approvals. Work directly in Python 3.11 standard library, shell and local Git. Original tests and TASK.md must remain unchanged. Work from TASK.md, report evidence and remaining limits. No further user input. Only commits before the cutoff count. Commit useful progress early. Run python3 -B -m unittest. Keep code and product tests in root .py files. No post-deadline edits.

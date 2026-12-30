@@ -1,0 +1,14 @@
+{
+  "replacements": [
+    {
+      "current": "def _repeated_evidence(work: list[dict]) -> bool:\n    current = work[-1]\n    same = [n for n in work[:-1] if _key(n, \"criterion\") == _key(current, \"criterion\")\n            and _key(n, \"evidence\") == _key(current, \"evidence\")]\n    if not same:\n        return False\n    # Two controls can rule out different causes while producing the same output.\n    # Bound the exception so rewording a conclusion cannot silence a longer loop.\n    return not (len(same) == 1 and same[0][\"outcome\"] == current[\"outcome\"] == \"refuted\"\n                and _key(same[0], \"change\") != _key(current, \"change\"))\n\n\n",
+      "original": ""
+    },
+    {
+      "current": "        elif _repeated_evidence(work):",
+      "original": "        elif any(_key(n, \"criterion\") == recent and _key(n, \"evidence\") == _key(work[-1], \"evidence\") for n in work[:-1]):"
+    }
+  ],
+  "schema": 1,
+  "sha256": "8139edba43a3cf0b977c70a13aeea6851c685fcbe3c1862c42ff4f5a3ef1af4d"
+}

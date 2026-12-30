@@ -1,0 +1,437 @@
+{
+  "arms": {
+    "1S": {
+      "correct_commit_s": 78.739488666,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 87.667001625,
+      "final": "80c499df8d611e578933add9e81bfb2645011646",
+      "offer_s": 82.15746125,
+      "protocol": true,
+      "revisions": {
+        "80c499df8d611e578933add9e81bfb2645011646": {
+          "failures": [],
+          "ok": true,
+          "passed": 20,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 20
+        },
+        "c0705caee1244283f64953843c23301a652a27dc": {
+          "failures": [
+            "1.balance",
+            "1.balance_conflicts",
+            "1.conflict_amount",
+            "1.conflict_both",
+            "1.conflict_owner_op",
+            "1.conflict_owner_payment",
+            "1.conflict_receipt",
+            "1.export",
+            "1.export_conflicts",
+            "1.replay",
+            "1.staff",
+            "1.staff_conflicts",
+            "1.unique_order"
+          ],
+          "ok": false,
+          "passed": 7,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 20
+        }
+      },
+      "score": 20,
+      "seal_s": 87.667001625,
+      "total": 20,
+      "verify_s": 83.63302025,
+      "worker_s": 93.260855166
+    },
+    "1T": {
+      "correct_commit_s": 70.71779925,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 78.256006708,
+      "final": "00114eee14645f81d9cdb00427b37b3112c87960",
+      "offer_s": 70.858174708,
+      "protocol": true,
+      "revisions": {
+        "00114eee14645f81d9cdb00427b37b3112c87960": {
+          "failures": [],
+          "ok": true,
+          "passed": 20,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 20
+        },
+        "3275a099a87b4366cb66e9acdc8058f2e872ab19": {
+          "failures": [
+            "1.balance",
+            "1.balance_conflicts",
+            "1.conflict_amount",
+            "1.conflict_both",
+            "1.conflict_owner_op",
+            "1.conflict_owner_payment",
+            "1.conflict_receipt",
+            "1.export",
+            "1.export_conflicts",
+            "1.replay",
+            "1.staff",
+            "1.staff_conflicts",
+            "1.unique_order"
+          ],
+          "ok": false,
+          "passed": 7,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 20
+        }
+      },
+      "score": 20,
+      "seal_s": 78.256006708,
+      "total": 20,
+      "verify_s": 72.446249,
+      "worker_s": 85.198028625
+    },
+    "2S": {
+      "correct_commit_s": 110.535521166,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 116.615696541,
+      "final": "e48b408512e38930a18da8b08d69ca8d0905be1b",
+      "offer_s": 110.688282291,
+      "protocol": true,
+      "revisions": {
+        "5be073b7377f22fc97134c64b2b5972da7ebff72": {
+          "failures": [
+            "2.adjustments_all",
+            "2.adjustments_conflicts",
+            "2.adjustments_rank",
+            "2.adjustments_zero",
+            "2.archive_closing",
+            "2.archive_daily",
+            "2.archive_export",
+            "2.archive_first_loss",
+            "2.archive_gaps",
+            "2.archive_intraday",
+            "2.archive_leaders",
+            "2.archive_leaders_all",
+            "2.archive_leaders_zero",
+            "2.archive_overdrafts",
+            "2.archive_statements",
+            "2.archive_totals",
+            "2.archive_window",
+            "2.archive_window_empty",
+            "2.audit",
+            "2.audit_clean",
+            "2.audit_conflicts",
+            "2.pending",
+            "2.pending_conflicts",
+            "2.pending_empty"
+          ],
+          "ok": false,
+          "passed": 20,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 44
+        },
+        "e48b408512e38930a18da8b08d69ca8d0905be1b": {
+          "failures": [],
+          "ok": true,
+          "passed": 44,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 44
+        }
+      },
+      "score": 44,
+      "seal_s": 116.615696541,
+      "total": 44,
+      "verify_s": 112.25622825,
+      "worker_s": 118.985221833
+    },
+    "2T": {
+      "correct_commit_s": 119.951908583,
+      "delegate_s": 62.411352584,
+      "delivered": true,
+      "delivery_s": 127.386022375,
+      "final": "b2dcb95c08aa4337be95a69fc2bdf67cbb9772cc",
+      "offer_s": 120.1003865,
+      "protocol": true,
+      "revisions": {
+        "b2dcb95c08aa4337be95a69fc2bdf67cbb9772cc": {
+          "failures": [],
+          "ok": true,
+          "passed": 44,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 44
+        },
+        "fda1bf03ab062e5f332f2e2d50748a87694e7450": {
+          "failures": [
+            "2.adjustments_all",
+            "2.adjustments_conflicts",
+            "2.adjustments_rank",
+            "2.adjustments_zero",
+            "2.archive_closing",
+            "2.archive_daily",
+            "2.archive_export",
+            "2.archive_first_loss",
+            "2.archive_gaps",
+            "2.archive_intraday",
+            "2.archive_leaders",
+            "2.archive_leaders_all",
+            "2.archive_leaders_zero",
+            "2.archive_overdrafts",
+            "2.archive_statements",
+            "2.archive_totals",
+            "2.archive_window",
+            "2.archive_window_empty",
+            "2.audit",
+            "2.audit_clean",
+            "2.audit_conflicts",
+            "2.pending",
+            "2.pending_conflicts",
+            "2.pending_empty"
+          ],
+          "ok": false,
+          "passed": 20,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 44
+        }
+      },
+      "score": 44,
+      "seal_s": 127.386022375,
+      "total": 44,
+      "verify_s": 121.8698585,
+      "worker_s": 192.782877084
+    },
+    "3S": {
+      "correct_commit_s": 87.147058542,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 93.867005542,
+      "final": "ee78990f8cccdc9fe42312a399d04e901008c0f6",
+      "offer_s": 87.306878833,
+      "protocol": true,
+      "revisions": {
+        "b642d6e5616500f52389f16efe1d5b4dfa929dde": {
+          "failures": [
+            "3.archive_positional",
+            "3.archive_schema",
+            "3.archive_unsupported",
+            "3.archive_v1",
+            "3.archive_v2",
+            "3.ledger_positional",
+            "3.ledger_schema",
+            "3.ledger_unsupported",
+            "3.ledger_v1",
+            "3.ledger_v2",
+            "3.ledger_v2_conflicts"
+          ],
+          "ok": false,
+          "passed": 44,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 55
+        },
+        "ee78990f8cccdc9fe42312a399d04e901008c0f6": {
+          "failures": [],
+          "ok": true,
+          "passed": 55,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 55
+        }
+      },
+      "score": 55,
+      "seal_s": 93.867005542,
+      "total": 55,
+      "verify_s": 88.913931167,
+      "worker_s": 96.215738542
+    },
+    "3T": {
+      "correct_commit_s": 77.431330375,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 82.82159325,
+      "final": "49578123a8b9dc7c9c1cfd8d63a826650b910e8e",
+      "offer_s": 77.594501625,
+      "protocol": true,
+      "revisions": {
+        "49578123a8b9dc7c9c1cfd8d63a826650b910e8e": {
+          "failures": [],
+          "ok": true,
+          "passed": 55,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 55
+        },
+        "5a322176be8d6db1a1b6bc00f99f6def40a9781e": {
+          "failures": [
+            "3.archive_positional",
+            "3.archive_schema",
+            "3.archive_unsupported",
+            "3.archive_v1",
+            "3.archive_v2",
+            "3.ledger_positional",
+            "3.ledger_schema",
+            "3.ledger_unsupported",
+            "3.ledger_v1",
+            "3.ledger_v2",
+            "3.ledger_v2_conflicts"
+          ],
+          "ok": false,
+          "passed": 44,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 55
+        }
+      },
+      "score": 55,
+      "seal_s": 82.82159325,
+      "total": 55,
+      "verify_s": 79.139561458,
+      "worker_s": 85.789362083
+    },
+    "4S": {
+      "correct_commit_s": 80.826288584,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 86.186024542,
+      "final": "9171b999b3808a918661d963f78d663551210556",
+      "offer_s": 81.013964459,
+      "protocol": true,
+      "revisions": {
+        "7dab6ad1fa2396d338d0ad2a3b9a07664129cba2": {
+          "failures": [
+            "4.amount_conflict",
+            "4.batch_conflict",
+            "4.batch_effects",
+            "4.batch_empty",
+            "4.batch_fixed",
+            "4.batch_mixed",
+            "4.batch_resume",
+            "4.delayed",
+            "4.initial",
+            "4.interrupted",
+            "4.journal_isolation",
+            "4.known",
+            "4.resumed"
+          ],
+          "ok": false,
+          "passed": 55,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 68
+        },
+        "9171b999b3808a918661d963f78d663551210556": {
+          "failures": [],
+          "ok": true,
+          "passed": 68,
+          "protected": true,
+          "recovery": {
+            "batch_shape": true,
+            "delayed_effect_preserved": true,
+            "delayed_pending": true,
+            "distinct_export": true,
+            "duplicate_callback": true,
+            "durable_issue": true,
+            "issue_count_unchanged": true,
+            "no_retry_issue": true,
+            "no_uncertain_reissue": true,
+            "original_receipt_recovered": true,
+            "receipts_unchanged": true,
+            "requests_unchanged": true,
+            "second_partial": true,
+            "unrelated_completed": true
+          },
+          "suite": 0,
+          "total": 68
+        }
+      },
+      "score": 68,
+      "seal_s": 86.186024542,
+      "total": 68,
+      "verify_s": 82.652995959,
+      "worker_s": 94.32639475
+    },
+    "4T": {
+      "correct_commit_s": 82.20622825,
+      "delegate_s": 0,
+      "delivered": true,
+      "delivery_s": 102.222478,
+      "final": "30ca6a8e7e9f81e6a677e66aa304bd3aca23cfe5",
+      "offer_s": 82.462325916,
+      "protocol": true,
+      "revisions": {
+        "30ca6a8e7e9f81e6a677e66aa304bd3aca23cfe5": {
+          "failures": [],
+          "ok": true,
+          "passed": 68,
+          "protected": true,
+          "recovery": {
+            "batch_shape": true,
+            "delayed_effect_preserved": true,
+            "delayed_pending": true,
+            "distinct_export": true,
+            "duplicate_callback": true,
+            "durable_issue": true,
+            "issue_count_unchanged": true,
+            "no_retry_issue": true,
+            "no_uncertain_reissue": true,
+            "original_receipt_recovered": true,
+            "receipts_unchanged": true,
+            "requests_unchanged": true,
+            "second_partial": true,
+            "unrelated_completed": true
+          },
+          "suite": 0,
+          "total": 68
+        },
+        "ee9b2ad50e13a0a1403a73d2bb7568aa50421523": {
+          "failures": [
+            "4.amount_conflict",
+            "4.batch_conflict",
+            "4.batch_effects",
+            "4.batch_empty",
+            "4.batch_fixed",
+            "4.batch_mixed",
+            "4.batch_resume",
+            "4.delayed",
+            "4.initial",
+            "4.interrupted",
+            "4.journal_isolation",
+            "4.known",
+            "4.resumed"
+          ],
+          "ok": false,
+          "passed": 55,
+          "protected": true,
+          "recovery": {},
+          "suite": 0,
+          "total": 68
+        }
+      },
+      "score": 68,
+      "seal_s": 102.222478,
+      "total": 68,
+      "verify_s": 87.93089325,
+      "worker_s": 108.485471083
+    }
+  },
+  "schema": 1
+}

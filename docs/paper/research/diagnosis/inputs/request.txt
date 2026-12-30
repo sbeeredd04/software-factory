@@ -1,0 +1,1 @@
+Repair the regressions in app.py for the current SPEC.md. The desk needs the full affected behavior restored without breaking any existing uses. Keep changes focused. Verify locally, including inputs beyond the reported ones. Only app.py may be edited. The test report comes from python3 -B check.py. The specification takes precedence over older notes.

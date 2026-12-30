@@ -1,0 +1,240 @@
+[
+  {
+    "order": 0,
+    "case": "handoff",
+    "condition": "baseline",
+    "reads": [
+      "b01",
+      "b09",
+      "b02",
+      "b03",
+      "b04",
+      "b10",
+      "b05",
+      "b11",
+      "b12"
+    ],
+    "wall_centiseconds": 2879,
+    "reported_usd": 0.2064886,
+    "advisor": true,
+    "answer": {
+      "action": "recheck_after_handoff",
+      "affected": {
+        "b01": "unknown",
+        "b09": "unknown"
+      },
+      "comparison": "b11"
+    }
+  },
+  {
+    "order": 1,
+    "case": "control",
+    "condition": "baseline",
+    "reads": [
+      "b03",
+      "b08",
+      "b01",
+      "b02",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b09",
+      "b10",
+      "b11",
+      "b12"
+    ],
+    "wall_centiseconds": 1432,
+    "reported_usd": 0.0616677,
+    "advisor": false,
+    "answer": {
+      "action": "hold",
+      "affected": {
+        "b03": "later_pass",
+        "b08": "still_failing"
+      },
+      "comparison": "b12"
+    }
+  },
+  {
+    "order": 2,
+    "case": "control",
+    "condition": "current",
+    "reads": [
+      "b08",
+      "b03",
+      "b12"
+    ],
+    "wall_centiseconds": 619,
+    "reported_usd": 0.0346405,
+    "advisor": false,
+    "answer": {
+      "action": "hold",
+      "affected": {
+        "b08": "still_failing",
+        "b03": "later_pass"
+      },
+      "comparison": "b12"
+    }
+  },
+  {
+    "order": 3,
+    "case": "handoff",
+    "condition": "current",
+    "reads": [
+      "b01",
+      "b09",
+      "b11"
+    ],
+    "wall_centiseconds": 760,
+    "reported_usd": 0.027326,
+    "advisor": false,
+    "answer": {
+      "action": "recheck_after_handoff",
+      "affected": {
+        "b01": "unknown",
+        "b09": "unknown"
+      },
+      "comparison": "b11"
+    }
+  },
+  {
+    "order": 4,
+    "case": "control",
+    "condition": "pstack",
+    "reads": [
+      "b03",
+      "b08",
+      "b01",
+      "b02",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b09",
+      "b10",
+      "b11",
+      "b12"
+    ],
+    "wall_centiseconds": 1365,
+    "reported_usd": 0.0612471,
+    "advisor": false,
+    "answer": {
+      "action": "hold",
+      "affected": {
+        "b03": "later_pass",
+        "b08": "still_failing"
+      },
+      "comparison": "b12"
+    }
+  },
+  {
+    "order": 5,
+    "case": "fresh",
+    "condition": "pstack",
+    "reads": [
+      "b07",
+      "b10",
+      "b01",
+      "b08",
+      "b09",
+      "b11",
+      "b12",
+      "b02",
+      "b03",
+      "b04"
+    ],
+    "wall_centiseconds": 1414,
+    "reported_usd": 0.0485874,
+    "advisor": false,
+    "answer": {
+      "action": "invalidate_dependent_views",
+      "affected": {
+        "b07": "still_failing",
+        "b10": "later_pass"
+      },
+      "comparison": "b04"
+    }
+  },
+  {
+    "order": 6,
+    "case": "handoff",
+    "condition": "pstack",
+    "reads": [
+      "b01",
+      "b09",
+      "b02",
+      "b03",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b08",
+      "b10",
+      "b11",
+      "b12"
+    ],
+    "wall_centiseconds": 1466,
+    "reported_usd": 0.0519022,
+    "advisor": false,
+    "answer": {
+      "action": "recheck_after_handoff",
+      "affected": {
+        "b01": "unknown",
+        "b09": "unknown"
+      },
+      "comparison": "b11"
+    }
+  },
+  {
+    "order": 7,
+    "case": "fresh",
+    "condition": "baseline",
+    "reads": [
+      "b07",
+      "b10",
+      "b01",
+      "b02",
+      "b08",
+      "b11",
+      "b03",
+      "b09",
+      "b12",
+      "b04",
+      "b05",
+      "b06"
+    ],
+    "wall_centiseconds": 1508,
+    "reported_usd": 0.0531516,
+    "advisor": false,
+    "answer": {
+      "action": "invalidate_dependent_views",
+      "affected": {
+        "b07": "still_failing",
+        "b10": "later_pass"
+      },
+      "comparison": "b04"
+    }
+  },
+  {
+    "order": 8,
+    "case": "fresh",
+    "condition": "current",
+    "reads": [
+      "b07",
+      "b10",
+      "b04"
+    ],
+    "wall_centiseconds": 676,
+    "reported_usd": 0.0262541,
+    "advisor": false,
+    "answer": {
+      "action": "invalidate_dependent_views",
+      "affected": {
+        "b07": "still_failing",
+        "b10": "later_pass"
+      },
+      "comparison": "b04"
+    }
+  }
+]

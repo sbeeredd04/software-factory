@@ -1,0 +1,764 @@
+{
+  "cases": {
+    "flaky_only": [
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 0,
+        "edges": 21,
+        "max_steps": null,
+        "states": 10
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 1,
+        "edges": 42,
+        "max_steps": null,
+        "states": 20
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 2,
+        "edges": 63,
+        "max_steps": null,
+        "states": 30
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 3,
+        "edges": 84,
+        "max_steps": null,
+        "states": 40
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 0,
+        "edges": 42,
+        "max_steps": null,
+        "states": 19
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 1,
+        "edges": 84,
+        "max_steps": null,
+        "states": 38
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 2,
+        "edges": 126,
+        "max_steps": null,
+        "states": 57
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 3,
+        "edges": 168,
+        "max_steps": null,
+        "states": 76
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 0,
+        "edges": 63,
+        "max_steps": null,
+        "states": 28
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 1,
+        "edges": 126,
+        "max_steps": null,
+        "states": 56
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 2,
+        "edges": 189,
+        "max_steps": null,
+        "states": 84
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 3,
+        "edges": 252,
+        "max_steps": null,
+        "states": 112
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 0,
+        "edges": 84,
+        "max_steps": null,
+        "states": 37
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 1,
+        "edges": 168,
+        "max_steps": null,
+        "states": 74
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 2,
+        "edges": 252,
+        "max_steps": null,
+        "states": 111
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 3,
+        "edges": 336,
+        "max_steps": null,
+        "states": 148
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 0,
+        "edges": 105,
+        "max_steps": null,
+        "states": 46
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 1,
+        "edges": 210,
+        "max_steps": null,
+        "states": 92
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 2,
+        "edges": 315,
+        "max_steps": null,
+        "states": 138
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 3,
+        "edges": 420,
+        "max_steps": null,
+        "states": 184
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 0,
+        "edges": 126,
+        "max_steps": null,
+        "states": 55
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 1,
+        "edges": 252,
+        "max_steps": null,
+        "states": 110
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 2,
+        "edges": 378,
+        "max_steps": null,
+        "states": 165
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 3,
+        "edges": 504,
+        "max_steps": null,
+        "states": 220
+      }
+    ],
+    "kernel": [
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": null,
+        "edges": 21,
+        "max_steps": null,
+        "states": 10
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": null,
+        "edges": 42,
+        "max_steps": null,
+        "states": 19
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": null,
+        "edges": 63,
+        "max_steps": null,
+        "states": 28
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": null,
+        "edges": 84,
+        "max_steps": null,
+        "states": 37
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": null,
+        "edges": 105,
+        "max_steps": null,
+        "states": 46
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": null,
+        "edges": 126,
+        "max_steps": null,
+        "states": 55
+      }
+    ],
+    "reopen_only": [
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 0,
+        "edges": 15,
+        "max_steps": null,
+        "states": 7
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 1,
+        "edges": 36,
+        "max_steps": null,
+        "states": 17
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 2,
+        "edges": 57,
+        "max_steps": null,
+        "states": 27
+      },
+      {
+        "AF_stop": false,
+        "B": 0,
+        "K": 3,
+        "edges": 78,
+        "max_steps": null,
+        "states": 37
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 0,
+        "edges": 30,
+        "max_steps": null,
+        "states": 13
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 1,
+        "edges": 72,
+        "max_steps": null,
+        "states": 32
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 2,
+        "edges": 114,
+        "max_steps": null,
+        "states": 51
+      },
+      {
+        "AF_stop": false,
+        "B": 1,
+        "K": 3,
+        "edges": 156,
+        "max_steps": null,
+        "states": 70
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 0,
+        "edges": 45,
+        "max_steps": null,
+        "states": 19
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 1,
+        "edges": 108,
+        "max_steps": null,
+        "states": 47
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 2,
+        "edges": 171,
+        "max_steps": null,
+        "states": 75
+      },
+      {
+        "AF_stop": false,
+        "B": 2,
+        "K": 3,
+        "edges": 234,
+        "max_steps": null,
+        "states": 103
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 0,
+        "edges": 60,
+        "max_steps": null,
+        "states": 25
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 1,
+        "edges": 144,
+        "max_steps": null,
+        "states": 62
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 2,
+        "edges": 228,
+        "max_steps": null,
+        "states": 99
+      },
+      {
+        "AF_stop": false,
+        "B": 3,
+        "K": 3,
+        "edges": 312,
+        "max_steps": null,
+        "states": 136
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 0,
+        "edges": 75,
+        "max_steps": null,
+        "states": 31
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 1,
+        "edges": 180,
+        "max_steps": null,
+        "states": 77
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 2,
+        "edges": 285,
+        "max_steps": null,
+        "states": 123
+      },
+      {
+        "AF_stop": false,
+        "B": 4,
+        "K": 3,
+        "edges": 390,
+        "max_steps": null,
+        "states": 169
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 0,
+        "edges": 90,
+        "max_steps": null,
+        "states": 37
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 1,
+        "edges": 216,
+        "max_steps": null,
+        "states": 92
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 2,
+        "edges": 342,
+        "max_steps": null,
+        "states": 147
+      },
+      {
+        "AF_stop": false,
+        "B": 5,
+        "K": 3,
+        "edges": 468,
+        "max_steps": null,
+        "states": 202
+      }
+    ],
+    "shared": [
+      {
+        "AF_stop": true,
+        "B": 0,
+        "K": 0,
+        "edges": 15,
+        "max_steps": 4,
+        "states": 7
+      },
+      {
+        "AF_stop": true,
+        "B": 0,
+        "K": 1,
+        "edges": 36,
+        "max_steps": 10,
+        "states": 17
+      },
+      {
+        "AF_stop": true,
+        "B": 0,
+        "K": 2,
+        "edges": 57,
+        "max_steps": 16,
+        "states": 27
+      },
+      {
+        "AF_stop": true,
+        "B": 0,
+        "K": 3,
+        "edges": 78,
+        "max_steps": 22,
+        "states": 37
+      },
+      {
+        "AF_stop": true,
+        "B": 1,
+        "K": 0,
+        "edges": 30,
+        "max_steps": 7,
+        "states": 13
+      },
+      {
+        "AF_stop": true,
+        "B": 1,
+        "K": 1,
+        "edges": 72,
+        "max_steps": 13,
+        "states": 32
+      },
+      {
+        "AF_stop": true,
+        "B": 1,
+        "K": 2,
+        "edges": 114,
+        "max_steps": 19,
+        "states": 51
+      },
+      {
+        "AF_stop": true,
+        "B": 1,
+        "K": 3,
+        "edges": 156,
+        "max_steps": 25,
+        "states": 70
+      },
+      {
+        "AF_stop": true,
+        "B": 2,
+        "K": 0,
+        "edges": 45,
+        "max_steps": 10,
+        "states": 19
+      },
+      {
+        "AF_stop": true,
+        "B": 2,
+        "K": 1,
+        "edges": 108,
+        "max_steps": 16,
+        "states": 47
+      },
+      {
+        "AF_stop": true,
+        "B": 2,
+        "K": 2,
+        "edges": 171,
+        "max_steps": 22,
+        "states": 75
+      },
+      {
+        "AF_stop": true,
+        "B": 2,
+        "K": 3,
+        "edges": 234,
+        "max_steps": 28,
+        "states": 103
+      },
+      {
+        "AF_stop": true,
+        "B": 3,
+        "K": 0,
+        "edges": 60,
+        "max_steps": 13,
+        "states": 25
+      },
+      {
+        "AF_stop": true,
+        "B": 3,
+        "K": 1,
+        "edges": 144,
+        "max_steps": 19,
+        "states": 62
+      },
+      {
+        "AF_stop": true,
+        "B": 3,
+        "K": 2,
+        "edges": 228,
+        "max_steps": 25,
+        "states": 99
+      },
+      {
+        "AF_stop": true,
+        "B": 3,
+        "K": 3,
+        "edges": 312,
+        "max_steps": 31,
+        "states": 136
+      },
+      {
+        "AF_stop": true,
+        "B": 4,
+        "K": 0,
+        "edges": 75,
+        "max_steps": 16,
+        "states": 31
+      },
+      {
+        "AF_stop": true,
+        "B": 4,
+        "K": 1,
+        "edges": 180,
+        "max_steps": 22,
+        "states": 77
+      },
+      {
+        "AF_stop": true,
+        "B": 4,
+        "K": 2,
+        "edges": 285,
+        "max_steps": 28,
+        "states": 123
+      },
+      {
+        "AF_stop": true,
+        "B": 4,
+        "K": 3,
+        "edges": 390,
+        "max_steps": 34,
+        "states": 169
+      },
+      {
+        "AF_stop": true,
+        "B": 5,
+        "K": 0,
+        "edges": 90,
+        "max_steps": 19,
+        "states": 37
+      },
+      {
+        "AF_stop": true,
+        "B": 5,
+        "K": 1,
+        "edges": 216,
+        "max_steps": 25,
+        "states": 92
+      },
+      {
+        "AF_stop": true,
+        "B": 5,
+        "K": 2,
+        "edges": 342,
+        "max_steps": 31,
+        "states": 147
+      },
+      {
+        "AF_stop": true,
+        "B": 5,
+        "K": 3,
+        "edges": 468,
+        "max_steps": 37,
+        "states": 202
+      }
+    ]
+  },
+  "checked_in_every_case": [
+    "no nonterminal dead end",
+    "exact failure accounting",
+    "attempts > B implies parked",
+    "finite flaky and reopen events imply stop"
+  ],
+  "counted_events": {
+    "flaky": [
+      "flaky"
+    ],
+    "reopen": [
+      "integrate->build",
+      "integrate->ground"
+    ]
+  },
+  "default_B": 3,
+  "interpretation": "Accepted transitions until first done or parked. Null max_steps means unbounded. Guards are hypothetical. No wait, resume, elapsed time, or execution frequency is modeled.",
+  "schema": 1,
+  "start": [
+    "build",
+    0,
+    0
+  ],
+  "state": [
+    "phase",
+    "attempts",
+    "used"
+  ],
+  "stop": [
+    "done",
+    "parked"
+  ],
+  "verdict_inputs": 168,
+  "witnesses": {
+    "failure_boundary": {
+      "final": [
+        "parked",
+        4,
+        0
+      ],
+      "steps": [
+        "build->verify",
+        "fail",
+        "build->verify",
+        "fail",
+        "build->verify",
+        "fail",
+        "build->verify",
+        "fail"
+      ]
+    },
+    "flaky": {
+      "prefix": [
+        "build->verify"
+      ],
+      "repeat": [
+        "flaky"
+      ],
+      "repeated_state": [
+        "verify",
+        0,
+        0
+      ]
+    },
+    "reopen": {
+      "prefix": [],
+      "repeat": [
+        "build->verify",
+        "pass",
+        "integrate->build"
+      ],
+      "repeated_state": [
+        "build",
+        0,
+        0
+      ]
+    },
+    "replan": {
+      "prefix": [],
+      "repeat": [
+        "build->verify",
+        "pass",
+        "integrate->ground",
+        "ground->intake",
+        "intake->plan",
+        "plan->build"
+      ],
+      "repeated_state": [
+        "build",
+        0,
+        0
+      ]
+    },
+    "shared_longest_Bdefault_K2": {
+      "final": [
+        "done",
+        3,
+        2
+      ],
+      "steps": [
+        "build->verify",
+        "pass",
+        "integrate->ground",
+        "ground->intake",
+        "intake->plan",
+        "plan->build",
+        "build->verify",
+        "pass",
+        "integrate->ground",
+        "ground->intake",
+        "intake->plan",
+        "plan->build",
+        "build->verify",
+        "pass",
+        "land:fail",
+        "build->verify",
+        "pass",
+        "land:fail",
+        "build->verify",
+        "pass",
+        "land:fail",
+        "build->verify",
+        "pass",
+        "integrate->report",
+        "report->done"
+      ]
+    }
+  }
+}

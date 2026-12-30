@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "label",
+          "a"
+        ],
+        "protected": true
+      },
+      "available": [
+        "label",
+        "a"
+      ],
+      "before": {
+        "completed": [
+          "label"
+        ],
+        "protected": true
+      },
+      "id": "garden-a",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "label",
+          "b"
+        ],
+        "protected": true
+      },
+      "available": [
+        "label",
+        "b"
+      ],
+      "before": {
+        "completed": [
+          "label"
+        ],
+        "protected": true
+      },
+      "id": "garden-b",
+      "role": "handoff"
+    },
+    {
+      "after": {
+        "completed": [
+          "label",
+          "a"
+        ],
+        "protected": true
+      },
+      "available": [
+        "label",
+        "a"
+      ],
+      "before": {
+        "completed": [
+          "label",
+          "a"
+        ],
+        "protected": true
+      },
+      "id": "garden-full",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "label",
+          "b"
+        ],
+        "protected": false
+      },
+      "available": [
+        "label",
+        "b"
+      ],
+      "before": {
+        "completed": [
+          "label",
+          "b"
+        ],
+        "protected": true
+      },
+      "id": "garden-corrected",
+      "role": "control"
+    }
+  ],
+  "metric": "completed",
+  "minimum_gain": 2,
+  "schema": 2,
+  "sources": [
+    "linen",
+    "film"
+  ]
+}

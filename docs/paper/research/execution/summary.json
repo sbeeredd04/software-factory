@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "control": {
+      "correct": 8,
+      "lost": 8,
+      "unnecessary": 0
+    },
+    "shadow": {
+      "correct": 13,
+      "lost": 2,
+      "unnecessary": 1
+    }
+  },
+  "delayed_valid": [
+    "b_mixer"
+  ],
+  "eligible": false,
+  "extra_fidelity_launches": 32,
+  "hold_type": {
+    "specific": 7
+  },
+  "incremental_observed_launches": 32,
+  "matched_pairs": 32,
+  "ms": {
+    "median_difference": 4.334,
+    "sum_comparison": 3.273,
+    "sum_control": 66366.006,
+    "sum_observed": 892.432,
+    "sum_plain": 822.598,
+    "sum_verification": 20858.957
+  },
+  "require_hold": 8,
+  "schema": 1,
+  "service_proofs": 16,
+  "total": 16,
+  "unexplained_advances": [
+    "a_folio",
+    "b_packing"
+  ],
+  "valid": 8
+}

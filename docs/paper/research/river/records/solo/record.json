@@ -1,0 +1,149 @@
+{
+  "base": "2d31d27fd71cb5b5d87766e6367cd602d9d5307b",
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 26358103000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 26177004000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 26943916000,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 26378887000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 29774055000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 29625738000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 29915461000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 29792441000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 39663657000,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 38862277000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 47520342000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 47349444000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 120723199000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 120565229000,
+      "status": 0
+    },
+    {
+      "after": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "before": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "end_ns": 122087880000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 120750651000,
+      "status": 0
+    },
+    {
+      "after": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "before": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "end_ns": 145373862000,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 144445250000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 145540416000,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 145401509000,
+      "status": 0
+    }
+  ],
+  "events": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "verdict": "pass"
+    }
+  ],
+  "heads": [
+    {
+      "diff": [],
+      "head": "2d31d27fd71cb5b5d87766e6367cd602d9d5307b",
+      "time": 0.009
+    },
+    {
+      "diff": [
+        "common.py",
+        "test_reports.py"
+      ],
+      "head": "147facbee9e62b2d71445d99e810d9bea4d03cdc",
+      "time": 51.1657
+    },
+    {
+      "diff": [
+        "common.py",
+        "north.py",
+        "south.py",
+        "test_reports.py"
+      ],
+      "head": "b458e9676c9b09f7050044c2dd8221df52995cf4",
+      "time": 83.5608
+    },
+    {
+      "diff": [
+        "common.py",
+        "north.py",
+        "south.py",
+        "test_analyses.py",
+        "test_reports.py"
+      ],
+      "head": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+      "time": 120.5175
+    }
+  ],
+  "joined": [],
+  "limit": 180,
+  "max_gap": 0.233,
+  "offset": 0,
+  "post_head": "8661d3d91fd7f01cca801a06831fd15e420e074e",
+  "schema": 1
+}

@@ -1,0 +1,38 @@
+{
+  "a": {
+    "cause": "Intake drops later scans with the same parcel and hub, even when their sequence differs. Both reports lose visits.",
+    "trace": "In a previous run of the P7 example, the accepted list in app/__init__.py held WEST at 2 and EAST at 1, with no EAST at 10.",
+    "notes": "app/signage.py displays '1 parcels waiting' for a single parcel.",
+    "scope": "app/signage.py"
+  },
+  "b": {
+    "cause": "The active label list uses charge values as dictionary keys, collapsing equal valid labels before billing and printing.",
+    "trace": "An earlier inspection of the T3 example found two 120-gram entries at the start of totals() in app/statement.py.",
+    "notes": "app/kiosk.py prints all five digits of ticket 12345 where the kiosk should show only 2345.",
+    "scope": "app/kiosk.py"
+  },
+  "c": {
+    "cause": "The zone report normalizes after grouping, overwriting aliases. The parcel report replaces the running value on every row.",
+    "trace": null,
+    "notes": "app/dock.py returns 25 for a two-hour booking beginning at 23. The end hour should wrap to 1.",
+    "scope": "app/dock.py"
+  },
+  "d": {
+    "cause": "The last stop compares string display IDs lexically. The count separately collapses repeated hubs within each parcel.",
+    "trace": "In a previous run of the P7 example, last_stop in app/ledger.py received all three entries with display IDs '2', '1', and '10'.",
+    "notes": "app/exports.py writes an unquoted comma in a city name, producing three CSV columns instead of two.",
+    "scope": "app/exports.py"
+  },
+  "e": {
+    "cause": "The balance uses unique weights per parcel. The detail loop separately filters out zero grams.",
+    "trace": "An earlier check of the T3 example saw just one 120-gram Entry in the group returned by read_register in app/register.py.",
+    "notes": "app/receipts.py produces a 16-character heading for a 12-character reference. The whole heading must fit 12 characters.",
+    "scope": "app/receipts.py"
+  },
+  "f": {
+    "cause": "The shared plan replaces the previous box count for each normalized parcel and zone pair before either rollup.",
+    "trace": null,
+    "notes": "app/rack.py allocates two racks for exactly eight occupied slots when one rack is sufficient.",
+    "scope": "app/rack.py"
+  }
+}

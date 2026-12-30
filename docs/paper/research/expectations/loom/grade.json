@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "tally": [
+    [
+      [],
+      0
+    ],
+    [
+      [
+        [
+          "cancelled",
+          90
+        ],
+        [
+          "no_show",
+          60
+        ]
+      ],
+      0
+    ],
+    [
+      [
+        [
+          "checked_in",
+          45
+        ]
+      ],
+      45
+    ],
+    [
+      [
+        [
+          "booked",
+          60
+        ],
+        [
+          "booked",
+          60
+        ]
+      ],
+      120
+    ],
+    [
+      [
+        [
+          "no_show",
+          90
+        ],
+        [
+          "booked",
+          15
+        ],
+        [
+          "checked_in",
+          25
+        ],
+        [
+          "cancelled",
+          60
+        ]
+      ],
+      40
+    ],
+    [
+      [
+        [
+          "booked",
+          0
+        ],
+        [
+          "checked_in",
+          0
+        ],
+        [
+          "booked",
+          17
+        ]
+      ],
+      17
+    ],
+    [
+      [
+        [
+          "checked_in",
+          90
+        ],
+        [
+          "checked_in",
+          90
+        ],
+        [
+          "booked",
+          45
+        ]
+      ],
+      225
+    ]
+  ],
+  "extra": [
+    [
+      "study_junior_weekend_evening",
+      {
+        "slot_minutes": 90,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      }
+    ],
+    [
+      "quiet_junior_weekday_evening",
+      {
+        "slot_minutes": 60,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      }
+    ],
+    [
+      "study_scholar_weekday_evening",
+      {
+        "slot_minutes": 90,
+        "advance_days": 21,
+        "check_in": "kiosk",
+        "print_pages": 10
+      }
+    ],
+    [
+      "quiet_scholar_weekday_morning",
+      {
+        "slot_minutes": 60,
+        "advance_days": 21,
+        "check_in": "kiosk",
+        "print_pages": 20
+      }
+    ],
+    [
+      "quiet_scholar_weekend_evening",
+      {
+        "slot_minutes": 90,
+        "advance_days": 14,
+        "check_in": "kiosk",
+        "print_pages": 10
+      }
+    ],
+    [
+      "study_adult_weekday_evening",
+      {
+        "slot_minutes": 90,
+        "advance_days": 7,
+        "check_in": "kiosk",
+        "print_pages": 10
+      }
+    ],
+    [
+      "archive_scholar_weekday_morning",
+      {
+        "slot_minutes": 45,
+        "advance_days": 7,
+        "check_in": "desk",
+        "print_pages": 0
+      }
+    ],
+    [
+      "study_junior_weekend_morning",
+      {
+        "slot_minutes": 90,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      }
+    ],
+    [
+      "study_adult_weekend_morning",
+      {
+        "slot_minutes": 90,
+        "advance_days": 7,
+        "check_in": "kiosk",
+        "print_pages": 10
+      }
+    ]
+  ]
+}

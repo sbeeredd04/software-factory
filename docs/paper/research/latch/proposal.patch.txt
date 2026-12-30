@@ -1,0 +1,66 @@
+--- current/factory/factory_cli/assignment.py
++++ draft/factory/factory_cli/assignment.py
+@@ -314,7 +314,7 @@
+
+
+ def register(sub: argparse._SubParsersAction) -> None:
+-    parser = sub.add_parser("assignment", help="inspect local work and portable briefs, or prepare a reviewed handoff")
++    parser = sub.add_parser("assignment", help="[ID] [--session S] inspects the private assignment or lists handoffs without ID. See --help for export")
+     parser.add_argument("ticket", nargs="?", metavar="ID")
+     parser.add_argument("--session", metavar="S")
+     parser.add_argument("--revise", action="store_true", help="acknowledge changed scope or commitments on --record")
+--- current/factory/factory_cli/cli.py
++++ draft/factory/factory_cli/cli.py
+@@ -33,7 +33,7 @@
+ def build_parser() -> argparse.ArgumentParser:
+     parser = _Parser(prog="factory", description="Software Factory kernel CLI")
+     parser.add_argument("--project", help="project root (default: the set-up project the current folder lies in, else the git top level)")
+-    sub = parser.add_subparsers(dest="command", parser_class=_Parser)
++    sub = parser.add_subparsers(dest="command", parser_class=_Parser, metavar="COMMAND")
+     for name in AREA_NAMES:
+         importlib.import_module(f"factory_cli.{name}").register(sub)
+     _accept_session(parser)
+--- current/factory/factory_cli/intent.py
++++ draft/factory/factory_cli/intent.py
+@@ -280,7 +280,7 @@
+
+ def register(sub: argparse._SubParsersAction) -> None:
+     """Add `intent append|render|show`."""
+-    parser = sub.add_parser("intent", help="append to, render or show the intent record")
++    parser = sub.add_parser("intent", help="show reads current rulings. Also append or render the intent record")
+     verbs = parser.add_subparsers(dest="intent_command", required=True, parser_class=type(parser))
+     add = verbs.add_parser("append", help="append an intent entry; from standard input, one for each line that starts with a dash")
+     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
+--- current/factory/factory_cli/progress.py
++++ draft/factory/factory_cli/progress.py
+@@ -191,7 +191,7 @@
+
+
+ def register(sub: argparse._SubParsersAction) -> None:
+-    parser = sub.add_parser("progress", help="inspect advisory signals or record a worker observation")
++    parser = sub.add_parser("progress", help="ID [--session S] reads observations. Use --record to add one")
+     parser.add_argument("ticket", metavar="ID")
+     parser.add_argument("--record", action="store_true", help="read one observation from standard input as JSON")
+     parser.add_argument("--session", metavar="S", help="live claim owner, required to record")
+--- current/factory/factory_cli/project.py
++++ draft/factory/factory_cli/project.py
+@@ -270,7 +270,7 @@
+
+ def register(sub: argparse._SubParsersAction) -> None:
+     """Add `status [--hook | --files | --work]`."""
+-    parser = sub.add_parser("status", help="one status line for SessionStart")
++    parser = sub.add_parser("status", help="SessionStart summary or --work [--ticket ID] [--session S] for local ownership")
+     view = parser.add_mutually_exclusive_group()
+     parser.add_argument("--ticket", metavar="ID", help="scope --work to this ticket and unfinished prerequisites")
+     parser.add_argument("--session", metavar="S", help="check focus and claims for this session with --work")
+--- current/factory/factory_cli/runs.py
++++ draft/factory/factory_cli/runs.py
+@@ -585,7 +585,7 @@
+
+ def register(sub: argparse._SubParsersAction) -> None:
+     """Add `run create|claim|release|job|advance|verdict|show|list|raise-tier`."""
+-    parser = sub.add_parser("run", help="run records, claims and phases")
++    parser = sub.add_parser("run", help="show ID reads history, claim ID --session S requests ownership. See run --help for other operations")
+     run_sub = parser.add_subparsers(dest="run_command", required=True)
+     create_p = _add(run_sub, "create", "new run record in phase ground", session=False)
+     create_p.add_argument("--branch", required=True)

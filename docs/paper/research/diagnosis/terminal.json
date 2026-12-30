@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "terminal": {
+    "t01": {
+      "elapsed_by_file": 12.4888,
+      "elapsed_by_worker": -0.0068,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t02": {
+      "elapsed_by_file": 21.0509,
+      "elapsed_by_worker": 21.0503,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t03": {
+      "elapsed_by_file": 18.82,
+      "elapsed_by_worker": -0.0043,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t04": {
+      "elapsed_by_file": 18.5023,
+      "elapsed_by_worker": 18.5022,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t05": {
+      "elapsed_by_file": 12.0942,
+      "elapsed_by_worker": 12.0937,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t06": {
+      "elapsed_by_file": 26.1033,
+      "elapsed_by_worker": 26.1031,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t07": {
+      "elapsed_by_file": 35.5674,
+      "elapsed_by_worker": 35.5672,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t08": {
+      "elapsed_by_file": 22.1491,
+      "elapsed_by_worker": 22.1489,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t09": {
+      "elapsed_by_file": 21.864,
+      "elapsed_by_worker": 21.8639,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    return lots(booths * 2, 8)\n\n\ndef rail(aisles):\n    return lots(aisles, 7)\n\n\ndef flags(stands):\n    return lots(stands * 3, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t10": {
+      "elapsed_by_file": 21.3897,
+      "elapsed_by_worker": 21.3896,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t11": {
+      "elapsed_by_file": 23.6083,
+      "elapsed_by_worker": 23.6081,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    return lots(aisles, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t12": {
+      "elapsed_by_file": 11.7675,
+      "elapsed_by_worker": 11.7674,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t13": {
+      "elapsed_by_file": 12.2527,
+      "elapsed_by_worker": 12.2526,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    "t14": {
+      "elapsed_by_file": 16.4118,
+      "elapsed_by_worker": 16.4117,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t15": {
+      "elapsed_by_file": 16.4821,
+      "elapsed_by_worker": 16.4819,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    },
+    "t16": {
+      "elapsed_by_file": 12.1935,
+      "elapsed_by_worker": 12.1934,
+      "source": "\"\"\"Load planning for the exhibition desk.\"\"\"\n\n\ndef lots(units, capacity):\n    if units == 0:\n        return 0\n    return (units + capacity - 1) // capacity\n\n\ndef panels(booths):\n    units = booths * 2\n    return lots(units, 8)\n\n\ndef rail(aisles):\n    units = aisles\n    return lots(units, 7)\n\n\ndef flags(stands):\n    units = stands * 3\n    return lots(units, 12)\n\n\ndef rack_cards(booths):\n    return booths + 1 if booths else 0\n\n\ndef plan(booths, aisles, stands):\n    return panels(booths), rail(aisles), flags(stands), rack_cards(booths)\n"
+    }
+  }
+}

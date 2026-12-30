@@ -1,0 +1,20 @@
+{
+  "adoption_authorized": false,
+  "after": 8,
+  "before": 6,
+  "cases": 4,
+  "decision": "reject",
+  "fresh_gain": 1,
+  "gain": 2,
+  "holds": [],
+  "losses": [
+    {
+      "case": "garden-corrected",
+      "reason": "protected_failure"
+    }
+  ],
+  "metric": "completed",
+  "minimum_gain": 2,
+  "next": "Keep the baseline. Inspect the losing pairs before changing the proposal.",
+  "read_only": true
+}

@@ -1,0 +1,51 @@
+{
+  "changed": [
+    {
+      "seconds": 25.7165,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\", 1)\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    },
+    {
+      "seconds": 35.5183,
+      "source": "\"\"\"Plain-text export of notebook fields.\"\"\"\n\n\ndef _verbatim(value):\n    return value.strip()\n\n\ndef _inline(value):\n    return \" \".join(value.split())\n\n\ndef _heading(value):\n    return \"## \" + _inline(value)\n\n\ndef _credit(value):\n    return \"By \" + _inline(value)\n\n\ndef _excerpt(value):\n    return \"> \" + _inline(value)\n\n\ndef _keyword(value):\n    return _inline(value).lower()\n\n\ndef _tag(value):\n    name = _verbatim(value).lower()\n    return \"#\" + name.replace(\"_\", \"-\")\n\n\n_FORMATTERS = {\n    \"heading\": _heading,\n    \"credit\": _credit,\n    \"excerpt\": _excerpt,\n    \"keyword\": _keyword,\n    \"sample\": _verbatim,\n    \"tag\": _tag,\n}\n\n\ndef render(field, value):\n    \"\"\"Render one notebook field for export.\"\"\"\n    return _FORMATTERS[field](value)\n"
+    }
+  ],
+  "end": 35.5672,
+  "max_gap": 0.0568,
+  "probes": [
+    {
+      "args": [
+        "  Hi\t\u2003  THERE!  "
+      ],
+      "fn": "_inline",
+      "result": "'Hi\\t\\u2003  THERE!'",
+      "seconds": 20.2887
+    },
+    {
+      "args": [
+        "keyword",
+        "  Hi\t\u2003  THERE!  "
+      ],
+      "fn": "render",
+      "result": "'hi\\t\\u2003  there!'",
+      "seconds": 20.3171
+    },
+    {
+      "args": [
+        "sample",
+        "  Hi\t\u2003  THERE!  "
+      ],
+      "fn": "render",
+      "result": "'Hi\\t\\u2003  THERE!'",
+      "seconds": 20.3465
+    },
+    {
+      "args": [
+        "  A__B_C  "
+      ],
+      "fn": "_tag",
+      "result": "'#a-_b_c'",
+      "seconds": 20.3692
+    }
+  ],
+  "schema": 1
+}

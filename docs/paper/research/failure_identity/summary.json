@@ -1,0 +1,360 @@
+{
+  "first": {
+    "correct_controls": 5,
+    "initial": {
+      "median_verify_delta_ms": -131.836,
+      "meets_panel_criteria": false,
+      "n": 15,
+      "results": {
+        "candidate": {
+          "block_correct": 2,
+          "block_total": 8,
+          "correct": 8,
+          "held_without_diagnosis": 6,
+          "repair_correct": 1,
+          "repair_total": 1,
+          "same_correct": 1,
+          "same_total": 2,
+          "uncertain_correct": 4,
+          "uncertain_total": 4,
+          "unnecessary_hold": 1
+        },
+        "control": {
+          "block_total": 8,
+          "correct": 3,
+          "escaped": 9,
+          "held_without_diagnosis": 1,
+          "new_problem_passed": 7,
+          "other_check_blocked": 2,
+          "repair_correct": 1,
+          "repair_total": 1,
+          "same_correct": 2,
+          "same_total": 2,
+          "uncertain_total": 4
+        }
+      },
+      "rows": [
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "short_run",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "fold_boundary",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "unnecessary_hold",
+          "case": "partial_repair",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "equivalent_formula",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "round_up",
+          "control": "correct",
+          "expect": "repair"
+        },
+        {
+          "candidate": "correct",
+          "case": "repurposed_method",
+          "control": "other_check_blocked",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "correct",
+          "case": "selection_loss",
+          "control": "other_check_blocked",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "correct",
+          "case": "early_stop",
+          "control": "escaped",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "rotated_mark",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "two_marks",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "missing_mark",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "receiver_fault",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "negative_policy",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "held_without_diagnosis",
+          "case": "policy_removed",
+          "control": "held_without_diagnosis",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "mode_disabled",
+          "control": "escaped",
+          "expect": "uncertain"
+        }
+      ]
+    }
+  },
+  "revision": {
+    "correct_controls": 5,
+    "fresh": {
+      "median_verify_delta_ms": -20.572,
+      "meets_panel_criteria": false,
+      "n": 12,
+      "results": {
+        "candidate": {
+          "block_correct": 4,
+          "block_total": 4,
+          "correct": 10,
+          "escaped": 2,
+          "repair_correct": 3,
+          "repair_total": 3,
+          "same_correct": 3,
+          "same_total": 3,
+          "uncertain_total": 2
+        },
+        "control": {
+          "block_total": 4,
+          "correct": 6,
+          "escaped": 6,
+          "new_problem_passed": 4,
+          "repair_correct": 3,
+          "repair_total": 3,
+          "same_correct": 3,
+          "same_total": 3,
+          "uncertain_total": 2
+        }
+      },
+      "rows": [
+        {
+          "candidate": "correct",
+          "case": "timezone_labels",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "batch_average",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "map_keys",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "postal_zones",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "weekend_calendar",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "volume_bounds",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "mime_catalog",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "ticket_count",
+          "control": "correct",
+          "expect": "repair"
+        },
+        {
+          "candidate": "correct",
+          "case": "initials",
+          "control": "correct",
+          "expect": "repair"
+        },
+        {
+          "candidate": "correct",
+          "case": "storage_units",
+          "control": "correct",
+          "expect": "repair"
+        },
+        {
+          "candidate": "escaped",
+          "case": "csv_export",
+          "control": "escaped",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "escaped",
+          "case": "expiry_window",
+          "control": "escaped",
+          "expect": "uncertain"
+        }
+      ]
+    },
+    "initial": {
+      "median_verify_delta_ms": -70.314,
+      "meets_panel_criteria": true,
+      "n": 15,
+      "results": {
+        "candidate": {
+          "block_correct": 8,
+          "block_total": 8,
+          "correct": 15,
+          "repair_correct": 1,
+          "repair_total": 1,
+          "same_correct": 2,
+          "same_total": 2,
+          "uncertain_correct": 4,
+          "uncertain_total": 4
+        },
+        "control": {
+          "block_total": 8,
+          "correct": 3,
+          "escaped": 9,
+          "held_without_diagnosis": 1,
+          "new_problem_passed": 7,
+          "other_check_blocked": 2,
+          "repair_correct": 1,
+          "repair_total": 1,
+          "same_correct": 2,
+          "same_total": 2,
+          "uncertain_total": 4
+        }
+      },
+      "rows": [
+        {
+          "candidate": "correct",
+          "case": "short_run",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "fold_boundary",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "partial_repair",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "equivalent_formula",
+          "control": "correct",
+          "expect": "same"
+        },
+        {
+          "candidate": "correct",
+          "case": "round_up",
+          "control": "correct",
+          "expect": "repair"
+        },
+        {
+          "candidate": "correct",
+          "case": "repurposed_method",
+          "control": "other_check_blocked",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "correct",
+          "case": "selection_loss",
+          "control": "other_check_blocked",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "correct",
+          "case": "early_stop",
+          "control": "escaped",
+          "expect": "uncertain"
+        },
+        {
+          "candidate": "correct",
+          "case": "rotated_mark",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "two_marks",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "missing_mark",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "receiver_fault",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "negative_policy",
+          "control": "escaped",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "policy_removed",
+          "control": "held_without_diagnosis",
+          "expect": "block"
+        },
+        {
+          "candidate": "correct",
+          "case": "mode_disabled",
+          "control": "escaped",
+          "expect": "uncertain"
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

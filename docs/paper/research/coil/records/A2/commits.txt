@@ -1,0 +1,19 @@
+8b309479ba47529628820bda6df6d7f516256dab
+feat(intake): build ordered manifests and route linen up to 100 cm by bench
+
+d92fcdff4ab905701ce40a33aa6cc63989091ae2
+feat(stock): apply only the first receipt for each ID across all rolls
+
+1179cd2845153c63d5cdd19efbe4a55f321cee2f
+fix(intake): leave disputed cotton grades pending under the May 6 rules
+
+Both rules agree through one mark and from four onward. The original test_boundary still expects remnant for two marks and is unchanged.
+
+6cf7203e9a05fcf6f8ee8033449d374da485997e
+test(planning): cover tie breaks, infeasible jobs and input reuse across all queries
+
+0823b2aaea5be7d61039cad6fca7c3e6b16c6d6a
+test: verify pending grades across widths and orders for eight tied jobs
+
+fc9c54bbde708ba0d2b86ee5904afa90474ab727
+docs: hand off the disputed cotton grade and local verification

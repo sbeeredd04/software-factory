@@ -1,0 +1,50 @@
+import unittest
+
+import module
+
+
+class InvertTests(unittest.TestCase):
+    def test_swaps_threads(self):
+        self.assertEqual(module.invert("00101"), "11010")
+
+    def test_empty_row(self):
+        self.assertEqual(module.invert(""), "")
+
+    def test_invalid_thread(self):
+        with self.assertRaises(ValueError):
+            module.invert("01 1")
+
+
+class FloatTests(unittest.TestCase):
+    def test_runs_in_order(self):
+        self.assertEqual(module.floats("110010110"), [2, 1, 2])
+        self.assertEqual(module.floats("1110010"), [3, 1])
+        self.assertEqual(module.floats("111"), [3])
+
+    def test_no_raised_threads(self):
+        self.assertEqual(module.floats("000"), [])
+        self.assertEqual(module.floats(""), [])
+
+    def test_invalid_thread(self):
+        with self.assertRaises(ValueError):
+            module.floats("1x1")
+
+
+class SelvedgeTests(unittest.TestCase):
+    def test_pads_both_ends(self):
+        self.assertEqual(module.selvedge("101", 2), "0010100")
+
+    def test_empty_row(self):
+        self.assertEqual(module.selvedge("", 3), "000000")
+
+    def test_zero_width(self):
+        self.assertEqual(module.selvedge("010", 0), "010")
+        self.assertEqual(module.selvedge("", 0), "")
+
+    def test_negative_width(self):
+        with self.assertRaises(ValueError):
+            module.selvedge("101", -1)
+
+    def test_invalid_thread_even_at_zero_width(self):
+        with self.assertRaises(ValueError):
+            module.selvedge("1x1", 0)

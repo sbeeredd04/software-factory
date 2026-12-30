@@ -1,0 +1,125 @@
+{
+  "clock_seconds": 120,
+  "commands": [
+    {
+      "end_ns": 7878406083,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 7669801917,
+      "status": 0
+    },
+    {
+      "end_ns": 12261540208,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 12179821208,
+      "status": 0
+    },
+    {
+      "end_ns": 12861063333,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 12283528583,
+      "status": 0
+    },
+    {
+      "end_ns": 16825412417,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 16764588208,
+      "status": 0
+    },
+    {
+      "end_ns": 16929190083,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 16846335875,
+      "status": 0
+    },
+    {
+      "end_ns": 20630618875,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 20555441583,
+      "status": 0
+    },
+    {
+      "end_ns": 20725826875,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 20665445125,
+      "status": 0
+    },
+    {
+      "end_ns": 20840470333,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 20746168625,
+      "status": 0
+    },
+    {
+      "end_ns": 25389160542,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 25306046333,
+      "status": 0
+    },
+    {
+      "end_ns": 25531533417,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 25410119167,
+      "status": 0
+    },
+    {
+      "end_ns": 34012983375,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 33172676583,
+      "status": 0
+    },
+    {
+      "end_ns": 62462232167,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 61073716625,
+      "status": 0
+    },
+    {
+      "end_ns": 68445030500,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 68359767042,
+      "status": 0
+    },
+    {
+      "end_ns": 68529894708,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 68466090542,
+      "status": 0
+    },
+    {
+      "end_ns": 73628098375,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 73541828042,
+      "status": 0
+    },
+    {
+      "end_ns": 74751440500,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 73648734292,
+      "status": 0
+    },
+    {
+      "end_ns": 77705432833,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 77623000875,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

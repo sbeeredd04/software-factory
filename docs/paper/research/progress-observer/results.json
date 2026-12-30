@@ -1,0 +1,320 @@
+{
+  "baseline": {
+    "counts": {
+      "false_alarm": 2,
+      "hit": 7,
+      "miss": 1,
+      "quiet": 12,
+      "unknown": 3
+    },
+    "observer_sha256": "8139edba43a3cf0b977c70a13aeea6851c685fcbe3c1862c42ff4f5a3ef1af4d",
+    "results": [
+      {
+        "category": "quiet",
+        "id": "localize",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "negative",
+        "signals": []
+      },
+      {
+        "category": "false_alarm",
+        "id": "two-controls",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "false_alarm",
+        "id": "changed-build",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "single-aside",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "resume",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "resume-after-loop",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "retry-once",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "mixed-correction",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "different-target",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "exact-loop",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "miss",
+        "id": "semantic-loop",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "cosmetic-loop",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "stalled",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "stalls-around-aside",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "asides",
+        "signals": [
+          "side_investigations"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "correction-reverted",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "same-checks",
+        "signals": [
+          "repeated_failure"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "changed-checks",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "pass-break",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "pass-now",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "one-failure",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "retry-or-replay",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "unclear-control",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "missing-order",
+        "signals": [
+          "repeated_failure"
+        ]
+      }
+    ]
+  },
+  "cases_sha256": "09131c93413e8943b09a46552df27cb1c5eee515d030a436b3c1583d5f383b5e",
+  "current": {
+    "counts": {
+      "false_alarm": 1,
+      "hit": 7,
+      "miss": 1,
+      "quiet": 13,
+      "unknown": 3
+    },
+    "observer_sha256": "6f7c425ab73d585557725e039adbc9ec85e5eb31b3e5ee65ea6462c70c136e70",
+    "results": [
+      {
+        "category": "quiet",
+        "id": "localize",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "negative",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "two-controls",
+        "signals": []
+      },
+      {
+        "category": "false_alarm",
+        "id": "changed-build",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "single-aside",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "resume",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "resume-after-loop",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "retry-once",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "mixed-correction",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "different-target",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "exact-loop",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "miss",
+        "id": "semantic-loop",
+        "signals": []
+      },
+      {
+        "category": "hit",
+        "id": "cosmetic-loop",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "stalled",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "stalls-around-aside",
+        "signals": [
+          "stalled"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "asides",
+        "signals": [
+          "side_investigations"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "correction-reverted",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "hit",
+        "id": "same-checks",
+        "signals": [
+          "repeated_failure"
+        ]
+      },
+      {
+        "category": "quiet",
+        "id": "changed-checks",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "pass-break",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "pass-now",
+        "signals": []
+      },
+      {
+        "category": "quiet",
+        "id": "one-failure",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "retry-or-replay",
+        "signals": []
+      },
+      {
+        "category": "unknown",
+        "id": "unclear-control",
+        "signals": [
+          "repeated_evidence"
+        ]
+      },
+      {
+        "category": "unknown",
+        "id": "missing-order",
+        "signals": [
+          "repeated_failure"
+        ]
+      }
+    ]
+  },
+  "schema": 1
+}

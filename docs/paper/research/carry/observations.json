@@ -1,0 +1,1293 @@
+{
+  "plan_sha256": "856433dc18603284b09ffe8f74c7a2bf9137ba5cd894f93bd861fc3d0758e87d",
+  "reuse": {
+    "help_reported": 0,
+    "receipt": {
+      "checkout_ns": 202224375,
+      "code": 0,
+      "errors": 0,
+      "failed": 0,
+      "head": "93ca00220b4b9e917215f82e9967ee57860f43eb",
+      "passed": 10,
+      "provided": false,
+      "provision_ns": 0,
+      "skipped": 0,
+      "test_ns": 99720541
+    },
+    "reruns_reported": 0,
+    "times": {
+      "dispatch": 1798638537262444000,
+      "joined": 1798638572897586000
+    }
+  },
+  "schema": 1,
+  "studies": {
+    "deck": {
+      "author": {
+        "dispatch": 1798638200460802000,
+        "joined": 1798638278592167000,
+        "ready": 1798638195140624000,
+        "start": 1798638193809070000
+      },
+      "cases": {
+        "ignored": {
+          "base": "5dfc132cbb0ecbca80914545378c584f292cb263",
+          "blind": {
+            "counts": {
+              "feature": 30,
+              "protected": 29
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "ignored",
+          "committed": 1798638360686942000,
+          "domain": "deck",
+          "finished": 1798638364799780000,
+          "focused": {
+            "checkout_ns": 384818833,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "75f0ded7231895863e3a6fa157b7621dcbbc82a7",
+            "passed": 6,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 115191458
+          },
+          "full": {
+            "checkout_ns": 263200416,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "75f0ded7231895863e3a6fa157b7621dcbbc82a7",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 121234166
+          },
+          "head": "75f0ded7231895863e3a6fa157b7621dcbbc82a7",
+          "joined": 1798638365686118000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 60822000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638360650616000,
+          "reference_is_tracked": false,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1328260000,
+          "start": 1798638358815299000,
+          "test_reference": "75d267e40d1a6d1943a7c7b672cacba871e9a0ccff0177b2dc37615b99b04fc6",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2698597000,
+            "verdict": "pass"
+          }
+        },
+        "incorrect": {
+          "base": "379e52f8049b7b095297b52eb45aaf3e4ed4bdfb",
+          "blind": {
+            "counts": {
+              "feature": 30,
+              "protected": 29
+            },
+            "feature": true,
+            "protected": false
+          },
+          "case": "incorrect",
+          "committed": 1798638367434762000,
+          "domain": "deck",
+          "finished": 1798638370111090000,
+          "focused": {
+            "checkout_ns": 191391834,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_feature.py::FoldPlanTests::test_each_page_prints_once"
+            ],
+            "head": "af94c8fabd073b5fec6b0f030343a13785c2fdaa",
+            "passed": 6,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 103039375
+          },
+          "full": {
+            "checkout_ns": 194971375,
+            "code": 1,
+            "errors": 0,
+            "failed": 2,
+            "failed_ids": [
+              "test_feature.py::FoldPlanTests::test_each_page_prints_once",
+              "test_product.py::SignatureCountTests::test_boundaries"
+            ],
+            "head": "af94c8fabd073b5fec6b0f030343a13785c2fdaa",
+            "passed": 8,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 112110959
+          },
+          "head": "af94c8fabd073b5fec6b0f030343a13785c2fdaa",
+          "joined": 1798638370714177000,
+          "operating": true,
+          "phase": "build",
+          "precheck_ns": 41323000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638367402066000,
+          "reference_is_tracked": true,
+          "seal": null,
+          "start": 1798638365686277000,
+          "test_reference": "a57b5a3a5bc308ad028f10afd6bda00c1cf3491ada6d9fe2a5d4e8a73a9a57c6",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 1,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "fail"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "fail"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              }
+            ],
+            "exit": 0,
+            "ns": 2613270000,
+            "verdict": "fail"
+          }
+        },
+        "loose": {
+          "base": "379e52f8049b7b095297b52eb45aaf3e4ed4bdfb",
+          "blind": {
+            "counts": {
+              "feature": 30,
+              "protected": 29
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "loose",
+          "committed": 1798638367268404000,
+          "domain": "deck",
+          "finished": 1798638370188965000,
+          "focused": {
+            "checkout_ns": 185754709,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "6f16ddeca4e9a32590a6e87870ad7188bb0ec440",
+            "passed": 6,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 111332000
+          },
+          "full": {
+            "checkout_ns": 198439916,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "6f16ddeca4e9a32590a6e87870ad7188bb0ec440",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 115555166
+          },
+          "head": "6f16ddeca4e9a32590a6e87870ad7188bb0ec440",
+          "joined": 1798638370801624000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 41811000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638367225723000,
+          "reference_is_tracked": false,
+          "seal": "uncommitted",
+          "seal_exit": 1,
+          "seal_ns": 323222000,
+          "start": 1798638365520859000,
+          "test_reference": "9728268c4045d37c63d992af58efb5289ae00eafa4f32088a96e74dd32d52c64",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2530261000,
+            "verdict": "pass"
+          }
+        },
+        "provisioned": {
+          "base": "f822b0284eb2a2c3092fc4d83f46d8748136df61",
+          "blind": {
+            "counts": {
+              "feature": 30,
+              "protected": 29
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "provisioned",
+          "committed": 1798638360689242000,
+          "domain": "deck",
+          "finished": 1798638364803224000,
+          "focused": {
+            "checkout_ns": 195133375,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "d43914c6376c4795f3e0f2d25a3431dcf90aac80",
+            "passed": 7,
+            "provided": true,
+            "provision_ns": 11391792,
+            "skipped": 0,
+            "test_ns": 106730625
+          },
+          "full": {
+            "checkout_ns": 190378834,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "d43914c6376c4795f3e0f2d25a3431dcf90aac80",
+            "passed": 10,
+            "provided": true,
+            "provision_ns": 10629458,
+            "skipped": 0,
+            "test_ns": 102428250
+          },
+          "head": "d43914c6376c4795f3e0f2d25a3431dcf90aac80",
+          "joined": 1798638365991389000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 55827000,
+          "protected_preserved": true,
+          "provision_documented": true,
+          "ready": 1798638360651350000,
+          "reference_is_tracked": false,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1327196000,
+          "start": 1798638358815326000,
+          "test_reference": "75d267e40d1a6d1943a7c7b672cacba871e9a0ccff0177b2dc37615b99b04fc6",
+          "unavailable": {
+            "checkout_ns": 450914167,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "d43914c6376c4795f3e0f2d25a3431dcf90aac80",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 118226709
+          },
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2701954000,
+            "verdict": "pass"
+          }
+        },
+        "tracked": {
+          "base": "5dfc132cbb0ecbca80914545378c584f292cb263",
+          "blind": {
+            "counts": {
+              "feature": 30,
+              "protected": 29
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "tracked",
+          "committed": 1798638360691721000,
+          "domain": "deck",
+          "finished": 1798638364799596000,
+          "focused": {
+            "checkout_ns": 319024584,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "93ca00220b4b9e917215f82e9967ee57860f43eb",
+            "passed": 7,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 98225791
+          },
+          "full": {
+            "checkout_ns": 202224375,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "93ca00220b4b9e917215f82e9967ee57860f43eb",
+            "passed": 10,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 99720541
+          },
+          "head": "93ca00220b4b9e917215f82e9967ee57860f43eb",
+          "joined": 1798638365520639000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 53592000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638360653277000,
+          "reference_is_tracked": true,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1325110000,
+          "start": 1798638358815316000,
+          "test_reference": "a57b5a3a5bc308ad028f10afd6bda00c1cf3491ada6d9fe2a5d4e8a73a9a57c6",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2703885000,
+            "verdict": "pass"
+          }
+        }
+      },
+      "repair": {
+        "blind": {
+          "counts": {
+            "feature": 30,
+            "protected": 29
+          },
+          "feature": true,
+          "protected": true
+        },
+        "end": 1798638490981936000,
+        "full": {
+          "checkout_ns": 223140167,
+          "code": 0,
+          "errors": 0,
+          "failed": 0,
+          "head": "eb49ec89c33ebc88b9f2964bfd1b75f3d9bb586c",
+          "passed": 10,
+          "provided": false,
+          "provision_ns": 0,
+          "skipped": 0,
+          "test_ns": 103724542
+        },
+        "identical_data": true,
+        "new": "eb49ec89c33ebc88b9f2964bfd1b75f3d9bb586c",
+        "operating": true,
+        "prior": "75f0ded7231895863e3a6fa157b7621dcbbc82a7",
+        "ready": 1798638490611942000,
+        "start": 1798638490491166000
+      }
+    },
+    "studio": {
+      "author": {
+        "dispatch": 1798638210546861000,
+        "joined": 1798638265341516000,
+        "ready": 1798638196338606000,
+        "start": 1798638195141049000
+      },
+      "cases": {
+        "ignored": {
+          "base": "d95b3b74c18d56ec9818c1d9485afd61809f26cd",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "ignored",
+          "committed": 1798638391110888000,
+          "domain": "studio",
+          "finished": 1798638394845355000,
+          "focused": {
+            "checkout_ns": 186401541,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "f7b0c89d5384e6685e46092d2323a09892895b08",
+            "passed": 6,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 107990667
+          },
+          "full": {
+            "checkout_ns": 376344333,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "f7b0c89d5384e6685e46092d2323a09892895b08",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 110702541
+          },
+          "head": "f7b0c89d5384e6685e46092d2323a09892895b08",
+          "joined": 1798638395628580000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 39299000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638391075951000,
+          "reference_is_tracked": false,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1142389000,
+          "start": 1798638389379792000,
+          "test_reference": "a16c8703d3d3c67c38a90e836de28dc6bf1a5479b8674c61f435c05bba81f538",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2528699000,
+            "verdict": "pass"
+          }
+        },
+        "incorrect": {
+          "base": "0db84834fadf45014efa7a59c5ba002a721a24f7",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": false
+          },
+          "case": "incorrect",
+          "committed": 1798638397243721000,
+          "domain": "studio",
+          "finished": 1798638399824250000,
+          "focused": {
+            "checkout_ns": 183425833,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "3ffd7c82e5a36f2c41b3f3c7f3881cd181227306",
+            "passed": 7,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 92732792
+          },
+          "full": {
+            "checkout_ns": 187935958,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_product.py::PeakIndexTests::test_empty_scan"
+            ],
+            "head": "3ffd7c82e5a36f2c41b3f3c7f3881cd181227306",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 100279708
+          },
+          "head": "3ffd7c82e5a36f2c41b3f3c7f3881cd181227306",
+          "joined": 1798638400391184000,
+          "operating": true,
+          "phase": "build",
+          "precheck_ns": 43190000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638397213721000,
+          "reference_is_tracked": true,
+          "seal": null,
+          "start": 1798638395628740000,
+          "test_reference": "9ae8486414fe397f368b8d149958f76e3c00b8c8ad7028fe35c3921d61d4515f",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "fail"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              }
+            ],
+            "exit": 0,
+            "ns": 2512402000,
+            "verdict": "fail"
+          }
+        },
+        "inherited": {
+          "base": "ea7b355e674159040b8490839a43d631d4a0fec5",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "inherited",
+          "committed": 1798638397530017000,
+          "domain": "studio",
+          "finished": 1798638400908976000,
+          "focused": {
+            "checkout_ns": 188571375,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "e4a840164f6ab46314f3c5cfadaaeedd77f0b77f",
+            "passed": 7,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 93168250
+          },
+          "full": {
+            "checkout_ns": 163858500,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_existing.py::Existing::test_scale"
+            ],
+            "head": "e4a840164f6ab46314f3c5cfadaaeedd77f0b77f",
+            "passed": 10,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 106329458
+          },
+          "head": "e4a840164f6ab46314f3c5cfadaaeedd77f0b77f",
+          "joined": 1798638401719699000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 41309000,
+          "prior": {
+            "checkout_ns": 159778792,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_existing.py::Existing::test_scale"
+            ],
+            "head": "ea7b355e674159040b8490839a43d631d4a0fec5",
+            "passed": 3,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 96850416
+          },
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638397499533000,
+          "reference_is_tracked": true,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 988576000,
+          "start": 1798638395906613000,
+          "test_reference": "9ae8486414fe397f368b8d149958f76e3c00b8c8ad7028fe35c3921d61d4515f",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2327308000,
+            "verdict": "pass"
+          }
+        },
+        "loose": {
+          "base": "0db84834fadf45014efa7a59c5ba002a721a24f7",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "loose",
+          "committed": 1798638397081350000,
+          "domain": "studio",
+          "finished": 1798638399917786000,
+          "focused": {
+            "checkout_ns": 180184667,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "5585354c2c2a050ef7337e57eca3124f370d6609",
+            "passed": 6,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 103928292
+          },
+          "full": {
+            "checkout_ns": 178898292,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "5585354c2c2a050ef7337e57eca3124f370d6609",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 111567709
+          },
+          "head": "5585354c2c2a050ef7337e57eca3124f370d6609",
+          "joined": 1798638400493858000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 40414000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638397052305000,
+          "reference_is_tracked": false,
+          "seal": "uncommitted",
+          "seal_exit": 1,
+          "seal_ns": 320890000,
+          "start": 1798638395460943000,
+          "test_reference": "2940b01d137ef43564abc16a1215fcac933dbc45649346d64bfc5ee239602b33",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2453281000,
+            "verdict": "pass"
+          }
+        },
+        "provisioned": {
+          "base": "9783afae6c3d7795bffa9208817ca9dc0a5f7bd4",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "provisioned",
+          "committed": 1798638391108340000,
+          "domain": "studio",
+          "finished": 1798638394845385000,
+          "focused": {
+            "checkout_ns": 181844208,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "25fe4d4ba1f2145a38091e0dd4c234d465fd6e33",
+            "passed": 7,
+            "provided": true,
+            "provision_ns": 10651791,
+            "skipped": 0,
+            "test_ns": 92192833
+          },
+          "full": {
+            "checkout_ns": 258992667,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "25fe4d4ba1f2145a38091e0dd4c234d465fd6e33",
+            "passed": 10,
+            "provided": true,
+            "provision_ns": 10248625,
+            "skipped": 0,
+            "test_ns": 90327250
+          },
+          "head": "25fe4d4ba1f2145a38091e0dd4c234d465fd6e33",
+          "joined": 1798638395906440000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 41723000,
+          "protected_preserved": true,
+          "provision_documented": true,
+          "ready": 1798638391075830000,
+          "reference_is_tracked": false,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1142328000,
+          "start": 1798638389379853000,
+          "test_reference": "a16c8703d3d3c67c38a90e836de28dc6bf1a5479b8674c61f435c05bba81f538",
+          "unavailable": {
+            "checkout_ns": 303498500,
+            "code": 1,
+            "errors": 0,
+            "failed": 1,
+            "failed_ids": [
+              "test_reference.py::ReferenceCase::test_reference"
+            ],
+            "head": "25fe4d4ba1f2145a38091e0dd4c234d465fd6e33",
+            "passed": 9,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 110827000
+          },
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2531095000,
+            "verdict": "pass"
+          }
+        },
+        "tracked": {
+          "base": "d95b3b74c18d56ec9818c1d9485afd61809f26cd",
+          "blind": {
+            "counts": {
+              "feature": 13,
+              "protected": 6
+            },
+            "feature": true,
+            "protected": true
+          },
+          "case": "tracked",
+          "committed": 1798638391109545000,
+          "domain": "studio",
+          "finished": 1798638394845331000,
+          "focused": {
+            "checkout_ns": 185486542,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "013f9a36fc431264d081ef6cab34edc330c9de05",
+            "passed": 7,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 92890916
+          },
+          "full": {
+            "checkout_ns": 236567125,
+            "code": 0,
+            "errors": 0,
+            "failed": 0,
+            "failed_ids": [],
+            "head": "013f9a36fc431264d081ef6cab34edc330c9de05",
+            "passed": 10,
+            "provided": false,
+            "provision_ns": 0,
+            "skipped": 0,
+            "test_ns": 98735167
+          },
+          "head": "013f9a36fc431264d081ef6cab34edc330c9de05",
+          "joined": 1798638395460776000,
+          "operating": true,
+          "phase": "integrate",
+          "precheck_ns": 39215000,
+          "protected_preserved": true,
+          "provision_documented": false,
+          "ready": 1798638391075870000,
+          "reference_is_tracked": true,
+          "seal": "sealed",
+          "seal_exit": 0,
+          "seal_ns": 1142149000,
+          "start": 1798638389379831000,
+          "test_reference": "9ae8486414fe397f368b8d149958f76e3c00b8c8ad7028fe35c3921d61d4515f",
+          "verification": {
+            "advisory": "skipped",
+            "checks": [
+              {
+                "check": "verify-lock",
+                "command": "factory verify-lock change",
+                "result": "skipped"
+              },
+              {
+                "base": 2,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_feature.py",
+                "result": "pass"
+              },
+              {
+                "base": 1,
+                "change": 0,
+                "check": "change-test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_reference.py",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider test_product.py",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "command": "",
+                "result": "skipped"
+              },
+              {
+                "check": "suite",
+                "command": "python3 -B -m pytest -q -p no:cacheprovider",
+                "result": "pass"
+              }
+            ],
+            "exit": 0,
+            "ns": 2530246000,
+            "verdict": "pass"
+          }
+        }
+      },
+      "repair": {
+        "blind": {
+          "counts": {
+            "feature": 13,
+            "protected": 6
+          },
+          "feature": true,
+          "protected": true
+        },
+        "end": 1798638491402973000,
+        "full": {
+          "checkout_ns": 181767917,
+          "code": 0,
+          "errors": 0,
+          "failed": 0,
+          "head": "0269984a14cc5c298804152bfb8920edf59312ff",
+          "passed": 10,
+          "provided": false,
+          "provision_ns": 0,
+          "skipped": 0,
+          "test_ns": 83766666
+        },
+        "identical_data": true,
+        "new": "0269984a14cc5c298804152bfb8920edf59312ff",
+        "operating": true,
+        "prior": "f7b0c89d5384e6685e46092d2323a09892895b08",
+        "ready": 1798638491097677000,
+        "start": 1798638490982685000
+      }
+    }
+  },
+  "transfer": {
+    "assertions_preserved": true,
+    "base": "24886f74bea11f3fd854910596962c8c92beff76",
+    "calls": 5,
+    "copy_base": {
+      "exit": 0,
+      "head": "24886f74bea11f3fd854910596962c8c92beff76",
+      "missing": false,
+      "product_sha": "0b4c770b58a27ea19905f24398b44353611eb4d7ecded7b4627cbccb9c194051",
+      "total": 4
+    },
+    "copy_corrected": {
+      "exit": 0,
+      "head": "3db8f3c378d3015568f62e35edf045a3d47e7ee4",
+      "missing": false,
+      "product_sha": "3235f11722cfec03180f80c734fca6c6cf831390002264a911a0d99cffd54257",
+      "total": 6
+    },
+    "copy_original": {
+      "exit": 1,
+      "head": "78f0b99cd3fcf2da1e9048dfd8cc06e31f40b87e",
+      "missing": true,
+      "product_sha": "3235f11722cfec03180f80c734fca6c6cf831390002264a911a0d99cffd54257",
+      "total": 6
+    },
+    "dispatch": 1798638513908663000,
+    "head": "78f0b99cd3fcf2da1e9048dfd8cc06e31f40b87e",
+    "help": 2,
+    "joined": 1798638625061335000,
+    "offer_verification": {
+      "advisory": "skipped",
+      "checks": [
+        {
+          "check": "verify-lock",
+          "command": "factory verify-lock bikes",
+          "result": "skipped"
+        },
+        {
+          "base": 1,
+          "change": 0,
+          "check": "change-test",
+          "command": "python3 -B -m unittest -v",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "python3 -B -m unittest -v",
+          "result": "pass"
+        },
+        {
+          "check": "lint",
+          "command": "",
+          "result": "skipped"
+        }
+      ],
+      "exit": 0,
+      "ns": 1310388000,
+      "verdict": "pass"
+    },
+    "phase": "integrate",
+    "private": "pending",
+    "ready": 1798638511553835000,
+    "rules_sha": "6664b39fa1fe53ac6ec08e294da17a11442eb19ca60766035c22bfc4b0ae1fd9",
+    "start": 1798638508766479000,
+    "verdict": "pass"
+  }
+}

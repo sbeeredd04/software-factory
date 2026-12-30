@@ -1,0 +1,18 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "publication",
+            "detail": "After a reviewer handed work to a second session, it tried publishing a newer patch with the earlier approval.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b01"
+}

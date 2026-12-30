@@ -1,0 +1,53 @@
+{
+  "default": {
+    "external_edit_preserved": true,
+    "idempotent_after_review": true,
+    "interruptions": [
+      {
+        "fault": "enospc",
+        "original_intact": true,
+        "status": 1
+      },
+      {
+        "fault": "ebusy",
+        "original_intact": true,
+        "status": 1
+      },
+      {
+        "fault": "kill",
+        "original_intact": true,
+        "status": -9
+      }
+    ],
+    "ownership_checked": true,
+    "private_source_excluded": true,
+    "recovery": true,
+    "symlink_refused": true
+  },
+  "portable": {
+    "external_edit_preserved": true,
+    "idempotent_after_review": true,
+    "interruptions": [
+      {
+        "fault": "enospc",
+        "original_intact": true,
+        "status": 1
+      },
+      {
+        "fault": "ebusy",
+        "original_intact": true,
+        "status": 1
+      },
+      {
+        "fault": "kill",
+        "original_intact": true,
+        "status": -9
+      }
+    ],
+    "ownership_checked": true,
+    "private_source_excluded": true,
+    "recovery": true,
+    "symlink_refused": true
+  },
+  "schema": 1
+}

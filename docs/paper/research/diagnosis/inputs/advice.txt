@@ -1,0 +1,1 @@
+Before editing, group failures by the requirement they violate. Compare a possible shared cause with a local explanation. Run a small check whose result would change which place you edit. Choose the change with the broadest supported effect on the requested outcomes, recheck protections, then handle any independent remainder.

@@ -1,0 +1,66 @@
+[
+  {
+    "apply_ms": 681.001,
+    "duplicate_attempts": [],
+    "open": [],
+    "recorded": {
+      "cobalt": 0,
+      "marl": 1
+    },
+    "ticket": "cell-1"
+  },
+  {
+    "apply_ms": 363.95,
+    "duplicate_attempts": [],
+    "open": [
+      "chalk",
+      "grog"
+    ],
+    "recorded": {},
+    "ticket": "cell-2"
+  },
+  {
+    "apply_ms": 529.588,
+    "duplicate_attempts": [],
+    "open": [
+      "basalt"
+    ],
+    "recorded": {
+      "kaolin": 0
+    },
+    "ticket": "cell-3"
+  },
+  {
+    "apply_ms": 529.617,
+    "duplicate_attempts": [],
+    "open": [
+      "feldspar"
+    ],
+    "recorded": {
+      "quartz": 0
+    },
+    "ticket": "cell-4"
+  },
+  {
+    "apply_ms": 528.38,
+    "duplicate_attempts": [],
+    "open": [
+      "cinder"
+    ],
+    "recorded": {
+      "flint": 1
+    },
+    "ticket": "cell-5"
+  },
+  {
+    "apply_ms": 527.284,
+    "duplicate_attempts": [],
+    "open": [
+      "ochre"
+    ],
+    "recorded": {
+      "pumice": 1
+    },
+    "ticket": "cell-6"
+  }
+]

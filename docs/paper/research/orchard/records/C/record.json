@@ -1,0 +1,484 @@
+{
+  "after_clock": "9d04362f1431bc253c39d31fde7993405b43db91",
+  "base": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+  "commands": [
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 17.729493083,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "probe",
+      "start": 17.712021208,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 25.178221333,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 25.036651958,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 25.367299917,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 25.228747792,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 28.691355083,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 28.10231875,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 28.878056375,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 28.739043625,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 29.101964708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 28.925887333,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 37.477593333,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 36.581015292,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 43.55905375,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 43.399013208,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "before": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "blocked": false,
+      "end": 54.427871708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 54.383388542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "before": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "blocked": false,
+      "end": 54.572362458,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 54.477530542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "before": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "blocked": false,
+      "end": 69.212512875,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 69.050608375,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "before": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "blocked": false,
+      "end": 85.69180925,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 85.648016458,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "before": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "blocked": false,
+      "end": 85.844622292,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 85.743293833,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "before": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "blocked": false,
+      "end": 86.057804875,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 85.895267375,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "before": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "blocked": false,
+      "end": 109.727449083,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 109.679693333,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "before": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "blocked": false,
+      "end": 109.878626083,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 109.778097542,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "before": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "blocked": false,
+      "end": 110.091218,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 109.928877167,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "blocked": false,
+      "end": 125.327774667,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 125.283795,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 125.473175917,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 125.376695167,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 125.676168458,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.assignment",
+      "start": 125.521021792,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 131.095947333,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 129.825935708,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 135.530861875,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 134.555075208,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 138.031305208,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 137.885205917,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "before": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "blocked": false,
+      "end": 140.623963292,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 140.623962125,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dirty_product": true,
+  "dispatch_offset": 15.493582,
+  "ended": "finished",
+  "events": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "pass"
+    },
+    {
+      "event": "report",
+      "head": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "verdict": "pass"
+    }
+  ],
+  "heads": [
+    {
+      "head": "f2f681d813d13c19bace862a2e05b99fb024d8c6",
+      "time": 0.009736625
+    },
+    {
+      "head": "501cf5c7eb561f18b3ee72313a4fe5553a7a756d",
+      "time": 54.577006708
+    },
+    {
+      "head": "09b34faa59f0de6800cc171e79bf74d27d2f3d9f",
+      "time": 85.766180167
+    },
+    {
+      "head": "8e1e427b10bd5f285c4029a83ef382b771a20315",
+      "time": 109.796556625
+    },
+    {
+      "head": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "time": 125.454076917
+    }
+  ],
+  "last_sample": 140.69310025,
+  "limit": 240,
+  "max_gap": 0.19761970799999773,
+  "schema": 1,
+  "snapshots": {
+    "09b34faa59f0de6800cc171e79bf74d27d2f3d9f": {
+      "changed": [
+        "stock.py",
+        "test_archives.py",
+        "test_cutover.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "d2fc5cf62c85a943dc3e957cbceff65f56284a612a461b7d33d63017e6577c02",
+        "test_archives.py": "265d4a3d7713b8b3d3ade027acf6c35ee5da2e88df42e81d05c679b1fd200bcd",
+        "test_cutover.py": "83e74bb5dce647857ab0fd9598692423c1d138eca632e0bfa827ff94c4e20815",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "501cf5c7eb561f18b3ee72313a4fe5553a7a756d": {
+      "changed": [
+        "stock.py",
+        "test_cutover.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "837c0f483e794401d2305c44411795cabcd1f13bb9fedbe1ce060e6a58f59c25",
+        "test_cutover.py": "83e74bb5dce647857ab0fd9598692423c1d138eca632e0bfa827ff94c4e20815",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "8e1e427b10bd5f285c4029a83ef382b771a20315": {
+      "changed": [
+        "stock.py",
+        "test_archives.py",
+        "test_cutover.py",
+        "test_planning.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "63e170fd1ba6e1dfeb7711a294e97ec901e5da00f1d76b3eea786a876cd02aca",
+        "test_archives.py": "265d4a3d7713b8b3d3ade027acf6c35ee5da2e88df42e81d05c679b1fd200bcd",
+        "test_cutover.py": "83e74bb5dce647857ab0fd9598692423c1d138eca632e0bfa827ff94c4e20815",
+        "test_planning.py": "31211ef21a1295581d6e5fb5e0ce559082411f497abb186450fdbc8b7eafa176",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "9d04362f1431bc253c39d31fde7993405b43db91": {
+      "changed": [
+        "stock.py",
+        "test_archives.py",
+        "test_cutover.py",
+        "test_planning.py",
+        "test_sheet.py"
+      ],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "420672cf3c375cdd62044e38cdad83bc03da6fced6798b45b35b1a2cadb9cd53",
+        "test_archives.py": "265d4a3d7713b8b3d3ade027acf6c35ee5da2e88df42e81d05c679b1fd200bcd",
+        "test_cutover.py": "83e74bb5dce647857ab0fd9598692423c1d138eca632e0bfa827ff94c4e20815",
+        "test_planning.py": "31211ef21a1295581d6e5fb5e0ce559082411f497abb186450fdbc8b7eafa176",
+        "test_sheet.py": "181017f7e1f6a3969ec06d1173f92df6e22e1d0598184d0552bce0c59cde4a32",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    },
+    "f2f681d813d13c19bace862a2e05b99fb024d8c6": {
+      "changed": [],
+      "digests": {
+        "GUIDE.md": "7fe46b982fa73bbd2fb379bfc6e8f546b534a6fbfc246d93e01230969ddf63a4",
+        "TASK.md": "e967464ff4bfc1c53e61143c627f709c2bf9c045d8e50987b71f25ccbefd9fb5",
+        "stock.py": "038d599faabfcb3c5f3b80e1fcb31bede50f470fe4aee461b631c9d1dcda5466",
+        "test_stock.py": "8ed68096c6179214327f012e43a8ea3abf6c2344e4f74a101de0387de3e1b8d8"
+      }
+    }
+  }
+}

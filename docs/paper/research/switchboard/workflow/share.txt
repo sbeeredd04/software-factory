@@ -1,0 +1,18 @@
+base
+two feature reads           343.4 ms    5.86% [5.64, 6.05]
+begin                       732.8 ms   12.40% [12.06, 12.84]
+verify                     1516.0 ms   26.03% [25.02, 27.17]
+seal                       1229.8 ms   21.33% [20.29, 22.54]
+begin, verify and seal     3483.2 ms   60.42% [57.41, 60.74]
+lazy
+two feature reads           114.1 ms    2.63% [2.51, 2.78]
+begin                       646.8 ms   14.67% [13.38, 15.41]
+verify                     1420.4 ms   32.61% [30.33, 33.27]
+seal                       1143.9 ms   25.82% [24.99, 28.97]
+begin, verify and seal     3179.8 ms   73.16% [72.90, 73.96]
+hybrid
+two feature reads            47.3 ms    1.07% [1.02, 1.19]
+begin                       631.0 ms   14.83% [14.41, 17.35]
+verify                     1440.1 ms   33.41% [32.46, 34.20]
+seal                       1123.5 ms   26.11% [25.07, 27.69]
+begin, verify and seal     3209.1 ms   74.75% [74.16, 75.24]

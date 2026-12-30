@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "claim": "A recognized direct python3 -W error -m unittest command still falls through the new interpreter flag parser. Failure B replaces A but an independent passing example earns pass, contrary to ticket line 5.",
+      "n": 6,
+      "status": "pre-existing",
+      "test": "test_direct_flags.py"
+    },
+    {
+      "claim": "Finding 5 persists for methods with docstrings. Standard verbose progress puts the result on the description line. A report saying B failed and A passed but listing A as the only failure is still accepted with an independent example. Ticket line 5 requires uncertain reports to park.",
+      "n": 7,
+      "status": "blocking",
+      "test": "test_docstring_conflict.py"
+    },
+    {
+      "claim": "Two identical and complete failing unittest reports with an unexpected success on a documented method are both called unreadable. CPython puts the method docstring below UNEXPECTED SUCCESS. The new body check rejects that line and parks unchanged failures, losing working evidence under ticket line 5.",
+      "n": 8,
+      "status": "blocking",
+      "test": "test_unchanged_unexpected.py"
+    }
+  ],
+  "phase": "build",
+  "reviewers": 1,
+  "schema": 1
+}

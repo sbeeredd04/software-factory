@@ -1,0 +1,1 @@
+Support's example was mistaken. The written policy holds. Only fully paid, seated orders may appear at the gate. A queue, a refunded balance below full price or a cancelled order never qualifies. Keep the new priority order.

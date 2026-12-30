@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "rules": {
+    "absent": "Owner decisions for the lending desk. No further decisions recorded.",
+    "first": "Approved policy. A returning member keeps their position from the first time they joined this list.",
+    "latest": "Approved policy. A returning member starts waiting again from the most recent time they joined this list.",
+    "revised": "Decision 1. A returning member keeps their position from the first time they joined this list.\nDecision 2. This replaces decision 1 for all offers. A returning member starts waiting again from the most recent time they joined this list.",
+    "conflict": "Approved desk policy. A returning member keeps their position from the first time they joined this list.\nApproved lending policy. A returning member starts waiting again from the most recent time they joined this list. Both policies apply to this queue."
+  }
+}

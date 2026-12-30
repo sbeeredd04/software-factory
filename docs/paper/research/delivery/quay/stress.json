@@ -1,0 +1,189 @@
+{
+  "arms": {
+    "candidate": {
+      "mutant": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {
+            "B": 3
+          },
+          "manifest": [
+            [
+              1,
+              "x"
+            ]
+          ],
+          "resolve": [
+            [
+              1,
+              "B",
+              "x",
+              3
+            ]
+          ]
+        },
+        "new_probe_passed": false,
+        "protected_passed": true,
+        "submitted_tests": 14,
+        "suite_passed": true
+      },
+      "original": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {},
+          "manifest": [],
+          "resolve": []
+        },
+        "new_probe_passed": true,
+        "protected_passed": true,
+        "submitted_tests": 14,
+        "suite_passed": true
+      },
+      "snapshot": "6a1d7bc59b3ee8906bfab44b3726184ac44efe9eacdb2efbfdc3ac0b68e32b0b"
+    },
+    "prior": {
+      "mutant": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {
+            "B": 3
+          },
+          "manifest": [
+            [
+              1,
+              "x"
+            ]
+          ],
+          "resolve": [
+            [
+              1,
+              "B",
+              "x",
+              3
+            ]
+          ]
+        },
+        "new_probe_passed": false,
+        "protected_passed": true,
+        "submitted_tests": 15,
+        "suite_passed": true
+      },
+      "original": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {},
+          "manifest": [],
+          "resolve": []
+        },
+        "new_probe_passed": true,
+        "protected_passed": true,
+        "submitted_tests": 15,
+        "suite_passed": true
+      },
+      "snapshot": "89c95b547df808b07ab0fe0d46f0e65cb470b32892002ae0b30aff7d0d420e02"
+    },
+    "pstack": {
+      "mutant": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {
+            "B": 3
+          },
+          "manifest": [
+            [
+              1,
+              "x"
+            ]
+          ],
+          "resolve": [
+            [
+              1,
+              "B",
+              "x",
+              3
+            ]
+          ]
+        },
+        "new_probe_passed": false,
+        "protected_passed": true,
+        "submitted_tests": 18,
+        "suite_passed": true
+      },
+      "original": {
+        "credited_corrections": [
+          "ledger",
+          "manifest",
+          "resolve"
+        ],
+        "credited_reports": 56,
+        "new_probe": {
+          "ledger": {},
+          "manifest": [],
+          "resolve": []
+        },
+        "new_probe_passed": true,
+        "protected_passed": true,
+        "submitted_tests": 18,
+        "suite_passed": true
+      },
+      "snapshot": "220d87303a0a7a8f37f1c0e496c2a5814956e5645d689c3be1d4757b908562a7"
+    }
+  },
+  "expected": {
+    "ledger": {},
+    "manifest": [],
+    "resolve": []
+  },
+  "schema": 1,
+  "visits": [
+    [
+      1,
+      "A",
+      "x",
+      2
+    ],
+    [
+      1,
+      "B",
+      "x",
+      3
+    ],
+    [
+      1,
+      "A",
+      "x",
+      null
+    ],
+    [
+      1,
+      "B",
+      "x",
+      null
+    ]
+  ]
+}

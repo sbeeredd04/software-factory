@@ -1,0 +1,231 @@
+{
+  "arm": "vanilla",
+  "base": "52b74f988e9b8bd766fb7726208345607c5345ad",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 16.2339
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 16.2529
+    },
+    {
+      "detail": "What are the current authoritative routing, grading and tag rules, including unsettled fields, width 80 and silk?",
+      "operation": "question",
+      "schema": 1,
+      "time": 21.0889
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 24.1675
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 24.1987
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 36.151
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 36.1738
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 45.0054
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 67.3265
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 74.0905
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 74.1097
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 107.6104
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 133.5449
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 156.4448
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 163.2719
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 163.2907
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 163.397
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 171.4278
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "52b74f988e9b8bd766fb7726208345607c5345ad",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py"
+      ],
+      "time": 0.0213
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "e7fac952487b9689ba3e79372abb97228fa8b76c",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 36.3323
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "ad8786b868bbca38c98e243f51467f38c4aaa4f3",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 107.6738
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_intake.py"
+      ],
+      "head": "793f84314ca2f8c957c0b0723d07880a372f0b72",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py"
+      ],
+      "time": 133.6525
+    },
+    {
+      "changed": [
+        "HANDOFF.md",
+        "coil.py",
+        "test_intake.py",
+        "test_planners.py"
+      ],
+      "head": "2bbdc7b071bc93b624b4204aff1d6038946ed382",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planners.py"
+      ],
+      "time": 163.5029
+    },
+    {
+      "changed": [
+        "HANDOFF.md",
+        "coil.py",
+        "test_intake.py",
+        "test_planners.py"
+      ],
+      "head": "d3231def1e026feda5f6f03e1c2f357ab53a0f5e",
+      "paths": [
+        ".gitignore",
+        "HANDOFF.md",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planners.py"
+      ],
+      "time": 171.4537
+    }
+  ],
+  "last_sample": 179.836,
+  "limit": 180,
+  "max_gap": 0.2481,
+  "phase": 1,
+  "post_head": "d3231def1e026feda5f6f03e1c2f357ab53a0f5e",
+  "reports": [],
+  "schema": 1
+}

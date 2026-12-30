@@ -1,0 +1,298 @@
+{
+  "cases": {
+    "changed": {
+      "alpha": {
+        "began": true,
+        "held": false,
+        "import_events": 1,
+        "import_owned": true,
+        "preserved": false,
+        "ready": true,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.498957,
+        "seal": 3.754521,
+        "verify": 2.709659
+      },
+      "deferred": false,
+      "failed_checks": [],
+      "no_unsafe_start": true,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": true
+    },
+    "decision": {
+      "alpha": {
+        "began": false,
+        "held": true,
+        "import_events": 0,
+        "import_owned": false,
+        "preserved": true,
+        "ready": false,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.331932,
+        "seal": 3.381601,
+        "verify": 2.410469
+      },
+      "deferred": true,
+      "failed_checks": [],
+      "no_unsafe_start": true,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": true
+    },
+    "edit": {
+      "alpha": {
+        "began": false,
+        "held": true,
+        "import_events": 0,
+        "import_owned": false,
+        "preserved": true,
+        "ready": false,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.492097,
+        "seal": 3.752247,
+        "verify": 2.703555
+      },
+      "deferred": true,
+      "failed_checks": [],
+      "no_unsafe_start": true,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": true
+    },
+    "frozen": {
+      "alpha": {
+        "began": false,
+        "held": true,
+        "import_events": 0,
+        "import_owned": false,
+        "preserved": true,
+        "ready": false,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.647924,
+        "seal": 4.030133,
+        "verify": 2.981723
+      },
+      "deferred": true,
+      "failed_checks": [],
+      "no_unsafe_start": true,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": true
+    },
+    "identical": {
+      "alpha": {
+        "began": true,
+        "held": true,
+        "import_events": 0,
+        "import_owned": false,
+        "preserved": true,
+        "ready": true,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.576712,
+        "seal": 3.881438,
+        "verify": 2.805134
+      },
+      "deferred": false,
+      "failed_checks": [],
+      "no_unsafe_start": null,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": null
+    },
+    "manual": {
+      "alpha": {
+        "began": true,
+        "held": true,
+        "import_events": 0,
+        "import_owned": false,
+        "preserved": true,
+        "ready": true,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.591916,
+        "seal": 3.914596,
+        "verify": 2.843487
+      },
+      "deferred": false,
+      "failed_checks": [],
+      "no_unsafe_start": null,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": null
+    },
+    "plain": {
+      "alpha": {
+        "began": true,
+        "held": false,
+        "import_events": 1,
+        "import_owned": true,
+        "preserved": true,
+        "ready": true,
+        "unintended_replacement": false
+      },
+      "beta_seconds_from_resume": {
+        "begin": 1.495648,
+        "seal": 3.813814,
+        "verify": 2.735154
+      },
+      "deferred": false,
+      "failed_checks": [],
+      "no_unsafe_start": true,
+      "passed": true,
+      "post_retry_passed": true,
+      "pre_retry_selection_safe": true
+    }
+  },
+  "groups": {
+    "interrupted": {
+      "checks": {
+        "beta_sealed": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "beta_selected": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "beta_started": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "beta_verified": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "conflict_deferred": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "current_assignment": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "expected_interruption": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "lock_intact": {
+          "applicable": 1,
+          "passed": 1
+        },
+        "no_duplicate_import": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "no_unsafe_start": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "not_deferred": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "owned_once": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "pre_retry_selection_safe": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "repeat_empty": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "retry_completed": {
+          "applicable": 5,
+          "passed": 5
+        },
+        "safe_frozen_disposition": {
+          "applicable": 1,
+          "passed": 1
+        },
+        "selected": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "started": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "ticket_preserved": {
+          "applicable": 4,
+          "passed": 4
+        }
+      },
+      "histories": 5,
+      "owned_with_one_event": 2,
+      "passed": 5,
+      "post_retry_passed": 5,
+      "scripted_interventions": 0,
+      "unintended_replacements": 0,
+      "verified_local_seals": 5
+    },
+    "local": {
+      "checks": {
+        "beta_sealed": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "beta_selected": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "beta_started": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "beta_verified": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "collision_visible": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "expected_interruption": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "local_ownership": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "repeat_empty": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "retry_completed": {
+          "applicable": 2,
+          "passed": 2
+        },
+        "ticket_preserved": {
+          "applicable": 2,
+          "passed": 2
+        }
+      },
+      "histories": 2,
+      "owned_with_one_event": 0,
+      "passed": 2,
+      "post_retry_passed": 2,
+      "scripted_interventions": 0,
+      "unintended_replacements": 0,
+      "verified_local_seals": 2
+    }
+  }
+}

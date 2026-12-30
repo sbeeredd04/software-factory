@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 60,
+        "protected": true
+      },
+      "available": [
+        "existing-format",
+        "new-rule"
+      ],
+      "before": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 120,
+        "protected": true
+      },
+      "id": "coupon-export",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 75,
+        "protected": true
+      },
+      "available": [
+        "existing-format",
+        "new-rule"
+      ],
+      "before": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 90,
+        "protected": true
+      },
+      "id": "attendance-report",
+      "role": "handoff"
+    },
+    {
+      "after": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 30,
+        "protected": true
+      },
+      "available": [
+        "existing-format",
+        "new-rule"
+      ],
+      "before": {
+        "completed": [
+          "existing-format",
+          "new-rule"
+        ],
+        "developer_seconds": 30,
+        "protected": true
+      },
+      "id": "roster-sort",
+      "role": "control"
+    }
+  ],
+  "metric": "developer_seconds",
+  "minimum_gain": 60,
+  "schema": 2,
+  "sources": [
+    "free-booking",
+    "gift-voucher"
+  ]
+}

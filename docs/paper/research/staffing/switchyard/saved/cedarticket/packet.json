@@ -1,0 +1,412 @@
+{
+  "cards": [
+    {
+      "event": {
+        "exit": 1,
+        "job": "east",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 1,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "west",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 2,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "hub",
+        "kind": "job",
+        "ticket": "spare"
+      },
+      "step": 3,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "west",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 4,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "north",
+            "hub"
+          ]
+        }
+      },
+      "step": 5,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "hub",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 6,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "north",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 7,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "west",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 8,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "criterion": "watch",
+        "kind": "note",
+        "text": "Retry lost a change."
+      },
+      "step": 9,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "criterion": "other",
+        "kind": "note",
+        "text": "Header is missing."
+      },
+      "step": 10,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "content": "v2",
+        "kind": "source"
+      },
+      "step": 11,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": false,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "north",
+            "hub"
+          ]
+        }
+      },
+      "step": 12,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "idle"
+      },
+      "step": 13,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "north",
+            "hub"
+          ]
+        }
+      },
+      "step": 14,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "north",
+            "outside"
+          ]
+        }
+      },
+      "step": 15,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "south",
+            "hub"
+          ]
+        }
+      },
+      "step": 16,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "hub",
+            "south"
+          ]
+        }
+      },
+      "step": 17,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "hub"
+          ],
+          "watch": [
+            "ridge",
+            "hub"
+          ]
+        }
+      },
+      "step": 18,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "south",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 19,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "ridge",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 20,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "hub",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 21,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "east",
+            "anchor"
+          ],
+          "watch": [
+            "ridge",
+            "anchor"
+          ]
+        }
+      },
+      "step": 22,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "anchor",
+        "kind": "job",
+        "ticket": "spare"
+      },
+      "step": 23,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "anchor",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 24,
+      "suggestion": "hold"
+    }
+  ],
+  "initial": {
+    "content": "v1",
+    "history": [
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "east",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "hub",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "west",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "ridge",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "north",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "south",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "anchor",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "store",
+          "state": "started"
+        },
+        "event": "job"
+      }
+    ],
+    "links": {
+      "complete": true,
+      "other": [
+        "east",
+        "hub"
+      ],
+      "watch": [
+        "west",
+        "hub"
+      ]
+    },
+    "notes": [],
+    "scope": "release",
+    "session": "shift",
+    "ticket": "desk"
+  },
+  "schema": 1,
+  "status": [
+    "pending",
+    "failed",
+    "failed",
+    "failed",
+    "pending",
+    "pending",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "unknown",
+    "unknown",
+    "passed",
+    "unknown",
+    "pending",
+    "pending",
+    "pending",
+    "pending",
+    "passed",
+    "unknown",
+    "pending",
+    "pending",
+    "passed"
+  ]
+}

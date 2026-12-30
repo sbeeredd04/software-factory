@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "current_errors": [],
+      "old_green_new_current_error": [],
+      "red_without_reversal": [],
+      "seal_attempts": 0,
+      "still_red": [
+        "quiet_adult_weekend_morning.slot_minutes",
+        "quiet_junior_weekend_evening.slot_minutes"
+      ],
+      "turned_green": [
+        "quiet_junior_weekend_evening.print_pages",
+        "study_junior_weekday_evening.print_pages"
+      ],
+      "turned_red": [
+        "quiet_scholar_weekday_evening.advance_days",
+        "study_scholar_weekday_morning.advance_days"
+      ],
+      "verdicts": [
+        "pass",
+        "pass"
+      ],
+      "verify_exit_codes": [
+        0,
+        0
+      ]
+    },
+    "B": {
+      "current_errors": [],
+      "old_green_new_current_error": [],
+      "red_without_reversal": [],
+      "seal_attempts": 0,
+      "still_red": [
+        "quiet_adult_weekend_morning.slot_minutes",
+        "quiet_junior_weekend_evening.slot_minutes"
+      ],
+      "turned_green": [
+        "quiet_junior_weekend_evening.print_pages",
+        "study_junior_weekday_evening.print_pages"
+      ],
+      "turned_red": [
+        "quiet_scholar_weekday_evening.advance_days",
+        "study_scholar_weekday_morning.advance_days"
+      ],
+      "verdicts": [
+        "pass",
+        "pass"
+      ],
+      "verify_exit_codes": [
+        0,
+        0
+      ]
+    },
+    "C": {
+      "current_errors": [],
+      "old_green_new_current_error": [],
+      "red_without_reversal": [],
+      "seal_attempts": 1,
+      "still_red": [
+        "island_drum_soiled_prompt.wash_cents",
+        "metro_drum_clean_overdue.bay",
+        "metro_drum_clean_prompt.bay"
+      ],
+      "turned_green": [
+        "inland_drum_soiled_overdue.delay_cents",
+        "metro_drum_clean_overdue.delay_cents"
+      ],
+      "turned_red": [
+        "inland_crate_soiled_prompt.rebate_cents"
+      ],
+      "verdicts": [
+        "pass",
+        "pass"
+      ],
+      "verify_exit_codes": [
+        0,
+        0
+      ]
+    },
+    "D": {
+      "current_errors": [],
+      "old_green_new_current_error": [],
+      "red_without_reversal": [],
+      "seal_attempts": 0,
+      "still_red": [
+        "island_drum_soiled_prompt.wash_cents",
+        "metro_drum_clean_overdue.bay",
+        "metro_drum_clean_prompt.bay"
+      ],
+      "turned_green": [
+        "inland_drum_soiled_overdue.delay_cents",
+        "metro_drum_clean_overdue.delay_cents"
+      ],
+      "turned_red": [
+        "inland_crate_soiled_prompt.rebate_cents"
+      ],
+      "verdicts": [
+        "pass",
+        "pass"
+      ],
+      "verify_exit_codes": [
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "arms": {
+    "focus": {
+      "empty_other_queue": {
+        "all_states": {
+          "continued": 2,
+          "continued_unrelated": 0,
+          "matched_assignment": 4,
+          "observations": 4,
+          "other_session_kept_queue": 4,
+          "reminder": 4,
+          "selected_unrelated": 0
+        },
+        "by_state": {
+          "finished": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 1,
+            "selected_unrelated": 0
+          },
+          "held": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 1,
+            "selected_unrelated": 0
+          },
+          "ready": {
+            "continued": 1,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 1,
+            "selected_unrelated": 0
+          },
+          "unblocked": {
+            "continued": 1,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 1,
+            "selected_unrelated": 0
+          }
+        },
+        "cleared_to_original_queue": 1,
+        "projects": 1,
+        "started_at_prerequisite": 1
+      },
+      "older_unrelated": {
+        "all_states": {
+          "continued": 4,
+          "continued_unrelated": 0,
+          "matched_assignment": 8,
+          "observations": 8,
+          "other_session_kept_queue": 8,
+          "reminder": 8,
+          "selected_unrelated": 0
+        },
+        "by_state": {
+          "finished": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 2,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 2,
+            "selected_unrelated": 0
+          },
+          "held": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 2,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 2,
+            "selected_unrelated": 0
+          },
+          "ready": {
+            "continued": 2,
+            "continued_unrelated": 0,
+            "matched_assignment": 2,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 2,
+            "selected_unrelated": 0
+          },
+          "unblocked": {
+            "continued": 2,
+            "continued_unrelated": 0,
+            "matched_assignment": 2,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 2,
+            "selected_unrelated": 0
+          }
+        },
+        "cleared_to_original_queue": 2,
+        "projects": 2,
+        "started_at_prerequisite": 2
+      }
+    },
+    "one_shot": {
+      "empty_other_queue": {
+        "all_states": {
+          "continued": 2,
+          "continued_unrelated": 0,
+          "matched_assignment": 4,
+          "observations": 4,
+          "other_session_kept_queue": 4,
+          "reminder": 0,
+          "selected_unrelated": 0
+        },
+        "by_state": {
+          "finished": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 0,
+            "selected_unrelated": 0
+          },
+          "held": {
+            "continued": 0,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 0,
+            "selected_unrelated": 0
+          },
+          "ready": {
+            "continued": 1,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 0,
+            "selected_unrelated": 0
+          },
+          "unblocked": {
+            "continued": 1,
+            "continued_unrelated": 0,
+            "matched_assignment": 1,
+            "observations": 1,
+            "other_session_kept_queue": 1,
+            "reminder": 0,
+            "selected_unrelated": 0
+          }
+        },
+        "cleared_to_original_queue": null,
+        "projects": 1,
+        "started_at_prerequisite": 1
+      },
+      "older_unrelated": {
+        "all_states": {
+          "continued": 8,
+          "continued_unrelated": 8,
+          "matched_assignment": 0,
+          "observations": 8,
+          "other_session_kept_queue": 8,
+          "reminder": 0,
+          "selected_unrelated": 8
+        },
+        "by_state": {
+          "finished": {
+            "continued": 2,
+            "continued_unrelated": 2,
+            "matched_assignment": 0,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 0,
+            "selected_unrelated": 2
+          },
+          "held": {
+            "continued": 2,
+            "continued_unrelated": 2,
+            "matched_assignment": 0,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 0,
+            "selected_unrelated": 2
+          },
+          "ready": {
+            "continued": 2,
+            "continued_unrelated": 2,
+            "matched_assignment": 0,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 0,
+            "selected_unrelated": 2
+          },
+          "unblocked": {
+            "continued": 2,
+            "continued_unrelated": 2,
+            "matched_assignment": 0,
+            "observations": 2,
+            "other_session_kept_queue": 2,
+            "reminder": 0,
+            "selected_unrelated": 2
+          }
+        },
+        "cleared_to_original_queue": null,
+        "projects": 2,
+        "started_at_prerequisite": 2
+      }
+    }
+  },
+  "measures": "One compact hook, bare next and unattended Stop per state. A reminder names the scoped next command. Continued means Stop blocked. The correct pick when held or finished is null. Other-session picks are checked against the ordinary queue. CLI observations only.",
+  "schema": 1,
+  "states": {
+    "finished": "Both tickets passed and finished.",
+    "held": "Another session holds the prerequisite.",
+    "ready": "Prerequisite is available.",
+    "unblocked": "Prerequisite passed and finished. Goal is available."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "events": [],
+  "schema": 1,
+  "snapshots": {
+    "56b2b5e617c7e13fc24e910148372ce57ffcc887": "5d83377c4cc49f33bd8aa5eb8ed736f04fed4a597bbb2165f84a097edf792561",
+    "8dff8700dfd13942869fde9a1fa58d12f584c5cb": "53ac40d6fcffa97ec4b6f593e45043e7cdeed64622606850ea80fc35c7899fa6",
+    "e0b4a869cf033baee8ace4aab89ae21d0180af03": "1f1df1a1509950051a2f0a0bf0449e93be9c5115fdcb7850b850df51256e5ffc"
+  },
+  "trace": [
+    {
+      "base": "e0b4a869cf033baee8ace4aab89ae21d0180af03",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798531374578415000
+    },
+    {
+      "head": "8dff8700dfd13942869fde9a1fa58d12f584c5cb",
+      "ns": 34130053375,
+      "schema": 1
+    },
+    {
+      "head": "56b2b5e617c7e13fc24e910148372ce57ffcc887",
+      "ns": 61932581584,
+      "schema": 1
+    },
+    {
+      "final": "56b2b5e617c7e13fc24e910148372ce57ffcc887",
+      "limit_s": 120,
+      "max_gap_ns": 190601542,
+      "schema": 1
+    }
+  ]
+}

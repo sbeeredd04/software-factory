@@ -1,0 +1,213 @@
+{
+  "linked": {
+    "amber": {
+      "closing_review": 0.137584417,
+      "feed": 0.000761791,
+      "first": 24.771236209,
+      "first_fix": 51.237341292,
+      "independent_checks": 12,
+      "last": 61.853985292,
+      "offer": 65.310388875,
+      "opening_review": 0.136829541,
+      "seal": 70.217220375,
+      "setup": 0.942348792,
+      "worker": 72.989782875
+    },
+    "cedar": {
+      "closing_review": 0.164327459,
+      "feed": 0.000903708,
+      "first": 25.340680125,
+      "first_fix": 61.362763459,
+      "independent_checks": 12,
+      "last": 73.487497834,
+      "offer": 76.576132875,
+      "opening_review": 0.136414625,
+      "seal": 82.248534875,
+      "setup": 0.939370542,
+      "worker": 85.275097167
+    },
+    "changed_correct": 0,
+    "corrected": 0,
+    "hints": {
+      "overall": {
+        "checks": 24,
+        "correct": 48,
+        "count": 48,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      },
+      "prior": {
+        "checks": 11,
+        "correct": 21,
+        "count": 21,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      }
+    },
+    "overrides": 0,
+    "workers": {
+      "overall": {
+        "checks": 24,
+        "correct": 48,
+        "count": 48,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      },
+      "prior": {
+        "checks": 11,
+        "correct": 21,
+        "count": 21,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      }
+    }
+  },
+  "schema": 1,
+  "ticket": {
+    "amber": {
+      "closing_review": 0.138285166,
+      "feed": 0.000867042,
+      "first": 23.820984791,
+      "first_fix": 64.71393,
+      "independent_checks": 12,
+      "last": 75.204913958,
+      "offer": 77.537442541,
+      "opening_review": 0.136940542,
+      "seal": 84.6230715,
+      "setup": 1.310364916,
+      "worker": 87.756585208
+    },
+    "cedar": {
+      "closing_review": 0.150276,
+      "feed": 0.000851959,
+      "first": 23.630755959,
+      "first_fix": 57.2792465,
+      "independent_checks": 12,
+      "last": 73.528500459,
+      "offer": 77.227794625,
+      "opening_review": 0.137766125,
+      "seal": 83.126588875,
+      "setup": 1.0328717920000001,
+      "worker": 85.486334042
+    },
+    "changed_correct": 0,
+    "corrected": 25,
+    "hints": {
+      "overall": {
+        "checks": 11,
+        "correct": 23,
+        "count": 48,
+        "invalid_clearance": 0,
+        "missed": 16,
+        "stale": 22,
+        "unneeded": 3,
+        "wrong_hold": 19
+      },
+      "prior": {
+        "checks": 11,
+        "correct": 15,
+        "count": 21,
+        "invalid_clearance": 0,
+        "missed": 3,
+        "stale": 3,
+        "unneeded": 3,
+        "wrong_hold": 0
+      }
+    },
+    "overrides": 25,
+    "workers": {
+      "overall": {
+        "checks": 24,
+        "correct": 48,
+        "count": 48,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      },
+      "prior": {
+        "checks": 11,
+        "correct": 21,
+        "count": 21,
+        "invalid_clearance": 0,
+        "missed": 0,
+        "stale": 0,
+        "unneeded": 0,
+        "wrong_hold": 0
+      }
+    }
+  },
+  "windows": {
+    "amber": {
+      "arms": {
+        "linked": {
+          "epoch_delay": 0.01603675,
+          "seconds": {
+            "first_correct": 51.253378042,
+            "offer": 65.326425625,
+            "returned": 73.005819625,
+            "seal": 70.233257125,
+            "verify": 66.587706834
+          },
+          "start": 682540719266541
+        },
+        "ticket": {
+          "epoch_delay": 0.016403125,
+          "seconds": {
+            "first_correct": 64.730333125,
+            "offer": 77.553845666,
+            "returned": 87.772988333,
+            "seal": 84.63947462499999,
+            "verify": 78.854592708
+          },
+          "start": 682533410936125
+        }
+      },
+      "first": "ticket",
+      "gap": 7.308330416,
+      "to_both_finished": 87.772988333
+    },
+    "cedar": {
+      "arms": {
+        "linked": {
+          "epoch_delay": 0.016875958,
+          "seconds": {
+            "first_correct": 61.379639417,
+            "offer": 76.593008833,
+            "returned": 85.291973125,
+            "seal": 82.265410833,
+            "verify": 77.865718917
+          },
+          "start": 682632172210958
+        },
+        "ticket": {
+          "epoch_delay": 0.015943166,
+          "seconds": {
+            "first_correct": 57.295189666,
+            "offer": 77.243737791,
+            "returned": 85.502277208,
+            "seal": 83.142532041,
+            "verify": 78.531948791
+          },
+          "start": 682640749360875
+        }
+      },
+      "first": "linked",
+      "gap": 8.577149917,
+      "to_both_finished": 94.079427125
+    }
+  }
+}

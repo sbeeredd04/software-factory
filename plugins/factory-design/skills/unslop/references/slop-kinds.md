@@ -42,10 +42,12 @@ same finding must be reported instead.
 
 ## restating-comment
 
-- Find: a comment that says what the next line does (`# increment i`, `# return the
-  total`), or a docstring that repeats the function name.
-- Safe fix: delete it.
-- Keep: a comment that states an invariant, a reason, a unit, a link or a known trap.
+- Read the surrounding code and adjacent comments. Follow project conventions.
+- Delete only narration that adds nothing, such as `# increment i` above `i += 1`.
+- Keep reasons, invariants, units, links, warnings, usage examples and useful headings.
+  Preserve licence notices, tool directives and API docs, including docstrings and JSDoc.
+- Recheck a suspect explanation against the code and tests. Report a mismatch with the
+  evidence when you cannot tell which is wrong.
 
 ## hidden-second-path
 

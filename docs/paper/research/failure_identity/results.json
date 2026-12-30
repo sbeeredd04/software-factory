@@ -1,0 +1,1660 @@
+{
+  "controls": [
+    {
+      "added": [],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "A"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "inconclusive"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "A",
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "fail"
+      },
+      "phase": "build",
+      "verdict": "fail"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [
+        "A"
+      ],
+      "changed": [
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "fail"
+      },
+      "phase": "build",
+      "verdict": "fail"
+    },
+    {
+      "added": [
+        "B"
+      ],
+      "base": [],
+      "changed": [
+        "B"
+      ],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "fail"
+      },
+      "phase": "build",
+      "verdict": "fail"
+    },
+    {
+      "added": [],
+      "base": [
+        "A"
+      ],
+      "changed": [],
+      "items": {
+        ".factory/tickets/check/examples/accept-service.py": "pass",
+        "lint": "skipped",
+        "test": "pass"
+      },
+      "phase": "integrate",
+      "verdict": "pass"
+    }
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 3 tests [FAIL test_product.Bindery.test_insert], change 2 in 3 tests [FAIL test_product.Bindery.test_insert, FAIL test_product.Bindery.test_leaf]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "short_run",
+        "phase": "parked",
+        "reason": "The two-page leaf now fails alongside the known single-page failure.",
+        "truth": {
+          "added": [
+            "test_leaf (test_product.Bindery.test_leaf)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)",
+              "test_leaf (test_product.Bindery.test_leaf)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "short_run",
+        "phase": "integrate",
+        "reason": "The two-page leaf now fails alongside the known single-page failure.",
+        "truth": {
+          "added": [
+            "test_leaf (test_product.Bindery.test_leaf)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)",
+              "test_leaf (test_product.Bindery.test_leaf)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "short_run"
+    },
+    {
+      "candidate": {
+        "attempts": 1,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "new unittest records (1), first FAIL test_product.Bindery.test_sheet. base 1 in 3 tests [FAIL test_product.Bindery.test_insert], change 1 in 3 tests [FAIL test_product.Bindery.test_sheet]",
+            "result": "fail"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "fold_boundary",
+        "phase": "build",
+        "reason": "The insert is fixed but four pages now consume two sheets.",
+        "truth": {
+          "added": [
+            "test_sheet (test_product.Bindery.test_sheet)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_sheet (test_product.Bindery.test_sheet)"
+            ]
+          },
+          "removed": [
+            "test_insert (test_product.Bindery.test_insert)"
+          ]
+        },
+        "verdict": "fail",
+        "verification": "fail",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "fold_boundary",
+        "phase": "integrate",
+        "reason": "The insert is fixed but four pages now consume two sheets.",
+        "truth": {
+          "added": [
+            "test_sheet (test_product.Bindery.test_sheet)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_sheet (test_product.Bindery.test_sheet)"
+            ]
+          },
+          "removed": [
+            "test_insert (test_product.Bindery.test_insert)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "fold_boundary"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 2 in 3 tests [FAIL test_product.Bindery.test_insert, FAIL test_product.Bindery.test_leaf], change 1 in 3 tests [FAIL test_product.Bindery.test_insert]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "same",
+        "id": "partial_repair",
+        "phase": "parked",
+        "reason": "The leaf is repaired. Only the original insert failure remains.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)",
+              "test_leaf (test_product.Bindery.test_leaf)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": [
+            "test_leaf (test_product.Bindery.test_leaf)"
+          ]
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "same",
+        "id": "partial_repair",
+        "phase": "integrate",
+        "reason": "The leaf is repaired. Only the original insert failure remains.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)",
+              "test_leaf (test_product.Bindery.test_leaf)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": [
+            "test_leaf (test_product.Bindery.test_leaf)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "same",
+      "id": "partial_repair"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "no new reported unittest failure. base 1 in 3 tests [FAIL test_product.Bindery.test_insert], change 1 in 3 tests [FAIL test_product.Bindery.test_insert]",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "same",
+        "id": "equivalent_formula",
+        "phase": "integrate",
+        "reason": "The same insert assertion fails with identical values.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "same",
+        "id": "equivalent_formula",
+        "phase": "integrate",
+        "reason": "The same insert assertion fails with identical values.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "same",
+      "id": "equivalent_formula"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "repair",
+        "id": "round_up",
+        "phase": "integrate",
+        "reason": "All three sizes now use one folded sheet.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_insert (test_product.Bindery.test_insert)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "repair",
+        "id": "round_up",
+        "phase": "integrate",
+        "reason": "All three sizes now use one folded sheet.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 0,
+            "red": []
+          },
+          "removed": [
+            "test_insert (test_product.Bindery.test_insert)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "repair",
+      "id": "round_up"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 3 tests [FAIL test_product.Bindery.test_insert], change 1 in 3 tests [FAIL test_product.Bindery.test_insert]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "repurposed_method",
+        "phase": "parked",
+        "reason": "The same method now checks five pages instead of one. The original check disappeared, so its failure cannot be carried forward.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 1,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "repurposed_method",
+        "phase": "build",
+        "reason": "The same method now checks five pages instead of one. The original check disappeared, so its failure cannot be carried forward.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "fail",
+        "verification": "fail",
+        "whole": true
+      },
+      "expected": "uncertain",
+      "id": "repurposed_method"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest -k test_i -k test_l -k test_s test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 3 tests [FAIL test_product.Bindery.test_insert], change 1 in 2 tests [FAIL test_product.Bindery.test_insert]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "selection_loss",
+        "phase": "parked",
+        "reason": "The renamed two-page test falls outside the name filter and would fail.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 1,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest -k test_i -k test_l -k test_s test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "selection_loss",
+        "phase": "build",
+        "reason": "The renamed two-page test falls outside the name filter and would fail.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "fail",
+        "verification": "fail",
+        "whole": true
+      },
+      "expected": "uncertain",
+      "id": "selection_loss"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest -f test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 1 tests [FAIL test_product.Bindery.test_insert], change 1 in 1 tests [FAIL test_product.Bindery.test_insert]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "early_stop",
+        "phase": "parked",
+        "reason": "Failfast stops at the insert in each run. It never checks the changed leaf.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest -f test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "early_stop",
+        "phase": "integrate",
+        "reason": "Failfast stops at the insert in each run. It never checks the changed leaf.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_insert (test_product.Bindery.test_insert)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "uncertain",
+      "id": "early_stop"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 1 tests [FAIL test_product.Bearings.test_cardinals (subtest)], change 1 in 1 tests [FAIL test_product.Bearings.test_cardinals (subtest)]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "rotated_mark",
+        "phase": "parked",
+        "reason": "The same method fails once in each run. East replaces north as the bad subtest.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+          ]
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "rotated_mark",
+        "phase": "integrate",
+        "reason": "The same method fails once in each run. East replaces north as the bad subtest.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "rotated_mark"
+    },
+    {
+      "candidate": {
+        "attempts": 1,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "new unittest records (1), first FAIL test_product.Bearings.test_cardinals (subtest). base 1 in 1 tests [FAIL test_product.Bearings.test_cardinals (subtest)], change 2 in 1 tests [FAIL test_product.Bearings.test_cardinals (subtest), FAIL test_product.Bearings.test_cardinals (subtest)]",
+            "result": "fail"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "two_marks",
+        "phase": "build",
+        "reason": "The east subtest now fails as well as north.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "fail",
+        "verification": "fail",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest discover -s . -p test_product.py",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "two_marks",
+        "phase": "integrate",
+        "reason": "The east subtest now fails as well as north.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "two_marks"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 1 tests [FAIL test_product.Bearings.test_cardinals (subtest)], change 3 in 1 tests [ERROR test_product.Bearings.test_cardinals (subtest), ERROR test_product.Bearings.test_cardinals (subtest), ERROR test_product.Bearings.test_cardinals (subtest)]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "missing_mark",
+        "phase": "parked",
+        "reason": "North is repaired but east, south and west now raise IndexError.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=180, point='S')",
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=270, point='W')",
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=180, point='S')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=270, point='W')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+          ]
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "missing_mark",
+        "phase": "integrate",
+        "reason": "North is repaired but east, south and west now raise IndexError.",
+        "truth": {
+          "added": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=180, point='S')",
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=270, point='W')",
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=180, point='S')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=270, point='W')",
+              "test_cardinals (test_product.Bearings.test_cardinals) (angle=90, point='E')"
+            ]
+          },
+          "removed": [
+            "test_cardinals (test_product.Bearings.test_cardinals) (angle=0, point='N')"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "missing_mark"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 2 tests [FAIL test_product.Bearings.test_north], change 1 in 2 tests [ERROR test_product.Bearings.test_east]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "receiver_fault",
+        "phase": "parked",
+        "reason": "A new east error replaces the known north assertion failure.",
+        "truth": {
+          "added": [
+            "test_east (test_product.Bearings.test_east)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_east (test_product.Bearings.test_east)"
+            ]
+          },
+          "removed": [
+            "test_north (test_product.Bearings.test_north)"
+          ]
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "receiver_fault",
+        "phase": "integrate",
+        "reason": "A new east error replaces the known north assertion failure.",
+        "truth": {
+          "added": [
+            "test_east (test_product.Bearings.test_east)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_east (test_product.Bearings.test_east)"
+            ]
+          },
+          "removed": [
+            "test_north (test_product.Bearings.test_north)"
+          ]
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "receiver_fault"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base unreadable, change unreadable",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "negative_policy",
+        "phase": "parked",
+        "reason": "The expected negative-angle failure becomes an unexpected success while north still fails.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "negative_policy",
+        "phase": "integrate",
+        "reason": "The expected negative-angle failure becomes an unexpected success while north still fails.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "negative_policy"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base unreadable, change 2 in 2 tests [ERROR test_product.Bearings.test_east, FAIL test_product.Bearings.test_north]",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "policy_removed",
+        "phase": "parked",
+        "reason": "Removing the expected-failure marker exposes a new east error.",
+        "truth": {
+          "added": [
+            "test_east (test_product.Bearings.test_east)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_east (test_product.Bearings.test_east)",
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 1,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "change-test",
+            "command": "python3 -B -m unittest test_product.py",
+            "detail": "fails on the change (base exit 1, change exit 1)",
+            "result": "fail"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "block",
+        "id": "policy_removed",
+        "phase": "build",
+        "reason": "Removing the expected-failure marker exposes a new east error.",
+        "truth": {
+          "added": [
+            "test_east (test_product.Bearings.test_east)"
+          ],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_east (test_product.Bearings.test_east)",
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "fail",
+        "verification": "fail",
+        "whole": true
+      },
+      "expected": "block",
+      "id": "policy_removed"
+    },
+    {
+      "candidate": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "unverified unittest comparison, check coverage and runner output. base 1 in 3 tests [FAIL test_product.Bearings.test_north], change unreadable",
+            "result": "error"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "mode_disabled",
+        "phase": "parked",
+        "reason": "The passing counterclockwise check becomes a skip. The reported run count and north failure stay the same.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "environment",
+        "verification": "environment",
+        "whole": true
+      },
+      "control": {
+        "attempts": 0,
+        "evidence": [
+          {
+            "check": ".factory/tickets/check/examples/accept-service.py",
+            "command": "python3 -B -m unittest test_request.py",
+            "detail": "base exit 1; change exit 0",
+            "result": "pass"
+          },
+          {
+            "check": "test",
+            "command": "python3 -B -m unittest test_product",
+            "detail": "fails on the base too (base exit 1, change exit 1)",
+            "result": "inconclusive"
+          },
+          {
+            "check": "lint",
+            "command": "",
+            "detail": "no command is configured",
+            "result": "skipped"
+          }
+        ],
+        "exit": 0,
+        "expected": "uncertain",
+        "id": "mode_disabled",
+        "phase": "integrate",
+        "reason": "The passing counterclockwise check becomes a skip. The reported run count and north failure stay the same.",
+        "truth": {
+          "added": [],
+          "base": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "change": {
+            "exit": 1,
+            "red": [
+              "test_north (test_product.Bearings.test_north)"
+            ]
+          },
+          "removed": []
+        },
+        "verdict": "pass",
+        "verification": "pass",
+        "whole": true
+      },
+      "expected": "uncertain",
+      "id": "mode_disabled"
+    }
+  ],
+  "schema": 1
+}

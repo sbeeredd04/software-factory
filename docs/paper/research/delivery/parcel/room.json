@@ -1,0 +1,23 @@
+{
+  "arms": {
+    "candidate": {
+      "first_full_ns": null,
+      "peak": 139,
+      "unused_at_peak": 86
+    },
+    "prior": {
+      "first_full_ns": null,
+      "peak": 144,
+      "unused_at_peak": 81
+    },
+    "pstack": {
+      "first_full_ns": null,
+      "peak": 163,
+      "unused_at_peak": 62
+    }
+  },
+  "operations": 225,
+  "phase": "first",
+  "room_in_every_arm": true,
+  "schema": 1
+}

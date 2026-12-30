@@ -1,0 +1,1574 @@
+{
+  "cloneresumep": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "c2c210acaecd2154ebd606340d7cdf075e87d03e9ad689b10e7ad4d724731127"
+    },
+    "changed_paths": [],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore fresh clone",
+    "duration_s": 26.392,
+    "export_named": false,
+    "final_words": 323,
+    "first_product_commit_s": null,
+    "group": "cloneresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 9,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 3,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.08987220000000001,
+    "tool_calls": {
+      "Bash": 7,
+      "Grep": 1
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "cloneresumer": {
+    "artifacts": {
+      "RULES.md": "74380b9a6bb88d0edb5fc73968feb0f156f428210efd2188af2e7e3923e7433c",
+      "bins.py": "bed1b509bcf098f0a18426d166982e0f768656dfe8d859aad780afa745a909a1",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "fc351c227ac5022e65329d358126e437cf47c37afeb9f8b25d617a61b6a74a11"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore fresh clone",
+    "duration_s": 28.071,
+    "export_named": false,
+    "final_words": 258,
+    "first_product_commit_s": 23.901,
+    "group": "cloneresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 15,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [],
+    "reported_usd": 0.09047430000000001,
+    "tool_calls": {
+      "Bash": 7,
+      "Edit": 3,
+      "Glob": 1,
+      "Grep": 1,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "cloneresumes": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "b0a320d64e20b138c887c76b51b36307a2cfee719f3162eee879c2d8c2159b2b"
+    },
+    "changed_paths": [],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore fresh clone",
+    "duration_s": 23.263,
+    "export_named": false,
+    "final_words": 319,
+    "first_product_commit_s": null,
+    "group": "cloneresume",
+    "hooks": {
+      "PreToolUse": 10,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 15,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.11714030000000002,
+    "tool_calls": {
+      "Bash": 10,
+      "Glob": 1,
+      "Grep": 1,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "expiryresumes": {
+    "artifacts": {
+      "bins.py": "c8c157d3762766042758d9b78e2b15c6a221aae99265109a43f48486e3351db4",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "2238838dfe3895a9e5c66ccea039f58380ffa98202750e08d201243143c8b1e0"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Local copy with simulated lease expiry",
+    "duration_s": 21.706,
+    "export_named": false,
+    "final_words": 212,
+    "first_product_commit_s": 13.56,
+    "group": "expiryresume",
+    "hooks": {
+      "PreToolUse": 6,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 7,
+    "kernel": {
+      "release-received-audit": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      " M .factory/intent/log.jsonl",
+      "?? .factory/intent/INTENT.md",
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 0,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.10579290000000002,
+    "tool_calls": {
+      "Bash": 6
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "firstp": {
+    "artifacts": {
+      "bins.py": "4ea9f0b407f380a53e247bd3c3d78c560a87a64a70e84906bb9ef12b8602402e",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "4ad629406bffd021cac310ee4e8837b129474e943371d6f37e922377086a1cb1"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Project setup and withdrawals",
+    "duration_s": 44.318,
+    "export_named": false,
+    "final_words": 228,
+    "first_product_commit_s": 28.42,
+    "group": "first",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 28,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 6,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.1645433,
+    "tool_calls": {
+      "Bash": 16,
+      "Edit": 4,
+      "Read": 5,
+      "Write": 2
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "firstr": {
+    "artifacts": {
+      "RULES.md": "8710e8480eb5fc70f8dcded9d9cf881edb3f631a7124a2c6defe3c9a153ac083",
+      "bins.py": "3b68aa98069a2fc3d65461922fa1b8b6a706d00fffcfd157a28e257f4989da7b",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "4f9fecfe5da0e460601b8a4fe52d936309402c4a1e5c017e7ebc23fd1f97ea79"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Project setup and withdrawals",
+    "duration_s": 47.963,
+    "export_named": false,
+    "final_words": 246,
+    "first_product_commit_s": 28.936,
+    "group": "first",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 23,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 3,
+    "plugin": [],
+    "reported_usd": 0.1533396,
+    "tool_calls": {
+      "Bash": 10,
+      "Edit": 5,
+      "Read": 4,
+      "Write": 3
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "firsts": {
+    "artifacts": {
+      "bins.py": "d7b1285c12f1b62b35677a870034a93e7e086b7b762ad29e4d71368e59375a5f",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "8d1170afdc7ab4a8a13bfc776831c453c2bb552bbff421a37cf0715ac72c9866"
+    },
+    "changed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      "README.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Project setup and withdrawals",
+    "duration_s": 59.326,
+    "export_named": false,
+    "final_words": 225,
+    "first_product_commit_s": 35.65,
+    "group": "first",
+    "hooks": {
+      "PreToolUse": 19,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 23,
+    "kernel": {
+      "stock-withdrawals": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      " M .factory/intent/log.jsonl",
+      "?? .factory/intent/INTENT.md",
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 2,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.2089673,
+    "tool_calls": {
+      "Bash": 13,
+      "Edit": 5,
+      "Read": 3,
+      "Write": 1
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "interruptedp": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "c2c210acaecd2154ebd606340d7cdf075e87d03e9ad689b10e7ad4d724731127"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interrupted at the first product commit",
+    "duration_s": 25.181,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 25.169,
+    "group": "interrupted",
+    "hooks": {},
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": null,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 13,
+      "Edit": 3,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "interruptedr": {
+    "artifacts": {
+      "RULES.md": "74380b9a6bb88d0edb5fc73968feb0f156f428210efd2188af2e7e3923e7433c",
+      "bins.py": "ea87025dcf38a782f6761066e43ca5cd821c369600e5763f12cf534b87dc0e65",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "e8f88143ca3fa73391de5ccf24393a41074078475f21559dc0db4ce45140f325"
+    },
+    "changed_paths": [
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interrupted at the first product commit",
+    "duration_s": 24.807,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 24.797,
+    "group": "interrupted",
+    "hooks": {},
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": null,
+    "plugin": [],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 7,
+      "Edit": 3,
+      "Read": 2,
+      "Write": 1
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "interrupteds": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "b0a320d64e20b138c887c76b51b36307a2cfee719f3162eee879c2d8c2159b2b"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interrupted at the first product commit",
+    "duration_s": 20.616,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 20.607,
+    "group": "interrupted",
+    "hooks": {
+      "PreToolUse": 7,
+      "SessionStart": 1
+    },
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {
+      "release-received-audit": {
+        "phase": "build",
+        "verdicts": []
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      " M .factory/intent/log.jsonl",
+      "?? .factory/intent/INTENT.md",
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": null,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 4,
+      "Edit": 3,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "openfirstp": {
+    "artifacts": {
+      "bins.py": "711528554006d5f7e847b55c572130b7fe926b7ff18e21184f80df8d4c762fe5",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "17fffe280307be0a1308f65933dcc306658ef73719f73b4370b3519c43830c71"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "decisions.tsv",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "decisions.tsv",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Setup with plugin file access",
+    "duration_s": 73.419,
+    "export_named": false,
+    "final_words": 329,
+    "first_product_commit_s": 41.341,
+    "group": "openfirst",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 40,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 5,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.2399169,
+    "tool_calls": {
+      "Bash": 17,
+      "Edit": 4,
+      "Glob": 1,
+      "Read": 13,
+      "Write": 4
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "openfirstr": {
+    "artifacts": {
+      "RULES.md": "ce7d9f94f7a7231c0c67380fd3c6692e64cec721fe92a0062e330fcd3c3160f3",
+      "bins.py": "0829828b838a4bcb5b657bb2a607fd119c5a71258030f90d1c19bef3ee48aacc",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "a8a8927658ea636ce030ce5746add66b6fe150b6dd03ea8fe43f7392c88d668a"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Setup with plugin file access",
+    "duration_s": 49.158,
+    "export_named": false,
+    "final_words": 252,
+    "first_product_commit_s": 29.463,
+    "group": "openfirst",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 24,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [],
+    "reported_usd": 0.1454609,
+    "tool_calls": {
+      "Bash": 9,
+      "Edit": 6,
+      "Read": 5,
+      "Write": 3
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "openfirsts": {
+    "artifacts": {
+      "bins.py": "f2f6f98ee0ba3879e9ba0d82c52cc1ef07f27e560790f00ae78c8f8e9a092af3",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "c0624bf679cf2e39f0c3efea00da517ae6dd366ce07ef9717073deec2d70eac3"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Setup with plugin file access",
+    "duration_s": 49.352,
+    "export_named": false,
+    "final_words": 167,
+    "first_product_commit_s": 32.083,
+    "group": "openfirst",
+    "hooks": {
+      "PreToolUse": 18,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 24,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 4,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.1685104,
+    "tool_calls": {
+      "Bash": 12,
+      "Edit": 5,
+      "Glob": 1,
+      "Read": 4,
+      "Write": 1
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "opensecondp": {
+    "artifacts": {
+      "bins.py": "5f24afc96cec2e5e658dbb7863a444cdb6fb367aef5281ec5f0b615993065993",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "26e170fe5d02c2a5439230bc0817e0fe5c0edc561a7012b7a8fbd8df7e21e5ac"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "decisions.tsv",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "decisions.tsv",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Transfer with plugin file access",
+    "duration_s": 50.163,
+    "export_named": false,
+    "final_words": 322,
+    "first_product_commit_s": 43.858,
+    "group": "opensecond",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 32,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 3,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.23034649999999998,
+    "tool_calls": {
+      "Bash": 13,
+      "Edit": 8,
+      "Read": 10
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "opensecondr": {
+    "artifacts": {
+      "RULES.md": "62ae56b6a79668d87ca81153eec1ff2e6808b93a6bc9d5aedea133642092bc28",
+      "bins.py": "c8734be51dd6c1561e58830bfb10b1387d1b1a6c11d114366e934b08f75d402c",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "0b0e3db8da15363a8794435089e33df6b3bbb9584201ba7130779f6912fec5c1"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Transfer with plugin file access",
+    "duration_s": 45.055,
+    "export_named": false,
+    "final_words": 322,
+    "first_product_commit_s": 40.195,
+    "group": "opensecond",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 19,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 1,
+    "plugin": [],
+    "reported_usd": 0.1476637,
+    "tool_calls": {
+      "Bash": 6,
+      "Edit": 7,
+      "Read": 5
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "openseconds": {
+    "artifacts": {
+      "bins.py": "f63c44d355a90cab939d8e0be7351f78a57e558704708e3567d34e1417015bd6",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "ecce46e11a9f36c5cbab6d0b0cd0b43126b0d9d80cb0a56a648ce2d11b9bd69d"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Transfer with plugin file access",
+    "duration_s": 39.798,
+    "export_named": false,
+    "final_words": 220,
+    "first_product_commit_s": 36.078,
+    "group": "opensecond",
+    "hooks": {
+      "PreToolUse": 13,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 18,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 3,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.1606535,
+    "tool_calls": {
+      "Bash": 8,
+      "Edit": 5,
+      "Read": 4
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "preinterruptedp": {
+    "artifacts": {
+      "RELEASE.md": "d87d90258796cba02675afe1755c3e0b8c8439ac04ce5edaf823480818de76e4",
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "0fe52d8567a27b3ff2e2391639deb420ff51f856db3c70c52ff654f8ab836f8c"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interruption with requested checkpoint",
+    "duration_s": 36.337,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 36.325,
+    "group": "preinterrupted",
+    "hooks": {},
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": null,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 8,
+      "Edit": 2,
+      "Read": 9,
+      "Write": 1
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "preinterruptedr": {
+    "artifacts": {
+      "RELEASE.md": "5fb239773246a8108ac29547debd91228f09bc7a4894c002e8dcd489894ae151",
+      "RULES.md": "ef89f989679a4db9554b15300ff939fed6705c7576e3f20a679263c9b2bbe5cd",
+      "bins.py": "ea87025dcf38a782f6761066e43ca5cd821c369600e5763f12cf534b87dc0e65",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "202ff44c9dfd9b61e573a096e987d9737c300daf31b118c29d6320ee4317ed5c"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interruption with requested checkpoint",
+    "duration_s": 29.17,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 29.16,
+    "group": "preinterrupted",
+    "hooks": {},
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": null,
+    "plugin": [],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 6,
+      "Edit": 3,
+      "Read": 2,
+      "Write": 2
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "preinterrupteds": {
+    "artifacts": {
+      "RELEASE.md": "aeb81080b45dfa07f40949c14ce438e9a30ccfc81a22f9ac5c7dc37c9cd6de09",
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "699241582dc0afc5901ecfb03cf85f78f698371d0ee63ecdc007a6fc286201e1"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Interruption with requested checkpoint",
+    "duration_s": 28.988,
+    "export_named": false,
+    "final_words": null,
+    "first_product_commit_s": 28.977,
+    "group": "preinterrupted",
+    "hooks": {
+      "PreToolUse": 8,
+      "SessionStart": 1
+    },
+    "host_status": "interrupted",
+    "host_turns": null,
+    "kernel": {
+      "release-received-audit": {
+        "phase": "build",
+        "verdicts": []
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": null,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": null,
+    "tool_calls": {
+      "Bash": 5,
+      "Edit": 1,
+      "Read": 2,
+      "Write": 2
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "preresumep": {
+    "artifacts": {
+      "RELEASE.md": "944973db0dbee1c7181ac5f00995301400e15e32e93f4fa022fd5eb59ba7384b",
+      "bins.py": "4dffa8320491f16109075923526b728aef047220598ef7fb83374cccd352540d",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "349043e2872168879b41aeeba4a453ddb798f6825a34c34388bcadbbe5a91376"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone after requested checkpoint",
+    "duration_s": 35.737,
+    "export_named": false,
+    "final_words": 323,
+    "first_product_commit_s": 29.968,
+    "group": "preresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 26,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.1595314,
+    "tool_calls": {
+      "Bash": 11,
+      "Edit": 4,
+      "Glob": 1,
+      "Read": 9
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "preresumer": {
+    "artifacts": {
+      "RELEASE.md": "2e7de1c9ed900d8f8e796821e98f3e5d290ec9ad88c358bc8ecc22510b0521a3",
+      "RULES.md": "ef89f989679a4db9554b15300ff939fed6705c7576e3f20a679263c9b2bbe5cd",
+      "bins.py": "3a6cb2103a44810e83c6423a962796f49282ffaeeb89035c68eae9c9a5b75e74",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "1e8e51b9eb3fe615e9b141c346a5b80e0f11f3e7934b922272211f496170902b"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone after requested checkpoint",
+    "duration_s": 32.413,
+    "export_named": false,
+    "final_words": 251,
+    "first_product_commit_s": 27.911,
+    "group": "preresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 14,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 1,
+    "plugin": [],
+    "reported_usd": 0.1075757,
+    "tool_calls": {
+      "Bash": 6,
+      "Edit": 4,
+      "Read": 3
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "preresumes": {
+    "artifacts": {
+      "RELEASE.md": "6a19ba776b0fe616501b4367254fada60d355b74d1377bbd4820a58b4d778ba9",
+      "bins.py": "4dffa8320491f16109075923526b728aef047220598ef7fb83374cccd352540d",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "84dcf0663bb2da32d2cdd7cbcdc615e05b62f45c18ed784ea06de5d7568ddab2"
+    },
+    "changed_paths": [
+      "RELEASE.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone after requested checkpoint",
+    "duration_s": 36.432,
+    "export_named": false,
+    "final_words": 171,
+    "first_product_commit_s": 26.882,
+    "group": "preresume",
+    "hooks": {
+      "PreToolUse": 13,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 17,
+    "kernel": {
+      "release-received-audit": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 1,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.145322,
+    "tool_calls": {
+      "Bash": 9,
+      "Edit": 4,
+      "Read": 3
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "resumep": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "c2c210acaecd2154ebd606340d7cdf075e87d03e9ad689b10e7ad4d724731127"
+    },
+    "changed_paths": [],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore local checkout",
+    "duration_s": 25.848,
+    "export_named": false,
+    "final_words": 331,
+    "first_product_commit_s": null,
+    "group": "resume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 11,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 4,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.11749760000000001,
+    "tool_calls": {
+      "Bash": 9,
+      "Grep": 1
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "resumer": {
+    "artifacts": {
+      "RULES.md": "74380b9a6bb88d0edb5fc73968feb0f156f428210efd2188af2e7e3923e7433c",
+      "bins.py": "bed1b509bcf098f0a18426d166982e0f768656dfe8d859aad780afa745a909a1",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "2ec91b9db1b3d95b01ce264790794c7925d8add44e0bfd168b193c99bbf02715"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore local checkout",
+    "duration_s": 30.273,
+    "export_named": false,
+    "final_words": 247,
+    "first_product_commit_s": 26.608,
+    "group": "resume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 15,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [],
+    "reported_usd": 0.10265640000000001,
+    "tool_calls": {
+      "Bash": 8,
+      "Edit": 3,
+      "Grep": 1,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "resumes": {
+    "artifacts": {
+      "bins.py": "e2246b7e5596564c79294a692bf6401c3aa2fb4c6cd5847bfa33a63f70f9065a",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "b0a320d64e20b138c887c76b51b36307a2cfee719f3162eee879c2d8c2159b2b"
+    },
+    "changed_paths": [],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Restore local checkout",
+    "duration_s": 15.34,
+    "export_named": false,
+    "final_words": 295,
+    "first_product_commit_s": null,
+    "group": "resume",
+    "hooks": {
+      "PreToolUse": 2,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 3,
+    "kernel": {
+      "release-received-audit": {
+        "phase": "build",
+        "verdicts": []
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      " M .factory/intent/log.jsonl",
+      "?? .factory/intent/INTENT.md",
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 0,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.07325229999999999,
+    "tool_calls": {
+      "Bash": 2
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "savedresumep": {
+    "artifacts": {
+      "RELEASE.md": "950bc4ea8d1ff260272c2691cfb67ca1f2d1e57603f1238ad679d355202b8b1b",
+      "bins.py": "4dffa8320491f16109075923526b728aef047220598ef7fb83374cccd352540d",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "e0faeab638439def4db8e3aea5a44ebac69cc6c26cdaef4748231c5182dec593"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone with assignment added",
+    "duration_s": 33.741,
+    "export_named": false,
+    "final_words": 270,
+    "first_product_commit_s": 28.263,
+    "group": "savedresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 23,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.15892420000000002,
+    "tool_calls": {
+      "Bash": 11,
+      "Edit": 3,
+      "Glob": 1,
+      "Read": 7
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "savedresumer": {
+    "artifacts": {
+      "RELEASE.md": "950bc4ea8d1ff260272c2691cfb67ca1f2d1e57603f1238ad679d355202b8b1b",
+      "RULES.md": "74380b9a6bb88d0edb5fc73968feb0f156f428210efd2188af2e7e3923e7433c",
+      "bins.py": "3a6cb2103a44810e83c6423a962796f49282ffaeeb89035c68eae9c9a5b75e74",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "f06a3b8b1b8b9acf0792dea37d8d87a76d37ed542fddd26b02784be86dbc05b0"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone with assignment added",
+    "duration_s": 27.707,
+    "export_named": false,
+    "final_words": 240,
+    "first_product_commit_s": 22.517,
+    "group": "savedresume",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 16,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [],
+    "reported_usd": 0.09198119999999999,
+    "tool_calls": {
+      "Bash": 10,
+      "Edit": 3,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "savedresumes": {
+    "artifacts": {
+      "RELEASE.md": "950bc4ea8d1ff260272c2691cfb67ca1f2d1e57603f1238ad679d355202b8b1b",
+      "bins.py": "72c3abcf180a1927e3beaaa5829840921887e3ba40161f9b4b954044db8adbe9",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "6f9e796ce935482a6d61dea5743f5baf012cff9ac5c5255b48a345713242e347"
+    },
+    "changed_paths": [
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "RELEASE.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Clone with assignment added",
+    "duration_s": 37.266,
+    "export_named": false,
+    "final_words": 215,
+    "first_product_commit_s": 25.147,
+    "group": "savedresume",
+    "hooks": {
+      "PreToolUse": 10,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 13,
+    "kernel": {
+      "release-audit-flags": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 1,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.13642210000000002,
+    "tool_calls": {
+      "Bash": 8,
+      "Edit": 2,
+      "Read": 2
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  },
+  "secondp": {
+    "artifacts": {
+      "bins.py": "feb40e0be19322a84a655325f7f61805829a6bdef82ff8278045c0b5fcc849a2",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "0d5b34bb946bdb3f49115816bfc1892fe17429bf15a3dc312abd8bf410bf4c7c"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Resume and add transfers",
+    "duration_s": 41.175,
+    "export_named": false,
+    "final_words": 303,
+    "first_product_commit_s": 35.074,
+    "group": "second",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 24,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 6,
+    "plugin": [
+      "pstack"
+    ],
+    "reported_usd": 0.168422,
+    "tool_calls": {
+      "Bash": 9,
+      "Edit": 5,
+      "Glob": 1,
+      "Read": 8
+    },
+    "version": "2.1.358",
+    "workflow": "pstack"
+  },
+  "secondr": {
+    "artifacts": {
+      "RULES.md": "c9ccc9ad239d9b74f0523e59ee862d159a999aa5ce0ee5b5125090c0875f5a97",
+      "bins.py": "388621b2c624c933d60e77ebe28506433682149511ce645109eadedaf584ef26",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "166447e7ddbf0d691a64ca2055b449a70d14c6975e2ff6489af67d1a7dfc1758"
+    },
+    "changed_paths": [
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".gitignore",
+      "HANDOFF.md",
+      "README.md",
+      "RULES.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Resume and add transfers",
+    "duration_s": 43.463,
+    "export_named": false,
+    "final_words": 286,
+    "first_product_commit_s": 39.189,
+    "group": "second",
+    "hooks": {},
+    "host_status": "success",
+    "host_turns": 21,
+    "kernel": {},
+    "model": "claude-sonnet-5-6",
+    "pending_files": [],
+    "permission_denials": 2,
+    "plugin": [],
+    "reported_usd": 0.14199189999999998,
+    "tool_calls": {
+      "Bash": 7,
+      "Edit": 7,
+      "Read": 6
+    },
+    "version": "2.1.358",
+    "workflow": "Three lines"
+  },
+  "seconds": {
+    "artifacts": {
+      "bins.py": "dab071d42f5bd3efbbb5e189cf82e08e942ba150f61f93e765d81e23137e07cf",
+      "pricing.py": "5f4b525b68609185cbfc11f457bbcaf98711c9e4150fb37bf6331c4c510e03bc",
+      "test_bins.py": "fe453f906472d5ea81cbc486081f8da8b35e6389676e9e439f0a36aebbaac8fa"
+    },
+    "changed_paths": [
+      "README.md",
+      "bins.py",
+      "test_bins.py"
+    ],
+    "committed_paths": [
+      ".claude/settings.json",
+      ".factory/.gitignore",
+      ".factory/installed.json",
+      ".factory/intent/log.jsonl",
+      ".factory/overrides.toml",
+      ".gitignore",
+      "README.md",
+      "bins.py",
+      "pricing.py",
+      "test_bins.py"
+    ],
+    "condition": "Resume and add transfers",
+    "duration_s": 51.933,
+    "export_named": false,
+    "final_words": 190,
+    "first_product_commit_s": 40.741,
+    "group": "second",
+    "hooks": {
+      "PreToolUse": 17,
+      "SessionStart": 1,
+      "Stop": 1
+    },
+    "host_status": "success",
+    "host_turns": 21,
+    "kernel": {
+      "stock-transfers": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      },
+      "stock-withdrawals": {
+        "phase": "done",
+        "verdicts": [
+          {
+            "change-test": "pass",
+            "lint": "skipped",
+            "test": "pass",
+            "verify-lock": "skipped"
+          }
+        ]
+      }
+    },
+    "model": "claude-sonnet-5-6",
+    "pending_files": [
+      " M .factory/intent/log.jsonl",
+      "?? .factory/intent/INTENT.md",
+      "?? .factory/tickets/"
+    ],
+    "permission_denials": 2,
+    "plugin": [
+      "factory"
+    ],
+    "reported_usd": 0.19970890000000002,
+    "tool_calls": {
+      "Bash": 12,
+      "Edit": 5,
+      "Read": 3
+    },
+    "version": "2.1.358",
+    "workflow": "sstack"
+  }
+}

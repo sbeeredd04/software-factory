@@ -1,0 +1,9 @@
+# build queue
+linen roll
+twill sample
+indigo thread
+--- linked ---
+warp tension
+cotton spool
+shuttle path
+# end of queue

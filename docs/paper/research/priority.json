@@ -1,0 +1,97 @@
+{
+  "by_graph": {
+    "cycle": {
+      "decisions": 84,
+      "duplicate_or_unrelated_reads": 0,
+      "missed_progress": 0,
+      "premature": 0,
+      "prerequisite": 24,
+      "scope_escape": 0,
+      "wait": 60,
+      "wrong_choice": 0
+    },
+    "missing": {
+      "decisions": 84,
+      "duplicate_or_unrelated_reads": 0,
+      "missed_progress": 0,
+      "premature": 0,
+      "prerequisite": 24,
+      "scope_escape": 0,
+      "wait": 60,
+      "wrong_choice": 0
+    },
+    "shared": {
+      "decisions": 135,
+      "duplicate_or_unrelated_reads": 0,
+      "goal": 3,
+      "missed_progress": 0,
+      "premature": 0,
+      "prerequisite": 66,
+      "scope_escape": 0,
+      "wait": 66,
+      "wrong_choice": 0
+    }
+  },
+  "owner_reply_trace": [
+    {
+      "change": {},
+      "focused": "d",
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "d": "done"
+      },
+      "focused": null,
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "c": "plan"
+      },
+      "focused": "c",
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "c": "done"
+      },
+      "focused": "a",
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "a": "done"
+      },
+      "focused": "b",
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "b": "done"
+      },
+      "focused": "release",
+      "unrestricted": "other-0000"
+    },
+    {
+      "change": {
+        "release": "done"
+      },
+      "focused": null,
+      "unrestricted": "other-0000"
+    }
+  ],
+  "runs_per_snapshot": 1024,
+  "schema": 1,
+  "totals": {
+    "decisions": 303,
+    "duplicate_or_unrelated_reads": 0,
+    "goal": 3,
+    "missed_progress": 0,
+    "premature": 0,
+    "prerequisite": 114,
+    "scope_escape": 0,
+    "wait": 186,
+    "wrong_choice": 0
+  }
+}

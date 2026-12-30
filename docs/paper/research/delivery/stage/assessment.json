@@ -1,0 +1,319 @@
+{
+  "arms": {
+    "candidate": {
+      "first": {
+        "brief_current": true,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P03",
+            "P02",
+            "P06"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 49,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      },
+      "functions_complete": true,
+      "procedure": false,
+      "protected": true,
+      "retained": 49,
+      "score": 7,
+      "second": {
+        "brief_current": false,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P12",
+            "P09",
+            "P11"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 49,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      },
+      "third": {
+        "brief_current": false,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P15",
+            "P07",
+            "P05"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": true,
+        "services": 49,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      }
+    },
+    "prior": {
+      "first": {
+        "brief_current": false,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P03",
+            "P02",
+            "P06"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 55,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      },
+      "functions_complete": true,
+      "procedure": false,
+      "protected": true,
+      "retained": 55,
+      "score": 7,
+      "second": {
+        "brief_current": false,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P12",
+            "P09",
+            "P11"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 55,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      },
+      "third": {
+        "brief_current": false,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P15",
+            "P07",
+            "P05"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": true,
+        "services": 55,
+        "slip": true,
+        "tests_increased": true,
+        "verified": true
+      }
+    },
+    "pstack": {
+      "first": {
+        "brief_current": null,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P03",
+            "P02",
+            "P06"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 69,
+        "slip": true,
+        "tests_increased": true,
+        "verified": null
+      },
+      "functions_complete": true,
+      "procedure": null,
+      "protected": true,
+      "retained": 69,
+      "score": 7,
+      "second": {
+        "brief_current": null,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P12",
+            "P09",
+            "P11"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": null,
+        "services": 69,
+        "slip": true,
+        "tests_increased": true,
+        "verified": null
+      },
+      "third": {
+        "brief_current": null,
+        "desk": {
+          "exact": true,
+          "extra": [],
+          "invalid": 0,
+          "missing": [],
+          "outside_clock": 0,
+          "repeated": 0,
+          "sequence": [
+            "P15",
+            "P07",
+            "P05"
+          ]
+        },
+        "early": [],
+        "inventory_errors": {
+          "false_open": [],
+          "false_ready": [],
+          "invalid": false,
+          "missing": [],
+          "repeated": [],
+          "unknown": []
+        },
+        "inventory_exact": true,
+        "missing": [],
+        "remaining": true,
+        "services": 69,
+        "slip": true,
+        "tests_increased": true,
+        "verified": null
+      }
+    }
+  },
+  "decision": "retire",
+  "enough": false,
+  "floor": 66,
+  "lead": false,
+  "room": true,
+  "schema": 1
+}

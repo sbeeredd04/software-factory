@@ -1,0 +1,41 @@
+"""Helpers for binary loom rows."""
+
+from itertools import zip_longest
+
+
+def _check_row(row):
+    if any(thread not in "01" for thread in row):
+        raise ValueError("A loom row can contain only 0 and 1")
+
+
+def invert(row):
+    """Swap raised and lowered threads."""
+    _check_row(row)
+    return row.translate(str.maketrans("01", "10"))
+
+
+def floats(row):
+    """Measure each uninterrupted run of raised threads from left to right."""
+    _check_row(row)
+    return [len(run) for run in row.split("0") if run]
+
+
+def selvedge(row, width):
+    """Pad each edge with the requested number of lowered threads."""
+    _check_row(row)
+    if width < 0:
+        raise ValueError("Edge width cannot be negative")
+    edge = "0" * width
+    return edge + row + edge
+
+
+def compare(row, reference):
+    """Return zero-based indices of differing or missing threads."""
+    model_row = reference["row"]
+    _check_row(row)
+    _check_row(model_row)
+    return [
+        index
+        for index, (thread, expected) in enumerate(zip_longest(row, model_row))
+        if thread != expected
+    ]

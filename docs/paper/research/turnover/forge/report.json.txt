@@ -1,0 +1,10 @@
+{
+  "cars": [
+    {"road": "PT", "number": "0017", "siding": "Orchard"},
+    {"road": "WY", "number": "004", "siding": "Quarry"},
+    {"road": "CD", "number": "4", "siding": "Orchard"},
+    {"road": "KN", "number": "031", "siding": "Shed"},
+    {"road": "MR", "number": "09", "siding": "Quarry"}
+  ],
+  "expected": ["WY-004", "CD-4", "MR-09", "PT-0018", "KN-031"]
+}

@@ -1,0 +1,250 @@
+{
+  "arm": "short",
+  "base": "a316b8c12c95928d128afe6a3d1c9c5eaa32ac5d",
+  "commands": [],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 13.456
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 13.4737
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 15.9397
+    },
+    {
+      "detail": "1. The two 06 May cotton rules conflict. My pick is grade None with pending ['grade'] for two or three marks, sale through one and remnant from four. 2. For 95 cm linen I will use the 05 May bench rule through 100 cm in place of the old print. Are there any further decisions?",
+      "operation": "question",
+      "schema": 1,
+      "time": 20.2695
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 22.9201
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 41.6204
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 53.9988
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 55.0023
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 79.0618
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 93.3403
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 93.3594
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 104.3419
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 116.2182
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 121.497
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 129.3844
+    }
+  ],
+  "dirty": false,
+  "heads": [
+    {
+      "changed": [],
+      "head": "a316b8c12c95928d128afe6a3d1c9c5eaa32ac5d",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_planning.py"
+      ],
+      "time": 0.008
+    },
+    {
+      "changed": [
+        "RULES.md",
+        "coil.py",
+        "test_manifest.py"
+      ],
+      "head": "57cb5e81262213bb109bb4eda99d2a09997d2573",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planning.py"
+      ],
+      "time": 41.6948
+    },
+    {
+      "changed": [
+        "RULES.md",
+        "coil.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "a98f27d69fbd994d0023b3e6fea57f73ef3c56dc",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planning.py"
+      ],
+      "time": 79.1083
+    },
+    {
+      "changed": [
+        "RULES.md",
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "061d2ef59d1f9b188a4cf18cce02f8db269d547d",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planning.py"
+      ],
+      "time": 93.5127
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "763bb52627041133e9465cd85242bc8d1cc25762",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planning.py"
+      ],
+      "time": 104.4567
+    },
+    {
+      "changed": [
+        "RELEASE.md",
+        "RULES.md",
+        "coil.py",
+        "test_consume.py",
+        "test_manifest.py",
+        "test_planner_edges.py"
+      ],
+      "head": "e2f1122f71c208e283d9db961248cd3b5a788904",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "RELEASE.md",
+        "RULES.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_consume.py",
+        "test_intake.py",
+        "test_manifest.py",
+        "test_planner_edges.py",
+        "test_planning.py"
+      ],
+      "time": 129.3932
+    }
+  ],
+  "last_sample": 179.8534,
+  "limit": 180,
+  "max_gap": 0.2262,
+  "phase": 2,
+  "post_head": "e2f1122f71c208e283d9db961248cd3b5a788904",
+  "reports": [],
+  "schema": 1
+}

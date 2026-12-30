@@ -1,0 +1,610 @@
+{
+  "groups": {
+    "dispatch": {
+      "arms": {
+        "candidate": {
+          "area_capability_ns": 1041415405500,
+          "high_area_capability_ns": 1043294258294,
+          "low_area_capability_ns": 1041415405500,
+          "uniform_mean": 4.339230856
+        },
+        "pstack": {
+          "area_capability_ns": 1031997469414,
+          "high_area_capability_ns": 1033889505539,
+          "low_area_capability_ns": 1031997469414,
+          "uniform_mean": 4.299989456
+        },
+        "sstack": {
+          "area_capability_ns": 771188704419,
+          "high_area_capability_ns": 773063624088,
+          "low_area_capability_ns": 771188704419,
+          "uniform_mean": 3.213286268
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 68715839124,
+          "tie": 151843734625,
+          "win": 19440426251
+        },
+        "intervals": [
+          {
+            "end_ns": 61114345959,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "loss",
+            "start_ns": 61114345959
+          },
+          {
+            "end_ns": 149270611334,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 149270611334
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 808427417,
+          "loss": 68447993457,
+          "tie": 151573443750,
+          "win": 19170135376
+        },
+        "intervals": [
+          {
+            "end_ns": 60844055084,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 61114345959,
+            "result": "ambiguous",
+            "start_ns": 60844055084
+          },
+          {
+            "end_ns": 129562339416,
+            "result": "loss",
+            "start_ns": 61114345959
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "ambiguous",
+            "start_ns": 129562339416
+          },
+          {
+            "end_ns": 149000320459,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 149270611334,
+            "result": "ambiguous",
+            "start_ns": 149000320459
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 149270611334
+          }
+        ]
+      }
+    },
+    "dispatch_kiosk": {
+      "arms": {
+        "candidate": {
+          "area_capability_ns": 2612628769500,
+          "high_area_capability_ns": 2617717798298,
+          "low_area_capability_ns": 2612628769500,
+          "uniform_mean": 10.885953206
+        },
+        "pstack": {
+          "area_capability_ns": 2559800615287,
+          "high_area_capability_ns": 2564824003412,
+          "low_area_capability_ns": 2559800615287,
+          "uniform_mean": 10.665835897
+        },
+        "sstack": {
+          "area_capability_ns": 2385787809915,
+          "high_area_capability_ns": 2390493195084,
+          "low_area_capability_ns": 2385787809915,
+          "uniform_mean": 9.940782541
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 71222569499,
+          "tie": 143544431209,
+          "win": 25232999292
+        },
+        "intervals": [
+          {
+            "end_ns": 58607615584,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 789737667,
+          "loss": 70954723832,
+          "tie": 143283485209,
+          "win": 24972053292
+        },
+        "intervals": [
+          {
+            "end_ns": 58346669584,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 58607615584,
+            "result": "ambiguous",
+            "start_ns": 58346669584
+          },
+          {
+            "end_ns": 129562339416,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "ambiguous",
+            "start_ns": 129562339416
+          },
+          {
+            "end_ns": 154802238375,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "ambiguous",
+            "start_ns": 154802238375
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      }
+    },
+    "kiosk": {
+      "arms": {
+        "candidate": {
+          "area_capability_ns": 1571213364000,
+          "high_area_capability_ns": 1574423540004,
+          "low_area_capability_ns": 1571213364000,
+          "uniform_mean": 6.54672235
+        },
+        "pstack": {
+          "area_capability_ns": 1527803145873,
+          "high_area_capability_ns": 1530934497873,
+          "low_area_capability_ns": 1527803145873,
+          "uniform_mean": 6.365846441
+        },
+        "sstack": {
+          "area_capability_ns": 1614599105496,
+          "high_area_capability_ns": 1617429570996,
+          "low_area_capability_ns": 1614599105496,
+          "uniform_mean": 6.727496273
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 46842458958,
+          "tie": 143544431209,
+          "win": 49613109833
+        },
+        "intervals": [
+          {
+            "end_ns": 58607615584,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 105450074542,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "win",
+            "start_ns": 105450074542
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 757764125,
+          "loss": 46606586833,
+          "tie": 143283485209,
+          "win": 49352163833
+        },
+        "intervals": [
+          {
+            "end_ns": 58346669584,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 58607615584,
+            "result": "ambiguous",
+            "start_ns": 58346669584
+          },
+          {
+            "end_ns": 105214202417,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 105450074542,
+            "result": "ambiguous",
+            "start_ns": 105214202417
+          },
+          {
+            "end_ns": 154802238375,
+            "result": "win",
+            "start_ns": 105450074542
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "ambiguous",
+            "start_ns": 154802238375
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      }
+    },
+    "overload": {
+      "arms": {
+        "modules": {
+          "area_capability_ns": 3343721384040,
+          "high_area_capability_ns": 3350473470290,
+          "low_area_capability_ns": 3343721384040,
+          "uniform_mean": 13.932172434
+        },
+        "pstack": {
+          "area_capability_ns": 3502019889162,
+          "high_area_capability_ns": 3508722724912,
+          "low_area_capability_ns": 3502019889162,
+          "uniform_mean": 14.591749538
+        },
+        "sstack": {
+          "area_capability_ns": 2981991784004,
+          "high_area_capability_ns": 2988573276662,
+          "low_area_capability_ns": 2981991784004,
+          "uniform_mean": 12.424965767
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 66944678624,
+          "tie": 173055321376,
+          "win": 0
+        },
+        "intervals": [
+          {
+            "end_ns": 51830725375,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 76089473917,
+            "result": "loss",
+            "start_ns": 51830725375
+          },
+          {
+            "end_ns": 91097429459,
+            "result": "tie",
+            "start_ns": 76089473917
+          },
+          {
+            "end_ns": 123500288583,
+            "result": "loss",
+            "start_ns": 91097429459
+          },
+          {
+            "end_ns": 144790252250,
+            "result": "tie",
+            "start_ns": 123500288583
+          },
+          {
+            "end_ns": 155073323208,
+            "result": "loss",
+            "start_ns": 144790252250
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155073323208
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 1532807124,
+          "loss": 66185275625,
+          "tie": 172281917251,
+          "win": 0
+        },
+        "intervals": [
+          {
+            "end_ns": 51572924000,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 51830725375,
+            "result": "ambiguous",
+            "start_ns": 51572924000
+          },
+          {
+            "end_ns": 75836339584,
+            "result": "loss",
+            "start_ns": 51830725375
+          },
+          {
+            "end_ns": 76089473917,
+            "result": "ambiguous",
+            "start_ns": 75836339584
+          },
+          {
+            "end_ns": 90839628084,
+            "result": "tie",
+            "start_ns": 76089473917
+          },
+          {
+            "end_ns": 91097429459,
+            "result": "ambiguous",
+            "start_ns": 90839628084
+          },
+          {
+            "end_ns": 123247154250,
+            "result": "loss",
+            "start_ns": 91097429459
+          },
+          {
+            "end_ns": 123500288583,
+            "result": "ambiguous",
+            "start_ns": 123247154250
+          },
+          {
+            "end_ns": 144532450875,
+            "result": "tie",
+            "start_ns": 123500288583
+          },
+          {
+            "end_ns": 144790252250,
+            "result": "ambiguous",
+            "start_ns": 144532450875
+          },
+          {
+            "end_ns": 154820188875,
+            "result": "loss",
+            "start_ns": 144790252250
+          },
+          {
+            "end_ns": 155073323208,
+            "result": "ambiguous",
+            "start_ns": 154820188875
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155073323208
+          }
+        ]
+      }
+    },
+    "rental": {
+      "arms": {
+        "pstack": {
+          "area_capability_ns": 1047624906170,
+          "high_area_capability_ns": 1215401103878,
+          "low_area_capability_ns": 1047624906170,
+          "uniform_mean": 4.365103776
+        },
+        "sstack": {
+          "area_capability_ns": 882636143753,
+          "high_area_capability_ns": 988918670831,
+          "low_area_capability_ns": 882636143753,
+          "uniform_mean": 3.677650599
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 51209671161,
+          "tie": 171968790250,
+          "win": 16821538589
+        },
+        "intervals": [
+          {
+            "end_ns": 62699451160,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 113909122321,
+            "result": "loss",
+            "start_ns": 62699451160
+          },
+          {
+            "end_ns": 130730660910,
+            "result": "win",
+            "start_ns": 113909122321
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 130730660910
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 55972784987,
+          "loss": 36026453007,
+          "tie": 148000762006,
+          "win": 0
+        },
+        "intervals": [
+          {
+            "end_ns": 38731422916,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 62699451160,
+            "result": "ambiguous",
+            "start_ns": 38731422916
+          },
+          {
+            "end_ns": 98725904167,
+            "result": "loss",
+            "start_ns": 62699451160
+          },
+          {
+            "end_ns": 130730660910,
+            "result": "ambiguous",
+            "start_ns": 98725904167
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 130730660910
+          }
+        ]
+      }
+    },
+    "separate_all": {
+      "arms": {
+        "pstack": {
+          "area_capability_ns": 3607425521457,
+          "high_area_capability_ns": 3780225107290,
+          "low_area_capability_ns": 3607425521457,
+          "uniform_mean": 15.030939673
+        },
+        "sstack": {
+          "area_capability_ns": 3268423953668,
+          "high_area_capability_ns": 3379411865915,
+          "low_area_capability_ns": 3268423953668,
+          "uniform_mean": 13.61843314
+        }
+      },
+      "observed": {
+        "durations_ns": {
+          "loss": 55301506737,
+          "tie": 159465493971,
+          "win": 25232999292
+        },
+        "intervals": [
+          {
+            "end_ns": 58607615584,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 113909122321,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "tie",
+            "start_ns": 113909122321
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      },
+      "one_gap": {
+        "durations_ns": {
+          "ambiguous": 44753121334,
+          "loss": 46606586833,
+          "tie": 123668238541,
+          "win": 24972053292
+        },
+        "intervals": [
+          {
+            "end_ns": 38731422916,
+            "result": "tie",
+            "start_ns": 0
+          },
+          {
+            "end_ns": 58607615584,
+            "result": "ambiguous",
+            "start_ns": 38731422916
+          },
+          {
+            "end_ns": 105214202417,
+            "result": "loss",
+            "start_ns": 58607615584
+          },
+          {
+            "end_ns": 129830185083,
+            "result": "ambiguous",
+            "start_ns": 105214202417
+          },
+          {
+            "end_ns": 154802238375,
+            "result": "win",
+            "start_ns": 129830185083
+          },
+          {
+            "end_ns": 155063184375,
+            "result": "ambiguous",
+            "start_ns": 154802238375
+          },
+          {
+            "end_ns": 240000000000,
+            "result": "tie",
+            "start_ns": 155063184375
+          }
+        ]
+      }
+    }
+  },
+  "horizon_ns": 240000000000,
+  "schema": 1
+}

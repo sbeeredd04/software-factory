@@ -2,7 +2,7 @@
 
 ## Propose
 
-Show each promotion in this shape, numbered, then ask one question.
+Numbered, in this shape:
 
 ```text
 1. <kind>: <the principle text, the check command, or the issue title>
@@ -11,48 +11,57 @@ Show each promotion in this shape, numbered, then ask one question.
    Why it helps: <one line>
 ```
 
-Question: "Apply which of these: 1, 2, 3, all or none?"
+When unattended, list proposals and stop. Otherwise ask which numbered local principles
+or checks to apply. Describe any settings, permissions and commits the change requires.
+Ask separately about trials and publication. Keep their scopes distinct.
 
-Pick the lightest kind that stops the repeat:
-
-- A habit the agent or the team should keep: **principle**.
-- A mistake a command can catch every time: **check**.
-- A gap in how the factory itself works (a skill step that misled the agent, a kernel
-  refusal with no way forward): **factory change**.
+- **Principle.** A project rule the director agrees should hold next time.
+- **Check.** A test or lint command that reliably catches the mistake.
+- **Trial.** A proposed change to a skill, design workflow or host capability. Follow
+  `trial.md`. Include scope, contrary evidence, the outcome to measure, protected cases
+  and how to reverse it. Permission covers the comparison alone.
+- **Factory change.** A reproducible defect or a change approved after a trial.
+  Draft an upstream issue for review.
 
 ## Apply
 
-Run only the approved ones. Write every text yourself in one line, with no quotes,
-backticks or `$`.
+Write every text yourself in one line, with no quotes, backticks or `$`.
+Use `--supersedes` only for active lessons the approved change resolves. Omit the flag
+when the evidence consists solely of ticket IDs.
 
 ### principle
 
 `factory intent append --type principle --source developer --supersedes <lesson ids> --text "<the principle>"`
-
-Superseding the lessons it came from drops them from the active list, so they are not
-promoted twice. Then `factory intent render`.
+then `factory intent render`.
 
 ### check
 
-- An existing command (a test suite or a lint tool already in the project):
-  `factory config set-checks` replaces the whole list for each flag you pass. Pass every
-  command you read in gather, plus the new one, for example
+- For a new command, read `factory config get checks.test` and
+  `factory config get checks.lint` before proposing it and again immediately
+  before applying it. Stop on an unreadable list or changed scope. Reconcile
+  any drift with the director. Skip a command already present.
+  `factory config set-checks` replaces each supplied list. Keep the other flag
+  absent and preserve every existing entry in order, appending only the
+  approved command. For a single existing lint command this means
   `factory config set-checks --lint "<existing 1>" --lint "<new command>"`.
-  Then record why:
+  Read both lists again and inspect the diff. Stop before setup if any
+  unrelated change or lost entry appears. Otherwise run
+  `factory setup --commit`, which allows the command in the project's settings and commits both files: without it the next
+  `factory begin` stops at `unhealthy`. Then
   `factory intent append --type decision --source developer --supersedes <lesson ids> --text "Added check <command>: <the repeat it stops>."`
   and `factory intent render`.
-- New test code: hand the ask to `factory:start` word for word as written in your
-  proposal, for example "Add a test that fails when <the repeat>". It becomes a ticket.
+- New test code: never write it here; hand `factory:start` the ask word for word from your
+  proposal, e.g. "Add a test that fails when <the repeat>".
 
 ### factory change
 
-1. Find the factory repository: Read `.claude/settings.json` and take
-   `extraKnownMarketplaces.software-factory.source.repo` (an `owner/name`). If it is not
-   there, ask the director for the repository as your one question.
-2. When `gh repo view --json nameWithOwner` shows this project is that repository and
-   the `factory-bugs:report` skill is installed, use it for a bug. Otherwise search first:
+1. Repository: `extraKnownMarketplaces.software-factory.source.repo` (`owner/name`) in
+   `.claude/settings.json`; missing -> ask the director for it as your one question.
+2. Check the destination and search for an open issue first.
    `gh issue list --repo <owner/name> --search '<three plain words>' --state open`.
-3. None matches: file it, with the body on standard input in a quoted heredoc:
+3. If there is no match, show the director the destination, title and body. Exclude
+   secrets, private paths and project code. Publish only after explicit approval of
+   this exact message and destination. Otherwise keep the draft local.
 
    ```text
    gh issue create --repo <owner/name> --title "<kind>: <short title>" --body-file - <<'FACTORY_IMPROVE_BODY'
@@ -60,7 +69,6 @@ promoted twice. Then `factory intent render`.
    FACTORY_IMPROVE_BODY
    ```
 
-   Keep the body free of secrets, home paths and project code the director did not
-   approve sharing.
-4. Then `factory intent append --type note --source developer --supersedes <lesson ids> --text "Filed factory issue <url>: <title>."`
-   and `factory intent render`.
+4. Record an approved filing with
+   `factory intent append --type note --source developer --text "Filed factory issue <url>."`
+   and `factory intent render`. Keep unresolved lessons active.

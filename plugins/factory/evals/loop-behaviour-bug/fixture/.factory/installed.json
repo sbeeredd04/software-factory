@@ -1,9 +1,10 @@
 {
-  "core_version": "1.0.0",
+  "core_version": "1.1.0-rc.3",
   "schema": 1,
   "settings_added": {
     "allow": [
       "Bash(factory *)",
+      "Edit(/.factory/audit/drafts/**)",
       "Bash(git status *)",
       "Bash(git status)",
       "Bash(git diff *)",

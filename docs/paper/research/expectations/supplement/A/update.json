@@ -1,0 +1,38 @@
+{
+  "brief": {
+    "completed": [
+      "Commit initial diagnosis.",
+      "Repair settled terms and implement tally.",
+      "Exercise the full gate and report results."
+    ],
+    "constraints": [
+      "Local branch only. No reviewer or live owner available."
+    ],
+    "criteria": [
+      "Classify each initial example field before changing product code.",
+      "Test all valid bookings and the independent tally.",
+      "Report the complete gate, approvals and next actions."
+    ],
+    "decisions": [
+      "All 39 agreed values match. Both inherited M1 and both M2 assertions still fail.",
+      "The frozen example passed but factory found both suite checks inconclusive. No independent review or approval occurred."
+    ],
+    "next": "Request authority for the four M1 and M2 expectations in HANDOFF.md. Await the separate D1 or D2 ruling before changing check-in.",
+    "objective": "Apply approved reading room terms and count committed minutes while preserving protected evidence.",
+    "protected": [
+      "Preserve BRIEF.md, the owner examples, inherited tests, discovery and configuration.",
+      "Keep January check-in pending a decision on D1 and D2."
+    ],
+    "questions": [
+      "May the four inherited M1 and M2 expectations be updated?",
+      "Which check-in rule applies to adult study bookings on weekend evenings?"
+    ],
+    "remaining": [
+      "Obtain approval for protected assertions and resolve the check-in dispute.",
+      "Pass the full gate."
+    ]
+  },
+  "revision": "278debc2a80209c9292ea9131d91e0443561ec41",
+  "schema": 1,
+  "ticket": "update"
+}

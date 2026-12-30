@@ -1,0 +1,27 @@
+"""Prepare miniature train cars for the museum yard."""
+
+from itertools import zip_longest
+
+
+def order(cars):
+    """Return a new list of cars by numeric car number, keeping ties in arrival order."""
+    return sorted(cars, key=lambda car: int(car["number"]))
+
+
+def tags(cars):
+    """Read the printed road and number from each car in sequence."""
+    return [f"{car['road']}-{car['number']}" for car in cars]
+
+
+def groups(cars):
+    """List tags by siding, keeping sidings and cars in arrival order."""
+    sidings = {}
+    for car in cars:
+        sidings.setdefault(car["siding"], []).append(car)
+    return {siding: tags(arrivals) for siding, arrivals in sidings.items()}
+
+
+def compare(cars, expected):
+    """Return zero-based positions where ordered tags differ or one list ends early."""
+    pairs = zip_longest(tags(order(cars)), expected)
+    return [i for i, (actual, wanted) in enumerate(pairs) if actual != wanted]

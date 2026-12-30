@@ -1,0 +1,55 @@
+--- observer.py
++++ reviewed-observer.py
+@@ -14,2 +14,2 @@
+-from factory_cli import progress, runs
+-from factory_cli.common import Context, FactoryError, _set_up_above, above, state_home
++from factory_cli import runs
++from factory_cli.common import FactoryError
+@@ -38 +38 @@
+-    if not result or not all(result.values()):
++    if not result or not any(result.values()):
+@@ -55 +55,2 @@
+-        if not criterion.strip() or run["ticket"] != ticket:
++        notes = read("progress", ticket)
++        if not criterion.strip() or run["ticket"] != ticket or notes["ticket"] != ticket:
+@@ -57,3 +58,2 @@
+-        home = _set_up_above(project) or above(project)[-1]
+-        ctx = Context(project=home, plugin_root=ROOT/"plugins/factory", home=state_home(home))
+-        notes = progress.observations(ctx, run)
++        if "observations_unreadable" in notes["signals"]:
++            return None
+@@ -64,6 +64,3 @@
+-        relevant = {
+-            digest([n["outcome"], n["evidence"], n["change"]])
+-            for n in notes
+-            if n["criterion"].strip().casefold() == criterion.strip().casefold()
+-            and n["outcome"] in ("observed", "refuted")
+-        }
++        latest = notes["latest"]
++        if latest and latest["criterion"].strip().casefold() != criterion.strip().casefold():
++            latest = None
+@@ -75,2 +72,2 @@
+-                    content=content, history=run["history"], notes=sorted(relevant))
+-    except (FactoryError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
++                    content=content, history=run["history"], notes=latest)
++    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+@@ -98 +95 @@
+-            decisions[("resume", len(decisions))] = detail["answer"]
++            decisions["resume"] = detail["answer"]
+@@ -100,4 +97 @@
+-            if detail.get("from") == "integrate" and "evidence" not in detail:
+-                pairs = {(detail["check"],detail["verdict"])}
+-            else:
+-                pairs = {(row["check"], row["result"]) for row in detail["evidence"]}
++            pairs = {(row["check"], row["result"]) for row in detail["evidence"]}
+@@ -118,2 +111,0 @@
+-        if any(e["event"] in {"claimed","released","taken_over"} for e in new[len(old):]):
+-            return unknown
+@@ -126,4 +118,3 @@
+-        if set(after["notes"] or []) - set(before["notes"] or []):
+-            changes.append("reported_investigation")
+-        elif set(before["notes"] or []) - set(after["notes"] or []):
+-            return unknown
++        if after["notes"] and before["notes"] != after["notes"]:
++            if after["notes"]["outcome"] in ("refuted","observed"):
++                changes.append("reported_investigation")

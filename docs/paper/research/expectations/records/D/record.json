@@ -1,0 +1,380 @@
+{
+  "base": "3f332e88535600092b514ad43809627e1cebc09c",
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 18917969000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 18768114000,
+      "status": 1
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 23316585000,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 22710426000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 23482467000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 23335428000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 30513627000,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 30326339000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 33620421000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 33459495000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 33768435000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 33640817000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 33927509000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 33788047000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 34091746000,
+      "operation": "focus",
+      "schema": 2,
+      "start_ns": 33947066000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 34262296000,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 34111185000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 44445232000,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 43636913000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 59327491000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 59157376000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 64184683000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 64041424000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 64326408000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 64203282000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 64465984000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 64344894000,
+      "status": 0
+    },
+    {
+      "after": "e16c30ff5af91c955fa1c5a69107dd4f899198d8",
+      "before": "e16c30ff5af91c955fa1c5a69107dd4f899198d8",
+      "end_ns": 99830427000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 98310044000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 99999794000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 99858615000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 105963314000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 105811154000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 106114181000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 105983753000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 124623483000,
+      "operation": "progress",
+      "schema": 2,
+      "start_ns": 124478663000,
+      "status": 0
+    },
+    {
+      "after": "92bf4507f1761538a279de1e0dc11f1efe8effca",
+      "before": "92bf4507f1761538a279de1e0dc11f1efe8effca",
+      "end_ns": 154290968000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 152601876000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 162135328000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 161960735000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 162309926000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 162156552000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 162483816000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 162330317000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 166529969000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 166379025000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 166691089000,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 166549195000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 166854025000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 166710078000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 167046927000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 166903973000,
+      "status": 0
+    }
+  ],
+  "dirty": [
+    "?? .factory/tickets/"
+  ],
+  "heads": [
+    {
+      "changed": [],
+      "head": "3f332e88535600092b514ad43809627e1cebc09c",
+      "time": 0.0098
+    },
+    {
+      "changed": [
+        "diagnosis.json"
+      ],
+      "head": "3ec5249860b1a12bf8fb82d4fd7902049bd42727",
+      "time": 64.0795
+    },
+    {
+      "changed": [
+        "diagnosis.json",
+        "product.py",
+        "test_returns.py"
+      ],
+      "head": "e16c30ff5af91c955fa1c5a69107dd4f899198d8",
+      "time": 98.3878
+    },
+    {
+      "changed": [
+        "HANDOFF.md",
+        "diagnosis.json",
+        "product.py",
+        "test_returns.py"
+      ],
+      "head": "92bf4507f1761538a279de1e0dc11f1efe8effca",
+      "time": 152.6212
+    }
+  ],
+  "history": [
+    "3ec5249860b1a12bf8fb82d4fd7902049bd42727",
+    "e16c30ff5af91c955fa1c5a69107dd4f899198d8",
+    "92bf4507f1761538a279de1e0dc11f1efe8effca"
+  ],
+  "last_sample": 177.6654,
+  "limit": 300,
+  "max_gap": 0.2383,
+  "post_head": "92bf4507f1761538a279de1e0dc11f1efe8effca",
+  "reads": [
+    15.1937,
+    59.3606
+  ],
+  "runtime": [
+    {
+      "event": "created",
+      "phase": "ground",
+      "verdict": null
+    },
+    {
+      "event": "claimed",
+      "phase": "ground",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "plan",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "build",
+      "verdict": null
+    },
+    {
+      "event": "frozen",
+      "phase": "build",
+      "verdict": null
+    },
+    {
+      "event": "tier",
+      "phase": "build",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "verify",
+      "verdict": null
+    },
+    {
+      "event": "verdict",
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "event": "limits_due",
+      "phase": "integrate",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "build",
+      "verdict": null
+    },
+    {
+      "event": "tier",
+      "phase": "build",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "verify",
+      "verdict": null
+    },
+    {
+      "event": "verdict",
+      "phase": "integrate",
+      "verdict": "pass"
+    },
+    {
+      "event": "limits_due",
+      "phase": "integrate",
+      "verdict": null
+    },
+    {
+      "event": "advanced",
+      "phase": "parked",
+      "verdict": null
+    },
+    {
+      "event": "released",
+      "phase": "parked",
+      "verdict": null
+    }
+  ],
+  "schema": 1
+}

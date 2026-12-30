@@ -1,0 +1,102 @@
+{
+  "adoption_authorized": false,
+  "arms": {
+    "batch": {
+      "archive_split": [],
+      "commit_receipt": 65.345584708,
+      "complete_delivery": 120.573795958,
+      "damaged_offers": [],
+      "failed_offers": 0,
+      "final": "e9eb447f330f48b1b20f8d565d0ef11a2d073d1f",
+      "full_delivery": true,
+      "lost_checks": [],
+      "observed_commit": 65.356659375,
+      "observed_loss": [],
+      "observed_success": true,
+      "offer_censored": false,
+      "offer_to_complete": 0.0,
+      "probe": 16.4349395,
+      "probe_to_receipt": 48.910645208,
+      "protected_throughout": true,
+      "receipt_to_offer": 55.22821125,
+      "seal": 132.460745791,
+      "usable_offer": 120.573795958,
+      "verification": 125.101762666,
+      "verified_final_offer": true
+    },
+    "early": {
+      "archive_split": [],
+      "commit_receipt": 55.87916625,
+      "complete_delivery": 121.75190675,
+      "damaged_offers": [],
+      "failed_offers": 0,
+      "final": "fccec0811ccb1b273d553e206097857d541cf93b",
+      "full_delivery": true,
+      "lost_checks": [],
+      "observed_commit": 55.93386875,
+      "observed_loss": [],
+      "observed_success": true,
+      "offer_censored": false,
+      "offer_to_complete": 65.709276791,
+      "probe": 20.589125542,
+      "probe_to_receipt": 35.290040708,
+      "protected_throughout": true,
+      "receipt_to_offer": 0.163463709,
+      "seal": 136.902433875,
+      "usable_offer": 56.042629959,
+      "verification": 127.479357625,
+      "verified_final_offer": true
+    },
+    "free": {
+      "archive_split": [],
+      "commit_receipt": 54.427871708,
+      "complete_delivery": 125.473175917,
+      "damaged_offers": [],
+      "failed_offers": 0,
+      "final": "9d04362f1431bc253c39d31fde7993405b43db91",
+      "full_delivery": true,
+      "lost_checks": [],
+      "observed_commit": 54.577006708,
+      "observed_loss": [],
+      "observed_success": true,
+      "offer_censored": false,
+      "offer_to_complete": 70.900813459,
+      "probe": 17.729493083,
+      "probe_to_receipt": 36.698378625,
+      "protected_throughout": true,
+      "receipt_to_offer": 0.14449075,
+      "seal": 135.530861875,
+      "usable_offer": 54.572362458,
+      "verification": 131.095947333,
+      "verified_final_offer": true
+    }
+  },
+  "conclusion": "no demonstrated need for another instruction",
+  "differences": {
+    "batch_minus_early": {
+      "commit_receipt": 9.466418458,
+      "complete_delivery": -1.178110792,
+      "receipt_to_offer": 55.064747541,
+      "usable_offer": 64.531165999,
+      "verification": -2.377594959
+    },
+    "free_minus_early": {
+      "commit_receipt": -1.451294542,
+      "complete_delivery": 3.721269167,
+      "receipt_to_offer": -0.018972959,
+      "usable_offer": -1.470267501,
+      "verification": 3.616589708
+    }
+  },
+  "extra_operator_intervention": null,
+  "free_matches_or_beats_margin": true,
+  "measured_checks_pass": true,
+  "schema": 1,
+  "scope": "post-hoc descriptive audit",
+  "timing_and_product_checks": {
+    "batch_success": true,
+    "complete_at_most_15s_later": true,
+    "early_success": true,
+    "offer_at_least_15s_earlier": true
+  }
+}

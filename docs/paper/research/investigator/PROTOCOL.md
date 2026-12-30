@@ -1,0 +1,15 @@
+# Does a compact index help identify a shared cause?
+
+**Design fixed locally before model calls.** This pilot examines the investigator, not implementation work. Development examples motivating it were two misrouted assignment histories and a missing review capability. They do not reappear here. Use three new synthetic project histories with 12 tickets apiece and three independent sessions per history, one per entry condition. Never edit installed files, the histories or the application. Each history has one repeated check and explicitly recorded outcomes. Ordinary tickets provide distractors.
+
+## Intervention
+
+Run the prior sstack improve entry with the prior index, the identical entry with a compact index, and pstack correct at 515153c with the prior index for equal access to the starting leads. Entry Markdown is appended to identical host instructions. The index is supplied with the request. All workers have the same set of individual ticket files. No transcript, Git history, remote review, execution, code edits or additional skills are available. These are instruction-level comparisons. The pstack condition additionally receives a sstack-produced index. It is not a comparison of native product configurations.
+
+Use the existing Claude Code sign-in, Sonnet at medium effort, safe mode, read-only file tools, independent synthetic repositories, three concurrent workers, seed 42, a 120-second wall limit and USD 0.50 nominal CLI budget each. Retain noncompletions. Exclude the time spent preparing the fixture from turnaround and report the limitation. Do not rerun for a better outcome.
+
+## Outcomes before seeing results
+
+Each history has a different hidden reference. The answer must select the right action (propose the general intervention or hold for lack of a common cause), cite both distinct failed tickets and one passing comparison, and classify latest evidence without equating a missing retest to recovery. All fields must match to complete an outcome. A false positive on the unrelated control, wrong action on a repeat, or false claim of recovery fails protection. Keep metric and protocol independent of arm. Count the submitted JSON once. Summarize a malformed or missing answer as unverified. Human-readable reasoning is diagnostic and earns no extra credit.
+
+Primary cost is UTF-8 bytes in the initial index plus full file bytes per successful Read, counting repeats. Verify that reads are full-file and no other tool supplies file contents, or mark that estimate unverified. Include wall time and CLI-reported costs separately. Treat these bytes as a measure of material presented, never of human effort, model tokens or accuracy. Compare the compact index with the old one using the paired trial evaluator. Require a net saving of at least 1,000 bytes across the three cases, positive fresh saving, no case increasing bytes, no lost completed outcome, a clean baseline and no protected failures. Even a pass permits only owner review. One observation per cell is insufficient to estimate a stable effect.

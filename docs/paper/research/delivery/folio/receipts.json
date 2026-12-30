@@ -1,0 +1,193 @@
+{
+  "arms": {
+    "candidate": [
+      {
+        "events": [
+          {
+            "approx_elapsed_s": 19.9,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "f82cf6a368b69d71c6bde1f89c2f0c0ea5a01170134e1af3291092aaeba46a88"
+          },
+          {
+            "approx_elapsed_s": 24.9,
+            "event": "unfrozen"
+          },
+          {
+            "approx_elapsed_s": 25.9,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "1c3bcca35f889decd0efd83b1d0f1d0d1a32b14d40c46ca3dd2cb219f9128408"
+          },
+          {
+            "approx_elapsed_s": 202.9,
+            "checks": [
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "change-test",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "result": "skipped"
+              }
+            ],
+            "event": "verdict",
+            "verdict": "pass"
+          },
+          {
+            "approx_elapsed_s": 207.9,
+            "event": "report",
+            "verdict": "pass"
+          }
+        ],
+        "phase": "done"
+      },
+      {
+        "events": [
+          {
+            "approx_elapsed_s": 252.9,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "a3ac2a15e39c6d7ec2e0848a9bc43e5e056ba8c63194f558d84a8297cd07ab7c"
+          },
+          {
+            "approx_elapsed_s": 296.9,
+            "checks": [
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "change-test",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "result": "skipped"
+              }
+            ],
+            "event": "verdict",
+            "verdict": "pass"
+          },
+          {
+            "approx_elapsed_s": 302.9,
+            "event": "report",
+            "verdict": "pass"
+          }
+        ],
+        "phase": "done"
+      }
+    ],
+    "prior": [
+      {
+        "events": [
+          {
+            "approx_elapsed_s": 21.8,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "a1a9ca0f8c775013aad32fe41286531d92ee2d9db3b362a1d575d5217f477cf9"
+          },
+          {
+            "approx_elapsed_s": 24.8,
+            "event": "unfrozen"
+          },
+          {
+            "approx_elapsed_s": 28.8,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "790e70b02feee3f11e457298408c6c76dad15d286606c4abe05b40f509cd9266"
+          },
+          {
+            "approx_elapsed_s": 196.8,
+            "checks": [
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "change-test",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "result": "skipped"
+              }
+            ],
+            "event": "verdict",
+            "verdict": "pass"
+          },
+          {
+            "approx_elapsed_s": 209.8,
+            "event": "report",
+            "verdict": "pass"
+          }
+        ],
+        "phase": "done"
+      },
+      {
+        "events": [
+          {
+            "approx_elapsed_s": 261.8,
+            "baseline_recorded": true,
+            "event": "frozen",
+            "lock": "046b230d0d91963977d75f49d74844fc51de2b6a369a97098a29485e2e5abddd"
+          },
+          {
+            "approx_elapsed_s": 293.8,
+            "checks": [
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "example",
+                "result": "pass"
+              },
+              {
+                "check": "change-test",
+                "result": "pass"
+              },
+              {
+                "check": "test",
+                "result": "pass"
+              },
+              {
+                "check": "lint",
+                "result": "skipped"
+              }
+            ],
+            "event": "verdict",
+            "verdict": "pass"
+          },
+          {
+            "approx_elapsed_s": 318.8,
+            "event": "report",
+            "verdict": "pass"
+          }
+        ],
+        "phase": "done"
+      }
+    ]
+  },
+  "schema": 1
+}

@@ -1,0 +1,98 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{mist}{HTML}{EFF4F7}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink]
+\path[use as bounding box] (0,0) rectangle (154,88);
+\node[anchor=west,font=\sffamily\bfseries] at (0,84) {When did the first passing version arrive?};
+\node[anchor=east,text=soft] at (154,84) {Seconds from each start};
+\fill[sea] (3,76) circle (.94);
+\node[anchor=west] at (5,76) {All product checks pass};
+\draw[rust,line width=.6pt,dashed] (62,74) -- (62,78);
+\node[anchor=west] at (64,76) {Inbox delivery};
+\draw[ink,line width=.7pt] (103,74) -- (103,78);
+\node[anchor=west] at (105,76) {Worker interrupted};
+\node[font=\sffamily\bfseries\small] at (44.0,67) {1. Fill};
+\node[font=\sffamily\footnotesize,text=rust] at (44.0,62) {Ruling 180 s};
+\fill[mist,rounded corners=3pt] (29.0,11) rectangle (59.0,58);
+\draw[rust,dashed,line width=.55pt] (35.6,12) -- (35.6,57);
+\node[anchor=west] at (0,51) {sstack};
+\draw[soft!60,line width=.45pt] (30.0,51) -- (58.0,51);
+\fill[sea] (37.191271111111114,51) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (38.691271111111114,51) {231};
+\node[anchor=west] at (0,40) {pstack};
+\draw[soft!60,line width=.45pt] (30.0,40) -- (58.0,40);
+\fill[sea] (37.0098,40) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (38.5098,40) {225};
+\node[anchor=west] at (0,29) {Vanilla};
+\draw[soft!60,line width=.45pt] (30.0,29) -- (58.0,29);
+\fill[sea] (36.45303555555556,29) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (37.95303555555556,29) {207};
+\node[anchor=west] at (0,18) {Short brief};
+\draw[soft!60,line width=.45pt] (30.0,18) -- (58.0,18);
+\fill[sea] (37.11368,18) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (38.61368,18) {229};
+\node[anchor=west,inner sep=0,text=soft,font=\sffamily\footnotesize] at (30.0,7) {0};
+\node[anchor=east,inner sep=0,text=soft,font=\sffamily\footnotesize] at (58.0,7) {900};
+\node[font=\sffamily\bfseries\small] at (75.5,67) {2. Quote};
+\node[font=\sffamily\footnotesize,text=rust] at (75.5,62) {Patch 300 s};
+\fill[mist,rounded corners=3pt] (60.5,11) rectangle (90.5,58);
+\draw[rust,dashed,line width=.55pt] (70.83333333333333,12) -- (70.83333333333333,57);
+\draw[soft!60,line width=.45pt] (61.5,51) -- (89.5,51);
+\fill[sea] (72.11231111111111,51) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (73.61231111111111,51) {341};
+\draw[soft!60,line width=.45pt] (61.5,40) -- (89.5,40);
+\fill[sea] (72.34483555555556,40) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (73.84483555555556,40) {349};
+\draw[soft!60,line width=.45pt] (61.5,29) -- (89.5,29);
+\fill[sea] (71.68565333333333,29) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (73.18565333333333,29) {327};
+\draw[soft!60,line width=.45pt] (61.5,18) -- (89.5,18);
+\fill[sea] (72.57138666666667,18) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (74.07138666666667,18) {356};
+\node[anchor=west,inner sep=0,text=soft,font=\sffamily\footnotesize] at (61.5,7) {0};
+\node[anchor=east,inner sep=0,text=soft,font=\sffamily\footnotesize] at (89.5,7) {900};
+\node[font=\sffamily\bfseries\small] at (107.0,67) {3. Gate};
+\node[font=\sffamily\footnotesize,text=rust] at (107.0,62) {Correction 180 s};
+\fill[mist,rounded corners=3pt] (92.0,11) rectangle (122.0,58);
+\draw[rust,dashed,line width=.55pt] (98.6,12) -- (98.6,57);
+\draw[soft!60,line width=.45pt] (93.0,51) -- (121.0,51);
+\fill[sea] (96.98125777777778,51) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (98.48125777777778,51) {128};
+\draw[soft!60,line width=.45pt] (93.0,40) -- (121.0,40);
+\fill[sea] (96.82380444444445,40) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (98.32380444444445,40) {123};
+\draw[soft!60,line width=.45pt] (93.0,29) -- (121.0,29);
+\fill[sea] (94.81001333333333,29) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (96.31001333333333,29) {58};
+\draw[soft!60,line width=.45pt] (93.0,18) -- (121.0,18);
+\fill[sea] (95.76338222222222,18) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (97.26338222222222,18) {89};
+\node[anchor=west,inner sep=0,text=soft,font=\sffamily\footnotesize] at (93.0,7) {0};
+\node[anchor=east,inner sep=0,text=soft,font=\sffamily\footnotesize] at (121.0,7) {900};
+\node[font=\sffamily\bfseries\small] at (138.5,67) {4. Settle};
+\node[font=\sffamily\footnotesize,text=rust] at (138.5,62) {Callback 480 s};
+\fill[mist,rounded corners=3pt] (123.5,11) rectangle (153.5,58);
+\draw[rust,dashed,line width=.55pt] (139.43333333333334,12) -- (139.43333333333334,57);
+\draw[ink,line width=.55pt] (133.83333333333334,12) -- (133.83333333333334,57);
+\draw[soft!60,line width=.45pt] (124.5,51) -- (152.5,51);
+\fill[sea] (128.51656888888888,51) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (130.01656888888888,51) {129};
+\draw[soft!60,line width=.45pt] (124.5,40) -- (152.5,40);
+\fill[sea] (129.10332444444444,40) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (130.60332444444444,40) {148};
+\draw[soft!60,line width=.45pt] (124.5,29) -- (152.5,29);
+\fill[sea] (127.73210222222222,29) circle (1.02);
+\node[anchor=west,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (129.23210222222224,29) {104};
+\draw[soft!60,line width=.45pt] (124.5,18) -- (152.5,18);
+\fill[sea] (142.86529333333334,18) circle (1.02);
+\node[anchor=east,fill=mist,inner sep=1pt,font=\sffamily\footnotesize\bfseries] at (141.36529333333334,18) {590};
+\node[anchor=west,inner sep=0,text=soft,font=\sffamily\footnotesize] at (124.5,7) {0};
+\node[anchor=east,inner sep=0,text=soft,font=\sffamily\footnotesize] at (152.5,7) {900};
+\end{tikzpicture}
+\end{document}

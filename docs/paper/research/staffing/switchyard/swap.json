@@ -1,0 +1,203 @@
+{
+  "failure": {
+    "comparison": {
+      "linked": {
+        "both_correct": true,
+        "identical_action": false,
+        "identical_result": false
+      },
+      "ticket": {
+        "both_correct": false,
+        "identical_action": true,
+        "identical_result": true
+      }
+    },
+    "completion": {
+      "exit": 1,
+      "job": "probe",
+      "kind": "job",
+      "ticket": "desk"
+    },
+    "variants": {
+      "other": {
+        "after": "pending",
+        "before": "pending",
+        "links": {
+          "complete": true,
+          "other": [
+            "shared",
+            "probe"
+          ],
+          "watch": [
+            "shared"
+          ]
+        },
+        "outputs": {
+          "linked": {
+            "correct": true,
+            "result": {
+              "changes": [],
+              "schema": 1,
+              "signal": "no_new_evidence"
+            },
+            "suggested": "keep"
+          },
+          "ticket": {
+            "correct": false,
+            "result": {
+              "changes": [
+                "reported_job_result",
+                "pending_jobs"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          }
+        },
+        "required": "keep"
+      },
+      "watch": {
+        "after": "failed",
+        "before": "pending",
+        "links": {
+          "complete": true,
+          "other": [
+            "shared"
+          ],
+          "watch": [
+            "shared",
+            "probe"
+          ]
+        },
+        "outputs": {
+          "linked": {
+            "correct": true,
+            "result": {
+              "changes": [
+                "reported_job_result"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          },
+          "ticket": {
+            "correct": true,
+            "result": {
+              "changes": [
+                "reported_job_result",
+                "pending_jobs"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          }
+        },
+        "required": "check"
+      }
+    }
+  },
+  "schema": 1,
+  "success": {
+    "comparison": {
+      "linked": {
+        "both_correct": true,
+        "identical_action": false,
+        "identical_result": false
+      },
+      "ticket": {
+        "both_correct": false,
+        "identical_action": true,
+        "identical_result": true
+      }
+    },
+    "completion": {
+      "exit": 0,
+      "job": "probe",
+      "kind": "job",
+      "ticket": "desk"
+    },
+    "variants": {
+      "other": {
+        "after": "pending",
+        "before": "pending",
+        "links": {
+          "complete": true,
+          "other": [
+            "shared",
+            "probe"
+          ],
+          "watch": [
+            "shared"
+          ]
+        },
+        "outputs": {
+          "linked": {
+            "correct": true,
+            "result": {
+              "changes": [],
+              "schema": 1,
+              "signal": "no_new_evidence"
+            },
+            "suggested": "keep"
+          },
+          "ticket": {
+            "correct": false,
+            "result": {
+              "changes": [
+                "reported_job_result",
+                "pending_jobs"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          }
+        },
+        "required": "keep"
+      },
+      "watch": {
+        "after": "pending",
+        "before": "pending",
+        "links": {
+          "complete": true,
+          "other": [
+            "shared"
+          ],
+          "watch": [
+            "shared",
+            "probe"
+          ]
+        },
+        "outputs": {
+          "linked": {
+            "correct": true,
+            "result": {
+              "changes": [
+                "reported_job_result"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          },
+          "ticket": {
+            "correct": true,
+            "result": {
+              "changes": [
+                "reported_job_result",
+                "pending_jobs"
+              ],
+              "schema": 1,
+              "signal": "reported_job_result"
+            },
+            "suggested": "check"
+          }
+        },
+        "required": "check"
+      }
+    }
+  }
+}

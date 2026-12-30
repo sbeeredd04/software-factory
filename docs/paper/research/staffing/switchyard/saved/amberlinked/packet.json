@@ -1,0 +1,417 @@
+{
+  "cards": [
+    {
+      "event": {
+        "kind": "idle"
+      },
+      "step": 1,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "a1",
+        "kind": "job",
+        "ticket": "spare"
+      },
+      "step": 2,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "b1",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 3,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "shared",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 4,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "shared",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 5,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "a1",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 6,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "shared",
+            "a1"
+          ]
+        }
+      },
+      "step": 7,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "criterion": "other",
+        "kind": "note",
+        "text": "Export missed a row."
+      },
+      "step": 8,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "criterion": "watch",
+        "kind": "note",
+        "text": "Preview is stale."
+      },
+      "step": 9,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a2",
+            "shared"
+          ]
+        }
+      },
+      "step": 10,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a3",
+            "shared"
+          ]
+        }
+      },
+      "step": 11,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "a2",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 12,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "a3",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 13,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "content": "v2",
+        "kind": "source"
+      },
+      "step": 14,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "b1",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 15,
+      "suggestion": "keep"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": false,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a3",
+            "shared"
+          ]
+        }
+      },
+      "step": 16,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a3",
+            "shared"
+          ]
+        }
+      },
+      "step": 17,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "remote",
+            "shared"
+          ]
+        }
+      },
+      "step": 18,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": []
+        }
+      },
+      "step": 19,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a4",
+            "shared"
+          ]
+        }
+      },
+      "step": 20,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "a4",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 21,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 1,
+        "job": "a4",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 22,
+      "suggestion": "hold"
+    },
+    {
+      "event": {
+        "kind": "links",
+        "links": {
+          "complete": true,
+          "other": [
+            "b1",
+            "shared"
+          ],
+          "watch": [
+            "a5",
+            "shared"
+          ]
+        }
+      },
+      "step": 23,
+      "suggestion": "check"
+    },
+    {
+      "event": {
+        "exit": 0,
+        "job": "a5",
+        "kind": "job",
+        "ticket": "desk"
+      },
+      "step": 24,
+      "suggestion": "check"
+    }
+  ],
+  "initial": {
+    "content": "v1",
+    "history": [
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "a1",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "shared",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "b1",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "a2",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "a3",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "a4",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "a5",
+          "state": "started"
+        },
+        "event": "job"
+      },
+      {
+        "detail": {
+          "exit_code": null,
+          "job": "archive",
+          "state": "started"
+        },
+        "event": "job"
+      }
+    ],
+    "links": {
+      "complete": true,
+      "other": [
+        "b1",
+        "shared"
+      ],
+      "watch": [
+        "a1",
+        "shared"
+      ]
+    },
+    "notes": [],
+    "scope": "release",
+    "session": "shift",
+    "ticket": "desk"
+  },
+  "schema": 1,
+  "status": [
+    "pending",
+    "pending",
+    "pending",
+    "pending",
+    "pending",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "pending",
+    "pending",
+    "pending",
+    "failed",
+    "failed",
+    "failed",
+    "unknown",
+    "failed",
+    "unknown",
+    "unknown",
+    "pending",
+    "passed",
+    "unknown",
+    "pending",
+    "passed"
+  ]
+}

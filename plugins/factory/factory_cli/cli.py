@@ -8,18 +8,45 @@ python_version answer instead of an ImportError (the areas need 3.11 for tomllib
 from __future__ import annotations
 
 import argparse
+import errno
 import importlib
 import sys
 
 from factory_cli.common import (
-    MIN_PYTHON, Context, FactoryError, dumps, plugin_root, python_version, resolve_project, state_home,
+    MIN_PYTHON, Context, FactoryError, dumps, is_text, plugin_root, python_version, resolve_project, state_home,
 )
 
-AREA_NAMES = (
-    "project", "config", "setup", "modules", "intent", "tickets", "runs", "next", "tier",
-    "guard", "context", "begin", "verify_run", "regress", "seal", "land", "stop", "features",
-)
-_INTERNAL = (OSError, KeyError, TypeError, ValueError)
+# Top-level commands in help order. Only these modules may be selected by argv.
+COMMAND_AREAS = {
+    "status": "project", "config": "config",
+    "setup": "setup", "doctor": "setup", "repair": "setup", "uninstall": "setup",
+    "module": "modules", "intent": "intent", "ticket": "tickets", "verify-lock": "tickets",
+    "freeze": "freeze_check", "run": "runs", "next": "next", "tier": "tier",
+    "guard": "guard", "context-size": "context", "begin": "begin", "verify": "verify_run",
+    "regress": "regress", "seal": "seal", "land": "land", "stop": "stop", "fuel": "fuel",
+    "checkpoint": "resume", "remote": "remote", "pr": "pr_tend", "feature": "features",
+    "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
+    "finding": "findings", "review": "review", "ask": "ask", "authority": "authority",
+    "queue": "queue", "preflight": "preflight", "assume": "assume", "assumed": "assume",
+    "strike": "strike", "retire": "retire", "autopilot": "autopilot", "improve": "improve",
+    "focus": "focus", "distinguish": "distinguish", "assignment": "assignment",
+    "progress": "progress", "recovery": "recovery",
+}
+AREA_NAMES = tuple(dict.fromkeys(COMMAND_AREAS.values()))
+
+
+def _areas(argv: list[str]) -> tuple[str, ...]:
+    """Narrow registration for a plain command, optionally after --project DIR or --project=DIR.
+    Root help, unknown commands and unusual prefixes need the complete parser. Argparse always
+    parses the original argument list, including the project option.
+    """
+    if len(argv) >= 2 and argv[0] == "--project" and not argv[1].startswith("-"):
+        argv = argv[2:]
+    elif argv and argv[0].startswith("--project="):
+        argv = argv[1:]
+    if argv and argv[0] in COMMAND_AREAS:
+        return (COMMAND_AREAS[argv[0]],)
+    return AREA_NAMES
 
 
 class _Parser(argparse.ArgumentParser):
@@ -28,13 +55,25 @@ class _Parser(argparse.ArgumentParser):
         raise SystemExit(2)
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(areas: tuple[str, ...] = AREA_NAMES) -> argparse.ArgumentParser:
     parser = _Parser(prog="factory", description="Software Factory kernel CLI")
-    parser.add_argument("--project", help="project root (default: CLAUDE_PROJECT_DIR or git top level)")
+    parser.add_argument("--project", help="project root (default: the set-up project the current folder lies in, else the git top level)")
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
-    for name in AREA_NAMES:
+    for name in areas:
         importlib.import_module(f"factory_cli.{name}").register(sub)
+    _accept_session(parser)
     return parser
+
+
+def _accept_session(parser: argparse.ArgumentParser) -> None:
+    """Give every leaf command a --session it ignores when it has none of its own: agents pass their
+    session id to every factory call, and an unrecognized argument would refuse a command that needs none."""
+    nested = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
+    for action in nested:
+        for child in dict.fromkeys(action.choices.values()):
+            _accept_session(child)
+    if not nested and "--session" not in parser._option_string_actions:
+        parser.add_argument("--session", dest="ignored_session", help=argparse.SUPPRESS)
 
 
 def _command(argv: list[str]) -> str | None:
@@ -82,7 +121,11 @@ def main(argv: list[str]) -> int:
         if gated[1] is not None:
             sys.stdout.write(dumps(gated[1]))
         return gated[0]
-    parser = build_parser()
+    place = next((place for place, word in enumerate(argv, 1) if not is_text(word)), None)
+    if place is not None:  # before any command runs, so nothing is half written
+        sys.stdout.write(dumps({"error": {"code": "invalid_text", "message": f"argument {place} must be UTF-8 text"}}))
+        return 1
+    parser = build_parser(_areas(argv))
     args = parser.parse_args(argv)
     handler = getattr(args, "func", None)
     if handler is None:
@@ -91,12 +134,13 @@ def main(argv: list[str]) -> int:
         project = resolve_project(args.project)
         ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project))
         result = handler(args, ctx)
+        answer = "" if result is None else dumps(result)
     except FactoryError as exc:
         sys.stdout.write(dumps({"error": {"code": exc.code, "message": exc.message}}))
         return 1
-    except _INTERNAL as exc:
-        sys.stdout.write(dumps({"error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}}))
+    except Exception as exc:  # never a traceback (AD-4)
+        code = "disk_full" if isinstance(exc, OSError) and exc.errno == errno.ENOSPC else "internal"
+        sys.stdout.write(dumps({"error": {"code": code, "message": f"{type(exc).__name__}: {exc}"}}))
         return 1
-    if result is not None:
-        sys.stdout.write(dumps(result))
+    sys.stdout.write(answer)
     return 0

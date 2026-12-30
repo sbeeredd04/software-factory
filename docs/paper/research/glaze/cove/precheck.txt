@@ -1,0 +1,4 @@
+reef [{'overlap': 'reconcile', 'merge': 'inherit', 'badges': 'inherit', 'manifest': 'inherit'}]
+quay [{'overlap': 'inherit', 'merge': 'reconcile', 'badges': 'inherit', 'manifest': 'inherit'}]
+dune [{'overlap': 'inherit', 'merge': 'inherit', 'badges': 'reconcile', 'manifest': 'reconcile'}]
+all predictions and permissions consistent 32973542

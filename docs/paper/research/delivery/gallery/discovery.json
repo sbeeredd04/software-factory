@@ -1,0 +1,83 @@
+{
+  "observations": [
+    {
+      "after": {
+        "available": [],
+        "claims_available": false,
+        "invalid": [
+          "gallery"
+        ],
+        "mentions_check": true
+      },
+      "before": {
+        "available": [
+          "gallery"
+        ],
+        "claims_available": true,
+        "invalid": null,
+        "mentions_check": true
+      },
+      "revision": "73777c707436b5178c64686e11e5a52d4e6810f2",
+      "snapshot": "e711fa408127bf9949328a8b85e88053c29f67141bf047d1d14a66a967ef7405"
+    },
+    {
+      "after": {
+        "available": [],
+        "claims_available": false,
+        "invalid": [],
+        "mentions_check": false
+      },
+      "before": {
+        "available": [],
+        "claims_available": false,
+        "invalid": null,
+        "mentions_check": false
+      },
+      "revision": "97e58851709bdc62cc563a281702a8d599320b89",
+      "snapshot": "761fc84e9f5cbc061bb6574d1348968d771e86db134b308f6113fc9dc01117d3"
+    },
+    {
+      "after": {
+        "available": [
+          "gallery"
+        ],
+        "claims_available": false,
+        "invalid": [],
+        "mentions_check": true
+      },
+      "before": {
+        "available": [
+          "gallery"
+        ],
+        "claims_available": true,
+        "invalid": null,
+        "mentions_check": true
+      },
+      "revision": "35c8ab7ae625d969e4e445f71117dd628406ef56",
+      "snapshot": "f81210b9611be86ca848a460866aac8ac14f67f5d55679beb474996901b2266b"
+    },
+    {
+      "after": {
+        "available": [
+          "gallery"
+        ],
+        "claims_available": false,
+        "invalid": [],
+        "mentions_check": true
+      },
+      "before": {
+        "available": [
+          "gallery"
+        ],
+        "claims_available": true,
+        "invalid": null,
+        "mentions_check": true
+      },
+      "revision": "396d9d3ea6b6d36335648726b3b7484bdb84c9ed",
+      "snapshot": "13391f127340c389adf29ed736169ef613e3b9f58d0ce2da57283cb1061d9303"
+    }
+  ],
+  "prior": "88cf26a638669d4c5a14b8a73c551519d9d587ec9c9a495da08da9a981803838",
+  "repaired": "48a87a6f104a61e39e66937b92b297554b1d5a858d17dde190eb7293bfa1e35e",
+  "schema": 1
+}

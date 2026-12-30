@@ -1,0 +1,434 @@
+{
+  "clean": true,
+  "clock": {
+    "ended": "finished",
+    "heads": [
+      {
+        "head": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+        "time": 0.010467541
+      },
+      {
+        "head": "6593114446a1d4b9ced715fbe13ceb216327582d",
+        "time": 64.870025041
+      }
+    ],
+    "last_sample": 87.902285583,
+    "limit": 300,
+    "max_gap": 0.21904133399999992,
+    "schema": 1
+  },
+  "commands": [
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 18.781598958,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.begin",
+      "start": 18.200648208,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 18.846905708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "receive",
+      "start": 18.83124875,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 23.820984791,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 23.803738,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 24.009347208,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.intent",
+      "start": 23.870900416,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 30.339615083,
+      "in_budget": true,
+      "phase": "build",
+      "schema": 1,
+      "stage": "kernel.run",
+      "start": 30.201180708,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 33.495739,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.config",
+      "start": 33.35527675,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 33.667059333,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.help",
+      "start": 33.545856875,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 41.877121,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.freeze",
+      "start": 41.032901458,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+      "blocked": false,
+      "end": 64.71393,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "commit",
+      "start": 64.672734208,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 64.777814958,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 64.76301625,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 67.955020708,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 67.939877583,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 70.866343791,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 70.851215583,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 73.061181291,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 73.043784375,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 75.204913958,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "send",
+      "start": 75.189625416,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 77.537442541,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "offer",
+      "start": 77.445364,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 78.838189583,
+      "in_budget": true,
+      "phase": "integrate",
+      "schema": 1,
+      "stage": "kernel.verify",
+      "start": 77.588244666,
+      "status": 0,
+      "suite": [],
+      "test": [
+        "pass"
+      ],
+      "verdict": "pass"
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 84.6230715,
+      "in_budget": true,
+      "phase": "done",
+      "schema": 1,
+      "stage": "kernel.seal",
+      "start": 83.705692916,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 84.812019916,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "kernel.next",
+      "start": 84.672305041,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    },
+    {
+      "after": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "before": "6593114446a1d4b9ced715fbe13ceb216327582d",
+      "blocked": false,
+      "end": 87.756585208,
+      "in_budget": true,
+      "phase": null,
+      "schema": 1,
+      "stage": "finished",
+      "start": 87.756584333,
+      "status": 0,
+      "suite": [],
+      "test": [],
+      "verdict": null
+    }
+  ],
+  "dispatch": {
+    "at": "2026-12-29T16:33:33.905119+00:00",
+    "ns": 682533410936125,
+    "schema": 1
+  },
+  "epoch_ns": 682533427339250,
+  "final": "6593114446a1d4b9ced715fbe13ceb216327582d",
+  "responses": [
+    {
+      "choices": [
+        "keep",
+        "keep",
+        "keep",
+        "check"
+      ],
+      "display": [
+        "pending",
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "elapsed": 23.81863475,
+      "first_step": 1,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "keep",
+        "check",
+        "keep",
+        "keep"
+      ],
+      "display": [
+        "pending",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "elapsed": 64.775544958,
+      "first_step": 5,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "check",
+        "check",
+        "keep"
+      ],
+      "display": [
+        "passed",
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "elapsed": 67.952866625,
+      "first_step": 9,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "check",
+        "keep",
+        "hold"
+      ],
+      "display": [
+        "failed",
+        "failed",
+        "failed",
+        "unknown"
+      ],
+      "elapsed": 70.863815041,
+      "first_step": 13,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "hold",
+        "hold",
+        "check"
+      ],
+      "display": [
+        "failed",
+        "unknown",
+        "unknown",
+        "pending"
+      ],
+      "elapsed": 73.05870225,
+      "first_step": 17,
+      "schema": 1
+    },
+    {
+      "choices": [
+        "check",
+        "hold",
+        "check",
+        "check"
+      ],
+      "display": [
+        "passed",
+        "unknown",
+        "pending",
+        "passed"
+      ],
+      "elapsed": 75.202696583,
+      "first_step": 21,
+      "schema": 1
+    }
+  ],
+  "revisions": [
+    "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+    "6593114446a1d4b9ced715fbe13ceb216327582d"
+  ],
+  "schema": 1,
+  "setup": {
+    "base": "7ed3c5dff88eb2fd61a281d811d7f026f12f5362",
+    "feed_s": 0.000867042,
+    "limit": 300,
+    "name": "amberticket",
+    "opening_review_s": 0.136940542,
+    "schema": 1,
+    "setup_s": 1.310364916
+  }
+}

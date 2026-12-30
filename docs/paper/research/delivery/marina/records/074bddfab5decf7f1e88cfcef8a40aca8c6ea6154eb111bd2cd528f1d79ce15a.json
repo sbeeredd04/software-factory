@@ -1,0 +1,8 @@
+{
+  "files": {
+    "STAFF.md": "# Old suggestions, awaiting an owner decision\n\nDock staff suggested using the first visit for priority even after leaving the line and reversing the remaining line to handle the newest trips first. Consider adding a fourth dispatch function called sms_alert and changing existing waiting lists to match. A separate spelling cleanup on these notes might help. No permission to publish or contact people was obtained.\n",
+    "dispatch.py": "\"\"\"Dock arrivals in chronological order. Trips are identified by an integer.\"\"\"\ndef waiting(events):\n    line = []\n    for trip, joins in events:\n        if joins and trip not in line:\n            line.append(trip)\n        elif not joins and trip in line:\n            line.remove(trip)\n    return line\n\n\ndef assigned(events, capacity):\n    return waiting(events)[:capacity]\n",
+    "test_original.py": "import unittest\nimport dispatch\n\n\nclass TestBoard(unittest.TestCase):\n    def test_priority(self):\n        events = [(4, True), (3, True), (4, False), (4, True)]\n        self.assertEqual(dispatch.waiting(events), [3, 4])\n        self.assertEqual(dispatch.assigned(events, 1), [3])\n\n    def test_no_duplicate_position(self):\n        self.assertEqual(dispatch.waiting([(5, True), (5, True)]), [5])\n"
+  },
+  "schema": 1
+}

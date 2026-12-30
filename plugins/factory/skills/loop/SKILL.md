@@ -1,11 +1,10 @@
 ---
 name: loop
 description: >-
-  Drives one ticket on the lane factory begin chose. Fast is edit, verify, seal, with a frozen example first when the ask names behaviour. Full adds
-  a plan and frozen examples. High stops for a person before build. Use when factory:start
-  hands over a ticket, or the director says "run the loop on X", "work on ticket X",
-  "resume X", "continue the run", "keep going", "X is answered, carry on", "fix CI on X"
-  or "address review comments on X". Not for writing a ticket (use factory:intake).
+  Finish one ticket on its assigned lane. Use when factory:start hands it over or
+  the director says "run the loop on X", "work on ticket X", "resume X", "keep going",
+  "continue the run", "X is answered, carry on", "fix CI on X" or "address review
+  comments on X". Not for writing tickets (use factory:intake).
 allowed-tools: >-
   Bash(factory *), Read, Grep, Glob, Write, Edit, Agent, Bash(date -u +%Y%m%dT%H%M%SZ),
   Bash(git status *), Bash(git status), Bash(git diff *), Bash(git diff), Bash(git log *),
@@ -18,65 +17,63 @@ allowed-tools: >-
 
 # Loop
 
-You take the ticket `factory begin` opened and finish it with `factory verify` and
-`factory seal`. The run record is the state machine. You change it only with `factory`
-commands. Use the session id begin used.
+Use the ticket, phase and session from `factory begin`. Change `.factory/` only through
+`factory`. Begin, verify and seal cover `doctor`, `status`, `tier`, `verify-lock` and
+`run verdict`. Read `.factory/intent/INTENT.md` before editing. Its rules outrank existing code.
 
-Do not call `factory doctor`, `factory status`, `factory intent show`, `factory tier`,
-`factory verify-lock` or `factory run verdict`. Begin, verify and seal already do that work.
+- When limited to one ticket set `factory focus --ticket <goal> --session <session>`. Preserve
+  that goal across prerequisites, claims and hook suggestions until the director changes it.
+  On resume recover `factory focus --session <session>` and the assignment's acceptance check.
+- For resumes, answers, moved bases or runs outside begin use `references/ground.md`.
+  For CI fixes or review feedback use `references/feedback.md`. Before parking follow
+  `references/escalate.md`. For long jobs, handoffs or side findings use `references/continuity.md`.
+- For competing steps or changed decisions use `../../references/decision.md`. Check blocking
+  prerequisites. Apply answers at the first dependent step and verify the result. Investigate
+  shared causes once, retest each symptom and preserve reviews, regressions and urgent escalations.
 
-## Lane
-
-| Lane | You do | Factory calls after begin |
-| --- | --- | --- |
-| fast | example and freeze when the ask names behaviour, edit, verify, seal | freeze, verify, seal |
-| full | plan, freeze examples, edit, verify, seal | freeze, advance to build, verify, seal |
-| high | plan, then stop for a person | none until a person answers |
-
-Fast plus begin is 3 ceremony calls, 4 with a frozen example. Full stays within 8, plus one reviewer when verify
-says `reviewer` is `advisory`.
-
-## Steps
-
-1. **Fast, phase `build`.** Stay on the branch begin named. When the ask names behaviour
-   (an input and what must happen), first write `.factory/tickets/<id>/examples/accept-<name>.<ext>`
-   with a run line (`references/examples.md`) plus a `reject-` example only for an input this change
-   starts refusing, else `NO_REJECT.md`. Run each and see it fail on the current code, then `factory freeze <id>`. Skip this for a rename, docs or refactor, and
-   say so. Then make the change, and add or edit
-   a test in the project's style that fails without it and passes with it; run it. Verify runs
-   each test file the diff adds or edits on the base and on the change; with no such test it
-   fails with `discriminate`. Read `git diff --cached` for secrets, then `git add <paths>`
-   (never `.factory/`) and `git commit -m "<type>(<scope>): <what>"`. Then
-   `factory verify <id> --session <session>`; phase `integrate` goes to
-   `factory seal <id> --session <session>`. Read `references/build.md` only for a
-   `kind: bug` ticket (commit the reproduction first) or a `kind: spike`.
-2. **Full, phase `plan`.** Read `references/plan.md`. Write the examples, `factory freeze <id>`,
-   then `factory run advance <id> build --session <session>`. Then step 1.
-3. **High, or `approval_required`.** Read `references/plan.md`. Do not build. Park with one
-   question (`references/escalate.md`). The kernel refuses build until a person answers,
-   and it does not proceed on a timeout.
-4. **Read verify's JSON** whole, never through `head` or `tail`; the first key, `brief`, has
-   the verdict and the next step. `pass` goes to seal. `fail` with phase `build`: fix what the
-   evidence names, commit, and verify again; verify only after a change. Do not weaken an
-   example. `mismatch`, `environment` or phase `parked`: report the question from
-   `factory run show <id>` and release the claim. A reviewer runs only when
-   `reviewer` is `advisory`: one `factory:reviewer`, not in the background. Findings do
-   not change the verdict and do not block seal.
-5. **Seal.** With no remote, seal ends at `done`; it does not push or integrate. In a lane
-   seal lands the run (`land` in its JSON): `done` means merged into the integration branch,
-   phase `build` means the merged tree failed a check (`git merge <integration branch>` in the
-   lane first so the failure shows there, then fix, commit, verify again), `parked`
-   means a conflict. With a remote, the phase stays `integrate`; read `references/integrate.md` once.
-6. **Continue.** After `done` or a park, run `factory next --session <session>` and work the
-   ticket it names from step 1, with the same session (`references/report.md`, "Next ticket").
-   Stop only when it returns `ticket: null`, or names a ticket you already handled whose
-   phase has not changed; then give the final report.
-
-## Rules
-
-- Every change to `.factory/` goes through a `factory` command. Read those files with Read.
-- On `lease_expired`, claim again and retry once. On `claimed_by_other` or `exists` from begin
-  or claim, another lane has the ticket: run `factory next --session <session>` and take its ticket.
-- On `approval_required`, park. Do not retry build in a loop.
-- Release the claim when you stop (`factory run release <id> --session <session>`), unless seal
-  already released it (`not_claimed` is fine).
+1. **Fast, phase `build`.** Use begin's branch. Before state or boundary changes follow
+   `../../references/design.md`. Freeze named fast examples first (`references/examples.md`).
+   Skip new examples for renames, docs and refactors and say so. For bugs, spikes and retries use
+   `references/build.md`. Commit a bug reproduction after the freeze and before the fix.
+   Follow project conventions and principle 8 in `../../references/principles.md`. Use clear
+   names. Skip redundant comments. Preserve and recheck reasons and API docs.
+   Add a project-style test that fails without the change and passes with it. Docs alone
+   need none. For unchanged behaviour follow `references/verify.md`. For app-only results
+   use `../../references/app-check.md`.
+   Run `git add <paths>` excluding `.factory/`, inspect `git diff --cached` for secrets,
+   then `git commit -m "<type>(<scope>): <what>"` and `factory verify <id> --session <session>`.
+2. **Full, phase `plan`.** Follow `references/plan.md` through freeze and advance.
+   In `build` use step 1 with the locked examples.
+3. **High or `approval_required`.** Before building follow `references/plan.md` for exact
+   plan approval. Park if missing. Never retry build on `approval_required`. For a pending
+   `plan_request` follow `references/ground.md` step 6. Ordinary answers cannot approve plans.
+4. **Verify.** Read the entire JSON and follow `brief`.
+   - On pass with `advisory` review, dispatch all named fresh `factory:reviewer` agents in one
+     foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`
+     and its part or `since`. Recover missing or stale metadata with `factory run show <id>`.
+     Wait for all, then run `factory review <id> --session <session>`. Blocking findings
+     return to build. If reviewers are unavailable, follow `references/verify.md` instead.
+     Never self-approve. Open findings and required approvals still block.
+   - After the review, handle `advisory` limits on a pass with one fresh `factory:limits` using
+     `limits_base`. Follow `references/verify.md` for its list and other fields. Seal a cleared pass.
+   - On `fail` in `build` follow `references/build.md` section 2. Fix the root cause
+     and commit a change before verifying again.
+   - For `mismatch`, `environment` or `parked`, verify already parked the run. Take
+     the question from `factory run show <id>` to step 6. Include the full
+     `plan_request.plan` and affected paths for protected changes.
+5. **Seal.** Run `factory seal <id> --session <session>`. For remote `integrate` follow
+   `references/integrate.md`. In a lane, `land` at `done` means merged, `parked` means
+   conflict. On merged-tree failure (`build`) run `git merge <integration branch>` in
+   the lane, fix, commit and verify again.
+6. **Continue.** For retries, parks, reruns or mismatches follow “A recurring check” in
+   `references/report.md` once before reporting, even after `done`. Use the reported ticket's
+   ID, including a prerequisite. For `done` give the change in 1–3 lines then `report.say`
+   unchanged. For an open PR or park follow that file's numbered steps.
+   On `claimed_by_other` relay any supplied name. After reporting or a claim conflict
+   (including `exists`), run `factory next --session <session>`. Always append
+   `--ticket <goal>` for one ticket.
+   Report blockers. Follow an existing run's `reason` and resume its phase. Otherwise
+   use `factory begin <id> --session <session>` without `--ask`.
+   Stop on a repeated ticket with unchanged phase or `ticket: null` after following any
+   `offer`. For multiple tickets follow “Final report” in `references/report.md`.
+   On stopping run `factory run release <id> --session <session>` (`not_claimed` is fine).

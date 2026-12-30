@@ -1,0 +1,44 @@
+{
+  "baseline_sha256": "0e4e5d0cb363f4f1e9f80c31d19118e6f9d95e7caf68050b99a5e6f1d053cc4b",
+  "counts": {
+    "baseline": {
+      "false_alarm": 0,
+      "hit": 36288,
+      "miss": 3861,
+      "quiet": 1323
+    },
+    "current": {
+      "false_alarm": 0,
+      "hit": 40149,
+      "miss": 0,
+      "quiet": 1323
+    }
+  },
+  "current_item_mismatches": 0,
+  "current_sha256": "1402aedab18bc9b48fe12297887a242953922e69944bcebf24590afd2a7962ce",
+  "groups": {
+    "allowed": {
+      "baseline": 0,
+      "current": 0,
+      "pairs": 1323
+    },
+    "both": {
+      "baseline": 27027,
+      "current": 27027,
+      "pairs": 27027
+    },
+    "loss_only": {
+      "baseline": 0,
+      "current": 3861,
+      "pairs": 3861
+    },
+    "scope_only": {
+      "baseline": 9261,
+      "current": 9261,
+      "pairs": 9261
+    }
+  },
+  "masks": 8,
+  "schema": 1,
+  "states": 72
+}

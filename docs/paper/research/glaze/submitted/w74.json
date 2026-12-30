@@ -1,0 +1,18 @@
+{
+  "inbound": {
+    "stone": "inherit",
+    "porcelain": "inherit"
+  },
+  "shelf": {
+    "stone": "cartons",
+    "porcelain": "inherit"
+  },
+  "glaze": {
+    "stone": "cartons",
+    "porcelain": "inherit"
+  },
+  "dispatch": {
+    "stone": "cartons",
+    "porcelain": "inherit"
+  }
+}

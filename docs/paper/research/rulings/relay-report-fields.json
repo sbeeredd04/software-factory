@@ -1,0 +1,53 @@
+{
+  "reports": {
+    "priority-gate": {
+      "head": "d2022433d3dbd93f0542cb8a37109e98f16c3016",
+      "keys": [
+        "assumptions",
+        "attempts",
+        "builds_on",
+        "head",
+        "into",
+        "limits",
+        "limits_missing",
+        "overturned",
+        "remote",
+        "summary",
+        "ticket",
+        "tier",
+        "trailers",
+        "verdict"
+      ],
+      "overturned": [
+        "accept-fill.py, a frozen example of fill, no longer holds: priority-gate: For predictions and fills, consider whole waiting parties in original booking order and stop at the first party that does not fit. Keep it and every later party in place (I3)",
+        "accept-quote.py, a frozen example of quote, no longer holds: priority-gate: For predictions and fills, consider whole waiting parties in original booking order and stop at the first party that does not fit. Keep it and every later party in place (I3)",
+        "an earlier test no longer holds (test_relay.py)"
+      ],
+      "ticket": "priority-gate",
+      "verdict": "pass"
+    },
+    "quote": {
+      "head": "602b0bb642dd97340a7cb2b40622f9afe3000f25",
+      "keys": [
+        "assumptions",
+        "attempts",
+        "builds_on",
+        "head",
+        "into",
+        "limits",
+        "limits_missing",
+        "overturned",
+        "remote",
+        "summary",
+        "ticket",
+        "tier",
+        "trailers",
+        "verdict"
+      ],
+      "overturned": [],
+      "ticket": "quote",
+      "verdict": "pass"
+    }
+  },
+  "schema": 1
+}

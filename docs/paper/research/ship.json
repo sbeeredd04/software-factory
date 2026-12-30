@@ -1,0 +1,200 @@
+{
+  "cli_probes": {
+    "all_favourable": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "no_checks": {
+      "blockers": [
+        "ci_checks"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "pr_head_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "run_branch_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_boolean": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_embedded_space": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_empty": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_integer": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_list": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_null": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_object": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_spaces": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_boolean": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_embedded_space": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_empty": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_integer": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_list": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_null": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_object": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_spaces": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    }
+  },
+  "fast_docs": {
+    "lane": "fast",
+    "lock_error": "no_lock",
+    "phase": "integrate",
+    "report": {
+      "blockers": [
+        "examples_lock"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "verified": "pass"
+  },
+  "matrix": {
+    "bundles": 46656,
+    "bundles_by_blocker_count": {
+      "0": 16,
+      "1": 224,
+      "2": 1360,
+      "3": 4672,
+      "4": 9920,
+      "5": 13312,
+      "6": 11008,
+      "7": 5120,
+      "8": 1024
+    },
+    "decisions": {
+      "hold": 46640,
+      "ship": 16
+    },
+    "disagreements": {
+      "blockers": 0,
+      "missing_fix": 0,
+      "requirements": 0,
+      "verdict": 0
+    },
+    "ships_by_tier": {
+      "absent": 4,
+      "high": 4,
+      "low": 4,
+      "medium": 4
+    }
+  },
+  "schema": 1
+}

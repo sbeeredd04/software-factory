@@ -1,0 +1,22 @@
+{
+  "commits": [
+    {
+      "ns": 51830725375,
+      "snapshot": "c641bf7a86945d14a2039613a20727ab4414d858ebcaaf996050b0e14a9f26b0"
+    },
+    {
+      "ns": 91097429459,
+      "snapshot": "df60b62c9170658a3597e037fe75cffa80963b93b11ac49961dd8caf8e62c063"
+    },
+    {
+      "ns": 144790252250,
+      "snapshot": "c02842e49540efc702553c87d92b1ee6e7a560abda263e00913f18b8ac34c37b"
+    },
+    {
+      "ns": 185336810500,
+      "snapshot": "8a4fa1731a6398f57957ed08aa4bfd9cdd52f286eb309cacd4bb6b0a2e76ce19"
+    }
+  ],
+  "max_gap_ns": 257801375,
+  "schema": 1
+}

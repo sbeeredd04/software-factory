@@ -1,0 +1,92 @@
+{
+  "cases": {
+    "invalid_folder": {
+      "checks": {
+        "independent": true,
+        "initial": true,
+        "invalid": true,
+        "skip": false,
+        "start": false,
+        "unrelated": false
+      },
+      "focused": {
+        "code": 1,
+        "error": "invalid_queue_dir",
+        "ticket": null
+      },
+      "free": {
+        "code": 1,
+        "error": "invalid_queue_dir",
+        "ticket": null
+      },
+      "passed": false,
+      "start": {
+        "code": 1,
+        "error": "no_commit",
+        "new": false,
+        "old": true,
+        "ticket": null
+      }
+    },
+    "restored": {
+      "checks": {
+        "available": true,
+        "corrected": true,
+        "independent": true,
+        "initial": true,
+        "reverted": true,
+        "skip": false,
+        "start": true,
+        "unrelated": false
+      },
+      "focused": {
+        "code": 0,
+        "error": null,
+        "ticket": "cards"
+      },
+      "free": {
+        "code": 0,
+        "error": null,
+        "ticket": "cards"
+      },
+      "passed": false,
+      "start": {
+        "code": 0,
+        "error": null,
+        "new": true,
+        "old": false,
+        "ticket": "cards"
+      }
+    },
+    "stale": {
+      "checks": {
+        "corrected": true,
+        "independent": true,
+        "initial": true,
+        "reverted": true,
+        "skip": false,
+        "start": false,
+        "unrelated": false
+      },
+      "focused": {
+        "code": 0,
+        "error": null,
+        "ticket": "cards"
+      },
+      "free": {
+        "code": 0,
+        "error": null,
+        "ticket": "cards"
+      },
+      "passed": false,
+      "start": {
+        "code": 0,
+        "error": null,
+        "new": false,
+        "old": true,
+        "ticket": "cards"
+      }
+    }
+  },
+  "schema": 1
+}

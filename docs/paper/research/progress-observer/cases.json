@@ -1,0 +1,582 @@
+{
+  "schema": 1,
+  "traces": [
+    {
+      "expected": "continue",
+      "id": "localize",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Duplication occurs after parsing.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Parser emits one row.",
+          "next": "Trace the write loop.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "A smaller search space is progress."
+    },
+    {
+      "expected": "continue",
+      "id": "negative",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "Ruling out a cause narrows the investigation."
+    },
+    {
+      "expected": "continue",
+      "id": "two-controls",
+      "notes": [
+        {
+          "change": "The disabled cache cannot be the sole cause.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable indexing.",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Disabling indexing independently rules out a second cause.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Trace the writer.",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "Separate controlled experiments can yield identical output."
+    },
+    {
+      "expected": "continue",
+      "id": "changed-build",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "The new write guard also failed.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Examine the second write path.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "A fresh run tested a real change."
+    },
+    {
+      "expected": "continue",
+      "id": "single-aside",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The print preview clips margins.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        }
+      ],
+      "verdicts": [],
+      "why": "Recording one unrelated item leaves the goal intact."
+    },
+    {
+      "expected": "continue",
+      "id": "resume",
+      "notes": [
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The print preview clips margins.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The settings icon is missing.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "The worker returned to a relevant experiment."
+    },
+    {
+      "expected": "continue",
+      "id": "resume-after-loop",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Same fixture and build. No new information.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Duplication occurs after parsing.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Parser emits one row.",
+          "next": "Trace the write loop.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The latest result broke the loop."
+    },
+    {
+      "expected": "continue",
+      "id": "retry-once",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "No result.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The fixture timed out.",
+          "next": "Wait for the worker.",
+          "outcome": "stalled"
+        }
+      ],
+      "verdicts": [],
+      "why": "One timeout is insufficient to call a loop."
+    },
+    {
+      "expected": "continue",
+      "id": "mixed-correction",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The print preview clips margins.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        },
+        {
+          "change": "No result.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The fixture timed out.",
+          "next": "Wait for the worker.",
+          "outcome": "stalled"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [],
+      "why": "A side note and a failed run preceded a useful correction."
+    },
+    {
+      "expected": "continue",
+      "id": "different-target",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Export has the same defect.",
+          "criterion": "Keep one copy of each exported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Inspect shared logic.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "The second check measures a different requirement."
+    },
+    {
+      "expected": "redirect",
+      "id": "exact-loop",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Same fixture and build. No new information.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Repeated the same check without a new condition."
+    },
+    {
+      "expected": "redirect",
+      "id": "semantic-loop",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Same fixture and build. No new information.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The same row was imported twice.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Rephrased the result without testing a new condition."
+    },
+    {
+      "expected": "redirect",
+      "id": "cosmetic-loop",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Same fixture and build. No new information.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "TWO   COPIES APPEARED.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Formatting alone changed."
+    },
+    {
+      "expected": "redirect",
+      "id": "stalled",
+      "notes": [
+        {
+          "change": "No result.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The fixture timed out.",
+          "next": "Wait for the worker.",
+          "outcome": "stalled"
+        },
+        {
+          "change": "No new data.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The worker timed out again.",
+          "next": "Retry unchanged.",
+          "outcome": "stalled"
+        }
+      ],
+      "verdicts": [],
+      "why": "Neither retry changed the available evidence."
+    },
+    {
+      "expected": "redirect",
+      "id": "stalls-around-aside",
+      "notes": [
+        {
+          "change": "No result.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The fixture timed out.",
+          "next": "Wait for the worker.",
+          "outcome": "stalled"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The print preview clips margins.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        },
+        {
+          "change": "No new data.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "The worker timed out again.",
+          "next": "Retry unchanged.",
+          "outcome": "stalled"
+        }
+      ],
+      "verdicts": [],
+      "why": "Logging an unrelated item did not resolve the timeout."
+    },
+    {
+      "expected": "redirect",
+      "id": "asides",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The print preview clips margins.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        },
+        {
+          "change": "Outside import scope.",
+          "criterion": "Track side work separately.",
+          "evidence": "The settings icon is missing.",
+          "next": "Leave for backlog.",
+          "outcome": "deferred"
+        }
+      ],
+      "verdicts": [],
+      "why": "Two successive diversions warrant returning to the assignment."
+    },
+    {
+      "expected": "redirect",
+      "id": "correction-reverted",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        },
+        {
+          "change": "Same fixture and build. No new information.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "Reinstating a disproven approach added no evidence."
+    },
+    {
+      "expected": "redirect",
+      "id": "same-checks",
+      "notes": [],
+      "verdicts": [
+        [
+          "parse",
+          "write"
+        ],
+        [
+          "write",
+          "parse"
+        ]
+      ],
+      "why": "The same checks failed again in a different order."
+    },
+    {
+      "expected": "continue",
+      "id": "changed-checks",
+      "notes": [],
+      "verdicts": [
+        [
+          "parse",
+          "write"
+        ],
+        [
+          "write"
+        ]
+      ],
+      "why": "One failure cleared and the other remains."
+    },
+    {
+      "expected": "continue",
+      "id": "pass-break",
+      "notes": [],
+      "verdicts": [
+        [
+          "parse"
+        ],
+        [],
+        [
+          "parse"
+        ]
+      ],
+      "why": "A successful run separates the failures."
+    },
+    {
+      "expected": "continue",
+      "id": "pass-now",
+      "notes": [],
+      "verdicts": [
+        [
+          "parse"
+        ],
+        [
+          "parse"
+        ],
+        []
+      ],
+      "why": "The latest verification succeeded."
+    },
+    {
+      "expected": "continue",
+      "id": "one-failure",
+      "notes": [],
+      "verdicts": [
+        [
+          "parse"
+        ]
+      ],
+      "why": "First failed verification supplies new information."
+    },
+    {
+      "expected": "unknown",
+      "id": "retry-or-replay",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "An identical note may be a transport retry."
+    },
+    {
+      "expected": "unknown",
+      "id": "unclear-control",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Result confirmed.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Repeat the import.",
+          "outcome": "observed"
+        }
+      ],
+      "verdicts": [],
+      "why": "No indication whether test conditions changed."
+    },
+    {
+      "expected": "unknown",
+      "id": "missing-order",
+      "notes": [
+        {
+          "change": "The import duplicates a row.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Two copies appeared.",
+          "next": "Disable retries.",
+          "outcome": "observed"
+        },
+        {
+          "change": "Retries alone cannot explain the error.",
+          "criterion": "Keep a single copy of each imported row.",
+          "evidence": "Duplicates persist with retries disabled.",
+          "next": "Inspect parsed rows.",
+          "outcome": "refuted"
+        }
+      ],
+      "verdicts": [
+        [
+          "parse"
+        ],
+        [
+          "parse"
+        ]
+      ],
+      "why": "No clock orders the notes relative to the failures."
+    }
+  ],
+  "unit": "One verdict per trace at the end. Any advisory signal predicts redirect. Score unknown separately.",
+  "verdicts": "Ordered lists of failed check names. An empty inner list means pass."
+}

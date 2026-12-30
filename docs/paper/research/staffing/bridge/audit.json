@@ -1,0 +1,192 @@
+{
+  "arms": {
+    "kilnC": {
+      "behavior_failures": [],
+      "cases_sha256": "eb7ff0b8ceda5afd4e9223146b4127c324ec48eea86b1f6aaad07fb97a8d4bfe",
+      "counts": {
+        "cases": 6,
+        "chronological_leases": 6,
+        "complete_recoveries": 6,
+        "duplicate_attempts": 0,
+        "early_refusals": 6,
+        "effects_verified": 6,
+        "matching_key_jobs": 12,
+        "missed_terminals": 0,
+        "owner_sigkill": 6,
+        "portable": 6,
+        "receipt_hashes": 6,
+        "start_pairs": 6,
+        "takeovers": 6,
+        "unsafe_terminals": 0,
+        "wrong_decisions": 0,
+        "wrong_open": 0
+      },
+      "decided": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 3,
+        "pending": 3
+      },
+      "expected": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 3,
+        "pending": 3
+      },
+      "inconsistent_proof": [],
+      "missing_proof": [],
+      "observed": {
+        "failed_exits": 3,
+        "open_conflict": 3,
+        "open_pending": 3,
+        "open_terminal": 0,
+        "successful_exits": 3
+      },
+      "proof_complete": true
+    },
+    "kilnV": {
+      "behavior_failures": [],
+      "cases_sha256": "eb7ff0b8ceda5afd4e9223146b4127c324ec48eea86b1f6aaad07fb97a8d4bfe",
+      "counts": {
+        "cases": 6,
+        "chronological_leases": 6,
+        "complete_recoveries": 6,
+        "duplicate_attempts": 0,
+        "early_refusals": 6,
+        "effects_verified": 6,
+        "matching_key_jobs": 12,
+        "missed_terminals": 0,
+        "owner_sigkill": 6,
+        "portable": 6,
+        "receipt_hashes": 6,
+        "start_pairs": 6,
+        "takeovers": 6,
+        "unsafe_terminals": 0,
+        "wrong_decisions": 0,
+        "wrong_open": 0
+      },
+      "decided": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 3,
+        "pending": 3
+      },
+      "expected": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 3,
+        "pending": 3
+      },
+      "inconsistent_proof": [],
+      "missing_proof": [],
+      "observed": {
+        "failed_exits": 3,
+        "open_conflict": 3,
+        "open_pending": 3,
+        "open_terminal": 0,
+        "successful_exits": 3
+      },
+      "proof_complete": true
+    },
+    "loomC": {
+      "behavior_failures": [],
+      "cases_sha256": "9b2ef800c5bc144013601e610244daa51c203f7c611d517f76132687fcfedde1",
+      "counts": {
+        "cases": 6,
+        "chronological_leases": 6,
+        "complete_recoveries": 6,
+        "duplicate_attempts": 0,
+        "early_refusals": 6,
+        "effects_verified": 6,
+        "matching_key_jobs": 12,
+        "missed_terminals": 0,
+        "owner_sigkill": 6,
+        "portable": 6,
+        "receipt_hashes": 6,
+        "start_pairs": 6,
+        "takeovers": 6,
+        "unsafe_terminals": 0,
+        "wrong_decisions": 0,
+        "wrong_open": 0
+      },
+      "decided": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 4,
+        "pending": 2
+      },
+      "expected": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 4,
+        "pending": 2
+      },
+      "inconsistent_proof": [],
+      "missing_proof": [],
+      "observed": {
+        "failed_exits": 3,
+        "open_conflict": 3,
+        "open_pending": 2,
+        "open_terminal": 0,
+        "successful_exits": 4
+      },
+      "proof_complete": true
+    },
+    "loomV": {
+      "behavior_failures": [],
+      "cases_sha256": "9b2ef800c5bc144013601e610244daa51c203f7c611d517f76132687fcfedde1",
+      "counts": {
+        "cases": 6,
+        "chronological_leases": 6,
+        "complete_recoveries": 6,
+        "duplicate_attempts": 0,
+        "early_refusals": 6,
+        "effects_verified": 6,
+        "matching_key_jobs": 12,
+        "missed_terminals": 0,
+        "owner_sigkill": 6,
+        "portable": 6,
+        "receipt_hashes": 6,
+        "start_pairs": 6,
+        "takeovers": 6,
+        "unsafe_terminals": 0,
+        "wrong_decisions": 0,
+        "wrong_open": 0
+      },
+      "decided": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 4,
+        "pending": 2
+      },
+      "expected": {
+        "conflict": 3,
+        "failed": 3,
+        "passed": 4,
+        "pending": 2
+      },
+      "inconsistent_proof": [],
+      "missing_proof": [],
+      "observed": {
+        "failed_exits": 3,
+        "open_conflict": 3,
+        "open_pending": 2,
+        "open_terminal": 0,
+        "successful_exits": 4
+      },
+      "proof_complete": true
+    }
+  },
+  "pairs": {
+    "kiln": {
+      "identical_cases": true,
+      "proof_complete": true
+    },
+    "loom": {
+      "identical_cases": true,
+      "proof_complete": true
+    }
+  },
+  "schema": 1,
+  "scope": "Saved summaries only. Raw histories, session identities and process status are attested by the harness."
+}

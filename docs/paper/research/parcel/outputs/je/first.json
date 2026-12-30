@@ -1,0 +1,6 @@
+{
+  "app/__init__.py": "\"\"\"Label reconciliation at shift close.\"\"\"\n\nfrom .accounts import balance, detail\nfrom .register import read_register\n\n\ndef route(labels):\n    register = read_register(labels)\n    return {\n        \"bill\": {key: balance(group) for key, group in register.items()},\n        \"rows\": detail(register),\n    }\n",
+  "app/accounts.py": "def balance(group):\n    return sum(entry.grams for entry in group)\n\n\ndef detail(register):\n    lines = []\n    for code, group in register.items():\n        for entry in group:\n            lines.append((code, entry.grams))\n    return sorted(lines)\n",
+  "app/receipts.py": "\"\"\"Receipt headers printed separately from reconciliation.\"\"\"\n\n\ndef heading(reference):\n    \"\"\"Limit the complete header to 12 characters.\"\"\"\n    return \"Ref \" + reference[:12]\n",
+  "app/register.py": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Entry:\n    position: int\n    grams: int\n\n\ndef read_register(labels):\n    register = {}\n    for position, (code, grams, voided) in enumerate(labels):\n        if voided:\n            continue\n        register.setdefault(code, []).append(Entry(position, grams))\n    return register\n"
+}

@@ -1,0 +1,52 @@
+{
+  "evidence": [
+    {
+      "check": "verify-lock",
+      "detail": "no examples.lock",
+      "result": "skipped"
+    },
+    {
+      "check": "change-test",
+      "detail": "base exit 1; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "change-test",
+      "detail": "base exit 1; change exit 0",
+      "result": "pass"
+    },
+    {
+      "check": "test",
+      "detail": ".................................... [100%]",
+      "result": "pass"
+    },
+    {
+      "check": "lint",
+      "detail": "no command is configured",
+      "result": "skipped"
+    },
+    {
+      "check": "finding 1",
+      "detail": "After an interrupted import needs a decision, a current target that depends on it and a ready sibling yields no next tic: . [100%] 1 passed in 2.00s",
+      "result": "pass"
+    },
+    {
+      "check": "finding 2",
+      "detail": "When one prerequisite has interrupted intake, next --ticket stops at the valid parent and hides its still-eligible sibli: . [100%] 1 passed in 3.03s",
+      "result": "pass"
+    },
+    {
+      "check": "finding 3",
+      "detail": "After an interruption publishing one prerequisite, focused next reports no work even though its sibling remains eligible: . [100%] 1 passed in 3.77s",
+      "result": "pass"
+    }
+  ],
+  "limits": "advisory",
+  "overturned": [],
+  "reasons": [
+    "355 lines changed in 5 files, more than tier.medium_lines 150"
+  ],
+  "reviewer": "advisory",
+  "tier": "medium",
+  "verdict": "pass"
+}

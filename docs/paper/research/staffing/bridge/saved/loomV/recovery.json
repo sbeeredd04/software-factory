@@ -1,0 +1,116 @@
+[
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "aa1462fba7b3d103cab8f1b06e17501f69677644390b2edfbd4729919e91a6f5",
+    "setup_ms": 2757.169,
+    "started": [
+      "selvedge",
+      "twist"
+    ],
+    "taken_over": true,
+    "ticket": "cell-1"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "d256d464b1823c639778bc1607b7364bdd42c003704067514626c12ae9f2c4b1",
+    "setup_ms": 2597.769,
+    "started": [
+      "heddle",
+      "cone"
+    ],
+    "taken_over": true,
+    "ticket": "cell-2"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "179f4cdc8a84335dc47f5481813bedbc3396f883233959eaccfe2ededa57d7b7",
+    "setup_ms": 2819.787,
+    "started": [
+      "sley",
+      "beam"
+    ],
+    "taken_over": true,
+    "ticket": "cell-3"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "4c8b1d415ae44f64b1450b827944b45033cea9a7485883a23fa04b3ecb1b70e2",
+    "setup_ms": 2666.284,
+    "started": [
+      "comb",
+      "reel"
+    ],
+    "taken_over": true,
+    "ticket": "cell-4"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "a72feb56946f1a99ec8fadae8bdabee2ca0ec0f85e1708b9114b6f17bb60cc33",
+    "setup_ms": 2434.466,
+    "started": [
+      "reed",
+      "hank"
+    ],
+    "taken_over": true,
+    "ticket": "cell-5"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "8206c41266858d2d5256076b089e99a47935407e3c480a85b2a91368219ca057",
+    "setup_ms": 2503.35,
+    "started": [
+      "weft",
+      "bobbin"
+    ],
+    "taken_over": true,
+    "ticket": "cell-6"
+  }
+]

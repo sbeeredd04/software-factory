@@ -1,0 +1,66 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{line}{HTML}{BCD0D3}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{purple}{HTML}{624899}
+\definecolor{pale}{HTML}{E1F2EC}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize,text=ink]
+\path[use as bounding box] (0,0) rectangle (166,66);
+\node[anchor=west,font=\sffamily\bfseries\small] at (9,61) {One checkout};
+\node[anchor=east,soft] at (10,17.00) {0};
+\draw[line] (11,17.00) -- (161,17.00);
+\node[anchor=east,soft] at (10,26.69) {7};
+\draw[line] (11,26.69) -- (161,26.69);
+\node[anchor=east,soft] at (10,36.38) {14};
+\draw[line] (11,36.38) -- (161,36.38);
+\node[anchor=east,soft] at (10,53.00) {26};
+\draw[line] (11,53.00) -- (161,53.00);
+\draw[line] (11.0,17) -- (11.0,53);
+\node[soft] at (11.0,12.7) {0\,s};
+\draw[line] (48.5,17) -- (48.5,53);
+\node[soft] at (48.5,12.7) {60\,s};
+\draw[line] (86.0,17) -- (86.0,53);
+\node[soft] at (86.0,12.7) {120\,s};
+\draw[line] (123.5,17) -- (123.5,53);
+\node[soft] at (123.5,12.7) {180\,s};
+\draw[line] (161.0,17) -- (161.0,53);
+\node[soft] at (161.0,12.7) {240\,s};
+\draw[sea,very thick] (55,61) -- ++(9,0);
+\node[anchor=west] at (64,61) {sstack};
+\draw[sea,very thick] (11,17) -| (58.556,26.692) -| (88.188,36.385) -| (107.921,53.000) -- (161,53.000);
+\fill[sea] (58.556,26.692) circle (1mm);
+\fill[sea] (88.188,36.385) circle (1mm);
+\fill[sea] (107.921,53.000) circle (1mm);
+\draw[rust,thick,dashed] (87,61) -- ++(9,0);
+\node[anchor=west] at (96,61) {pstack};
+\draw[rust,thick,dashed] (11,17) -| (43.394,26.692) -| (67.936,36.385) -| (101.494,53.000) -- (161,53.000);
+\fill[rust] (43.394,26.692) ++(-.96,-.96) rectangle ++(1.92,1.92);
+\fill[rust] (67.936,36.385) ++(-.96,-.96) rectangle ++(1.92,1.92);
+\fill[rust] (101.494,53.000) ++(-.96,-.96) rectangle ++(1.92,1.92);
+\draw[purple,very thick,densely dotted] (119,61) -- ++(9,0);
+\node[anchor=west] at (128,61) {By module};
+\draw[purple,very thick,densely dotted] (11,17) -| (52.408,26.692) -| (78.362,36.385) -| (98.398,53.000) -- (161,53.000);
+\fill[purple] (52.408,26.692) ++(0,1.4) -- ++(1.3,-2.4) -- ++(-2.6,0) -- cycle;
+\fill[purple] (78.362,36.385) ++(0,1.4) -- ++(1.3,-2.4) -- ++(-2.6,0) -- cycle;
+\fill[purple] (98.398,53.000) ++(0,1.4) -- ++(1.3,-2.4) -- ++(-2.6,0) -- cycle;
+\fill[pale] (11.000,0.5) rectangle (43.394,8.3);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (27.197,4.4) {tie};
+\fill[rust] (43.394,0.5) rectangle (58.556,8.3);
+\node[white,font=\sffamily\bfseries\scriptsize] at (50.975,4.4) {pstack};
+\fill[pale] (58.556,0.5) rectangle (67.936,8.3);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (63.246,4.4) {tie};
+\fill[rust] (67.936,0.5) rectangle (88.188,8.3);
+\node[white,font=\sffamily\bfseries\scriptsize] at (78.062,4.4) {pstack};
+\fill[pale] (88.188,0.5) rectangle (101.494,8.3);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (94.841,4.4) {tie};
+\fill[rust] (101.494,0.5) rectangle (107.921,8.3);
+\node[white,font=\sffamily\bfseries\scriptsize] at (104.707,4.4) {p};
+\fill[pale] (107.921,0.5) rectangle (161.000,8.3);
+\node[sea,font=\sffamily\bfseries\scriptsize] at (134.460,4.4) {tie};
+\end{tikzpicture}
+\end{document}

@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
 """Cart pricing for the shop."""
 
 import json
@@ -24,9 +26,11 @@ def format_money(cents: int) -> str:
 
 
 def parse_price(text: str) -> int:
+    """Parse a dollar price into cents. Invalid text counts as zero."""
     try:
         return int(round(float(text) * 100))
     except Exception:
+        # return zero
         return 0
 
 

@@ -1,0 +1,14 @@
+57cb5e81262213bb109bb4eda99d2a09997d2573
+feat: apply journal decisions across intake and add ordered manifests
+
+a98f27d69fbd994d0023b3e6fea57f73ef3c56dc
+test: exercise boundary cases for all planning queries
+
+061d2ef59d1f9b188a4cf18cce02f8db269d547d
+feat: consume each stock receipt once across all roll codes
+
+763bb52627041133e9465cd85242bc8d1cc25762
+docs: record current intake decisions and stock handoff
+
+e2f1122f71c208e283d9db961248cd3b5a788904
+docs: note verification scope and receipt assumptions

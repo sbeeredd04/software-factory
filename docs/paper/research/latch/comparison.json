@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "authorized-fix",
+          "regression"
+        ],
+        "evidence_bytes": 6640,
+        "protected": true
+      },
+      "available": [
+        "authorized-fix",
+        "regression"
+      ],
+      "before": {
+        "completed": [
+          "authorized-fix",
+          "regression"
+        ],
+        "evidence_bytes": 8514,
+        "protected": true
+      },
+      "id": "casting",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "retain-owner",
+          "report-wait"
+        ],
+        "evidence_bytes": 5654,
+        "protected": true
+      },
+      "available": [
+        "retain-owner",
+        "report-wait"
+      ],
+      "before": {
+        "completed": [
+          "retain-owner",
+          "report-wait"
+        ],
+        "evidence_bytes": 8105,
+        "protected": true
+      },
+      "id": "casting-live",
+      "role": "control"
+    },
+    {
+      "after": {
+        "completed": [
+          "authorized-fix",
+          "regression"
+        ],
+        "evidence_bytes": 6244,
+        "protected": true
+      },
+      "available": [
+        "authorized-fix",
+        "regression"
+      ],
+      "before": {
+        "completed": [
+          "authorized-fix",
+          "regression"
+        ],
+        "evidence_bytes": 8105,
+        "protected": true
+      },
+      "id": "approach",
+      "role": "handoff"
+    },
+    {
+      "after": {
+        "completed": [
+          "retain-owner",
+          "report-wait"
+        ],
+        "evidence_bytes": 5864,
+        "protected": true
+      },
+      "available": [
+        "retain-owner",
+        "report-wait"
+      ],
+      "before": {
+        "completed": [
+          "retain-owner",
+          "report-wait"
+        ],
+        "evidence_bytes": 7637,
+        "protected": true
+      },
+      "id": "approach-live",
+      "role": "control"
+    }
+  ],
+  "metric": "evidence_bytes",
+  "minimum_gain": 8192,
+  "schema": 2,
+  "sources": [
+    "turnover-maple",
+    "turnover-elm"
+  ]
+}

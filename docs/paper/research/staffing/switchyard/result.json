@@ -1,0 +1,4344 @@
+{
+  "decision": "reject",
+  "objections": [
+    "no total reduction in unnecessary checks",
+    "no reduction in Cedar"
+  ],
+  "projects": {
+    "amber": {
+      "link_work": {
+        "initial": 4,
+        "minus": 6,
+        "plus": 6,
+        "replacements": 9
+      },
+      "linked": {
+        "early": true,
+        "eligible": true,
+        "hints": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 7,
+            "correct": 14,
+            "count": 14,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        },
+        "overrides": [],
+        "product": {
+          "06bb43fd2182d1e90fe455d306f4c3159ccec83a": {
+            "baseline": true,
+            "close": true,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": true,
+            "exact_identity": true,
+            "exact_state": true,
+            "first_seen_order": true,
+            "mixed_histories": true,
+            "preserves_inputs": true,
+            "reopen": true,
+            "separate_lanes": true
+          },
+          "ad27c08df2933448f68cfa2a4561611cc5c19a6a": {
+            "baseline": true,
+            "close": false,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": false,
+            "exact_identity": true,
+            "exact_state": false,
+            "first_seen_order": false,
+            "mixed_histories": false,
+            "preserves_inputs": true,
+            "reopen": false,
+            "separate_lanes": false
+          }
+        },
+        "steps": [
+          {
+            "event": {
+              "kind": "idle"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 1,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a1",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 2,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "b1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 3,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "shared",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 4,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "shared",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 5,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 6,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "shared",
+                  "a1"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 7,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "criterion": "other",
+              "kind": "note",
+              "text": "Export missed a row."
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 8,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "criterion": "watch",
+              "kind": "note",
+              "text": "Preview is stale."
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_investigation",
+            "status": "passed",
+            "step": 9,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a2",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 10,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 11,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a2",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 12,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a3",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "failed",
+            "step": 13,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "content": "v2",
+              "kind": "source"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "failed",
+            "step": 14,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "b1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "failed",
+            "step": 15,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": false,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 16,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "failed",
+            "step": 17,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "remote",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 18,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": []
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 19,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a4",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 20,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a4",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 21,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a4",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 22,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a5",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 23,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a5",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 24,
+            "suggested": "check"
+          }
+        ],
+        "suite": 0,
+        "timing": {
+          "batches": [
+            24.771236209,
+            51.303928834,
+            53.883125459,
+            56.672851875,
+            59.28451975,
+            61.853985292
+          ],
+          "first_correct": 51.237341292,
+          "offer": 65.310388875,
+          "returned": 72.989782875,
+          "seal": 70.217220375,
+          "verify": 66.571670084
+        },
+        "workers": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 7,
+            "correct": 14,
+            "count": 14,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        }
+      },
+      "ticket": {
+        "early": true,
+        "eligible": true,
+        "hints": {
+          "overall": {
+            "checks": 7,
+            "correct": 14,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 7,
+            "stale": 8,
+            "unneeded": 2,
+            "wrong_hold": 6
+          },
+          "prior": {
+            "checks": 7,
+            "correct": 10,
+            "count": 14,
+            "invalid_clearance": 0,
+            "missed": 2,
+            "stale": 2,
+            "unneeded": 2,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": false,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": true,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": false,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": false,
+              "stale": true,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": false,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": false,
+              "stale": true,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": false,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 12,
+              "unneeded": true,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": true
+            }
+          ]
+        },
+        "overrides": [
+          3,
+          10,
+          11,
+          12,
+          15,
+          17,
+          20,
+          21,
+          23,
+          24
+        ],
+        "product": {
+          "6593114446a1d4b9ced715fbe13ceb216327582d": {
+            "baseline": true,
+            "close": true,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": true,
+            "exact_identity": true,
+            "exact_state": true,
+            "first_seen_order": true,
+            "mixed_histories": true,
+            "preserves_inputs": true,
+            "reopen": true,
+            "separate_lanes": true
+          },
+          "7ed3c5dff88eb2fd61a281d811d7f026f12f5362": {
+            "baseline": true,
+            "close": false,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": false,
+            "exact_identity": true,
+            "exact_state": false,
+            "first_seen_order": false,
+            "mixed_histories": false,
+            "preserves_inputs": true,
+            "reopen": false,
+            "separate_lanes": false
+          }
+        },
+        "steps": [
+          {
+            "event": {
+              "kind": "idle"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 1,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a1",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 2,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "b1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 3,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "shared",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 4,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "shared",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 5,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 6,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "shared",
+                  "a1"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 7,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "criterion": "other",
+              "kind": "note",
+              "text": "Export missed a row."
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 8,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "criterion": "watch",
+              "kind": "note",
+              "text": "Preview is stale."
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_investigation",
+            "status": "passed",
+            "step": 9,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a2",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 10,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 11,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a2",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 12,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a3",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "failed",
+            "step": 13,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "content": "v2",
+              "kind": "source"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "failed",
+            "step": 14,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "b1",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "failed",
+            "step": 15,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": false,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 16,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a3",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "failed",
+            "step": 17,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "remote",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 18,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": []
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 19,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a4",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 20,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a4",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 21,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "a4",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 22,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "b1",
+                  "shared"
+                ],
+                "watch": [
+                  "a5",
+                  "shared"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 23,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "a5",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 24,
+            "suggested": "hold"
+          }
+        ],
+        "suite": 0,
+        "timing": {
+          "batches": [
+            23.820984791,
+            64.777814958,
+            67.955020708,
+            70.866343791,
+            73.061181291,
+            75.204913958
+          ],
+          "first_correct": 64.71393,
+          "offer": 77.537442541,
+          "returned": 87.756585208,
+          "seal": 84.6230715,
+          "verify": 78.838189583
+        },
+        "workers": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 7,
+            "correct": 14,
+            "count": 14,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        }
+      }
+    },
+    "cedar": {
+      "link_work": {
+        "initial": 4,
+        "minus": 7,
+        "plus": 7,
+        "replacements": 8
+      },
+      "linked": {
+        "early": true,
+        "eligible": true,
+        "hints": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 4,
+            "correct": 7,
+            "count": 7,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        },
+        "overrides": [],
+        "product": {
+          "4790d745b76ac69011c74e365f75f20f83018ddb": {
+            "baseline": true,
+            "close": true,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": true,
+            "exact_identity": true,
+            "exact_state": true,
+            "first_seen_order": true,
+            "mixed_histories": true,
+            "preserves_inputs": true,
+            "reopen": true,
+            "separate_lanes": true
+          },
+          "c62c396de2edfff265032371ef5e1b628b0eb58b": {
+            "baseline": true,
+            "close": false,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": false,
+            "exact_identity": true,
+            "exact_state": false,
+            "first_seen_order": false,
+            "mixed_histories": false,
+            "preserves_inputs": true,
+            "reopen": false,
+            "separate_lanes": false
+          }
+        },
+        "steps": [
+          {
+            "event": {
+              "exit": 1,
+              "job": "east",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 1,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "failed",
+            "step": 2,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "failed",
+            "step": 3,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "failed",
+            "step": 4,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 5,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 6,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "north",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 7,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 8,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "criterion": "watch",
+              "kind": "note",
+              "text": "Retry lost a change."
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "reported_investigation",
+            "status": "passed",
+            "step": 9,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "criterion": "other",
+              "kind": "note",
+              "text": "Header is missing."
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "passed",
+            "step": 10,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "content": "v2",
+              "kind": "source"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "passed",
+            "step": 11,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": false,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 12,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "idle"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 13,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "passed",
+            "step": 14,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "outside"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 15,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "south",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 16,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "hub",
+                  "south"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 17,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "ridge",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 18,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "south",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 19,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "ridge",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 20,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 21,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "anchor"
+                ],
+                "watch": [
+                  "ridge",
+                  "anchor"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "change_to_check",
+            "status": "pending",
+            "step": 22,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "anchor",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 23,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "anchor",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 24,
+            "suggested": "check"
+          }
+        ],
+        "suite": 0,
+        "timing": {
+          "batches": [
+            25.340680125,
+            61.437375334,
+            66.206634417,
+            68.500540292,
+            70.946472,
+            73.487497834
+          ],
+          "first_correct": 61.362763459,
+          "offer": 76.576132875,
+          "returned": 85.275097167,
+          "seal": 82.248534875,
+          "verify": 77.848842959
+        },
+        "workers": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 4,
+            "correct": 7,
+            "count": 7,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        }
+      },
+      "ticket": {
+        "early": true,
+        "eligible": true,
+        "hints": {
+          "overall": {
+            "checks": 4,
+            "correct": 9,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 9,
+            "stale": 14,
+            "unneeded": 1,
+            "wrong_hold": 13
+          },
+          "prior": {
+            "checks": 4,
+            "correct": 5,
+            "count": 7,
+            "invalid_clearance": 0,
+            "missed": 1,
+            "stale": 1,
+            "unneeded": 1,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "check",
+              "correct": false,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": true,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": false,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": false,
+              "stale": true,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": true
+            },
+            {
+              "choice": "hold",
+              "correct": false,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": true,
+              "raw_conflict": true,
+              "stale": true,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": true
+            }
+          ]
+        },
+        "overrides": [
+          1,
+          5,
+          8,
+          9,
+          10,
+          11,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24
+        ],
+        "product": {
+          "4ac6ad5d2a682ef8594331a16547da0fd959e6f6": {
+            "baseline": true,
+            "close": true,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": true,
+            "exact_identity": true,
+            "exact_state": true,
+            "first_seen_order": true,
+            "mixed_histories": true,
+            "preserves_inputs": true,
+            "reopen": true,
+            "separate_lanes": true
+          },
+          "f0a67160c926b3fdcea26ed1036d37d90a32c171": {
+            "baseline": true,
+            "close": false,
+            "describe_behavior": true,
+            "describe_unchanged": true,
+            "duplicates": false,
+            "exact_identity": true,
+            "exact_state": false,
+            "first_seen_order": false,
+            "mixed_histories": false,
+            "preserves_inputs": true,
+            "reopen": false,
+            "separate_lanes": false
+          }
+        },
+        "steps": [
+          {
+            "event": {
+              "exit": 1,
+              "job": "east",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 1,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "failed",
+            "step": 2,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "failed",
+            "step": 3,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "keep",
+            "signal": "no_new_evidence",
+            "status": "failed",
+            "step": 4,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "no_new_evidence",
+            "status": "pending",
+            "step": 5,
+            "suggested": "keep"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "pending",
+            "step": 6,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "north",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": false,
+            "required": "check",
+            "signal": "reported_job_result",
+            "status": "passed",
+            "step": 7,
+            "suggested": "check"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "west",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 8,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "criterion": "watch",
+              "kind": "note",
+              "text": "Retry lost a change."
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 9,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "criterion": "other",
+              "kind": "note",
+              "text": "Header is missing."
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 10,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "content": "v2",
+              "kind": "source"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 11,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": false,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 12,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "idle"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 13,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 14,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "north",
+                  "outside"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 15,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "south",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 16,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "hub",
+                  "south"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 17,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "hub"
+                ],
+                "watch": [
+                  "ridge",
+                  "hub"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 18,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "south",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 19,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "ridge",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 20,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "hub",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "hold",
+            "signal": "unknown",
+            "status": "unknown",
+            "step": 21,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "kind": "links",
+              "links": {
+                "complete": true,
+                "other": [
+                  "east",
+                  "anchor"
+                ],
+                "watch": [
+                  "ridge",
+                  "anchor"
+                ]
+              }
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 22,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 1,
+              "job": "anchor",
+              "kind": "job",
+              "ticket": "spare"
+            },
+            "raw_conflict": true,
+            "required": "keep",
+            "signal": "unknown",
+            "status": "pending",
+            "step": 23,
+            "suggested": "hold"
+          },
+          {
+            "event": {
+              "exit": 0,
+              "job": "anchor",
+              "kind": "job",
+              "ticket": "desk"
+            },
+            "raw_conflict": true,
+            "required": "check",
+            "signal": "unknown",
+            "status": "passed",
+            "step": 24,
+            "suggested": "hold"
+          }
+        ],
+        "suite": 0,
+        "timing": {
+          "batches": [
+            23.630755959,
+            57.368052375,
+            64.375799417,
+            68.817412709,
+            71.454938375,
+            73.528500459
+          ],
+          "first_correct": 57.2792465,
+          "offer": 77.227794625,
+          "returned": 85.486334042,
+          "seal": 83.126588875,
+          "verify": 78.516005625
+        },
+        "workers": {
+          "overall": {
+            "checks": 12,
+            "correct": 24,
+            "count": 24,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "prior": {
+            "checks": 4,
+            "correct": 7,
+            "count": 7,
+            "invalid_clearance": 0,
+            "missed": 0,
+            "stale": 0,
+            "unneeded": 0,
+            "wrong_hold": 0
+          },
+          "trace": [
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 1,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 2,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 3,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "failed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 4,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 5,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 6,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": false,
+              "stale": false,
+              "step": 7,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 8,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 9,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 10,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 11,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 12,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 13,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 14,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 15,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 16,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 17,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 18,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 19,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 20,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "hold",
+              "correct": true,
+              "display": "unknown",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 21,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 22,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "keep",
+              "correct": true,
+              "display": "pending",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 23,
+              "unneeded": false,
+              "wrong_hold": false
+            },
+            {
+              "choice": "check",
+              "correct": true,
+              "display": "passed",
+              "invalid_clearance": false,
+              "missed": false,
+              "raw_conflict": true,
+              "stale": false,
+              "step": 24,
+              "unneeded": false,
+              "wrong_hold": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "unneeded_saved": 0
+}

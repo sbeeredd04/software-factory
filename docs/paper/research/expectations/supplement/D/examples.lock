@@ -1,0 +1,11 @@
+{
+  "files": {
+    "examples/NO_REJECT.md": "978179bfb24ed3ee9c2a4931d6ffce40fcfcc23110badfde5d9a49aff5479628",
+    "examples/accept-returns.py": "8c280cf85cc41f055d529321f62d1bc84e3d8c74f28a79ffdb33555267547378"
+  },
+  "kind": "feature",
+  "red_at_freeze": {
+    "examples/accept-returns.py": "exit 1: FFF ====================================================================== FAIL: ... ents\"], 1200) AssertionError: 1500 != 1200 ---------------------------------------------------------------------- Ran 3 tests in 0.000s FAILED (failures=3)"
+  },
+  "schema": 1
+}

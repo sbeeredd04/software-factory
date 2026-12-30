@@ -1,0 +1,13 @@
+{
+  "events": [
+    ["book", "a", "n", 3],
+    ["book", "c", "n", 1],
+    ["settle", "batch", "n", [["a", 6], ["c", 3]]],
+    ["settle", "batch", "n", [["a", 6], ["c", 3]]],
+    ["gate", "n"]
+  ],
+  "schema": 1,
+  "trips": {
+    "n": [4, 3]
+  }
+}

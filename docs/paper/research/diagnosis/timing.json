@@ -1,0 +1,48 @@
+{
+  "advice": 22.00655,
+  "control": 12.370750000000001,
+  "median_delta": 9.8627,
+  "pairs": [
+    {
+      "advice": "t07",
+      "control": "t01",
+      "delta_seconds": 23.0786
+    },
+    {
+      "advice": "t02",
+      "control": "t04",
+      "delta_seconds": 2.5486
+    },
+    {
+      "advice": "t03",
+      "control": "t15",
+      "delta_seconds": 2.3379
+    },
+    {
+      "advice": "t08",
+      "control": "t05",
+      "delta_seconds": 10.0549
+    },
+    {
+      "advice": "t06",
+      "control": "t13",
+      "delta_seconds": 13.8506
+    },
+    {
+      "advice": "t09",
+      "control": "t16",
+      "delta_seconds": 9.6705
+    },
+    {
+      "advice": "t10",
+      "control": "t14",
+      "delta_seconds": 4.9779
+    },
+    {
+      "advice": "t11",
+      "control": "t12",
+      "delta_seconds": 11.8408
+    }
+  ],
+  "schema": 1
+}

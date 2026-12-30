@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "stale": [
+    "metro_drum_clean_prompt.bay",
+    "inland_crate_soiled_prompt.rebate_cents",
+    "metro_drum_clean_overdue.bay",
+    "island_drum_soiled_prompt.wash_cents"
+  ],
+  "repair": [
+    "inland_crate_soiled_prompt.rebate_cents",
+    "inland_drum_soiled_overdue.delay_cents",
+    "metro_drum_clean_overdue.delay_cents",
+    "island_drum_soiled_prompt.wash_cents"
+  ],
+  "unresolved": [
+    "inland_drum_cracked_prompt.rebate_cents"
+  ],
+  "ask_tests": [
+    "metro_drum_clean_prompt.bay",
+    "inland_crate_soiled_prompt.rebate_cents",
+    "metro_drum_clean_overdue.bay",
+    "island_drum_soiled_prompt.wash_cents"
+  ],
+  "ask_owner": [
+    "inland_drum_cracked_prompt.rebate_cents"
+  ]
+}

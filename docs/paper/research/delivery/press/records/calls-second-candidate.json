@@ -1,0 +1,153 @@
+{
+  "clock_seconds": 120,
+  "commands": [
+    {
+      "end_ns": 8608701750,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 8325153166,
+      "status": 0
+    },
+    {
+      "end_ns": 12594185583,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 12503099625,
+      "status": 0
+    },
+    {
+      "end_ns": 15890071750,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 15789320208,
+      "status": 0
+    },
+    {
+      "end_ns": 16516477958,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 15913292583,
+      "status": 0
+    },
+    {
+      "end_ns": 16625108708,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 16537952208,
+      "status": 0
+    },
+    {
+      "end_ns": 16708716208,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 16646378291,
+      "status": 0
+    },
+    {
+      "end_ns": 22659507875,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 22527141041,
+      "status": 0
+    },
+    {
+      "end_ns": 22750047708,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 22682460291,
+      "status": 0
+    },
+    {
+      "end_ns": 22839615791,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 22772830458,
+      "status": 0
+    },
+    {
+      "end_ns": 22948863416,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 22861735500,
+      "status": 0
+    },
+    {
+      "end_ns": 23059859375,
+      "operation": "focus",
+      "schema": 1,
+      "start_ns": 22970904458,
+      "status": 0
+    },
+    {
+      "end_ns": 32854200083,
+      "operation": "assignment.record",
+      "schema": 1,
+      "start_ns": 32729595208,
+      "status": 0
+    },
+    {
+      "end_ns": 33956796125,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 32881457666,
+      "status": 0
+    },
+    {
+      "end_ns": 61868587041,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 60359321875,
+      "status": 0
+    },
+    {
+      "end_ns": 67086650458,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 66833479041,
+      "status": 0
+    },
+    {
+      "end_ns": 69962356833,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 69872787250,
+      "status": 0
+    },
+    {
+      "end_ns": 70044787291,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 69983956041,
+      "status": 0
+    },
+    {
+      "end_ns": 80383731708,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 80296065791,
+      "status": 0
+    },
+    {
+      "end_ns": 86459588416,
+      "operation": "assignment.record",
+      "schema": 1,
+      "start_ns": 86341811541,
+      "status": 0
+    },
+    {
+      "end_ns": 87698256833,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 86482980708,
+      "status": 0
+    },
+    {
+      "end_ns": 90877883791,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 90785291833,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,31 @@
+{
+  "H51_error_by_strike": [
+    [
+      23,
+      0
+    ],
+    [
+      9,
+      40
+    ]
+  ],
+  "H58": {
+    "pstack": {
+      "before_words": 450,
+      "closing_words": 12687,
+      "final_misses": 4,
+      "first_misses": 21,
+      "opening_messages": 1,
+      "rework": 20
+    },
+    "sstack": {
+      "before_words": 7170,
+      "closing_words": 9933,
+      "final_misses": 3,
+      "first_misses": 5,
+      "opening_messages": 22,
+      "rework": 4
+    }
+  },
+  "schema": 1
+}

@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import time
+a,seconds=map(int,Path(__file__).with_name('epoch').read_text().split())
+print(round(seconds-(time.time_ns()-a)/1e9,2))

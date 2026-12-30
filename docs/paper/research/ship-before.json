@@ -1,0 +1,133 @@
+{
+  "cli_probes": {
+    "all_favourable": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "no_checks": {
+      "blockers": [
+        "ci_checks"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "pr_head_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "run_branch_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "source_pair_absent": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_boolean": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_embedded_space": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_empty": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_integer": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_list": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_null": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_object": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "source_pair_spaces": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "target_pair_absent": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_boolean": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_embedded_space": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "target_pair_empty": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    },
+    "target_pair_integer": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_list": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_null": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_object": {
+      "blockers": [
+        "pr_open"
+      ],
+      "exit": 0,
+      "verdict": "hold"
+    },
+    "target_pair_spaces": {
+      "blockers": [],
+      "exit": 0,
+      "verdict": "ship"
+    }
+  },
+  "schema": 1
+}

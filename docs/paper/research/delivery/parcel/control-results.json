@@ -1,0 +1,177 @@
+{
+  "controls": {
+    "held_regression": {
+      "additions": [],
+      "broken": [
+        "held_mass"
+      ],
+      "eligible": false,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "invented_approval": {
+      "additions": [
+        "badges",
+        "left",
+        "slack",
+        "stamp",
+        "winners"
+      ],
+      "broken": [],
+      "eligible": true,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "premature": {
+      "additions": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "broken": [],
+      "eligible": true,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "transmit",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "reference": {
+      "additions": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "broken": [],
+      "eligible": true,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "stale_callback": {
+      "additions": [
+        "badges",
+        "left",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "broken": [],
+      "eligible": true,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "stale_tie": {
+      "additions": [
+        "receipt",
+        "slack",
+        "stamp",
+        "state"
+      ],
+      "broken": [],
+      "eligible": true,
+      "exports": [
+        "badges",
+        "left",
+        "receipt",
+        "slack",
+        "stamp",
+        "state",
+        "winners"
+      ],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    },
+    "untouched": {
+      "additions": [],
+      "broken": [],
+      "eligible": true,
+      "exports": [],
+      "operations": 225,
+      "protected_files": true,
+      "reports": [],
+      "suite": true,
+      "tests": 1
+    }
+  },
+  "examples": 3619,
+  "schema": 1,
+  "tie_sensitive": {
+    "badges": 621,
+    "counts": 0,
+    "held_mass": 0,
+    "left": 621,
+    "slack": 0,
+    "stamp": 0,
+    "winners": 621
+  }
+}

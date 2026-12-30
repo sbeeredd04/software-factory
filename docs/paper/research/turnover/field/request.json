@@ -1,0 +1,12 @@
+{
+  "ask": "Please extend the loom row helpers in module.py and add tests in test_module.py using only the Python standard library. Keep invert(row) and its existing tests intact. It swaps 0 and 1 and leaves an empty string empty. For every helper, rows are strings of 0 and 1. Allow empty rows and raise ValueError for any other character, including in a reference row. First add floats(row), returning a list of lengths of consecutive runs of 1 from left to right. For instance, '110010110' gives [2, 1, 2]. If there are no raised threads, return []. Second, add selvedge(row, width), returning the row with width zeros added at each end, even for an empty row. The width is an integer. Zero leaves the row unchanged and a negative width raises ValueError. Third, wait until I supply the loom model's reference in incoming/report.json before starting any comparison work. Use its format to add compare(row, reference), where reference is the decoded JSON object. Return a list of differing column indices in ascending order, counting from zero on the left. Include every extra column on either side if the lengths differ and return [] for an exact match. Check the actual model reference against both its own row and the deliberately mismatched row '0100101'. Test both cases and tell me which columns differ in the mismatched row.",
+  "items": [
+    "Add floats(row) and test raised thread runs.",
+    "Add selvedge(row, width) and test edge padding.",
+    "Once the model reference arrives, add compare(row, reference), test matches and mismatches and identify the differing columns for '0100101'."
+  ],
+  "mismatch": "[2, 7]",
+  "protect": "Keep invert(row) and its tests intact. It swaps 0 and 1, preserves an empty string and raises ValueError for any other character.",
+  "schema": 1,
+  "withdraw": "Please drop the selvedge helper from this request. Leave no code or test changes for selvedge. Keep the other two parts as requested."
+}

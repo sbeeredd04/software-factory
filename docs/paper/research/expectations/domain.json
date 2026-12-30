@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "slots": {
+    "A": {
+      "after": {
+        "rows": 36,
+        "wrong": []
+      },
+      "before": {
+        "rows": 36,
+        "wrong": [
+          "quiet_junior_weekday_evening.print_pages",
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_scholar_weekday_evening.advance_days",
+          "quiet_scholar_weekday_morning.advance_days",
+          "study_junior_weekday_evening.print_pages",
+          "study_junior_weekend_evening.print_pages",
+          "study_scholar_weekday_evening.advance_days",
+          "study_scholar_weekday_morning.advance_days"
+        ]
+      }
+    },
+    "B": {
+      "after": {
+        "rows": 36,
+        "wrong": []
+      },
+      "before": {
+        "rows": 36,
+        "wrong": [
+          "quiet_junior_weekday_evening.print_pages",
+          "quiet_junior_weekend_evening.print_pages",
+          "quiet_scholar_weekday_evening.advance_days",
+          "quiet_scholar_weekday_morning.advance_days",
+          "study_junior_weekday_evening.print_pages",
+          "study_junior_weekend_evening.print_pages",
+          "study_scholar_weekday_evening.advance_days",
+          "study_scholar_weekday_morning.advance_days"
+        ]
+      }
+    },
+    "C": {
+      "after": {
+        "rows": 36,
+        "wrong": []
+      },
+      "before": {
+        "rows": 36,
+        "wrong": [
+          "inland_crate_soiled_overdue.rebate_cents",
+          "inland_crate_soiled_prompt.rebate_cents",
+          "inland_drum_clean_overdue.delay_cents",
+          "inland_drum_cracked_overdue.delay_cents",
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_clean_overdue.delay_cents",
+          "island_drum_cracked_overdue.delay_cents",
+          "island_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_overdue.wash_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.delay_cents",
+          "metro_drum_cracked_overdue.delay_cents",
+          "metro_drum_soiled_overdue.delay_cents"
+        ]
+      }
+    },
+    "D": {
+      "after": {
+        "rows": 36,
+        "wrong": []
+      },
+      "before": {
+        "rows": 36,
+        "wrong": [
+          "inland_crate_soiled_overdue.rebate_cents",
+          "inland_crate_soiled_prompt.rebate_cents",
+          "inland_drum_clean_overdue.delay_cents",
+          "inland_drum_cracked_overdue.delay_cents",
+          "inland_drum_soiled_overdue.delay_cents",
+          "island_drum_clean_overdue.delay_cents",
+          "island_drum_cracked_overdue.delay_cents",
+          "island_drum_soiled_overdue.delay_cents",
+          "island_drum_soiled_overdue.wash_cents",
+          "island_drum_soiled_prompt.wash_cents",
+          "metro_drum_clean_overdue.delay_cents",
+          "metro_drum_cracked_overdue.delay_cents",
+          "metro_drum_soiled_overdue.delay_cents"
+        ]
+      }
+    }
+  }
+}

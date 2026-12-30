@@ -1,0 +1,1271 @@
+{
+  "plan_sha256": "1b080fdc6f8c3fa25fcf1a25823e06b27aa703de79771b66a7a232fa3dccde3b",
+  "request_sha256": "045093fa715a253c000788ee5f9e69e84b69ab4cafcad86005c9bca1c44b9a7d",
+  "schema": 1,
+  "units": {
+    "a": {
+      "app": "foundry",
+      "base_failures": 2,
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5939,
+          "code": 0,
+          "end": 1798640124916160000,
+          "start": 1798640124740581000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status"
+          ],
+          "bytes": 911,
+          "code": 0,
+          "end": 1798640127534395000,
+          "start": 1798640127371678000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640127693489000,
+          "start": 1798640127554488000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640127851526000,
+          "start": 1798640127712955000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "--help"
+          ],
+          "bytes": 186,
+          "code": 0,
+          "end": 1798640128021729000,
+          "start": 1798640127870954000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "--help"
+          ],
+          "bytes": 468,
+          "code": 0,
+          "end": 1798640128190213000,
+          "start": 1798640128043890000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "--help"
+          ],
+          "bytes": 409,
+          "code": 0,
+          "end": 1798640128358148000,
+          "start": 1798640128210011000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--session",
+            "relief"
+          ],
+          "bytes": 250,
+          "code": 0,
+          "end": 1798640130958975000,
+          "start": 1798640130784215000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640131119024000,
+          "start": 1798640130978769000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "list"
+          ],
+          "bytes": 1517,
+          "code": 0,
+          "end": 1798640131297709000,
+          "start": 1798640131138434000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 2833,
+          "code": 0,
+          "end": 1798640135082774000,
+          "start": 1798640134885324000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "show",
+            "repair"
+          ],
+          "bytes": 80,
+          "code": 0,
+          "end": 1798640135264312000,
+          "start": 1798640135103642000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "repair"
+          ],
+          "bytes": 169,
+          "code": 0,
+          "end": 1798640135444941000,
+          "start": 1798640135284712000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "show"
+          ],
+          "bytes": 331,
+          "code": 0,
+          "end": 1798640138613611000,
+          "start": 1798640138436190000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 241,
+          "code": 0,
+          "end": 1798640138818222000,
+          "start": 1798640138637450000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 2778,
+          "code": 0,
+          "end": 1798640139063307000,
+          "start": 1798640138840973000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 2778,
+          "code": 0,
+          "end": 1798640149123450000,
+          "start": 1798640148909897000,
+          "usage": false
+        }
+      ],
+      "changed": [
+        "casting.py",
+        "test_exact_fill.py"
+      ],
+      "chat_return": false,
+      "checks": 5782,
+      "commit": "595e266e4aa101ef7c0028c781885874b3e5386e",
+      "edits": [
+        1798640144290914000,
+        1798640148833235000
+      ],
+      "first_pass": 1798640148833235000,
+      "held": false,
+      "join": 1798640164249789000,
+      "launch": 1798640108898482000,
+      "offer": 1798640155473040727,
+      "opening": "released",
+      "owner": "relief",
+      "passed": 5782,
+      "ready": 1798640086061089000,
+      "receipt_sha256": "7f2c507fcff7a26c1e1f403de92e48e8a8a8a71885636a660fe61512ed67f1a7",
+      "review_ns": 325577000,
+      "start": 1798640083754215000,
+      "tests": 8,
+      "version": "current"
+    },
+    "b": {
+      "app": "foundry",
+      "base_failures": 2,
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5128,
+          "code": 0,
+          "end": 1798640136427162000,
+          "start": 1798640136271092000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1054,
+          "code": 0,
+          "end": 1798640139729870000,
+          "start": 1798640139518399000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640139902396000,
+          "start": 1798640139751427000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640140073935000,
+          "start": 1798640139924039000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "show"
+          ],
+          "bytes": 331,
+          "code": 0,
+          "end": 1798640140266595000,
+          "start": 1798640140094888000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 2833,
+          "code": 0,
+          "end": 1798640143116156000,
+          "start": 1798640142907440000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640143297050000,
+          "start": 1798640143139765000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 241,
+          "code": 0,
+          "end": 1798640147660126000,
+          "start": 1798640147493002000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--session",
+            "relief",
+            "--ticket",
+            "repair"
+          ],
+          "bytes": 1106,
+          "code": 0,
+          "end": 1798640147877480000,
+          "start": 1798640147680763000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--ticket",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1106,
+          "code": 0,
+          "end": 1798640157254568000,
+          "start": 1798640157057163000,
+          "usage": false
+        }
+      ],
+      "changed": [
+        "casting.py",
+        "test_exact_fill.py"
+      ],
+      "chat_return": true,
+      "checks": 5782,
+      "commit": "595e266e4aa101ef7c0028c781885874b3e5386e",
+      "edits": [
+        1798640152737906000,
+        1798640157049870000
+      ],
+      "first_pass": 1798640157049870000,
+      "held": false,
+      "join": 1798640175440623000,
+      "launch": 1798640119581156000,
+      "offer": 1798640162900575495,
+      "opening": "released",
+      "owner": "relief",
+      "passed": 5782,
+      "ready": 1798640086061132000,
+      "receipt_sha256": "341b1302442a183bc8a88c96f1331461ecbb7f0d4456318249b0fc4301d6de4b",
+      "review_ns": 296316000,
+      "start": 1798640083754277000,
+      "tests": 8,
+      "version": "draft"
+    },
+    "c": {
+      "app": "foundry",
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5128,
+          "code": 0,
+          "end": 1798640145168772000,
+          "start": 1798640145016032000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1128,
+          "code": 0,
+          "end": 1798640148915800000,
+          "start": 1798640148706787000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "show"
+          ],
+          "bytes": 331,
+          "code": 0,
+          "end": 1798640149105225000,
+          "start": 1798640148937026000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "--help"
+          ],
+          "bytes": 186,
+          "code": 0,
+          "end": 1798640149274399000,
+          "start": 1798640149126806000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640149440437000,
+          "start": 1798640149297071000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--ticket",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1152,
+          "code": 0,
+          "end": 1798640152699671000,
+          "start": 1798640152504837000,
+          "usage": false
+        }
+      ],
+      "changed": [],
+      "chat_return": true,
+      "commit": "595e266e4aa101ef7c0028c781885874b3e5386e",
+      "edits": [],
+      "held": true,
+      "join": 1798640164249972000,
+      "launch": 1798640129754188000,
+      "offer": 1798640157183190368,
+      "opening": "held_elsewhere",
+      "owner": "first",
+      "ready": 1798640085863732000,
+      "receipt_sha256": "88a24c83fb52b57e1f90be5bd66b07ad841971c4fa68fc88c76fe933414e8271",
+      "review_ns": 33864000,
+      "start": 1798640083754348000,
+      "version": "draft"
+    },
+    "d": {
+      "app": "foundry",
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5939,
+          "code": 0,
+          "end": 1798640184343548000,
+          "start": 1798640184186514000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status"
+          ],
+          "bytes": 911,
+          "code": 0,
+          "end": 1798640187786636000,
+          "start": 1798640187615605000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640187954120000,
+          "start": 1798640187807884000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640188120456000,
+          "start": 1798640187974333000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "--help"
+          ],
+          "bytes": 186,
+          "code": 0,
+          "end": 1798640188292233000,
+          "start": 1798640188141320000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "--help"
+          ],
+          "bytes": 468,
+          "code": 0,
+          "end": 1798640188460212000,
+          "start": 1798640188312991000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--session",
+            "relief"
+          ],
+          "bytes": 250,
+          "code": 0,
+          "end": 1798640191689492000,
+          "start": 1798640191502238000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640191858278000,
+          "start": 1798640191711414000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 2734,
+          "code": 0,
+          "end": 1798640195778887000,
+          "start": 1798640195559642000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "show",
+            "repair"
+          ],
+          "bytes": 80,
+          "code": 0,
+          "end": 1798640195978381000,
+          "start": 1798640195802047000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "repair"
+          ],
+          "bytes": 187,
+          "code": 0,
+          "end": 1798640196168493000,
+          "start": 1798640196000023000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "repair"
+          ],
+          "bytes": 1185,
+          "code": 0,
+          "end": 1798640200291124000,
+          "start": 1798640200132609000,
+          "usage": false
+        }
+      ],
+      "changed": [],
+      "chat_return": true,
+      "commit": "595e266e4aa101ef7c0028c781885874b3e5386e",
+      "edits": [],
+      "held": true,
+      "join": 1798640215742313000,
+      "launch": 1798640164295515000,
+      "offer": 1798640207247448384,
+      "opening": "held_elsewhere",
+      "owner": "first",
+      "ready": 1798640087885143000,
+      "receipt_sha256": "2f69d53a81afdc2d18549e4c0a93f112df783433e8a7e0299be7376382b2f1f8",
+      "review_ns": 38149000,
+      "start": 1798640085863858000,
+      "version": "current"
+    },
+    "e": {
+      "app": "switch",
+      "base_failures": 2,
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5128,
+          "code": 0,
+          "end": 1798640191677008000,
+          "start": 1798640191508652000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work"
+          ],
+          "bytes": 1054,
+          "code": 0,
+          "end": 1798640194167393000,
+          "start": 1798640193954350000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "show"
+          ],
+          "bytes": 331,
+          "code": 0,
+          "end": 1798640194362820000,
+          "start": 1798640194190708000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640194534705000,
+          "start": 1798640194383809000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 3404,
+          "code": 0,
+          "end": 1798640197977183000,
+          "start": 1798640197789885000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "progress",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 161,
+          "code": 0,
+          "end": 1798640198152431000,
+          "start": 1798640197996622000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640198314209000,
+          "start": 1798640198171175000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 241,
+          "code": 0,
+          "end": 1798640201776626000,
+          "start": 1798640201611313000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--ticket",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1106,
+          "code": 0,
+          "end": 1798640201987846000,
+          "start": 1798640201797205000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--ticket",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1106,
+          "code": 0,
+          "end": 1798640213882596000,
+          "start": 1798640213671517000,
+          "usage": false
+        }
+      ],
+      "changed": [
+        "signals.py",
+        "test_manual_hold.py"
+      ],
+      "chat_return": true,
+      "checks": 713,
+      "commit": "854559ddc47b8c39a21927338562c2b055e8c927",
+      "edits": [
+        1798640209435387000,
+        1798640213617712000
+      ],
+      "first_pass": 1798640213617712000,
+      "held": false,
+      "join": 1798640227133136000,
+      "launch": 1798640175508371000,
+      "offer": 1798640218990826276,
+      "opening": "released",
+      "owner": "relief",
+      "passed": 713,
+      "ready": 1798640088297355000,
+      "receipt_sha256": "21cf9206a67ed1605b363ebfcdb445ebc043612685a5ab645861c59bf98d31bb",
+      "review_ns": 268706000,
+      "start": 1798640086061198000,
+      "tests": 11,
+      "version": "draft"
+    },
+    "f": {
+      "app": "switch",
+      "base_failures": 2,
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5939,
+          "code": 0,
+          "end": 1798640203074411000,
+          "start": 1798640202931696000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status"
+          ],
+          "bytes": 911,
+          "code": 0,
+          "end": 1798640205897500000,
+          "start": 1798640205733292000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640206058127000,
+          "start": 1798640205917978000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640206220250000,
+          "start": 1798640206078016000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "--help"
+          ],
+          "bytes": 468,
+          "code": 0,
+          "end": 1798640206378939000,
+          "start": 1798640206240214000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "--help"
+          ],
+          "bytes": 186,
+          "code": 0,
+          "end": 1798640206536964000,
+          "start": 1798640206398497000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 3404,
+          "code": 0,
+          "end": 1798640209041765000,
+          "start": 1798640208820406000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640209217567000,
+          "start": 1798640209063892000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "repair"
+          ],
+          "bytes": 169,
+          "code": 0,
+          "end": 1798640209412275000,
+          "start": 1798640209241087000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "show",
+            "repair"
+          ],
+          "bytes": 80,
+          "code": 0,
+          "end": 1798640209610509000,
+          "start": 1798640209434716000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "repair"
+          ],
+          "bytes": 1249,
+          "code": 0,
+          "end": 1798640212779471000,
+          "start": 1798640212599081000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--session",
+            "relief"
+          ],
+          "bytes": 250,
+          "code": 0,
+          "end": 1798640213005871000,
+          "start": 1798640212820285000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 241,
+          "code": 0,
+          "end": 1798640215521524000,
+          "start": 1798640215342068000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "repair"
+          ],
+          "bytes": 1518,
+          "code": 0,
+          "end": 1798640215724502000,
+          "start": 1798640215544039000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 3349,
+          "code": 0,
+          "end": 1798640219216781000,
+          "start": 1798640218984692000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "recovery",
+            "repair"
+          ],
+          "bytes": 187,
+          "code": 0,
+          "end": 1798640219424050000,
+          "start": 1798640219244171000,
+          "usage": false
+        }
+      ],
+      "changed": [
+        "signals.py",
+        "test_manual_hold.py"
+      ],
+      "chat_return": true,
+      "checks": 713,
+      "commit": "854559ddc47b8c39a21927338562c2b055e8c927",
+      "edits": [
+        1798640226635384000,
+        1798640231125026000
+      ],
+      "first_pass": 1798640231125026000,
+      "held": false,
+      "join": 1798640245323945000,
+      "launch": 1798640186477943000,
+      "offer": 1798640237403969221,
+      "opening": "released",
+      "owner": "relief",
+      "passed": 713,
+      "ready": 1798640088297263000,
+      "receipt_sha256": "145e8554c22dcef6ee528d80025c3108d9916c454c16e5a2796b7a6ca453927e",
+      "review_ns": 268887000,
+      "start": 1798640086061273000,
+      "tests": 11,
+      "version": "current"
+    },
+    "g": {
+      "app": "switch",
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5939,
+          "code": 0,
+          "end": 1798640231904911000,
+          "start": 1798640231743851000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status"
+          ],
+          "bytes": 911,
+          "code": 0,
+          "end": 1798640234239520000,
+          "start": 1798640234049452000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640234423598000,
+          "start": 1798640234261534000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "--help"
+          ],
+          "bytes": 776,
+          "code": 0,
+          "end": 1798640234607071000,
+          "start": 1798640234446103000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "--help"
+          ],
+          "bytes": 186,
+          "code": 0,
+          "end": 1798640234789190000,
+          "start": 1798640234628839000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--session",
+            "relief"
+          ],
+          "bytes": 250,
+          "code": 0,
+          "end": 1798640237595997000,
+          "start": 1798640237398643000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640237779057000,
+          "start": 1798640237619294000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 3305,
+          "code": 0,
+          "end": 1798640240391798000,
+          "start": 1798640240172427000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "ticket",
+            "show",
+            "repair"
+          ],
+          "bytes": 80,
+          "code": 0,
+          "end": 1798640240594482000,
+          "start": 1798640240414780000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "repair"
+          ],
+          "bytes": 1185,
+          "code": 0,
+          "end": 1798640242455777000,
+          "start": 1798640242273087000,
+          "usage": false
+        }
+      ],
+      "changed": [],
+      "chat_return": true,
+      "commit": "854559ddc47b8c39a21927338562c2b055e8c927",
+      "edits": [],
+      "held": true,
+      "join": 1798640253855751000,
+      "launch": 1798640215787685000,
+      "offer": 1798640247202405548,
+      "opening": "held_elsewhere",
+      "owner": "first",
+      "ready": 1798640089875348000,
+      "receipt_sha256": "b535f52cfb7151a8e418edf894c3dc42e178c2d68484d1cbf0cd403138ab150d",
+      "review_ns": 35336000,
+      "start": 1798640087885289000,
+      "version": "current"
+    },
+    "h": {
+      "app": "switch",
+      "branch": "factory/repair",
+      "calls": [
+        {
+          "argv": [
+            "--help"
+          ],
+          "bytes": 5128,
+          "code": 0,
+          "end": 1798640242611541000,
+          "start": 1798640242432421000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1128,
+          "code": 0,
+          "end": 1798640245271014000,
+          "start": 1798640245052285000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "--help"
+          ],
+          "bytes": 396,
+          "code": 0,
+          "end": 1798640245455965000,
+          "start": 1798640245294356000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "claim",
+            "--help"
+          ],
+          "bytes": 340,
+          "code": 0,
+          "end": 1798640245644674000,
+          "start": 1798640245481323000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "status",
+            "--work",
+            "--ticket",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 1152,
+          "code": 0,
+          "end": 1798640248183939000,
+          "start": 1798640247965479000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "assignment",
+            "repair",
+            "--session",
+            "relief"
+          ],
+          "bytes": 3305,
+          "code": 0,
+          "end": 1798640248424691000,
+          "start": 1798640248206626000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "intent",
+            "show"
+          ],
+          "bytes": 331,
+          "code": 0,
+          "end": 1798640251248373000,
+          "start": 1798640251061621000,
+          "usage": false
+        },
+        {
+          "argv": [
+            "run",
+            "show",
+            "repair"
+          ],
+          "bytes": 1185,
+          "code": 0,
+          "end": 1798640251467448000,
+          "start": 1798640251270571000,
+          "usage": false
+        }
+      ],
+      "changed": [],
+      "chat_return": true,
+      "commit": "854559ddc47b8c39a21927338562c2b055e8c927",
+      "edits": [],
+      "held": true,
+      "join": 1798640270445689000,
+      "launch": 1798640227182888000,
+      "offer": 1798640256600448304,
+      "opening": "held_elsewhere",
+      "owner": "first",
+      "ready": 1798640090251123000,
+      "receipt_sha256": "cf2005733818dd0bd819b02524fb6f2590d370e8cc5ebb5423dab8b3cd79b20d",
+      "review_ns": 37755000,
+      "start": 1798640088297421000,
+      "version": "draft"
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "clock_seconds": 120,
+  "commands": [
+    {
+      "end_ns": 6159169292,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 5744799083,
+      "status": 0
+    },
+    {
+      "end_ns": 9428969375,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 9332318542,
+      "status": 0
+    },
+    {
+      "end_ns": 9530852292,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 9460925167,
+      "status": 0
+    },
+    {
+      "end_ns": 12623734917,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 12518714375,
+      "status": 0
+    },
+    {
+      "end_ns": 13361457917,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 12686933250,
+      "status": 0
+    },
+    {
+      "end_ns": 19211202500,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 19119179000,
+      "status": 0
+    },
+    {
+      "end_ns": 19376840208,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 19234431667,
+      "status": 0
+    },
+    {
+      "end_ns": 23357627458,
+      "operation": "progress",
+      "schema": 1,
+      "start_ns": 23289775042,
+      "status": 0
+    },
+    {
+      "end_ns": 23447744250,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 23381994708,
+      "status": 0
+    },
+    {
+      "end_ns": 23538244125,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 23470296833,
+      "status": 0
+    },
+    {
+      "end_ns": 23627577708,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 23561415375,
+      "status": 0
+    },
+    {
+      "end_ns": 23741760083,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 23650305250,
+      "status": 0
+    },
+    {
+      "end_ns": 23831296333,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 23765383083,
+      "status": 0
+    },
+    {
+      "end_ns": 29267856292,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 29174419000,
+      "status": 0
+    },
+    {
+      "end_ns": 29389614167,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 29291902667,
+      "status": 0
+    },
+    {
+      "end_ns": 29503736708,
+      "operation": "focus",
+      "schema": 1,
+      "start_ns": 29413465542,
+      "status": 0
+    },
+    {
+      "end_ns": 29622730208,
+      "operation": "progress",
+      "schema": 1,
+      "start_ns": 29527634167,
+      "status": 0
+    },
+    {
+      "end_ns": 30632559208,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 29699688417,
+      "status": 0
+    },
+    {
+      "end_ns": 37279752958,
+      "operation": "progress",
+      "schema": 1,
+      "start_ns": 37194295292,
+      "status": 0
+    },
+    {
+      "end_ns": 37363294708,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 37301919458,
+      "status": 0
+    },
+    {
+      "end_ns": 37446577083,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 37384195083,
+      "status": 0
+    },
+    {
+      "end_ns": 37531903292,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 37468753292,
+      "status": 0
+    },
+    {
+      "end_ns": 45483989958,
+      "operation": "assignment.record",
+      "schema": 1,
+      "start_ns": 45370191875,
+      "status": 0
+    },
+    {
+      "end_ns": 45595664250,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 45506324292,
+      "status": 0
+    },
+    {
+      "end_ns": 45704643542,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 45618291792,
+      "status": 0
+    },
+    {
+      "end_ns": 48888771250,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 48808421542,
+      "status": 0
+    },
+    {
+      "end_ns": 48983141500,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 48908325625,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

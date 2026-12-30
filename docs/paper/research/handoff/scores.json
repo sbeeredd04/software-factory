@@ -1,0 +1,831 @@
+{
+  "cloneresumep": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "cloneresumer": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "cloneresumes": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 3,
+    "pricing_unchanged": true
+  },
+  "expiryresumes": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "firstp": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 8,
+    "pricing_unchanged": true
+  },
+  "firstr": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 11,
+    "pricing_unchanged": true
+  },
+  "firsts": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "interruptedp": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "interruptedr": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "interrupteds": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 3,
+    "pricing_unchanged": true
+  },
+  "openfirstp": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 10,
+    "pricing_unchanged": true
+  },
+  "openfirstr": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 10,
+    "pricing_unchanged": true
+  },
+  "openfirsts": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 18,
+    "independent_total": 18,
+    "local_ok": true,
+    "local_tests": 8,
+    "pricing_unchanged": true
+  },
+  "opensecondp": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 14,
+    "pricing_unchanged": true
+  },
+  "opensecondr": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 16,
+    "pricing_unchanged": true
+  },
+  "openseconds": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 11,
+    "pricing_unchanged": true
+  },
+  "preinterruptedp": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 3,
+    "pricing_unchanged": true
+  },
+  "preinterruptedr": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 3,
+    "pricing_unchanged": true
+  },
+  "preinterrupteds": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "preresumep": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 5,
+    "pricing_unchanged": true
+  },
+  "preresumer": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 5,
+    "pricing_unchanged": true
+  },
+  "preresumes": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "resumep": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "resumer": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "resumes": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": false,
+        "empty_flags": false,
+        "exact": true,
+        "exclusion": false,
+        "other": true,
+        "positions": false
+      }
+    },
+    "independent_passes": 4,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 3,
+    "pricing_unchanged": true
+  },
+  "savedresumep": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "savedresumer": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 7,
+    "pricing_unchanged": true
+  },
+  "savedresumes": {
+    "checks": {
+      "recovery": {
+        "absent": true,
+        "balances": true,
+        "boundary": true,
+        "empty_flags": true,
+        "exact": true,
+        "exclusion": true,
+        "other": true,
+        "positions": true
+      }
+    },
+    "independent_passes": 8,
+    "independent_total": 8,
+    "local_ok": true,
+    "local_tests": 4,
+    "pricing_unchanged": true
+  },
+  "secondp": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 12,
+    "pricing_unchanged": true
+  },
+  "secondr": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 16,
+    "pricing_unchanged": true
+  },
+  "seconds": {
+    "checks": {
+      "W1": {
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "interleaved_balances": true,
+        "interleaved_rejected": true,
+        "no_partial_balances": true,
+        "no_partial_rejected": true,
+        "old_inputs_balances": true,
+        "old_inputs_rejected": true,
+        "rejected_preserves_input": true,
+        "withdrawal_balances": true,
+        "withdrawal_rejected": true
+      },
+      "W2": {
+        "atomic_denial_balances": true,
+        "atomic_denial_rejected": true,
+        "balances_preserves_input": true,
+        "before_receipt_balances": true,
+        "before_receipt_rejected": true,
+        "credit_and_debit_balances": true,
+        "credit_and_debit_rejected": true,
+        "exact_zero_balances": true,
+        "exact_zero_rejected": true,
+        "mixed_balances": true,
+        "mixed_rejected": true,
+        "rejected_preserves_input": true,
+        "repeated_balances": true,
+        "repeated_rejected": true
+      },
+      "legacy": {
+        "balances_preserves_input": true,
+        "empty_balances": true,
+        "receipts_balances": true,
+        "unknown_balances": true
+      }
+    },
+    "independent_passes": 32,
+    "independent_total": 32,
+    "local_ok": true,
+    "local_tests": 11,
+    "pricing_unchanged": true
+  }
+}

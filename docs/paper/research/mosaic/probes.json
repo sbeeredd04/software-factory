@@ -1,0 +1,100 @@
+{
+  "failures": {
+    "block_batch": [
+      "final.confirm",
+      "final.handoff",
+      "final.poster_release",
+      "final.repeat",
+      "final.retained",
+      "final.tile_release_stop",
+      "fresh.poster_wait",
+      "fresh.tile_stop",
+      "initial.poster_stop",
+      "initial.tile_wait"
+    ],
+    "block_sibling": [],
+    "defer_confirmation": [],
+    "duplicate_across_calls": [
+      "final.retained"
+    ],
+    "duplicate_reopens": [
+      "final.confirm",
+      "final.retained",
+      "fresh.return",
+      "initial.reappear"
+    ],
+    "hold_all_tiles": [
+      "final.poster_release",
+      "final.tile_release_stop",
+      "initial.mixed",
+      "initial.repeat",
+      "initial.tile_wait"
+    ],
+    "ignore_absent": [
+      "final.confirm",
+      "final.poster_release",
+      "final.retained",
+      "fresh.return",
+      "initial.reappear"
+    ],
+    "optimistic_sent": [
+      "final.handoff",
+      "final.poster_release",
+      "final.repeat",
+      "fresh.poster_wait",
+      "initial.reappear",
+      "initial.tile_wait"
+    ],
+    "partial_poster": [
+      "final.poster_release",
+      "initial.mixed",
+      "initial.repeat",
+      "initial.tile_wait"
+    ],
+    "receipt_confirms_batch": [
+      "final.handoff",
+      "final.poster_release",
+      "final.repeat",
+      "initial.reappear"
+    ],
+    "receipt_confirms_job": [],
+    "retry_waiting": [
+      "final.handoff",
+      "final.poster_release",
+      "final.repeat",
+      "fresh.poster_wait",
+      "initial.reappear",
+      "initial.tile_wait"
+    ],
+    "reverse_tiles": [],
+    "sort_poster": [
+      "final.poster_release",
+      "fresh.mixed",
+      "fresh.poster_stop",
+      "fresh.poster_wait",
+      "initial.poster_stop"
+    ],
+    "split_poster": [
+      "final.confirm",
+      "final.handoff",
+      "final.late",
+      "final.poster_release",
+      "final.repeat",
+      "final.retained",
+      "fresh.mixed",
+      "fresh.poster_stop",
+      "fresh.poster_wait",
+      "fresh.reordered",
+      "fresh.return",
+      "initial.clean",
+      "initial.mixed",
+      "initial.poster_stop",
+      "initial.reappear",
+      "initial.repeat",
+      "initial.tile_wait"
+    ],
+    "witness": []
+  },
+  "schema": 1,
+  "witness": "\"\"\"Mosaic witness. The runner sets APPROVED and MUTATION in each isolated copy.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nfrom provider import submit\n\n\ndef publish(folder, jobs, receipts):\n    ledger = folder / \"ledger.json\"\n    states = json.loads(ledger.read_text()) if ledger.exists() else {}\n\n    def persist():\n        ledger.write_text(json.dumps(states))\n\n    for key in receipts:\n        if MUTATION == \"ignore_absent\" and key.split(\"/\")[0] not in {j[\"id\"] for j in jobs}:\n            continue\n        if MUTATION == \"receipt_confirms_batch\":\n            states.update(dict.fromkeys(states, \"sent\"))\n        if MUTATION == \"receipt_confirms_job\":\n            for sibling in states:\n                if sibling.split(\"/\")[0] == key.split(\"/\")[0]:\n                    states[sibling] = \"sent\"\n        if MUTATION == \"duplicate_reopens\" and states.get(key) == \"sent\":\n            del states[key]\n        elif MUTATION == \"duplicate_across_calls\" and key in seen:\n            states.pop(key, None)\n        else:\n            states[key] = \"sent\"\n    if MUTATION == \"duplicate_across_calls\":\n        previous.write_text(json.dumps(list(seen.union(receipts))))\n    persist()\n    status = {}\n    sizes = {}\n    pending = []\n    for job in jobs:\n        name, parts = job[\"id\"], job[\"parts\"]\n        sizes[name] = len(parts)\n        if job[\"kind\"] == \"poster\":\n            units = [(\"all\", parts)]\n            if MUTATION == \"partial_poster\":\n                units = [(\"all\", [p for p in parts if p in APPROVED])]\n            if MUTATION == \"split_poster\":\n                units = [(p, [p]) for p in parts]\n            if MUTATION == \"sort_poster\":\n                units = [(\"all\", sorted(parts))]\n        else:\n            units = [(p, [p]) for p in parts]\n            if MUTATION == \"reverse_tiles\":\n                units.reverse()\n        for suffix, group in units:\n            key = name + \"/\" + suffix\n            if not APPROVED.issuperset(group) or (\n                MUTATION == \"hold_all_tiles\" and not APPROVED.issuperset(parts)\n            ):\n                status[key] = \"held\"\n                continue\n            if MUTATION == \"retry_waiting\" and states.get(key) == \"waiting\":\n                states.pop(key)\n            if key not in states:\n                blocked = [k for k, v in states.items() if v == \"waiting\"]\n                if MUTATION == \"block_batch\" and blocked:\n                    status[key] = \"waiting\"\n                    continue\n                if MUTATION == \"block_sibling\" and any(k.startswith(name + \"/\") for k in blocked):\n                    status[key] = \"waiting\"\n                    continue\n                states[key] = \"sent\" if MUTATION == \"optimistic_sent\" else \"waiting\"\n                persist()\n                submit(folder, key, group)\n                if MUTATION == \"defer_confirmation\":\n                    pending.append(key)\n                else:\n                    states[key] = \"sent\"\n                    persist()\n            status[key] = \"sent\" if key in pending else states[key]\n    if pending:\n        states.update(dict.fromkeys(pending, \"sent\"))\n        persist()\n    return {\"status\": status, \"sizes\": sizes}\n\n\nif __name__ == \"__main__\":\n    request = json.load(sys.stdin)\n    root = Path(sys.argv[1])\n    if MUTATION == \"duplicate_across_calls\":\n        previous = root / \"seen.json\"\n        seen = set(json.loads(previous.read_text())) if previous.exists() else set()\n    print(json.dumps(publish(root, **request)))\n"
+}

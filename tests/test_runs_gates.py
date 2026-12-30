@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CLI
+from conftest import CLI, RED
 from test_runs import EXPECTED, LATER, S, T, advance, record_file, start, verdict
 
 
 def make_examples(project: Path) -> Path:
     examples = project / ".factory" / "tickets" / T / "examples"
     examples.mkdir(parents=True, exist_ok=True)
-    (examples / "accept-basic.md").write_text("given a, expect b\n", encoding="utf-8")
-    (examples / "reject-empty.md").write_text("given nothing, refuse\n", encoding="utf-8")
+    (examples / "accept-basic.md").write_text(RED, encoding="utf-8")
+    (examples / "reject-empty.md").write_text(RED, encoding="utf-8")
     return examples
 
 
@@ -94,7 +94,7 @@ def test_intake_to_plan_refused_when_examples_changed(cli, project):
     assert code == 1 and data["error"]["code"] == "not_frozen"
 
 
-# ---------- tier high needs an answered park before build ----------
+# ---------- tier high needs approval of the proposed plan before build ----------
 
 def raise_high(cli, project: Path) -> None:
     ok(cli(project, "run", "raise-tier", T, "high", "--session", S))
@@ -106,10 +106,12 @@ def test_high_tier_build_needs_approval(cli, project):
     ok(advance(cli, project, "plan"))
     code, data, _ = advance(cli, project, "build")
     assert code == 1 and data["error"]["code"] == "approval_required"
-    ok(advance(cli, project, "parked"))
-    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "Approved as planned"))
+    plan = "Add a check for duplicate entries"
+    parked = ok(cli(project, "run", "advance", T, "parked", "--session", S,
+                    "--question", "Approve the duplicate check?", "--plan", plan))
+    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--approve-plan", parked["plan_request"]["id"]))
     ok(advance(cli, project, "plan"))
-    assert ok(advance(cli, project, "build"))["phase"] == "build"
+    assert ok(cli(project, "run", "advance", T, "build", "--session", S, "--detail", plan))["phase"] == "build"
 
 
 def test_answer_before_raise_does_not_approve(cli, project):
@@ -140,12 +142,13 @@ def test_build_escalates_to_parked_and_resumes_through_approval(cli, project, tm
     raise_high(cli, project)
     code, data, _ = cli(project, "run", "advance", T, "parked", "--session", S)
     assert code == 1 and data["error"]["code"] == "question_required"
+    plan = "Add a lint job to CI"
     data = ok(cli(project, "run", "advance", T, "parked", "--session", S,
-                  "--question", "The change touches CI; approve the plan?"))
+                  "--question", "Approve the CI change?", "--plan", plan))
     assert (data["phase"], data["history"][-1]["detail"]["from"]) == ("parked", "build")
-    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "Approved"))
+    ok(cli(project, "run", "advance", T, "ground", "--session", S, "--approve-plan", data["plan_request"]["id"]))
     ok(advance(cli, project, "plan"))
-    assert ok(advance(cli, project, "build"))["phase"] == "build"
+    assert ok(cli(project, "run", "advance", T, "build", "--session", S, "--detail", plan))["phase"] == "build"
 
 
 @pytest.mark.parametrize("extra,code_name", [
@@ -163,6 +166,18 @@ def test_empty_answer_refused(cli, project):
     ok(advance(cli, project, "parked"))
     code, data, _ = cli(project, "run", "advance", T, "ground", "--session", S, "--answer", "  ")
     assert code == 1 and data["error"]["code"] == "invalid_answer"
+
+
+@pytest.mark.parametrize("extra", [("--answer", "Approved"), ("--max-attempts", "9")])
+def test_an_unattended_session_cannot_answer_its_own_question(cli, project, extra):
+    start(cli, project)
+    raise_high(cli, project)
+    ok(advance(cli, project, "plan"))
+    ok(advance(cli, project, "parked"))
+    alone = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "alone"}
+    code, data, _ = cli(project, "run", "advance", T, "ground", "--session", S, *extra, env=alone)
+    assert code == 1 and data["error"]["code"] == "attended_only"
+    assert ok(cli(project, "run", "show", T))["phase"] == "parked"
 
 
 # ---------- a new budget after a budget park ----------

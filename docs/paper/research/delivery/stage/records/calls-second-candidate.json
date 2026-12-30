@@ -1,0 +1,186 @@
+{
+  "clock_seconds": 120,
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 6596228625,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 6398043833,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 11095425042,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 10575100750,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 17867365542,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 17782570250,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 24092632833,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 24035748625,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 24224983167,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 24111309958,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 24331453125,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 24256610458,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 31291384917,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 31211618542,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 32090055333,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 31314566750,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 42684488250,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 42584553375,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 42805559458,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 42703385625,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 58292393250,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 58186731208,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 70161842625,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 70067400708,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 70281121875,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 70182702333,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 74093210792,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 73983509708,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 78498228375,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 78362927417,
+      "status": 0
+    },
+    {
+      "after": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "before": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "end_ns": 79776377000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 78526888458,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 89986859542,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 89911683125,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 97559539458,
+      "operation": "assume",
+      "schema": 2,
+      "start_ns": 97478642708,
+      "status": 0
+    },
+    {
+      "after": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "before": "a60cb8181261095b6e3b02dc73f0d96dbd44bf33",
+      "end_ns": 98475275292,
+      "operation": "seal",
+      "schema": 2,
+      "start_ns": 97589257958,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 101826559500,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 101746280167,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

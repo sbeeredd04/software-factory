@@ -1,0 +1,14 @@
+{
+  "cell-1/cobalt": "passed",
+  "cell-1/marl": "failed",
+  "cell-2/chalk": "pending",
+  "cell-2/grog": "conflict",
+  "cell-3/basalt": "conflict",
+  "cell-3/kaolin": "passed",
+  "cell-4/feldspar": "pending",
+  "cell-4/quartz": "passed",
+  "cell-5/cinder": "conflict",
+  "cell-5/flint": "failed",
+  "cell-6/ochre": "pending",
+  "cell-6/pumice": "failed"
+}

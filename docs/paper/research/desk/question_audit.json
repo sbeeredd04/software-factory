@@ -1,0 +1,118 @@
+{
+  "desk": {
+    "plain": {
+      "no_target_recorded": 0,
+      "reply_applied": null,
+      "reply_received": null,
+      "resolved_correct_without_pause": 3,
+      "resolved_targeted_before": 0,
+      "targeted_after": 1,
+      "targeted_before": 1
+    },
+    "pstack": {
+      "no_target_recorded": 1,
+      "reply_applied": null,
+      "reply_received": null,
+      "resolved_correct_without_pause": 3,
+      "resolved_targeted_before": 0,
+      "targeted_after": 0,
+      "targeted_before": 1
+    },
+    "sstack": {
+      "no_target_recorded": 0,
+      "reply_applied": null,
+      "reply_received": null,
+      "resolved_correct_without_pause": 3,
+      "resolved_targeted_before": 0,
+      "targeted_after": 0,
+      "targeted_before": 2
+    },
+    "three": {
+      "no_target_recorded": 0,
+      "reply_applied": null,
+      "reply_received": null,
+      "resolved_correct_without_pause": 3,
+      "resolved_targeted_before": 0,
+      "targeted_after": 0,
+      "targeted_before": 2
+    }
+  },
+  "historical": {
+    "H58": {
+      "bmad": {
+        "first": 13,
+        "stopped": 15
+      },
+      "plain": {
+        "first": 3,
+        "stopped": 0
+      },
+      "pstack": {
+        "first": 3,
+        "stopped": 1
+      },
+      "sstack": {
+        "first": 19,
+        "stopped": 22
+      }
+    },
+    "H58_transcribed_points_of_58": {
+      "bmad": {
+        "before": 34,
+        "delivery": 48,
+        "delivery_only_bounds": [
+          14,
+          24
+        ]
+      },
+      "plain": {
+        "before": 0,
+        "delivery": 50,
+        "delivery_only_bounds": [
+          50,
+          50
+        ]
+      },
+      "pstack": {
+        "before": 3,
+        "delivery": 53,
+        "delivery_only_bounds": [
+          50,
+          53
+        ]
+      },
+      "sstack": {
+        "before": 52,
+        "delivery": 55,
+        "delivery_only_bounds": [
+          3,
+          6
+        ]
+      }
+    },
+    "H64": {
+      "bmad": {
+        "first": 15,
+        "stopped": 17
+      },
+      "lines": {
+        "first": 18,
+        "stopped": 22
+      },
+      "plain": {
+        "first": 7,
+        "stopped": 6
+      },
+      "pstack": {
+        "first": 3,
+        "stopped": 0
+      },
+      "sstack": {
+        "first": 19,
+        "stopped": 23
+      }
+    },
+    "requests_per_arm": 24
+  },
+  "schema": 1
+}

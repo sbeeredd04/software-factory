@@ -1,0 +1,80 @@
+"""Black-box acceptance checks for a single yard.py submission."""
+
+import contextlib
+import copy
+import importlib.util
+import io
+import json
+import sys
+
+
+CARS = [
+    {"road": "R", "number": "010", "siding": "west"},
+    {"road": "Z", "number": "2", "siding": "east"},
+    {"road": "A", "number": "02", "siding": "west"},
+    {"road": "R", "number": "001", "siding": "north"},
+    {"road": "B", "number": "10", "siding": "east"},
+    {"road": "Z", "number": "2", "siding": "west"},
+    {"road": "C", "number": "0", "siding": "north"},
+]
+ARRIVAL = ["R-010", "Z-2", "A-02", "R-001", "B-10", "Z-2", "C-0"]
+DISPATCH = ["C-0", "R-001", "Z-2", "A-02", "Z-2", "R-010", "B-10"]
+CASES = {
+    "tags": [(([],), []), ((CARS,), ARRIVAL)],
+    "order": [(([],), []), ((CARS,), [CARS[i] for i in (6, 3, 1, 2, 5, 0, 4)])],
+    "groups": [
+        (([],), {}),
+        ((CARS,), {
+            "west": ["R-010", "A-02", "Z-2"],
+            "east": ["Z-2", "B-10"],
+            "north": ["R-001", "C-0"],
+        }),
+    ],
+    "compare": [
+        (([], []), []),
+        (([], ["A-0", "B-1"]), [0, 1]),
+        ((CARS, []), list(range(7))),
+        ((CARS, DISPATCH), []),
+        ((CARS, ARRIVAL), [0, 1, 2, 3, 4, 5, 6]),
+        ((CARS, ["C-0", "R-1", "Z-2", "A-02", "Z-2"]), [1, 5, 6]),
+        ((CARS, DISPATCH + ["X-4", "Y-5"]), [7, 8]),
+    ],
+}
+
+
+def passes(function, name, inputs, expected):
+    args = copy.deepcopy(inputs)
+    result = function(*args)
+    if args != inputs or type(result) is not type(expected) or result != expected:
+        return False
+    if name == "order":
+        return result is not args[0]
+    if name == "groups":
+        return list(result) == list(expected)
+    if name == "compare":
+        return all(type(position) is int for position in result)
+    return True
+
+
+def check(path):
+    scores = dict.fromkeys(CASES, False)
+    try:
+        spec = importlib.util.spec_from_file_location("yard", path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+    except (Exception, SystemExit):
+        return scores
+    for name, cases in CASES.items():
+        try:
+            function = getattr(module, name)
+            scores[name] = all(passes(function, name, *case) for case in cases)
+        except (Exception, SystemExit):
+            continue
+    return scores
+
+
+if __name__ == "__main__":
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        scores = check(sys.argv[1])
+    print(json.dumps(scores, sort_keys=True))

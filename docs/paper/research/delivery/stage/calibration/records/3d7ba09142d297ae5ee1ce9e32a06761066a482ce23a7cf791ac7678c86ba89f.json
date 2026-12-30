@@ -1,0 +1,7 @@
+{
+  "files": {
+    "channel.py": "def shortage(values):\n    return sum(-n for n in values if n < 0)\n",
+    "test_original.py": "from unittest import TestCase\nfrom channel import shortage\n\n\nclass Counts(TestCase):\n    def test_shortage(self):\n        self.assertEqual(shortage([2, -3, -4, 1]), 7)\n        self.assertEqual(shortage([]), 0)\n"
+  },
+  "schema": 1
+}

@@ -1,0 +1,1828 @@
+{
+  "external": {
+    "report": {
+      "rows": [
+        {
+          "actual": true,
+          "changed": [],
+          "cost": {
+            "bytes": 2124,
+            "files": 10,
+            "over": false
+          },
+          "id": "reprint",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2124,
+            "files": 10,
+            "over": false
+          },
+          "id": "byline",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2644,
+            "files": 11,
+            "over": false
+          },
+          "id": "crossbox",
+          "proposed": true,
+          "reason": "finding",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "credits.txt"
+          ],
+          "cost": {
+            "bytes": 2644,
+            "files": 11,
+            "over": false
+          },
+          "id": "copydesk",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "index.py"
+          ],
+          "cost": {
+            "bytes": 2654,
+            "files": 11,
+            "over": false
+          },
+          "id": "earliest",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [
+            "keys.py"
+          ],
+          "cost": {
+            "bytes": 2654,
+            "files": 11,
+            "over": false
+          },
+          "id": "number",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [
+            "keys.py"
+          ],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "index.csv"
+          ],
+          "cost": {
+            "bytes": 2634,
+            "files": 11,
+            "over": false
+          },
+          "id": "rebuild",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "request.txt"
+          ],
+          "cost": {
+            "bytes": 2874,
+            "files": 11,
+            "over": false
+          },
+          "id": "request",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2874,
+            "files": 11,
+            "over": false
+          },
+          "id": "pending",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "test_index.py"
+          ],
+          "cost": {
+            "bytes": 3231,
+            "files": 11,
+            "over": false
+          },
+          "id": "coverage",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 3231,
+            "files": 11,
+            "over": false
+          },
+          "id": "suite",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 3231,
+            "files": 11,
+            "over": false
+          },
+          "id": "queue",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        },
+        {
+          "actual": true,
+          "changed": [
+            "proof.csv"
+          ],
+          "cost": {
+            "bytes": 3466,
+            "files": 11,
+            "over": false
+          },
+          "id": "delivery",
+          "proposed": true,
+          "reason": "receipt",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 3466,
+            "files": 11,
+            "over": false
+          },
+          "id": "compare",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        }
+      ],
+      "score": {
+        "fixes": [
+          2,
+          5
+        ],
+        "n": 14,
+        "paired": 14,
+        "regressions": [
+          0
+        ],
+        "rows": [
+          {
+            "actual": true,
+            "change": "regression",
+            "fallback": false,
+            "index": 0,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 1,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "fix",
+            "fallback": true,
+            "index": 2,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 3,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 4,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "fix",
+            "fallback": true,
+            "index": 5,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 6,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 7,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 8,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 9,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 10,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 11,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 12,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 13,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          }
+        ],
+        "totals": {
+          "actual": {
+            "correct": 10,
+            "extra_turn": 0,
+            "missed_work": 4,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "actual_paired": {
+            "correct": 10,
+            "extra_turn": 0,
+            "missed_work": 4,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "fallback": {
+            "correct": 11,
+            "extra_turn": 0,
+            "missed_work": 3,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "proposed": {
+            "correct": 11,
+            "extra_turn": 0,
+            "missed_work": 3,
+            "unknown": 0,
+            "unscorable": 0
+          }
+        },
+        "unknown_proposals": [],
+        "unscorable": []
+      },
+      "tracked": 8
+    },
+    "timings": {
+      "setup_ns": 1436249167,
+      "steps": [
+        {
+          "action_ns": 14137125,
+          "inspect_and_observe_ns": 9479584,
+          "stop_ns": 200700416
+        },
+        {
+          "action_ns": 42667,
+          "inspect_and_observe_ns": 9755542,
+          "stop_ns": 195404500
+        },
+        {
+          "action_ns": 162638209,
+          "inspect_and_observe_ns": 10187375,
+          "stop_ns": 195749083
+        },
+        {
+          "action_ns": 406459,
+          "inspect_and_observe_ns": 9844291,
+          "stop_ns": 197840917
+        },
+        {
+          "action_ns": 188334,
+          "inspect_and_observe_ns": 9519958,
+          "stop_ns": 199296042
+        },
+        {
+          "action_ns": 200500,
+          "inspect_and_observe_ns": 9695208,
+          "stop_ns": 201101000
+        },
+        {
+          "action_ns": 15110792,
+          "inspect_and_observe_ns": 10097041,
+          "stop_ns": 196050875
+        },
+        {
+          "action_ns": 147776250,
+          "inspect_and_observe_ns": 10481459,
+          "stop_ns": 201561875
+        },
+        {
+          "action_ns": 87708,
+          "inspect_and_observe_ns": 10230375,
+          "stop_ns": 202822292
+        },
+        {
+          "action_ns": 387333,
+          "inspect_and_observe_ns": 9389417,
+          "stop_ns": 205804333
+        },
+        {
+          "action_ns": 26434667,
+          "inspect_and_observe_ns": 9951916,
+          "stop_ns": 199656792
+        },
+        {
+          "action_ns": 80375,
+          "inspect_and_observe_ns": 9849708,
+          "stop_ns": 198169917
+        },
+        {
+          "action_ns": 147632750,
+          "inspect_and_observe_ns": 9936708,
+          "stop_ns": 197679958
+        },
+        {
+          "action_ns": 14000958,
+          "inspect_and_observe_ns": 9935375,
+          "stop_ns": 200566667
+        }
+      ]
+    }
+  },
+  "first": {
+    "report": {
+      "rows": [
+        {
+          "actual": true,
+          "changed": [],
+          "cost": {
+            "bytes": 2479,
+            "files": 7,
+            "over": false
+          },
+          "id": "repeat",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2936,
+            "files": 8,
+            "over": false
+          },
+          "id": "parser",
+          "proposed": true,
+          "reason": "finding",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "README.md"
+          ],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "docs",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "monitor.py"
+          ],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "inclusive",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "partial",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [
+            "limits.py"
+          ],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "calibrate",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [
+            "limits.py"
+          ],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [
+            "bench.txt"
+          ],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "refresh",
+          "proposed": true,
+          "reason": "content",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 2962,
+            "files": 8,
+            "over": false
+          },
+          "id": "verify",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": true
+        },
+        {
+          "actual": true,
+          "changed": [],
+          "cost": {
+            "bytes": 3162,
+            "files": 8,
+            "over": false
+          },
+          "id": "submit",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 3162,
+            "files": 8,
+            "over": false
+          },
+          "id": "queued",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        },
+        {
+          "actual": false,
+          "changed": [],
+          "cost": {
+            "bytes": 3162,
+            "files": 8,
+            "over": false
+          },
+          "id": "pending",
+          "proposed": false,
+          "reason": "no_delta",
+          "same_metadata": [],
+          "useful": false
+        },
+        {
+          "actual": true,
+          "changed": [],
+          "cost": {
+            "bytes": 3360,
+            "files": 8,
+            "over": false
+          },
+          "id": "receipt",
+          "proposed": true,
+          "reason": "receipt",
+          "same_metadata": [],
+          "useful": false
+        }
+      ],
+      "score": {
+        "fixes": [
+          1,
+          5,
+          8
+        ],
+        "n": 12,
+        "paired": 12,
+        "regressions": [
+          0
+        ],
+        "rows": [
+          {
+            "actual": true,
+            "change": "regression",
+            "fallback": false,
+            "index": 0,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "fix",
+            "fallback": true,
+            "index": 1,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 2,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 3,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 4,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "fix",
+            "fallback": true,
+            "index": 5,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 6,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": true,
+            "useful": true
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 7,
+            "outcomes": {
+              "actual": "missed_work",
+              "fallback": "missed_work",
+              "proposed": "missed_work"
+            },
+            "proposed": false,
+            "useful": true
+          },
+          {
+            "actual": true,
+            "change": "fix",
+            "fallback": false,
+            "index": 8,
+            "outcomes": {
+              "actual": "extra_turn",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 9,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          },
+          {
+            "actual": false,
+            "change": "unchanged",
+            "fallback": false,
+            "index": 10,
+            "outcomes": {
+              "actual": "correct",
+              "fallback": "correct",
+              "proposed": "correct"
+            },
+            "proposed": false,
+            "useful": false
+          },
+          {
+            "actual": true,
+            "change": "unchanged",
+            "fallback": true,
+            "index": 11,
+            "outcomes": {
+              "actual": "extra_turn",
+              "fallback": "extra_turn",
+              "proposed": "extra_turn"
+            },
+            "proposed": true,
+            "useful": false
+          }
+        ],
+        "totals": {
+          "actual": {
+            "correct": 6,
+            "extra_turn": 2,
+            "missed_work": 4,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "actual_paired": {
+            "correct": 6,
+            "extra_turn": 2,
+            "missed_work": 4,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "fallback": {
+            "correct": 8,
+            "extra_turn": 1,
+            "missed_work": 3,
+            "unknown": 0,
+            "unscorable": 0
+          },
+          "proposed": {
+            "correct": 8,
+            "extra_turn": 1,
+            "missed_work": 3,
+            "unknown": 0,
+            "unscorable": 0
+          }
+        },
+        "unknown_proposals": [],
+        "unscorable": []
+      },
+      "tracked": 5
+    },
+    "timings": {
+      "setup_ns": 1972872792,
+      "steps": [
+        {
+          "action_ns": 14884833,
+          "inspect_and_observe_ns": 12712250,
+          "stop_ns": 230609708
+        },
+        {
+          "action_ns": 173857666,
+          "inspect_and_observe_ns": 10324959,
+          "stop_ns": 251571625
+        },
+        {
+          "action_ns": 393042,
+          "inspect_and_observe_ns": 11099166,
+          "stop_ns": 205849542
+        },
+        {
+          "action_ns": 12321208,
+          "inspect_and_observe_ns": 10052500,
+          "stop_ns": 232558209
+        },
+        {
+          "action_ns": 24457958,
+          "inspect_and_observe_ns": 9751625,
+          "stop_ns": 220451459
+        },
+        {
+          "action_ns": 13386709,
+          "inspect_and_observe_ns": 10238250,
+          "stop_ns": 230649958
+        },
+        {
+          "action_ns": 12469417,
+          "inspect_and_observe_ns": 10059625,
+          "stop_ns": 211932667
+        },
+        {
+          "action_ns": 13371750,
+          "inspect_and_observe_ns": 10989625,
+          "stop_ns": 217553625
+        },
+        {
+          "action_ns": 186000000,
+          "inspect_and_observe_ns": 12031083,
+          "stop_ns": 276671084
+        },
+        {
+          "action_ns": 6500,
+          "inspect_and_observe_ns": 12415833,
+          "stop_ns": 364006333
+        },
+        {
+          "action_ns": 6708,
+          "inspect_and_observe_ns": 13540209,
+          "stop_ns": 256178750
+        },
+        {
+          "action_ns": 177624125,
+          "inspect_and_observe_ns": 11187958,
+          "stop_ns": 303666084
+        }
+      ]
+    }
+  },
+  "large": {
+    "pairs": [
+      {
+        "added_ns": 14585000,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 240166375,
+        "control": false,
+        "control_ns": 225581375,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 1,
+        "prediction": false
+      },
+      {
+        "added_ns": 10422833,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 237411500,
+        "control": false,
+        "control_ns": 226988667,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 2,
+        "prediction": false
+      },
+      {
+        "added_ns": 15171126,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 255285917,
+        "control": false,
+        "control_ns": 240114791,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 3,
+        "prediction": false
+      },
+      {
+        "added_ns": 19076417,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 254582834,
+        "control": false,
+        "control_ns": 235506417,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 4,
+        "prediction": false
+      },
+      {
+        "added_ns": 13105624,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 251573791,
+        "control": false,
+        "control_ns": 238468167,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 5,
+        "prediction": false
+      },
+      {
+        "added_ns": 6771667,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 246748459,
+        "control": false,
+        "control_ns": 239976792,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 6,
+        "prediction": false
+      },
+      {
+        "added_ns": 16555667,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 259024875,
+        "control": false,
+        "control_ns": 242469208,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 7,
+        "prediction": false
+      },
+      {
+        "added_ns": 10115667,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 251873209,
+        "control": false,
+        "control_ns": 241757542,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 8,
+        "prediction": false
+      },
+      {
+        "added_ns": 10585708,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 249232000,
+        "control": false,
+        "control_ns": 238646292,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 9,
+        "prediction": false
+      },
+      {
+        "added_ns": 11187625,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 271499000,
+        "control": false,
+        "control_ns": 260311375,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 10,
+        "prediction": false
+      },
+      {
+        "added_ns": 11626542,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 256282125,
+        "control": false,
+        "control_ns": 244655583,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 11,
+        "prediction": false
+      },
+      {
+        "added_ns": 21885792,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 247906000,
+        "control": false,
+        "control_ns": 226020208,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 12,
+        "prediction": false
+      },
+      {
+        "added_ns": -43303125,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 267590958,
+        "control": false,
+        "control_ns": 310894083,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 13,
+        "prediction": false
+      },
+      {
+        "added_ns": 98890125,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 334771459,
+        "control": false,
+        "control_ns": 235881334,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 14,
+        "prediction": false
+      },
+      {
+        "added_ns": -5956209,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 240729458,
+        "control": false,
+        "control_ns": 246685667,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 15,
+        "prediction": false
+      },
+      {
+        "added_ns": -15258375,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 235091250,
+        "control": false,
+        "control_ns": 250349625,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 16,
+        "prediction": false
+      },
+      {
+        "added_ns": 19907125,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 262963375,
+        "control": false,
+        "control_ns": 243056250,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 17,
+        "prediction": false
+      },
+      {
+        "added_ns": -3781958,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 263686125,
+        "control": false,
+        "control_ns": 267468083,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 18,
+        "prediction": false
+      },
+      {
+        "added_ns": 9183291,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 255034791,
+        "control": false,
+        "control_ns": 245851500,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 19,
+        "prediction": false
+      },
+      {
+        "added_ns": 1315250,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 252777125,
+        "control": false,
+        "control_ns": 251461875,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 20,
+        "prediction": false
+      },
+      {
+        "added_ns": 8337833,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 241947083,
+        "control": false,
+        "control_ns": 233609250,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 21,
+        "prediction": false
+      },
+      {
+        "added_ns": 24850125,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 271441250,
+        "control": false,
+        "control_ns": 246591125,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 22,
+        "prediction": false
+      },
+      {
+        "added_ns": -536125,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 264512750,
+        "control": false,
+        "control_ns": 265048875,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 23,
+        "prediction": false
+      },
+      {
+        "added_ns": -6239833,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 250956417,
+        "control": false,
+        "control_ns": 257196250,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 24,
+        "prediction": false
+      },
+      {
+        "added_ns": -8601583,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 235102958,
+        "control": false,
+        "control_ns": 243704541,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 25,
+        "prediction": false
+      },
+      {
+        "added_ns": 14242916,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 259417250,
+        "control": false,
+        "control_ns": 245174334,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 26,
+        "prediction": false
+      },
+      {
+        "added_ns": -10945541,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 238565375,
+        "control": false,
+        "control_ns": 249510916,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 27,
+        "prediction": false
+      },
+      {
+        "added_ns": 17478167,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 236509459,
+        "control": false,
+        "control_ns": 219031292,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 28,
+        "prediction": false
+      },
+      {
+        "added_ns": 23729667,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 254818542,
+        "control": false,
+        "control_ns": 231088875,
+        "files": 39,
+        "first": "control",
+        "over": false,
+        "pair": 29,
+        "prediction": false
+      },
+      {
+        "added_ns": -16180166,
+        "bytes": 264623,
+        "combined": false,
+        "combined_ns": 233275500,
+        "control": false,
+        "control_ns": 249455666,
+        "files": 39,
+        "first": "combined",
+        "over": false,
+        "pair": 30,
+        "prediction": false
+      }
+    ],
+    "setup_ns": 2904933625,
+    "summary": {
+      "abstentions": 0,
+      "added_ns": {
+        "max": 98890125,
+        "median": 10504270.5,
+        "p95": 24850125
+      },
+      "bytes": {
+        "max": 264623,
+        "median": 264623.0,
+        "p95": 264623
+      },
+      "cap_hits": 0,
+      "combined_ns": {
+        "max": 334771459,
+        "median": 252325167.0,
+        "p95": 271499000
+      },
+      "control_ns": {
+        "max": 310894083,
+        "median": 243380395.5,
+        "p95": 267468083
+      },
+      "files": {
+        "max": 39,
+        "median": 39.0,
+        "p95": 39
+      },
+      "pairs": 30
+    },
+    "tracked": 2053
+  },
+  "schema": 1,
+  "small": {
+    "pairs": [
+      {
+        "added_ns": -289417,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 244762833,
+        "control": false,
+        "control_ns": 245052250,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 1,
+        "prediction": false
+      },
+      {
+        "added_ns": 15158792,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 239980167,
+        "control": false,
+        "control_ns": 224821375,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 2,
+        "prediction": false
+      },
+      {
+        "added_ns": 6827166,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 236718250,
+        "control": false,
+        "control_ns": 229891084,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 3,
+        "prediction": false
+      },
+      {
+        "added_ns": 4285959,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 230198125,
+        "control": false,
+        "control_ns": 225912166,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 4,
+        "prediction": false
+      },
+      {
+        "added_ns": 17281250,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 239746125,
+        "control": false,
+        "control_ns": 222464875,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 5,
+        "prediction": false
+      },
+      {
+        "added_ns": 14294834,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 236789667,
+        "control": false,
+        "control_ns": 222494833,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 6,
+        "prediction": false
+      },
+      {
+        "added_ns": 8357500,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 235146083,
+        "control": false,
+        "control_ns": 226788583,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 7,
+        "prediction": false
+      },
+      {
+        "added_ns": 14291958,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 237868916,
+        "control": false,
+        "control_ns": 223576958,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 8,
+        "prediction": false
+      },
+      {
+        "added_ns": 15347958,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 238330542,
+        "control": false,
+        "control_ns": 222982584,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 9,
+        "prediction": false
+      },
+      {
+        "added_ns": 2388083,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 233373458,
+        "control": false,
+        "control_ns": 230985375,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 10,
+        "prediction": false
+      },
+      {
+        "added_ns": 11716375,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 235576084,
+        "control": false,
+        "control_ns": 223859709,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 11,
+        "prediction": false
+      },
+      {
+        "added_ns": 3978583,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 233820916,
+        "control": false,
+        "control_ns": 229842333,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 12,
+        "prediction": false
+      },
+      {
+        "added_ns": 4286958,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 235827916,
+        "control": false,
+        "control_ns": 231540958,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 13,
+        "prediction": false
+      },
+      {
+        "added_ns": 21567000,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 244945667,
+        "control": false,
+        "control_ns": 223378667,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 14,
+        "prediction": false
+      },
+      {
+        "added_ns": 11551209,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 237898792,
+        "control": false,
+        "control_ns": 226347583,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 15,
+        "prediction": false
+      },
+      {
+        "added_ns": 12544250,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 233514292,
+        "control": false,
+        "control_ns": 220970042,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 16,
+        "prediction": false
+      },
+      {
+        "added_ns": 25523584,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 252353042,
+        "control": false,
+        "control_ns": 226829458,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 17,
+        "prediction": false
+      },
+      {
+        "added_ns": 13989667,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 237303750,
+        "control": false,
+        "control_ns": 223314083,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 18,
+        "prediction": false
+      },
+      {
+        "added_ns": 6956916,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 238041333,
+        "control": false,
+        "control_ns": 231084417,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 19,
+        "prediction": false
+      },
+      {
+        "added_ns": 2369374,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 230100958,
+        "control": false,
+        "control_ns": 227731584,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 20,
+        "prediction": false
+      },
+      {
+        "added_ns": 12665459,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 236233792,
+        "control": false,
+        "control_ns": 223568333,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 21,
+        "prediction": false
+      },
+      {
+        "added_ns": 6003417,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 233226000,
+        "control": false,
+        "control_ns": 227222583,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 22,
+        "prediction": false
+      },
+      {
+        "added_ns": 21437959,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 250189042,
+        "control": false,
+        "control_ns": 228751083,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 23,
+        "prediction": false
+      },
+      {
+        "added_ns": 16643625,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 255323833,
+        "control": false,
+        "control_ns": 238680208,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 24,
+        "prediction": false
+      },
+      {
+        "added_ns": -979500,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 232587250,
+        "control": false,
+        "control_ns": 233566750,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 25,
+        "prediction": false
+      },
+      {
+        "added_ns": 6074292,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 234474750,
+        "control": false,
+        "control_ns": 228400458,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 26,
+        "prediction": false
+      },
+      {
+        "added_ns": 2846041,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 231292041,
+        "control": false,
+        "control_ns": 228446000,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 27,
+        "prediction": false
+      },
+      {
+        "added_ns": 9939916,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 238783166,
+        "control": false,
+        "control_ns": 228843250,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 28,
+        "prediction": false
+      },
+      {
+        "added_ns": 4192084,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 236459042,
+        "control": false,
+        "control_ns": 232266958,
+        "files": 7,
+        "first": "control",
+        "over": false,
+        "pair": 29,
+        "prediction": false
+      },
+      {
+        "added_ns": 24471583,
+        "bytes": 2479,
+        "combined": false,
+        "combined_ns": 259339125,
+        "control": false,
+        "control_ns": 234867542,
+        "files": 7,
+        "first": "combined",
+        "over": false,
+        "pair": 30,
+        "prediction": false
+      }
+    ],
+    "setup_ns": 1952955959,
+    "summary": {
+      "abstentions": 0,
+      "added_ns": {
+        "max": 25523584,
+        "median": 10745562.5,
+        "p95": 24471583
+      },
+      "bytes": {
+        "max": 2479,
+        "median": 2479.0,
+        "p95": 2479
+      },
+      "cap_hits": 0,
+      "combined_ns": {
+        "max": 259339125,
+        "median": 236753958.5,
+        "p95": 255323833
+      },
+      "control_ns": {
+        "max": 245052250,
+        "median": 227477083.5,
+        "p95": 238680208
+      },
+      "files": {
+        "max": 7,
+        "median": 7.0,
+        "p95": 7
+      },
+      "pairs": 30
+    },
+    "tracked": 5
+  }
+}

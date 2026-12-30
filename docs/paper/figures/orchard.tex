@@ -1,0 +1,64 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{soft}{HTML}{506977}
+\definecolor{sea}{HTML}{006E68}
+\definecolor{rust}{HTML}{A13C20}
+\definecolor{mist}{HTML}{EFF4F7}
+\definecolor{wait}{HTML}{F8DFC8}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,text=ink]
+\path[use as bounding box] (0,0) rectangle (154,74);
+\node[anchor=west,font=\sffamily\bfseries] at (0,70) {When could someone else test the fix?};
+\node[anchor=east,text=soft] at (154,70) {Seconds from dispatch};
+\draw[ink,line width=1.1pt] (3,61) -- (3,65);
+\node[anchor=west] at (5,63) {Correct commit};
+\fill[wait] (38,62) rectangle (45,64);
+\node[anchor=west] at (46,63) {Awaiting offer};
+\fill[sea] (80,63) circle (1.2);
+\node[anchor=west] at (82,63) {First offer};
+\fill[ink] (110,61.9) rectangle (112.2,64.1);
+\node[anchor=west] at (113,63) {Complete offer};
+\draw[soft!33,dotted] (29.0,9) -- (29.0,56);
+\node[text=soft] at (29.0,5) {0};
+\draw[soft!33,dotted] (57.75,9) -- (57.75,56);
+\node[text=soft] at (57.75,5) {60};
+\draw[soft!33,dotted] (86.5,9) -- (86.5,56);
+\node[text=soft] at (86.5,5) {120};
+\draw[soft!33,dotted] (115.25,9) -- (115.25,56);
+\node[text=soft] at (115.25,5) {180};
+\draw[soft!33,dotted] (144.0,9) -- (144.0,56);
+\node[text=soft] at (144.0,5) {240};
+\node[anchor=west,font=\sffamily\small\bfseries] at (0,49) {Early};
+\fill[mist] (29,48) rectangle (144,50);
+\fill[wait] (55.775433828125,47.65) rectangle (55.8537601886875,50.35);
+\draw[ink,line width=1pt] (55.775433828125,46.5) -- (55.775433828125,51.5);
+\node[anchor=east,text=soft,font=\sffamily\footnotesize] at (54.775433828125,49) {55.9};
+\draw[sea,line width=0.7pt] (55.8537601886875,49) -- (87.33945531770834,49);
+\fill[ink] (86.21945531770834,47.88) rectangle (88.45945531770835,50.12);
+\fill[sea,draw=white,line width=.42pt] (55.8537601886875,49) circle (1.25);
+\node[text=sea,font=\sffamily\small\bfseries] at (55.8537601886875,44.2) {56.0};
+\node[anchor=west,font=\sffamily\small\bfseries] at (89.33945531770834,49) {121.8};
+\node[anchor=west,font=\sffamily\small\bfseries] at (0,33) {Batch};
+\fill[mist] (29,32) rectangle (144,34);
+\fill[wait] (60.311426005916665,31.65) rectangle (86.77494389654167,34.35);
+\draw[ink,line width=1pt] (60.311426005916665,30.5) -- (60.311426005916665,35.5);
+\node[anchor=east,text=soft,font=\sffamily\footnotesize] at (59.311426005916665,33) {65.3};
+\node[text=rust,font=\sffamily\footnotesize] at (73.54318495122916,37) {55.2 s wait};
+\fill[ink] (85.02494389654167,31.25) rectangle (88.52494389654167,34.75);
+\fill[sea,draw=white,line width=.42pt] (86.77494389654167,33) circle (1.25);
+\node[text=sea,font=\sffamily\small\bfseries] at (86.77494389654167,28.2) {120.6};
+\node[anchor=west,font=\sffamily\small\bfseries] at (88.77494389654167,33) {120.6};
+\node[anchor=west,font=\sffamily\small\bfseries] at (0,17) {Discretion};
+\fill[mist] (29,16) rectangle (144,18);
+\fill[wait] (55.080021860083335,15.65) rectangle (55.149257011125,18.35);
+\draw[ink,line width=1pt] (55.080021860083335,14.5) -- (55.080021860083335,19.5);
+\node[anchor=east,text=soft,font=\sffamily\footnotesize] at (54.080021860083335,17) {54.4};
+\draw[sea,line width=0.7pt] (55.149257011125,17) -- (89.12256346022917,17);
+\fill[ink] (88.00256346022917,15.879999999999999) rectangle (90.24256346022918,18.12);
+\fill[sea,draw=white,line width=.42pt] (55.149257011125,17) circle (1.25);
+\node[text=sea,font=\sffamily\small\bfseries] at (55.149257011125,12.2) {54.6};
+\node[anchor=west,font=\sffamily\small\bfseries] at (91.12256346022917,17) {125.5};
+\end{tikzpicture}
+\end{document}

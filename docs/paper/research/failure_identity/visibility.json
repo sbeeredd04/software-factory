@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": false,
+      "verbosity": 0
+    },
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": true,
+      "verbosity": 0
+    },
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": false,
+      "verbosity": 1
+    },
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": true,
+      "verbosity": 1
+    },
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": false,
+      "verbosity": 2
+    },
+    {
+      "baseline_differs": true,
+      "fixed_events": 3,
+      "normalized_reports_equal": true,
+      "omitted_events": 2,
+      "remaining_failure": true,
+      "verbosity": 2
+    }
+  ],
+  "schema": 1
+}

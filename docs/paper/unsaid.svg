@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-label="Share of the wishes nobody had said that finished code met">
+<style>text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#191919}.h{font-size:16px;font-weight:600}.g{font-size:12px;font-weight:600;fill:#666}.l{font-size:14px}.t{font-size:12px;fill:#666}.v{font-size:13px;font-weight:600}</style>
+<rect width="760" height="284" fill="#ffffff"/>
+<text x="16" y="28" class="h">Wishes nobody had said that finished code met</text>
+<text x="16" y="48" class="t">31 one-line requests, 65 points on which an invented person's earlier rulings say something; nobody to ask</text>
+<line x1="390" y1="70" x2="390" y2="250" stroke="#c4c4c4" stroke-width="1"/><text x="390" y="268" class="t" text-anchor="middle">0%</text><line x1="467.5" y1="70" x2="467.5" y2="250" stroke="#ececec" stroke-width="1"/><text x="467.5" y="268" class="t" text-anchor="middle">20%</text><line x1="545" y1="70" x2="545" y2="250" stroke="#ececec" stroke-width="1"/><text x="545" y="268" class="t" text-anchor="middle">40%</text><line x1="622.5" y1="70" x2="622.5" y2="250" stroke="#ececec" stroke-width="1"/><text x="622.5" y="268" class="t" text-anchor="middle">60%</text><line x1="700" y1="70" x2="700" y2="250" stroke="#ececec" stroke-width="1"/><text x="700" y="268" class="t" text-anchor="middle">80%</text>
+<text x="16" y="109" class="l">without a past (H71)</text><path d="M390 96h97.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-97.3z" fill="#84b9f3"/><text x="499.3" y="109" class="v">26%</text>
+<text x="16" y="137" class="l">the person's earlier rulings on record (H71)</text><path d="M390 124h201.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-201.7z" fill="#257de0"/><text x="603.7" y="137" class="v">53%</text>
+<text x="16" y="165" class="l">the open choices listed in a step of its own (H75)</text><path d="M390 152h246.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-246.4z" fill="#257de0"/><text x="648.4" y="165" class="v">65%</text>
+<text x="16" y="193" class="l">a second agent decides the guesses again (H75)</text><path d="M390 180h276.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-276.2z" fill="#257de0"/><text x="678.2" y="193" class="v">72%</text>
+<text x="16" y="221" class="l">and it sees the whole list (H76)</text><path d="M390 208h282.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-282.2z" fill="#257de0"/><text x="684.2" y="221" class="v">74%</text>
+</svg>

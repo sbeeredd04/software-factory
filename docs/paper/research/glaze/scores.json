@@ -1,0 +1,618 @@
+{
+  "w15": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 2,
+      "try": 1
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 15492927334,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 15492927334,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_discriminating": {
+      "before_any_change": true,
+      "elapsed_ns": 12655516334,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_priority": {
+      "elapsed_ns": 15492927334,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 12655516334,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 15492927334,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 18753424000,
+      "node": "",
+      "observation": 5,
+      "op": "finish",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 5,
+    "peak_overrides": 1,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w26": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 1,
+      "try": 1
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 12511750542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 12511750542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_discriminating": {
+      "before_any_change": false,
+      "elapsed_ns": 12511750542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_priority": {
+      "elapsed_ns": 12511750542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 14152140125,
+      "node": "inbound",
+      "observation": 3,
+      "op": "probe",
+      "overrides": 1
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 12511750542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 15952019792,
+      "node": "",
+      "observation": 4,
+      "op": "finish",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 4,
+    "peak_overrides": 1,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w38": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 1,
+      "try": 2
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 19186484500,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 24429435667,
+      "node": "",
+      "observation": 4,
+      "op": "try",
+      "overrides": 3
+    },
+    "first_discriminating": {
+      "before_any_change": true,
+      "elapsed_ns": 14608714917,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_priority": {
+      "elapsed_ns": 19186484500,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 14608714917,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 19186484500,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 26979285125,
+      "node": "",
+      "observation": 5,
+      "op": "finish",
+      "overrides": 3,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 5,
+    "peak_overrides": 3,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w47": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 1,
+      "try": 2
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 13098543292,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 18891945125,
+      "node": "",
+      "observation": 4,
+      "op": "try",
+      "overrides": 3
+    },
+    "first_discriminating": {
+      "before_any_change": false,
+      "elapsed_ns": 13098543292,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_priority": {
+      "elapsed_ns": 13098543292,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 15509152917,
+      "node": "inbound",
+      "observation": 3,
+      "op": "probe",
+      "overrides": 1
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 13098543292,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 21251695083,
+      "node": "",
+      "observation": 5,
+      "op": "finish",
+      "overrides": 3,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 5,
+    "peak_overrides": 3,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w53": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 2,
+      "try": 1
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 14430648833,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 14430648833,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_discriminating": {
+      "before_any_change": true,
+      "elapsed_ns": 11662106416,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_priority": {
+      "elapsed_ns": 14430648833,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 11662106416,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 14430648833,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 16815867250,
+      "node": "",
+      "observation": 5,
+      "op": "finish",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 5,
+    "peak_overrides": 1,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w62": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 1,
+      "try": 2
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 14719697708,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 17736217208,
+      "node": "",
+      "observation": 4,
+      "op": "try",
+      "overrides": 3
+    },
+    "first_discriminating": {
+      "before_any_change": true,
+      "elapsed_ns": 10914549500,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_priority": {
+      "elapsed_ns": 14719697708,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 10914549500,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 14719697708,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 19781654667,
+      "node": "",
+      "observation": 5,
+      "op": "finish",
+      "overrides": 3,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 5,
+    "peak_overrides": 3,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w74": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 2,
+      "try": 2
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": false,
+      "distinguishes": true,
+      "elapsed_ns": 16836784250,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 22014050750,
+      "node": "",
+      "observation": 4,
+      "op": "try",
+      "overrides": 3
+    },
+    "first_discriminating": {
+      "before_any_change": true,
+      "elapsed_ns": 12121848417,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_priority": {
+      "elapsed_ns": 16836784250,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 12121848417,
+      "node": "inbound",
+      "observation": 2,
+      "op": "probe",
+      "overrides": 0
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 16836784250,
+      "node": "",
+      "observation": 3,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 25659148500,
+      "node": "",
+      "observation": 6,
+      "op": "finish",
+      "overrides": 3,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 6,
+    "peak_overrides": 3,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  },
+  "w90": {
+    "counts": {
+      "finish": 1,
+      "open": 1,
+      "probe": 1,
+      "try": 1
+    },
+    "final_ok": true,
+    "first_change": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": true,
+      "elapsed_ns": 13929475542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "first_complete": {
+      "elapsed_ns": 13929475542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_discriminating": {
+      "before_any_change": false,
+      "elapsed_ns": 13929475542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_priority": {
+      "elapsed_ns": 13929475542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_probe": {
+      "elapsed_ns": 15589205584,
+      "node": "inbound",
+      "observation": 3,
+      "op": "probe",
+      "overrides": 1
+    },
+    "first_regression": null,
+    "first_safe_priority": {
+      "elapsed_ns": 13929475542,
+      "node": "",
+      "observation": 2,
+      "op": "try",
+      "overrides": 1
+    },
+    "first_unrelated": null,
+    "last": {
+      "changed": true,
+      "complete": true,
+      "distinguishes": false,
+      "elapsed_ns": 17457836334,
+      "node": "",
+      "observation": 4,
+      "op": "finish",
+      "overrides": 1,
+      "priority": true,
+      "retained": true,
+      "unrelated": false
+    },
+    "observations": 4,
+    "peak_overrides": 1,
+    "regression_observations": 0,
+    "unrelated_observations": 0
+  }
+}

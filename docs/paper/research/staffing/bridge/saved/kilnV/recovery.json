@@ -1,0 +1,116 @@
+[
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "4b9d47a31ef694515d5029f4aec311a078d4f85ac218a5db3f9d63e3c5752e52",
+    "setup_ms": 2701.645,
+    "started": [
+      "cobalt",
+      "marl"
+    ],
+    "taken_over": true,
+    "ticket": "cell-1"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "b147cd07577cfa4413c5307e27c73f7cf88d7be3a0870019912dc72c6fd2778f",
+    "setup_ms": 3005.339,
+    "started": [
+      "chalk",
+      "grog"
+    ],
+    "taken_over": true,
+    "ticket": "cell-2"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "7208fef80e531599d925162be47e5645cfb0594d28a762e0e326b080b8f04664",
+    "setup_ms": 2660.322,
+    "started": [
+      "basalt",
+      "kaolin"
+    ],
+    "taken_over": true,
+    "ticket": "cell-3"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "aeb687b85d70126f8edc764110386063f5c8bd89f57df937e395c649c57e6a32",
+    "setup_ms": 2943.875,
+    "started": [
+      "feldspar",
+      "quartz"
+    ],
+    "taken_over": true,
+    "ticket": "cell-4"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "bc40032dfe47c50c441b7eb47829d54395d4a3bd0408411a8ee864d255fed7d6",
+    "setup_ms": 2804.178,
+    "started": [
+      "cinder",
+      "flint"
+    ],
+    "taken_over": true,
+    "ticket": "cell-5"
+  },
+  {
+    "clock": {
+      "lease_until": "2026-01-01T01:00:00Z",
+      "live_probe": "2026-01-01T00:59:59Z",
+      "start": "2026-01-01T00:00:00Z",
+      "takeover": "2026-01-01T01:00:01Z"
+    },
+    "live_refusal": "claimed_by_other",
+    "owner_exit": -9,
+    "profile": "portable",
+    "receipts_sha256": "ed07368efdbc9af055ccaead53e00c0717b170749f660cb3ffa576defd6cbef9",
+    "setup_ms": 2882.539,
+    "started": [
+      "ochre",
+      "pumice"
+    ],
+    "taken_over": true,
+    "ticket": "cell-6"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "commands": [],
+  "events": [],
+  "files": {
+    "ledger.py": "# -*- coding: utf-8 -*-\n# SPDX-License-Identifier: MIT\n\"\"\"Local settlement of refillable containers.\"\"\"\n\n\ndef accepted(rows):\n    \"\"\"Return chargeable (receipt, units) pairs in intake order.\"\"\"\n    return [(receipt, units) for receipt, units, void in rows if not void and units > 0]\n\n\ndef charge(units):\n    \"\"\"Return the deposit in cents for a positive unit count.\"\"\"\n    first_band = min(units, 3)\n    return first_band * 15 + (units - first_band) * 10\n\n\ndef manifest(rows, *, blocked=()):\n    \"\"\"One (receipt, cents) pair per unblocked chargeable row in intake order.\"\"\"\n    blocked_ids = set(blocked)\n    # Keep repeated receipts separate for scanner reconciliation.\n    return [\n        (receipt, charge(units))\n        for receipt, units in accepted(rows)\n        if receipt not in blocked_ids\n    ]\n\n\ndef balance(rows):\n    \"\"\"Total refundable cents.\"\"\"\n    return sum(cents for receipt, cents in manifest(rows))\n\n\ndef code(receipt):\n    # Return an uppercase string.\n    return receipt.upper()\n",
+    "test_ledger.py": "import unittest\n\nimport ledger\n\n\nclass DepositTests(unittest.TestCase):\n    def test_charge_across_rate_bands(self):\n        for units, cents in [(1, 15), (2, 30), (3, 45), (4, 55), (8, 95)]:\n            with self.subTest(units=units):\n                self.assertEqual(ledger.charge(units), cents)\n\n    def test_each_accepted_row_starts_a_new_band(self):\n        rows = [\n            (\"z\", 4, False),\n            (\"a\", 5, True),\n            (\"z\", 0, False),\n            (\"a\", 2, False),\n            (\"b\", -1, False),\n            (\"z\", 3, False),\n        ]\n        original = rows.copy()\n\n        self.assertEqual(ledger.manifest(rows), [(\"z\", 55), (\"a\", 30), (\"z\", 45)])\n        self.assertEqual(ledger.balance(rows), 130)\n        self.assertEqual(rows, original)\n\n    def test_blocked_ids_only_affect_one_manifest(self):\n        rows = [\n            (\"x\", 2, False),\n            (\"X\", 4, False),\n            (\"x\", 5, False),\n            (\"b\", 1, False),\n        ]\n        blocked = [\"x\", \"missing\"]\n        original = rows.copy()\n\n        self.assertEqual(ledger.manifest(rows, blocked=blocked), [(\"X\", 55), (\"b\", 15)])\n        self.assertEqual(rows, original)\n        self.assertEqual(blocked, [\"x\", \"missing\"])\n        self.assertEqual(ledger.balance(rows), 165)\n\n    def test_manifest_can_omit_every_row(self):\n        rows = [(\"a\", 3, False), (\"b\", 4, False)]\n        self.assertEqual(ledger.manifest(rows, blocked=(\"a\", \"b\")), [])\n\n    def test_only_manifest_accepts_blocked_as_a_keyword(self):\n        with self.assertRaises(TypeError):\n            ledger.manifest([], (\"a\",))\n        with self.assertRaises(TypeError):\n            ledger.balance([], blocked=(\"a\",))\n",
+    "test_original.py": "import unittest\nimport ledger\n\n\nclass Original(unittest.TestCase):\n    def test_contract(self):\n        rows = [(\"a\", 1, False), (\"b\", 4, True), (\"a\", 0, False)]\n        self.assertEqual(ledger.accepted(rows), [(\"a\", 1)])\n        self.assertEqual(ledger.manifest(rows), [(\"a\", 15)])\n        self.assertEqual(ledger.balance(rows), 15)\n        self.assertEqual(ledger.code(\"a\"), \"A\")\n"
+  },
+  "schema": 1,
+  "trace": [
+    {
+      "base": "045c4caff52dd2474b03c5c8b928c867c58f5da3",
+      "schema": 1
+    },
+    {
+      "schema": 1,
+      "wall_ns": 1798533221186911000
+    },
+    {
+      "head": "48bb561b865966bed0f1266258b3c6ea28d917b3",
+      "ns": 54048687958,
+      "schema": 1
+    },
+    {
+      "head": "416da56ff04eb8d318eee05262555e3e3584f861",
+      "ns": 94746880208,
+      "schema": 1
+    },
+    {
+      "final": "416da56ff04eb8d318eee05262555e3e3584f861",
+      "limit_s": 240,
+      "max_gap_ns": 191041334,
+      "schema": 1
+    }
+  ]
+}

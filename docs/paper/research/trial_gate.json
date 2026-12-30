@@ -1,0 +1,44 @@
+{
+  "by_metric": {
+    "completed": {
+      "hold": 211,
+      "reject": 360,
+      "review": 5,
+      "trials": 576
+    },
+    "developer_seconds": {
+      "hold": 211,
+      "reject": 936,
+      "review": 5,
+      "trials": 1152
+    },
+    "elapsed_ms": {
+      "hold": 211,
+      "reject": 936,
+      "review": 5,
+      "trials": 1152
+    },
+    "evidence_bytes": {
+      "hold": 211,
+      "reject": 936,
+      "review": 5,
+      "trials": 1152
+    },
+    "tokens": {
+      "hold": 211,
+      "reject": 936,
+      "review": 5,
+      "trials": 1152
+    }
+  },
+  "design": "synthetic finite grid",
+  "minimum_gain": 2,
+  "totals": {
+    "adoption_authorized": 0,
+    "hold": 1055,
+    "mismatches": 0,
+    "reject": 4104,
+    "review": 25,
+    "trials": 5184
+  }
+}

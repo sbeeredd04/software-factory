@@ -1,0 +1,103 @@
+--- a/factory_cli/common.py
++++ b/factory_cli/common.py
+@@ -245,10 +245,10 @@
+     raise OSError(errno.ENOSPC, "No space left on device (planted)", str(path))
+ 
+ 
+-def atomic_write(path: Path, text: str) -> None:
+-    """Write via a temp file in the same directory, then rename."""
++def atomic_write(path: Path, text: str, *, staging: Path | None = None) -> None:
++    """Replace by rename. An optional private staging directory must share the filesystem."""
+     path.parent.mkdir(parents=True, exist_ok=True)
+-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
++    fd, tmp = tempfile.mkstemp(dir=staging or path.parent, prefix=f".{path.name}.", suffix=".tmp")
+     try:
+         with os.fdopen(fd, "w", encoding="utf-8") as handle:
+             handle.write(text)
+--- a/factory_cli/assignment.py
++++ b/factory_cli/assignment.py
+@@ -9,7 +9,7 @@
+ import subprocess
+ 
+ from factory_cli import claims, focus, next as scheduler, progress, project, runs, setup, tickets
+-from factory_cli.common import Context, FactoryError, changes, given, write_json
++from factory_cli.common import Context, FactoryError, atomic_write, changes, dumps, given, write_json
+ 
+ PORTABLE = "sstack-handoffs"
+ REQUIRED = {"objective", "criteria", "remaining", "protected", "next"}
+@@ -120,7 +120,7 @@
+                for _, path in changes(ctx.project))
+ 
+ 
+-def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool) -> dict:
++def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool, *, save: bool = False) -> dict:
+     brief = None if export else _brief(_parse(given()))
+     path = _cache(ctx, ticket)
+     with runs._open_record(ctx, ticket) as record:
+@@ -139,7 +139,17 @@
+         if export:
+             if not old or old["revision"] != head or old["evidence"] != evidence or _dirty(ctx, ticket):
+                 raise FactoryError("stale_assignment", "Review and record the brief at the current revision before sharing it.")
+-            return {key: value for key, value in old.items() if key != "evidence"}
++            doc = {key: value for key, value in old.items() if key != "evidence"}
++            if not save:
++                return doc
++            dest = ctx.project / PORTABLE / (ticket + ".json")
++            if _load(dest, ticket) != shared:
++                raise FactoryError("stale_assignment", "Review the changed handoff before replacing it.")
++            # Stage privately so a killed writer cannot leave a partial handoff in Git.
++            if shared != doc:
++                atomic_write(dest, dumps(doc), staging=path.parent)
++            return {"schema": 1, "ticket": ticket, "revision": head, "saved": shared != doc,
++                    "path": f"{PORTABLE}/{ticket}.json"}
+         doc = {"schema": 1, "ticket": ticket, "revision": head, "brief": brief, "evidence": evidence}
+         if not revise and any(prev and _scope_changed(prev, doc) for prev in (old, shared)):
+             raise FactoryError("scope_changed", "The goal, criteria or protected outcomes changed. Check the ruling before --revise.")
+@@ -261,10 +271,10 @@
+     ticket = tickets.validate_id(args.ticket) if args.ticket is not None else None
+     if args.revise and not args.record:
+         raise _bad()
+-    if args.record or args.export:
++    if args.record or args.export or args.save:
+         if not ticket or not args.session or not args.session.strip():
+             raise FactoryError("no_session", "Recording or exporting needs a ticket and its live --session.")
+-        return _record(ctx, ticket, args.session, args.export, args.revise)
++        return _record(ctx, ticket, args.session, args.export or args.save, args.revise, save=args.save)
+     return _view(ctx, ticket, args.session)
+ 
+ 
+@@ -276,4 +286,5 @@
+     action = parser.add_mutually_exclusive_group()
+     action.add_argument("--record", action="store_true", help="store a shareable brief from JSON on stdin locally")
+     action.add_argument("--export", action="store_true", help="print only the current shareable brief")
++    action.add_argument("--save", action="store_true", help="write the reviewed public brief into sstack-handoffs")
+     parser.set_defaults(func=_command)
+--- a/references/assignment.md
++++ b/references/assignment.md
+@@ -54,14 +54,18 @@
+ 
+ ## Share only reviewed facts
+ 
+-When sharing the brief with the project is authorized, run
+-`sstack assignment ride --export --session "$session"`. Capture stdout in memory
+-or in a private temporary file outside the checkout. Redirecting straight to
+-`sstack-handoffs/ride.json` creates or truncates the file before the kernel reads
+-it. A failed command can leave an error there.
+-Check exit status and inspect the ticket, revision and brief before saving the reviewed
+-JSON to that path. Confirm `sstack assignment ride` shows the intended portable brief.
+-Include it with the first product commit. Keep that path separate from application code.
++When the director permits sharing the agreement, review the recorded fields, then run
++`sstack assignment ride --save --session "$session"` at the same clean revision.
++It writes only the portable fields to `sstack-handoffs/ride.json` under the active
++ticket lock. It stages the file privately and replaces it in one rename. The staging
++directory and checkout must share a filesystem. Check the exit status and confirm
++`sstack assignment ride` shows the expected portable agreement before including it
++in the first product commit. A failed attempt can leave an older brief intact.
++Verify its contents before relying on it.
++
++For a read-only preview of the export use
++`sstack assignment ride --export --session "$session"` before saving. Capture its
++output in memory. Direct redirection can truncate the destination before validation.
+ Private notes, raw tickets, verdicts, run history, local progress and claims stay out of the
+ export. The kernel cannot detect every sensitive value in free text. Keep private briefs local.
+ Never stage the runtime cache.

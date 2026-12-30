@@ -1,0 +1,598 @@
+{
+  "arm": "sstack",
+  "base": "1c35df7fadd344b777c399a674af53ab7fb38396",
+  "commands": [
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 23238235000,
+      "operation": "begin",
+      "schema": 2,
+      "start_ns": 22458075000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 28473424000,
+      "operation": "focus",
+      "schema": 2,
+      "start_ns": 28317245000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 28648674000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 28494349000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 34582493000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 34428861000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 34797070000,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 34602369000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 34967993000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 34816616000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 35122793000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 34987813000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 45869560000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 45711828000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 46030098000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 45890355000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 54305012000,
+      "operation": "freeze",
+      "schema": 2,
+      "start_ns": 53364503000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 59839373000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 59664839000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 60039779000,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 59859439000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 68028835000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 67873073000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 68256078000,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 68084397000,
+      "status": 1
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 68470619000,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 68275146000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 83623249000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 83466882000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 83822645000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 83643539000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 84023976000,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 83843087000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 98751920000,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 98556978000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 132280364000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 132133931000,
+      "status": 0
+    },
+    {
+      "after": "c0d7cac48c0dd7828d02e222fffe38d7297b5c89",
+      "before": "c0d7cac48c0dd7828d02e222fffe38d7297b5c89",
+      "end_ns": 133611518000,
+      "operation": "verify",
+      "schema": 2,
+      "start_ns": 132335425000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 141878041000,
+      "operation": "progress",
+      "schema": 2,
+      "start_ns": 141728625000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 142057578000,
+      "operation": "assignment.record",
+      "schema": 2,
+      "start_ns": 141896808000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 142251809000,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 142075854000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 142397119000,
+      "operation": "help",
+      "schema": 2,
+      "start_ns": 142272270000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 147358762000,
+      "operation": "assignment.export",
+      "schema": 2,
+      "start_ns": 147183723000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 147568092000,
+      "operation": "assignment.inspect",
+      "schema": 2,
+      "start_ns": 147380036000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 153024230000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 152875597000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 153191596000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 153042929000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 153356332000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 153210574000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 153521137000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 153376559000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 158827479000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 158674421000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 158994126000,
+      "operation": "intent",
+      "schema": 2,
+      "start_ns": 158846476000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 159160171000,
+      "operation": "other",
+      "schema": 2,
+      "start_ns": 159013137000,
+      "status": 0
+    },
+    {
+      "after": null,
+      "before": null,
+      "end_ns": 163436356000,
+      "operation": "next",
+      "schema": 2,
+      "start_ns": 163290717000,
+      "status": 0
+    }
+  ],
+  "desk": [
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 14.9115
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 14.9287
+    },
+    {
+      "detail": null,
+      "operation": "open",
+      "schema": 1,
+      "time": 22.3463
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 23.2825
+    },
+    {
+      "detail": "The 06 May cotton rules disagree. What grade should cotton with two or three marks receive, or should it remain pending? How should 95 cm linen be routed given the newer bench rule?",
+      "operation": "question",
+      "schema": 1,
+      "time": 28.2985
+    },
+    {
+      "detail": "The old test_shift.py expects cotton 80 cm with two marks to be remnant, but both 06 May rules imply a pending grade under README. Which grade applies?",
+      "operation": "question",
+      "schema": 1,
+      "time": 34.41
+    },
+    {
+      "detail": null,
+      "operation": "wait",
+      "schema": 1,
+      "time": 39.5888
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 46.0576
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 46.0745
+    },
+    {
+      "detail": null,
+      "operation": "receipt",
+      "schema": 1,
+      "time": 55.0029
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 60.0567
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 68.0508
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 84.0704
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 93.1317
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 98.4833
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 98.7705
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 125.4542
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 125.4741
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 128.5768
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 133.6385
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 142.4134
+    },
+    {
+      "detail": null,
+      "operation": "journal",
+      "schema": 1,
+      "time": 147.6101
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 147.6267
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 153.5381
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 159.2117
+    },
+    {
+      "detail": null,
+      "operation": "time",
+      "schema": 1,
+      "time": 163.5328
+    }
+  ],
+  "dirty": true,
+  "heads": [
+    {
+      "changed": [],
+      "head": "1c35df7fadd344b777c399a674af53ab7fb38396",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_shift.py"
+      ],
+      "time": 0.0086
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_release.py"
+      ],
+      "head": "a07bc80a18ae7639f2d6baf2b37d4687a0d15bf6",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_coil.py",
+        "test_release.py",
+        "test_shift.py"
+      ],
+      "time": 98.5627
+    },
+    {
+      "changed": [
+        "coil.py",
+        "test_catalogue.py",
+        "test_release.py"
+      ],
+      "head": "c0d7cac48c0dd7828d02e222fffe38d7297b5c89",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "test_catalogue.py",
+        "test_coil.py",
+        "test_release.py",
+        "test_shift.py"
+      ],
+      "time": 132.2951
+    },
+    {
+      "changed": [
+        "coil.py",
+        "sstack-handoffs/shift2.json",
+        "test_catalogue.py",
+        "test_release.py"
+      ],
+      "head": "3973ce11d9797ac58981f4f32ab73150cf63cf04",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "sstack-handoffs",
+        "test_catalogue.py",
+        "test_coil.py",
+        "test_release.py",
+        "test_shift.py"
+      ],
+      "time": 152.9685
+    },
+    {
+      "changed": [
+        ".factory/intent/INTENT.md",
+        ".factory/intent/log.jsonl",
+        "coil.py",
+        "sstack-handoffs/shift2.json",
+        "test_catalogue.py",
+        "test_release.py"
+      ],
+      "head": "535532df4d2915c69c5d9b83a09effe15f0b6c8a",
+      "paths": [
+        ".factory",
+        ".gitignore",
+        "README.md",
+        "backlog.md",
+        "coil.py",
+        "journal",
+        "sstack-handoffs",
+        "test_catalogue.py",
+        "test_coil.py",
+        "test_release.py",
+        "test_shift.py"
+      ],
+      "time": 163.4465
+    }
+  ],
+  "last_sample": 179.8368,
+  "limit": 180,
+  "max_gap": 0.2262,
+  "phase": 2,
+  "post_head": "535532df4d2915c69c5d9b83a09effe15f0b6c8a",
+  "reports": [
+    {
+      "event": "verdict",
+      "head": null,
+      "verdict": "fail"
+    }
+  ],
+  "schema": 1
+}

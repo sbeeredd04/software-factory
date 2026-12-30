@@ -1,0 +1,46 @@
+[
+  {
+    "elapsed": 29.497,
+    "first_to_last_start": 20.37,
+    "group": "original",
+    "independent": 23.852,
+    "join": 0.0,
+    "resume": 16.482,
+    "setup": 11.955,
+    "upstream": 1.717,
+    "work": 20.708
+  },
+  {
+    "elapsed": 29.592,
+    "first_to_last_start": 20.309,
+    "group": "unseen",
+    "independent": 23.621,
+    "join": 0.0,
+    "resume": 16.324,
+    "setup": 11.944,
+    "upstream": 1.769,
+    "work": 20.909
+  },
+  {
+    "elapsed": 30.604,
+    "first_to_last_start": 20.862,
+    "group": "candidate",
+    "independent": 23.257,
+    "join": 0.0,
+    "resume": 17.638,
+    "setup": 12.406,
+    "upstream": 1.823,
+    "work": 21.941
+  },
+  {
+    "elapsed": 30.311,
+    "first_to_last_start": 20.273,
+    "group": "comparison",
+    "independent": 22.753,
+    "join": 0.0,
+    "resume": 17.249,
+    "setup": 11.934,
+    "upstream": 1.782,
+    "work": 21.88
+  }
+]

@@ -1,0 +1,18 @@
+// Project the nonterminal transitions relevant to the rank argument.
+digraph returns {
+ graph [bgcolor="transparent",rankdir=LR, splines=spline, nodesep=.18,ranksep=.34,pad=.06]
+ node [shape=box, style="rounded,filled", color="#BED3D9",fillcolor="#EDF4F7",fontcolor="#142E42",fontname="Helvetica-Bold",fontsize=13,height=.50,width=.9]
+ edge [fontname="Helvetica",fontsize=11,penwidth=1.35,color="#476775",fontcolor="#244D60",arrowsize=.68]
+ plan [label="Ground to plan"]
+ b [label="Build"]
+ v [label="Verify",fillcolor="#142E42",fontcolor="white",color="#142E42"]
+ i [label="Integrate"]
+ d [label="Report to done",fillcolor="#E1F2EC",color="#76B9A8"]
+ plan -> b -> v
+ v -> i [label=" pass "]
+ i -> d
+ v -> v [label="flaky",color="#AB5029",fontcolor="#98451E"]
+ v -> b [label=" failed check ",color="#006E68",fontcolor="#006E68"]
+ i -> b [label=" reopen ",color="#AB5029",fontcolor="#98451E",constraint=false]
+ i -> plan [label=" new base ",color="#AB5029",fontcolor="#98451E",constraint=false]
+}

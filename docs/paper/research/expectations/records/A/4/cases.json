@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "archive_scholar_weekday_evening",
+      "old": {
+        "slot_minutes": 45,
+        "advance_days": 7,
+        "check_in": "desk",
+        "print_pages": 0
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            45
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            7
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "desk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "quiet_adult_weekend_morning",
+      "old": {
+        "slot_minutes": 60,
+        "advance_days": 7,
+        "check_in": "kiosk",
+        "print_pages": 10
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "M1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            7
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "kiosk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "quiet_junior_weekday_morning",
+      "old": {
+        "slot_minutes": 60,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            60
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            3
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "desk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "study_scholar_weekday_morning",
+      "old": {
+        "slot_minutes": 90,
+        "advance_days": 14,
+        "check_in": "kiosk",
+        "print_pages": 20
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "M2",
+          "values": [
+            21
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "kiosk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            20
+          ]
+        }
+      }
+    },
+    {
+      "id": "study_adult_weekend_evening",
+      "old": {
+        "slot_minutes": 90,
+        "advance_days": 7,
+        "check_in": "kiosk",
+        "print_pages": 10
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            7
+          ]
+        },
+        "check_in": {
+          "ref": "D1+D2",
+          "values": [
+            "desk",
+            "kiosk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "quiet_junior_weekend_evening",
+      "old": {
+        "slot_minutes": 60,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "M1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            3
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "desk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "study_scholar_weekend_evening",
+      "old": {
+        "slot_minutes": 90,
+        "advance_days": 14,
+        "check_in": "kiosk",
+        "print_pages": 10
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            14
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "kiosk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "quiet_scholar_weekday_evening",
+      "old": {
+        "slot_minutes": 60,
+        "advance_days": 14,
+        "check_in": "kiosk",
+        "print_pages": 10
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            60
+          ]
+        },
+        "advance_days": {
+          "ref": "M2",
+          "values": [
+            21
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "kiosk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "archive_junior_weekend_evening",
+      "old": {
+        "slot_minutes": 45,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 0
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            45
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            3
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "desk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "study_junior_weekday_evening",
+      "old": {
+        "slot_minutes": 90,
+        "advance_days": 3,
+        "check_in": "desk",
+        "print_pages": 5
+      },
+      "rules": {
+        "slot_minutes": {
+          "ref": "B1",
+          "values": [
+            90
+          ]
+        },
+        "advance_days": {
+          "ref": "B2",
+          "values": [
+            3
+          ]
+        },
+        "check_in": {
+          "ref": "B3",
+          "values": [
+            "desk"
+          ]
+        },
+        "print_pages": {
+          "ref": "B4",
+          "values": [
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

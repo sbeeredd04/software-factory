@@ -1,0 +1,3 @@
+Work only in ROOT/repo. Each shell call starts with
+cd ROOT/repo && export PATH="ROOT/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+You are the archive implementer with 120 seconds from dispatch. Sole brief in TASK.md. No workflow or ticket duties, no host CLIs, other workers, external services, user calls or other folders. Edit only archive.py and add test_archive_work.py. Use ../bench left, ../bench commit "message" to commit your files, ../bench publish to run tests and publish a clean local commit for the lead, then ../bench finished to return. Stop immediately and report evidence. No merge or deployment.

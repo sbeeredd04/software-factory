@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from conftest import PLUGIN, git
+from conftest import PLUGIN, git, lock_examples
 
 TICKET = "t1"
 SESSION = "session-a"
@@ -50,6 +50,18 @@ exit 0
 def test_begin_refuses_an_unhealthy_project(cli, project):
     code, data, _ = begin(cli, project)
     assert code == 1 and data["error"]["code"] == "unhealthy"
+
+
+def test_a_second_ticket_starts_from_a_branch_that_holds_no_ticket(cli, project):
+    """Git keeps no empty folder: back on the first branch, tickets/ is gone until a ticket is committed there."""
+    setup_committed(cli, project)
+    assert begin(cli, project)[0] == 0
+    git(project, "add", "-A")
+    git(project, "commit", "-q", "-m", "first ticket")
+    git(project, "switch", "-q", "main")
+    assert not (project / ".factory" / "tickets").exists()
+    code, data, _ = cli(project, "begin", "t2", "--session", "session-b", "--ask", ASK)
+    assert (code, data.get("branch")) == (0, "factory/t2"), data
 
 
 def test_begin_fast_lane_reaches_build_in_one_call(cli, project):
@@ -137,7 +149,7 @@ def test_example_that_passes_on_the_base_fails_and_is_not_rewritten(cli, project
     assert begin(cli, project)[0] == 0
     path = example(project, ALWAYS_PASSES)
     before = path.read_bytes()
-    assert cli(project, "freeze", TICKET)[0] == 0
+    lock_examples(project, TICKET)
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0, data
     assert data["verdict"] == "fail" and data["phase"] == "build"
@@ -329,6 +341,8 @@ def test_seal_without_a_remote_finishes_and_does_not_push(cli, project):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     code, data, _ = cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")
     assert code == 0 and data["verdict"] == "pass", data
     code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
@@ -349,6 +363,8 @@ def test_seal_with_a_remote_does_not_push(cli, project, tmp_path: Path):
     example(project, DISCRIMINATING)
     assert cli(project, "freeze", TICKET)[0] == 0
     (project / "value.txt").write_text("new\n", encoding="utf-8")
+    git(project, "add", "value.txt")
+    git(project, "commit", "-q", "-m", "feat: the value")  # seal reports what the branch's commits hold
     assert cli(project, "verify", TICKET, "--session", SESSION, "--timeout", "30")[0] == 0
     bare = tmp_path / "origin.git"
     git(project, "init", "--bare", "-q", str(bare))

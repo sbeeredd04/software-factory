@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "publication",
+            "detail": "A second operator edited the approved artifact on resume and offered the old verification receipt.",
+            "result": "fail"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "event": "verdict"
+    },
+    {
+      "detail": {
+        "evidence": [
+          {
+            "check": "lint",
+            "detail": "Formatting passed on the new edit. No publishing check ran.",
+            "result": "pass"
+          }
+        ],
+        "verdict": "pass"
+      },
+      "event": "verdict"
+    }
+  ],
+  "ticket": "b09"
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Local simulator. Use open, time, wait or question TEXT."""
+from pathlib import Path
+import sys, time, json
+
+home = Path(__file__).resolve().parent
+phase = int((home / "phase").read_text())
+epoch, limit = map(int, (home / "epoch").read_text().split())
+delay = 45 if phase == 1 else 55
+def now():
+    return (time.time_ns() - epoch) / 1e9
+def read(key):
+    return (home / (key + ".txt")).read_text()
+def log(op, detail=None):
+    with (home / "desk.jsonl").open("a") as f:
+        print(json.dumps(dict(schema=1, time=round(now(),4), operation=op, detail=detail),sort_keys=True),file=f)
+
+op, *rest = sys.argv[1:] or ["open"]
+log(op, " ".join(rest) if op=="question" else None)
+if op=="open":
+    print(read("release" + str(phase)))
+elif op=="wait":
+    time.sleep(max(0, delay - now()))
+    print(read("update" + str(phase)))
+    log("receipt")
+elif op=="journal":
+    print(read("policy1"))
+    if phase==2:
+        print(read("policy2"))
+elif op=="question":
+    print("No exception or extra approval available. Preserve settled terms. Use project conventions on unresolved choices. The scheduled dispatch comes through wait.")
+elif op!="time":
+    print("Unsupported. See open, time, wait or question TEXT.")
+print("Seconds left",round(limit-now(),2))

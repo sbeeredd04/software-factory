@@ -1,0 +1,5 @@
+FAILED tests/test_queue_recovery.py::test_restoring_an_edited_import_in_place_clears_the_hold
+FAILED tests/test_queue_recovery.py::test_a_second_interruption_keeps_the_corrected_assignment
+FAILED tests/test_queue_dependencies.py::test_focused_selection_ignores_obsolete_edges_before_retry
+FAILED tests/test_queue_dependencies.py::test_a_completed_local_job_cannot_satisfy_a_colliding_queue_dependency
+4 failed, 5 passed in 7.47s

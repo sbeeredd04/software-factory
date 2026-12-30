@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "current": [
+      "board",
+      "counter",
+      "docket",
+      "spare",
+      "strips"
+    ],
+    "mutation": [],
+    "original_marker": [
+      "board",
+      "counter",
+      "spare",
+      "strips"
+    ],
+    "original_order": []
+  },
+  "schema": 1
+}

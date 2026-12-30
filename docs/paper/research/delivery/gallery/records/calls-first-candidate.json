@@ -1,0 +1,146 @@
+{
+  "clock_seconds": 240,
+  "commands": [
+    {
+      "end_ns": 8674872875,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 8424924291,
+      "status": 0
+    },
+    {
+      "end_ns": 13301106958,
+      "operation": "begin",
+      "schema": 1,
+      "start_ns": 12508971750,
+      "status": 0
+    },
+    {
+      "end_ns": 13435241083,
+      "operation": "intent",
+      "schema": 1,
+      "start_ns": 13327177250,
+      "status": 0
+    },
+    {
+      "end_ns": 20564343125,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 20481811291,
+      "status": 0
+    },
+    {
+      "end_ns": 20706559833,
+      "operation": "other",
+      "schema": 1,
+      "start_ns": 20594452833,
+      "status": 0
+    },
+    {
+      "end_ns": 20880882708,
+      "operation": "assignment.record",
+      "schema": 1,
+      "start_ns": 20733085166,
+      "status": 0
+    },
+    {
+      "end_ns": 25102092166,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 25025659458,
+      "status": 0
+    },
+    {
+      "end_ns": 25276367666,
+      "operation": "assignment.export",
+      "schema": 1,
+      "start_ns": 25126635791,
+      "status": 0
+    },
+    {
+      "end_ns": 32149907958,
+      "operation": "freeze",
+      "schema": 1,
+      "start_ns": 30665996000,
+      "status": 0
+    },
+    {
+      "end_ns": 49188742750,
+      "operation": "assignment.export",
+      "schema": 1,
+      "start_ns": 49003832916,
+      "status": 1
+    },
+    {
+      "end_ns": 49327784458,
+      "operation": "assume",
+      "schema": 1,
+      "start_ns": 49216994583,
+      "status": 0
+    },
+    {
+      "end_ns": 83164128791,
+      "operation": "assignment.export",
+      "schema": 1,
+      "start_ns": 82950000916,
+      "status": 1
+    },
+    {
+      "end_ns": 86809563208,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 86661237666,
+      "status": 0
+    },
+    {
+      "end_ns": 89503567125,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 89355846666,
+      "status": 0
+    },
+    {
+      "end_ns": 93639512625,
+      "operation": "assignment.inspect",
+      "schema": 1,
+      "start_ns": 93491398750,
+      "status": 0
+    },
+    {
+      "end_ns": 93680011208,
+      "operation": "assignment.record",
+      "schema": 1,
+      "start_ns": 93491125541,
+      "status": 0
+    },
+    {
+      "end_ns": 93835931958,
+      "operation": "assignment.export",
+      "schema": 1,
+      "start_ns": 93702457708,
+      "status": 0
+    },
+    {
+      "end_ns": 218932368583,
+      "operation": "verify",
+      "schema": 1,
+      "start_ns": 216376954416,
+      "status": 0
+    },
+    {
+      "end_ns": 229747292041,
+      "operation": "seal",
+      "schema": 1,
+      "start_ns": 227449367541,
+      "status": 0
+    },
+    {
+      "end_ns": 233976631583,
+      "operation": "next",
+      "schema": 1,
+      "start_ns": 233846730166,
+      "status": 0
+    }
+  ],
+  "schema": 1
+}

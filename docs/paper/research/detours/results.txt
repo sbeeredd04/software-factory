@@ -1,0 +1,210 @@
+grid 4 budget 13 trace cost 2 supervision True all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 32 45 45 45 45 32 0 5 51 55 2 6 507 0 0 45
+queue 11 45 43 29 24 36 0 2 135 22 54 27 559 0 21 24
+trace 33 45 45 45 45 33 0 0 0 0 162 0 531 7 6 32
+bounded 32 45 45 45 45 32 0 5 27 35 72 0 511 4 4 37
+
+grid 4 budget 11 trace cost 2 supervision True all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 19 45 45 45 40 20 0 5 40 55 0 1 460 0 0 45
+queue 2 29 22 8 18 36 0 2 135 22 54 27 459 0 17 28
+trace 21 45 45 45 45 21 0 0 0 0 114 0 471 6 4 35
+bounded 16 45 45 45 40 17 0 5 21 35 54 0 460 1 4 40
+
+grid 4 budget 16 trace cost 2 supervision True all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 42 45 45 45 45 42 0 5 54 55 16 9 539 0 0 45
+queue 34 45 45 43 42 39 0 2 135 22 66 27 642 0 8 37
+trace 45 45 45 45 45 45 0 0 0 0 162 0 543 3 0 42
+bounded 45 45 45 45 45 45 0 5 27 35 84 0 536 3 0 42
+
+grid 4 budget 13 trace cost 1 supervision True all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 32 45 45 45 45 32 0 5 51 55 4 6 509 0 0 45
+queue 20 45 43 32 33 39 0 2 135 22 30 27 562 2 14 29
+trace 45 45 45 45 45 45 0 0 0 0 81 0 462 13 0 32
+bounded 41 45 45 45 45 41 0 5 27 35 39 0 487 9 0 36
+
+grid 4 budget 13 trace cost 3 supervision True all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 31 45 45 45 45 31 0 5 51 55 3 6 507 0 0 45
+queue 11 45 40 23 24 36 0 2 135 22 81 27 568 0 20 25
+trace 21 45 45 45 45 21 0 0 0 0 171 0 528 3 13 29
+bounded 25 45 45 45 45 25 0 5 27 35 90 0 522 3 9 33
+
+grid 4 budget 13 trace cost 2 supervision False all N 45
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 35 45 45 45 45 35 0 5 51 55 0 0 508 0 0 45
+queue 22 45 40 22 45 45 0 5 144 55 0 0 560 0 13 32
+trace 33 45 45 45 45 33 0 0 0 0 162 0 531 4 6 35
+bounded 32 45 45 45 45 32 0 5 27 35 72 0 511 1 4 40
+
+grid 4 budget 13 trace cost 2 supervision True shared/feed N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 5 5 5 5 5 5 0 0 6 0 2 1 46 0 0 5
+queue 3 5 5 5 4 4 0 0 15 0 6 3 58 0 2 3
+trace 5 5 5 5 5 5 0 0 0 0 18 0 52 0 0 5
+bounded 5 5 5 5 5 5 0 0 3 0 6 0 44 0 0 5
+
+grid 4 budget 13 trace cost 2 supervision True shared/local N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 5 5 5 5 4 0 0 6 10 0 1 53 0 0 5
+queue 3 5 5 5 4 4 0 0 15 4 6 3 62 0 1 4
+trace 5 5 5 5 5 5 0 0 0 0 18 0 52 1 0 4
+bounded 5 5 5 5 5 5 0 0 3 10 6 0 54 1 0 4
+
+grid 4 budget 13 trace cost 2 supervision True shared/absent N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 5 5 5 5 4 0 0 6 10 0 1 53 0 0 5
+queue 3 5 5 5 4 4 0 0 15 4 6 3 62 0 1 4
+trace 5 5 5 5 5 5 0 0 0 0 18 0 52 1 0 4
+bounded 5 5 5 5 5 5 0 0 3 0 16 0 54 1 0 4
+
+grid 4 budget 13 trace cost 2 supervision True separate/feed N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 1 5 5 5 5 1 0 5 3 15 0 0 64 0 0 5
+queue 0 5 3 2 2 4 0 2 15 6 6 3 65 0 1 4
+trace 1 5 5 5 5 1 0 0 0 0 18 0 63 0 0 5
+bounded 1 5 5 5 5 1 0 5 3 15 0 0 64 0 0 5
+
+grid 4 budget 13 trace cost 2 supervision True separate/local N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 5 5 5 5 4 0 0 6 0 0 1 58 0 0 5
+queue 0 5 5 2 2 4 0 0 15 0 6 3 63 0 4 1
+trace 1 5 5 5 5 1 0 0 0 0 18 0 63 0 3 2
+bounded 5 5 5 5 5 5 0 0 3 0 6 0 59 1 0 4
+
+grid 4 budget 13 trace cost 2 supervision True separate/absent N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 5 5 5 5 4 0 0 6 0 0 1 58 0 0 5
+queue 0 5 5 2 2 4 0 0 15 0 6 3 63 0 4 1
+trace 1 5 5 5 5 1 0 0 0 0 18 0 63 0 3 2
+bounded 2 5 5 5 5 2 0 0 3 0 10 0 60 0 2 3
+
+grid 4 budget 13 trace cost 2 supervision True mixed/feed N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 5 5 5 5 4 0 0 6 0 0 1 53 0 0 5
+queue 2 5 5 4 2 4 0 0 15 0 6 3 62 0 2 3
+trace 5 5 5 5 5 5 0 0 0 0 18 0 62 1 0 4
+bounded 5 5 5 5 5 5 0 0 3 0 6 0 54 1 0 4
+
+grid 4 budget 13 trace cost 2 supervision True mixed/local N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 3 5 5 5 5 3 0 0 6 10 0 0 61 0 0 5
+queue 0 5 5 2 2 4 0 0 15 4 6 3 62 0 3 2
+trace 5 5 5 5 5 5 0 0 0 0 18 0 62 2 0 3
+bounded 2 5 5 5 5 2 0 0 3 10 6 0 61 0 1 4
+
+grid 4 budget 13 trace cost 2 supervision True mixed/absent N 5
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 3 5 5 5 5 3 0 0 6 10 0 0 61 0 0 5
+queue 0 5 5 2 2 4 0 0 15 4 6 3 62 0 3 2
+trace 5 5 5 5 5 5 0 0 0 0 18 0 62 2 0 3
+bounded 2 5 5 5 5 2 0 0 3 0 16 0 61 0 1 4
+
+grid 8 budget 13 trace cost 2 supervision True all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 36 81 81 81 81 36 0 9 151 99 10 30 963 0 0 81
+queue 3 75 69 60 18 36 0 0 270 0 162 81 996 0 33 48
+trace 57 81 81 81 81 57 0 0 0 0 306 0 975 27 6 48
+bounded 52 81 81 81 81 52 0 9 63 63 152 0 951 20 4 57
+
+grid 8 budget 11 trace cost 2 supervision True all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 19 81 81 81 72 20 0 9 112 99 0 5 848 0 0 81
+queue 0 57 54 18 0 36 0 0 270 0 162 81 834 0 19 62
+trace 33 81 81 81 81 33 0 0 0 0 210 0 855 18 4 59
+bounded 20 81 81 81 72 21 0 9 49 63 110 0 844 5 4 72
+
+grid 8 budget 16 trace cost 2 supervision True all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 66 81 81 81 81 66 0 9 162 99 80 45 1091 0 0 81
+queue 36 81 81 78 66 51 0 0 270 0 222 81 1227 0 30 51
+trace 81 81 81 81 81 81 0 0 0 0 306 0 999 15 0 66
+bounded 81 81 81 81 81 81 0 9 63 63 180 0 1008 15 0 66
+
+grid 8 budget 13 trace cost 1 supervision True all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 36 81 81 81 81 36 0 9 151 99 20 30 973 0 0 81
+queue 24 81 78 66 39 51 0 0 270 0 96 81 1017 10 22 49
+trace 81 81 81 81 81 81 0 0 0 0 153 0 846 45 0 36
+bounded 73 81 81 81 81 73 0 9 63 63 83 0 903 37 0 44
+
+grid 8 budget 13 trace cost 3 supervision True all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 31 81 81 81 81 31 0 9 151 99 15 30 963 0 0 81
+queue 3 66 60 39 18 36 0 0 270 0 243 81 1011 0 28 53
+trace 33 81 81 81 81 33 0 0 0 0 315 0 960 15 13 53
+bounded 37 81 81 81 81 37 0 9 63 63 186 0 970 15 9 57
+
+grid 8 budget 13 trace cost 2 supervision False all N 81
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 37 81 81 81 81 37 0 9 190 99 0 0 975 0 0 81
+queue 0 2 0 0 81 81 0 0 576 8 0 0 975 0 37 44
+trace 57 81 81 81 81 57 0 0 0 0 306 0 975 26 6 49
+bounded 52 81 81 81 81 52 0 9 63 63 152 0 951 19 4 58
+
+grid 8 budget 13 trace cost 2 supervision True shared/feed N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 9 9 9 9 9 9 0 0 18 0 10 5 98 0 0 9
+queue 1 8 8 8 6 4 0 0 30 0 18 9 108 0 8 1
+trace 9 9 9 9 9 9 0 0 0 0 34 0 96 0 0 9
+bounded 9 9 9 9 9 9 0 0 7 0 14 0 84 0 0 9
+
+grid 8 budget 13 trace cost 2 supervision True shared/local N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 9 9 9 9 4 0 0 18 18 0 5 101 0 0 9
+queue 1 8 8 8 6 4 0 0 30 0 18 9 108 0 3 6
+trace 9 9 9 9 9 9 0 0 0 0 34 0 96 5 0 4
+bounded 9 9 9 9 9 9 0 0 7 18 14 0 102 5 0 4
+
+grid 8 budget 13 trace cost 2 supervision True shared/absent N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 9 9 9 9 4 0 0 18 18 0 5 101 0 0 9
+queue 1 8 8 8 6 4 0 0 30 0 18 9 108 0 3 6
+trace 9 9 9 9 9 9 0 0 0 0 34 0 96 5 0 4
+bounded 9 9 9 9 9 9 0 0 7 0 32 0 102 5 0 4
+
+grid 8 budget 13 trace cost 2 supervision True separate/feed N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 1 9 9 9 9 1 0 9 7 27 0 0 116 0 0 9
+queue 0 9 7 6 0 4 0 0 30 0 18 9 116 0 1 8
+trace 1 9 9 9 9 1 0 0 0 0 34 0 115 0 0 9
+bounded 1 9 9 9 9 1 0 9 7 27 0 0 116 0 0 9
+
+grid 8 budget 13 trace cost 2 supervision True separate/local N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 9 9 9 9 4 0 0 18 0 0 5 110 0 0 9
+queue 0 9 7 6 0 4 0 0 30 0 18 9 116 0 4 5
+trace 1 9 9 9 9 1 0 0 0 0 34 0 115 0 3 6
+bounded 9 9 9 9 9 9 0 0 7 0 14 0 111 5 0 4
+
+grid 8 budget 13 trace cost 2 supervision True separate/absent N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 9 9 9 9 4 0 0 18 0 0 5 110 0 0 9
+queue 0 9 7 6 0 4 0 0 30 0 18 9 116 0 4 5
+trace 1 9 9 9 9 1 0 0 0 0 34 0 115 0 3 6
+bounded 2 9 9 9 9 2 0 0 7 0 18 0 108 0 2 7
+
+grid 8 budget 13 trace cost 2 supervision True mixed/feed N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 4 9 9 9 9 4 0 0 18 0 0 5 101 0 0 9
+queue 0 8 8 6 0 4 0 0 30 0 18 9 108 0 4 5
+trace 9 9 9 9 9 9 0 0 0 0 34 0 114 5 0 4
+bounded 9 9 9 9 9 9 0 0 7 0 14 0 102 5 0 4
+
+grid 8 budget 13 trace cost 2 supervision True mixed/local N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 3 9 9 9 9 3 0 0 18 18 0 0 113 0 0 9
+queue 0 8 8 6 0 4 0 0 30 0 18 9 108 0 3 6
+trace 9 9 9 9 9 9 0 0 0 0 34 0 114 6 0 3
+bounded 2 9 9 9 9 2 0 0 7 18 14 0 113 0 1 8
+
+grid 8 budget 13 trace cost 2 supervision True mixed/absent N 9
+policy ok A B C D G lostP rejectP side wrong traces calls spent gain loss tie
+goal 3 9 9 9 9 3 0 0 18 18 0 0 113 0 0 9
+queue 0 8 8 6 0 4 0 0 30 0 18 9 108 0 3 6
+trace 9 9 9 9 9 9 0 0 0 0 34 0 114 6 0 3
+bounded 2 9 9 9 9 2 0 0 7 0 32 0 113 0 1 8
+

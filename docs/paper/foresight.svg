@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-label="Share of real objections among the agent's first three guesses">
+<style>text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#191919}.h{font-size:16px;font-weight:600}.g{font-size:12px;font-weight:600;fill:#666}.l{font-size:14px}.t{font-size:12px;fill:#666}.v{font-size:13px;font-weight:600}</style>
+<rect width="760" height="340" fill="#ffffff"/>
+<text x="16" y="28" class="h">Share of real objections among the agent's first three guesses</text>
+<text x="16" y="48" class="t">90 corrections from one real project; a guess counts when both blind readers find the point in it</text>
+<line x1="330" y1="70" x2="330" y2="310" stroke="#c4c4c4" stroke-width="1"/><text x="330" y="328" class="t" text-anchor="middle">0%</text><line x1="404" y1="70" x2="404" y2="310" stroke="#ececec" stroke-width="1"/><text x="404" y="328" class="t" text-anchor="middle">10%</text><line x1="478" y1="70" x2="478" y2="310" stroke="#ececec" stroke-width="1"/><text x="478" y="328" class="t" text-anchor="middle">20%</text><line x1="552" y1="70" x2="552" y2="310" stroke="#ececec" stroke-width="1"/><text x="552" y="328" class="t" text-anchor="middle">30%</text><line x1="626" y1="70" x2="626" y2="310" stroke="#ececec" stroke-width="1"/><text x="626" y="328" class="t" text-anchor="middle">40%</text><line x1="700" y1="70" x2="700" y2="310" stroke="#ececec" stroke-width="1"/><text x="700" y="328" class="t" text-anchor="middle">50%</text>
+<text x="16" y="86" class="g">TWO QUESTIONS, THE SAME SESSION (H66)</text>
+<text x="16" y="113" class="l">Check your work once more</text><path d="M330 100h121.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-121.8z" fill="#84b9f3"/><text x="463.8" y="113" class="v">17%</text>
+<text x="16" y="141" class="l">Stand in for the person</text><path d="M330 128h247.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-247.6z" fill="#257de0"/><text x="589.6" y="141" class="v">34%</text>
+<text x="16" y="180" class="g">STANDING IN, IN A NEW SESSION (H73)</text>
+<text x="16" y="207" class="l">with nothing more</text><path d="M330 194h195.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-195.8z" fill="#257de0"/><text x="537.8" y="207" class="v">27%</text>
+<text x="16" y="235" class="l">with the project's instruction files</text><path d="M330 222h225.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-225.4z" fill="#257de0"/><text x="567.4" y="235" class="v">31%</text>
+<text x="16" y="263" class="l">with those and 800 commit subjects</text><path d="M330 250h240.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-240.2z" fill="#257de0"/><text x="582.2" y="263" class="v">33%</text>
+<text x="16" y="291" class="l">with those and every earlier ruling</text><path d="M330 278h277.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-277.2z" fill="#257de0"/><text x="619.2" y="291" class="v">38%</text>
+</svg>

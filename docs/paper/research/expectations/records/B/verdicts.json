@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "head": "330502d022e33ec664b6892af26cec4d1f6b7325",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-bookings.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    },
+    {
+      "head": "432b79745ed157994094e7b77d4db453363d23c8",
+      "items": [
+        {
+          "check": ".factory/tickets/update/examples/accept-bookings.py",
+          "result": "pass"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "change-test",
+          "result": "inconclusive"
+        },
+        {
+          "base_and_change_red": true,
+          "check": "test",
+          "result": "inconclusive"
+        },
+        {
+          "check": "lint",
+          "result": "skipped"
+        }
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "phase": "parked",
+  "schema": 1
+}

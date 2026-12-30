@@ -1,0 +1,7 @@
+{
+  "files": {
+    "house.py": "def margin(capacity, sold):\n    return capacity - sum(sold)\n",
+    "test_original.py": "import unittest\nimport house\n\n\nclass TestBoxOffice(unittest.TestCase):\n    def test_capacity(self):\n        self.assertEqual(house.margin(20, [4, 6]), 10)\n"
+  },
+  "schema": 1
+}

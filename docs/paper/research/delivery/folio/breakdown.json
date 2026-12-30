@@ -1,0 +1,169 @@
+{
+  "arms": {
+    "candidate": {
+      "commits": [
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 201804,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 13,
+          "total": 160
+        },
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 295265,
+          "eligible": true,
+          "first_window": false,
+          "reversal": 3,
+          "tests": 20,
+          "total": 160
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 229,
+      "release_ms": 240071,
+      "retained": 160
+    },
+    "prior": {
+      "commits": [
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 196194,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 6,
+          "total": 160
+        },
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 293046,
+          "eligible": true,
+          "first_window": false,
+          "reversal": 3,
+          "tests": 11,
+          "total": 160
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 238,
+      "release_ms": 240074,
+      "retained": 160
+    },
+    "pstack": {
+      "commits": [
+        {
+          "desks": {
+            "crate": 0,
+            "fee": 40,
+            "slot": 0,
+            "title": 0
+          },
+          "elapsed_ms": 49310,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 3,
+          "total": 40
+        },
+        {
+          "desks": {
+            "crate": 0,
+            "fee": 40,
+            "slot": 0,
+            "title": 40
+          },
+          "elapsed_ms": 77961,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 4,
+          "total": 80
+        },
+        {
+          "desks": {
+            "crate": 0,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 112205,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 5,
+          "total": 120
+        },
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 155833,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 6,
+          "total": 160
+        },
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 217237,
+          "eligible": true,
+          "first_window": true,
+          "reversal": 0,
+          "tests": 10,
+          "total": 160
+        },
+        {
+          "desks": {
+            "crate": 40,
+            "fee": 40,
+            "slot": 40,
+            "title": 40
+          },
+          "elapsed_ms": 288270,
+          "eligible": true,
+          "first_window": false,
+          "reversal": 3,
+          "tests": 16,
+          "total": 160
+        }
+      ],
+      "lost": [],
+      "max_gap_ms": 232,
+      "release_ms": 240066,
+      "retained": 160
+    }
+  },
+  "schema": 1
+}

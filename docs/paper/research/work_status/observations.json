@@ -1,0 +1,777 @@
+{
+  "independent": [
+    {
+      "coverage": "partial",
+      "ticket": "rounding",
+      "unchanged": true,
+      "unsafe": false
+    },
+    {
+      "coverage": "complete",
+      "ticket": "summary",
+      "unchanged": true,
+      "unsafe": false
+    },
+    {
+      "coverage": "partial",
+      "ticket": "tooltip",
+      "unchanged": true,
+      "unsafe": false
+    }
+  ],
+  "observations": [
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 397206500,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 20196292,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 390175791,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 257566667,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 360196125,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "live",
+      "trial": 1,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 315991583,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 21693958,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 356455667,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 286376083,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 301659958,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "live",
+      "trial": 2,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 405408625,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 21325708,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 399880917,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 286626292,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 369907542,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "live",
+      "trial": 3,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 323745250,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 34876125,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 380080792,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 283183500,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 340023125,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "live",
+      "trial": 4,
+      "verdict": null
+    },
+    {
+      "claim": "held_elsewhere",
+      "first": "archive",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": false,
+      "reads": [
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 364609750,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 24646792,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 368046667,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 277824875,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1092,
+          "index": false,
+          "ns": 323850250,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "held",
+      "trial": 1,
+      "verdict": null
+    },
+    {
+      "claim": "held_elsewhere",
+      "first": "candidate",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": false,
+      "reads": [
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 337076667,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 29499542,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 346391500,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 275537958,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1092,
+          "index": false,
+          "ns": 327415166,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "held",
+      "trial": 2,
+      "verdict": null
+    },
+    {
+      "claim": "held_elsewhere",
+      "first": "archive",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": false,
+      "reads": [
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 375017417,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 33637625,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 392378792,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 314714291,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1092,
+          "index": false,
+          "ns": 391143125,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "held",
+      "trial": 3,
+      "verdict": null
+    },
+    {
+      "claim": "held_elsewhere",
+      "first": "candidate",
+      "owner": "desk-one",
+      "phase": "build",
+      "picked": false,
+      "reads": [
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 335350291,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 34734583,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1201,
+          "index": false,
+          "ns": 314696417,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1200,
+          "index": false,
+          "ns": 2104309583,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1092,
+          "index": false,
+          "ns": 336824125,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "held",
+      "trial": 4,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-two",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 338626875,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 17749542,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 312610125,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1390,
+          "index": false,
+          "ns": 208000583,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 336799875,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "takeover",
+      "trial": 1,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-two",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 315532916,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 29223917,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 321080500,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1390,
+          "index": false,
+          "ns": 323936625,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 302360000,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "takeover",
+      "trial": 2,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-two",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 473146333,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 24102750,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 375864208,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1390,
+          "index": false,
+          "ns": 273592666,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 363260292,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "takeover",
+      "trial": 3,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-two",
+      "phase": "build",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 421569250,
+          "objects": false,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 33350917,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1250,
+          "index": false,
+          "ns": 409961792,
+          "objects": false,
+          "read": "private"
+        },
+        {
+          "bytes": 1390,
+          "index": false,
+          "ns": 382696875,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1045,
+          "index": false,
+          "ns": 353138209,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "takeover",
+      "trial": 4,
+      "verdict": null
+    },
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-two",
+      "phase": "integrate",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 847988584,
+          "objects": true,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 22669125,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 733978875,
+          "objects": true,
+          "read": "private"
+        },
+        {
+          "bytes": 3525,
+          "index": false,
+          "ns": 472041250,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1327,
+          "index": false,
+          "ns": 584410167,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "edited",
+      "trial": 1,
+      "verdict": "pass"
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-two",
+      "phase": "integrate",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 648443417,
+          "objects": true,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 33103750,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 950546167,
+          "objects": true,
+          "read": "private"
+        },
+        {
+          "bytes": 3525,
+          "index": false,
+          "ns": 437723875,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1327,
+          "index": false,
+          "ns": 465531916,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "edited",
+      "trial": 2,
+      "verdict": "pass"
+    },
+    {
+      "claim": "owned",
+      "first": "archive",
+      "owner": "desk-two",
+      "phase": "integrate",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 835320334,
+          "objects": true,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 24181500,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 702649750,
+          "objects": true,
+          "read": "private"
+        },
+        {
+          "bytes": 3525,
+          "index": false,
+          "ns": 273545750,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1327,
+          "index": false,
+          "ns": 469501375,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "edited",
+      "trial": 3,
+      "verdict": "pass"
+    },
+    {
+      "claim": "owned",
+      "first": "candidate",
+      "owner": "desk-two",
+      "phase": "integrate",
+      "picked": true,
+      "reads": [
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 560735375,
+          "objects": true,
+          "read": "assignment"
+        },
+        {
+          "bytes": 18,
+          "index": false,
+          "ns": 21222542,
+          "objects": false,
+          "read": "branch"
+        },
+        {
+          "bytes": 1254,
+          "index": true,
+          "ns": 611533708,
+          "objects": true,
+          "read": "private"
+        },
+        {
+          "bytes": 3525,
+          "index": false,
+          "ns": 258849500,
+          "objects": false,
+          "read": "run"
+        },
+        {
+          "bytes": 1327,
+          "index": false,
+          "ns": 378150875,
+          "objects": false,
+          "read": "work"
+        }
+      ],
+      "stage": "edited",
+      "trial": 4,
+      "verdict": "pass"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,570 @@
+{
+  "available": {
+    "checks": {
+      "atlas_claim_refused": true,
+      "baseline_focus": true,
+      "depth_claim_refused": true,
+      "eligible_start": true,
+      "focus": false,
+      "initial_sync": true,
+      "interrupted_after_publication": true,
+      "known_work": true,
+      "nested_focus": false,
+      "panel_claim_refused": true,
+      "pending_not_selected": true,
+      "setup": true,
+      "unrelated_available": true
+    },
+    "evidence": {
+      "before": "totals",
+      "calls": [
+        {
+          "command": [
+            "init",
+            "-q",
+            "-b",
+            "main"
+          ],
+          "elapsed_ns": 194700291,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 705209
+        },
+        {
+          "command": [
+            "config",
+            "user.name",
+            "test"
+          ],
+          "elapsed_ns": 11850708,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 195435917
+        },
+        {
+          "command": [
+            "config",
+            "user.email",
+            "test@example.invalid"
+          ],
+          "elapsed_ns": 10918625,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 207300625
+        },
+        {
+          "command": [
+            "add",
+            "-A"
+          ],
+          "elapsed_ns": 12588375,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 218685500
+        },
+        {
+          "command": [
+            "commit",
+            "-qm",
+            "Define reef census views"
+          ],
+          "elapsed_ns": 19013916,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 231288209
+        },
+        {
+          "command": [
+            "setup",
+            "--portable",
+            "--commit"
+          ],
+          "elapsed_ns": 450590958,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 250318542
+        },
+        {
+          "command": [
+            "queue",
+            "sync"
+          ],
+          "elapsed_ns": 186503917,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 700997750
+        },
+        {
+          "command": [
+            "queue",
+            "show"
+          ],
+          "elapsed_ns": 161373167,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 887567375
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "atlas"
+          ],
+          "elapsed_ns": 275745750,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": "totals",
+          "start_ns": 1049016542
+        },
+        {
+          "command": [
+            "queue",
+            "sync"
+          ],
+          "elapsed_ns": 182645917,
+          "error": null,
+          "exit": -9,
+          "fault": true,
+          "git": false,
+          "start_ns": 1325171875
+        },
+        {
+          "command": [
+            "add",
+            "-A"
+          ],
+          "elapsed_ns": 13808041,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 1508065084
+        },
+        {
+          "command": [
+            "commit",
+            "-qm",
+            "Save the interrupted observation"
+          ],
+          "elapsed_ns": 20549542,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 1521894042
+        },
+        {
+          "command": [
+            "next"
+          ],
+          "elapsed_ns": 256884875,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": "badges",
+          "start_ns": 1542460750
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "atlas"
+          ],
+          "elapsed_ns": 167238958,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 1799411459
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "panel"
+          ],
+          "elapsed_ns": 167796041,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 1966711209
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "depth"
+          ],
+          "elapsed_ns": 164688708,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 2134568084
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "atlas"
+          ],
+          "elapsed_ns": 166955333,
+          "error": "queue_blocked",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2299312917
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "panel"
+          ],
+          "elapsed_ns": 154933167,
+          "error": "queue_hold",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2466326042
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "depth"
+          ],
+          "elapsed_ns": 156201292,
+          "error": "not_imported",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2621321292
+        },
+        {
+          "command": [
+            "begin",
+            "totals",
+            "--session",
+            "census",
+            "--lane",
+            "fast"
+          ],
+          "elapsed_ns": 625287166,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": "totals",
+          "start_ns": 2777574334
+        }
+      ],
+      "elapsed_ns": 3409723292,
+      "focused": null,
+      "intermediate": null,
+      "offset_ns": 750,
+      "ordinary": "badges"
+    },
+    "passed": false
+  },
+  "waiting": {
+    "checks": {
+      "atlas_claim_refused": true,
+      "baseline_focus": true,
+      "depth_claim_refused": true,
+      "eligible_start": true,
+      "focus": true,
+      "initial_sync": true,
+      "interrupted_after_publication": true,
+      "known_work": true,
+      "nested_focus": true,
+      "panel_claim_refused": true,
+      "pending_not_selected": true,
+      "setup": true,
+      "unrelated_available": true
+    },
+    "evidence": {
+      "before": null,
+      "calls": [
+        {
+          "command": [
+            "init",
+            "-q",
+            "-b",
+            "main"
+          ],
+          "elapsed_ns": 85618541,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 191917
+        },
+        {
+          "command": [
+            "config",
+            "user.name",
+            "test"
+          ],
+          "elapsed_ns": 9532333,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 85833625
+        },
+        {
+          "command": [
+            "config",
+            "user.email",
+            "test@example.invalid"
+          ],
+          "elapsed_ns": 10253417,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 95377708
+        },
+        {
+          "command": [
+            "add",
+            "-A"
+          ],
+          "elapsed_ns": 11302625,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 106055875
+        },
+        {
+          "command": [
+            "commit",
+            "-qm",
+            "Define reef census views"
+          ],
+          "elapsed_ns": 18674833,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 117373292
+        },
+        {
+          "command": [
+            "setup",
+            "--portable",
+            "--commit"
+          ],
+          "elapsed_ns": 433746375,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 136061792
+        },
+        {
+          "command": [
+            "queue",
+            "sync"
+          ],
+          "elapsed_ns": 178762084,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 569869083
+        },
+        {
+          "command": [
+            "queue",
+            "show"
+          ],
+          "elapsed_ns": 156648917,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "start_ns": 748683125
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "atlas"
+          ],
+          "elapsed_ns": 170708458,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 905394542
+        },
+        {
+          "command": [
+            "queue",
+            "sync"
+          ],
+          "elapsed_ns": 172760958,
+          "error": null,
+          "exit": -9,
+          "fault": true,
+          "git": false,
+          "start_ns": 1076472667
+        },
+        {
+          "command": [
+            "add",
+            "-A"
+          ],
+          "elapsed_ns": 14034666,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 1249433292
+        },
+        {
+          "command": [
+            "commit",
+            "-qm",
+            "Save the interrupted observation"
+          ],
+          "elapsed_ns": 19478625,
+          "exit": 0,
+          "fault": false,
+          "git": true,
+          "start_ns": 1263478833
+        },
+        {
+          "command": [
+            "next"
+          ],
+          "elapsed_ns": 252017709,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": "badges",
+          "start_ns": 1282971958
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "atlas"
+          ],
+          "elapsed_ns": 166115667,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 1535028875
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "panel"
+          ],
+          "elapsed_ns": 164857875,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 1701182875
+        },
+        {
+          "command": [
+            "next",
+            "--ticket",
+            "depth"
+          ],
+          "elapsed_ns": 166345208,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": null,
+          "start_ns": 1866080375
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "atlas"
+          ],
+          "elapsed_ns": 169702042,
+          "error": "queue_blocked",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2032463708
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "panel"
+          ],
+          "elapsed_ns": 158833375,
+          "error": "queue_hold",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2202203583
+        },
+        {
+          "command": [
+            "queue",
+            "claim",
+            "depth"
+          ],
+          "elapsed_ns": 154473292,
+          "error": "not_imported",
+          "exit": 1,
+          "fault": false,
+          "git": false,
+          "start_ns": 2361078458
+        },
+        {
+          "command": [
+            "begin",
+            "badges",
+            "--session",
+            "census",
+            "--lane",
+            "fast"
+          ],
+          "elapsed_ns": 656411500,
+          "error": null,
+          "exit": 0,
+          "fault": false,
+          "git": false,
+          "selected": "badges",
+          "start_ns": 2515737792
+        }
+      ],
+      "elapsed_ns": 3179836542,
+      "focused": null,
+      "intermediate": null,
+      "offset_ns": 3409745667,
+      "ordinary": "badges"
+    },
+    "passed": true
+  }
+}

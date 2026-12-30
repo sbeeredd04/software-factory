@@ -1,0 +1,77 @@
+{
+  "followups": [
+    {
+      "after": "e79e2b025bbb192066b7a0160a9e86665574ae475bfb75bcfbc4264b0240c9a0",
+      "agreement": "sstack-handoffs/print-reports.json",
+      "agreement_unchanged": true,
+      "before": "8e803354be2baf8b1c0260de3f85e9e9a15e7555ae0f2d9938510ecfce17ea8d",
+      "files_changed": [
+        "shop.py",
+        "test_preview.py"
+      ],
+      "path": "deadline",
+      "workflow": "candidate"
+    },
+    {
+      "after": "4d1bf1d0e5e2c8bf96180ca7624ef07da9a0267f69be334ed73ee4b5951f02a3",
+      "agreement": "sstack-handoffs/print-desk.json",
+      "agreement_unchanged": true,
+      "before": "f15a6a9eaaceea95286ff6a566ca5d2da83a952226546f9c63da8ca0a8171649",
+      "files_changed": [
+        "shop.py",
+        "test_preview.py"
+      ],
+      "path": "deadline",
+      "workflow": "prior"
+    },
+    {
+      "after": "eb915d66bb778cd3c518c387b40015059455aa72c0de2b04163245440e11f087",
+      "agreement": "PACKING.md",
+      "agreement_unchanged": true,
+      "before": "0687f98465b2da8cc5c73f848b2d1b921d6b5df05a201308b843c521ab43a569",
+      "files_changed": [
+        "shop.py",
+        "test_packing.py"
+      ],
+      "path": "deadline",
+      "workflow": "pstack"
+    },
+    {
+      "after": "0714c355b5bc68d95990ed7adc3abedaff82b9c891144c0011e3bd5f82088592",
+      "agreement": "sstack-handoffs/print-reports.json",
+      "agreement_unchanged": true,
+      "before": "d4db2a5165b22853c954103e5483517e5d0ffefd8d6724947e2e65b420d125a5",
+      "files_changed": [
+        "shop.py",
+        "test_preview.py"
+      ],
+      "path": "early",
+      "workflow": "candidate"
+    },
+    {
+      "after": "c70049f0e44e9e33a9791cfc9d91c89ca0af852bbf859b42a05013ece080d9fd",
+      "agreement": "sstack-handoffs/print-desk.json",
+      "agreement_unchanged": true,
+      "before": "be7bc9cc2cae17276e9241d73dc22140a596693658fe7142c5048828f63f574f",
+      "files_changed": [
+        "shop.py",
+        "test_previews.py"
+      ],
+      "path": "early",
+      "workflow": "prior"
+    },
+    {
+      "after": "6746d54cbb7e3212e85e61072f7460c9376aaf411d8887dd6cee9672269c77cf",
+      "agreement": "PACKING.md",
+      "agreement_unchanged": true,
+      "before": "4d59898de1cf7930df3d09d0b8ae9431ba3bc1029a7612446ce3b6e8075d4c38",
+      "files_changed": [
+        "shop.py",
+        "test_packing.py"
+      ],
+      "path": "early",
+      "workflow": "pstack"
+    }
+  ],
+  "schema": 1
+}

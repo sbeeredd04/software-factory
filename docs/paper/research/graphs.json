@@ -1,0 +1,194 @@
+{
+  "large_maps": {
+    "cases": {
+      "chain": {
+        "added_checks": 248,
+        "one_hop_checks": 2,
+        "one_hop_omitted": 248,
+        "reachable_downstream_features": 249,
+        "retained_co_writer_checks": 0,
+        "transitive_checks": 250,
+        "transitive_omitted": 0
+      },
+      "fan_out": {
+        "added_checks": 0,
+        "one_hop_checks": 250,
+        "one_hop_omitted": 0,
+        "reachable_downstream_features": 249,
+        "retained_co_writer_checks": 0,
+        "transitive_checks": 250,
+        "transitive_omitted": 0
+      },
+      "independent": {
+        "added_checks": 0,
+        "one_hop_checks": 1,
+        "one_hop_omitted": 0,
+        "reachable_downstream_features": 0,
+        "retained_co_writer_checks": 0,
+        "transitive_checks": 1,
+        "transitive_omitted": 0
+      },
+      "shared_writers": {
+        "added_checks": 1,
+        "one_hop_checks": 249,
+        "one_hop_omitted": 1,
+        "reachable_downstream_features": 2,
+        "retained_co_writer_checks": 247,
+        "transitive_checks": 250,
+        "transitive_omitted": 0
+      }
+    },
+    "edited": "v000",
+    "edits_per_map": 1,
+    "vertices_per_map": 250
+  },
+  "parallel": {
+    "affected_by_renaming": 675,
+    "below_maximum": 246,
+    "graphs": 1024,
+    "largest_minus_smallest_by_renaming": {
+      "0": 349,
+      "1": 550,
+      "2": 120,
+      "3": 5
+    },
+    "maximal_groups": 1024,
+    "maximum_minus_selected": {
+      "0": 778,
+      "1": 218,
+      "2": 27,
+      "3": 1
+    },
+    "star": {
+      "center_first": [
+        "a"
+      ],
+      "center_last": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "maximum": 4
+    },
+    "vertices": 5
+  },
+  "schema": 2,
+  "select": {
+    "added_checks": {
+      "acyclic": 468,
+      "all_graphs": 12288,
+      "cyclic": 11820
+    },
+    "one_hop": {
+      "acyclic": {
+        "covered_downstream_features": 2016,
+        "edits": 2172,
+        "edits_omitting_reachable_features": 408,
+        "graphs": 543,
+        "graphs_with_an_omission": 324,
+        "omitted_downstream_features": 468,
+        "reachable_downstream_features": 2484,
+        "selected_checks": 4188
+      },
+      "all_graphs": {
+        "covered_downstream_features": 24576,
+        "edits": 16384,
+        "edits_omitting_reachable_features": 9216,
+        "graphs": 4096,
+        "graphs_with_an_omission": 3741,
+        "omitted_downstream_features": 12288,
+        "reachable_downstream_features": 36864,
+        "selected_checks": 40960
+      },
+      "chain": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "edited": "a",
+        "omitted": [
+          "c"
+        ],
+        "selected": [
+          "a",
+          "b"
+        ]
+      },
+      "cyclic": {
+        "covered_downstream_features": 22560,
+        "edits": 14212,
+        "edits_omitting_reachable_features": 8808,
+        "graphs": 3553,
+        "graphs_with_an_omission": 3417,
+        "omitted_downstream_features": 11820,
+        "reachable_downstream_features": 34380,
+        "selected_checks": 36772
+      }
+    },
+    "shortest_distances": {
+      "0": 16384,
+      "1": 24576,
+      "2": 10752,
+      "3": 1536
+    },
+    "transitive": {
+      "acyclic": {
+        "covered_downstream_features": 2484,
+        "edits": 2172,
+        "edits_omitting_reachable_features": 0,
+        "graphs": 543,
+        "graphs_with_an_omission": 0,
+        "omitted_downstream_features": 0,
+        "reachable_downstream_features": 2484,
+        "selected_checks": 4656
+      },
+      "all_graphs": {
+        "covered_downstream_features": 36864,
+        "edits": 16384,
+        "edits_omitting_reachable_features": 0,
+        "graphs": 4096,
+        "graphs_with_an_omission": 0,
+        "omitted_downstream_features": 0,
+        "reachable_downstream_features": 36864,
+        "selected_checks": 53248
+      },
+      "chain": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "edited": "a",
+        "omitted": [],
+        "selected": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "cyclic": {
+        "covered_downstream_features": 34380,
+        "edits": 14212,
+        "edits_omitting_reachable_features": 0,
+        "graphs": 3553,
+        "graphs_with_an_omission": 0,
+        "omitted_downstream_features": 0,
+        "reachable_downstream_features": 34380,
+        "selected_checks": 48592
+      }
+    },
+    "vertices": 4
+  }
+}
