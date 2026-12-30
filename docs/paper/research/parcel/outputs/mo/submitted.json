@@ -1,0 +1,6 @@
+{
+  "app/__init__.py": "\"\"\"End-of-shift parcel report.\"\"\"\n\nfrom .intake import events\nfrom .report import destinations, volume\n\n\ndef route(scans):\n    accepted = list(events(scans))\n    return {\"latest\": destinations(accepted), \"counts\": volume(accepted)}\n",
+  "app/intake.py": "from typing import NamedTuple\n\n\nclass Visit(NamedTuple):\n    parcel: str\n    hub: str\n    seq: int\n\n\ndef events(scans):\n    \"\"\"Pass along the first copy of each scanner event.\"\"\"\n    seen = set()\n    for fields in scans:\n        visit = Visit(*fields)\n        if visit in seen:\n            continue\n        seen.add(visit)\n        yield visit\n",
+  "app/report.py": "from collections import Counter\n\n\ndef destinations(visits):\n    by_parcel = {}\n    for visit in sorted(visits, key=lambda item: item.seq):\n        by_parcel[visit.parcel] = visit.hub\n    return by_parcel\n\n\ndef volume(visits):\n    return dict(Counter(visit.hub for visit in visits))\n",
+  "app/signage.py": "\"\"\"Counter signage for the walk-in desk.\"\"\"\n\n\ndef waiting_text(parcels):\n    return f\"{parcels} parcels waiting\"\n"
+}

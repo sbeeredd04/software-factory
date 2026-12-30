@@ -13,17 +13,19 @@ Bundle keys, all gathered by the factory-ship:check skill:
   verify_lock         object, `factory verify-lock <id>` (an {"error": ...} object holds)
   tier                object, `factory tier <id>` (informational; falls back to run.tier)
   pr                  object or null, `gh pr view <n> --json number,url,state,isDraft,
-                      baseRefName,headRefName,mergeable,reviewDecision`
+                      baseRefName,headRefName,headRefOid,mergeable,reviewDecision`
+  revision            {head, tree}, full commit and tree IDs of the fetched run branch
   checks              list, `gh pr checks <n> --json name,state,bucket` ([] holds)
   review_threads      list of {isResolved}, from the reviewThreads GraphQL query
   behind              int, commits on origin/<integration_branch> missing from
-                      origin/<run.branch>
+                      revision.head
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -48,23 +50,49 @@ def _is_count(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
-def _last_verdict(history: Any) -> str | None:
+def _last_verdict(history: Any) -> dict | None:
     if not isinstance(history, list):
         return None
     for event in reversed(history):
         if isinstance(event, dict) and event.get("event") == "verdict":
             detail = event.get("detail")
-            return detail.get("verdict") if isinstance(detail, dict) else None
+            return detail if isinstance(detail, dict) else None
     return None
 
 
-def check_verify(run: Any) -> dict:
+def _oid(value: Any) -> bool:
+    return (isinstance(value, str) and len(value) in (40, 64)
+            and re.fullmatch("[0-9a-f]+", value) is not None and value.strip("0") != "")
+
+
+def check_verify(run: Any, pr: Any, revision: Any) -> dict:
     fix = "Finish the factory loop: verify must record a pass and the run must reach integrate."
     if not isinstance(run, dict) or _is_error(run):
         return _item("verify_pass", False, "no run record in the bundle", fix)
-    phase, last = run.get("phase"), _last_verdict(run.get("history"))
-    ok = phase in SHIPPED_PHASES and last == "pass"
-    return _item("verify_pass", ok, f"phase {phase}, last verdict {last}", fix)
+    phase, last = run.get("phase"), _last_verdict(run.get("history")) or {}
+    verdict = last.get("verdict")
+    status = f"phase {phase}, last verdict {verdict}"
+    if phase not in SHIPPED_PHASES or verdict != "pass":
+        return _item("verify_pass", False, status, fix)
+
+    # Verify may precede the commit. The temporary index recorded the verified
+    # files in binding.tree, while binding.head can still be their parent.
+    bound = last.get("binding")
+    tree = bound.get("tree") if isinstance(bound, dict) else None
+    head = pr.get("headRefOid") if isinstance(pr, dict) else None
+    gather = "Fetch the run branch and gather its commit, tree and current pull request head again."
+    verify = "Run factory verify on the committed change through the loop, then gather fresh evidence."
+    if not _oid(tree) or _is_error(bound):
+        return _item("verify_pass", False, f"{status}, missing or invalid verified tree", verify)
+    if not _oid(head) or len(head) != len(tree) or _is_error(pr):
+        return _item("verify_pass", False, f"{status}, missing or invalid pull request head", gather)
+    if not isinstance(revision, dict) or _is_error(revision) or revision.get("head") != head:
+        return _item("verify_pass", False, f"{status}, no fetched commit matching {head}", gather)
+    if not _oid(revision.get("tree")) or len(revision["tree"]) != len(head):
+        return _item("verify_pass", False, f"{status}, no valid tree for {head}", gather)
+    if revision["tree"] != tree:
+        return _item("verify_pass", False, f"{status}, commit {head} differs from verified tree {tree}", verify)
+    return _item("verify_pass", True, f"{status}, commit {head} has verified tree {tree}", "")
 
 
 def check_lock(lock: Any) -> dict:
@@ -178,7 +206,7 @@ def evaluate(bundle: dict) -> dict:
     run, pr = bundle.get("run"), bundle.get("pr")
     integration = bundle.get("integration_branch")
     items = [
-        check_verify(run),
+        check_verify(run, pr, bundle.get("revision")),
         check_lock(bundle.get("verify_lock")),
         tier_item(bundle),
         check_pr(pr, run, integration),

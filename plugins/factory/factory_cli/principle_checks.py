@@ -238,6 +238,8 @@ def _coverage_gaps(entries: list[dict], checks: dict, advisory: list[str]) -> li
     """Track the last proven rule through rewordings until a replacement is proven or retired."""
     prior: dict[str, list[str]] = {}
     for entry in entries:
+        if entry.get("status") == "pending":
+            continue  # The check stays with the active rule until a decision replaces it.
         # A stale reference to an already retired id cannot retire its check again.
         inherited = [p for old in entry.get("supersedes") or [] for p in prior.pop(old, [])]
         if entry.get("type") == "principle":

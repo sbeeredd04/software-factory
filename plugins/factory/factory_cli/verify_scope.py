@@ -40,20 +40,22 @@ _SWITCH = re.compile(r"-[A-Za-z]*[^kmcpoWn\W]\Z|--[^=]+=|--(?:lf|ff|sw|co|pdb|ve
                      r"|stepwise|collect-only|strict-markers|strict-config|no-header|no-summary|disable-warnings|cache-clear)\Z")
 
 
-def commands(ctx: Context, key: str) -> list[str]:
+def commands(ctx: Context, key: str, checks: dict | None = None) -> list[str]:
     """The configured [checks] commands under key, blanks and non-strings dropped. With no test command on record, as in a
     project that began empty, the ones its own files name: a pytest file run as a plain script tests nothing and exits 0."""
-    checks = config.load(ctx).get("checks", {})
+    if checks is None:
+        checks = config.load(ctx).get("checks", {})
     listed = checks.get(key, []) if isinstance(checks, dict) else []
     found = [cmd for cmd in listed if isinstance(cmd, str) and cmd.strip()] if isinstance(listed, list) else []
     return found or (facts.test_commands(ctx.project) if key == "test" else [])
 
 
-def whole_suite(ctx: Context, asked: bool) -> bool:
+def whole_suite(ctx: Context, asked: bool, checks: dict | None = None) -> bool:
     """True when the run asked for the whole suite or checks.whole_suite is set."""
     if asked:
         return True
-    checks = config.load(ctx).get("checks", {})
+    if checks is None:
+        checks = config.load(ctx).get("checks", {})
     value = checks.get("whole_suite", False) if isinstance(checks, dict) else False
     if not isinstance(value, bool):
         raise FactoryError("corrupt_config", "checks.whole_suite must be true or false")

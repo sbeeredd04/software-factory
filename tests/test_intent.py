@@ -52,6 +52,34 @@ def test_pending_shown_separately_until_resolved(project: Path) -> None:
     assert ([e["id"] for e in after["active"]], after["pending"]) == (["I1", "I3"], [])
 
 
+def test_pending_revisions_replace_proposals_until_an_explicit_decision(project: Path) -> None:
+    _append(project, text="Keep exports in account order.")
+    _append(project, "--pending", "--supersedes", "I1", text="Use dates?")
+    _append(project, "--pending", "--supersedes", "I1,I2", text="Use newest first?")
+    _, proposal, _ = run_cli(project, "intent", "show")
+    assert [e["id"] for e in proposal["active"]] == ["I1"]
+    assert [e["id"] for e in proposal["pending"]] == ["I3"]
+    _append(project, "--supersedes", "I1,I3", text="Use newest first.")
+    _, settled, _ = run_cli(project, "intent", "show")
+    assert ([e["id"] for e in settled["active"]], settled["pending"]) == (["I4"], [])
+
+
+def test_rejected_proposal_preserves_enforcement_and_later_coverage_gap(cli, project: Path, tmp_path: Path) -> None:
+    from test_principle_checks import ready
+
+    rule, patch = ready(cli, project, tmp_path)
+    assert cli(project, "principle", "prove", rule, "--grep", "print", "--break", str(patch))[1]["proven"]
+    _, proposal, _ = _append(project, "--pending", "--supersedes", rule, kind="principle", text="Allow prints?")
+    assert [c["principle"] for c in cli(project, "principle", "show")[1]["enforced"]] == [rule]
+    _append(project, "--supersedes", proposal["id"], text="Reject the exception.")
+    assert [c["principle"] for c in cli(project, "principle", "show")[1]["enforced"]] == [rule]
+    _, replacement, _ = _append(project, "--supersedes", rule, kind="principle", text="Print errors only.")
+    state = cli(project, "principle", "show")[1]
+    assert state["enforced"] == []
+    gap, = state["coverage_gaps"]
+    assert (gap["principle"], gap["previous"]) == (replacement["id"], [rule])
+
+
 def test_unknown_supersede_refused_and_log_untouched(project: Path) -> None:
     _append(project)
     before = _log(project).read_bytes()

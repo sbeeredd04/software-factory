@@ -18,12 +18,14 @@ from factory_cli.common import Context, FactoryError
 EXAMPLE_TIMEOUT = 60
 
 
-def _timeout(ctx: Context, override: int | None) -> int:
+def _timeout(ctx: Context, override: int | None, checks: dict | None = None) -> int:
     if override is not None:
         if override <= 0:
             raise FactoryError("invalid_timeout", "--timeout must be a positive number of seconds")
         return override
-    raw = config.load(ctx).get("checks", {}).get("timeout_seconds", 900)
+    if checks is None:
+        checks = config.load(ctx).get("checks", {})
+    raw = checks.get("timeout_seconds", 900)
     try:
         value = int(raw)
     except (TypeError, ValueError) as exc:

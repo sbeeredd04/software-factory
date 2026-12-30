@@ -487,7 +487,8 @@ def _bound(ctx: Context, record: dict, outcome: str) -> dict | None:
         return None
 
 
-def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str, *, rules: dict | None = None) -> dict:
+def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file: str, *,
+            rules: dict | None = None, inputs: dict | None = None) -> dict:
     """Record a verify result and apply the budget."""
     with _held(ctx, ticket, session, own=True) as record:
         if record["phase"] != "verify":
@@ -498,8 +499,12 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
             plan_approval.check_protected(ctx, record)
             if rules is None:  # A manual verdict has no kernel witness for a proven check.
                 binding.require_rules(ctx, ticket, {})
+                from factory_cli import feature_select
+                inputs = binding.check_inputs(ctx, feature_select.changed_files(ctx.project, record["base_sha"]))
             elif rules:
                 detail["binding"]["principles"] = rules
+            binding.require_inputs(ctx, ticket, inputs)
+            detail["binding"]["checks"] = inputs
         if ctx.lane:
             detail["lane"] = True
         _apply_verdict(record, outcome, detail)

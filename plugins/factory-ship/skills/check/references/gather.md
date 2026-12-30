@@ -11,10 +11,11 @@ as it came back. Do not summarise, fix or drop fields; the report decides.
 | `run` | `factory run show <id>` | the whole object |
 | `verify_lock` | `factory verify-lock <id>` | the whole object, an `error` object included |
 | `tier` | `factory tier <id>` | the whole object |
-| `pr` | `gh pr view <number> --json number,url,state,isDraft,baseRefName,headRefName,mergeable,reviewDecision` | the object, or `null` with no pull request |
+| `pr` | `gh pr view <number> --json number,url,state,isDraft,baseRefName,headRefName,headRefOid,mergeable,reviewDecision` | the object, or `null` with no pull request |
+| `revision` | `git log -1 --format='{"head":"%H","tree":"%T"}' refs/remotes/origin/<run.branch> --` | the whole JSON object after the fetch below |
 | `checks` | `gh pr checks <number> --json name,state,bucket` | the list; `[]` when none are reported, which holds |
 | `review_threads` | the GraphQL query below | the list of thread nodes |
-| `behind` | `git log --oneline origin/<run.branch>..origin/<integration_branch>` | the number of lines, as an integer |
+| `behind` | `git log --oneline <revision.head>..refs/remotes/origin/<integration_branch> --` | the number of lines, as an integer |
 
 ## Notes per command
 
@@ -28,12 +29,22 @@ as it came back. Do not summarise, fix or drop fields; the report decides.
   still the evidence; store it. If it prints no JSON because no checks exist, store `[]`.
   The report holds on an empty list: right after a push, GitHub may not have registered
   the checks yet.
-- **`behind`**: compare the run's branch, not `HEAD`; the director may have named a
-  ticket whose branch is not checked out. First run
-  `git fetch origin <integration_branch> <run.branch>`, with `<run.branch>` the record's
-  `branch`. Count the lines of the `git log` output; empty output is `0`. If the fetch
-  fails, leave `behind` out so the report holds on `up_to_date`, and name the failed fetch
-  in the report.
+- **Revision and behind count.** Read `pr` before collecting checks and threads.
+  Run `git fetch origin <integration_branch> <run.branch>`, then collect `revision`
+  from the fetched branch. Quote each ref as one argument. Use its full commit ID
+  for the behind count. Count output lines only on success. Omit both fields on a
+  failed fetch or revision lookup. Omit `behind` if the range query fails.
+- Finally repeat `gh pr view <number> --json headRefOid`. If that fails or the
+  head changed during collection, discard the snapshot and gather once more.
+  If still unstable, omit `revision` and name the failure.
+- The reporter compares `pr.headRefOid` with `revision.head`, and `revision.tree`
+  with the last verdict's `detail.binding.tree`. Use full, nonzero lowercase Git
+  object IDs of the same length (40 or 64 hex digits). Copy both observations
+  independently. The verdict's `binding.head` can predate the verified edits.
+  A reword with the same tree needs a fresh observation of the new commit.
+  A missing tree or a different tree holds, even for tracked metadata changes.
+  Older bundles without these fields hold on `verify_pass`. Gather them again.
+  The output remains schema 1. Check the verdict in the JSON.
 
 ## Review threads
 
@@ -58,11 +69,17 @@ gh api graphql -F owner=<owner> -F repo=<name> -F number=<number> -f query='quer
 ```json
 {
   "integration_branch": "dev",
-  "run": {"ticket": "T-12", "branch": "feat/t-12", "phase": "report", "tier": "low", "history": []},
+  "run": {"ticket": "T-12", "branch": "feat/t-12", "phase": "report", "tier": "low", "history": [
+    {"event": "verdict", "detail": {"verdict": "pass", "binding": {
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}}]},
   "verify_lock": {"ok": true, "mismatches": []},
   "tier": {"tier": "low", "computed": "low", "reasons": []},
   "pr": {"number": 7, "state": "OPEN", "isDraft": false, "baseRefName": "dev",
-         "headRefName": "feat/t-12", "mergeable": "MERGEABLE", "reviewDecision": ""},
+         "headRefName": "feat/t-12", "headRefOid": "cccccccccccccccccccccccccccccccccccccccc",
+         "mergeable": "MERGEABLE", "reviewDecision": ""},
+  "revision": {"head": "cccccccccccccccccccccccccccccccccccccccc",
+               "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
   "checks": [{"name": "tests", "state": "SUCCESS", "bucket": "pass"}],
   "review_threads": [],
   "behind": 0

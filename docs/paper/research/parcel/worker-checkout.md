@@ -1,0 +1,5 @@
+All twelve workers receive the same assignment wrapper after substituting a random-looking directory token.
+
+> Work in the assigned folder only. Start by running Python with bytecode disabled on desk.py open there. Fix the assigned report, preserving other behavior. Use local standard library only, no external or host CLIs or access outside this folder. Check with desk.py check. When finished run desk.py submit once. Return a brief summary and test results.
+
+The agent-facing interpreter was Python 3.14. The orchestrator used Python 3.11. The agent directories contained a copy of the fixture, history.txt holding the relevant trace from clues.json or an explicit absence, brief.txt with visible failure status and a possible staleness warning, and desk.py. The control used that brief as written. The inline version also displayed the history text on open. Parent processes used a separate local portable setup and CLI session. Worker isolation was by instruction and separate directories. Workers could choose their own diagnostic steps.

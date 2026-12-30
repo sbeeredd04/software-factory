@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import shlex
 
-from factory_cli import assume, authority, binding, claims, ending, land_approve, runs, seal, unmerged
+from factory_cli import assume, authority, binding, claims, ending, land_approve, runs, unmerged
 from factory_cli.common import Context, FactoryError
 
 
@@ -74,6 +74,8 @@ def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
         return rework or [verify]
     if phase == "build":
         return ["finish the change, commit it", verify]
+    from factory_cli import seal
+
     if not _covered(ctx, record, here):
         return ["commit any pending edits"] * (here and bool(seal.loose(ctx))) + [verify]
     return ["commit the verified change"] * (here and bool(seal.loose(ctx))) + [ending.command(ctx, record, session)]

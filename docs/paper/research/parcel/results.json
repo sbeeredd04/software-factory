@@ -1,0 +1,428 @@
+[
+  {
+    "person": "mo",
+    "case": "a",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04967379570007324
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04275822639465332
+    },
+    "launch": 1798650798.8407009,
+    "open": 1798650806.929892,
+    "submit": 1798650826.109737,
+    "join": 1798650832.801419,
+    "revision_times": [
+      1798650819.106417
+    ],
+    "tests": [
+      1,
+      0
+    ],
+    "changed": [
+      "app/intake.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 5
+  },
+  {
+    "person": "yu",
+    "case": "a",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04262495040893555
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04178214073181152
+    },
+    "launch": 1798650807.315534,
+    "open": 1798650815.4158232,
+    "submit": 1798650833.047144,
+    "join": 1798650842.926719,
+    "revision_times": [
+      1798650826.264063
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/intake.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 5
+  },
+  {
+    "person": "ti",
+    "case": "b",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04225492477416992
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04199814796447754
+    },
+    "launch": 1798650842.967516,
+    "open": 1798650851.9083679,
+    "submit": 1798650873.8258162,
+    "join": 1798650879.781572,
+    "revision_times": [
+      1798650863.2868228
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/intake.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 3
+  },
+  {
+    "person": "le",
+    "case": "b",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04151296615600586
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.0453341007232666
+    },
+    "launch": 1798650850.878245,
+    "open": 1798650859.008815,
+    "submit": 1798650878.387869,
+    "join": 1798650884.48318,
+    "revision_times": [
+      1798650875.7799308
+    ],
+    "tests": [
+      1,
+      0
+    ],
+    "changed": [
+      "app/intake.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 3
+  },
+  {
+    "person": "ry",
+    "case": "c",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04361081123352051
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.0422518253326416
+    },
+    "launch": 1798650884.525642,
+    "open": 1798650893.2038982,
+    "submit": 1798650916.2297542,
+    "join": 1798650925.5613382,
+    "revision_times": [
+      1798650907.841307
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/parcel.py",
+      "app/zone.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 6
+  },
+  {
+    "person": "xi",
+    "case": "c",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.041359901428222656
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.042096853256225586
+    },
+    "launch": 1798650890.954348,
+    "open": 1798650898.65211,
+    "submit": 1798650919.097569,
+    "join": 1798650925.561352,
+    "revision_times": [
+      1798650910.607436
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/parcel.py",
+      "app/zone.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 6
+  },
+  {
+    "person": "un",
+    "case": "d",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04287314414978027
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.042510986328125
+    },
+    "launch": 1798650925.602303,
+    "open": 1798650935.1266408,
+    "submit": 1798650955.87265,
+    "join": 1798650962.865879,
+    "revision_times": [
+      1798650951.20275
+    ],
+    "tests": [
+      1,
+      0
+    ],
+    "changed": [
+      "app/ledger.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 4
+  },
+  {
+    "person": "ob",
+    "case": "d",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04183483123779297
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04214024543762207
+    },
+    "launch": 1798650932.861412,
+    "open": 1798650941.7902012,
+    "submit": 1798650953.962431,
+    "join": 1798650962.865865,
+    "revision_times": [
+      1798650951.308529
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/ledger.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 4
+  },
+  {
+    "person": "je",
+    "case": "e",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.043550968170166016
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04469490051269531
+    },
+    "launch": 1798650962.909677,
+    "open": 1798650971.893683,
+    "submit": 1798650992.28864,
+    "join": 1798650999.498595,
+    "revision_times": [
+      1798650986.04513
+    ],
+    "tests": [
+      1,
+      0
+    ],
+    "changed": [
+      "app/accounts.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 6
+  },
+  {
+    "person": "pa",
+    "case": "e",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04168200492858887
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04162287712097168
+    },
+    "launch": 1798650970.240386,
+    "open": 1798650979.30605,
+    "submit": 1798651001.4980521,
+    "join": 1798651015.94115,
+    "revision_times": [
+      1798650993.1736379
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/accounts.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 6
+  },
+  {
+    "person": "ke",
+    "case": "f",
+    "arm": "inline",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04070615768432617
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.040702104568481445
+    },
+    "launch": 1798651015.9879282,
+    "open": 1798651024.47725,
+    "submit": 1798651042.07818,
+    "join": 1798651050.380623,
+    "revision_times": [
+      1798651037.16366
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/plan.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 2
+  },
+  {
+    "person": "al",
+    "case": "f",
+    "arm": "control",
+    "first": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04140782356262207
+    },
+    "final": {
+      "visible": 0,
+      "hidden": 11,
+      "protected": 3,
+      "elapsed": 0.04096198081970215
+    },
+    "launch": 1798651022.689408,
+    "open": 1798651031.213388,
+    "submit": 1798651049.78229,
+    "join": 1798651057.018435,
+    "revision_times": [
+      1798651046.970495
+    ],
+    "tests": [
+      0
+    ],
+    "changed": [
+      "app/plan.py"
+    ],
+    "unexpected": [],
+    "questions": 0,
+    "steering": 0,
+    "reported_pass": true,
+    "lines": 2
+  }
+]

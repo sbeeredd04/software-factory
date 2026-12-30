@@ -38,7 +38,8 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
    Follow project conventions and principle 8 in `../../references/principles.md`. Use clear
    names. Skip redundant comments. Preserve and recheck reasons and API docs.
    Add a project-style test that fails without the change and passes with it. Docs alone
-   need none. For unchanged behaviour follow `references/verify.md`.
+   need none. For unchanged behaviour follow `references/verify.md`. For app-only results
+   use `../../references/app-check.md`.
    Run `git add <paths>` excluding `.factory/`, inspect `git diff --cached` for secrets,
    then `git commit -m "<type>(<scope>): <what>"` and `factory verify <id> --session <session>`.
 2. **Full, phase `plan`.** Follow `references/plan.md` through freeze and advance.

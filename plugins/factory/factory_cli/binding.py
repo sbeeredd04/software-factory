@@ -17,6 +17,7 @@ verified uncommitted and then committed unchanged has the same id. The binding i
 - `skipped`: untracked paths git cannot add (untracked.py), when there are any. They are in no
   patch; one that becomes readable later changes the diff, so `land` and `seal` refuse it;
 - `principles`: the active, proven definitions used by verify, independent of their proof dates and examples;
+- `checks`: the change paths and a fingerprint of the applicable test, lint and feature checks;
 - `lock`: the examples.lock in the tree at verify (tickets.lock_id), None for a ticket with no frozen examples.
 
 A run knows the lock it is judged by (judged_by): freeze, its undo, retire and the start of a run for a frozen ticket
@@ -30,6 +31,7 @@ from integrate when the binding no longer holds, so a refusal always has a way f
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -118,10 +120,34 @@ def newer(project: Path, record: dict) -> list[str]:
     return sorted(set(untracked.split(project)[0]) - set(bound["loose"])) if "loose" in bound else []
 
 
+def check_inputs(ctx: Context, paths: list[str]) -> dict:
+    from factory_cli import config, feature_select, features
+
+    selected = feature_select.select(features.load(ctx) or {}, paths)
+    return snapshot(paths, config.load(ctx).get("checks", {}), selected)
+
+
+def snapshot(paths: list[str], checks: dict, selected: dict) -> dict:
+    """Only executable feature checks for this change matter. Other tickets can keep working."""
+    values = [checks, selected["tests"]]
+    encoded = json.dumps(values, sort_keys=True, default=str).encode("ascii")
+    return {"paths": paths, "digest": hashlib.sha256(encoded).hexdigest()}
+
+
+def require_inputs(ctx: Context, ticket: str, checks: dict | None) -> None:
+    paths = checks.get("paths") if isinstance(checks, dict) else None
+    if (not isinstance(paths, list) or not all(isinstance(path, str) for path in paths)
+            or checks != check_inputs(ctx, paths)):
+        raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current project or feature "
+                           f"checks. Run factory verify {ticket} again")
+
+
 def require_rules(ctx: Context, ticket: str, bound: dict) -> None:
     """Check coverage against shared state, without running any project command."""
     from factory_cli import principle_checks
 
+    if "diff_sha256" in bound:
+        require_inputs(ctx, ticket, bound.get("checks"))
     current = principle_checks.definitions(principle_checks.show(ctx)["enforced"])
     if bound.get("principles", {}) != current:
         raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current principle checks. "
@@ -146,6 +172,8 @@ def check(ctx: Context, record: dict, head: str | None = None, less: Sequence[st
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
         raise FactoryError("patch_changed", f"the patch changed after verify passed ({_difference(bound, now)}); "
                            f"run factory verify {ticket} on the change as it is now")
+    if "checks" in bound:
+        now["checks"] = bound["checks"]
     if bound.get("principles"):
         now["principles"] = bound["principles"]
     return now

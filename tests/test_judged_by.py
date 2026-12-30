@@ -163,7 +163,7 @@ def test_a_pass_is_bound_to_the_lock_it_was_judged_by(cli, project: Path):
     assert noted == [bound["lock"]] and len(bound["lock"]) == 64
 
 
-def test_a_pass_from_before_the_notes_seals_as_it_did():
+def test_an_absent_lock_note_does_not_reject_a_pass_with_current_checks():
     """binding.check asks about the lock only where the pass names one."""
     from factory_cli import binding
     from factory_cli.common import Context
@@ -171,6 +171,13 @@ def test_a_pass_from_before_the_notes_seals_as_it_did():
         {"event": "verdict", "detail": {"verdict": "pass", "binding": {"patch_id": "p", "diff_sha256": "d"}}},
         {"event": "frozen", "detail": {"lock": "x"}}]}
     assert binding.judged_by(record) == "x"
-    with pytest.raises(Exception) as refused:  # past the lock, the patch is asked of git, which this record has none for
-        binding.check(Context(PLUGIN, PLUGIN), {**record, "base_sha": "0" * 40})
-    assert getattr(refused.value, "code", "") != "unbound_verdict"
+    from factory_cli.common import FactoryError
+
+    ctx = Context(PLUGIN, PLUGIN)
+    with pytest.raises(FactoryError, match="project or feature checks") as stale:
+        binding.check(ctx, {**record, "base_sha": "0" * 40})
+    assert stale.value.code == "unbound_verdict"
+    record["history"][0]["detail"]["binding"]["checks"] = binding.check_inputs(ctx, [])
+    with pytest.raises(FactoryError) as refused:
+        binding.check(ctx, {**record, "base_sha": "0" * 40})
+    assert refused.value.code == "git_failed"

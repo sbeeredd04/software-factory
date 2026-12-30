@@ -272,6 +272,13 @@ def _over(spent: dict | None, usd_cap: float, turn_cap: int) -> bool:
     return (usd_cap > 0 and spent.get("usd", 0) >= usd_cap) or (turn_cap > 0 and spent.get("turns", 0) >= turn_cap)
 
 
+def spent_runs(ctx: Context) -> set[str]:
+    """One ledger read for the whole queue, including launches settled before a run was created."""
+    limit = caps(ctx)
+    return {ticket for ticket, spent in ledger(ctx).get("runs", {}).items()
+            if _over(spent, limit["run_usd"], limit["run_turns"])}
+
+
 def run_over(ctx: Context, ticket: str) -> bool:
     limit = caps(ctx)
     return _over(ledger(ctx).get("runs", {}).get(ticket), limit["run_usd"], limit["run_turns"])

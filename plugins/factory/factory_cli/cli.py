@@ -16,12 +16,37 @@ from factory_cli.common import (
     MIN_PYTHON, Context, FactoryError, dumps, is_text, plugin_root, python_version, resolve_project, state_home,
 )
 
-AREA_NAMES = (
-    "project", "config", "setup", "modules", "intent", "tickets", "freeze_check", "runs", "next", "tier",
-    "guard", "context", "begin", "verify_run", "regress", "seal", "land", "stop", "fuel", "resume", "remote", "pr_tend", "features",
-    "diagnose", "profile", "audit", "principle_checks", "findings", "review", "ask", "authority", "queue", "preflight", "assume", "strike",
-    "retire", "autopilot", "improve", "focus", "distinguish", "assignment", "progress", "recovery",
-)
+# Top-level commands in help order. Only these modules may be selected by argv.
+COMMAND_AREAS = {
+    "status": "project", "config": "config",
+    "setup": "setup", "doctor": "setup", "repair": "setup", "uninstall": "setup",
+    "module": "modules", "intent": "intent", "ticket": "tickets", "verify-lock": "tickets",
+    "freeze": "freeze_check", "run": "runs", "next": "next", "tier": "tier",
+    "guard": "guard", "context-size": "context", "begin": "begin", "verify": "verify_run",
+    "regress": "regress", "seal": "seal", "land": "land", "stop": "stop", "fuel": "fuel",
+    "checkpoint": "resume", "remote": "remote", "pr": "pr_tend", "feature": "features",
+    "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
+    "finding": "findings", "review": "review", "ask": "ask", "authority": "authority",
+    "queue": "queue", "preflight": "preflight", "assume": "assume", "assumed": "assume",
+    "strike": "strike", "retire": "retire", "autopilot": "autopilot", "improve": "improve",
+    "focus": "focus", "distinguish": "distinguish", "assignment": "assignment",
+    "progress": "progress", "recovery": "recovery",
+}
+AREA_NAMES = tuple(dict.fromkeys(COMMAND_AREAS.values()))
+
+
+def _areas(argv: list[str]) -> tuple[str, ...]:
+    """Narrow registration for a plain command, optionally after --project DIR or --project=DIR.
+    Root help, unknown commands and unusual prefixes need the complete parser. Argparse always
+    parses the original argument list, including the project option.
+    """
+    if len(argv) >= 2 and argv[0] == "--project" and not argv[1].startswith("-"):
+        argv = argv[2:]
+    elif argv and argv[0].startswith("--project="):
+        argv = argv[1:]
+    if argv and argv[0] in COMMAND_AREAS:
+        return (COMMAND_AREAS[argv[0]],)
+    return AREA_NAMES
 
 
 class _Parser(argparse.ArgumentParser):
@@ -30,11 +55,11 @@ class _Parser(argparse.ArgumentParser):
         raise SystemExit(2)
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(areas: tuple[str, ...] = AREA_NAMES) -> argparse.ArgumentParser:
     parser = _Parser(prog="factory", description="Software Factory kernel CLI")
     parser.add_argument("--project", help="project root (default: the set-up project the current folder lies in, else the git top level)")
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
-    for name in AREA_NAMES:
+    for name in areas:
         importlib.import_module(f"factory_cli.{name}").register(sub)
     _accept_session(parser)
     return parser
@@ -100,7 +125,7 @@ def main(argv: list[str]) -> int:
     if place is not None:  # before any command runs, so nothing is half written
         sys.stdout.write(dumps({"error": {"code": "invalid_text", "message": f"argument {place} must be UTF-8 text"}}))
         return 1
-    parser = build_parser()
+    parser = build_parser(_areas(argv))
     args = parser.parse_args(argv)
     handler = getattr(args, "func", None)
     if handler is None:

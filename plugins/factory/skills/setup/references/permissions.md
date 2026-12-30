@@ -40,6 +40,10 @@ Refusals:
   plain `[checks]` table needed.
 - `corrupt_config`: see `doctor-and-repair.md`.
 
+When the owner also wants to capture an action the suite misses, carry it to
+the [app check](../../../references/app-check.md) on the product ticket.
+Keep that trial separate from setup and its permission rules.
+
 ## What the profile allows
 
 - the `factory` CLI and `factory-ship-report`;

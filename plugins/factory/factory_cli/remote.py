@@ -120,6 +120,9 @@ def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
     merged = _merged_at(found, [plan["head"]])
     if merged:
         return merged[0]
+    push = authority.check(ctx, "push-feature")
+    if not push["allowed"]:
+        raise FactoryError("push_refused", f"Cannot push {plan['branch']}. {push['reason']}.")
     _push(ctx, plan["branch"])
     known = next((entry for entry in found if entry.get("state") == "OPEN"), None)
     if known:
@@ -146,7 +149,11 @@ def _checks(lane: Path, pr: int) -> list[dict]:
 
 def check_state(lane: Path, pr: int) -> str:
     """pass, fail or pending for every factory/verify entry on the pull request; fail wins."""
-    buckets = {entry.get("bucket") for entry in _checks(lane, pr)}
+    return _check_state(_checks(lane, pr))
+
+
+def _check_state(entries: list[dict]) -> str:
+    buckets = {entry.get("bucket") for entry in entries}
     if buckets & {"fail", "cancel"}:
         return "fail"
     return "pass" if buckets == {"pass"} else "pending"
@@ -174,17 +181,17 @@ def _merge(lane: Path, pr: int, head: str) -> tuple[bool, str | None]:
     if merged.returncode != 0:
         raise FactoryError("merge_blocked", f"the server refused to merge pull request {pr}: {_said(merged)}; "
                            "land does not bypass branch protection, so the run stays in integrate")
-    view = _gh(lane, "pr", "view", str(pr), "--json", "state,mergeCommit")
+    view = _gh(lane, "pr", "view", str(pr), "--json", "state,headRefOid,mergeCommit")
     try:
-        data = json.loads(view.stdout)
-        return data.get("state") == "MERGED", (data.get("mergeCommit") or {}).get("oid")
+        oid = pr_tend.merged_oid(json.loads(view.stdout), head) if view.returncode == 0 else None
+        return bool(oid), oid
     except (json.JSONDecodeError, AttributeError):
         return False, None
 
 
-def _rerun(lane: Path, pr: int) -> bool:
+def _rerun(lane: Path, entries: list[dict]) -> bool:
     """Rerun the failed jobs of each red factory/verify workflow run; True when the server took one."""
-    ids = {m.group(1) for e in _checks(lane, pr) if e.get("bucket") in ("fail", "cancel")
+    ids = {m.group(1) for e in entries if e.get("bucket") in ("fail", "cancel")
            for m in [re.search(r"/actions/runs/(\d+)", str(e.get("link") or ""))] if m}
     return any([_gh(lane, "run", "rerun", run_id, "--failed").returncode == 0 for run_id in sorted(ids)])
 
@@ -206,23 +213,32 @@ def _send_back(ctx: Context, plan: dict, ticket: str, session: str, seen: dict, 
         why, step = "behind", (f"{there}/{into} has commits the lane lacks, and the gate checks the lane head as "
                                f"it will merge: in the lane run git fetch {there} {into} and git merge "
                                f"{there}/{into}, resolve, commit, then {verify}")
-    elif pr_tend.review_on_head(seen) or pr_tend.threads(lane, pr, plan["head"]):
+    else:
+        review, threads = pr_tend.review_status(lane, pr, seen, plan["head"])
+        if review == "pending":
+            return _wait(ctx, plan, ticket, session, "ci_pending",
+                         f"Pull request {pr} needs review or its details could not be confirmed for the verified head")
+        if not review and not threads:
+            checks = _checks(lane, pr)
+            return _failed_check(ctx, plan, ticket, session, checks) if _check_state(checks) == "fail" else None
         why, step = "review", (f"changes were requested or a review thread is open on pull request {pr}: read "
                                f"them with gh pr view {pr} --comments, address them in the lane, commit, then {verify}")
-    elif check_state(lane, pr) == "fail":
-        if not _since_pass(ctx, ticket, "check_rerun", plan["head"]) and _rerun(lane, pr):
-            return _wait(ctx, plan, ticket, session, "check_rerun", (
-                f"{CHECK} failed on pull request {pr}; it was rerun once on the unchanged head, and the claim is "
-                "released: factory pr sync sees the result, and factory next picks the run then"))
-        runs.land_failed(ctx, ticket, session, "fail", {"into": into, "pr": pr, "check": CHECK})
-        phase = (runs.load(ctx, ticket) or {}).get("phase")
-        return _result(plan, ticket, session, phase, check="fail", next_step=(
-            f"{CHECK} failed on pull request {pr}: read its log with gh pr checks {pr}, fix the lane, commit, "
-            f"then {verify}"))
-    else:
-        return None
     runs.advance(ctx, ticket, "build", session, f"pull request {pr}: {why}", None)
     return _result(plan, ticket, session, "build", check=why, next_step=step)
+
+
+def _failed_check(ctx: Context, plan: dict, ticket: str, session: str, checks: list[dict]) -> dict:
+    """Both the initial read and the last read before merging can find a failed check."""
+    pr = plan["pr"]
+    if not _since_pass(ctx, ticket, "check_rerun", plan["head"]) and _rerun(ctx.project, checks):
+        return _wait(ctx, plan, ticket, session, "check_rerun", (
+            f"{CHECK} failed on pull request {pr}; it was rerun once on the unchanged head, and the claim is "
+            "released: factory pr sync sees the result, and factory next picks the run then"))
+    runs.land_failed(ctx, ticket, session, "fail", {"into": plan["into"], "pr": pr, "check": CHECK})
+    phase = (runs.load(ctx, ticket) or {}).get("phase")
+    return _result(plan, ticket, session, phase, check="fail", next_step=(
+        f"{CHECK} failed on pull request {pr}: read its log with gh pr checks {pr}, fix the lane, commit, "
+        f"then factory verify {ticket} --session {session}"))
 
 
 def _wait(ctx: Context, plan: dict, ticket: str, session: str, kind: str, why: str) -> dict:
@@ -332,9 +348,12 @@ def land(ctx: Context, ticket: str, session: str, report: dict | None = None) ->
             f"director's merge; for a queue ticket run factory queue status {ticket} merge-ready "
             f"--session {session}, then factory next"))
     plan.update(approved=approved, external=external)
-    state = "pass" if external else check_state(lane, plan["pr"])
-    if state == "pending":
-        why = (f"{CHECK} has not finished on pull request {plan['pr']}" if _checks(lane, plan["pr"]) else
+    checks = [] if external else _checks(lane, plan["pr"])
+    state = "pass" if external else _check_state(checks)
+    if state == "fail":
+        return _failed_check(ctx, plan, ticket, session, checks)
+    if state != "pass":
+        why = (f"{CHECK} has not finished on pull request {plan['pr']}" if checks else
                f"pull request {plan['pr']} has no {CHECK} check: the director adds the workflow on the default branch that "
                "reports it (docs/ARCHITECTURE.md, Remote land gate), and until then nothing lands")
         return _wait(ctx, plan, ticket, session, "ci_pending", (

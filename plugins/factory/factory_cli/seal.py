@@ -52,12 +52,13 @@ def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = Fa
     untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
     summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
+    where = "" if lane else _where(ctx, record, builds_on)
     if lane:
         summary += " Worked in a lane, so it lands on the integration branch before done."
     elif step == ending.REMOTE:
-        summary += _where(ctx, record, builds_on) + " A remote exists, so integrate is still open."
+        summary += where + " A remote exists, so integrate is still open."
     else:
-        summary += _where(ctx, record, builds_on) + " No pull request is due; the loop moves on with factory next."
+        summary += where + " No pull request is due; the loop moves on with factory next."
     return {
         "ticket": record["ticket"],
         "verdict": "pass",
@@ -72,7 +73,7 @@ def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = Fa
         "into": into[0] if into and step == ending.REMOTE and not lane else None,
         "remote": remote,
         "summary": summary,
-        "say": say.text(ctx, record, "" if lane else _where(ctx, record, builds_on).strip()),
+        "say": say.text(ctx, record, where.strip()),
     }
 
 

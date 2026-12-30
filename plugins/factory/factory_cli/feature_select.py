@@ -11,8 +11,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
-from factory_cli import fair_base, features
-from factory_cli.verify_shell import item, run_shell
+from factory_cli import features
 from factory_cli.common import Context
 
 PREFIX = "feature "
@@ -36,6 +35,8 @@ def overlaps(a: str, b: str) -> bool:
 
 def changed_files(project: Path, base: str) -> list[str]:
     """Files that differ between base and the working tree, plus untracked; .factory/ excluded."""
+    from factory_cli import fair_base
+
     return fair_base.changed_paths(project, base)
 
 
@@ -149,14 +150,17 @@ def affected_command(ctx: Context, base: str | None, files: list[str] | None) ->
     return {"changed": changed, **select(feats, changed)}
 
 
-def verify_evidence(ctx: Context, base: Any, timeout: int) -> list[dict]:
+def verify_evidence(ctx: Context, base: Any, timeout: int, chosen: dict | None = None) -> list[dict]:
     """One item per selected test command. A red command runs again on the fair base with the
     base's own tests (verify_run._Base): red there too is inconclusive, otherwise fail. No map:
     no items, so verify is unchanged."""
-    feats = features.load(ctx)
-    if not feats:
-        return []
-    chosen = select(feats, changed_files(ctx.project, base.sha))
+    from factory_cli.verify_shell import item, run_shell
+
+    if chosen is None:
+        feats = features.load(ctx)
+        if not feats:
+            return []
+        chosen = select(feats, changed_files(ctx.project, base.sha))
     evidence = []
     for skip in chosen["skipped"]:
         why = f"status {skip['status']}" if skip["tests"] else "no tests in the map"

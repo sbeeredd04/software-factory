@@ -235,7 +235,7 @@ def wake(ctx: Context, command: str | None, stale: int, cap: int, max_turns: int
         ):
             prior = recent
         target = focus.read(ctx, prior)
-        picked = next_mod.pick(ctx, ticket=target)
+        picked = next_mod.pick(ctx, ticket=target, for_wake=True)
         if picked.get("ticket") is None:
             return {"action": "none", "reason": f"no work: {picked.get('reason')}", "settled": settled, "reaped": reaped,
                     "synced": synced}

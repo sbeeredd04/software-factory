@@ -34,7 +34,8 @@ TIERS = ("low", "medium", "high", None)
 
 def bundle(values, tier):
     data = {"integration_branch": "dev", "run": {"ticket": "label", "branch": "topic", "phase": "integrate"},
-            "pr": {"number": 1, "headRefName": "topic", "baseRefName": "dev", "isDraft": False}}
+            "revision": {"head": "c" * 40, "tree": "b" * 40},
+            "pr": {"number": 1, "headRefOid": "c" * 40, "headRefName": "topic", "baseRefName": "dev", "isDraft": False}}
     if tier is not None:
         data["tier"] = {"tier": tier}
         data["run"]["tier"] = tier
@@ -42,7 +43,7 @@ def bundle(values, tier):
         if value is None:
             continue
         if path == "run.history":
-            value = [{"event": "verdict", "detail": {"verdict": value}}]
+            value = [{"event": "verdict", "detail": {"verdict": value, "binding": {"tree": "b" * 40}}}]
         if path == "checks":
             value = [{"name": "suite", "bucket": value}]
         parent, _, key = path.rpartition(".")
@@ -141,6 +142,8 @@ def fast(project):
     data = bundle([states[0] for _, _, states in COLUMNS.values()], record["tier"])
     data["run"], data["verify_lock"] = record, response
     data["pr"]["headRefName"] = record["branch"]
+    data["revision"] = json.loads(command(project, "git", "log", "-1", '--format={"head":"%H","tree":"%T"}', "HEAD", "--"))
+    data["pr"]["headRefOid"] = data["revision"]["head"]
     integration = factory(project, "config", "get", "run.integration_branch")["value"]
     data["integration_branch"] = data["pr"]["baseRefName"] = integration
     return dict(lane=opened["lane"], phase=record["phase"], verified=checked["verdict"],

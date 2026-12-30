@@ -142,7 +142,7 @@ def test_a_break_only_the_merge_shows_sends_the_run_back_to_build(cli, project: 
 def test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree(cli, project: Path):
     integration(cli, project)
     code, data, _ = cli(project, "feature", "add", "f1", "--title", "b mirrors a", "--status", "in_progress",
-                        "--test", "cmp -s a.txt b.txt", "--file", "a.txt", "--file", "b.txt")
+                        "--test", "test ! -f b.txt || cmp -s a.txt b.txt", "--file", "a.txt", "--file", "b.txt")
     assert code == 0, data
     one = start(cli, project, "t1", "test -f b.txt")
     two = start(cli, project, "t2", "grep -qx 2 a.txt")
@@ -151,6 +151,13 @@ def test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree(cli, project: P
     assert results(verified["evidence"])["feature f1"] == "skipped"  # in progress when t2 was verified
     assert land(cli, one, "t1")[1]["phase"] == "done"
     assert cli(project, "feature", "update", "f1", "--status", "verified")[0] == 0
+    code, stale = land(cli, two, "t2")
+    assert code == 1 and stale["error"]["code"] == "unbound_verdict", stale
+    assert settled(project)
+    # This lane alone has no mirror. Only the merged tree contains both files.
+    code, fresh, _ = cli(two, "verify", "t2", "--session", "t2", *TIMEOUT)
+    assert code == 0 and fresh["verdict"] == "pass", fresh
+    assert results(fresh["evidence"])["feature f1"] == "pass"
     code, data = land(cli, two, "t2")
     assert code == 0, data
     assert (data["landed"], data["phase"]) == (False, "build")

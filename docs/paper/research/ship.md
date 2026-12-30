@@ -13,7 +13,8 @@ The verdict was `pass` and the run reached `integrate`. The ticket had no frozen
 examples. The separate `verify-lock` command returned `no_lock`.
 
 We gave the [reporter](../../../plugins/factory-ship/bin/factory-ship-report) that run
-record, the lock response and favourable synthetic pull request evidence. Its sole
+record, the lock response, the commit and tree IDs from Git, and favourable
+synthetic pull request evidence pointing at that commit. Its sole
 blocker was `examples_lock`. The kernel allows a documentation change without frozen
 examples. The optional reporter requires evidence of a matching lock even for that
 change. Both policies remain in place.
@@ -22,7 +23,9 @@ change. Both policies remain in place.
 
 We assigned each input one value per row below. Every row also allowed omission of the
 field. We kept a non-draft pull request, matching branch names and the `integrate`
-phase fixed. The run had a single verdict event when history was present.
+phase fixed. We also fixed the PR commit and fetched commit to the same ID.
+When present, history had one verdict with the same tree ID as the fetched commit.
+The [revision tests](../../../tests/test_module_ship.py) vary this evidence separately.
 
 | Required item | Accepted values | Other supplied value |
 | --- | --- | --- |

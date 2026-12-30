@@ -33,6 +33,7 @@ what must stay the same and how far it can go.
 | A spec before any code | Use [intake](../plugins/factory/skills/intake/SKILL.md) to draft the ticket and freeze acceptance examples. Stop before building. |
 | One local fix | Use [start](../plugins/factory/skills/start/SKILL.md). Keep the ticket and verification. Skip a separate handoff for a short edit. |
 | A change with downstream effects | Ask which features read the data you will change. Preview with `sstack feature affected --file src/invoices.py`. Check unmapped paths too. |
+| A result only the app shows | Ask the agent to [save a project check](../plugins/factory/references/app-check.md) after demonstrating the action. See a [worked example](../tests/fixtures/app_check/docs/verification/print.md). |
 | An investigation across sessions | Keep a [progress note](../plugins/factory/references/progress.md) when a check rules out a cause. Resume from the next unanswered question. |
 | A decision that should hold on later tickets | Ask the agent to record the rule. Inspect active decisions with `sstack intent show` and its own assumptions with `sstack assumed`. |
 | A different checkout or teammate | Share a [reviewed brief](../plugins/factory/references/assignment.md) with the change. Leave private history local. |

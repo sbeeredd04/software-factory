@@ -96,7 +96,8 @@ def add(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
     status = _check_status(fields.get("status") or "pending")
     if not (fields.get("title") or "").strip():
         raise FactoryError("invalid_feature", "a feature needs --title")
-    with file_lock(_lock_path(ctx)):
+    from factory_cli import intent
+    with file_lock(_lock_path(ctx)), intent.rule_lock(ctx):
         feats = load(ctx) or {}
         if fid in feats:
             raise FactoryError("exists", f"feature {fid} is already in the map; use factory feature update")
@@ -114,7 +115,8 @@ def add(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
 def update(ctx: Context, fid: str, fields: dict[str, Any]) -> dict[str, Any]:
     """Change status (checked against TRANSITIONS), text fields, or replace a list."""
     validate_id(fid)
-    with file_lock(_lock_path(ctx)):
+    from factory_cli import intent
+    with file_lock(_lock_path(ctx)), intent.rule_lock(ctx):
         feats = load(ctx) or {}
         if fid not in feats:
             raise FactoryError("not_found", f"feature {fid} is not in the map; use factory feature add")

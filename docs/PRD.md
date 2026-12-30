@@ -495,6 +495,41 @@ in two sstack windows prevents a speed comparison.
   The paired results predate that correction. Keep this review local.
   A high-tier approval now requires an explicit decision on the current
   request. Ordinary replies still let the worker resume a conversation.
+- **Measured · Does better evidence change delivery?** In [Compass](paper/research/compass/README.md)
+  more workers recorded a discriminating observation with a retry hint. Both versions
+  delivered six of six. Keep guidance optional. The [detour model](paper/research/detours/README.md)
+  reverses its ranking when a trace costs more. Test situational advice on unfamiliar real tasks.
+- **Measured · Porting and parallel work.** In [Switchboard](paper/research/switchboard/README.md)
+  loading just the requested Python command saved time on nine command cases. Two Rust
+  queries went further, but the schedulers sometimes disagreed and both missed shared
+  files. Keep the prototype separate. Count an unmapped feature as unknown. Require
+  comparable decisions, recovery and end-to-end timing before expanding the native path.
+  A [three-feature ticket](paper/research/switchboard/workflow/README.md) saved 25.6% with
+  selective Python and another 2.9% with native reads. The second change missed the pilot threshold.
+- **Local candidate · Keep a pass current.** A pending proposal leaves active rules in
+  effect. Verify against the configured checks and applicable feature commands. A change
+  to these inputs requires fresh evidence. Recheck review data, CI and push authority
+  before the corresponding operation. Independent work should continue while evidence is missing.
+- **Local candidate · Eligibility and release evidence.** Check applicable run caps before
+  prioritizing PRs, honor a spent day on a new claim, and preserve eligible siblings. Shipping
+  advice needs a fresh commit and tree match. The [app verification procedure](../plugins/factory/references/app-check.md)
+  links project-owned examples to the map. Live host use and automatic skill generation are unverified.
+- **Measured · How useful is a previous observation?** Both groups resolved all six
+  [parcel repairs](paper/research/parcel/README.md) with identical code. Bringing the observation
+  into the initial brief was faster in three pairs. Keep it optional. Future comparisons should
+  vary clue quality within the same project and include harder choices with a cost for rework.
+- **Local candidate · One branch description per report.** Reuse the branch description
+  in the summary and short response. Recompute on every report. Six matched comparisons
+  removed 21 Git calls each and preserved complete reports. Avoid caching across changes
+  to authority, evidence or Git state. [Measure the work](paper/research/parcel/runtime.md)
+  before considering a larger runtime migration.
+- **Next · Coverage and verification.** Show unmatched paths, selected features without tests
+  and unresolved dependencies before proposing parallel work. Offer to record a reusable,
+  project-specific verification procedure from a demonstrated action, expected output,
+  clean-up and necessary permission. Test it on a known failure and a known success.
+  Use one authoritative story and one linked execution record. Keep optional BMad intake
+  distinct from user authorization.
+
 - **Next · Can the worker tell what the owner approved?** The scripts supplied
   the classification. Check whether fresh workers actually present the plan,
   distinguish a partial reply from full consent, preserve independent work

@@ -30,7 +30,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from factory_cli import (
-    assume, binding, config, failing_units, fair_base, feature_select, findings, lanes, leftovers, overturned, planted,
+    assume, binding, config, failing_units, fair_base, feature_select, features, findings, lanes, leftovers, overturned, planted,
     principle_checks, profile, proof, quick_suite, retire, review, runs, setup_commit, tickets, tier, unmerged, verify_scope,
 )
 from factory_cli.verify_brief import park_brief, verdict_brief
@@ -189,10 +189,12 @@ def _bug_repro(
 
 def _scoped_tests(
     ctx: Context, base: _Base, timeout: int, change_tests: list[str], head_runs: dict[str, dict],
+    commands: list[str] | None = None,
 ) -> list[dict]:
     """The default test check. pytest and go test are narrowed to the tests related to the changed
     files; any other runner cannot be aimed at files, so its configured command runs as before."""
-    commands = verify_scope.commands(ctx, "test")
+    if commands is None:
+        commands = verify_scope.commands(ctx, "test")
     if not commands:
         return [_item("test", "", "skipped", "no command is configured")]
     planned, unaimed = verify_scope.aimed(commands, ctx.project, base.sha, change_tests)
@@ -205,9 +207,11 @@ def _scoped_tests(
     return evidence
 
 
-def _quick_suite(ctx: Context, base: _Base, timeout: int, head_runs: dict[str, dict]) -> list[dict]:
+def _quick_suite(ctx: Context, base: _Base, timeout: int, head_runs: dict[str, dict],
+                 checks: dict | None = None) -> list[dict]:
     """The whole suite, last, when it is quick (quick_suite.py)."""
-    return quick_suite.evidence(ctx, head_runs, lambda command: _configured(ctx, "test", timeout, base, head_runs, [command])[0])
+    return quick_suite.evidence(ctx, head_runs, lambda command: _configured(
+        ctx, "test", timeout, base, head_runs, [command])[0], checks)
 
 
 def _configured(
@@ -282,8 +286,9 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     ticket = runs._check_ticket(ticket)
     same_behaviour = same_behaviour or keeps_behaviour(ctx, ticket)
     recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
-    whole_suite = verify_scope.whole_suite(ctx, whole_suite)
-    project_timeout = _timeout(ctx, timeout)
+    original_checks = config.load(ctx).get("checks", {})
+    whole_suite = verify_scope.whole_suite(ctx, whole_suite, original_checks)
+    project_timeout = _timeout(ctx, timeout, original_checks)
     example_timeout = min(EXAMPLE_TIMEOUT, project_timeout)
     record = runs.load(ctx, ticket)
     if record is None:
@@ -326,17 +331,20 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     with leftovers.watched(ctx, evidence):  # the gate's own runs change no file of the change
         recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
         base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
+        paths = feature_select.changed_files(ctx.project, base.sha)
+        selected = feature_select.select(features.load(ctx) or {}, paths)
+        inputs = binding.snapshot(paths, original_checks, selected)
         change_tests = _own_tests(base)
         with lanes.mirrored(ctx, [ticket]):
             examples = _frozen_examples(ctx, base, example_timeout)
         evidence.extend(examples)
-        test_commands = verify_scope.commands(ctx, "test")
+        test_commands = verify_scope.commands(ctx, "test", original_checks)
         ran_example = any(
             item["check"] not in ("verify-lock",) and item["command"] and item["result"] != "skipped"
             for item in examples
         )
         evidence.extend(_regression(ctx, ticket, example_timeout, base))
-        evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout))
+        evidence.extend(feature_select.verify_evidence(ctx, base, project_timeout, selected))
         evidence.extend(_bug_repro(ctx, base, test_commands, example_timeout, have_examples=ran_example))
         head_runs: dict[str, dict] = {}
         evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
@@ -344,24 +352,25 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         if unproven and not same_behaviour:
             evidence.append(proof.absent(ctx.project, base.sha, _lay_there(base)))
         if whole_suite:
-            evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs))
+            evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs, test_commands))
         else:
-            evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs))
+            evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs, test_commands))
         if unproven and same_behaviour:
             evidence.append(proof.unchanged(base, evidence, project_timeout))
-        evidence.extend(_configured(ctx, "lint", project_timeout, base, {}))
+        lint = verify_scope.commands(ctx, "lint", original_checks)
+        evidence.extend(_configured(ctx, "lint", project_timeout, base, {}, lint))
         enforced, principles, rules = principle_checks.evidence(ctx, base, project_timeout)
         evidence.extend(enforced)
         evidence.extend(findings.evidence(ctx, runs.load(ctx, ticket) or record, base, project_timeout))
         if not whole_suite and _outcome(evidence) == "pass":
-            evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs))
+            evidence.extend(_quick_suite(ctx, base, project_timeout, head_runs, original_checks))
         undone = None
         if _outcome(evidence) == "pass":  # a list for the report, never part of the verdict
             undone, compared = overturned.found(base, test_commands, project_timeout)
             undone = retire.lines(ctx, ticket) + undone, compared
     _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
-    result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone, rules)
+    result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone, rules, inputs)
     result["principles"] = principles
     for gap in principles["coverage_gaps"]:
         result["brief"] += (f" Checks for {', '.join(gap['previous'])} no longer apply. "
@@ -414,30 +423,31 @@ def _again(ctx: Context, ticket: str, session: str, record: dict) -> str:
                        f"next is factory seal {ticket} --session {session}, not another verify")
 
 
-def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], rules: dict | None) -> dict:
+def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], rules: dict | None,
+            inputs: dict | None) -> dict:
     path: str | None = None
     try:
         handle = tempfile.NamedTemporaryFile("w", suffix=".json", prefix="factory-evidence-", delete=False)
         path = handle.name
         with handle:
             json.dump(evidence, handle)
-        return runs.verdict(ctx, ticket, session, outcome, path, rules=rules)
+        return runs.verdict(ctx, ticket, session, outcome, path, rules=rules, inputs=inputs)
     finally:
         if path is not None:
             Path(path).unlink(missing_ok=True)
 
 
 def _finish(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], reasons: list[str],
-            undone: tuple[list[str], bool] | None = None, rules: dict | None = None) -> dict:
+            undone: tuple[list[str], bool] | None = None, rules: dict | None = None, inputs: dict | None = None) -> dict:
     try:
-        record = _record(ctx, ticket, session, outcome, evidence, rules)
+        record = _record(ctx, ticket, session, outcome, evidence, rules, inputs)
     except FactoryError as exc:
         if exc.code not in ("unbound_verdict", "approval_required"):
             raise
         approval = exc.code == "approval_required"
         evidence.append(_item("approval" if approval else "bind", "", "error", exc.message))
         outcome = "mismatch" if approval else "environment"
-        record = _record(ctx, ticket, session, outcome, evidence, rules)
+        record = _record(ctx, ticket, session, outcome, evidence, rules, inputs)
     stored = record.get("tier", "low")
     limits, start = _limits(ctx, record) if record["phase"] == "integrate" else ("skipped", "")
     if limits == "advisory":

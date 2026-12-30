@@ -2,6 +2,13 @@
 
 The [working paper](../README.md) combines analyses of saved trials, executable studies, Claude Code pilots and a timed delivery comparison. The [experiment register](../experiments.md) gives the original questions behind the H numbers. Run the commands below from the repository root with Python 3.11 or later. The scripts use the standard library and the local checkout. None calls a model.
 
+## Where should a worker spend the next minute?
+
+[Parcel](parcel/README.md) studies whether an inline observation changes a repair and [which work takes time](parcel/runtime.md).
+[Compass](compass/README.md) compares a retry hint with ordinary guidance in twelve repairs.
+[Detours](detours/README.md) varies the cost of diagnosis under four simulated policies.
+[Switchboard](switchboard/README.md) measures command startup and challenges the scheduler with overlapping paths.
+
 ## What did removing the second interpreter save?
 
 [Startup](startup/README.md) records 144 paired command launches on one machine.

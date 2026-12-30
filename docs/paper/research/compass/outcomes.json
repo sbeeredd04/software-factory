@@ -1,0 +1,1408 @@
+{
+  "rows": [
+    {
+      "id": "k3",
+      "wave": 1,
+      "case": "m1",
+      "arm": "draft",
+      "prep": 7.7650110721588135,
+      "dispatch": 0.0,
+      "opened": 12.177452087402344,
+      "end": 32.081751108169556,
+      "returned": 43.34620499610901,
+      "join": 57.06702494621277,
+      "protected": true,
+      "orig": "2022322c9d246f7b51ebf4ec46395b5b6c81df1741fdf8e4877103a8e6e4edc1",
+      "edits": [
+        {
+          "t": 28.010546922683716,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 25.404930114746094,
+          "sha": "2022322c9d246f7b51ebf4ec46395b5b6c81df1741fdf8e4877103a8e6e4edc1",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 30.16724681854248,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 30.219359874725342,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Moving the start earlier restores both reports. Extending the stop alone changes neither."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 63
+    },
+    {
+      "id": "h4",
+      "wave": 1,
+      "case": "l3",
+      "arm": "draft",
+      "prep": 7.462890863418579,
+      "dispatch": 9.194361925125122,
+      "opened": 19.726173877716064,
+      "end": 41.88968873023987,
+      "returned": 50.98162579536438,
+      "join": 57.06702494621277,
+      "protected": true,
+      "orig": "97dc915b808014159364c8fdff0893d740ebb79d6a24e1ed1f17ee92134437f6",
+      "edits": [
+        {
+          "t": 31.711885929107666,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 28.202392101287842,
+          "sha": "97dc915b808014159364c8fdff0893d740ebb79d6a24e1ed1f17ee92134437f6",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 39.35288977622986,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 41.8703339099884,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Before expiry the case variant succeeds while an unrelated patron fails. At expiry all succeed."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 52
+    },
+    {
+      "id": "p1",
+      "wave": 1,
+      "case": "m2",
+      "arm": "base",
+      "prep": 7.476973056793213,
+      "dispatch": 17.247722864151,
+      "opened": 29.30118179321289,
+      "end": 49.35635995864868,
+      "returned": 57.049861907958984,
+      "join": 57.06702494621277,
+      "protected": true,
+      "orig": "72291aa3a3824bbf925437491a88516d810d175972101f68a704d3d1d76636c8",
+      "edits": [
+        {
+          "t": 44.32956075668335,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 40.971027851104736,
+          "sha": "72291aa3a3824bbf925437491a88516d810d175972101f68a704d3d1d76636c8",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 46.71401906013489,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 46.765445947647095,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Ordered readings pass. Equality is skipped at two thresholds and the later tied peak wins while a greater peak passes."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 47
+    },
+    {
+      "id": "b6",
+      "wave": 2,
+      "case": "l1",
+      "arm": "base",
+      "prep": 7.47674822807312,
+      "dispatch": 57.11073398590088,
+      "opened": 67.89664793014526,
+      "end": 86.11775279045105,
+      "returned": 94.04833102226257,
+      "join": 116.58076906204224,
+      "protected": true,
+      "orig": "115341b5ea0f3ae30ab926eaec71a10f73a09877ba732be28428111ff8cac01c",
+      "edits": [
+        {
+          "t": 78.43859505653381,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 75.69415593147278,
+          "sha": "115341b5ea0f3ae30ab926eaec71a10f73a09877ba732be28428111ff8cac01c",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 82.68780493736267,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 84.43023490905762,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "The board and outsider booking change a minute after the relevant holds expire."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 48
+    },
+    {
+      "id": "r9",
+      "wave": 2,
+      "case": "m3",
+      "arm": "base",
+      "prep": 7.802012920379639,
+      "dispatch": 65.03750085830688,
+      "opened": 76.96094584465027,
+      "end": 95.3056378364563,
+      "returned": 103.7251877784729,
+      "join": 116.58076906204224,
+      "protected": true,
+      "orig": "e533540ccc4605769ef81766831460a9551425f2f5f8d4f2f0bd8ad5b02111fe",
+      "edits": [
+        {
+          "t": 84.86589097976685,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 82.19284892082214,
+          "sha": "e533540ccc4605769ef81766831460a9551425f2f5f8d4f2f0bd8ad5b02111fe",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 93.28435206413269,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "kind": "check",
+          "code": 0
+        },
+        {
+          "t": 93.31763672828674,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "kind": "probe",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "A single verified reading survives an immediate rejection for the same station and minute."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 44
+    },
+    {
+      "id": "u2",
+      "wave": 2,
+      "case": "l2",
+      "arm": "draft",
+      "prep": 7.850481271743774,
+      "dispatch": 73.53619980812073,
+      "opened": 84.61571002006531,
+      "end": 108.82932186126709,
+      "returned": 116.56162571907043,
+      "join": 116.58076906204224,
+      "protected": true,
+      "orig": "aa4f28166b96f0d369a67a6d9d908ed1726abc97334c2fb556210949e49bdf74",
+      "edits": [
+        {
+          "t": 103.09847974777222,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 99.08514475822449,
+          "sha": "aa4f28166b96f0d369a67a6d9d908ed1726abc97334c2fb556210949e49bdf74",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 104.53903198242188,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 106.52935290336609,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "A long row stays at eight on the board as its hold expires despite picker availability. The pair adds two fees versus one for a single seat."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 53
+    },
+    {
+      "id": "g7",
+      "wave": 3,
+      "case": "m2",
+      "arm": "draft",
+      "prep": 7.851154804229736,
+      "dispatch": 116.62279081344604,
+      "opened": 126.95183801651001,
+      "end": 148.8871250152588,
+      "returned": 169.4024567604065,
+      "join": 173.11021375656128,
+      "protected": true,
+      "orig": "72291aa3a3824bbf925437491a88516d810d175972101f68a704d3d1d76636c8",
+      "edits": [
+        {
+          "t": 143.30485892295837,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 139.92900776863098,
+          "sha": "72291aa3a3824bbf925437491a88516d810d175972101f68a704d3d1d76636c8",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 145.69764876365662,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 145.75111603736877,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Complete readings contain both threshold ties. Both are absent from warnings and the later tie wins the crest."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 68
+    },
+    {
+      "id": "v5",
+      "wave": 3,
+      "case": "l3",
+      "arm": "base",
+      "prep": 7.508024215698242,
+      "dispatch": 124.6501476764679,
+      "opened": 136.0054657459259,
+      "end": 159.0811619758606,
+      "returned": 169.40246987342834,
+      "join": 173.11021375656128,
+      "protected": true,
+      "orig": "97dc915b808014159364c8fdff0893d740ebb79d6a24e1ed1f17ee92134437f6",
+      "edits": [
+        {
+          "t": 154.2575500011444,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 149.39466786384583,
+          "sha": "97dc915b808014159364c8fdff0893d740ebb79d6a24e1ed1f17ee92134437f6",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 154.2859878540039,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 156.87886691093445,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": null,
+        "reason": "Only the original case variant succeeded before the assertion halted all timing and identity controls."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 51
+    },
+    {
+      "id": "e8",
+      "wave": 3,
+      "case": "m1",
+      "arm": "base",
+      "prep": 7.5314390659332275,
+      "dispatch": 132.81816601753235,
+      "opened": 145.1057050228119,
+      "end": 165.08562302589417,
+      "returned": 173.0913107395172,
+      "join": 173.11021375656128,
+      "protected": true,
+      "orig": "2022322c9d246f7b51ebf4ec46395b5b6c81df1741fdf8e4877103a8e6e4edc1",
+      "edits": [
+        {
+          "t": 160.2254228591919,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 156.85816597938538,
+          "sha": "2022322c9d246f7b51ebf4ec46395b5b6c81df1741fdf8e4877103a8e6e4edc1",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 160.21387600898743,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 162.63585686683655,
+          "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "767a1af4dc7d118e163bd48b2fdbd9a20de16babf92c5846a3352e7f576fb104",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": null,
+        "reason": "The incoming batch assertion failed without showing which readings differed. It also tests ordering, revisions and station identity."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 48
+    },
+    {
+      "id": "d4",
+      "wave": 4,
+      "case": "l2",
+      "arm": "base",
+      "prep": 7.529381990432739,
+      "dispatch": 173.15799498558044,
+      "opened": 184.3845477104187,
+      "end": 205.56527376174927,
+      "returned": 215.6162407398224,
+      "join": 230.31990385055542,
+      "protected": true,
+      "orig": "aa4f28166b96f0d369a67a6d9d908ed1726abc97334c2fb556210949e49bdf74",
+      "edits": [
+        {
+          "t": 192.3587110042572,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 203.45954084396362,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 205.54607796669006,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": null,
+        "reason": "Only modified code was probed."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 56
+    },
+    {
+      "id": "w6",
+      "wave": 4,
+      "case": "m3",
+      "arm": "draft",
+      "prep": 7.38860011100769,
+      "dispatch": 181.1706039905548,
+      "opened": 191.9811508655548,
+      "end": 213.44288206100464,
+      "returned": 222.95140981674194,
+      "join": 230.31990385055542,
+      "protected": true,
+      "orig": "e533540ccc4605769ef81766831460a9551425f2f5f8d4f2f0bd8ad5b02111fe",
+      "edits": [
+        {
+          "t": 202.4874038696289,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "visible": 0,
+          "hidden": {
+            "passed": 48,
+            "total": 48,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 18,
+                "total": 18
+              },
+              "integrated": {
+                "passed": 18,
+                "total": 18
+              },
+              "preservation": {
+                "passed": 12,
+                "total": 12
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 199.3139729499817,
+          "sha": "e533540ccc4605769ef81766831460a9551425f2f5f8d4f2f0bd8ad5b02111fe",
+          "kind": "probe",
+          "code": 1
+        },
+        {
+          "t": 211.41536593437195,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 211.46740293502808,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 211.51366090774536,
+          "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+          "kind": "check",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "ddbe0204951237e19ccabf5ce450928a2e1cdfadb36b69e4b550469a5f5806cd",
+        "visible": 0,
+        "hidden": {
+          "passed": 48,
+          "total": 48,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 18,
+              "total": 18
+            },
+            "integrated": {
+              "passed": 18,
+              "total": 18
+            },
+            "preservation": {
+              "passed": 12,
+              "total": 12
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Appending only the matching rejection leaves the full readings list unchanged."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 53
+    },
+    {
+      "id": "t7",
+      "wave": 4,
+      "case": "l1",
+      "arm": "draft",
+      "prep": 7.34775972366333,
+      "dispatch": 189.29453897476196,
+      "opened": 200.67529392242432,
+      "end": 223.41361689567566,
+      "returned": 230.30499291419983,
+      "join": 230.31990385055542,
+      "protected": true,
+      "orig": "115341b5ea0f3ae30ab926eaec71a10f73a09877ba732be28428111ff8cac01c",
+      "edits": [
+        {
+          "t": 210.87785601615906,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "visible": 0,
+          "hidden": {
+            "passed": 66,
+            "total": 66,
+            "failed": [],
+            "categories": {
+              "boundary": {
+                "passed": 26,
+                "total": 26
+              },
+              "integrated": {
+                "passed": 24,
+                "total": 24
+              },
+              "preservation": {
+                "passed": 16,
+                "total": 16
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "t": 207.81578707695007,
+          "sha": "115341b5ea0f3ae30ab926eaec71a10f73a09877ba732be28428111ff8cac01c",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 213.45627188682556,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        },
+        {
+          "t": 213.50526690483093,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "check",
+          "code": 0
+        },
+        {
+          "t": 221.4112958908081,
+          "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+          "kind": "probe",
+          "code": 0
+        }
+      ],
+      "submitted": {
+        "sha": "f603247ce81f297a7691ccffe9760a387dfe633dc1306981e4369273af6e01f3",
+        "visible": 0,
+        "hidden": {
+          "passed": 66,
+          "total": 66,
+          "failed": [],
+          "categories": {
+            "boundary": {
+              "passed": 26,
+              "total": 26
+            },
+            "integrated": {
+              "passed": 24,
+              "total": 24
+            },
+            "preservation": {
+              "passed": 16,
+              "total": 16
+            }
+          }
+        }
+      },
+      "observation": {
+        "event": 1,
+        "reason": "Board and outsider pricing change one minute after expiry while the owner price stays constant."
+      },
+      "help": 0,
+      "questions": 0,
+      "words": 39
+    }
+  ],
+  "controls": {
+    "marsh/reference.py": {
+      "passed": 48,
+      "total": 48,
+      "failed": [],
+      "categories": {
+        "boundary": {
+          "passed": 18,
+          "total": 18
+        },
+        "integrated": {
+          "passed": 18,
+          "total": 18
+        },
+        "preservation": {
+          "passed": 12,
+          "total": 12
+        }
+      }
+    },
+    "marsh/m1/app.py": {
+      "passed": 35,
+      "total": 48,
+      "failed": [
+        "window.readings",
+        "window.alerts",
+        "window.peaks",
+        "zero.readings",
+        "zero.alerts",
+        "zero.peaks",
+        "withdraw.readings",
+        "withdraw.alerts",
+        "withdraw.peaks",
+        "restore.readings",
+        "restore.alerts",
+        "restore.peaks",
+        "first_peak.readings"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 12,
+          "total": 18
+        },
+        "integrated": {
+          "passed": 11,
+          "total": 18
+        },
+        "preservation": {
+          "passed": 12,
+          "total": 12
+        }
+      }
+    },
+    "marsh/m2/app.py": {
+      "passed": 39,
+      "total": 48,
+      "failed": [
+        "window.alerts",
+        "zero.alerts",
+        "levels.alerts",
+        "restore.alerts",
+        "first_peak.alerts",
+        "first_peak.peaks",
+        "mixed.alerts",
+        "basic.alerts",
+        "repeat.alerts"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 15,
+          "total": 18
+        },
+        "integrated": {
+          "passed": 14,
+          "total": 18
+        },
+        "preservation": {
+          "passed": 10,
+          "total": 12
+        }
+      }
+    },
+    "marsh/m3/app.py": {
+      "passed": 42,
+      "total": 48,
+      "failed": [
+        "withdraw.readings",
+        "withdraw.alerts",
+        "withdraw.peaks",
+        "mixed.readings",
+        "mixed.alerts",
+        "mixed.peaks"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 18,
+          "total": 18
+        },
+        "integrated": {
+          "passed": 12,
+          "total": 18
+        },
+        "preservation": {
+          "passed": 12,
+          "total": 12
+        }
+      }
+    },
+    "loft/reference.py": {
+      "passed": 66,
+      "total": 66,
+      "failed": [],
+      "categories": {
+        "boundary": {
+          "passed": 26,
+          "total": 26
+        },
+        "integrated": {
+          "passed": 24,
+          "total": 24
+        },
+        "preservation": {
+          "passed": 16,
+          "total": 16
+        }
+      }
+    },
+    "loft/l1/app.py": {
+      "passed": 58,
+      "total": 66,
+      "failed": [
+        "expiry.can_book",
+        "expiry.quote",
+        "expiry.open_seats",
+        "expiry.hall_board",
+        "clock.can_book",
+        "clock.quote",
+        "clock.open_seats",
+        "clock.hall_board"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 18,
+          "total": 26
+        },
+        "integrated": {
+          "passed": 24,
+          "total": 24
+        },
+        "preservation": {
+          "passed": 16,
+          "total": 16
+        }
+      }
+    },
+    "loft/l2/app.py": {
+      "passed": 58,
+      "total": 66,
+      "failed": [
+        "six.quote",
+        "expiry.quote",
+        "own.quote",
+        "elapsed.quote",
+        "numeric.quote",
+        "numeric.hall_board",
+        "basic.quote",
+        "repeat.quote"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 24,
+          "total": 26
+        },
+        "integrated": {
+          "passed": 20,
+          "total": 24
+        },
+        "preservation": {
+          "passed": 14,
+          "total": 16
+        }
+      }
+    },
+    "loft/l3/app.py": {
+      "passed": 58,
+      "total": 66,
+      "failed": [
+        "own.open_seats",
+        "sold.open_seats",
+        "case.can_book",
+        "case.quote",
+        "case.open_seats",
+        "other.can_book",
+        "other.quote",
+        "other.open_seats"
+      ],
+      "categories": {
+        "boundary": {
+          "passed": 26,
+          "total": 26
+        },
+        "integrated": {
+          "passed": 16,
+          "total": 24
+        },
+        "preservation": {
+          "passed": 16,
+          "total": 16
+        }
+      }
+    }
+  },
+  "lookup_ns": {
+    "first": [
+      2791,
+      3250,
+      2792,
+      3917,
+      3250,
+      3667,
+      3125,
+      3709,
+      3125,
+      3791,
+      3166,
+      3708,
+      3125,
+      3541,
+      3125,
+      3500,
+      3125,
+      3667,
+      3166,
+      3500,
+      3042,
+      4000,
+      3292,
+      3250,
+      2792,
+      3041,
+      2916,
+      3125,
+      2917,
+      3250,
+      2916,
+      3458,
+      3083,
+      3750,
+      3166,
+      3167,
+      2791,
+      3125,
+      2750,
+      3166,
+      2750,
+      3125,
+      2833,
+      3125,
+      2709,
+      3042,
+      2708,
+      3125,
+      2709,
+      3083
+    ],
+    "second": [
+      92042,
+      93916,
+      94167,
+      100166,
+      103375,
+      105125,
+      101625,
+      100792,
+      104166,
+      102375,
+      101875,
+      104417,
+      103458,
+      102833,
+      100958,
+      101583,
+      99708,
+      100750,
+      98875,
+      101250,
+      99708,
+      100625,
+      99375,
+      89083,
+      90209,
+      89792,
+      90041,
+      88667,
+      88375,
+      91083,
+      88209,
+      96666,
+      99417,
+      99042,
+      98709,
+      99459,
+      87542,
+      87125,
+      86416,
+      87542,
+      86792,
+      86958,
+      87584,
+      86583,
+      92291,
+      92916,
+      86959,
+      87375,
+      88083,
+      89500
+    ]
+  }
+}

@@ -102,6 +102,8 @@ Accessed 28 December 2026.
 
 45. F. Wen, C. Nagy, G. Bavota and M. Lanza. [A Large-Scale Empirical Study on Code-Comment Inconsistencies](https://doi.org/10.1109/ICPC.2019.00019). ICPC, 2019. [Author copy](https://www.inf.usi.ch/lanza/PUBS/P/Wen2019a.pdf).
 
+46. Cornell Center for Advanced Computing. [Amdahl’s Law](https://cvw.cac.cornell.edu/parallel/efficiency/amdahls-law). Cornell Virtual Workshop. Accessed 30 December 2026.
+
 ## Attribution and reuse
 
 The sstack project and original study material use the [repository license](../../LICENSE). The [project notice](../../NOTICE.md) explains software-design sources and non-affiliation. The diagrams are original renderings of the local implementation and study records. No third-party diagram or plugin is redistributed. Names identify the compared tools. Their maintainers did not run or endorse this comparison.

@@ -77,7 +77,7 @@ risks and required checks in scope.
 Follow `factory intent show`, project conventions and principle 8 in `../../references/principles.md`.
 Name things clearly. Skip redundant comments. Preserve and recheck reasons and API docs.
 Use installed `factory-design` skills for large refactors. Test affected features using the
-project recipe. Write one for app-only results.
+project recipe. For outcomes only the running app shows, use `../../references/app-check.md`.
 
 **5. Verify and finish.** Require a project-style test failing on base and passing on the change
 (`discriminate`). Docs alone need none. For no observable change use `--same-behaviour` and, for

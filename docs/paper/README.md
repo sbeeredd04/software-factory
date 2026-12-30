@@ -1305,6 +1305,60 @@ Both versions advanced all seven cases that should proceed. The draft stopped th
 
 After we froze the draft, we changed a race timer's objective from rounding up to rounding down. Resubmitting the original plan word for word still allowed a build. A later revision blocked that case. The two pilots above predate the repair. The [study](research/warrant/README.md) tested how the kernel enforced a supplied decision. It leaves open how well a model interprets replies, whether developers save time and which other changes of scope might pass.
 
+<a id="compass"></a>
+
+### Does a better diagnosis lead to a better repair?
+
+A shift change removed a high reading from two reports. Moving the start of the window back one minute restored both. In another project, a seating chart lost the double-digit seats while the till charged a fee per seat. Those failures needed separate edits. A history of similar failures can help a worker decide what to test. It can also point to an expired rule.
+
+After two failed checks, one line in the draft suggested comparing a previous failure with a pass. Six fresh workers received the original brief and six received the draft. The projects, history and requests were otherwise identical within each pair. A reader who did not know which brief each worker saw could identify a diagnostic observation before the edit in three of six original attempts and all six draft attempts.
+
+Every first observed edit passed the public and hidden checks. That includes all three pairs on the held-out theatre. Neither group asked the owner for help. The draft took a median 2.46 seconds longer to submit within pairs. These short repairs offered little room to improve. They show why counting diagnostic steps can reward activity even when deliveries stay flat.
+
+[Methods and replay](research/compass/README.md)
+
+<a id="detours"></a>
+
+### When does a detour pay for itself?
+
+We modelled three broken displays, an independent export and a protected reader. The cause could be shared, local or mixed. Small findings arrived in a queue. At most one of them blocked acceptance. A worker could screen a finding for one unit or spend two tracing a failure to its input. All policies had the same observations and thirteen units, including a final check. Three ineffective trials or unrelated screens triggered a simulated intervention.
+
+With four findings, screening the queue first delivered 11 of 45 cases. Working on the goal first delivered 32. Tracing first delivered 33, gaining seven and losing six against goal first. Limiting the search before tracing delivered 32. When the queue grew to eight, the corresponding counts were 3, 36, 57 and 52 of 81.
+
+An exploratory follow-up traced only the remaining failed delivery check. It delivered 41 of 45 and 73 of 81 when the trace found the correct input. Charging two units for a lookup that failed before ordinary search cut delivery to 20 in each set. These comparisons reuse the same cases after scoring.
+
+The apparent winner depends on the price of evidence. Raising a trace from one unit to three cut its four-finding result from 45 to 21, while goal first went from 32 to 31. The model protects the reader by construction. The costs are assumptions. No policy met the full adoption criterion. A useful next experiment is to estimate the cost of ruling out the leading explanation before choosing between a trace and a reversible edit.
+
+[Methods and replay](research/detours/README.md)
+
+<a id="switchboard"></a>
+
+### Can a faster scheduler safely run more work?
+
+Reading a feature used to load the code for every command. A dispatcher that loaded only the requested area cut median scheduling time on a synthetic map of 204 features from 253 to 131 milliseconds. A standalone Rust reader took 25 milliseconds. Twelve measured blocks per command included process start and Git. The Rust prototype changed both the language and the matching algorithm. It implements two read-only queries.
+
+What did the speedup buy on a whole ticket? We scripted a preview change that had to preserve an export. Across six blocks we rotated every ordering of three workflows, each on a fresh project. All 18 reached local completion and passed both behaviors. Selective Python loading cut total elapsed time by a median 25.6% within pairs. Dispatching only the two supported graph queries to Rust saved a further 2.9%, below our 20% exploratory threshold. A three-feature application with a supplied edit says little about an agent working on a large codebase. No developer time was measured.
+
+On 200 additional two-feature maps the two programs agreed every time. Yet they would run 134 pairs together, including 16 with a shared file and 38 with missing declarations. Two globs can name the same file even when neither pattern matches the text of the other. A separate challenge with unusual character ranges produced five disagreements in 38 cases.
+
+We explored the pairs of states reachable in two file-pattern automata. A common accepting state supplies a witness to overlap. If no such state is reachable, the supported languages are disjoint. Treating missing and unsupported declarations as unknown admitted 68 pairs, compared with 56 under a simpler conservative rule. Neither admitted a shared fixture file or missing mapping. This argument assumes complete declarations. It cannot rule out aliases, shared data or hidden effects. The prototype remains outside the scheduler.
+
+[Methods and replay](research/switchboard/README.md)
+
+### Does showing the last observation help?
+
+In six pairs of parcel repairs, both workers had the same goal, failing tests and history file. One also saw the prior observation upon opening the request. We crossed a common cause and two separate defects with reliable, stale and absent observations. Every worker produced a first observed change that passed all eleven independent checks. Even the final source was identical within each pair. Surfacing the observation won three of six time comparisons and cost 1.35% at the paired median. We kept the default. Each observation quality belonged to a different task family, and polling could miss short-lived edits. We measured the presentation of evidence, not whether workers consulted it.
+
+### What should we make faster?
+
+If a component takes fraction $f$ of elapsed time and speeds up by a factor $s$, the remaining fraction of total time is $1-f+f/s$ with all other work fixed [46]. In the earlier three-feature ticket, the two graph queries took just 2.63% at the median after selective loading. Opening, verifying and recording completion accounted for 73.16%. A fast native query alone has little room to change that particular total.
+
+We therefore measured the last two stages on the twelve new repairs. A median 81.1% of verification time and 89.9% of completion time fell inside calls to Git subprocesses. This includes launching children and collecting output. The intervals exclude interpreter startup. They cannot predict the speed of a port.
+
+One branch description appeared twice in each completion report. Computing it once still lets the next report see an upstream change. Across six fresh matched comparisons this removed 21 Git calls per completion. All six returned exactly the same completion object in both versions. Median paired savings were 19.1% for completion and 9.9% for the scripted local transaction. These comparisons exclude agent work and human review.
+
+[Repair study and replay](research/parcel/README.md) · [Kernel design and implementation tradeoffs](research/parcel/runtime.md) · [Original stage shares](research/switchboard/workflow/share.txt)
+
 ### A one-hour pilot before a larger comparison
 
 Give two isolated workflows an hour each on the same repair shop. Match tools, randomize order and time developer attention and review. Supply a fixed policy after ten minutes. Save the commit at minute forty before revealing a change. Test the final commit on fresh and populated storage.

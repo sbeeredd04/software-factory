@@ -23,8 +23,9 @@ NO_TESTS = 5  # pytest's exit code when it collects none
 REST = timedelta(days=1)
 
 
-def _seconds(ctx: Context) -> int:
-    checks = config.load(ctx).get("checks", {})
+def _seconds(ctx: Context, checks: dict | None = None) -> int:
+    if checks is None:
+        checks = config.load(ctx).get("checks", {})
     value = checks.get("suite_seconds", 60) if isinstance(checks, dict) else 60
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise FactoryError("corrupt_config", "checks.suite_seconds must be a whole number of seconds; 0 leaves the suite out")
@@ -54,14 +55,16 @@ def allowed(ctx: Context, command: str) -> int:
     return 0 if _late(ctx).get(command, {}).get("seconds", 0) >= limit else limit
 
 
-def evidence(ctx: Context, ran: dict[str, dict], judge: Callable[[str], dict]) -> list[dict]:
+def evidence(ctx: Context, ran: dict[str, dict], judge: Callable[[str], dict],
+             checks: dict | None = None) -> list[dict]:
     """One item for each test command that has not run whole yet; ran keeps its run, which judge reads."""
-    limit, late, found = _seconds(ctx), _late(ctx), []
-    for command in verify_scope.commands(ctx, "test") if limit else []:
+    limit, late, found = _seconds(ctx, checks), _late(ctx), []
+    for command in verify_scope.commands(ctx, "test", checks) if limit else []:
         if command in ran:
             continue
         strict = verify_shell.strict(command)
-        outcome = verify_shell.run_once(strict, ctx.project, limit) if allowed(ctx, command) else None
+        eligible = late.get(command, {}).get("seconds", 0) < limit
+        outcome = verify_shell.run_once(strict, ctx.project, limit) if eligible else None
         if outcome is None or outcome["result"] == "error":
             if outcome is not None:
                 write_json(_late_file(ctx), {**late, command: {"seconds": limit, "at": now()}})

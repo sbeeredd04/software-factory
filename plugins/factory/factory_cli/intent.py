@@ -77,8 +77,10 @@ def version(ctx: Context) -> int:
 
 
 def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Split entries that no later entry supersedes into (active, pending)."""
-    gone = {old for entry in entries for old in entry.get("supersedes") or []}
+    """A proposal can replace another proposal. Only an active entry can retire a binding rule."""
+    proposals = {entry["id"] for entry in entries if entry.get("status") == "pending"}
+    gone = {old for entry in entries for old in entry.get("supersedes") or []
+            if entry.get("status") != "pending" or old in proposals}
     live = [entry for entry in entries if entry["id"] not in gone]
     active = [entry for entry in live if entry.get("status") != "pending"]
     pending = [entry for entry in live if entry.get("status") == "pending"]

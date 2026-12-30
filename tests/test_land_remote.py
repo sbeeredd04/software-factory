@@ -27,7 +27,8 @@ with open(os.environ["FAKE_GH_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps({{"args": args, "stdin": "" if sys.stdin.isatty() else sys.stdin.read()}}) + "\\n")
 script = json.load(open(os.environ["FAKE_GH"], encoding="utf-8"))
 key = " ".join(args[:2])
-if key == "pr view" and any('"merge"' in line for line in open(os.environ["FAKE_GH_LOG"], encoding="utf-8")):
+head = os.environ.get("FAKE_GH_LANE_HEAD", "")
+if key == "pr view" and any('"merge"' in line and head in line for line in open(os.environ["FAKE_GH_LOG"], encoding="utf-8")):
     key = "pr view merged"
 out, code = script.get(key, ["", 0])
 if key == "pr list" and "--state" in args and args[args.index("--state") + 1] != "all":
@@ -360,10 +361,7 @@ def test_a_pull_request_merged_at_an_older_head_does_not_land_the_new_head(cli, 
     head = git(lane, "rev-parse", "HEAD")
     script = json.loads((tmp_path / "gh.json").read_text())
     script["pr list"] = [json.dumps([{"number": 5, "state": "MERGED", "headRefOid": "1" * 40}]), 0]
-    old = view("1" * 40, state="MERGED")
-    old["mergeCommit"] = {"oid": "2" * 40}
-    script["pr view"] = [json.dumps(old), 0]
-    script["pr view merged"] = [json.dumps(old), 0]
+    # The new pull request (#7) reports the current head, distinct from the old merge (#5).
     (tmp_path / "gh.json").write_text(json.dumps(script))
     code, data = remote_land(cli, lane, env)
     assert any(args[:2] == ["pr", "create"] for args in calls(tmp_path)), calls(tmp_path)

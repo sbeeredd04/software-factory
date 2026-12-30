@@ -17,13 +17,13 @@ import argparse
 import json
 from pathlib import Path
 
-from factory_cli import remote, runs
+from factory_cli import remote, runs, unmerged
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 STORE = ("autopilot", "prs.json")
-_FIELDS = "state,headRefOid,mergeStateStatus,latestReviews,mergeCommit"
+_FIELDS = "state,headRefOid,mergeStateStatus,latestReviews,reviewDecision,mergeCommit"
 _THREADS = ("query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr)"
-            "{reviewThreads(first:100){nodes{isResolved isOutdated comments(last:1){nodes{originalCommit{oid}}}}}}}}")
+            "{reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved isOutdated comments(last:1){nodes{originalCommit{oid}}}}}}}}")
 WAITS = ("ci_pending", "check_rerun", "merge_queued")
 
 
@@ -53,8 +53,23 @@ def read(where: Path, pr: int) -> dict | None:
 def review_on_head(data: dict) -> bool:
     """Changes requested in a latest review made on the pull request's current head."""
     head = data.get("headRefOid")
-    return any(isinstance(r, dict) and r.get("state") == "CHANGES_REQUESTED"
-               and (r.get("commit") or {}).get("oid") == head for r in data.get("latestReviews") or [])
+    return data.get("reviewDecision") == "CHANGES_REQUESTED" or any(
+        r.get("state") == "CHANGES_REQUESTED" and isinstance(r.get("commit"), dict)
+        and r["commit"].get("oid") == head for r in data.get("latestReviews") or [] if isinstance(r, dict))
+
+
+def review_status(where: Path, pr: int, data: dict, head: str | None) -> tuple[str | None, int | None]:
+    """Use the same review decision for landing and for waking a waiting run."""
+    reviews = data.get("latestReviews")
+    if (data.get("state") != "OPEN" or not head or data.get("headRefOid") != head
+            or not isinstance(reviews, list) or not all(isinstance(r, dict) and r.get("state") for r in reviews)):
+        return "pending", None
+    if review_on_head(data):
+        return "changes_requested", None
+    count = threads(where, pr, head)
+    if not count and (count is None or data.get("reviewDecision") not in (None, "", "APPROVED")):
+        return "pending", count
+    return None, count
 
 
 def threads(where: Path, pr: int, head: str | None) -> int | None:
@@ -62,10 +77,31 @@ def threads(where: Path, pr: int, head: str | None) -> int | None:
     None when gh failed or its answer has no thread list."""
     proc = remote._gh(where, "api", "graphql", "-F", "owner={owner}", "-F", "name={repo}", "-F", f"pr={pr}",
                       "-f", f"query={_THREADS}")
+    if proc.returncode or not head:
+        return None
     try:
-        nodes = json.loads(proc.stdout)["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"]
-        return sum(1 for n in nodes if not n.get("isResolved") and not n.get("isOutdated") and head
-                   and any((c.get("originalCommit") or {}).get("oid") == head for c in n["comments"]["nodes"]))
+        payload = json.loads(proc.stdout)
+        page = payload["data"]["repository"]["pullRequest"]["reviewThreads"]
+        nodes = page["nodes"]
+        if payload.get("errors") or not isinstance(nodes, list):
+            return None
+        # Older responses lack pageInfo. A full page alone cannot rule out another page.
+        if page.get("pageInfo", {"hasNextPage": len(nodes) >= 100})["hasNextPage"] is not False:
+            return None
+        count = 0
+        for thread in nodes:
+            if thread.get("isResolved") is True or thread.get("isOutdated") is True:
+                continue
+            if thread["isResolved"] is not False or thread["isOutdated"] is not False:
+                return None
+            comments = thread["comments"]["nodes"]
+            if not isinstance(comments, list) or not comments:
+                return None
+            oid = comments[-1]["originalCommit"]["oid"]
+            if not isinstance(oid, str) or not oid:
+                return None
+            count += oid == head
+        return count
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
         return None
 
@@ -83,18 +119,22 @@ def merged_oid(data: dict, head: str | None = None) -> str | None:
     """The merge commit of a merged pull request; with head, only when it was merged at that head."""
     if data.get("state") != "MERGED" or (head and data.get("headRefOid") != head):
         return None
-    return (data.get("mergeCommit") or {}).get("oid")
+    commit = data.get("mergeCommit")
+    return commit.get("oid") if isinstance(commit, dict) else None
 
 
-def _status(where: Path, ticket: str, pr: int) -> dict | None:
+def _status(where: Path, ticket: str, pr: int, heads: list[str]) -> dict | None:
     """The pull request's entry, or None when gh failed to answer for it."""
     data = read(where, pr)
-    count = threads(where, pr, data.get("headRefOid")) if data is not None else None
-    if data is None or count is None:
+    if data is None:
         return None
-    return {"ticket": ticket, "pr": pr, "state": data.get("state") or "UNKNOWN",
-            "check": remote.check_state(where, pr), "review": "changes_requested" if review_on_head(data) else None,
-            "behind": data.get("mergeStateStatus") in ("BEHIND", "DIRTY"), "threads": count}
+    head = data.get("headRefOid")
+    merged = head in heads and merged_oid(data, head)
+    current = bool(heads and head == heads[-1] and data.get("state") == "OPEN")
+    review, count = (None, None) if merged else review_status(where, pr, data, heads[-1] if heads else None)
+    return {"ticket": ticket, "pr": pr, "state": "MERGED" if merged else "OPEN" if current else "UNKNOWN",
+            "check": remote.check_state(where, pr) if current else "pending", "review": review,
+            "behind": current and data.get("mergeStateStatus") in ("BEHIND", "DIRTY"), "threads": count}
 
 
 def _last(path: Path) -> dict:
@@ -108,8 +148,8 @@ def _last(path: Path) -> dict:
 def sync(ctx: Context) -> dict:
     """Read each integrate run's pull request. A pull request gh failed to answer for (a non-zero exit or no
     JSON) keeps the last sync's entry, listed in kept, rather than turning UNKNOWN; a gh_timeout raises."""
-    found = [(r["ticket"], pr_of(r)) for r in runs.list_runs(ctx) if r.get("phase") == "integrate"]
-    fresh = {ticket: _status(ctx.project, ticket, pr) for ticket, pr in found if pr}
+    found = [(r, pr_of(r)) for r in runs.list_runs(ctx) if r.get("phase") == "integrate"]
+    fresh = {r["ticket"]: _status(ctx.project, r["ticket"], pr, unmerged.bound(r)) for r, pr in found if pr}
     path = ctx.state.joinpath(*STORE)
     path.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(path.parent / ".prs.lock"):
@@ -117,7 +157,7 @@ def sync(ctx: Context) -> dict:
         kept = sorted(t for t, entry in fresh.items() if entry is None)
         prs = [entry or last.get(t) for t, entry in fresh.items()]
         prs = [entry for entry in prs if isinstance(entry, dict)]
-        write_json(path, {"schema": 1, "at": now(), "prs": {entry["ticket"]: entry for entry in prs}})
+        write_json(path, {"schema": 1, "at": now(), "kept": kept, "prs": {entry["ticket"]: entry for entry in prs}})
     return {"prs": prs, "kept": kept}
 
 
@@ -127,7 +167,10 @@ def reason(ctx: Context, record: dict) -> str | None:
     if not pr or not path.is_file():
         return None
     try:
-        entry = read_json(path).get("prs", {}).get(record["ticket"])
+        snapshot = read_json(path)
+        if record["ticket"] in snapshot.get("kept", []):
+            return None  # Retained observations are not a fresh signal to resume.
+        entry = snapshot.get("prs", {}).get(record["ticket"])
     except (FactoryError, OSError, AttributeError):
         return None
     if not isinstance(entry, dict) or entry.get("pr") != pr:
@@ -139,6 +182,8 @@ def reason(ctx: Context, record: dict) -> str | None:
     # blockers rank conflicts, then review, then CI: fixing a conflict reruns the check anyway
     if entry.get("behind"):
         return f"pr_behind: pull request {pr} is behind or in conflict with its base; {land}, which sends it back to build"
+    if entry.get("review") == "pending":
+        return None
     if entry.get("review") or entry.get("threads"):
         return (f"pr_review: changes were requested or a review thread is open on pull request {pr}; {land}, "
                 "which sends it back to build")

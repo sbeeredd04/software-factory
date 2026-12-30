@@ -1,6 +1,7 @@
 """Read-only triage on seven prefixes of one project. See triage.md for the design."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -46,18 +47,35 @@ def record(project, base, ticket, observations):
     run("release")
 
 
-def read(project, *args):
-    # Use the emitted bytes, including formatting. Echo no raw records to the reader.
+def replay_size(raw):
+    """Reconstruct only the original history format on a separate copy of the output."""
+    def encode(doc):
+        return (json.dumps(doc, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+    doc = json.loads(raw)
+    require(encode(doc) == raw, "run output formatting changed")
+    for run in doc.get("runs", [doc]):
+        for event in run["history"]:
+            if event["event"] == "verdict" and event["detail"]["verdict"] == "pass":
+                checks = event["detail"]["binding"].pop("checks")
+                require(set(checks) == {"paths", "digest"} and checks["paths"] == []
+                        and len(checks["digest"]) == 64, "unexpected checks in synthetic project")
+    return len(encode(doc))
+
+
+def read(project, *args, current=False):
     env = dict(PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
                HOME=str(project.parent), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                FACTORY_NOW=NOW, PYTHONIOENCODING="utf-8")
     result = subprocess.run([sys.executable, "-B", str(CLI.with_name("sstack")), "--project", str(project), *args],
                             cwd=project, env=env, capture_output=True, check=True, timeout=45)
-    return json.loads(result.stdout.decode("utf-8")), len(result.stdout)
+    raw = result.stdout
+    size = replay_size(raw) if args[0] == "run" and not current else len(raw)
+    return json.loads(raw), size
 
 
-def observe(project, name):
-    runs, full_size = read(project, "run", "list")
+def observe(project, name, current):
+    runs, full_size = read(project, "run", "list", current=current)
     regular, regular_size = read(project, "improve")
     brief, brief_size = read(project, "improve", "--brief")
     histories = {run["ticket"]: run for run in runs["runs"]}
@@ -66,7 +84,7 @@ def observe(project, name):
     selected = {ticket for e in leads.values() for ticket in e["examples"] + [e["comparison"]] if ticket}
     opened = 0
     for ticket in sorted(selected):
-        run, size = read(project, "run", "show", ticket)
+        run, size = read(project, "run", "show", ticket, current=current)
         require(run == histories[ticket], "selected record differs from list")
         opened += size
     return {
@@ -77,7 +95,7 @@ def observe(project, name):
     }
 
 
-def experiment():
+def experiment(current=False):
     results = []
     with tempfile.TemporaryDirectory() as temp:
         project = Path(temp).resolve() / "project"
@@ -89,9 +107,11 @@ def experiment():
         for name, additions in CHECKPOINTS:
             for ticket, observations in additions:
                 record(project, base, ticket, observations)
-            results.append(observe(project, name))
+            results.append(observe(project, name, current))
     return {"schema": 1, "checkpoints": results}
 
 
 if __name__ == "__main__":
-    print(json.dumps(experiment(), sort_keys=True, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current", action="store_true", help="measure emitted bytes with current check bindings")
+    print(json.dumps(experiment(parser.parse_args().current), sort_keys=True, indent=2))

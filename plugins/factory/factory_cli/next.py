@@ -94,12 +94,12 @@ def _scope(ctx: Context, target: str, known: set[str], stopped: set[str], done: 
     return scope
 
 
-def pick(ctx: Context, session: str | None = None, ticket: str | None = None) -> dict:
+def pick(ctx: Context, session: str | None = None, ticket: str | None = None, *, for_wake: bool = False) -> dict:
     """{ticket, reason}: the next workable ticket, or null with the reason; <session> in the reason becomes the
     given session, or this Claude Code session's id, so the command it names can be run as written."""
     if ticket is not None:
         tickets.validate_id(ticket)
-    picked = _pick(ctx, session, ticket)
+    picked = _pick(ctx, session, ticket, for_wake=for_wake)
     real = session or os.environ.get("CLAUDE_CODE_SESSION_ID")
     if real and isinstance(picked.get("reason"), str):
         picked["reason"] = picked["reason"].replace("<session>", real)
@@ -130,8 +130,10 @@ def preview(ctx: Context, session: str | None, target: str | None) -> dict:
     return _pick(ctx, session, target, preview_only=True)
 
 
-def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only: bool = False) -> dict:
-    if fuel.binds(ctx) and fuel.day_over(ctx):
+def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only: bool = False,
+          for_wake: bool = False) -> dict:
+    unattended = fuel.binds(ctx)
+    if unattended and fuel.day_over(ctx):
         return {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
                 "work resumes the next UTC day"}
     records, fresh, imported, landed, done = _inventory(ctx)
@@ -151,7 +153,26 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
         imported = [t for t in imported if t in scope]
         landed = []  # _blockers already excludes all finished prerequisites
     skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": [],
-                                "waiting": [], "landed": landed}
+                                "day": [], "waiting": [], "landed": landed}
+
+    # The tick itself is attended. Its launch will be unattended, and the tick checks the day before launch.
+    check_all = for_wake or unattended
+    sticky = any(r.get("unattended") for r in records)
+    spent = fuel.spent_runs(ctx) if check_all or sticky else set()
+    # An attended caller can still claim ordinary runs on a spent day.
+    day_spent = not check_all and sticky and fuel.day_over(ctx)
+
+    def exhausted(ticket: str, record: dict | None = None) -> bool:
+        if ticket in spent and (check_all or fuel.binds(ctx, record)):
+            skipped["fuel"].append(ticket)
+            return True
+        if day_spent and record and record.get("unattended"):
+            # A new claim would fail. Live claims still go through the ownership check below.
+            lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+            if lock is None or claims.expired(lock):
+                skipped["day"].append(ticket)
+                return True
+        return False
 
     def workable(ticket: str) -> bool:
         reason = holds.get(ticket)
@@ -172,7 +193,7 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
     for record in records:
         if record.get("phase") == "parked":
             skipped["parked"].append(record["ticket"])
-        if record.get("phase") in SKIPPED_PHASES:
+        if record.get("phase") in SKIPPED_PHASES or exhausted(record["ticket"], record):
             continue
         struck = assume.unheld(record)  # work of its own: no pull request is waited for, and none lands
         tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" and not struck else None
@@ -187,9 +208,6 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
             continue
         if next_step.waits(ctx, record):
             skipped["merge_ready"].append(record["ticket"])
-            continue
-        if fuel.binds(ctx, record) and fuel.run_over(ctx, record["ticket"]):
-            skipped["fuel"].append(record["ticket"])
             continue
         if _held_by_other(ctx, record["ticket"], session):
             skipped["held"].append(record["ticket"])
@@ -207,11 +225,11 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
         return {"ticket": best["ticket"],
                 "reason": f"oldest workable run, in phase {best['phase']}; next: {next_step.step(ctx, best, session, claims.host())}"
                           + runs.job_note(best)}
-    fresh = [t for t in fresh if t not in landed and workable(t)]
+    fresh = [t for t in fresh if t not in landed and not exhausted(t) and workable(t)]
     if fresh:
         return {"ticket": fresh[0],
                 "reason": "frozen ticket with no run; create the run with `factory run create`"}
-    imported = [t for t in imported if t not in landed and workable(t)]
+    imported = [t for t in imported if t not in landed and not exhausted(t) and workable(t)]
     if imported:
         if preview_only:
             return {"ticket": imported[0], "reason": "backlog ticket without frozen examples or a run", "needs_examples": True}
@@ -228,7 +246,7 @@ def _offers(ctx: Context, session: str | None, skipped: dict[str, list], records
     """True when the backlog is empty (no ticket waits for an answer, a repair or another session), the record holds something to
     go by, the project has not turned the offer off, and an unattended session has worked on something: one that a schedule
     woke for nothing ends without it."""
-    if any(skipped[key] for key in ("parked", "held", "blocked", "invalid", "fuel")) or not intent.version(ctx):
+    if any(skipped[key] for key in ("parked", "held", "blocked", "invalid", "fuel", "day")) or not intent.version(ctx):
         return False
     return project.says(ctx, "offer") and (not project.unattended(ctx) or any(session in findings.authors(r) for r in records))
 
@@ -242,6 +260,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
         "fuel": "run(s) spent their fuel cap (factory fuel show)",
+        "day": "unattended run(s) wait until the next UTC day because today's fuel cap is spent (factory fuel show)",
         "waiting": "run(s) wait on their pull request's check or merge queue (factory pr sync)",
         "landed": "ticket(s) with no run here landed already, by the history of this branch",
     }

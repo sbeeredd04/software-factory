@@ -155,7 +155,9 @@ def _set_checks(args: argparse.Namespace, ctx: Context) -> dict:
 
     path = overrides_path(ctx)
     new = "" if path.is_file() else setup_commit.record(ctx).lstrip()  # setup leaves the file as it finds it
-    return override_checks.set_checks(ctx, path, args.test, args.lint, new)
+    from factory_cli import intent
+    with intent.rule_lock(ctx):
+        return override_checks.set_checks(ctx, path, args.test, args.lint, new)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
