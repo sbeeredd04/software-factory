@@ -107,10 +107,10 @@
       "reads": [],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py"
       ],
       "title": "Select downstream checks and find overlapping work",
-      "updated": "2026-12-30T15:34:15Z",
+      "updated": "2026-12-30T15:37:43Z",
       "writes": [
         "feature.selection"
       ]
@@ -234,10 +234,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds"
       ],
       "title": "Plan work, freeze acceptance examples and check approval",
-      "updated": "2026-12-30T15:34:32Z",
+      "updated": "2026-12-30T15:37:50Z",
       "writes": [
         "examples.lock"
       ]
@@ -283,10 +283,10 @@
       "reads": [],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_cli_session_flag.py::test_every_command_accepts_session tests/test_common.py::test_atomic_write_failure_keeps_target_and_leaves_no_temp"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_cli_session_flag.py::test_every_command_accepts_session tests/test_common.py::test_atomic_write_failure_keeps_target_and_leaves_no_temp tests/test_sstack_startup.py"
       ],
       "title": "Resolve project state and dispatch both CLI entry points",
-      "updated": "2026-12-30T15:34:12Z",
+      "updated": "2026-12-30T15:37:43Z",
       "writes": [
         "project.root"
       ]
@@ -627,7 +627,8 @@
         "plugins/factory/factory_cli/verify_shell.py",
         "plugins/factory/skills/loop",
         "tests/test_feature_chain.py",
-        "tests/test_lean.py"
+        "tests/test_lean.py",
+        "tests/test_protected_approval.py"
       ],
       "history": [],
       "reads": [
@@ -639,10 +640,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval"
       ],
       "title": "Check a patch against its base, examples and related tests",
-      "updated": "2026-12-30T15:34:15Z",
+      "updated": "2026-12-30T15:38:01Z",
       "writes": [
         "run.verdict"
       ]

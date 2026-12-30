@@ -22,6 +22,7 @@ def test_map_names_real_sources_and_focused_checks():
         for name in entry["files"]:
             path = REPO / name
             assert path.resolve().is_relative_to(REPO) and path.exists(), (fid, name)
+        selected = set()
         for command in entry["tests"]:
             assert command not in commands, (fid, command)
             commands.add(command)
@@ -34,8 +35,11 @@ def test_map_names_real_sources_and_focused_checks():
             for node in args[7:]:
                 name, _, test = node.partition("::")
                 assert name in entry["files"] and name.startswith("tests/test_"), (fid, name)
+                selected.add(name)
                 if test:
                     assert f"def {test}(" in (REPO / name).read_text(), (fid, test)
+        listed = {name for name in entry["files"] if name.startswith("tests/test_")}
+        assert selected == listed, (fid, listed - selected)
 
 
 def test_new_code_and_skill_directories_need_explicit_owners():
