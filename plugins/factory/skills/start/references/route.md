@@ -47,8 +47,9 @@ An individual `next --ticket` call never changes the saved target.
   Without a reply, stop after reporting the question.
 - **Done or closed**: more work is a new ticket with a new slug, except "fix CI on X" or
   "address review comments on X / PR #n", which go to `factory:loop` whatever the phase.
-- **Verify returns `mismatch`**: someone changed frozen examples. Report the paths and stop;
-  changing an example after freeze takes a new intent entry.
+- **Verify returns `mismatch`.** Read the failed check. For `approval` follow the parked
+  path above. For `verify-lock` report the paths and stop. Changing a frozen example
+  takes a new intent entry. Report any other mismatch with its evidence.
 
 ## Continuity
 

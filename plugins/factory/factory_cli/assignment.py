@@ -105,8 +105,13 @@ def plan_scope(ctx: Context, ticket: str) -> list[dict]:
     local = _load(_cache(ctx, ticket), ticket, private=True)
     shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
     fields = SCOPE | {"constraints", "decisions"}
-    return [{key: value for key, value in doc["brief"].items() if key in fields}
-            for doc in (local, shared) if doc]
+    scopes = []
+    for doc in (local, shared):
+        if doc:
+            scope = {key: doc["brief"].get(key, []) for key in fields}
+            if scope not in scopes:
+                scopes.append(scope)
+    return scopes
 
 
 def _on_branch(ctx: Context, record: dict, lock: dict) -> bool:

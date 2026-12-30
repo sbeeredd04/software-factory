@@ -179,11 +179,16 @@ def test_keep_progress_but_revisit_a_revised_assignment(cli, project, revise):
     request = propose(cli, project)
     ok(move(cli, project, "ground", "--approve-plan", request))
     ok(advance(cli, project, "plan"))
+    ok(cli(project, *args, stdin=json.dumps(brief)))
+    handoff = ok(cli(project, "assignment", T, "--export", "--session", S))
+    folder = project / "sstack-handoffs"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{T}.json").write_text(json.dumps(handoff))
     if revise:
         brief["objective"] = "Keep fractional quantities"
         ok(cli(project, *args, "--revise", stdin=json.dumps(brief)))
         refused(cli, project, "build", "--detail", PLAN)
     else:
-        brief.update(remaining=[], completed=["Test"], next="Review")
+        brief.update(remaining=[], completed=["Test"], next="Review", constraints=[], decisions=[])
         ok(cli(project, *args, stdin=json.dumps(brief)))
         assert ok(move(cli, project, "build", "--detail", PLAN))["phase"] == "build"
