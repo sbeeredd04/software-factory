@@ -510,7 +510,7 @@ in two sstack windows prevents a speed comparison.
 ### Make the common path cheaper
 
 - **Measured.** The [CLI startup trial](paper/research/startup/README.md) removed one interpreter launch. The median paired saving was 18.81 ms across 144 local pairs. Keep the version fallback and compare output on refusals too.
-- **Available for review.** The [source feature map](../FEATURES.md) connects 25 capabilities to their checks. The start and loop entries reuse current results for reviewer handoff. Their combined size fell from 16,535 to 14,160 bytes. This measures entry text only. It leaves full-session token use and decision quality open.
+- **Available for review.** The [source feature map](../FEATURES.md) connects 25 capabilities to their checks. The start and loop entries reuse current results for reviewer handoff. Their combined size fell from 16,535 to 14,170 bytes. This measures entry text only. It leaves full-session token use and decision quality open.
 - **Keep the smallest effective intervention.** Put mechanical invariants in code and move exceptional procedures behind the decision that needs them. Recheck whether a stronger model still benefits from each optional step. Remove one at a time and track retained behavior, owner interventions, elapsed time and total context including extra reads.
 
 ### Let a stronger model need fewer steps

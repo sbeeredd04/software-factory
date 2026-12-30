@@ -31,10 +31,10 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
   prerequisites. Apply answers at the first dependent step and verify the result. Investigate
   shared causes once, retest each symptom and preserve reviews, regressions and urgent escalations.
 
-1. **Fast, phase `build`.** Use begin's branch. For `kind: bug` (commit reproduction first),
-   `kind: spike` or retries start with `references/build.md`. Before state or boundary changes follow
-   `../../references/design.md`. For named fast behaviour first use `references/examples.md`.
-   Skip new fast examples for renames, docs and refactors and say so.
+1. **Fast, phase `build`.** Use begin's branch. Before state or boundary changes follow
+   `../../references/design.md`. Freeze named fast examples first (`references/examples.md`).
+   Skip new examples for renames, docs and refactors and say so. For bugs, spikes and retries use
+   `references/build.md`. Commit a bug reproduction after the freeze and before the fix.
    Follow project conventions and principle 8 in `../../references/principles.md`. Use clear
    names. Skip redundant comments. Preserve and recheck reasons and API docs.
    Add a project-style test that fails without the change and passes with it. Docs alone
