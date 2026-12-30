@@ -13,7 +13,7 @@ import pytest
 from conftest import CLI, run_cli
 from dynrepos import PYTHON_PYTEST, make_repo
 
-TOKEN = "sk-planted-0123456789abcdef"
+TOKEN = "sensitive-audit-fixture-value"
 
 
 def run_all(root: Path, *args: str) -> tuple[int, str]:
