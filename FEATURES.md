@@ -17,6 +17,8 @@ Starting with a reviewed inventory? [Add the entries in one operation](docs/DEVE
 ## Where to look
 
 Use `feature show ID` for the source paths, inputs, outputs and focused check.
+To inspect the producer and consumer together, run `feature show pull-requests status`.
+Both entries come from the same read. The next call loads the map again.
 The [skill directory](docs/hosts/README.md) gives the invocation for each host.
 
 | What changed | Feature IDs | Start reading |
@@ -36,6 +38,16 @@ their own maps. Each entry owns paths and names selected data dependencies such 
 `progress.notes`. The names describe shared records or results. Several can live
 in one file. The map omits research archives, most test files and many documentation
 paths. Check `unmatched` and `skipped`, and look for missing readers even on matched paths.
+
+For files, `./src/rates.py` and `src/rates.py` reach the same checks. A second
+feature can own that file while the producer is missing its declaration.
+An empty `unmatched` list then says nothing about the producer's readers.
+
+Read `coverage_gaps` in both `feature affected` and `feature parallel`. The first
+covers reached features, the second covers pending and active work. Trace each
+`reads_without_writer` input to its source. For example, the director supplies
+`director.grants` outside the map. Check `without_tests` manually. An empty map
+or an unmapped feature leaves overlap unknown even if a group is suggested.
 
 Here `verified` records that the listed focused check passed locally. Design and bug
 reporting use static skill lint. Other entries sample behavior with offline fixtures,

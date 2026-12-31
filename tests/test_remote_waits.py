@@ -140,3 +140,63 @@ def test_a_session_in_the_lane_may_stop_while_its_run_waits(cli, project, tmp_pa
     event = {"session_id": "cc-1", "cwd": str(lane), "hook_event_name": "Stop", "stop_hook_active": False}
     code, data, _ = cli(lane, "stop", stdin=json.dumps(event), env=host)
     assert code == 0 and data is None, data
+
+
+def test_wait_survives_handoff_and_follows_sync_without_new_requests(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+
+    def status():
+        before = calls(tmp_path)
+        code, data, _ = cli(project, "status", "--work", "--ticket", "t1", "--session", "other", env=env)
+        assert code == 0 and calls(tmp_path) == before
+        return data
+
+    def expect(reason, owner):
+        data = status()
+        wait = data["runs"][0]["wait"]
+        assert (wait["pr"], wait["reason"], wait["owner"]) == (7, reason, owner)
+        assert data["selection"]["ticket"] is None and data["action"] == wait["next"]
+        assert "private read error" not in json.dumps(data) and "private access error" not in json.dumps(data)
+        return wait
+
+    code, land = remote_land(cli, lane, env)
+    assert code == 0 and land["wait"] == expect("ci_pending", "github")
+    script(tmp_path, **{"pr view": [json.dumps(dict(view(head), reviewDecision="REVIEW_REQUIRED")), 0]})
+    synced, _ = sync_next(cli, project, env)
+    assert synced["prs"][0]["wait"] == expect("review_required", "reviewer")
+    script(tmp_path, **{"pr view": ["private access error", 1]})
+    sync_next(cli, project, env)
+    expect("review_unverified", "agent")
+
+    script(tmp_path, **{"pr view": [json.dumps(view(head)), 0],
+                        "pr checks": [json.dumps([{"name": "check", "bucket": "pass"}]), 0]})
+    sync_next(cli, project, env)
+    expect("check_missing", "agent")
+    script(tmp_path, **{"pr checks": ["private read error", 1]})
+    sync_next(cli, project, env)
+    expect("check_unverified", "agent")
+    script(tmp_path, **{"pr checks": GREEN})
+    sync_next(cli, project, env)
+    data = status()
+    assert data["selection"]["ticket"] == "t1" and not data["runs"][0].get("wait")
+    assert not merges(tmp_path)
+
+    # A fresh wait on the same PR takes precedence over an older sync, even with a frozen clock.
+    script(tmp_path, **{"pr view": [json.dumps(dict(view(head), reviewDecision="REVIEW_REQUIRED")), 0]})
+    assert claim_and_land(cli, lane, env)["wait"]["reason"] == "review_required"
+    expect("review_required", "reviewer")
+
+
+def test_legacy_wait_does_not_invent_a_review_or_a_running_check():
+    from factory_cli import pr_tend
+
+    run = {"ticket": "t1", "phase": "integrate", "history": [
+        {"event": "pr_opened", "detail": {"pr": 7}}, {"event": "ci_pending"},
+    ]}
+    wait = pr_tend.recorded_wait(run, {})
+    assert wait["reason"] == "unknown" and wait["owner"] == "agent"
+    snapshot = {"wait_events": {"t1": 1}, "prs": {
+        "t1": {"pr": 7, "wait": {"reason": "unrecognized", "next": "private instruction"}}
+    }}
+    assert pr_tend.recorded_wait(run, snapshot) == wait

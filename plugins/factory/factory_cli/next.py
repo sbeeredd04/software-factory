@@ -246,7 +246,7 @@ def _offers(ctx: Context, session: str | None, skipped: dict[str, list], records
     """True when the backlog is empty (no ticket waits for an answer, a repair or another session), the record holds something to
     go by, the project has not turned the offer off, and an unattended session has worked on something: one that a schedule
     woke for nothing ends without it."""
-    if any(skipped[key] for key in ("parked", "held", "blocked", "invalid", "fuel", "day")) or not intent.version(ctx):
+    if any(items for key, items in skipped.items() if key != "landed") or not intent.version(ctx):
         return False
     return project.says(ctx, "offer") and (not project.unattended(ctx) or any(session in findings.authors(r) for r in records))
 
@@ -261,7 +261,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
         "fuel": "run(s) spent their fuel cap (factory fuel show)",
         "day": "unattended run(s) wait until the next UTC day because today's fuel cap is spent (factory fuel show)",
-        "waiting": "run(s) wait on their pull request's check or merge queue (factory pr sync)",
+        "waiting": "run(s) wait on their pull request's review, checks or merge queue (factory status --work, factory pr sync)",
         "landed": "ticket(s) with no run here landed already, by the history of this branch",
     }
     for key, label in labels.items():

@@ -144,7 +144,8 @@
       "files": [
         "plugins/factory/factory_cli/assignment.py",
         "plugins/factory/references/assignment.md",
-        "tests/test_assignment_continuity.py"
+        "tests/test_assignment_continuity.py",
+        "tests/test_assignment.py"
       ],
       "history": [],
       "reads": [
@@ -155,10 +156,11 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_inspection_distinguishes_missing_commitments_from_scope"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_inspection_distinguishes_missing_commitments_from_scope",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_promised_files_at_outgoing_revision tests/test_assignment.py::test_file_check_is_separate_and_literal tests/test_assignment.py::test_mixed_file_queries_keep_invalid_names_unverified tests/test_assignment.py::test_staged_evidence_retained_after_sender_rename"
       ],
       "title": "Preserve commitments in private and portable assignments",
-      "updated": "2026-12-30T15:34:13Z",
+      "updated": "2026-12-30T20:19:08Z",
       "writes": [
         "handoff.brief"
       ]
@@ -200,7 +202,9 @@
         "scripts/priority_evidence.py",
         "tests/test_improve.py",
         "tests/test_improvement_trial.py",
-        "tests/test_priority_comparison.py"
+        "tests/test_priority_comparison.py",
+        "tests/test_improve_matching.py",
+        "tests/test_improve_focus.py"
       ],
       "history": [],
       "reads": [
@@ -210,10 +214,11 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve.py::test_followup_uses_evidence_in_the_latest_attempt tests/test_improvement_trial.py::test_named_retention_grid tests/test_priority_comparison.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve.py::test_followup_uses_evidence_in_the_latest_attempt tests/test_improvement_trial.py::test_named_retention_grid tests/test_priority_comparison.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py"
       ],
       "title": "Compare failed checks and measure a paired trial",
-      "updated": "2026-12-30T15:34:18Z",
+      "updated": "2026-12-30T20:39:01Z",
       "writes": []
     },
     "intake": {
@@ -227,7 +232,9 @@
         "plugins/factory/skills/loop/references/plan.md",
         "tests/test_plan_approval.py",
         "tests/test_tickets.py",
-        "tests/test_approval_resume.py"
+        "tests/test_approval_resume.py",
+        "tests/test_ticket_draft.py",
+        "plugins/factory/skills/loop/references/examples.md"
       ],
       "history": [],
       "reads": [
@@ -236,10 +243,11 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds tests/test_approval_resume.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_tickets.py::test_verify_lock_detects_changed tests/test_tickets.py::test_freeze_writes_lock_with_stable_hashes tests/test_plan_approval.py::test_ask_survives_handoff_and_only_the_approved_plan_builds tests/test_approval_resume.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_ticket_draft.py"
       ],
       "title": "Plan work, freeze acceptance examples and check approval",
-      "updated": "2026-12-30T17:49:14Z",
+      "updated": "2026-12-30T22:20:06Z",
       "writes": [
         "examples.lock"
       ]
@@ -380,7 +388,9 @@
         "plugins/factory/skills/stack",
         "tests/test_eval_stack_graders.py",
         "tests/test_pr_tend.py",
-        "tests/test_remote_freshness.py"
+        "tests/test_remote_freshness.py",
+        "tests/test_remote_waits.py",
+        "plugins/factory/factory_cli/authority.py"
       ],
       "history": [],
       "reads": [
@@ -388,10 +398,11 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_eval_stack_graders.py tests/test_pr_tend.py::test_a_green_pull_request_at_merge_ready_stays_skipped tests/test_remote_freshness.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_eval_stack_graders.py tests/test_pr_tend.py::test_a_green_pull_request_at_merge_ready_stays_skipped tests/test_remote_freshness.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_remote_waits.py"
       ],
       "title": "Stack branches and check remote pull request state",
-      "updated": "2026-12-30T17:49:14Z",
+      "updated": "2026-12-30T19:29:10Z",
       "writes": [
         "pr.state"
       ]
@@ -407,7 +418,9 @@
         "plugins/factory/factory_cli/queue_local.py",
         "plugins/factory/factory_cli/status_line.py",
         "tests/test_queue_dependencies.py",
-        "tests/test_scope_graph.py"
+        "tests/test_scope_graph.py",
+        "plugins/factory/factory_cli/fuel.py",
+        "tests/test_next_fuel.py"
       ],
       "history": [],
       "reads": [
@@ -416,10 +429,10 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_dependencies.py::test_ready_sibling_survives_an_interrupted_dependency tests/test_scope_graph.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_dependencies.py::test_ready_sibling_survives_an_interrupted_dependency tests/test_scope_graph.py tests/test_next_fuel.py"
       ],
       "title": "Select a focused ticket and check prerequisites",
-      "updated": "2026-12-30T15:34:14Z",
+      "updated": "2026-12-30T19:29:10Z",
       "writes": [
         "queue.selection",
         "ticket.text"
@@ -555,7 +568,9 @@
         "plugins/factory/factory_cli/work_status.py",
         "plugins/factory/factory_cli/workspace.py",
         "tests/test_work_status.py",
-        "tests/test_workspace_files.py"
+        "tests/test_workspace_files.py",
+        "tests/test_release_status.py",
+        "tests/test_mixed_waits.py"
       ],
       "history": [],
       "reads": [
@@ -566,14 +581,17 @@
         "run.verdict",
         "queue.selection",
         "handoff.brief",
-        "progress.notes"
+        "progress.notes",
+        "pr.state",
+        "director.grants"
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_inventory_separates_claim_from_scheduling tests/test_workspace_files.py::test_no_setup_no_changes_and_no_hook_side_effects"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_inventory_separates_claim_from_scheduling tests/test_workspace_files.py::test_no_setup_no_changes_and_no_hook_side_effects",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_release_status.py tests/test_mixed_waits.py"
       ],
       "title": "Inspect ownership, ticket selection and Git visibility",
-      "updated": "2026-12-30T15:34:13Z",
+      "updated": "2026-12-30T19:23:52Z",
       "writes": []
     },
     "unattended": {
@@ -636,7 +654,10 @@
         "tests/test_feature_chain.py",
         "tests/test_lean.py",
         "tests/test_limits.py",
-        "tests/test_protected_approval.py"
+        "tests/test_protected_approval.py",
+        "plugins/factory/references/app-check.md",
+        "tests/test_app_check.py",
+        "tests/test_script_proof.py"
       ],
       "history": [],
       "reads": [
@@ -644,14 +665,15 @@
         "feature.selection",
         "profile.recipe",
         "checks.config",
-        "principle.checks"
+        "principle.checks",
+        "review.findings"
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal tests/test_app_check.py tests/test_script_proof.py"
       ],
       "title": "Check a patch against its base, examples and related tests",
-      "updated": "2026-12-30T16:07:26Z",
+      "updated": "2026-12-30T21:11:18Z",
       "writes": [
         "run.verdict"
       ]

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from collections import defaultdict, deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
@@ -40,31 +40,58 @@ def changed_files(project: Path, base: str) -> list[str]:
     return fair_base.changed_paths(project, base)
 
 
+def _file_key(path: str) -> str:
+    """Match Git's project-relative spelling without rewriting data names or resolving paths."""
+    start = 0
+    while path.startswith("./", start):
+        start += 2
+    if start and start < len(path) and path[start] != "/" and not path[start].isspace():
+        return path[start:]
+    return path
+
+
+def _pattern_prefix(name: str) -> str | None:
+    """None for ordinary paths. For globs and padded input return the mandatory prefix."""
+    if name and name == name.strip() and not any(c in name for c in "*?["):
+        return None
+    text = name.strip().rstrip("/")
+    end = next((i for i, c in enumerate(text) if c in "*?["), len(text))
+    return text[:end]
+
+
 def _link_index(names: list[str]) -> Callable[[str], list[str]]:
-    """Find overlaps for a member of the sorted names. Keep the original ordering."""
-    patterns = set()
+    """Return overlapping members of the sorted names, including for queries outside the index."""
     parents = defaultdict(list)
-    for name in names:
-        # matches strips the pattern but not the path. Leave unusual spellings to it.
-        if not name or name != name.strip() or any(c in name for c in "*?["):
-            patterns.add(name)
-        else:
+    patterns = defaultdict(list)
+    prefixes = {name: _pattern_prefix(name) for name in names}
+    for name, prefix in prefixes.items():
+        if prefix is None:
             parents[name.rstrip("/")].append(name)
+        else:
+            patterns[prefix].append(name)
+    lengths = {len(prefix) for prefix in patterns}
 
     def links(name: str) -> list[str]:
-        if name in patterns:
-            return [other for other in names if overlaps(name, other)]
-        found = {name}
-        found.update(p for p in patterns if overlaps(name, p))
+        # First treat the raw name as a path. Only patterns whose prefix fits can accept it.
+        found = set()
+        for size in lengths:
+            if size <= len(name):
+                found.update(p for p in patterns.get(name[:size], ()) if matches(name, p))
         # Only slash boundaries can end an ancestor. Preserve internal repeated slashes.
         for i, char in enumerate(name):
             if char == "/":
                 found.update(parents.get(name[:i], ()))
-        # All descendants are contiguous, even for a directory ending in several slashes.
-        prefix = name.rstrip("/") + "/"
+        # Now treat name as the pattern. Its candidate paths are contiguous in sorted order.
+        prefix = prefixes[name] if name in prefixes else _pattern_prefix(name)
+        pattern = prefix is not None
+        if prefix is None:
+            if name in prefixes:
+                found.add(name)
+            prefix = name.rstrip("/") + "/"
         index = bisect_left(names, prefix)
         while index < len(names) and names[index].startswith(prefix):
-            found.add(names[index])
+            if not pattern or matches(names[index], name):
+                found.add(names[index])
             index += 1
         return sorted(found)
 
@@ -76,10 +103,11 @@ def _impact(feats: dict[str, dict], changed: list[str]) -> tuple[dict, set[str],
     touched, paths, reasons = {}, {}, {}
     unmatched = set(changed)
     readers, writers = defaultdict(set), defaultdict(set)
-    files = sorted(unmatched)
+    files = {path: _file_key(path) for path in sorted(unmatched)}
     for fid, entry in sorted(feats.items()):
-        for path in files:
-            if any(matches(path, p) for p in entry["files"]):
+        patterns = [(p, _file_key(p)) for p in entry.get("files", ())]
+        for path, key in files.items():
+            if any(matches(path, p) or ((key != path or q != p) and matches(key, q)) for p, q in patterns):
                 touched.setdefault(fid, path)
                 unmatched.discard(path)
         for key in entry["reads"]:
@@ -144,10 +172,30 @@ def select(feats: dict[str, dict[str, Any]], changed: list[str]) -> dict[str, An
             "tests": [{"feature": f, "command": cmd} for f in run for cmd in feats[f]["tests"]]}
 
 
+def coverage_gaps(feats: dict[str, dict], scope: Iterable[str]) -> dict[str, Any]:
+    """Advisory gaps only. A reader can depend on data supplied outside this map."""
+    ids = sorted(scope)
+    writers = {name for entry in feats.values() for name in entry.get("writes", ())}
+    reads = {name for fid in ids for name in feats[fid].get("reads", ())}
+    unresolved = reads - writers
+    if unresolved and writers:
+        links = _link_index(sorted(writers))
+        unresolved = {name for name in unresolved if not links(name)}
+    return {
+        "empty_map": not feats,
+        "unmapped": [fid for fid in ids if not any(feats[fid].get(k) for k in ("files", "reads", "writes"))],
+        "without_tests": [fid for fid in ids if not feats[fid].get("tests")],
+        "reads_without_writer": {
+            fid: names for fid in ids if (names := sorted(unresolved.intersection(feats[fid].get("reads", ()))))
+        },
+    }
+
+
 def affected_command(ctx: Context, base: str | None, files: list[str] | None) -> dict[str, Any]:
     feats = features.load(ctx) or {}
     changed = sorted({f.strip() for f in files if f.strip()}) if files else changed_files(ctx.project, base or "HEAD")
-    return {"changed": changed, **select(feats, changed)}
+    result = select(feats, changed)
+    return {"changed": changed, **result, "coverage_gaps": coverage_gaps(feats, result["reasons"])}
 
 
 def verify_evidence(ctx: Context, base: Any, timeout: int, chosen: dict | None = None) -> list[dict]:
@@ -195,16 +243,21 @@ def _conflict_rows(entries: list[dict], *, files: bool) -> Iterator[dict[int, se
             declarations.append([])
             break
         names = entry["files"] if files else entry["reads"] + entry["writes"]
-        declarations.append(names)
-        for name in names:
-            owners[name].append(i)
+        indexed = [(name, name) for name in names]
+        if files:
+            indexed.extend((key, name) for name in names if (key := _file_key(name)) != name)
+        declarations.append(indexed)
+        for key, name in indexed:
+            owners[key].append((i, name))
     links = _link_index(sorted(owners))
-    for i, names in enumerate(declarations):
+    for i, indexed in enumerate(declarations):
         row = defaultdict(set)
-        for name in names:
-            for other in links(name):
-                for j in owners[other]:
-                    if j > i:
+        for source, name in indexed:
+            for key in links(source):
+                for j, other in owners[key]:
+                    # Compare like spellings. A stripped glob must not see a raw ./ prefix.
+                    if j > i and ((source == name and key == other)
+                                  or (source == _file_key(name) and key == _file_key(other))):
                         row[j].add(name)
                         # File conflicts list both declarations. Data lists only the first.
                         if files:

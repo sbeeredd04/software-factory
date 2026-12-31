@@ -20,7 +20,9 @@ parked run needs the numbered steps below.
 
 ## 1. Report
 
-One short message, in this order:
+If the goal is waiting, lead with the cause, who can act and the next check. Use the
+specific `wait` when available. Say whether the director needs to do anything.
+Otherwise lead with the outcome. Keep the report to one short message.
 
 - What is different now for the people who use it and how to see it, in one to three lines.
 - "Pull request open: <link>" and its CI state (`passing`, `pending`, `failing`) from `gh pr checks <number>`. Say merged

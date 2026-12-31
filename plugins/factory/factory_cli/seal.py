@@ -28,9 +28,7 @@ def _require_committed(ctx: Context, record: dict, session: str) -> None:
     imports and git ignores is such work too (ignored.py)."""
     left = loose(ctx)
     if left:
-        raise FactoryError("uncommitted", f"the verified change is not all in the commits of {record['branch']}; uncommitted: "
-                           f"{', '.join(left[:5])}. Commit it there, then factory seal {record['ticket']} again. A file that "
-                           "is no part of the change must be out of the tree, or ignored by git, when verify runs")
+        raise FactoryError("uncommitted", ending.pending(left))
     ignored.refuse(ctx, record, session)
 
 

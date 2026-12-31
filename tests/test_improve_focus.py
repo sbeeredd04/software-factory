@@ -41,6 +41,27 @@ def test_ticket_filter_runs_before_ranking_and_example_selection(monkeypatch):
     assert improve.report(None, brief=True) == overall
 
 
+def test_focused_brief_surfaces_an_open_comparison_before_the_cutoff(monkeypatch):
+    failure = _verdict("fail", *((name, "fail") for name in ("a", "b", "c", "d", "fixed")))
+    retest = _verdict("fail", ("fixed", "pass"), ("a", "fail"), ("b", "fail"), ("c", "fail"))
+    passed = _verdict("pass", ("a", "pass"), ("d", "pass"), ("fixed", "pass"))
+    passed["detail"]["evidence"][0]["command"] = "different command"
+    records = [{"ticket": name, "history": [failure, retest]} for name in ("alpha", "beta")]
+    records.append({"ticket": "good", "history": [passed]})
+    monkeypatch.setattr(improve.runs, "list_runs", lambda _: records)
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    for brief in (False, True):
+        overall = improve.report(None, brief=brief)
+        assert [row["check"] for row in overall["recommendations"]] == ["a", "b", "c"]
+    result = improve.report(None, brief=True, ticket="alpha")
+    assert result["read_only"] and result["repeated_check_count"] == 5
+    leads = result["recommendations"]
+    assert [row["check"] for row in leads] == ["d", "a", "b"]
+    assert leads[0]["evidence"]["comparison"] == "good"
+    assert leads[0]["evidence"]["examples"] == ["alpha", "beta"]
+    assert leads[1]["evidence"]["comparison"] is None
+
+
 def test_focus_always_has_another_example(monkeypatch):
     failure = _verdict("fail", ("lint", "fail"))
     records = [{"ticket": ticket, "history": [failure]} for ticket in ("alpha", "beta", "zulu")]

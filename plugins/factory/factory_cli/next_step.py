@@ -80,9 +80,11 @@ def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
         return ["finish the change, commit it", verify]
     from factory_cli import seal
 
-    if not _covered(ctx, record, here):
-        return ["commit any pending edits"] * (here and bool(seal.loose(ctx))) + [verify]
-    return ["commit the verified change"] * (here and bool(seal.loose(ctx))) + [ending.command(ctx, record, session)]
+    steps = []
+    if here and seal.loose(ctx):
+        steps.append(f"{ending.COMMIT} ({ending.PRESERVE})")
+    steps.append(ending.command(ctx, record, session) if _covered(ctx, record, here) else verify)
+    return steps
 
 
 def step(ctx: Context, record: dict, session: str | None = None, me: str | None = None) -> str:

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 
 from factory_cli import claims, focus, next as scheduler, progress, project, runs, setup, tickets
@@ -316,7 +318,98 @@ def _view(ctx: Context, ticket: str | None, session: str | None) -> dict:
     return result
 
 
+def _local_file(root: Path, name: str) -> str:
+    """Inspect metadata only. A link in any position is not a local example."""
+    path = root
+    try:
+        for part in name.split("/"):
+            path = path / part
+            mode = path.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                return "unverified"
+    except FileNotFoundError:
+        return "missing"
+    except OSError:
+        return "unverified"
+    return "local_only" if stat.S_ISREG(mode) else "unverified"
+
+
+def _index_states(root: Path, paths: set[str]) -> dict[str, str]:
+    """An addition can remain staged after the sender removes the working copy."""
+    # Exclude descendants even if a requested name was a directory in the index.
+    specs = [spec for name in sorted(paths) for spec in (f":(literal){name}", f":(exclude,literal){name}/")]
+    index = subprocess.run(["git", "-c", "core.fsmonitor=false", "--no-literal-pathspecs", "ls-files", "--stage", "-z",
+                            "--", *specs], cwd=root, capture_output=True, env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+    if index.returncode:
+        return dict.fromkeys(paths, "unverified")
+    states = {}
+    for row in index.stdout.split(b"\0"):
+        if not row:
+            continue
+        meta, path = row.split(b"\t", 1)
+        name = os.fsdecode(path)
+        if name in paths:
+            mode, _, stage = meta.split()
+            regular = stage == b"0" and mode in (b"100644", b"100755")
+            states[name] = "local_only" if regular else "unverified"
+    return states
+
+
+def _file_states(root: Path, head: str, paths: set[str]) -> dict[str, str]:
+    tree = subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", "ls-tree", "-z", head, "--", *sorted(paths)],
+                          cwd=root, capture_output=True, env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+    if tree.returncode:
+        return {}
+    states = {}
+    for row in tree.stdout.split(b"\0"):
+        if not row:
+            continue
+        meta, path = row.split(b"\t", 1)
+        name = os.fsdecode(path)
+        if name in paths:
+            regular = meta.startswith((b"100644 blob ", b"100755 blob "))
+            states[name] = "available" if regular else "unverified"
+    for name in paths - states.keys():
+        states[name] = _local_file(root, name)
+    absent = {name for name, state in states.items() if state == "missing"}
+    if absent:
+        states.update(_index_states(root, absent))
+    return states
+
+
+def _check_files(ctx: Context, names: list[str]) -> dict:
+    """Check only explicit promises. No ticket lookup, content inspection or brief export."""
+    groups = defaultdict(set)
+    for name in names:
+        parts = name.split("/")
+        if name.isprintable() and "\\" not in name and all(p.casefold() not in {"", ".", "..", ".git"} for p in parts):
+            # Naming a directory with a descendant can make ls-tree list unrelated siblings.
+            groups[len(parts)].add(name)
+    head = None
+    states = {}
+    try:
+        if not {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"} & os.environ.keys():
+            head = _head(ctx)
+        if head:
+            for paths in groups.values():
+                states.update(_file_states(ctx.project, head, paths))
+    except OSError:
+        pass  # Unchecked names stay unverified when Git cannot run.
+    files = [{"index": i, "state": states.get(name, "unverified")} for i, name in enumerate(names, 1)]
+    advice = {
+        "local_only": "Check the index before committing. Keep private material local and name a reviewed replacement.",
+        "missing": "Check the current name and obligation. Correct the reference or report the gap.",
+        "unverified": "Confirm the checkout and use a literal project-relative path to a regular file.",
+    }
+    return {"revision": head, "files": files, "scope": "File presence at HEAD only. Replay the current obligation separately.",
+            "next": {row["state"]: advice[row["state"]] for row in files if row["state"] in advice}}
+
+
 def _command(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.check_file:
+        if args.ticket is not None or args.session is not None or args.revise:
+            raise FactoryError("file_check_only", "Use assignment --check-file PATH on its own. Repeat the flag for more files.")
+        return _check_files(ctx, args.check_file)
     ticket = tickets.validate_id(args.ticket) if args.ticket is not None else None
     if args.revise and not args.record:
         raise _bad()
@@ -333,6 +426,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--session", metavar="S")
     parser.add_argument("--revise", action="store_true", help="acknowledge changed scope or commitments on --record")
     action = parser.add_mutually_exclusive_group()
+    action.add_argument("--check-file", metavar="PATH", action="append",
+                        help="check a promised file at HEAD by argument number, repeatable, without a ticket or session")
     action.add_argument("--record", action="store_true", help="store a shareable brief from JSON on stdin locally")
     action.add_argument("--export", action="store_true", help="print only the current shareable brief")
     parser.set_defaults(func=_command)

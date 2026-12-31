@@ -192,3 +192,23 @@ def test_no_new_pr_if_scope_changes_during_the_push(gate, monkeypatch):
     assert error.value.code == "unbound_verdict"
     remote._push.assert_called_once()
     remote._gh.assert_not_called()
+
+
+@pytest.mark.parametrize("checks,reason", [
+    (None, "check_unverified"), ([], "check_missing"), ([{"bucket": "pending"}], "ci_pending"),
+    ([{"bucket": "pending", "state": "QUEUED"}], "ci_queued"),
+    ([{"bucket": "pending", "state": "IN_PROGRESS"}], "ci_running"),
+    ([{"bucket": "skipping"}], "check_unverified"),
+])
+def test_land_preserves_why_a_required_check_is_not_green(gate, checks, reason):
+    remote._checks.return_value = checks
+    result = gate()
+    assert result["check"] == "pending" and result["wait"]["reason"] == reason
+    assert remote.runs.log_event.call_args.args[-1]["wait_reason"] == reason
+    remote._merge.assert_not_called()
+
+
+def test_unreadable_review_never_asks_for_approval(gate):
+    pr_tend.view.return_value.update(reviewDecision="REVIEW_REQUIRED", headRefOid="stale")
+    assert gate()["wait"]["reason"] == "review_unverified"
+    remote._merge.assert_not_called()

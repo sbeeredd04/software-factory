@@ -14,13 +14,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
+import os
 import re
+import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from factory_cli import binding, runs
+from factory_cli import binding, claims, runs
 from factory_cli.context import parse_frontmatter
-from factory_cli.common import Context, FactoryError, read_json, shown, write_json
+from factory_cli.common import Context, FactoryError, atomic_write, is_text, read_json, shown, write_json
 
 LOCK_NAME = "examples.lock"
 EXAMPLES = "examples"
@@ -90,6 +94,10 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _bytecode(path: Path) -> bool:
+    return "__pycache__" in path.parts or path.suffix == ".pyc"
+
+
 def hash_examples(base: Path) -> dict[str, str]:
     """Map every file under base/examples/ to its sha256, keyed relative to base.
 
@@ -101,7 +109,7 @@ def hash_examples(base: Path) -> dict[str, str]:
     return {
         path.relative_to(base).as_posix(): _sha256(path)
         for path in sorted(examples.rglob("*"))
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+        if path.is_file() and not _bytecode(path)
     }
 
 
@@ -216,6 +224,10 @@ def freezable(ctx: Context, ticket: str) -> dict[str, str]:
     if not (base / EXAMPLES).is_dir():
         raise FactoryError("not_found", f"ticket {ticket} has no {EXAMPLES}/ directory")
     files = hash_examples(base)
+    pending = _pending(runs.load(ctx, ticket) or {})
+    if pending and (files != pending or (base / EXAMPLES).is_symlink()
+                    or any(p.is_symlink() for p in (base / EXAMPLES).iterdir())):
+        raise FactoryError("draft_changed", "Restore the original submitted files before freezing the draft.")
     _check_cases(ticket, files)
     _check_refreeze(ctx, ticket)
     return files
@@ -281,6 +293,130 @@ def frozen_ticket_for(ctx: Context, path: str | Path) -> str | None:
     return None
 
 
+def _pending(record: dict) -> dict | None:
+    """Only the first submission is bound here. After freeze the existing lock and undo rules own it."""
+    for entry in reversed(record.get("history", [])):
+        if entry["event"] in (binding.FROZEN, binding.UNFROZEN):
+            break
+        if entry["event"] == "drafted":
+            return entry["detail"]["files"]
+    return None
+
+
+def require_no_draft(ctx: Context, ticket: str) -> None:
+    """Unfrozen examples are inputs to freeze, never evidence for verify."""
+    if lock_path(ctx, ticket).is_file():
+        return
+    folder = ticket_dir(ctx, ticket) / EXAMPLES
+    if (_pending(runs.load(ctx, ticket) or {}) or folder.is_symlink()
+            or any(is_example(path) and not _bytecode(path) for path in folder.rglob("*"))):
+        raise FactoryError("unfrozen_examples", f"Inspect the draft for {ticket} and freeze it before verification. "
+                           "No draft was run or credited.")
+
+
+def _draft_input(ticket: str) -> dict[str, str]:
+    """One complete set, read before taking the run lock. Nothing is executed."""
+    def files(pairs):
+        result = {}
+        seen = set()
+        for name, text in pairs:
+            case = re.fullmatch(r"(accept|reject)-[A-Za-z0-9][A-Za-z0-9_.-]*\.[A-Za-z0-9]+", name)
+            if ((name != NO_REJECT and not case) or len(name) > 180 or ".." in name
+                    or name.casefold() in seen or name.endswith(".pyc")):
+                raise FactoryError("invalid_draft", "Use distinct, flat accept-* and reject-* filenames or NO_REJECT.md.")
+            if not isinstance(text, str) or not text.strip() or "\x00" in text or not is_text(text):
+                raise FactoryError("invalid_draft", "Each draft file needs nonempty UTF-8 text.")
+            seen.add(name.casefold())
+            result[name] = text
+        return result
+
+    try:
+        raw = b"" if sys.stdin is None or sys.stdin.isatty() else sys.stdin.buffer.read(65537)
+        if len(raw) > 65536:
+            raise ValueError
+        batch = json.loads(raw.decode("utf-8"), object_pairs_hook=files)
+        if not isinstance(batch, dict):
+            raise ValueError
+    except (ValueError, RecursionError) as exc:
+        raise FactoryError("invalid_draft", "Supply one JSON object of filenames to text on stdin, up to 64 KiB.") from exc
+    _check_cases(ticket, batch)
+    return batch
+
+
+def _draft_target(ctx: Context, ticket: str) -> Path:
+    folder = ticket_dir(ctx, ticket)
+    target = folder / EXAMPLES
+    paths = (ctx.state, ctx.state / "cache", runs.runs_dir(ctx), runs.record_path(ctx, ticket),
+             runs.lock_path(ctx, ticket), claims.write_lock_path(runs.runs_dir(ctx), ticket),
+             folder.parent, folder, folder / TICKET_FILE, folder / LOCK_NAME, target)
+    if any(path.is_symlink() for path in paths):
+        raise FactoryError("corrupt_state", "A draft needs ordinary ticket and run paths without symbolic links.")
+    if not (folder / TICKET_FILE).is_file():
+        raise FactoryError("ticket_missing", "Restore the original ticket before submitting a draft.")
+    if target.exists() or (folder / LOCK_NAME).exists():
+        raise FactoryError("existing_examples", "Preserve the existing examples. Inspect the draft or verify its lock.")
+    return target
+
+
+def _first_draft(run: dict) -> bool:
+    """Allow scope clarification before the first plan request, never a return from build."""
+    history = run.get("history", [])
+    if (run.get("plan_request") or run.get("approved_plan")
+            or any(e["event"] in (binding.FROZEN, binding.UNFROZEN, "verdict") for e in history)):
+        return False
+    moves = [(e["phase"], runs._detail(e)) for e in history if e["event"] == "advanced"]
+    if run.get("tier") != "high":
+        return run["phase"] == "build" and [(p, d.get("note")) for p, d in moves] == [
+            ("plan", "lane fast"), ("build", "lane fast")]
+    if run["phase"] != "plan" or not moves or moves[0][0] != "plan" or moves[0][1].get("note") != "lane high":
+        return False
+    # Resuming clears the live request, so also check the history of the scope.
+    return all(phase in ("plan", "parked", "ground")
+               and not ("requested_plan" in detail or "approved_plan" in detail or "budget" in detail)
+               and (phase != "ground" or detail.get("answer"))
+               for phase, detail in moves)
+
+
+def _cmd_draft(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import fair_base, freeze_check, unmerged
+
+    ticket = validate_id(args.ticket)
+    files = _draft_input(ticket)
+    target = _draft_target(ctx, ticket)
+    with runs._open_record(ctx, ticket) as run:
+        runs._check_session(ctx, ticket, args.session, live=True)
+        claim = claims.read_lock(runs.runs_dir(ctx), ticket)
+        if not claim or claim.get("worktree") != str(ctx.project.resolve()) or run.get("ticket") != ticket:
+            raise FactoryError("wrong_checkout", "Use the checkout holding this ticket's live claim.")
+        require_lock(ctx, run)
+        if not _first_draft(run):
+            raise FactoryError("not_fresh", "Submit the first examples on a fresh fast build or high plan before requesting approval.")
+        unmerged.require_ticket(ctx, ticket)
+        # An interrupted write leaves at most a private cache directory, never half a ticket.
+        cache = ctx.state / "cache"
+        cache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="draft-", dir=cache) as stage:
+            for name, text in files.items():
+                atomic_write(Path(stage) / name, text)
+            if fair_base.pending(ctx) is not None:
+                raise FactoryError("baseline_changed", "Resolve the interrupted base comparison before drafting.")
+            freeze_check._baseline(ctx, ticket)
+            _draft_target(ctx, ticket)
+            runs._check_session(ctx, ticket, args.session, live=True)
+            # Record the expected bytes before publishing. A lost reply or an interrupted
+            # rename permits restoring the same set, never a different submission.
+            hashes = {f"{EXAMPLES}/{name}": _sha256(Path(stage) / name) for name in files}
+            pending = _pending(run)
+            if pending is not None and pending != hashes:
+                raise FactoryError("draft_changed", "Restore the same draft that this run already accepted.")
+            if pending is None:
+                runs._event(run, "drafted", {"files": hashes})
+                runs._save(ctx, run)
+            runs._check_session(ctx, ticket, args.session, live=True)
+            os.rename(stage, target)
+    return {"ticket": ticket, "files": sorted(files), "frozen": False}
+
+
 def _cmd_verify_lock(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     return verify(ctx, args.ticket)
 
@@ -290,12 +426,16 @@ def _cmd_ticket_show(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add verify-lock and ticket show; freeze_check.py adds freeze."""
-    ticket_p = sub.add_parser("ticket", help="read a ticket's frontmatter")
+    """Add verify-lock and the ticket commands; freeze_check.py adds freeze."""
+    ticket_p = sub.add_parser("ticket", help="inspect a ticket or submit its first examples")
     ticket_sub = ticket_p.add_subparsers(dest="ticket_command", required=True)
     show_p = ticket_sub.add_parser("show", help="print a ticket's kind, after and frozen state")
     show_p.add_argument("ticket")
     show_p.set_defaults(func=_cmd_ticket_show)
+    draft = ticket_sub.add_parser("draft", help="stage first examples on a fresh fast build or high plan from a JSON filename-to-text map on stdin")
+    draft.add_argument("ticket")
+    draft.add_argument("--session", required=True)
+    draft.set_defaults(func=_cmd_draft)
     verify_p = sub.add_parser("verify-lock", help="check a ticket's examples against examples.lock")
     verify_p.add_argument("ticket")
     verify_p.set_defaults(func=_cmd_verify_lock)

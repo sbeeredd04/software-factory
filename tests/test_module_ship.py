@@ -294,7 +294,7 @@ def test_module_check_passes_with_core(tmp_path: Path):
 
 def test_plugin_json_declares_core_dependency():
     doc = json.loads((SHIP / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.3", ["factory"])
+    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.4", ["factory"])
 
 
 def test_skill_lint_passes():
@@ -309,3 +309,45 @@ def test_eval_cases_have_prompt_and_graders(case: str):
     folder = SHIP / "evals" / case
     graders = sorted((folder / "graders").glob("*.md"))
     assert (folder / "prompt.md").is_file() and graders
+
+
+@pytest.mark.parametrize(("bucket", "state", "cause", "next_step"), [
+    ("pending", "IN_PROGRESS", "running", "Recheck"),
+    ("pending", "QUEUED", "queued", "Recheck"),
+    ("pending", "PENDING", "pending", "Recheck"),
+    ("fail", "FAILURE", "failed", "Inspect"),
+    ("cancel", "CANCELLED", "cancelled", "Inspect"),
+    ("unrecognized", "UNKNOWN", "unknown", "Gather"),
+])
+def test_check_reports_observed_cause_and_one_action(bucket, state, cause, next_step):
+    checks = [{"name": "build", "state": state, "bucket": bucket}]
+    proc = run_script(stdin=json.dumps(seeded(("checks",), checks)))
+    result = json.loads(proc.stdout)
+    assert (proc.returncode, result["verdict"]) == (0, "hold")
+    blocker, = result["blocking"]
+    assert blocker["id"] == "ci_checks"
+    assert cause in blocker["detail"] and "build" in blocker["detail"]
+    assert blocker["fix"].startswith(next_step)
+    if bucket == "pending":
+        assert "fix" not in blocker["fix"].lower()
+
+
+def test_pending_ci_cannot_hide_failed_check_or_review_request():
+    bundle = seeded(("pr", "reviewDecision"), "REVIEW_REQUIRED")
+    bundle["checks"] = [{"name": "qa", "bucket": "pending", "state": "QUEUED"},
+                        {"name": "test", "bucket": "fail", "state": "FAILURE"}]
+    ci, review = report.evaluate(bundle)["blocking"]
+    assert ci["detail"].startswith("failed") and "queued" in ci["detail"]
+    assert ci["fix"].startswith("Inspect")
+    assert "reviewer" in review["fix"].lower() and "changes" not in review["fix"].lower()
+
+
+def test_unreadable_evidence_is_not_a_conflict_or_review_demand():
+    bundle = seeded(("pr", "reviewDecision"), None)
+    bundle["pr"]["mergeable"] = "UNKNOWN"
+    bundle["checks"] = [None, {}, {"bucket": ["pending"]}]
+    ci, merge, review = report.evaluate(bundle)["blocking"]
+    assert ci["fix"].startswith("Gather")
+    assert "rebase" not in merge["fix"].lower()
+    assert "reviewer" not in review["fix"].lower()
+    assert "required review" not in review["fix"].lower()

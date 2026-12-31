@@ -5,13 +5,12 @@ two plausible designs with different consequences. For a simple settled edit,
 use the existing example or test. Keep the reasoning in the current ticket,
 plan or test. No separate design document or extra approval is needed.
 
-## Fast example
+## First example
 
-Only in the fast lane, when the ask names a behaviour, use the
-[fast example](../skills/loop/references/examples.md) before changing code.
-For a consequential choice, first work through the case below. Intake and
-planning use their own examples. Keep existing locks intact. A retry starts
-from the previous evidence.
+For a named change on a fresh fast build or high plan, use the
+[first example](../skills/loop/references/examples.md) before changing code.
+For a consequential choice, first work through the case below. Keep existing
+locks intact. A retry starts from the previous evidence.
 
 ## Find the case that changes the choice
 

@@ -8,6 +8,7 @@ fault is `{code, path, message, repair}`, `repair: true` meaning `factory repair
 | Code | Meaning | Repairable |
 | --- | --- | --- |
 | `missing_file` | a required file or folder is missing | yes |
+| `blocked_directory` | an entry occupies a required folder. Repair leaves the project unchanged until the owner resolves it | no |
 | `version_mismatch` | `installed.json` core version differs from the plugin | yes |
 | `edited_render` | `intent/INTENT.md` differs from its `log.jsonl` render | yes |
 | `settings_drift` | a rule or an entry that setup added is gone from `.claude/settings.json` | yes |

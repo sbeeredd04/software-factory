@@ -370,6 +370,8 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str, session:
     from factory_cli import assume, ending  # they import this module
 
     ticket = record["ticket"]
+    if current == "build" and target == "verify":
+        tickets.require_no_draft(ctx, ticket)  # same run lock as the first submission
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")

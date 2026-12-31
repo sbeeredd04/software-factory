@@ -320,6 +320,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     else:
         record = runs.log_event(ctx, ticket, session, assume.VERIFYING, None)
 
+    if tickets.lock_path(ctx, ticket).is_file():
+        locked = _lock_item(ctx, ticket)  # read the current lock after the transition excludes undo
     evidence: list[dict] = []
     if recovered is not None:
         evidence.append(_item("base-revert", "", "skipped", fair_base.told(recovered)))
@@ -335,8 +337,10 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         selected = feature_select.select(features.load(ctx) or {}, paths)
         inputs = binding.snapshot(paths, original_checks, selected)
         change_tests = _own_tests(base)
-        with lanes.mirrored(ctx, [ticket]):
-            examples = _frozen_examples(ctx, base, example_timeout)
+        examples = []
+        if locked is None:
+            with lanes.mirrored(ctx, [ticket]):
+                examples = _frozen_examples(ctx, base, example_timeout)
         evidence.extend(examples)
         test_commands = verify_scope.commands(ctx, "test", original_checks)
         ran_example = any(
@@ -349,12 +353,17 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         head_runs: dict[str, dict] = {}
         evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
         unproven = _needs_discrimination(evidence)
+        missing = None
         if unproven and not same_behaviour:
-            evidence.append(proof.absent(ctx.project, base.sha, _lay_there(base)))
+            lay = _lay_there(base)
+            missing = proof.absent(ctx.project, base.sha, lay)
+            evidence.append(missing)
         if whole_suite:
             evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs, test_commands))
         else:
             evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs, test_commands))
+        if missing and missing["result"] == "fail" and not change_tests:
+            proof.explain_script(ctx.project, missing, paths, lay, evidence)
         if unproven and same_behaviour:
             evidence.append(proof.unchanged(base, evidence, project_timeout))
         lint = verify_scope.commands(ctx, "lint", original_checks)
@@ -403,6 +412,7 @@ def _lock_item(ctx: Context, ticket: str) -> dict | None:
     except FactoryError as exc:
         if exc.code != "no_lock":
             raise
+        tickets.require_no_draft(ctx, ticket)
         return _item("verify-lock", command, "skipped", "no examples.lock")
     mismatches = ", ".join(f"{found.get('path')} {found.get('reason')}" for found in lock.get("mismatches", []))
     return None if lock["ok"] else _item("verify-lock", command, "fail", mismatches or "mismatch")

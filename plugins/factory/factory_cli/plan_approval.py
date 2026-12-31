@@ -9,7 +9,7 @@ import secrets
 import stat
 from pathlib import Path
 
-from factory_cli import intent, tickets
+from factory_cli import binding, intent, tickets
 from factory_cli.common import Context, FactoryError
 
 
@@ -49,6 +49,10 @@ def _scope(ctx: Context, record: dict, plan: str, protected: list[str] | None = 
 def request(ctx: Context, record: dict, plan: str) -> dict:
     if record["tier"] != "high" or record["phase"] not in ("plan", "build") or not plan.strip():
         raise FactoryError("invalid_plan_approval", "--plan needs a named high-tier plan or build decision")
+    if any(e["event"] == "drafted" for e in record.get("history", [])):
+        if not binding.judged_by(record):
+            raise FactoryError("unfrozen_examples", "Freeze the submitted examples before requesting plan approval.")
+        tickets.require_lock(ctx, record)
     plan = plan.strip()
     return {"id": secrets.token_hex(16), "plan": plan, "scope": _scope(ctx, record, plan)}
 

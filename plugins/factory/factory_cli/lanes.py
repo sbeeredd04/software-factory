@@ -70,13 +70,13 @@ def mirrored(ctx: Context, ticket_ids: Iterable[str]) -> Iterator[None]:
                 folder.rmdir()
 
 
-def landed_at(record: dict | None) -> str | None:
-    """The merge commit named by the run's latest `landed` event (land.py), or None."""
-    for entry in reversed((record or {}).get("history") or []):
-        detail = entry.get("detail")
-        if entry.get("event") == "landed" and isinstance(detail, dict):
-            return detail.get("merge")
-    return None
+def landing_receipt(record: dict | None) -> dict:
+    """The latest landed event for the current pass, if one has been recorded."""
+    history = (record or {}).get("history") or []
+    for entry in reversed(history[runs._last_pass(history) + 1:]):
+        if entry.get("event") == "landed":
+            return runs._detail(entry)
+    return {}
 
 
 def _in_history(project: Path, sha: str) -> bool:
@@ -95,6 +95,14 @@ def split_landed(ctx: Context, active: list[str]) -> tuple[list[str], list[str]]
     inside: list[str] = []
     later: list[str] = []
     for ticket in active:
-        sha = landed_at(runs.load(ctx, ticket))
-        (later if sha and not _in_history(ctx.project, sha) else inside).append(ticket)
+        receipt = landing_receipt(runs.load(ctx, ticket))
+        merge = receipt.get("merge")
+        if not merge or _in_history(ctx.project, merge):
+            inside.append(ticket)
+            continue
+        # A local receipt can name a containing tip observed well after this checkout was cut.
+        head = receipt.get("lane_head")
+        contained = (receipt.get("already") and receipt.get("external") and not receipt.get("pr")
+                     and head and _in_history(ctx.project, head))
+        (inside if contained else later).append(ticket)
     return inside, later

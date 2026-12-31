@@ -43,13 +43,16 @@ def test_map_names_real_sources_and_focused_checks():
 
 
 def test_new_code_and_skill_directories_need_explicit_owners():
-    owners = {name for entry in repository_map().values() for name in entry["files"]}
+    graph = repository_map()
+    owners = {name for entry in graph.values() for name in entry["files"]}
     sources = {path.parent for path in REPO.glob("plugins/*/skills/*/SKILL.md")}
     for pattern in ("plugins/*/factory_cli/**/*.py", "plugins/*/bin/*", "plugins/*/agents/*.md",
                     "plugins/*/hooks/*.json", "plugins/*/factory-module.json", "plugins/*/.claude-plugin/plugin.json",
                     "scripts/*.py", "scripts/*.sh"):
         sources.update(path for path in REPO.glob(pattern) if path.is_file())
     assert {str(path.relative_to(REPO)) for path in sources} - owners == set()
+    references = [str(path.relative_to(REPO)) for path in REPO.glob("plugins/*/references/**/*") if path.is_file()]
+    assert not feature_select.select(graph, references)["unmatched"]
 
 
 def test_progress_reaches_the_assignment_and_its_status_view():
@@ -65,3 +68,15 @@ def test_feature_selection_reaches_verification_and_landing():
     assert {"features", "verify", "land", "review", "ship"} <= set(result["reasons"])
     assert result["reasons"]["review"]["via"] == "verify"
     assert "design" not in result["reasons"]
+
+
+def test_app_check_and_shared_inputs_reach_their_consumers():
+    graph = repository_map()
+    for source, consumer in (
+        ("references/app-check.md", "verify"),
+        ("factory_cli/fuel.py", "queue"),
+        ("factory_cli/authority.py", "pull-requests"),
+        ("factory_cli/findings.py", "verify"),
+    ):
+        reached = feature_select.select(graph, ["plugins/factory/" + source])
+        assert consumer in reached["selected"], source

@@ -181,6 +181,7 @@ def test_land_refuses_an_uncommitted_or_empty_lane(cli, project: Path):
     finish(cli, lane, "t1", {"value.txt": "new\n"}, commit=False)
     code, data = land(cli, lane, "t1")
     assert code == 1 and data["error"]["code"] == "lane_dirty"
+    assert all(part in data["error"]["message"] for part in ("value.txt", "only authorized", "Preserve unrelated"))
     (lane / "value.txt").unlink()
     code, data = land(cli, lane, "t1")
     assert code == 1 and data["error"]["code"] == "nothing_to_land"
@@ -216,6 +217,8 @@ def test_a_changed_backlog_file_does_not_block_land(cli, project: Path):
     finish(cli, lane2, "t2", {"two.txt": "two\n"})
     code, data = land(cli, lane2, "t2")
     assert code == 1 and data["error"]["code"] == "integration_dirty", data
+    assert "Preserve unrelated edits" in data["error"]["message"]
+    assert (project / "stray.txt").read_text(encoding="utf-8") == "x\n"
 
 
 def test_only_ticket_files_directly_in_the_queue_folder_are_exempt(cli, project: Path):

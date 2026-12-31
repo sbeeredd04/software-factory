@@ -11,7 +11,9 @@ evidence link when available. Keep the full inventory for a requested audit.
 
 For “what can I work on now?” start with `factory status --work --session <session>`.
 Keep a named goal with `--ticket <goal>`. Explain the goal, selected prerequisite, claim,
-checkout, last recorded check, blockers and next step. Stop there when that answers the request.
+checkout, last recorded check, blockers and next step. For a pull request use the recorded
+`wait` or `attention` on its run. Keep the agent's next check separate from any
+pending merge authority. Say when the evidence needs refreshing. Stop there when that answers the request.
 Read a named assignment privately for its actual scope. Keep the original request out of a
 shared update. Reconcile jobs and evidence before resuming. A selection grants no permission.
 

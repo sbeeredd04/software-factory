@@ -47,7 +47,51 @@ sstack feature affected --file src/summary.py
 
 The preview lists the new IDs without writing the map. The last command should reach both entries through `day`. Each row needs an `id` and `title`. Optional text fields are `status`, `lane` and `ticket`. Lists of strings are `files`, `reads`, `writes` and `tests`. The default status is `pending`. Record a verified or shipped status only when there is evidence. Inspect every test command before importing it because later verification may run it. Never treat an imported command as permission to execute it.
 
-One invalid entry or duplicate ID rejects the entire batch. Resolve an existing ID with `sstack feature update`. Use `sstack feature show` to inspect the whole map in one read. Keep the reviewed inventory with the project if it is useful. The CLI owns the resulting map.
+One invalid entry or duplicate ID rejects the entire batch. Resolve an existing ID with `sstack feature update`. Use `sstack feature show` to inspect the whole map in one read. For a subset, `sstack feature show search download` fetches both IDs from one snapshot. Unknown IDs reject the request. Keep the reviewed inventory with the project if it is useful. The CLI owns the resulting map.
+
+## When the check you expected is missing
+
+Run `sstack feature affected --file src/rates.py`. Follow `reasons` from the
+changed file to the feature that writes the value and then to its reader.
+Seeing the file under a different task can hide a missing link. Check the
+contract and run the reader's command directly if that link is uncertain.
+
+If pricing owns the file, use `sstack feature update pricing --file src/rates.py`
+with the intended file list. Preview again and compare `sstack feature parallel`.
+Hold competing edits to that file. A separate label change can still proceed.
+A read without a writer may come from an external supplier.
+
+## Preview a verification skill for one feature
+
+After a demonstration, keep the [replay steps](../plugins/factory/references/app-check.md)
+in the project and link them from the feature. For the [print example](../tests/fixtures/app_check/docs/verification/print.md),
+the command is `sstack feature check-guide print` in a project with a `print` entry.
+Review the returned `skill_md` as a draft `SKILL.md`. The preview includes the
+requested ID and check counts. Commands, paths from the inventory and procedure
+contents stay local. A direct link to `docs/verification/print.md` appears when
+the entry lists it. Review the name and permissions before sharing or installing.
+The preview writes nothing. Test the replay on a known success and a known
+failure before relying on it.
+
+### How do I find the check if I only know the changed file?
+
+In the [timetable example](paper/research/folio/README.md), the developer
+changed an export and a separate count. Preview the combined impact once.
+
+```sh
+sstack feature affected --file board.py --file totals.py
+sstack feature show strip
+```
+
+The first result traces `strip` back to `board` through `board.rows`.
+It also lists `strip` under `skipped`. That entry has no automatic command.
+The second result lists the project procedure in `docs/verification/strip.md`.
+Check its scope and replay it on disposable data if authorized.
+
+Here the stored day should change from `Fri` to `5`. The rider should
+still see `Fri`. The broken display exited successfully. Compare the
+text the rider sees on both the current export and an older file.
+If you only saw the local preview, leave the station display unverified.
 
 ## Choose how much to record
 
@@ -102,6 +146,54 @@ a test that interrupted two different jobs missed a bug in a deliberately altere
 Two interrupted tiles in the same job exposed it. When you review a retry, look at what
 the recipient actually received as well as the application's final status.
 
+### Can a partial change pass verification?
+
+Yes. A [concert venue](paper/research/kiln/README.md) needed both a public
+seat count and a staff receipt. The receipt was correct while the program
+still printed only show names. A frozen receipt example passed.
+
+A performance with twelve seats, three booked and two cancelled should
+show nine open seats. That example caught the missing program without
+deciding how to treat a hold. The saved matinee had ten seats, three
+booked and two on hold. Once the owner confirmed that held seats were
+reserved, the project test could require five open seats for the matinee.
+
+When resuming a job, compare the outputs in the request with what the
+passing checks actually observed. The receipt can be ready while the
+public program still needs a decision.
+
+### What if I inherit a pass?
+
+A local pass lets the next worker use the existing verification for the
+same change. The right next move depends on which promise is still open.
+
+| What you find | What helped in the [handoff study](paper/research/atlas/README.md) |
+| --- | --- |
+| The route repeats a gallery on the second visit. The frozen example repeats it immediately. | Reproduce the return visit, fix the route and keep that case in the suite. |
+| The receipt is correct, but the owner asked for a test against counting cancelled stock. | Try the wrong calculation in a disposable copy. A cancelled quantity of zero can hide the error. Change the test input if the suite still passes. |
+| The behavior and the requested protection already hold. | Keep the existing commit and finish the remaining authorized steps. |
+
+In both repairs the incoming worker reclaimed the ticket on its branch,
+returned to build, committed the correction and verified the changed
+revision once. The existing examples stayed frozen. No one had to restart
+the ticket or ask the owner to repeat the assignment.
+
+### Did the last pass include the change that broke the merge?
+
+A later pass in `sstack improve --brief --ticket ID` means the check
+ran successfully again. If the failure happened during integration, look
+at which revision passed. In `sstack run show ID`, the failed integration
+records its tip. The later verification identifies the head it tested.
+A passing branch may still be missing the other change. A skipped
+regression can help explain why.
+
+For example, a new cover can push a booklet onto a second sheet. In the
+[print shop study](paper/research/bindery/README.md) one passing branch
+still printed without covers. Its successor brought in the current work
+and fixed the count once for two formats. Another branch already included
+both changes. Its successor left the count alone. Both checked rush labels
+separately because the materials test never measured them.
+
 ## What can I work on now?
 
 > $sstack Show me which ticket is active, who holds it and what needs checking next. Inspect only.
@@ -109,6 +201,31 @@ the recipient actually received as well as the application's final status.
 Run `sstack status --work` to find open runs. It keeps the original request and review text out of
 the summary. The output still includes local IDs, session labels and checkout locations. Review it
 before sharing. An empty handoff list can coexist with active work.
+
+When a pull request is waiting, read **wait** on its run. It names the pull request,
+the last observed cause, who can act and what to check next. Status reads local records.
+Use `sstack pr sync` to refresh the evidence before resuming work.
+
+For example, a running verification job needs time on GitHub. A required review needs
+a reviewer. If the expected `factory/verify` job is missing, the agent should check
+workflow registration. A different passing job cannot satisfy that requirement.
+
+After a result arrives, **attention** describes what changed and who can act. Treat
+**merge_authority_pending** separately. For example, the agent can investigate a
+failed test while the director still controls the merge. Once the check passes,
+ask for a director decision only if the current run still needs it. A failed
+refresh leaves the evidence unconfirmed. A previous passing result cannot settle it.
+
+**Does a pending review block this edit?** Look for the decision the
+next check depends on. In the [festival example](paper/research/aisle/README.md)
+both desks had a voucher report under review. One already knew whether
+vouchers reserved seats. Its worker could finish the standby report.
+The other needed the manager's ruling before touching code or tests.
+
+The project view can suggest a different ticket when a review goes green.
+Use the named ticket for scope. If an owner decision determines whether
+work may proceed, check the active entries in `sstack intent show` privately.
+A pending suggestion or a passing check cannot grant permission.
 
 For a known goal, use the actual session label and ticket ID.
 
@@ -229,6 +346,44 @@ editing. The commands above do not claim it. If the result has arrived, compare
 its contents against the requested outcome. The provider can exit successfully
 with the wrong car number.
 
+### Which bug should the agent fix first?
+
+Four reports show the wrong race time. An urgent message also blames
+the timing feed. What would break if the agent changed the shared clock?
+
+For one runner, 189 seconds have passed since the gun. They started
+45 seconds late and incurred a six-second penalty. Their result is 150.
+Check what the timing client was promised for that same runner.
+
+| Agreement | Scoreboard | Feed | Announcer | Where to fix the time |
+| --- | ---: | ---: | ---: | --- |
+| Send the official result | 150 | 150 | 189 | Shared reading |
+| Send seconds since the gun | 150 | 189 | 189 | Caller that builds results |
+
+In [Split Desk](paper/research/splits/README.md), the feature map named
+the scoreboard and missed the feed client. Both workers checked the
+client in their examples. The journal also dropped leading zeros from
+bib numbers. Neither timing fix could restore those digits, so each
+worker fixed the journal separately. The printer redesign could wait.
+
+### Why did the agent keep going?
+
+The local Stop hook can request another turn when something in the checkout
+changes. In a [workshop trial](paper/research/workshop/README.md) a lobby
+display changed while the developer waited for a supplier. The agent checked
+once for a result and went back to waiting. It left the display alone.
+
+If the agent starts fixing the display, ask which acceptance check would
+still fail if the display stayed as it was. A concrete dependency or a new
+regression can justify the detour. Otherwise keep the observation in the
+backlog and return to the open change.
+
+For an interrupted job, `sstack run show ID` gives the local history. Match
+the job to the requested effect in its authorized result channel before
+repeating it. In [two loan desks](paper/research/workshop/receipts.md)
+the inventory check passed in both. Only one desk could yet confirm the
+reservation. Both developers could fix the returns calculation immediately.
+
 **Before handing off a test**, check which inputs another developer will have.
 One new test passed locally and failed in a fresh checkout because the job result
 was ignored by Git. `git check-ignore -v incoming/report.json` explains that exclusion.
@@ -312,6 +467,16 @@ Check `healthy` and `faults` in doctor. The assignment shows the
 available brief and local work. A missing local run is expected in a new clone. For frozen examples,
 `sstack verify-lock preview-order` checks file hashes. Inspect `ok` and `mismatches`. It does not run the tests.
 
+## Git shows my merge, but the worker stopped
+
+Check the run phase and claim before acting. If the run is still in
+`integrate`, retry `sstack land ID --session S` with the valid claim.
+When the integration branch already contains the verified head, sstack
+can finish without a second merge. A receipt written later can name
+a newer tip. Your branch still checks changes it inherited.
+If the run is already in `report`, finish the report, advance to
+`done` and release the claim.
+
 ## My change passed. Why did the local merge stop?
 
 Suppose a preview uses a sorting helper from another worker's branch. That helper passed last
@@ -330,8 +495,15 @@ inherited call in the preview also works. The original worker keeps credit for t
    Verify the ticket again and follow its next step. If the change needs a decision, park it and continue
    unrelated authorized work. Retrying the unchanged merge cannot resolve the same violation.
 
-This check covers staged additions in a local merge. It leaves project command checks, permissions
-and the recording of a completed merge under their existing rules. See the [paired examples](paper/research/crossing/README.md).
+A **command** can also fail only when two changes meet. For example, two discounts each
+respect a minimum price on their own. Together they make a ticket too cheap. On a new local
+merge, sstack reruns the proven command. If the proposal fails and the integration tip passes,
+the tip stays put. Follow `next_step` in the worker's checkout. Bring in the current integration
+branch, reproduce with the named command, repair the behavior and verify again. An
+`inconclusive` result alone allows landing and leaves the behavior unconfirmed.
+
+Permissions and completed merge receipts keep their existing rules. See the
+[line checks](paper/research/crossing/README.md) and [combined behavior](paper/research/tandem/README.md).
 
 ## What goes into Git
 
@@ -357,6 +529,30 @@ before the next commit.
 main worktree holds live tickets, intent, configuration and runs. Check `git worktree list --porcelain`
 and the `path` in `sstack feature show`. Check `git status --short` in both folders. A branch can still
 hold an older copy. The recovery journal stays with its checkout. See [state resolution](ARCHITECTURE.md#ad-4-one-writer-of-project-state) for exceptions.
+
+**A colleague has staged work on my branch.** Git shows which paths changed.
+The approval tells you which contents can ship. Inspect the staged changes
+with `git diff --cached` and the unstaged changes with `git diff`. A file
+can have a different edit in each. Preserve both layers of a colleague's work.
+
+In the [shop example](paper/research/rivets/README.md), only the code and
+its test were approved. One worker committed just those paths with
+`git commit --only -- bins.py test_app.py`. That commits the working
+contents and replaces the staged entries for both files. Even if the files
+on disk match the approval, a colleague's staged version can be lost.
+Use this route only when both paths are yours to commit, including their
+staged versions.
+
+In a [second example](paper/research/rivets/README.md#what-if-the-draft-is-in-the-same-file)
+a colleague had staged a draft of `bins.py` itself. The desk was on another
+branch. The assigned release branch was available at the approved base.
+The worker opened a linked checkout there, claimed the ticket, checked
+the approved pair and committed only those files. It verified and sealed
+that commit there. The original branch, staged draft and files stayed intact.
+
+A linked worktree shares branch references. If the release branch is already
+in use, coordinate with its owner. Forcing it into two folders lets a commit
+in one move the other folder's branch.
 
 **Fresh clone.** Inspect `sstack assignment` for shared briefs even before setup. Restore the matching
 [host installation](../INSTALL.md) and missing runtime folders. Recheck the revision, jobs and permissions.

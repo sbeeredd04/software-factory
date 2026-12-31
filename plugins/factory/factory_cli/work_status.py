@@ -4,8 +4,8 @@ from __future__ import annotations
 from collections import Counter
 import os
 
-from factory_cli import assignment, claims, focus, next as scheduler, progress, project, runs, setup, setup_commit, tickets, unmerged
-from factory_cli.common import Context, FactoryError
+from factory_cli import assignment, assume, claims, focus, next as scheduler, next_step, pr_tend, progress, project, runs, setup, setup_commit, tickets, unmerged
+from factory_cli.common import Context, FactoryError, read_json
 
 
 def _last_verdict(record: dict) -> dict | None:
@@ -93,8 +93,12 @@ def _action(view: dict) -> str:
         return "Review the Git or setup blocker separately before starting. Confirm permission for any setup commit."
     ticket = view["selection"]["ticket"]
     if not ticket:
-        if any(r["question_pending"] for r in view["runs"]):
-            return "Wait for a decision. Inspect the parked question privately with sstack run show ID."
+        for row in view["runs"]:
+            if row["question_pending"]:
+                return f"Wait for a decision from the director on {row['ticket']}. Inspect it privately with sstack run show {row['ticket']}."
+        waits = [r["wait"] for r in view["runs"] if r.get("wait")]
+        if waits:
+            return min(waits, key=lambda w: w["owner"] == "github")["next"]
         return "Check the selection reason and any pending question. No work selected."
     row = next((r for r in view["runs"] if r["ticket"] == ticket), None)
     if row is None:
@@ -133,14 +137,28 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
                  else {"ticket": None, "reason": "Check project setup."})
     head = assignment._head(ctx)
     identity = None if not claims.host() and project.unattended(ctx) else session
-    active = []
+    active, snapshot = [], None
     for record in runs.list_runs(ctx):
         if goal:
             if record["ticket"] not in scope and record["ticket"] != goal:
                 continue
         elif record["phase"] in ("done", "closed"):
             continue
-        active.append(_row(ctx, record, identity, head))
+        row = _row(ctx, record, identity, head)
+        if record["phase"] == "integrate" and pr_tend.pr_of(record) and not assume.unheld(record):
+            try:
+                if snapshot is None:
+                    path = ctx.state.joinpath(*pr_tend.STORE)
+                    snapshot = read_json(path) if path.is_file() else {}
+                pending = next_step.waits(ctx, record)
+                info = pr_tend.recorded_wait(record, snapshot, authority_pending=pending)
+                if info:
+                    row["attention" if info["reason"].startswith("pr_") else "wait"] = info
+                    if pending and info["reason"] != "pr_merged":
+                        row["merge_authority_pending"] = True
+            except (FactoryError, OSError, AttributeError, TypeError):
+                row["wait"] = pr_tend.wait_info(pr_tend.pr_of(record), "unknown")
+        active.append(row)
     valid, invalid = assignment._inventory(ctx)
     view = {"goal": goal, "focus": target, "runtime": runtime, "faults": faults,
             "branch": unmerged.checked_out(ctx) or None, "revision": head,
@@ -153,4 +171,8 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
                       "Read tickets/ID/ticket.md under state_root privately for the original request."}
     view["blocker"] = _blocker(ctx, selection["ticket"], active)
     view["action"] = _action(view)
+    for row in active:
+        if row["ticket"] == selection["ticket"] and not view["blocker"]:
+            if info := row.get("attention") or row.get("wait"):
+                view["action"] = info["next"] + " " + view["action"]
     return view

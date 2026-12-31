@@ -52,7 +52,8 @@ def observe(project, ticket, criterion, files, cli=None):
 
     try:
         run = read("run", "show", ticket)
-        if not criterion.strip() or run["ticket"] != ticket:
+        criterion_key = progress._key({"criterion": criterion}, "criterion")
+        if not criterion_key or run["ticket"] != ticket:
             return None
         home = _set_up_above(project) or above(project)[-1]
         ctx = Context(project=home, plugin_root=ROOT/"plugins/factory", home=state_home(home))
@@ -64,13 +65,13 @@ def observe(project, ticket, criterion, files, cli=None):
         relevant = {
             digest([n["outcome"], n["evidence"], n["change"]])
             for n in notes
-            if n["criterion"].strip().casefold() == criterion.strip().casefold()
+            if progress._key(n, "criterion") == criterion_key
             and n["outcome"] in ("observed", "refuted")
         }
         if read("run", "show", ticket) != run:
             return None
         return dict(ticket=ticket, session=run["claim"]["session"],
-                    scope=digest([project.as_posix(), criterion, sorted(files),
+                    scope=digest([project.as_posix(), criterion_key, sorted(files),
                                   run["base_sha"], run["branch"]]),
                     content=content, history=run["history"], notes=sorted(relevant))
     except (FactoryError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

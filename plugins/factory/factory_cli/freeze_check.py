@@ -194,8 +194,11 @@ def fails_today(ctx: Context, ticket: str) -> dict[str, str]:
                           "a temporary folder is the place", "") if wrote and not why else (why, today)
     wrong = [f"{path.name} {why}" for path, (why, _today) in seen.items() if why]
     if wrong:
+        recovery = "Correct it and freeze again"
+        if tickets._pending(runs.load(ctx, ticket) or {}):
+            recovery = "Keep the submitted files. If they need correction, park this ticket and start fresh authorized intake."
         raise FactoryError("unusable_example", "nothing is frozen, because a frozen example cannot be edited and verify would never pass: "
-                           + "; ".join(wrong) + ". Correct it and freeze again")
+                           + "; ".join(wrong) + ". " + recovery)
     return {path.relative_to(base).as_posix(): today for path, (_why, today) in seen.items() if today}
 
 
@@ -211,7 +214,12 @@ def _committed(ctx: Context, record: dict) -> list[str]:
 def _undo(ctx: Context, ticket: str) -> dict:
     """Take the lock off while the run has changed no code: there is nothing yet that an example could be bent to fit.
     The run is asked, not the checkout: another branch or a stash hides the code, and a file nobody committed is no change."""
-    lock, record = tickets.lock_path(ctx, ticket), runs.load(ctx, ticket)
+    with runs._open_record(ctx, ticket) if runs.load(ctx, ticket) else nullcontext() as record:
+        return _remove_lock(ctx, ticket, record)
+
+
+def _remove_lock(ctx: Context, ticket: str, record: dict | None) -> dict:
+    lock = tickets.lock_path(ctx, ticket)
     if not lock.is_file():
         raise FactoryError("no_lock", f"ticket {ticket} is not frozen, so its examples can be edited")
     written = _committed(ctx, record) if record else []
@@ -221,7 +229,9 @@ def _undo(ctx: Context, ticket: str) -> dict:
     if record and (judged or runs.answered_since_raise(record) or record.get("phase") not in ("ground", "intake", "plan", "build")):
         raise FactoryError("already_frozen", f"the examples of {ticket} stay as they were approved or verified")
     if record:
-        runs.note(ctx, ticket, binding.UNFROZEN, {"files": read_json(lock).get("files"), "lock": None})
+        tickets.require_lock(ctx, record)
+        runs._event(record, binding.UNFROZEN, {"files": read_json(lock).get("files"), "lock": None})
+        runs._save(ctx, record)
     lock.unlink()
     return {"ticket": ticket, "frozen": False}
 
