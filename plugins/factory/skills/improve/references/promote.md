@@ -26,8 +26,9 @@ Ask separately about trials and publication. Keep their scopes distinct.
 ## Apply
 
 Write every text yourself in one line, with no quotes, backticks or `$`.
-Use `--supersedes` only for active lessons the approved change resolves. Omit the flag
-when the evidence consists solely of ticket IDs.
+Before any edits, check `factory intent show`. Use `--supersedes` only for active
+lessons without `adaptation` that the approved change resolves. Omit the flag
+if none qualify. For a protected lesson, follow “Withdraw a lesson” separately.
 
 ### principle
 
@@ -97,8 +98,18 @@ when the developer declines or when approval is uncertain.
 After explicit consent, supply the same JSON to `factory improve --approve <digest>
 --session <session>`. A stale proposal needs a new preview and decision. Confirm
 the returned lesson ID. On later comparable work, check whether the old problem
-returned and whether unrelated tasks paid extra cost. If the advice stops helping,
-offer to withdraw it. Confirm the text and `adaptation.digest` in `factory intent show`.
-Use the exact rollback command with the current session after consent. A branch switch
-can change the lesson ID. The digest identifies the approval across that switch.
-A separately reviewed software change is required to change installed code.
+returned and whether unrelated tasks paid extra cost.
+
+### Withdraw a lesson
+
+Use `factory improve --review` to preview each withdrawal separately. Check
+`resurfaces` for older advice that would become eligible. All active lessons
+remain in the project intent even when they fall outside the next brief.
+Show the exact text, evidence, effect on future work and any need to renew
+high-risk approvals. Ask for one decision on that change.
+Recheck the preview before acting. If its effect changed, renew consent.
+
+Only with explicit, attended approval, run `factory improve --revoke <digest>
+--session <session>`. Use the approval digest because branch changes can renumber
+lesson IDs. Confirm the effect with `factory improve --review`. The history stays
+in the intent log. Installed code requires a separately reviewed software change.

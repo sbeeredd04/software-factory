@@ -248,7 +248,7 @@ def _guidance(ctx: Context) -> dict:
         from factory_cli import improvement_proposal
 
         if advice := improvement_proposal.lessons(active, "workflow"):
-            result["workflow_advice"] = advice[-3:]
+            result["workflow_advice"] = advice[-improvement_proposal.WORKFLOW_LIMIT:]
     return result
 
 

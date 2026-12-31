@@ -236,9 +236,11 @@ def _command(args: argparse.Namespace, ctx: Context) -> dict:
         if not args.brief:
             raise FactoryError("usage", "improve --ticket requires --brief")
         tickets.validate_id(args.ticket)
-    if args.propose or args.approve is not None or args.revoke is not None:
+    if args.review or args.propose or args.approve is not None or args.revoke is not None:
         from factory_cli import improvement_proposal
 
+        if args.review:
+            return improvement_proposal.review(ctx)
         return improvement_proposal.command(args, ctx)
     if args.trial:
         from factory_cli import improvement_trial
@@ -260,6 +262,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     mode.add_argument("--trial", action="store_true", help="evaluate the JSON comparison supplied on standard input")
     parser.add_argument("--ticket", metavar="ID", help="with --brief, only show repeated checks this ticket failed")
     parser.add_argument("--check", metavar="LABEL", help="with --brief, focus on this exact check")
+    mode.add_argument("--review", action="store_true", help="inspect active advice and preview each withdrawal")
     mode.add_argument("--propose", action="store_true", help="preview an advisory project lesson from JSON on stdin")
     mode.add_argument("--approve", action=Once, metavar="DIGEST", help="record the reviewed lesson from the same JSON")
     mode.add_argument("--revoke", action=Once, metavar="DIGEST", help="withdraw a project lesson")

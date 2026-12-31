@@ -127,6 +127,17 @@ monitors arbitrary edits.
 
 ### Review a project lesson
 
+You can ask for a review directly. During a task the agent can also start
+a read-only assessment on its own. Look for repeated overhead even on successful
+work. The verifier supplies a lead for some recurring failures. The agent decides
+whether a process step deserves investigation. There is no separate daemon.
+
+`sstack improve --review` lists active approvals. Each row shows what would
+happen if just that lesson were withdrawn. An older instruction may return
+at the next start or on a matching investigation. A lesson outside those
+short lists still appears in the active intent. Review again after each change.
+The comparison and withdrawal are separate decisions.
+
 A repeat across tickets can return one `improvement` suggestion with two failures
 and a comparable success. Follow [the lesson review](../plugins/factory/skills/improve/references/promote.md#project-lessons).
 A preview is read-only. Consent can save a project lesson to the existing intent log.

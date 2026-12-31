@@ -55,8 +55,7 @@ It grants no authority. The current request and binding rules still govern the w
      behavior inspect `factory feature evidence <id>` and the relevant owners. Resolve
      a missing check in scope or report the gap. Leave unrelated gaps for follow-up.
    - A repeated failure may include `improvement`. Compare the named examples and
-     successful case if it helps this fix. Keep the ticket moving. At handoff, offer
-     `factory:improve` once for a shared cause that merits a trial.
+     successful case if it helps this fix. Keep the ticket moving.
    - On pass with `advisory` review, dispatch all named fresh `factory:reviewer` agents in one
      foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`
      and its part or `since`. Recover missing or stale metadata with `factory run show <id>`.
@@ -74,7 +73,8 @@ It grants no authority. The current request and binding rules still govern the w
    `references/integrate.md`. In a lane, `land` at `done` means merged, `parked` means
    conflict. On merged-tree failure (`build`) run `git merge <integration branch>` in
    the lane, fix, commit and verify again.
-6. **Continue.** For retries, parks, reruns or mismatches follow “A recurring check” in
+6. **Continue.** For retries, parks, reruns, mismatches, `improvement`, repeated costs even
+   on success or a verified replacement for a workaround, follow “Review the workflow” in
    `references/report.md` once before reporting, even after `done`. Use the reported ticket's
    ID, including a prerequisite. For `done` give the change in 1–3 lines then `report.say`
    unchanged. For an open PR or park follow that file's numbered steps.

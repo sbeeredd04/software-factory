@@ -3,20 +3,26 @@
 Keep the assigned outcome first. For side findings follow `continuity.md` and give
 one short reference outside `report.say`. State any missing checks and uncollected jobs.
 
-## A recurring check
+## Review the workflow
 
-For a ticket with retries, a park, a rerun or a mismatch, run
-`factory improve --brief --ticket <id>` once before reporting, including after seal.
-Use the ID of the ticket being reported. If unavailable, continue with the assignment.
+For a retry, park, rerun, mismatch or verify's `improvement`, run
+`factory improve --brief --ticket <id>` once. Require this ticket in `examples`,
+an unresolved case (`unknown` or `still_failing` above zero) and a passing
+`comparison`. Compare the evidence before attributing both failures to one cause.
 
-Mention at most one lead outside `report.say`. Require this ticket in `examples`,
-an unresolved case (`unknown` or `still_failing` above zero) and a passing `comparison`.
-Name the check, both examples, the comparison and `sstack improve` for investigation.
-Skip leads already mentioned in this assignment. A shared label leaves the cause
-open. This step is read-only. Do not propose fixes or start a retro or trial.
+Also consider successful tickets. Use evidence already at hand. Look for the same
+optional step wasting time or attention on independent tasks, or a confirmed native
+capability duplicating a workaround here. A version bump alone proves neither.
 
-After `done`, return to loop step 6, Continue, to report and resume the assignment. Only an open PR or a
-parked run needs the numbered steps below.
+For one new shared cause or redundant step, run `factory improve --review` yourself.
+Check relevant guidance and what withdrawing it would expose. Invoke `factory:improve`
+with the evidence, review and session for a focused, read-only assessment. Let it propose
+a comparison if warranted. Skip repeats without new evidence. Keep the ticket moving
+if unavailable. Leave trials and changes for separate authorization.
+
+Keep any decision outside `report.say`. For an actionable recurring failure cite the
+check, both examples and comparison once. Resume loop step 6, Continue, after `done`.
+Only an open PR or a parked run needs the numbered steps below.
 
 ## 1. Report
 

@@ -11,6 +11,8 @@ from factory_cli import improve, improvement_trial, intent, project, runs
 from factory_cli.common import Context, FactoryError, given
 
 _SCOPES = ("workflow", "improve")
+WORKFLOW_LIMIT = 3
+_IMPACT = "Saving or withdrawing this lesson changes project intent. Open high-risk plans may need fresh approval."
 
 
 def _digest(data: object) -> str:
@@ -46,6 +48,33 @@ def active(ctx: Context, scope: str) -> list[dict]:
     """Current advisory lessons only. Reading them never reads runs or triggers another report."""
     live, _ = intent.current(intent.read_entries(ctx))
     return lessons(live, scope)
+
+
+def review(ctx: Context) -> dict:
+    """Preview each withdrawal independently, without reading run histories."""
+    live, _ = intent.current(intent.read_entries(ctx))
+    rows, groups = [], {}
+    for entry in live:
+        for scope in _SCOPES:
+            lesson = _lesson(entry, scope)
+            if lesson is None:
+                continue
+            digest = entry["adaptation"]["digest"]
+            row = {**lesson, "scope": scope, "eligible": False, "resurfaces": None,
+                   "rollback": f"sstack improve --revoke {digest}"}
+            rows.append(row)
+            key = lesson["check"] if scope == "improve" else None
+            groups.setdefault(key, []).append(row)
+            break
+    # Begin shares one window. An investigation has one slot per matching check.
+    for key, group in groups.items():
+        limit = WORKFLOW_LIMIT if key is None else 1
+        older = group[-limit - 1] if len(group) > limit else None
+        for row in group[-limit:]:
+            row["eligible"] = True
+            if older:
+                row["resurfaces"] = {k: older[k] for k in ("id", "check", "lesson")}
+    return {"read_only": True, "impact": _IMPACT, "lessons": rows}
 
 
 def _proposal() -> tuple[dict, dict]:
@@ -92,7 +121,7 @@ def _revoke(ctx: Context, entries: list[dict], digest: str) -> dict:
     targets = [entry["id"] for entry in live if any(_lesson(entry, scope) for scope in _SCOPES)
                and entry["adaptation"]["digest"] == digest]
     if len(targets) != 1:
-        raise FactoryError("invalid_proposal", "Choose one active improvement digest from intent show.")
+        raise FactoryError("invalid_proposal", "Choose one active improvement digest from improve --review.")
     target = targets[0]
     result = intent.append(ctx, "note", f"Revoked improvement {digest}.", supersedes=[target],
                            expected_entries=entries, revokes=digest)
@@ -123,7 +152,7 @@ def command(args: argparse.Namespace, ctx: Context) -> dict:
     rollback = f"sstack improve --revoke {digest}"
     if args.propose:
         return {"read_only": True, "digest": digest, "scope": scope, "check": check, "reason": data["reason"],
-                "impact": "Saving or withdrawing this lesson changes project intent. Open high-risk plans may need fresh approval.",
+                "impact": _IMPACT,
                 "change": {"type": "lesson", "source": "developer", "text": text},
                 "evidence": evidence, "trial": review, "rollback": rollback}
     if args.approve != digest or (retry and entries[-1]["id"] != target):

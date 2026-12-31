@@ -10,6 +10,9 @@ number covers the marketplace and every plugin in it.
 
 ## [1.1.0-rc.4] - 2026-12-31
 
+- Trace source lines to declared features, assign checks to data links in batches and identify stale evidence. Projects can opt into recording unambiguous moves after verification.
+- Surface recurring failures and let the agent assess costly steps even after successful work. Preview which older advice would return before withdrawing an approved project lesson. Keep its history across branch switches.
+
 - Identify files that block required state directories. Preserve the entry and stop before a new claim or repair writes anything.
 - Preserve the original run when correcting a rejected example draft. Keep named tests available during repair and compare pasted acceptance criteria consistently.
 - Leave an unrelated staged edit alone when preparing a handoff.

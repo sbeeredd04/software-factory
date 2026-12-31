@@ -95,6 +95,38 @@ def test_improve_scope_can_promote_a_lower_ranked_eligible_check(monkeypatch, bo
     assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "a"
 
 
+def test_review_predicts_which_older_investigation_returns(cli, monkeypatch, body, history):
+    ctx, _ = history
+    intent.append(ctx, "lesson", "[improve/test] Ordinary text.")
+    for scope, text in (("improve", "First."), ("workflow", "Keep this."), ("improve", "Second.")):
+        change = {**body, "scope": scope, "lesson": text}
+        digest = call(monkeypatch, ctx, change)["digest"]
+        call(monkeypatch, ctx, change, approve=digest)
+    before = snapshot(ctx.project)
+    code, data, _ = cli(ctx.project, "improve", "--review", env={"FACTORY_UNATTENDED": "1"})
+    assert code == 0 and data["read_only"] and "high-risk" in data["impact"]
+    assert snapshot(ctx.project) == before
+    first, workflow, current = data["lessons"]
+    assert not first["eligible"] and first["resurfaces"] is None
+    assert workflow["eligible"] and workflow["resurfaces"] is None
+    assert current["eligible"] and current["rollback"] == "sstack improve --revoke " + digest
+    assert current["resurfaces"] == {"id": "I2", "check": "test", "lesson": "First."}
+    assert improve.report(ctx, brief=True)["recommendations"][0]["advice"]["lesson"] == "Second."
+    call(monkeypatch, ctx, None, revoke=digest)
+    assert improve.report(ctx, brief=True)["recommendations"][0]["advice"] == current["resurfaces"]
+    assert [r["id"] for r in proposal.review(ctx)["lessons"]] == ["I2", "I3"]
+
+
+def test_review_never_needs_a_run_or_a_write_mode(cli, history, monkeypatch):
+    ctx, _ = history
+    monkeypatch.setattr(runs, "list_runs", lambda _: pytest.fail("review read run history"))
+    before = snapshot(ctx.project)
+    assert proposal.review(ctx)["lessons"] == []
+    for args in (("--brief",), ("--propose",), ("--revoke", "wrong"), ("--check", "x"), ("--ticket", "x")):
+        assert cli(ctx.project, "improve", "--review", *args)[0] != 0
+    assert snapshot(ctx.project) == before
+
+
 def test_changed_inputs_evidence_or_intent_need_new_review(monkeypatch, body, history):
     ctx, records = history
     digest = call(monkeypatch, ctx, body)["digest"]

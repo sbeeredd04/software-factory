@@ -6,7 +6,9 @@ Local review · 31 December 2026 · [Research paper](paper/README.md) · [Archit
 
 ## 1. What we are building
 
-A developer should be able to make a good decision once and have it improve every relevant change that follows. The developer supplies product knowledge, tradeoffs and judgment. sstack carries that direction through a backlog, keeps the work moving, checks the result and brings back decisions that require the developer.
+You describe what you want. The agent finds the relevant code and decisions, keeps track of what remains, verifies the change and learns from recurring problems. It interrupts you when your judgment or authorization can change the outcome.
+
+A good decision should survive a change of worker or model. The procedure that helped a weaker model reach that decision may outlive its usefulness. sstack should be able to recommend simplifying its own workflow, including how it investigates improvements.
 
 Imagine a developer who knows that a refund must leave an audit trail, that staff see it in three places and that a payment provider can deliver an event twice. That knowledge usually has to be repeated in reviews. With sstack the developer can turn it into a principle, a map of downstream readers and a check for a duplicate event. A replacement worker should find all three, even after a reset. A subsequent change to exports should inherit the same protection. A developer unfamiliar with the system should see the unresolved policy question and a concrete example of what each answer changes.
 
@@ -425,7 +427,11 @@ when waiting on a shared prerequisite leaves nothing to delegate.
 
 ## 5. Improvement policy
 
-Observe repeated failures in independent assignments and inspect a comparable success. Explain the common cause. Freeze a proposed change, its predicted benefit, cost ceiling, protected outcomes and rollback before implementation. Compare the unchanged version, the proposal and credible alternatives on new work. Keep failures and ties. A successful trial earns review. Adopt only with authorization and monitor future releases against the original controls. Restore the prior version if a protected outcome regresses.
+Investigate a repeated failure against a comparable success. Also look for repeated work that adds cost even when the result passes. A confirmed change in a model or host can make an optional step worth retesting. The agent can initiate this assessment during delivery. Keep the assigned outcome first.
+
+Before retiring guidance, check what would take its place. For example, removing a recent workflow lesson may bring an older one back into the next session. Show the consequence before asking for approval. Keep the history of a withdrawn lesson and stop using it as active advice.
+
+Explain the common cause. Freeze a proposed change, its predicted benefit, cost ceiling, protected outcomes and rollback before implementation. Compare the unchanged version, the proposal and credible alternatives on new work. Keep failures and ties. A successful trial earns review. Adopt only with authorization and monitor future releases against the original controls. Restore the prior version if a protected outcome regresses.
 
 Classify a one-off preference locally until a developer confirms otherwise. Record the scope, supporting example and correction that supersedes it. A project rule outranks an inferred preference. Removing a preference must stop its future use. No model training, silent permission changes, automatic publishing or unreviewed updates are part of this release.
 

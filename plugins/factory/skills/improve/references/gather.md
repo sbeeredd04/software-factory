@@ -1,6 +1,6 @@
 # Gather
 
-Start with `factory improve --brief`. Its three leads prioritise unresolved cases,
+Use the supplied brief or run `factory improve --brief`. Its three leads prioritise unresolved cases,
 then recurrence. This ranking measures neither severity nor cost. A retry of
 one ticket counts once. Check the totals before describing coverage.
 
