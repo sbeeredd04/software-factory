@@ -86,3 +86,16 @@ def test_approved_guidance_flows_from_improve_to_the_next_start():
     result = feature_select.select(repository_map(), ["plugins/factory/factory_cli/improvement_proposal.py"])
     assert result["touched"] == ["improve"]
     assert result["reasons"]["start"]["via"] == "improve"
+
+
+def test_named_relationship_checks_follow_the_declared_data_and_existing_reader_tests():
+    from factory_cli import feature_link
+
+    assignments = feature_link.declarations(repository_map())
+    assert all(row["valid"] for row in assignments)
+    assert {("features", "verify", "feature.selection"), ("features", "land", "feature.selection"),
+            ("verify", "land", "run.verdict"), ("verify", "improve", "run.verdict"),
+            ("intent", "improve", "intent.log"), ("improve", "improve", "intent.log"),
+            ("intent", "start", "intent.log"), ("improve", "start", "intent.log")} <= {
+        (row["writer"], row["reader"], row["data"]) for row in assignments
+    }

@@ -221,6 +221,16 @@
       "link_checks": [
         {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py",
+          "data": "intent.log",
+          "writer": "improve"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py",
+          "data": "intent.log",
+          "writer": "intent"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py",
           "data": "run.verdict",
           "writer": "verify"
         }
@@ -237,7 +247,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py"
       ],
       "title": "Compare failed checks and measure a paired trial",
-      "updated": "2026-12-31T14:05:59Z",
+      "updated": "2026-12-31T14:12:31Z",
       "writes": [
         "intent.log"
       ]
@@ -339,6 +349,18 @@
         "tests/test_seal_report_reuse.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree tests/test_git_reads.py tests/test_seal_report_reuse.py",
+          "data": "feature.selection",
+          "writer": "features"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree tests/test_git_reads.py tests/test_seal_report_reuse.py",
+          "data": "run.verdict",
+          "writer": "verify"
+        }
+      ],
       "reads": [
         "run.verdict",
         "review.findings",
@@ -352,7 +374,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_binding.py::test_an_edit_after_verify_is_refused tests/test_land.py::test_a_feature_the_merge_breaks_is_caught_on_the_merged_tree tests/test_git_reads.py tests/test_seal_report_reuse.py"
       ],
       "title": "Bind a pass to the patch and check local integration",
-      "updated": "2026-12-30T17:44:41Z",
+      "updated": "2026-12-31T14:12:31Z",
       "writes": [
         "run.landed"
       ]
@@ -573,6 +595,11 @@
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py",
           "data": "intent.log",
           "writer": "improve"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py",
+          "data": "intent.log",
+          "writer": "intent"
         }
       ],
       "reads": [
@@ -586,7 +613,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py"
       ],
       "title": "Clarify outcomes, compare models and open a lane",
-      "updated": "2026-12-31T14:05:59Z",
+      "updated": "2026-12-31T14:12:31Z",
       "writes": [
         "ticket.text"
       ]

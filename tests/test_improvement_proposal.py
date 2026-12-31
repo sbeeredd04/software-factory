@@ -52,6 +52,7 @@ def test_real_preview_approval_retry_and_rollback(cli, project, tmp_path, body):
     before = snapshot(project)
     code, preview, raw = alias(project, "improve", "--propose", stdin=json.dumps(body))
     assert code == 0 and preview["read_only"] and "private" not in raw and str(project) not in raw
+    assert "high-risk plans may need fresh approval" in preview["impact"]
     assert preview["change"] == {"source": "developer", "type": "lesson", "text": "[workflow/test] " + body["lesson"]}
     assert preview["trial"]["decision"] == "review" and preview["trial"]["gain"] == 75
     assert preview["evidence"]["comparison"] == "baseline" and preview["reason"] == body["reason"]

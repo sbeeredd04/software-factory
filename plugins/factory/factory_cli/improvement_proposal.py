@@ -118,6 +118,7 @@ def command(args: argparse.Namespace, ctx: Context) -> dict:
     rollback = f"sstack improve --revoke {target}"
     if args.propose:
         return {"read_only": True, "digest": digest, "scope": scope, "check": check, "reason": data["reason"],
+                "impact": "Saving or withdrawing this lesson changes project intent. Open high-risk plans may need fresh approval.",
                 "change": {"type": "lesson", "source": "developer", "text": text},
                 "evidence": evidence, "trial": review, "rollback": rollback}
     if args.approve != digest or (retry and entries[-1]["id"] != target):

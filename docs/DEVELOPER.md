@@ -85,6 +85,27 @@ The inventory distinguishes **assigned** from **unassigned**. Inspect `verify` f
 actual failures and skips. `feature evidence` rechecks the latest kernel pass
 against this checkout without rerunning commands. A stale pass needs fresh verification.
 
+### Assign checks to an existing graph
+
+For a reviewed list, send one JSON array to `sstack feature link-many --preview`
+on standard input. Each row must reference an existing reader test verbatim.
+
+```json
+[
+  {
+    "writer": "price",
+    "reader": "receipt",
+    "data": "total",
+    "command": "sh tests/receipt-total.sh"
+  }
+]
+```
+
+Inspect the proposed counts. Omit `--preview` to add the reviewed list. If any
+row conflicts, the entire map stays unchanged. Identical assignments are safe
+to replay. Use the single-link command to change an existing assignment.
+Registration runs no tests. Recheck the next affected patch with `sstack verify`.
+
 ### Keep ownership through file moves
 
 With the commit before the move as `REF`, `sstack feature sync --base REF` previews
@@ -111,7 +132,9 @@ and a comparable success. Follow [the lesson review](../plugins/factory/skills/i
 A preview is read-only. Consent can save a project lesson to the existing intent log.
 Workflow lessons appear on later starts. Investigation lessons can break ranking
 ties in `improve --brief`. The lesson can be revoked. It cannot install a plugin,
-authorize a command or override the current request.
+authorize a command or override the current request. Saving or withdrawing one
+changes the active intent used by high-risk plan approvals. If a plan is already
+under review, consider recording the lesson after that work finishes.
 
 ## When the check you expected is missing
 

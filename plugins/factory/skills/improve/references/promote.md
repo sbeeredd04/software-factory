@@ -87,7 +87,9 @@ future starts. An `improve` lesson can raise a matching investigation among ties
 Treat both as advice. A suggestion cannot grant permissions or lower a check.
 
 Show the exact lesson, location, before and after, evidence, cost, a protected case,
-and how you can undo the change. Ask one question in plain language. For example,
+and how you can undo the change. Check the preview's impact on open plans.
+If a high-risk plan is active, mention the need for fresh approval and offer to
+save the lesson after delivery. Ask one question in plain language. For example,
 “Should I save ‘Check the existing export columns before adding new ones’ in this
 project so the next worker sees it?” Leave the proposal untouched when unattended,
 when the developer declines or when approval is uncertain.

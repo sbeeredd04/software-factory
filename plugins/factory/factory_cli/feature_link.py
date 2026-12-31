@@ -1,11 +1,12 @@
-"""Name an existing reader check for one declared data link. No command execution."""
+"""Assign existing reader checks to declared data links. No command execution."""
 from __future__ import annotations
 
 import argparse
 import json
+from contextlib import ExitStack
 
 from factory_cli import features
-from factory_cli.common import Context, FactoryError, file_lock, now, write_json
+from factory_cli.common import Context, FactoryError, file_lock, given, now, write_json
 
 
 def validate(reader: str, checks: list) -> None:
@@ -44,50 +45,101 @@ def declarations(feats: dict) -> list[dict]:
     return sorted(rows, key=lambda r: (r["writer"], r["reader"], r["data"]))
 
 
-def _command(args: argparse.Namespace, ctx: Context) -> dict:
+def _apply(feats: dict, rows: list[dict], *, remove: bool, replace: bool) -> int:
+    """Validate against the same map, then update only the readers with a changed assignment."""
+    indexed, changed = {}, set()
+    count = 0
+    for number, row in enumerate(rows, 1):
+        writer, reader, data = row["writer"], row["reader"], row["data"]
+        features.validate_id(writer)
+        features.validate_id(reader)
+        if reader not in feats or (not remove and writer not in feats):
+            raise FactoryError("not_found", f"Row {number} needs feature IDs in the map")
+        if reader not in indexed:
+            indexed[reader] = {(c["writer"], c["data"]): c for c in feats[reader].get("link_checks", ())}
+        checks = indexed[reader]
+        key = writer, data
+        if remove:
+            if checks.pop(key, None) is None:
+                continue
+        else:
+            check = {"writer": writer, "data": data, "command": row["command"]}
+            if not data.strip() or not row["command"].strip() or not _valid(feats, reader, **check):
+                raise FactoryError("invalid_feature", f"Row {number} needs a declared data link and an exact reader test")
+            if checks.get(key) == check:
+                continue
+            if key in checks and not replace:
+                raise FactoryError("exists", f"Row {number} would replace an assignment. Use feature link to change it")
+            checks[key] = check
+        changed.add(reader)
+        count += 1
+    timestamp = now()
+    for reader in changed:
+        entry = feats[reader]
+        checks = indexed[reader]
+        if checks:
+            entry["link_checks"] = [checks[key] for key in sorted(checks)]
+        else:
+            entry.pop("link_checks")
+        entry["updated"] = timestamp
+    return count
+
+
+def _edit(ctx: Context, rows: list[dict], *, preview: bool = False, remove: bool = False, replace: bool = False) -> int:
     from factory_cli import intent
 
-    if len(args.data) != 1 or (args.test and len(args.test) != 1):
-        raise FactoryError("usage", "Choose one data name and one reader test or --remove")
-    writer, reader, data = args.writer, args.reader, args.data[0]
-    features.validate_id(writer)
-    features.validate_id(reader)
     path, lock = features.map_path(ctx), features._lock_path(ctx)
     if ctx.lane or any(p.is_symlink() for p in (ctx.state, path, lock.parent, lock, lock.parent / "principles.lock")):
         raise FactoryError("invalid_feature", "Edit links in the checkout owning the map without symlinks")
     if not path.is_file():
         raise FactoryError("not_found", "No feature map. Add a feature first")
-    with file_lock(lock), intent.rule_lock(ctx):
+    with ExitStack() as stack:
+        if not preview:
+            stack.enter_context(file_lock(lock))
+            stack.enter_context(intent.rule_lock(ctx))
         original = path.read_bytes()
         try:
             doc = json.loads(original, object_pairs_hook=features._unique_fields)
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise FactoryError("corrupt_json", "Invalid feature map") from exc
         feats = features.load(ctx)
-        if not feats or reader not in feats or (not args.remove and writer not in feats):
-            raise FactoryError("not_found", "Choose feature IDs in the map")
         if not isinstance(doc, dict) or doc.get("features") != feats or doc.get("schema") != features.SCHEMA:
             raise FactoryError("invalid_feature", "Feature map changed. Retry with the latest map")
-        entry = doc["features"][reader]
-        checks = entry.get("link_checks", [])
-        kept = [c for c in checks if (c["writer"], c["data"]) != (writer, data)]
-        changed = len(kept) != len(checks)
-        if not args.remove:
-            check = {"writer": writer, "data": data, "command": args.test[0]}
-            if not data.strip() or not args.test[0].strip() or not _valid(feats, reader, **check):
-                raise FactoryError("invalid_feature", "Use a declared data link and an exact existing reader test")
-            changed = check not in checks
-            kept.append(check)
-        if changed:
-            if kept:
-                entry["link_checks"] = sorted(kept, key=lambda c: (c["writer"], c["data"]))
-            else:
-                entry.pop("link_checks")
-            entry["updated"] = now()
+        count = _apply(doc["features"], rows, remove=remove, replace=replace)
+        if count and not preview:
             if path.read_bytes() != original:
                 raise FactoryError("invalid_feature", "Feature map changed. Retry with the latest map")
             write_json(path, doc)
-        return {"writer": writer, "reader": reader, "data": data, "changed": changed, "removed": changed and args.remove}
+        return count
+
+
+def _command(args: argparse.Namespace, ctx: Context) -> dict:
+    if len(args.data) != 1 or (args.test and len(args.test) != 1):
+        raise FactoryError("usage", "Choose one data name and one reader test or --remove")
+    link = {"writer": args.writer, "reader": args.reader, "data": args.data[0]}
+    row = link if args.remove else {**link, "command": args.test[0]}
+    changed = bool(_edit(ctx, [row], remove=args.remove, replace=True))
+    return {**link, "changed": changed, "removed": changed and args.remove}
+
+
+def _many(args: argparse.Namespace, ctx: Context) -> dict:
+    try:
+        rows = json.loads(given(), object_pairs_hook=features._unique_fields)
+    except (ValueError, RecursionError) as exc:
+        raise FactoryError("invalid_feature", "Expected a JSON array of link assignments on standard input") from exc
+    if not isinstance(rows, list) or not rows:
+        raise FactoryError("invalid_feature", "Expected at least one link assignment in an array")
+    seen = set()
+    for number, row in enumerate(rows, 1):
+        if not (isinstance(row, dict) and set(row) == {"writer", "reader", "data", "command"}
+                and all(features._valid_field(v) and v.strip() for v in row.values())):
+            raise FactoryError("invalid_feature", f"Row {number} needs exactly writer, reader, data and command strings")
+        key = row["writer"], row["reader"], row["data"]
+        if key in seen:
+            raise FactoryError("invalid_feature", f"Row {number} repeats a link assignment")
+        seen.add(key)
+    added = _edit(ctx, rows, preview=args.preview)
+    return {"preview": args.preview, "total": len(rows), "added": added, "unchanged": len(rows) - added}
 
 
 def register(feature_sub: argparse._SubParsersAction) -> None:
@@ -99,3 +151,6 @@ def register(feature_sub: argparse._SubParsersAction) -> None:
     action.add_argument("--test", action="append", metavar="COMMAND", help="exact command already on the reader")
     action.add_argument("--remove", action="store_true", help="forget this link's check, retaining the test")
     parser.set_defaults(func=_command)
+    many = feature_sub.add_parser("link-many", help="assign a JSON array of existing reader checks from stdin")
+    many.add_argument("--preview", action="store_true", help="validate and count assignments without writing")
+    many.set_defaults(func=_many)
