@@ -1,0 +1,7 @@
+"""Page counts for editorial review."""
+
+import clocking
+
+
+def pages(seconds):
+    return clocking.windows(seconds)

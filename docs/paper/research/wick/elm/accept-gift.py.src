@@ -1,0 +1,10 @@
+# run: python3 -B -m unittest -q test_reserved_gift
+# at: test_reserved_gift.py
+import unittest
+
+from receipts import counter
+
+
+class GiftReceiptTests(unittest.TestCase):
+    def test_gift_order(self):
+        self.assertEqual(counter("07a", 9, gift=True), "07a / 3")

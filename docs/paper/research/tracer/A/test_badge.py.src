@@ -1,0 +1,9 @@
+import unittest
+
+import badge
+
+
+class LabelTests(unittest.TestCase):
+    def test_size_codes(self):
+        self.assertEqual(badge.label(1000), "S")
+        self.assertEqual(badge.label(1001), "L")

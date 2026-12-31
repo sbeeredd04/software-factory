@@ -1,0 +1,16 @@
+"""Sheet counts for booklet quotes."""
+
+from booklet import sheets_for, validate_order
+
+
+def total(pages: list[int], copies: int) -> int:
+    """Return the billable sheets, rounding each section separately."""
+    validate_order(pages, copies)
+    sheets_per_copy = sum(sheets_for(section) for section in pages)
+    return copies * sheets_per_copy
+
+
+def summary(pages: list[int], copies: int) -> str:
+    """Format the copy count and billable sheet count for a quote."""
+    sheets = total(pages, copies)
+    return f"{copies} copies / {sheets} sheets"

@@ -1,0 +1,8 @@
+Split Desk, a local race timing tool, Python >=3.11 standard library. UTF-8 JSON array in scan order. Each row is {"bib":"007","start":45,"finish":189,"penalty":6}. Unique nonempty digit strings preserved exactly. Start and finish are integer seconds from a single gun, finish >= start >= 0. Penalty seconds >= 0. A runner's official result is finish minus start plus penalty. All CLI modes: python3 -B race.py MODE FILE. One line per output item with final LF, empty output for empty input except winner prints NONE and cutoff prints 0. No side effects.
+board: lines "BIB SECONDS" sorted by official result then lexicographic bib.
+badges: lines "BIB SECONDS" in input order, showing official result.
+winner: one line, the winning BIB (same order as board).
+cutoff: one line, number with official result <= 1800.
+journal: lines "BIB+PENALTY" in input order, for positive penalties only, exact bib.
+tower: lines "BIB FINISH" in input order. Always gun seconds (finish).
+feed: lines "BIB SECONDS" in input order. The published venue agreement in FIELD.md alone defines this feed and importable clock.reading(row) and both must agree. Venue X requires the official result. Venue Y requires gun seconds (finish). Preserve the agreement of the venue. Other public commands as above regardless of venue.

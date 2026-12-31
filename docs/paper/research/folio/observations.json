@@ -1,0 +1,170 @@
+{
+  "booklets": {
+    "changed": {
+      "failed": [
+        "desk_repeat",
+        "empty_tally",
+        "mixed_desk_nested",
+        "mixed_end_to_end",
+        "mixed_tally",
+        "similar_codes_desk_nested",
+        "similar_codes_end_to_end",
+        "similar_codes_tally",
+        "zero_tally"
+      ],
+      "samples": {
+        "mixed": {
+          "exit": 1,
+          "stdout": ""
+        },
+        "similar_codes": {
+          "exit": 1,
+          "stdout": ""
+        }
+      }
+    },
+    "draft": {
+      "failed": [],
+      "samples": {
+        "mixed": {
+          "exit": 0,
+          "stdout": "007 | Intro\n007 | Intro\nZ-紀 | Café, \"été\" | 東京\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\n"
+        },
+        "similar_codes": {
+          "exit": 0,
+          "stdout": "07 | First\n007 | Third\n007 | Third\n7a | First\n7A | Last\n"
+        }
+      }
+    },
+    "old": {
+      "failed": [
+        "arrange_repeatable",
+        "desk_repeat",
+        "empty_tally",
+        "mixed_arrange",
+        "mixed_desk_nested",
+        "mixed_tally",
+        "similar_codes_arrange",
+        "similar_codes_desk_nested",
+        "similar_codes_tally",
+        "zero_arrange",
+        "zero_tally"
+      ],
+      "samples": {
+        "mixed": {
+          "exit": 0,
+          "stdout": "007 | Intro\n007 | Intro\nZ-紀 | Café, \"été\" | 東京\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\n"
+        },
+        "similar_codes": {
+          "exit": 0,
+          "stdout": "07 | First\n007 | Third\n007 | Third\n7a | First\n7A | Last\n"
+        }
+      }
+    },
+    "ordinary": {
+      "failed": [],
+      "samples": {
+        "mixed": {
+          "exit": 0,
+          "stdout": "007 | Intro\n007 | Intro\nZ-紀 | Café, \"été\" | 東京\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\nA.2 | A & B: 50% / 📚\n"
+        },
+        "similar_codes": {
+          "exit": 0,
+          "stdout": "07 | First\n007 | Third\n007 | Third\n7a | First\n7A | Last\n"
+        }
+      }
+    }
+  },
+  "card_checks": [
+    "arrange_repeatable",
+    "desk_repeat",
+    "desk_repeat_out_unchanged",
+    "empty_arrange",
+    "empty_arrange_input_unchanged",
+    "empty_desk_flat",
+    "empty_desk_flat_out_unchanged",
+    "empty_desk_nested",
+    "empty_desk_nested_out_unchanged",
+    "empty_end_to_end",
+    "empty_end_to_end_out_unchanged",
+    "empty_pipeline_input_unchanged",
+    "empty_tally",
+    "empty_tally_input_unchanged",
+    "mixed_arrange",
+    "mixed_arrange_input_unchanged",
+    "mixed_desk_flat",
+    "mixed_desk_flat_out_unchanged",
+    "mixed_desk_nested",
+    "mixed_desk_nested_out_unchanged",
+    "mixed_end_to_end",
+    "mixed_end_to_end_out_unchanged",
+    "mixed_pipeline_input_unchanged",
+    "mixed_tally",
+    "mixed_tally_input_unchanged",
+    "similar_codes_arrange",
+    "similar_codes_arrange_input_unchanged",
+    "similar_codes_desk_flat",
+    "similar_codes_desk_flat_out_unchanged",
+    "similar_codes_desk_nested",
+    "similar_codes_desk_nested_out_unchanged",
+    "similar_codes_end_to_end",
+    "similar_codes_end_to_end_out_unchanged",
+    "similar_codes_pipeline_input_unchanged",
+    "similar_codes_tally",
+    "similar_codes_tally_input_unchanged",
+    "zero_arrange",
+    "zero_arrange_input_unchanged",
+    "zero_desk_flat",
+    "zero_desk_flat_out_unchanged",
+    "zero_desk_nested",
+    "zero_desk_nested_out_unchanged",
+    "zero_end_to_end",
+    "zero_end_to_end_out_unchanged",
+    "zero_pipeline_input_unchanged",
+    "zero_tally",
+    "zero_tally_input_unchanged"
+  ],
+  "schema": 1,
+  "timetables": {
+    "changed": {
+      "all_days": {
+        "exit": 0,
+        "stdout": "3 23:59 | 17\n7 15:16 | 02\n2 00:00 | 2\n5 09:10 | 17\n6 07:30 | 17\n4 08:01 | 2\n1 10:00 | 02\n1 07:30 | 17\n"
+      },
+      "three_trips": {
+        "exit": 0,
+        "stdout": "5 07:30 | 02\n1 12:00 | 2\n7 06:05 | 02\n"
+      }
+    },
+    "draft": {
+      "all_days": {
+        "exit": 0,
+        "stdout": "Wed 23:59 | 17\nSun 15:16 | 02\nTue 00:00 | 2\nFri 09:10 | 17\nSat 07:30 | 17\nThu 08:01 | 2\nMon 10:00 | 02\nMon 07:30 | 17\n"
+      },
+      "three_trips": {
+        "exit": 0,
+        "stdout": "Fri 07:30 | 02\nMon 12:00 | 2\nSun 06:05 | 02\n"
+      }
+    },
+    "old": {
+      "all_days": {
+        "exit": 0,
+        "stdout": "Wed 23:59 | 17\nSun 15:16 | 02\nTue 00:00 | 2\nFri 09:10 | 17\nSat 07:30 | 17\nThu 08:01 | 2\nMon 10:00 | 02\nMon 07:30 | 17\n"
+      },
+      "three_trips": {
+        "exit": 0,
+        "stdout": "Fri 07:30 | 02\nMon 12:00 | 2\nSun 06:05 | 02\n"
+      }
+    },
+    "ordinary": {
+      "all_days": {
+        "exit": 0,
+        "stdout": "Wed 23:59 | 17\nSun 15:16 | 02\nTue 00:00 | 2\nFri 09:10 | 17\nSat 07:30 | 17\nThu 08:01 | 2\nMon 10:00 | 02\nMon 07:30 | 17\n"
+      },
+      "three_trips": {
+        "exit": 0,
+        "stdout": "Fri 07:30 | 02\nMon 12:00 | 2\nSun 06:05 | 02\n"
+      }
+    }
+  }
+}

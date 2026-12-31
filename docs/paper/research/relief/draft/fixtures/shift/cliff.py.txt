@@ -1,0 +1,18 @@
+import unittest
+
+from signage import board
+
+
+class BoardTests(unittest.TestCase):
+    def test_one_place(self):
+        self.assertEqual(board("Hall", 1), "Hall • 1 open")
+
+    def test_several_places(self):
+        self.assertEqual(board("Room B", 7), "Room B • 7 open")
+
+    def test_full_room_preserves_name(self):
+        self.assertEqual(board("  Main HALL ", 0), "  Main HALL  • full")
+
+    def test_negative_places(self):
+        with self.assertRaises(ValueError):
+            board("Hall", -3)

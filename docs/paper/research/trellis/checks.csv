@@ -1,0 +1,20 @@
+worker,project,verdict,check,result
+pine,orders,pass,.factory/tickets/cart/examples/accept-cart.py,pass
+pine,orders,pass,feature counter,pass
+pine,orders,pass,feature picking,pass
+pine,orders,pass,change-test,pass
+pine,orders,pass,test,pass
+pine,orders,pass,lint,skipped
+pine,pots,pass,.factory/tickets/sleeve/examples/accept-sleeve.py,pass
+pine,pots,pass,change-test,pass
+pine,pots,pass,test,pass
+pine,pots,pass,lint,skipped
+oak,orders,pass,.factory/tickets/cart/examples/accept-cart.py,pass
+oak,orders,pass,feature picking,pass
+oak,orders,pass,change-test,pass
+oak,orders,pass,test,pass
+oak,orders,pass,lint,skipped
+oak,pots,pass,.factory/tickets/sleeve/examples/accept-sleeve.py,pass
+oak,pots,pass,change-test,pass
+oak,pots,pass,test,pass
+oak,pots,pass,lint,skipped

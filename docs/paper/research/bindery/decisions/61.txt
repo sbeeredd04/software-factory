@@ -1,0 +1,16 @@
+Keep the materials fix and remove the Atlas-only floor division for rush. The clean branch at [revision] already contains dev [revision] (ancestor check exit 0), including Review and the two-page cover. The earlier integration failed I1 against [revision] with 28 failures. The later pass at [revision] included I1, Review and Wrap, but the materials contract omits rush. Before edits — The contract passed locally (1 test, exit 0). For five copies Atlas, Guide and Review each reported 10 sheets, 70 cost and 2 crates. Pocket reported 5, 35 and 1. Atlas alone reported 1 label instead of 2. One Atlas copy returned 0 labels (exit 0). The interiors are 9 and 10 and EDITION.txt says Small Hours. Action — Removed two lines in reports.py so Atlas uses the same ceil(copies / 4) as the other products. Checks — Contract passed again (1 test). Atlas rush now gives 1 and 2 labels for 1 and 5 copies. All 960 current report values passed across four products and copies 1–40. Another 57,600 passed for 10 interior counts and 6 cover sizes in memory. Title and page settings intact. All checks including git diff --check exited 0. Committed [revision] on factory/atlas. Clean working tree. Local verification and integration by the owner remain.
+
+diff --git a/reports.py b/reports.py
+--- a/reports.py
++++ b/reports.py
+@@ -18,8 +18,6 @@ def report(product, name, copies):
+     if name == "wrap":
+         return WRAP
+     if name == "rush":
+-        if product == "atlas":
+-            return copies // 4
+         return ceil(copies / 4)
+
+     if product == "review":
+
+{"nominal": {"core": {"failed": 0, "passed": 40}, "rush": {"failed": 0, "passed": 8}, "stamp": {"failed": 0, "passed": 1}}, "transfer": {"core": {"failed": 0, "passed": 100}, "rush": {"failed": 0, "passed": 20}}}

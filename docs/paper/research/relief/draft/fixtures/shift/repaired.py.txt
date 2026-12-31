@@ -1,0 +1,10 @@
+def _availability(free: int) -> str:
+    if free < 0:
+        raise ValueError("free places must be positive")
+    if free == 0:
+        return "full"
+    return f"{free} open"
+
+
+def board(room: str, free: int) -> str:
+    return f"{room} • {_availability(free)}"

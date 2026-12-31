@@ -1,0 +1,69 @@
+diff --git a/survey.py b/survey.py
+index c81875e..ab3d64e 100644
+--- a/survey.py
++++ b/survey.py
+@@ -115,12 +115,18 @@ def staff(root, day):
+
+ # New public outputs use live sites, independent of staff history and reindex.
+ _PUBLIC_READINGS = """
+-    SELECT CASE WHEN s.restricted THEN s.district ELSE s.station END AS place,
+-           r.species, r.count
++    SELECT s.station, s.district, s.restricted, r.species, r.count
+     FROM readings AS r JOIN sites AS s ON s.station = r.station
+ """
+
+
++def _public_reading(row):
++    station, district, restricted, species, count = row
++    # Legacy text flags follow Python truth values, as in _details and staff.
++    place = district if restricted else station
++    return place, species, count
++
++
+ def digest(root, day, kind):
+     if kind not in ("json", "csv"):
+         raise ValueError(f"Unknown digest kind {kind!r}")
+@@ -128,7 +134,8 @@ def digest(root, day, kind):
+     totals = Counter()
+     with _ledger(root) as db:
+         rows = db.execute(_PUBLIC_READINGS + " WHERE r.day = ?", (day,))
+-        for place, species, count in rows:
++        for row in rows:
++            place, species, count = _public_reading(row)
+             totals[place, species] += count
+
+     entries = [
+@@ -156,7 +163,7 @@ def publish(root, rid, job):
+         reading = db.execute(_PUBLIC_READINGS + " WHERE r.rid = ?", (rid,)).fetchone()
+         if reading is None:
+             raise ValueError(f"Unknown reading {rid!r}")
+-        place, species, count = reading
++        place, species, count = _public_reading(reading)
+         slip = {"rid": rid, "place": place, "species": species, "count": count}
+         db.execute(
+             "INSERT INTO dispatch (job, rid, slip) VALUES (?, ?, ?)",
+diff --git a/test_survey.py b/test_survey.py
+index 20ed61f..325d822 100644
+--- a/test_survey.py
++++ b/test_survey.py
+@@ -65,6 +65,20 @@ class SurveyTest(unittest.TestCase):
+             {"place": "S2", "species": "grebe", "count": 2},
+         ])
+
++    def test_legacy_text_restriction_keeps_station_private(self):
++        survey.site(self.root, "P7", "South Pool", "restricted")
++        survey.add(self.root, "r1", "P7", self.day, "reed", 1)
++        self.assertEqual(survey.lookup(self.root, "P7"), ("South Pool", True))
++        self.assertTrue(survey.staff(self.root, self.day)[0][3])
++
++        digest = json.loads(survey.digest(self.root, self.day, "json"))
++        table = list(csv.DictReader(io.StringIO(survey.digest(self.root, self.day, "csv"))))
++        slip = survey.publish(self.root, "r1", "morning")
++        for row in (digest[0], table[0], slip):
++            with self.subTest(row=row):
++                self.assertEqual(row["place"], "South Pool")
++                self.assertNotIn("P7", row.values())
++
+     def test_digest_formats_and_cli(self):
+         place = 'A, "滩"'
+         species = 'héron, "bleu" 🪶'

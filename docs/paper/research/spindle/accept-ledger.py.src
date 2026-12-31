@@ -1,0 +1,20 @@
+# run: python3 -B -m unittest -q test_reserved_ledger
+# at: test_reserved_ledger.py
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import spools
+import tags
+
+
+class ReservedLedgerTest(unittest.TestCase):
+    def test_new_moss_spool(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            spools.add(path, "007B", "Moss")
+            record = json.loads(path.read_text(encoding="utf-8"))
+            self.assertIs(type(record["shade"]), int)
+            self.assertEqual(record["shade"], 1)
+            self.assertEqual(tags.lines(path), ["007B / Moss"])

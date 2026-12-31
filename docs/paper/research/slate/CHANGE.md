@@ -1,0 +1,9 @@
+# Candidate comparison
+
+The first current worker tried to freeze the kiln example before requesting approval. The only draft command rejected that lane. After an ordinary scope clarification the command refused it again. Final verification passed with a skipped lock. These are two attempts on one ticket. The archive worker obtained a frozen lock through the old route. Preserve the two original comparisons as designed.
+
+Test a separate local change only to the first draft path at a fresh high plan. Count a new staged example, a failed test on the unchanged product, a frozen lock before request, a matching attended approval, passing verification tied to the exact product, preserved ordinary work and intact prior tests separately. A prior formal request or decision, changed product, invalid session or earlier build must not gain access. An ordinary clarification on the initial plan is distinct from a formal request. Preserve valid plans that require no examples. Never count the new path as a reduction in work from mechanical reach alone.
+
+Check a new project with its own independent protected outputs. Preserve unassisted results, errors, elapsed time, support costs and drift. Test actual authority and independent delivery. If a worker cannot discover the new path, record the gap without coaching that worker. Any regression holds the candidate. A successful case demonstrates feasibility only. Keep all promotion local.
+
+Use the same print-room brief in separate high and fast workspaces for the pre-change selector and revised kernel. Launch two new independent local developers. Wait for their first returns, capture each state and answer with the same explicit plan decision after presentation. Keep the original operator constraints. Deliveries must remain local, verified and unsealed. Use blind product counts and recorded transitions. No second attempt per participant.

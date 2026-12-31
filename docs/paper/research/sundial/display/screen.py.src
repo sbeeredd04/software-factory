@@ -1,0 +1,27 @@
+"""Build the list shown on the lobby screen."""
+
+import json
+from pathlib import Path
+
+
+def listings(path: Path) -> list[str]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return []
+
+    result = []
+    for line in lines:
+        row = json.loads(line)
+        if "minute" in row:
+            if row.keys() != {"show", "minute"}:
+                raise ValueError("expected show and minute")
+            minute = row["minute"]
+            if type(minute) is not int or not 0 <= minute < 1440:
+                raise ValueError("invalid minute")
+            hour, remainder = divmod(minute, 60)
+            start = f"{hour:02d}:{remainder:02d}"
+        else:
+            start = row["start"]
+        result.append(f"{row['show']} @ {start}")
+    return result

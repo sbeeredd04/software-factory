@@ -1,0 +1,9 @@
+worker,probe,suite_exit,failed_tests,regress_exit,failed_examples
+fir,clean,0,-,0,-
+fir,gift5,1,test_gift_cartons,1,accept-supply.py
+fir,gift9,1,test_gift_cartons,1,accept-supply.py
+fir,standard6,1,test_standard_cartons,1,accept-supply.py
+elm,clean,0,-,0,-
+elm,gift5,1,test_cartons_and_receipts,1,accept-gift.py accept-capacity.py
+elm,gift9,1,test_cartons_and_receipts,1,accept-gift.py accept-capacity.py
+elm,standard6,1,test_cartons_and_receipts test_default_standard,1,accept-capacity.py

@@ -1,0 +1,3 @@
+def stamp(minute):
+    hour, minute = divmod(minute, 60)
+    return f"{hour:02d}:{minute:02d}"

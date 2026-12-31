@@ -1,0 +1,9 @@
+"""Handling time for the loading schedule."""
+
+import dispatch
+
+
+def minutes(grams):
+    if dispatch.is_small(grams):
+        return 6
+    return dispatch._started_kilograms(grams) * 6

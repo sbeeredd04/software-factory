@@ -1,0 +1,10 @@
+# run: python3 -B -m unittest -q test_reserved_stubs
+# at: test_reserved_stubs.py
+import unittest
+
+from stubs import label
+
+
+class CompactTests(unittest.TestCase):
+    def test_compact_label(self):
+        self.assertEqual(label("A", 2, compact=True), "A/2")

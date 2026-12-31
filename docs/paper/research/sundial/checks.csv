@@ -1,0 +1,14 @@
+phase,ticket,verdict,check,result
+prepare,display,pass,.factory/tickets/display/examples/accept-display.py,pass
+prepare,display,pass,change-test,pass
+prepare,display,pass,test,pass
+prepare,display,pass,lint,skipped
+prepare,stubs,pass,.factory/tickets/stubs/examples/accept-stubs.py,pass
+prepare,stubs,pass,change-test,pass
+prepare,stubs,pass,test,pass
+prepare,stubs,pass,lint,skipped
+switch,emit,pass,.factory/tickets/emit/examples/accept-emit.py,pass
+switch,emit,pass,regress display/examples/accept-display.py,pass
+switch,emit,pass,change-test,pass
+switch,emit,pass,test,pass
+switch,emit,pass,lint,skipped

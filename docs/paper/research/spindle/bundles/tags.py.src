@@ -1,0 +1,13 @@
+"""Format the ledger for the shop's tag printer."""
+
+import json
+from pathlib import Path
+
+
+def lines(path: Path) -> list[str]:
+    tags = []
+    with path.open(encoding="utf-8") as ledger:
+        for line in ledger:
+            record = json.loads(line)
+            tags.append(f"{record['sku']} / {record['shade']}")
+    return tags

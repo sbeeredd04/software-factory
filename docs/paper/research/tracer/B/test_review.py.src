@@ -1,0 +1,12 @@
+import unittest
+
+import review
+
+
+class ReviewTests(unittest.TestCase):
+    def test_empty_chapter(self):
+        self.assertEqual(review.pages(0), 0)
+
+    def test_partial_pages(self):
+        self.assertEqual(review.pages(20), 1)
+        self.assertEqual(review.pages(80), 2)

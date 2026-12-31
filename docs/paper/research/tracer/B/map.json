@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "files": [
+        "clocking.py"
+      ],
+      "id": "clocking",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_clocking"
+      ],
+      "title": "Playback windows"
+    },
+    {
+      "files": [
+        "review.py"
+      ],
+      "id": "review",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_review"
+      ],
+      "title": "Editorial pages"
+    },
+    {
+      "files": [
+        "kiosk.py"
+      ],
+      "id": "kiosk",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_kiosk"
+      ],
+      "title": "Listening kiosk"
+    },
+    {
+      "files": [
+        "indexer.py"
+      ],
+      "id": "indexer",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_indexer"
+      ],
+      "title": "Chapter identifiers"
+    }
+  ],
+  "schema": 1
+}

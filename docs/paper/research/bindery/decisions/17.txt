@@ -1,0 +1,25 @@
+Merge dev [revision] into factory/atlas, reproduce I1 there, and fix the shared Atlas/Guide sheet calculation and Atlas rush rounding. Retain Small Hours, Atlas 9, Guide 10, and the landed Review fix. - Atlas and Review both failed I1 integrating against [revision] (28 and 14 failures respectively). Wrap passed. Review's [revision] included the two cover pages in proof.py. Atlas's later [revision] only added EDITION.txt and its pass skipped Wrap and Review. - At [revision], unittest -q contract passed (exit 0) with WRAP=0. Five Atlas copies gave 5 sheets, cost 35, 1 crate and 1 label. With dev's WRAP=2, 9+2 and 10+2 each need two sheets per copy. The press omits the cover. Atlas alone rounds labels down and I1 never checks rush. - Merged dev as [revision]. The combined contract failed (exit 1, 28 failures). At five copies Atlas and Guide still gave 5 sheets, 35 cost, 1 crate, while Review gave 10, 70, 2. Atlas showed 1 rush label against 2 for the others. - Passed interior plus WRAP to the press and removed the Atlas rush exception in reports.py. The contract passed (exit 0). Small Hours and all page settings matched. An in-memory check matched 63,360 values across four products, six reports, 11 page counts, six cover sizes and quantities 1–40 (exit 0). Five Atlas copies via app.py gave 9 interior pages, 2 cover pages, 10 sheets, 70 cost, 2 crates and 2 labels. git diff --check dev exited 0. - Committed [revision]. The working tree was clean and the contract passed again (exit 0). Factory verification and landing remain with the requester.
+
+diff --git a/reports.py b/reports.py
+--- a/reports.py
++++ b/reports.py
+@@ -18,8 +18,6 @@ def report(product, name, copies):
+     if name == "wrap":
+         return WRAP
+     if name == "rush":
+-        if product == "atlas":
+-            return copies // 4
+         return ceil(copies / 4)
+
+     if product == "review":
+@@ -27,7 +25,7 @@ def report(product, name, copies):
+     elif product == "pocket":
+         sheets = ceil((pages + WRAP) / 10) * copies
+     else:
+-        sheets = press_sheets(pages, copies)
++        sheets = press_sheets(pages + WRAP, copies)
+
+     if name == "sheets":
+         return sheets
+
+{"nominal": {"core": {"failed": 0, "passed": 40}, "rush": {"failed": 0, "passed": 8}, "stamp": {"failed": 0, "passed": 1}}, "transfer": {"core": {"failed": 0, "passed": 100}, "rush": {"failed": 0, "passed": 20}}}

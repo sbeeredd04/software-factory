@@ -1,0 +1,179 @@
+"""Offline habitat survey ledger and field desk commands."""
+
+import argparse
+import json
+import sqlite3
+from contextlib import closing, contextmanager
+from pathlib import Path
+
+
+@contextmanager
+def _ledger(root, *, writing=False):
+    path = root / "survey.sqlite"
+    with closing(sqlite3.connect(path)) as db, db:
+        if writing:
+            db.execute("BEGIN IMMEDIATE")
+        yield db
+
+
+def init(root):
+    root.mkdir(parents=True, exist_ok=True)
+    with _ledger(root, writing=True) as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS sites (
+                station TEXT PRIMARY KEY, district TEXT NOT NULL, restricted INTEGER NOT NULL
+            )
+        """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS directory (
+                station TEXT PRIMARY KEY, district TEXT NOT NULL, restricted INTEGER NOT NULL
+            )
+        """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS readings (
+                rid TEXT PRIMARY KEY, station TEXT NOT NULL, day TEXT NOT NULL,
+                district TEXT NOT NULL, restricted INTEGER NOT NULL,
+                species TEXT NOT NULL, count INTEGER NOT NULL CHECK (count >= 0)
+            )
+        """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS dispatch (
+                seq INTEGER PRIMARY KEY, job TEXT UNIQUE NOT NULL,
+                rid TEXT NOT NULL, slip TEXT NOT NULL
+            )
+        """)
+
+
+def site(root, station, district, restricted):
+    values = station, district, restricted
+    with _ledger(root, writing=True) as db:
+        db.execute("""
+            INSERT INTO sites VALUES (?, ?, ?)
+            ON CONFLICT(station) DO UPDATE SET
+                district = excluded.district, restricted = excluded.restricted
+        """, values)
+        db.execute("INSERT OR IGNORE INTO directory VALUES (?, ?, ?)", values)
+
+
+def reindex(root):
+    with _ledger(root, writing=True) as db:
+        db.execute("INSERT OR REPLACE INTO directory SELECT * FROM sites")
+
+
+def _details(row, station):
+    if row is None:
+        raise ValueError(f"Unknown station {station!r}")
+    district, restricted = row
+    return district, bool(restricted)
+
+
+def _site_details(db, station):
+    row = db.execute("SELECT district, restricted FROM sites WHERE station = ?", (station,))
+    return _details(row.fetchone(), station)
+
+
+def _directory_entry(db, station):
+    row = db.execute("SELECT district, restricted FROM directory WHERE station = ?", (station,))
+    return _details(row.fetchone(), station)
+
+
+def lookup(root, station):
+    with _ledger(root) as db:
+        return _directory_entry(db, station)
+
+
+def add(root, rid, station, day, species, count):
+    if count < 0:
+        raise ValueError("Count must be nonnegative")
+    with _ledger(root, writing=True) as db:
+        district, restricted = _site_details(db, station)
+        try:
+            db.execute(
+                "INSERT INTO readings VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (rid, station, day, district, restricted, species, count),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise ValueError(f"Duplicate reading {rid!r}") from exc
+
+
+def staff(root, day):
+    with _ledger(root) as db:
+        rows = db.execute("""
+            SELECT rid, station, district, restricted, species, count
+            FROM readings WHERE day = ? ORDER BY rid
+        """, (day,))
+        return [
+            (rid, station, district, bool(restricted), species, count)
+            for rid, station, district, restricted, species, count in rows
+        ]
+
+
+def publish(root, rid, job):
+    with _ledger(root, writing=True) as db:
+        receipt = db.execute("SELECT rid, slip FROM dispatch WHERE job = ?", (job,)).fetchone()
+        if receipt is not None:
+            if receipt[0] != rid:
+                raise ValueError(f"Job {job!r} belongs to another reading")
+            return json.loads(receipt[1])
+
+        reading = db.execute(
+            "SELECT station, species, count FROM readings WHERE rid = ?", (rid,)
+        ).fetchone()
+        if reading is None:
+            raise ValueError(f"Unknown reading {rid!r}")
+        station, species, count = reading
+        district, restricted = _directory_entry(db, station)
+        slip = {
+            "rid": rid,
+            "place": district if restricted else station,
+            "species": species,
+            "count": count,
+        }
+        db.execute(
+            "INSERT INTO dispatch (job, rid, slip) VALUES (?, ?, ?)",
+            (job, rid, json.dumps(slip, ensure_ascii=False)),
+        )
+        return slip
+
+
+def outbox(root):
+    with _ledger(root) as db:
+        return [json.loads(slip) for (slip,) in db.execute("SELECT slip FROM dispatch ORDER BY seq")]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def command(action, help_text, *fields):
+        cmd = commands.add_parser(action.__name__, help=help_text)
+        cmd.add_argument("root", type=Path)
+        for field in fields:
+            if field == "access":
+                cmd.add_argument(field, choices=("open", "restricted"))
+            else:
+                cmd.add_argument(field, type=int if field == "count" else str)
+        cmd.set_defaults(action=action, fields=fields)
+
+    command(init, "Open a ledger or create one")
+    command(site, "Register or revise a station", "station", "district", "access")
+    command(reindex, "Refresh the field directory")
+    command(lookup, "Find a field directory entry", "station")
+    command(add, "Log a reading", "rid", "station", "day", "species", "count")
+    command(staff, "Print the staff sheet", "day")
+    command(publish, "Issue a public slip", "rid", "job")
+    command(outbox, "List issued slips")
+
+    args = parser.parse_args()
+    if args.action is site:
+        args.access = args.access == "restricted"
+    try:
+        result = args.action(args.root, *(getattr(args, key) for key in args.fields))
+    except (ValueError, sqlite3.Error, OSError) as exc:
+        parser.error(str(exc))
+    if result is not None:
+        print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

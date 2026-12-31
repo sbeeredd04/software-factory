@@ -1,0 +1,9 @@
+"""Supply counts for the volunteer print shop."""
+
+
+def sheets(cards: int) -> int:
+    return (cards + 7) // 8
+
+
+def labels(cards: int) -> int:
+    return (cards + 5) // 6

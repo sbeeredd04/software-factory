@@ -1,0 +1,20 @@
+# Quarto Bindery
+
+Use `stamp.mark(job, copies)` to print a bundle label. It preserves the
+case of the job code and separates the code and count with a lowercase
+`x` and one space on either side. Pass the keyword argument
+`reverse=True` to put the copy count first.
+
+```python
+import stamp
+
+assert stamp.mark("Q3a", 12) == "Q3a x 12"
+assert stamp.mark("X", 2, reverse=True) == "2 x X"
+```
+
+Job codes contain 1 to 10 ASCII letters or digits. The copy count must be
+an integer from 1 to 999. Invalid input raises `ValueError`, including a
+boolean copy count.
+
+Run `python3 -B -m unittest` here with Python 3.11 or newer. The tool works
+offline and uses only the standard library.

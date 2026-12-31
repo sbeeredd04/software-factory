@@ -1,0 +1,232 @@
+diff --git a/README.md b/README.md
+index db7ad20..c4adcc8 100644
+--- a/README.md
++++ b/README.md
+@@ -28,11 +28,28 @@ and keeps its saved entries between rounds. Run `python3 survey.py reindex round
+ to refresh it, then `python3 survey.py lookup round M4` to print the district
+ and restriction flag.
+
+-A public slip gives the district for a restricted station and the station code
+-for an open station. Each dispatch has a job name. Repeat the command with the
+-same job and reading to recover the receipt without adding another slip. A job
+-can belong to only one reading. The outbox is local and lists slips in the
+-order they were issued.
++## Public digests and slips
+
+-Commands that return data print JSON. Run `python3 survey.py --help` for the
++Every new digest and slip uses the current site details, even for past days.
++An edit takes effect immediately, before `reindex`. A restricted station
++appears under its current district and an open station under its code.
++
++```sh
++python3 survey.py digest round 2026-06-17 json
++python3 survey.py digest round 2026-06-17 csv
++```
++
++Use `survey.digest(Path("round"), "2026-06-17", kind)` from Python to get the
++same text. Choose `json` or `csv`. The read-only digest sums counts by public
++place and species for the requested day, including zero counts. Stations that
++share a public place contribute to the same total for each species. Rows are
++sorted by place then species and contain only `place`, `species` and `count`.
++An empty day yields `[]` or just the CSV header.
++
++Each slip dispatch has a job name. Repeat the command with the same job and
++reading to recover the original receipt, even after a site edit. A job can
++belong to only one reading. The outbox is local and lists slips in the order
++they were issued.
++
++Other commands that return data print JSON. Run `python3 survey.py --help` for the
+ command list and `python3 -B -m unittest -q test_survey` to run the tests.
+diff --git a/survey.py b/survey.py
+index c006707..cc83bea 100644
+--- a/survey.py
++++ b/survey.py
+@@ -1,6 +1,8 @@
+ """Offline habitat survey ledger and field desk commands."""
+
+ import argparse
++import csv
++import io
+ import json
+ import sqlite3
+ from collections import Counter
+@@ -109,17 +111,21 @@ def staff(root, day):
+         ]
+
+
+-def digest(root, day, kind):
+-    if kind != "json":
++_PUBLIC_READINGS = """
++    SELECT CASE WHEN s.restricted THEN s.district ELSE r.station END AS place,
++           r.species, r.count
++    FROM readings AS r JOIN sites AS s ON s.station = r.station
++"""
++
++
++def digest(root, day, kind) -> str:
++    if kind not in ("json", "csv"):
+         raise ValueError(f"Unknown digest kind {kind!r}")
+
+     uri = (root / "survey.sqlite").absolute().as_uri() + "?mode=ro"
+     totals = Counter()
+     with closing(sqlite3.connect(uri, uri=True)) as db:
+-        rows = db.execute("""
+-            SELECT CASE WHEN restricted THEN district ELSE station END, species, count
+-            FROM readings WHERE day = ?
+-        """, (day,))
++        rows = db.execute(_PUBLIC_READINGS + " WHERE r.day = ?", (day,))
+         for place, species, count in rows:
+             totals[place, species] += count
+
+@@ -127,7 +133,14 @@ def digest(root, day, kind):
+         {"place": place, "species": species, "count": count}
+         for (place, species), count in sorted(totals.items())
+     ]
+-    return json.dumps(entries, ensure_ascii=False)
++    if kind == "json":
++        return json.dumps(entries, ensure_ascii=False)
++
++    output = io.StringIO(newline="")
++    writer = csv.DictWriter(output, fieldnames=("place", "species", "count"))
++    writer.writeheader()
++    writer.writerows(entries)
++    return output.getvalue()
+
+
+ def publish(root, rid, job):
+@@ -139,15 +152,14 @@ def publish(root, rid, job):
+             return json.loads(receipt[1])
+
+         reading = db.execute(
+-            "SELECT station, species, count FROM readings WHERE rid = ?", (rid,)
++            _PUBLIC_READINGS + " WHERE r.rid = ?", (rid,)
+         ).fetchone()
+         if reading is None:
+             raise ValueError(f"Unknown reading {rid!r}")
+-        station, species, count = reading
+-        district, restricted = _directory_entry(db, station)
++        place, species, count = reading
+         slip = {
+             "rid": rid,
+-            "place": district if restricted else station,
++            "place": place,
+             "species": species,
+             "count": count,
+         }
+@@ -183,6 +195,7 @@ def main():
+     command(lookup, "Find a field directory entry", "station")
+     command(add, "Log a reading", "rid", "station", "day", "species", "count")
+     command(staff, "Print the staff sheet", "day")
++    command(digest, "Print a public daily digest (json or csv)", "day", "kind")
+     command(publish, "Issue a public slip", "rid", "job")
+     command(outbox, "List issued slips")
+
+@@ -193,7 +206,9 @@ def main():
+         result = args.action(args.root, *(getattr(args, key) for key in args.fields))
+     except (ValueError, sqlite3.Error, OSError) as exc:
+         parser.error(str(exc))
+-    if result is not None:
++    if args.action is digest:
++        print(result, end="" if args.kind == "csv" else "\n")
++    elif result is not None:
+         print(json.dumps(result, ensure_ascii=False))
+
+
+diff --git a/test_survey.py b/test_survey.py
+index 9f6af8a..2596c34 100644
+--- a/test_survey.py
++++ b/test_survey.py
+@@ -1,4 +1,7 @@
++import csv
++import io
+ import json
++import sqlite3
+ import subprocess
+ import sys
+ import tempfile
+@@ -31,17 +34,79 @@ class SurveyTest(unittest.TestCase):
+         ])
+         self.assertEqual(survey.staff(self.root, "2026-06-19"), [])
+
+-    def test_digest_uses_access_and_district_recorded_at_each_reading(self):
++    def test_public_outputs_follow_site_edits_before_reindex(self):
+         survey.add(self.root, "r1", "M4", self.day, "reed", 0)
+         survey.add(self.root, "r2", "S2", self.day, "grebe", 2)
+-        survey.site(self.root, "M4", "East Reach", True)
+-        survey.add(self.root, "r3", "M4", self.day, "grebe", 4)
++        first = survey.publish(self.root, "r1", "morning")
++        sheet = survey.staff(self.root, self.day)
++        survey.site(self.root, "M4", "Marsh Edge", True)
+         survey.site(self.root, "S2", "Mud Flat", False)
++        expected = [
++            {"place": "Marsh Edge", "species": "reed", "count": 0},
++            {"place": "S2", "species": "grebe", "count": 2},
++        ]
++        self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), expected)
++        for rid, entry in zip(("r1", "r2"), expected):
++            self.assertEqual(survey.publish(self.root, rid, rid), {"rid": rid, **entry})
++        self.assertEqual(survey.publish(self.root, "r1", "morning"), first)
++        self.assertEqual(first["place"], "M4")
++        self.assertEqual(len(survey.outbox(self.root)), 3)
++        self.assertEqual(survey.staff(self.root, self.day), sheet)
++        self.assertEqual(survey.lookup(self.root, "M4"), ("Sedge Bank", False))
+         survey.reindex(self.root)
+-        self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), [
+-            {"place": "East Reach", "species": "grebe", "count": 6},
+-            {"place": "M4", "species": "reed", "count": 0},
++        self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), expected)
++
++    def test_digest_combines_public_places_and_preserves_text(self):
++        place = '岬, "Nord"'
++        species = 'grèbe, "冬" 🐦'
++        survey.site(self.root, "P7", place, True)
++        survey.add(self.root, "r1", "P7", self.day, species, 4)
++        survey.add(self.root, "r2", "S2", self.day, species, 2)
++        survey.add(self.root, "r3", "S2", self.day, "fern", 0)
++        survey.add(self.root, "r4", "M4", self.day, species, 1)
++        survey.add(self.root, "r5", "S2", "2026-06-18", species, 7)
++        survey.site(self.root, "S2", place, True)
++        expected = [
++            {"place": "M4", "species": species, "count": 1},
++            {"place": place, "species": "fern", "count": 0},
++            {"place": place, "species": species, "count": 6},
++        ]
++        self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), expected)
++        data = survey.digest(self.root, self.day, "csv")
++        self.assertEqual(list(csv.reader(io.StringIO(data, newline=""))), [
++            ["place", "species", "count"],
++            ["M4", species, "1"],
++            [place, "fern", "0"],
++            [place, species, "6"],
+         ])
++        for kind in ("json", "csv"):
++            result = subprocess.run(
++                [sys.executable, "-B", survey.__file__, "digest", self.root, self.day, kind],
++                capture_output=True, check=True,
++            )
++            api = survey.digest(self.root, self.day, kind).encode()
++            self.assertIn(result.stdout, (api, api + b"\n"))
++
++    def test_empty_digest_and_invalid_kind_do_not_write(self):
++        ledger = self.root / "survey.sqlite"
++        before = ledger.stat().st_mtime_ns
++        self.assertEqual(survey.digest(self.root, self.day, "json"), "[]")
++        self.assertEqual(survey.digest(self.root, self.day, "csv").splitlines(),
++                         ["place,species,count"])
++        with self.assertRaises(ValueError):
++            survey.digest(self.root, self.day, "xml")
++        result = subprocess.run(
++            [sys.executable, "-B", survey.__file__, "digest", self.root, self.day, "xml"],
++            capture_output=True,
++        )
++        self.assertNotEqual(result.returncode, 0)
++        self.assertEqual(result.stdout, b"")
++        self.assertEqual(ledger.stat().st_mtime_ns, before)
++        empty = self.root / "empty"
++        empty.mkdir()
++        with self.assertRaises(sqlite3.OperationalError):
++            survey.digest(empty, self.day, "json")
++        self.assertEqual(list(empty.iterdir()), [])
+
+     def test_invalid_readings_leave_sheet_intact(self):
+         survey.add(self.root, "r3", "S2", self.day, "grebe", 4)

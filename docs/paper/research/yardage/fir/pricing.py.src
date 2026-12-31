@@ -1,0 +1,37 @@
+"""Fabric quotes and roll usage in whole centimetres and cents."""
+
+
+def _price(cm, cents_per_cm):
+    return {"cm": cm, "cents": cm * cents_per_cm}
+
+
+def quote(data):
+    """Price the requested panel lengths across all orders."""
+    cm = sum(sum(order["panels"]) for order in data["orders"])
+    return _price(cm, data["price"])
+
+
+def _matched_lengths(order):
+    repeat = order["repeat"]
+    for panel in order["panels"]:
+        yield ((panel + repeat - 1) // repeat) * repeat
+
+
+def matched_quote(data):
+    """Price each panel rounded up to a whole number of pattern repeats."""
+    cm = sum(sum(_matched_lengths(order)) for order in data["orders"])
+    return _price(cm, data["price"])
+
+
+def stock(data):
+    """Cut matched panels in order, using only the current roll for each job."""
+    result = {}
+    for order in data["orders"]:
+        rolls = left = 0
+        for length in _matched_lengths(order):
+            if length > left:
+                rolls += 1
+                left = order["roll"]
+            left -= length
+        result[order["job"]] = {"rolls": rolls, "left": left}
+    return result

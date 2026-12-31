@@ -1,0 +1,11 @@
+import unittest
+
+import indexer
+
+
+class ChapterTests(unittest.TestCase):
+    def test_short_number(self):
+        self.assertEqual(indexer.code(9), "CH0009")
+
+    def test_long_number(self):
+        self.assertEqual(indexer.code(12345), "CH12345")

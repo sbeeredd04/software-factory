@@ -1,0 +1,48 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from schedule import add
+from screen import listings
+
+
+class BoardTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "shows.jsonl"
+
+    def test_missing_schedule(self):
+        self.assertEqual(listings(self.path), [])
+
+    def test_existing_schedule(self):
+        self.path.write_text(
+            '{"show":"Solar","start":"09:05"}\n'
+            '{"show":"Moon","start":"08:00"}\n',
+            encoding="utf-8",
+        )
+        self.assertEqual(listings(self.path), ["Solar @ 09:05", "Moon @ 08:00"])
+
+    def test_add_keeps_order_and_duplicates(self):
+        self.assertIsNone(add(self.path, "Solar", 545))
+        add(self.path, "Orbit123", 1439)
+        add(self.path, "7", 0)
+        add(self.path, "Solar", 545)
+        self.assertEqual(
+            listings(self.path),
+            ["Solar @ 09:05", "Orbit123 @ 23:59", "7 @ 00:00", "Solar @ 09:05"],
+        )
+
+    def test_invalid_show_does_not_create_schedule(self):
+        for show in ("", "123456789", "A B", "A_B", "É", 42, None):
+            with self.subTest(show=show), self.assertRaises(ValueError):
+                add(self.path, show, 60)
+            self.assertFalse(self.path.exists())
+
+    def test_invalid_minute_leaves_schedule_alone(self):
+        add(self.path, "Solar", 545)
+        before = self.path.read_bytes()
+        for minute in (-1, 1440, True, False, 42.0, "60", None):
+            with self.subTest(minute=minute), self.assertRaises(ValueError):
+                add(self.path, "Moon", minute)
+            self.assertEqual(self.path.read_bytes(), before)

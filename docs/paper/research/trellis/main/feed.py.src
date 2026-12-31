@@ -1,0 +1,14 @@
+"""Shared ticket feed for the nursery."""
+
+import racks
+
+SOURCE = "cart"
+
+
+def tickets(orders):
+    """Read the ticket sequence from the configured source."""
+    if SOURCE == "cart":
+        return racks.pick(orders)
+    if SOURCE == "inbox":
+        return [ticket for ticket, _, _ in sorted(orders, key=lambda order: order[1])]
+    raise ValueError("Unknown ticket source")

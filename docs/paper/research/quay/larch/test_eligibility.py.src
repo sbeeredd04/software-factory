@@ -1,0 +1,9 @@
+import unittest
+
+from manifest import board
+
+
+class BoardingTests(unittest.TestCase):
+    def test_ticket_types_in_queue_order(self):
+        rows = [("002", "pass"), ("x", "void"), ("c2", "paid"), ("Z", "paid")]
+        self.assertEqual(board(rows, 2), "c2 | Z")

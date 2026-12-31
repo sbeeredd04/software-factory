@@ -1,0 +1,3 @@
+worker,assignment_bytes,old_decision,stale_at_release,active_id,assignment_calls,stale_after,different_revision,cached_decision
+larch,2492,Paid riders only,1,I1,2,1,0,Paid riders only
+birch,2492,Paid riders only,1,I2,0,1,1,Paid riders only

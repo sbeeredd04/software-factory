@@ -1,0 +1,5 @@
+project,worker,preview,setup_s,preview_s,dispatch_to_first_cli_s,probe_s,regression_s,commit_s,verified_s,return_s,wait_for_join_s,other_reader_calls,other_reader_outside_tests
+A,cedar,ordinary,2.0616,0.0495,13.6538,27.5345,37.2464,48.7606,50.5119,62.6999,14.8883,4,0
+A,spruce,imports,2.0938,0.0817,17.2276,31.4437,42.2067,60.9342,63.1292,71.7472,0.0146,8,4
+B,sedge,imports,2.1532,0.0833,16.0649,32.4651,32.4651,43.8865,46.0512,54.3732,12.1223,6,0
+B,moss,ordinary,2.1204,0.0504,15.0885,24.7394,33.9618,49.899,51.7496,60.4941,0.0139,4,0

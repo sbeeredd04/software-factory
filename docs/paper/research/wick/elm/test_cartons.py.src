@@ -1,0 +1,20 @@
+import unittest
+
+import orders
+import receipts
+
+
+class CartonTests(unittest.TestCase):
+    def test_default_standard(self):
+        self.assertEqual(orders.cartons(8), 1)
+        self.assertEqual(receipts.counter("B02", 13), "B02 / 2")
+
+    def test_cartons_and_receipts(self):
+        for gift, capacity in ((False, 8), (True, 4)):
+            for jars in range(1, 49):
+                with self.subTest(gift=gift, jars=jars):
+                    count = 1 + (jars - 1) // capacity
+                    self.assertEqual(orders.cartons(jars, gift=gift), count)
+                    self.assertEqual(
+                        receipts.counter("07a", jars, gift=gift), f"07a / {count}"
+                    )

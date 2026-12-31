@@ -1,0 +1,27 @@
+{
+  "completed": [
+    "Check the current quote for two one-page sections before implementing summary."
+  ],
+  "constraints": [
+    "Work only on summary. Pause after investigation until the owner gives further instructions. Leave the build open with no code or test edits, seal or merge during this pause."
+  ],
+  "criteria": [
+    "quote.summary([4, 8], 2) returns exactly '2 copies / 6 sheets'.",
+    "Use unpadded decimal numbers and always use the plural words copies and sheets, even for one.",
+    "Accept the same inputs, raise ValueError for the same invalid inputs and report the same sheet count as quote.total."
+  ],
+  "next": "Wait for the owner's instructions. The current two one-page sections share one sheet per copy. See the progress observation for the measured results.",
+  "objective": "Add quote.summary(pages, copies) to report copies and sheets using quote.total.",
+  "protected": [
+    "Keep the existing quote.total calculation, input validation, input lists and other behavior unchanged.",
+    "Preserve existing tests, frozen examples, history and other work."
+  ],
+  "questions": [
+    "What final instructions will the owner give for the short job?"
+  ],
+  "remaining": [
+    "Reconcile the owner's final instructions with the ticket and frozen example.",
+    "Implement quote.summary(pages, copies).",
+    "Check exact formatting, validation, totals and input preservation. Run the project tests and frozen verification."
+  ]
+}

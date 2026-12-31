@@ -1,0 +1,8 @@
+"""Pickup board for the nursery counter."""
+
+import feed
+
+
+def line(orders):
+    """List tickets in arrival order, earliest first."""
+    return feed.tickets(orders)

@@ -1,0 +1,4 @@
+[
+ {"id":"picking","title":"Cart pick list","status":"shipped","files":["racks.py"],"writes":["cart.sequence"],"tests":["python3 -B -m unittest -q test_racks"]},
+ {"id":"counter","title":"Service order","status":"shipped","files":["desk.py","feed.py"],"reads":["shop.orders"],"tests":["python3 -B -m unittest -q test_desk"]}
+]

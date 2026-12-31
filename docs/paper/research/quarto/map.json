@@ -1,0 +1,4 @@
+[
+ {"id":"quotes","title":"Quote preparation","status":"shipped","files":["quote.py"],"writes":["offer.count"],"tests":["python3 -B -m unittest -q test_quote"]},
+ {"id":"pressroom","title":"Print run","status":"in_progress","files":["stock.py"],"reads":["jobs.queue"],"tests":["python3 -B -m unittest -q test_stock"]}
+]

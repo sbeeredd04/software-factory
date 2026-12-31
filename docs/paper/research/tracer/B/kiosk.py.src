@@ -1,0 +1,7 @@
+"""Availability of chapters in the listening kiosk."""
+
+import clocking
+
+
+def ready(seconds):
+    return clocking.has_audio(seconds)

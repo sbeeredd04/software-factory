@@ -1,0 +1,82 @@
+"""Optional source evidence for a preview. Only mapped, committed Python blobs are read."""
+import os
+from pathlib import Path
+import subprocess
+
+from factory_cli import verify_scope
+from factory_cli.feature_select import _file_key
+
+
+def _module(path: str) -> str:
+    if not path.endswith(".py"):
+        return ""
+    parts = path[:-3].split("/")
+    if not all(part.isidentifier() for part in parts):
+        return ""
+    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+
+
+def _batch(root: Path, option: str, names: list[str]) -> bytes:
+    data = "".join(name + "\n" for name in names).encode()
+    proc = subprocess.run(["git", "--no-replace-objects", "cat-file", option], cwd=root, input=data,
+                          capture_output=True, check=True, timeout=5,
+                          env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""})
+    return proc.stdout
+
+
+def _sources(root: Path, paths: list[str]):
+    # Query modes and sizes first. No working-tree reads, link traversal or content filters.
+    info = _batch(root, "--batch-check=%(objectmode) %(objectsize) %(objectname)",
+                  ["HEAD:" + path for path in paths])
+    remaining = 2 * 1024 * 1024
+    blobs = []
+    for path, line in zip(paths, info.splitlines(), strict=True):
+        fields = line.split()
+        if len(fields) != 3 or fields[0] not in (b"100644", b"100755"):
+            continue
+        size = int(fields[1])
+        if size <= min(remaining, 128 * 1024):
+            blobs.append((path, size, fields[2].decode("ascii")))
+            remaining -= size
+    if not blobs:
+        return
+    contents = _batch(root, "--batch", [oid for _, _, oid in blobs])
+    pos = 0
+    for path, size, oid in blobs:
+        header = f"{oid} blob {size}\n".encode()
+        if not contents.startswith(header, pos):
+            return
+        pos += len(header)
+        yield path, contents[pos:pos + size].decode("utf-8", errors="replace")
+        pos += size + 1
+
+
+def preview(root: Path, feats: dict, changed: list[str], reached: dict) -> dict:
+    """Compare written import names only. An import does not establish a runtime dependency."""
+    targets = {}
+    for path in map(_file_key, changed):
+        if name := _module(path):
+            targets.setdefault(name, set()).add(path)
+    owners = {}
+    for fid in sorted(feats.keys() - reached.keys()):
+        for path in map(_file_key, feats[fid]["files"]):
+            if _module(path):
+                owners.setdefault(path, set()).add(fid)
+    hits, inspected = [], 0
+    if targets and owners:
+        try:
+            for path, text in _sources(root, sorted(owners)):
+                try:
+                    references = verify_scope.imports(text, True)
+                except (RecursionError, OverflowError):
+                    continue
+                inspected += 1
+                names = {".".join(parts) for parts, _ in references}
+                names.update(".".join(parts[:-1]) for parts, member in references if member)
+                for name in sorted(names & targets.keys()):
+                    for source in sorted(targets[name]):
+                        hits.extend({"feature": fid, "path": path, "source": source} for fid in sorted(owners[path]))
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    return {"matches": hits, "inspected": inspected, "eligible": len(owners),
+            "scope": "Import names in explicit Python files at HEAD outside the selection. Check actual use."}

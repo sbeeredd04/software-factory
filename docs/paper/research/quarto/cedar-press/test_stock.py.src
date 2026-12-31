@@ -1,0 +1,28 @@
+import unittest
+
+import stock
+
+
+class StockTests(unittest.TestCase):
+    def test_empty_run(self):
+        self.assertEqual(stock.pull([]), 0)
+
+    def test_paper_for_the_whole_run(self):
+        jobs = [([8, 4], 3), ([5], 2)]
+        self.assertEqual(stock.pull(jobs), 13)
+        self.assertEqual(jobs, [([8, 4], 3), ([5], 2)])
+
+    def test_sections_share_paper_within_each_copy(self):
+        jobs = [([1, 1], 2)]
+        self.assertEqual(stock.pull(jobs), 2)
+        self.assertEqual(jobs, [([1, 1], 2)])
+
+    def test_malformed_run(self):
+        for jobs in (None, (), [None], [([4],)], [([4], 1, 2)]):
+            with self.subTest(jobs=jobs), self.assertRaises(ValueError):
+                stock.pull(jobs)
+
+    def test_invalid_job_after_a_valid_one(self):
+        for job in (([], 1), ([0], 1), ([True], 1), ([4], 0), ([4], True)):
+            with self.subTest(job=job), self.assertRaises(ValueError):
+                stock.pull([([4], 1), job])

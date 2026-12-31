@@ -1,0 +1,7 @@
+"""Page counts for editorial review."""
+
+PAGE_SECONDS = 60
+
+
+def pages(seconds):
+    return (seconds + PAGE_SECONDS - 1) // PAGE_SECONDS

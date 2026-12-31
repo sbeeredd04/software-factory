@@ -1,0 +1,9 @@
+{
+"stock":"Add stock.pull(jobs) for the print room to reserve the right number of physical sheets for the whole run. Each job is a (pages, copies) tuple. Validate the same as the quote. An empty list needs zero. No change to the quote or production method.",
+"summary":"Add quote.summary(pages, copies) using the same inputs, validation and totals as quote.total. For two copies and six sheets I want '2 copies / 6 sheets'. Plain numbers with no padding, always those plural words. Keep the existing calculation. Leave other behavior in place.",
+"stamp":"Also add an optional keyword-only reverse flag to stamp.mark in the binding tool. With reverse=True it should print 2 x X for job X and two copies. Keep the default and all validation. This can be done independently.",
+"update":"Correction to my earlier request. Each section needs to round up separately to a whole four-page sheet for the quote. Sum the rounded counts per copy and multiply by copies. Use that new calculation for quote.total and the new summary.",
+"price":"This change is for pricing only. The shop will still print the sections together as before.",
+"both":"This change also applies to production. The shop will now print each section separately.",
+"rest":"The summary format is settled. Keep other behavior intact. Please finish the change for local review."
+}

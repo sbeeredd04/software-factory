@@ -1,0 +1,10 @@
+# run: python3 -B -m unittest -q test_reserved_stock
+# at: test_reserved_stock.py
+import unittest
+
+import stock
+
+
+class PaperOrder(unittest.TestCase):
+    def test_two_orders(self):
+        self.assertEqual(stock.pull([([4, 8], 2), ([4], 3)]), 9)

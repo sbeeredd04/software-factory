@@ -1,0 +1,18 @@
+import unittest
+
+import cards
+import orders
+import receipts
+
+
+class ShopTests(unittest.TestCase):
+    def test_single_jar(self):
+        self.assertEqual(orders.cartons(1), 1)
+        self.assertEqual(orders.cartons(1, gift=True), 1)
+
+    def test_receipt_code(self):
+        self.assertEqual(receipts.counter("0aB09cD71", 1), "0aB09cD71 / 1")
+
+    def test_stock_labels(self):
+        self.assertEqual(cards.stock("x", 1), "x [1]")
+        self.assertEqual(cards.stock("09b", 48), "09b [48]")

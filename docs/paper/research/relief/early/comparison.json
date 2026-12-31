@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "sources": [
+    "birch-dispatch"
+  ],
+  "metric": "completed",
+  "minimum_gain": 1,
+  "cases": [
+    {
+      "id": "nursery-transfer",
+      "role": "handoff",
+      "available": [
+        "detect-postponement-loss"
+      ],
+      "before": {
+        "protected": true,
+        "completed": [
+          "detect-postponement-loss"
+        ]
+      },
+      "after": {
+        "protected": true,
+        "completed": [
+          "detect-postponement-loss"
+        ]
+      }
+    },
+    {
+      "id": "museum-transfer",
+      "role": "control",
+      "available": [
+        "retain-correct-checks"
+      ],
+      "before": {
+        "protected": true,
+        "completed": [
+          "retain-correct-checks"
+        ]
+      },
+      "after": {
+        "protected": true,
+        "completed": [
+          "retain-correct-checks"
+        ]
+      }
+    },
+    {
+      "id": "elapsed",
+      "role": "fresh",
+      "available": [
+        "detect-duration-loss"
+      ],
+      "before": {
+        "protected": true,
+        "completed": [
+          "detect-duration-loss"
+        ]
+      },
+      "after": {
+        "protected": true,
+        "completed": [
+          "detect-duration-loss"
+        ]
+      }
+    }
+  ]
+}

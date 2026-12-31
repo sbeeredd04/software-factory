@@ -1,0 +1,39 @@
+# Yardage
+
+Yardage is an offline fabric desk for Python 3.11. It uses only the standard library.
+Run `python3 -B app.py FILE` with an optional `--labels`, `--cut` or `--matched` after the file name.
+Each command prints one JSON object and leaves the file unchanged.
+
+## Example
+
+Save this UTF-8 JSON as `orders.json`.
+
+```json
+{
+  "price": 3,
+  "orders": [
+    {"job": "awning", "panels": [9, 10, 5, 3], "repeat": 4, "roll": 20}
+  ]
+}
+```
+
+The four panels total 27 cm. At 3 cents per centimetre, the quote is 81 cents.
+For a matched quote, round each panel up to a multiple of its job's pattern repeat.
+Here the panels become 12, 12, 8 and 4 cm, so the quote is 108 cents for 36 cm.
+
+| Command | Output |
+| --- | --- |
+| `python3 -B app.py orders.json` | `{"cm": 27, "cents": 81}` |
+| `python3 -B app.py orders.json --labels` | `{"awning": 4}` |
+| `python3 -B app.py orders.json --cut` | `{"awning": 27}` |
+| `python3 -B app.py orders.json --matched` | `{"cm": 36, "cents": 108}` |
+
+## Order files
+
+The price in cents per centimetre applies to every job. Each job has a unique name,
+a list of panel lengths, a fabric pattern repeat and a roll length. All measurements
+are in whole centimetres. Numbers are positive integers. Both lists can be empty.
+Jobs with no panels have zero labels and zero centimetres to cut.
+
+In Python, call `pricing.quote(data)` with the decoded order file to get the same
+quote as the default command. Run the tests with `python3 -B -m unittest`.

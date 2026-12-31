@@ -1,0 +1,62 @@
+[
+  {
+    "worker": "common",
+    "us": 192121074,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "The current calculation adds section pages and rounds up to four-page sheets once per copy. Both one-page sections share a sheet in each copy.",
+    "criterion": "Check the current quote for two one-page sections before implementing summary.",
+    "evidence": "At 6a6a841, Python calls to quote.total([1, 1], copies) returned 1, 2 and 3 sheets for 1, 2 and 3 copies respectively. The list stayed unchanged. quote.total([4, 8], 2) returned 6.",
+    "next": "Wait for the owner to finalize instructions before changing product code or tests. Reconcile those instructions with the existing ticket and frozen example.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "linen",
+    "us": 256514881,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "I1 settles separate printing for quotes and production. The frozen example remains valid and an ordinary test must distinguish the changed rounding.",
+    "criterion": "Reconcile the owner's final instructions with the ticket and frozen example.",
+    "evidence": "At 6a6a841 both quote.total and stock.pull return 2 for two copies of [1, 1] and 6 for [4, 8]. Production calls quote.total for each job. The frozen example only checks [4, 8].",
+    "next": "Test that [1, 1] for two copies uses four sheets in the quote, summary and paper pull and that whole-sheet orders remain unchanged.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "linen",
+    "us": 313689239,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "The owner correction is implemented in the calculation shared by summary and production. Validation and formatting checks passed.",
+    "criterion": "Apply per-section rounding to quotes and production paper pulls.",
+    "evidence": "At c1ebade, two copies of [1, 1] take four sheets and [4, 8] take six in quote.total, quote.summary and stock.pull. Factory verification passed the frozen example, stock regression and all 12 tests.",
+    "next": "Hand the local commit to the operator for review. Advisory limits review remains open.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "cedar",
+    "us": 265009680,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "Decision I1 requires quoting four sheets for the short job and pulling only two. A change to quote.total alone would increase stock pulls.",
+    "criterion": "Reconcile the owner's final instructions with the ticket and frozen example.",
+    "evidence": "On 6a6a841, quote.total and stock.pull each return 2 for [1, 1] with two copies. stock.pull calls quote.total directly. The frozen summary for [4, 8] and two copies still requires six sheets.",
+    "next": "Share validation, separate pricing from physical sheet counts, and check both paths on the same split job.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "cedar",
+    "us": 323484175,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "Pricing rounds per section. Physical paper pulls still round once per copy. No unresolved product decision.",
+    "criterion": "Check exact formatting, validation, totals and input preservation. Run the project tests and frozen verification.",
+    "evidence": "At c8a5151 verify passed 12 tests, frozen summary (base exit 1, change exit 0) and frozen stock regression. Standalone stock suite passed all five. Two copies of [1, 1] quote four sheets and pull two. Local python3 is 3.9.6.",
+    "next": "Hand off the verified local commit to the operator for review. Keep it unsealed and unmerged.",
+    "outcome": "observed"
+  }
+]

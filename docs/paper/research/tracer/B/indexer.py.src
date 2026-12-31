@@ -1,0 +1,5 @@
+"""Chapter identifiers for the distribution index."""
+
+
+def code(n):
+    return f"CH{n:04d}"
