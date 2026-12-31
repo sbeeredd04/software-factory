@@ -262,6 +262,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--check", metavar="LABEL", help="with --brief, focus on this exact check")
     mode.add_argument("--propose", action="store_true", help="preview an advisory project lesson from JSON on stdin")
     mode.add_argument("--approve", action=Once, metavar="DIGEST", help="record the reviewed lesson from the same JSON")
-    mode.add_argument("--revoke", action=Once, metavar="ID", help="withdraw a project lesson")
+    mode.add_argument("--revoke", action=Once, metavar="DIGEST", help="withdraw a project lesson")
     parser.add_argument("--session", action=Once, help="session confirming the decision")
     parser.set_defaults(func=_command)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
@@ -59,6 +60,8 @@ def _parse(text: str, path: Path) -> list[dict]:
             raise FactoryError("corrupt_json", f"{path} line {number} is not valid JSON: {exc}") from exc
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             raise FactoryError("corrupt_json", f"{path} line {number} is not an intent entry")
+        if "adaptation" in entry or "revokes" in entry:
+            _identity(entry)
         entries.append(entry)
     return entries
 
@@ -132,18 +135,34 @@ def _behind(existing: str, entries: list[dict]) -> str:
     return prefix + "".join(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n" for entry in entries)
 
 
+def _identity(entry: dict) -> tuple[str, str]:
+    """An approval and its withdrawal each travel by digest, even when their words match another entry."""
+    if "adaptation" in entry:
+        meta = entry["adaptation"]
+        if (isinstance(meta, dict) and "revokes" not in entry and meta.get("scope") in ("workflow", "improve")
+                and isinstance(meta.get("check"), str) and meta["check"]
+                and all(isinstance(meta.get(k), str) and re.fullmatch("[0-9a-f]{64}", meta[k]) for k in ("digest", "basis"))):
+            return "approval", meta["digest"]
+    elif "revokes" in entry:
+        if isinstance(entry["revokes"], str) and re.fullmatch("[0-9a-f]{64}", entry["revokes"]):
+            return "withdrawal", entry["revokes"]
+    elif isinstance(entry.get("text"), str):
+        return "text", entry["text"]
+    raise FactoryError("corrupt_json", "Invalid intent text or improvement metadata. Inspect the intent log.")
+
+
 def append(
     ctx: Context, kind: str, text: str, source: str = "developer",
     supersedes: list[str] | None = None, pending: bool = False,
-    *, expected_entries: list[dict] | None = None, adaptation: dict | None = None,
+    *, expected_entries: list[dict] | None = None, adaptation: dict | None = None, revokes: str | None = None,
 ) -> dict:
     """Validate and append one entry, and render INTENT.md, which sessions are told to read; return {id, version}. The
     log is opened in append mode only."""
     olds = list(dict.fromkeys(supersedes or []))
     path = log_path(ctx)
     path.parent.mkdir(parents=True, exist_ok=True)
-    # A new entry has no proven check. Only a supersession can retire one.
-    guard = rule_lock(ctx) if olds else nullcontext()
+    # Approving or withdrawing advice changes the intent bound to a high-risk plan.
+    guard = rule_lock(ctx) if olds or adaptation is not None or revokes is not None else nullcontext()
     with guard, path.open("a+", encoding="utf-8") as handle:
         _lock(handle)
         handle.seek(0)
@@ -152,10 +171,15 @@ def append(
         if expected_entries is not None and entries != expected_entries:
             raise FactoryError("stale_proposal", "Project intent changed. Review the current proposal again.")
         _check_new(entries, kind, text, source, olds)
-        if olds and not pending and expected_entries is None:
-            for old in current(entries)[0]:
-                if old["id"] in olds and "adaptation" in old:
-                    raise FactoryError("protected_adaptation", f"Withdraw this lesson with sstack improve --revoke {old['id']}.")
+        if olds or revokes is not None:
+            protected = {e["id"]: _identity(e)[1] for e in current(entries)[0] if "adaptation" in e and e["id"] in olds}
+            if revokes is not None:
+                if (kind != "note" or pending or source != "developer" or expected_entries is None
+                        or adaptation is not None or len(olds) != 1 or protected.get(olds[0]) != revokes):
+                    raise FactoryError("invalid_proposal", "Choose the digest of the active approval to withdraw.")
+            elif protected and not pending:
+                digest = next(iter(protected.values()))
+                raise FactoryError("protected_adaptation", f"Withdraw this lesson with sstack improve --revoke {digest}.")
         entry: dict[str, Any] = {
             "id": _next_id(entries), "at": now(), "type": kind, "text": text,
             "source": source, "supersedes": olds,
@@ -163,6 +187,9 @@ def append(
         }
         if adaptation is not None:
             entry["adaptation"] = adaptation
+        if revokes is not None:
+            entry["revokes"] = revokes
+        _identity(entry)
         handle.write(_behind(existing, [entry]))
         handle.flush()
         atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one
@@ -173,27 +200,36 @@ def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", "-C", str(ctx.project), *args], capture_output=True, encoding="utf-8", check=False)
 
 
-def _committed(ctx: Context) -> str:
-    """The log as the checked-out commit has it; empty when it has none."""
-    found = _git(ctx, "show", f"HEAD:./{log_path(ctx).relative_to(ctx.project).as_posix()}")
+def _committed(ctx: Context, ref: str = "HEAD") -> str:
+    """The log at this commit, empty when it has none."""
+    found = _git(ctx, "show", f"{ref}:./{log_path(ctx).relative_to(ctx.project).as_posix()}")
     return found.stdout if found.returncode == 0 else ""
 
 
 def _moved(left: list[dict], here: list[dict], there: list[dict]) -> list[dict]:
-    """The entries here that the log left behind does not have, as the log there takes them: each under its next id. What one
-    supersedes is found by its words, which it keeps (replaces): a log on the way may lack the entry, and the next one has
-    it again. One that is in force there already is not repeated."""
-    old = {(entry["id"], entry["text"]) for entry in left}
-    words = {entry["id"]: entry["text"] for entry in here}
-    ids = {entry["text"]: entry["id"] for entry in current(there)[0]}
+    """Carry uncommitted entries under fresh IDs. Preserve the original words or approval digest
+    across intermediate branches where the superseded entry may be missing."""
+    old = {(entry["id"], _identity(entry)) for entry in left}
+    words = {entry["id"]: entry["text"] for entry in here if _identity(entry)[0] == "text"}
+    ids = {_identity(entry): entry["id"] for entry in current(there)[0]}
+    withdrawn = {entry["revokes"] for entry in there if "revokes" in entry}
     moved: list[dict] = []
     for entry in here:
-        said = [*entry.get("replaces", []), *(words[past] for past in entry.get("supersedes") or [] if past in words)]
-        gone = list(dict.fromkeys(ids[text] for text in said if text in ids))
-        if (entry["id"], entry["text"]) in old or (entry["text"] in ids and not gone):
+        key = _identity(entry)
+        if (entry["id"], key) in old or (key[0] == "approval" and key[1] in withdrawn):
             continue
-        ids[entry["text"]] = _next_id([*there, *moved])
-        moved.append({**entry, "id": ids[entry["text"]], "supersedes": gone, **({"replaces": list(dict.fromkeys(said))} if said else {})})
+        said = []
+        if key[0] == "withdrawal":
+            withdrawn.add(key[1])
+            targets = [("approval", key[1])]
+        else:
+            said = [*entry.get("replaces", []), *(words[past] for past in entry.get("supersedes") or [] if past in words)]
+            targets = [("text", text) for text in said]
+        gone = list(dict.fromkeys(ids[target] for target in targets if target in ids))
+        if key in ids and not gone:
+            continue
+        ids[key] = _next_id([*there, *moved])
+        moved.append({**entry, "id": ids[key], "supersedes": gone, **({"replaces": list(dict.fromkeys(said))} if said else {})})
     return moved
 
 
@@ -206,6 +242,8 @@ def carried(ctx: Context, to: str) -> Iterator[None]:
         yield
         return
     log, page, left, here = log_path(ctx), render_path(ctx), _committed(ctx), read_entries(ctx)
+    original = _parse(left, log)
+    _parse(_committed(ctx, to), log)  # Refuse malformed metadata before changing the index or switching branches.
     folder = log.parent.relative_to(ctx.project).as_posix()
     shown = page.read_bytes() if page.is_file() else None
     page.unlink(missing_ok=True)  # git would not overwrite it; it is rendered again
@@ -219,7 +257,7 @@ def carried(ctx: Context, to: str) -> Iterator[None]:
         raise
     there = _committed(ctx)
     if there != left:
-        atomic_write(log, there + _behind(there, _moved(_parse(left, log), here, _parse(there, log))))
+        atomic_write(log, there + _behind(there, _moved(original, here, _parse(there, log))))
     atomic_write(page, render(ctx))
 
 

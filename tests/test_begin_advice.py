@@ -15,5 +15,6 @@ def test_start_keeps_recent_workflow_lessons_and_withdraws_revoked_advice(monkey
     result = begin._guidance(ctx)
     assert result["principles"] == 1
     assert [lesson["id"] for lesson in result["workflow_advice"]] == ["I3", "I4", "I5"]
-    call(monkeypatch, ctx, None, revoke="I4")
+    target = next(e for e in intent.read_entries(ctx) if e["id"] == "I4")
+    call(monkeypatch, ctx, None, revoke=target["adaptation"]["digest"])
     assert [lesson["id"] for lesson in begin._guidance(ctx)["workflow_advice"]] == ["I2", "I3", "I5"]

@@ -86,11 +86,16 @@ def _evidence(ctx: Context, check: str, trial: dict) -> tuple[dict, list[str]]:
     return evidence, sorted(proofs)
 
 
-def _revoke(ctx: Context, entries: list[dict], target: str) -> dict:
+def _revoke(ctx: Context, entries: list[dict], digest: str) -> dict:
+    # A carried lesson can be assigned a different local ID after switching branches.
     live, _ = intent.current(entries)
-    if not any(entry["id"] == target and any(_lesson(entry, scope) for scope in _SCOPES) for entry in live):
-        raise FactoryError("invalid_proposal", "Choose an active improvement lesson ID from intent show.")
-    result = intent.append(ctx, "note", f"Revoked improvement {target}.", supersedes=[target], expected_entries=entries)
+    targets = [entry["id"] for entry in live if any(_lesson(entry, scope) for scope in _SCOPES)
+               and entry["adaptation"]["digest"] == digest]
+    if len(targets) != 1:
+        raise FactoryError("invalid_proposal", "Choose one active improvement digest from intent show.")
+    target = targets[0]
+    result = intent.append(ctx, "note", f"Revoked improvement {digest}.", supersedes=[target],
+                           expected_entries=entries, revokes=digest)
     return {**result, "revoked": target, "changed": True}
 
 
@@ -115,7 +120,7 @@ def command(args: argparse.Namespace, ctx: Context) -> dict:
     basis = _digest([str(ctx.state.resolve()), prior, data, evidence, proofs])
     digest = _digest([basis, scope, check, text])
     target = intent._next_id(prior)
-    rollback = f"sstack improve --revoke {target}"
+    rollback = f"sstack improve --revoke {digest}"
     if args.propose:
         return {"read_only": True, "digest": digest, "scope": scope, "check": check, "reason": data["reason"],
                 "impact": "Saving or withdrawing this lesson changes project intent. Open high-risk plans may need fresh approval.",

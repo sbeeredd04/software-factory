@@ -98,5 +98,7 @@ After explicit consent, supply the same JSON to `factory improve --approve <dige
 --session <session>`. A stale proposal needs a new preview and decision. Confirm
 the returned lesson ID. On later comparable work, check whether the old problem
 returned and whether unrelated tasks paid extra cost. If the advice stops helping,
-offer to withdraw it. With consent use `factory improve --revoke <id> --session <session>`.
+offer to withdraw it. Confirm the text and `adaptation.digest` in `factory intent show`.
+Use the exact rollback command with the current session after consent. A branch switch
+can change the lesson ID. The digest identifies the approval across that switch.
 A separately reviewed software change is required to change installed code.

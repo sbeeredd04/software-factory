@@ -131,7 +131,7 @@ A repeat across tickets can return one `improvement` suggestion with two failure
 and a comparable success. Follow [the lesson review](../plugins/factory/skills/improve/references/promote.md#project-lessons).
 A preview is read-only. Consent can save a project lesson to the existing intent log.
 Workflow lessons appear on later starts. Investigation lessons can break ranking
-ties in `improve --brief`. The lesson can be revoked. It cannot install a plugin,
+ties in `improve --brief`. Use the returned rollback command to withdraw it after approval. The digest stays with the lesson across branch switches. It cannot install a plugin,
 authorize a command or override the current request. Saving or withdrawing one
 changes the active intent used by high-risk plan approvals. If a plan is already
 under review, consider recording the lesson after that work finishes.

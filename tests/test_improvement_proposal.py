@@ -56,7 +56,7 @@ def test_real_preview_approval_retry_and_rollback(cli, project, tmp_path, body):
     assert preview["change"] == {"source": "developer", "type": "lesson", "text": "[workflow/test] " + body["lesson"]}
     assert preview["trial"]["decision"] == "review" and preview["trial"]["gain"] == 75
     assert preview["evidence"]["comparison"] == "baseline" and preview["reason"] == body["reason"]
-    assert preview["rollback"] == "sstack improve --revoke I1" and before == snapshot(project)
+    assert preview["rollback"] == "sstack improve --revoke " + preview["digest"] and before == snapshot(project)
     approval = ("improve", "--approve", preview["digest"])
     ctx = Context(project, PLUGIN)
     for changed in (True, False):
@@ -91,7 +91,7 @@ def test_improve_scope_can_promote_a_lower_ranked_eligible_check(monkeypatch, bo
     assert "advice" not in improve.report(ctx, brief=True)["recommendations"][1]
     with pytest.raises(FactoryError, match="already active"):
         call(monkeypatch, ctx, body)
-    call(monkeypatch, ctx, None, revoke="I1")
+    call(monkeypatch, ctx, None, revoke=first["digest"])
     assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "a"
 
 
@@ -174,7 +174,8 @@ def test_ordinary_intent_cannot_revoke_an_approval(cli, monkeypatch, body, histo
         assert code == 1 and data["error"]["code"] == "protected_adaptation"
     assert cli(ctx.project, *change, "--pending")[0] == 0
     assert proposal.active(ctx, "workflow")[0]["id"] == "I1"
-    assert cli(ctx.project, "improve", "--revoke", "I1")[1]["revoked"] == "I1"
+    assert cli(ctx.project, "improve", "--revoke", "I1")[1]["error"]["code"] == "invalid_proposal"
+    assert cli(ctx.project, "improve", "--revoke", digest)[1]["revoked"] == "I1"
     assert not proposal.active(ctx, "workflow")
 
 
@@ -211,3 +212,88 @@ def test_input_restricted_to_a_single_advisory_change(monkeypatch, history, body
     with pytest.raises(FactoryError):
         call(monkeypatch, ctx, bad if isinstance(bad, str) else {**body, **bad})
     assert not ctx.state.exists()
+
+
+def test_carried_identical_lessons_revoke_only_the_reviewed_digest(monkeypatch, body, history):
+    ctx, _ = history
+    git(ctx.project, "switch", "-qc", "other")
+    first = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=first)
+    git(ctx.project, "add", ".factory/intent")
+    git(ctx.project, "commit", "-qm", "Store the other branch's approval")
+    git(ctx.project, "switch", "-q", "main")
+    second = {**body, "reason": "A second review of the same lesson."}
+    digest = call(monkeypatch, ctx, second)["digest"]
+    assert digest != first
+    assert call(monkeypatch, ctx, second, approve=digest)["id"] == "I1"
+    with intent.carried(ctx, "other"):
+        git(ctx.project, "switch", "-q", "other")
+    entries = intent.read_entries(ctx)
+    assert [(e["id"], e["adaptation"]["digest"]) for e in entries] == [("I1", first), ("I2", digest)]
+    with pytest.raises(FactoryError, match="--revoke " + digest):
+        intent.append(ctx, "note", "Retire", supersedes=["I2"], expected_entries=entries)
+    with pytest.raises(FactoryError, match="digest"):
+        intent.append(ctx, "note", "Wrong ID", supersedes=["I1"], expected_entries=entries, revokes=digest)
+    assert call(monkeypatch, ctx, None, revoke=digest)["revoked"] == "I2"
+    log = intent.read_entries(ctx)
+    assert log[-1]["revokes"] == digest and log[-1]["supersedes"] == ["I2"]
+    assert [e["id"] for e in proposal.active(ctx, "workflow")] == ["I1"]
+
+
+def test_withdrawal_crosses_a_branch_missing_its_target(monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    call(monkeypatch, ctx, None, revoke=digest)
+    renewed = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=renewed)
+    old, revoked, new = intent.read_entries(ctx)
+    middle = [{**new, "id": "I1"}, {"id": "I2", "text": old["text"]}]
+    carried, = intent._moved([old], [old, revoked], middle)
+    assert carried["revokes"] == digest and carried["supersedes"] == [] and "replaces" not in carried
+    assert intent._moved([], [old], [*middle, carried]) == []
+    target = [*middle, {**old, "id": "I3"}]
+    found, = intent._moved(middle, [*middle, carried], target)
+    assert found["supersedes"] == ["I3"]
+    assert [e["id"] for e in intent.current([*target, found])[0]] == ["I1", "I2", "I4"]
+
+
+def test_ordinary_replacement_never_matches_approved_words(monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    approved, = intent.read_entries(ctx)
+    ordinary = {"id": "I1", "text": approved["text"]}
+    replacement = {"id": "I2", "text": "Changed", "supersedes": ["I1"]}
+    note, = intent._moved([ordinary], [ordinary, replacement], [approved])
+    assert not note["supersedes"]
+    carried, = intent._moved([approved], [approved, note], [ordinary])
+    assert carried["supersedes"] == ["I1"]
+    assert intent._moved([], [ordinary], [approved])[0]["id"] == "I2"
+
+
+@pytest.mark.skipif(intent.fcntl is None, reason="requires POSIX file locking")
+def test_adaptation_decisions_wait_for_the_merge_lock(monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    with intent.rule_lock(ctx), pytest.raises(FactoryError) as refused:
+        call(monkeypatch, ctx, body, approve=digest)
+    assert refused.value.code == "principles_busy" and intent.version(ctx) == 0
+    call(monkeypatch, ctx, body, approve=digest)
+    with intent.rule_lock(ctx), pytest.raises(FactoryError) as refused:
+        call(monkeypatch, ctx, None, revoke=digest)
+    assert refused.value.code == "principles_busy" and intent.version(ctx) == 1
+
+
+@pytest.mark.parametrize("bad", [{"adaptation": None}, {"adaptation": {}}, {"adaptation": {"digest": []}}, {"revokes": []}])
+def test_malformed_identity_refused_before_carry_or_append(monkeypatch, history, bad):
+    ctx, _ = history
+    before = snapshot(ctx.project)
+    row = json.dumps({"id": "I1", "text": "Lesson", **bad})
+    monkeypatch.setattr(intent, "_committed", lambda ctx, ref="HEAD": "" if ref == "HEAD" else row)
+    with pytest.raises(FactoryError) as refused, intent.carried(ctx, "other"):
+        pytest.fail("Switch attempted with malformed approval identity")
+    assert refused.value.code == "corrupt_json" and snapshot(ctx.project) == before
+    with pytest.raises(FactoryError) as refused:
+        intent._moved([], [json.loads(row)], [])
+    assert refused.value.code == "corrupt_json"
