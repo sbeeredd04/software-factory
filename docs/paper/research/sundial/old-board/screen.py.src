@@ -1,0 +1,17 @@
+"""Build the list shown on the lobby screen."""
+
+import json
+from pathlib import Path
+
+
+def listings(path: Path) -> list[str]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return []
+
+    result = []
+    for line in lines:
+        row = json.loads(line)
+        result.append(f"{row['show']} @ {row['start']}")
+    return result

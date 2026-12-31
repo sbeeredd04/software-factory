@@ -1,0 +1,5 @@
+"""Tracking numbers for parcel receipts."""
+
+
+def token(n):
+    return f"T-{n:05d}"

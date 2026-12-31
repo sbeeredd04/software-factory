@@ -178,7 +178,7 @@ def landing_evidence(tree: Path, tip: str, rules: dict) -> list[dict]:
     return [_grep_item(f"{PREFIX}{pid}", rule, _matches(lines, rule)) for pid, rule in checks]
 
 
-def _gate(ctx: Context, command: str) -> None:
+def require_command(ctx: Context, command: str) -> None:
     override_checks.check_command(command)
     if not facts.recognised(command) and command not in profile._configured_checks(ctx):
         raise FactoryError("unrecognised_command", f"{command!r} is not a recognised runner call and not a recorded "
@@ -205,7 +205,7 @@ def prove(ctx: Context, principle: str, check: dict, patch_file: Path, timeout: 
         except re.error as exc:
             raise FactoryError("invalid_grep", f"--grep does not compile: {exc}") from exc
     else:
-        _gate(ctx, check["command"])
+        require_command(ctx, check["command"])
     try:
         patch = patch_file.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
@@ -269,6 +269,20 @@ def definitions(enforced: list[dict]) -> dict:
     }
 
 
+def command_item(tree: Path, name: str, command: str, base, timeout: int, *, keep_tests: bool = True) -> dict:
+    """Compare a worker or proposed merge with its own fair base only when the command fails."""
+    head = run_shell(command, tree, timeout)
+    detail = clip(head.get("output") or head.get("detail", ""))
+    if head["result"] != "fail" or head.get("code") in (126, 127):
+        return item(name, command, "pass" if head["result"] == "pass" else "inconclusive", detail)
+    prior = base.run(command, timeout, keep_tests=keep_tests)
+    if prior["result"] == "pass":
+        return item(name, command, "fail", "fails on the change and passes on the base: " + detail)
+    if prior["result"] == "error" or prior.get("code") in (126, 127):
+        return item(name, command, "inconclusive", "cannot compare on the base: " + clip(prior["detail"]))
+    return item(name, command, "inconclusive", "fails on the base too: " + detail)
+
+
 def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], dict, dict]:
     """Return gating evidence and the advisory report from the same check snapshot."""
     state = show(ctx)
@@ -279,16 +293,7 @@ def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], dict, dict]:
             hits = grep(ctx.project, base.sha, check)
             items.append(_grep_item(name, check, hits))
             continue
-        head = run_shell(check["command"], ctx.project, timeout)
-        if head["result"] != "fail" or head.get("code") in (126, 127):
-            result = "pass" if head["result"] == "pass" else "inconclusive"
-            items.append(item(name, check["command"], result, clip(head.get("output", "") or head.get("detail", ""))))
-            continue
-        on_base = base.run(check["command"], timeout)
-        result = "fail" if on_base["result"] == "pass" else "inconclusive"
-        items.append(item(name, check["command"], result,
-                          ("fails on the change and passes on the base: " if result == "fail" else
-                           "fails on the base too: ") + clip(head.get("output", ""))))
+        items.append(command_item(ctx.project, name, check["command"], base, timeout))
     report = {"advisory": state["advisory"], "coverage_gaps": state["coverage_gaps"]}
     return items, report, definitions(state["enforced"])
 

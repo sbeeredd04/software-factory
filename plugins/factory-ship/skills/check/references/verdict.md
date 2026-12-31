@@ -24,15 +24,17 @@ verdict.
 
 ## 3. Report
 
-Lead with one line: `Ship: <ticket>, pull request <url>.` or
-`Hold: <ticket>, <n> blocking items.`
+Start with the verdict and ticket. For a ship, link the pull request. For a hold,
+name the cause and who can move it forward. Say whether the director needs to act.
+Give the next check and one evidence link when available.
 
-Then, for a hold, one line per blocking item, in the report's order:
-`<id>: <detail>. Fix: <fix>.`
+A queued or running job alone needs no director action. Name the job and the revision.
+Keep a failed job, missing evidence and an outstanding review visible even while other
+jobs run. A required reviewer need not be the director. Only ask for a decision the
+director owns.
 
-Then the evidence in short: phase and last verdict, PR commit and tree match, lock result, tier and its reasons,
-check counts by bucket, mergeable state, review decision, unresolved threads, commits
-behind. Name any command that was denied or failed and what it needs.
+Include each blocking ID and its specific remedy once. Name any denied command and
+what it needs. Keep the full evidence list for an audit request.
 
 ## 4. Stop
 

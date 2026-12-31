@@ -1,0 +1,23 @@
+import unittest
+
+import quote
+
+
+class QuoteTests(unittest.TestCase):
+    def test_whole_sheets(self):
+        self.assertEqual(quote.total([4, 8], 2), 6)
+
+    def test_partial_sheet_for_each_copy(self):
+        pages = [5, 4]
+        self.assertEqual(quote.total(pages, 3), 9)
+        self.assertEqual(pages, [5, 4])
+
+    def test_section_sizes(self):
+        for pages in ([], (4,), None, [0], [-1], [4, True], [2.5], ["4"]):
+            with self.subTest(pages=pages), self.assertRaises(ValueError):
+                quote.total(pages, 1)
+
+    def test_copy_count(self):
+        for copies in (0, -1, True, 1.5, "1", None):
+            with self.subTest(copies=copies), self.assertRaises(ValueError):
+                quote.total([4], copies)

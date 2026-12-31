@@ -6,7 +6,7 @@ starts from the kernel merges nothing (unmerged.lands), and a spike has nothing 
 worktree that has the integration branch checked out (normally the main checkout), so the merged
 tree is checked before the branch moves. The check is the T1 set on the merged tree (every done
 ticket's frozen examples and this ticket's own) plus the tests of every mapped feature the merge
-touches (AD-17), a red one run again on the tip before the merge. These runs happen under the watch of
+touches (AD-17) and the proven principle commands, a red one compared with the tip before the merge. These runs happen under the watch of
 leftovers.py, so what the tests write in that checkout is put back before the merge is committed or
 aborted, and a file they make there is noted and stops no later landing. All green: the merge commit is
 made, a `landed` event names it, and the run moves through report to done. A conflict aborts
@@ -31,7 +31,7 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, intent, land_approve, leftovers,
+    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, intent, land_approve, lanes, leftovers,
     principle_checks, queue_local, regress, remote, runs, status_line, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
@@ -117,7 +117,7 @@ def _prepare(ctx: Context, ticket: str, session: str, merges: bool = True) -> di
     fair_base.recover(ctx)  # else the files a killed base run left at the base look like uncommitted work
     dirty = _dirty(ctx.project)
     if dirty:
-        raise FactoryError("lane_dirty", f"commit the change in the lane before landing; uncommitted: {', '.join(dirty[:5])}")
+        raise FactoryError("lane_dirty", ending.pending(dirty))
     ignored.refuse(ctx, record, session)  # code the change imports and git ignores is in no commit either
     head = _out(ctx.project, "rev-parse", "HEAD")
     if _ancestor(ctx.project, head, str(record["base_sha"])):
@@ -178,9 +178,10 @@ def _require_clean(ctx: Context, target: Path, into: str) -> None:
     dirty = [path for path in _dirty(target) if not queue_local.exempt(ctx, queue_dir, path)]
     staged = _git(target, "diff", "--cached", "--quiet", check=False).returncode != 0
     if dirty or staged:
-        listed = ", ".join(dirty[:5]) or "staged changes"
+        listed = ending.pending_names(dirty) or "staged changes"
         raise FactoryError("integration_dirty", f"the {into} checkout {target} has uncommitted changes outside "
-                           f".factory/ ({listed}); commit or remove them, then land again")
+                           f".factory/ ({listed}). Preserve unrelated edits. Retry land once the owner has "
+                           "cleared this checkout for integration.")
 
 
 def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
@@ -214,10 +215,24 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
+    rules = plan["binding"].get("principles", {})
+    commands = [(pid, rule["command"]) for pid, rule in rules.items() if "command" in rule]
+    staged = _out(target, "write-tree") if commands else None
     evidence: list[dict] = []
-    with leftovers.watched(tctx, evidence):  # what the checks change there is put back before the merge ends, either way
+    with leftovers.watched(tctx, evidence):
         evidence.extend(_checks(tctx, ticket, tip, timeout))
-    evidence.extend(principle_checks.landing_evidence(target, tip, plan["binding"].get("principles", {})))
+    # A test can write a product file. Restore it before each independent comparison.
+    for pid, command in commands:
+        binding.require_rules(ctx, ticket, plan["binding"])
+        principle_checks.require_command(tctx, command)
+        with leftovers.watched(tctx, evidence):
+            name = f"{principle_checks.PREFIX}{pid}"
+            # Compare with the tip's own tests. A new fixture can make the old product fail.
+            base = verify_run._Base(tctx, ticket, tip)
+            evidence.append(principle_checks.command_item(target, name, command, base, timeout, keep_tests=False))
+    if commands and staged != _out(target, "write-tree"):
+        raise FactoryError("tree_changed", "a check changed the proposed merge index; inspect the check before landing again")
+    evidence.extend(principle_checks.landing_evidence(target, tip, rules))
     outcome = verify_run._outcome(evidence)
     if outcome != "pass":
         _abort(target)
@@ -256,11 +271,23 @@ def _attempt(ctx: Context, ticket: str, session: str, plan: dict, tip: str, time
             journal.unlink(missing_ok=True)
 
 
+def _prior_landing(ctx: Context, ticket: str, plan: dict, tip: str) -> dict:
+    """A killed local landing may have saved the receipt before advancing to report."""
+    prior = lanes.landing_receipt(runs.load(ctx, ticket))
+    merge = prior.get("merge")
+    if (merge and not prior.get("pr") and prior.get("into") == plan["into"]
+            and prior.get("lane_head") == plan["head"] and prior.get("binding") == plan["binding"]
+            and _ancestor(ctx.project, plan["head"], merge) and _ancestor(ctx.project, merge, tip)):
+        return prior
+    return {}
+
+
 def _mark_landed(ctx: Context, ticket: str, session: str, plan: dict, tip: str, result: dict) -> None:
     detail = {"merge": result["merge"], "into": plan["into"], "tip_before": tip, "lane_head": plan["head"], "binding": plan["binding"],
               "already": bool(result.get("already")), "checks": len(result["evidence"]),
               "approved": bool(plan.get("approved")), "external": bool(plan.get("external")), "pr": plan.get("pr")}
-    runs.log_event(ctx, ticket, session, "landed", detail)
+    if not result.get("recorded"):
+        runs.log_event(ctx, ticket, session, "landed", detail)
     runs.advance(ctx, ticket, "report", session, f"landed on {plan['into']}", None)
     runs.advance(ctx, ticket, "done", session, "landed", None)
     runs.release(ctx, ticket, session)
@@ -303,7 +330,12 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     with file_lock(ctx.state / "cache" / LOCK):
         if external:  # nothing to merge, so no checkout to merge in
             recovered, tip = None, _out(ctx.project, "rev-parse", f"refs/heads/{plan['into']}")
-            result = {"landed": True, "merge": tip, "already": True, "conflicts": [], "evidence": []}
+            if not _ancestor(ctx.project, plan["head"], tip):
+                raise FactoryError("unbound_verdict", "the integration tip no longer contains this head. Check the branch before retrying.")
+            prior = _prior_landing(ctx, ticket, plan, tip)
+            result = {"landed": True, "merge": prior.get("merge", tip), "already": True,
+                      "recorded": bool(prior), "conflicts": [], "evidence": []}
+            tip = prior.get("tip_before", tip)
         else:
             target = plan["target"] = integration_checkout(ctx, plan["into"])
             fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
@@ -346,9 +378,11 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str, evidenc
     if phase == "build":
         for entry in evidence:
             if entry["check"].startswith(principle_checks.PREFIX) and entry["result"] == "fail":
+                rule = plan["binding"]["principles"][entry["check"].removeprefix(principle_checks.PREFIX)]
+                repair = (f"In the lane run git merge {plan['into']} and reproduce with {entry['command']}"
+                          if "command" in rule else "Correct the added lines in the lane, including any inherited change")
                 return (f"The proposed merge into {plan['into']} failed {entry['check']} ({entry['detail']}). "
-                        f"Correct the added lines in the lane, including any inherited change, commit the repair, "
-                        f"then run factory verify {ticket} --session {session} and retry landing.")
+                        f"{repair}, commit the repair, then run factory verify {ticket} --session {session} and retry landing.")
         return (f"the merged tree failed: in the lane run git merge {plan['into']} so the failure shows there, "
                 f"fix it, commit, then factory verify {ticket} --session {session}")
     return f"report the question from factory run show {ticket}, then run factory next"
@@ -377,5 +411,5 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser.add_argument("--remote", action="store_true",
                         help="land through a pull request: push the lane, open the pull request, merge it only "
                              "when factory/verify is green; the only way an unattended run merges")
-    parser.add_argument("--timeout", type=int, help="seconds for each feature test; default checks.timeout_seconds")
+    parser.add_argument("--timeout", type=int, help="seconds per feature test or principle command; default checks.timeout_seconds")
     parser.set_defaults(func=_handle)

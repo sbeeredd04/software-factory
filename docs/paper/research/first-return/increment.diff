@@ -1,0 +1,63 @@
+diff --git a/survey.py b/survey.py
+index ce866a5..c006707 100644
+--- a/survey.py
++++ b/survey.py
+@@ -3,6 +3,7 @@
+ import argparse
+ import json
+ import sqlite3
++from collections import Counter
+ from contextlib import closing, contextmanager
+ from pathlib import Path
+
+@@ -108,6 +109,27 @@ def staff(root, day):
+         ]
+
+
++def digest(root, day, kind):
++    if kind != "json":
++        raise ValueError(f"Unknown digest kind {kind!r}")
++
++    uri = (root / "survey.sqlite").absolute().as_uri() + "?mode=ro"
++    totals = Counter()
++    with closing(sqlite3.connect(uri, uri=True)) as db:
++        rows = db.execute("""
++            SELECT CASE WHEN restricted THEN district ELSE station END, species, count
++            FROM readings WHERE day = ?
++        """, (day,))
++        for place, species, count in rows:
++            totals[place, species] += count
++
++    entries = [
++        {"place": place, "species": species, "count": count}
++        for (place, species), count in sorted(totals.items())
++    ]
++    return json.dumps(entries, ensure_ascii=False)
++
++
+ def publish(root, rid, job):
+     with _ledger(root, writing=True) as db:
+         receipt = db.execute("SELECT rid, slip FROM dispatch WHERE job = ?", (job,)).fetchone()
+diff --git a/test_survey.py b/test_survey.py
+index a8e41ff..9f6af8a 100644
+--- a/test_survey.py
++++ b/test_survey.py
+@@ -31,6 +31,18 @@ class SurveyTest(unittest.TestCase):
+         ])
+         self.assertEqual(survey.staff(self.root, "2026-06-19"), [])
+
++    def test_digest_uses_access_and_district_recorded_at_each_reading(self):
++        survey.add(self.root, "r1", "M4", self.day, "reed", 0)
++        survey.add(self.root, "r2", "S2", self.day, "grebe", 2)
++        survey.site(self.root, "M4", "East Reach", True)
++        survey.add(self.root, "r3", "M4", self.day, "grebe", 4)
++        survey.site(self.root, "S2", "Mud Flat", False)
++        survey.reindex(self.root)
++        self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), [
++            {"place": "East Reach", "species": "grebe", "count": 6},
++            {"place": "M4", "species": "reed", "count": 0},
++        ])
++
+     def test_invalid_readings_leave_sheet_intact(self):
+         survey.add(self.root, "r3", "S2", self.day, "grebe", 4)
+         previous = survey.staff(self.root, self.day)

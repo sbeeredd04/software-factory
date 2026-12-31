@@ -8,6 +8,37 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.4] - 2026-12-31
+
+- Trace source lines to declared features, assign checks to data links in batches and identify stale evidence. Projects can opt into recording unambiguous moves after verification.
+- Surface recurring failures and let the agent assess costly steps even after successful work. Preview which older advice would return before withdrawing an approved project lesson. Keep its history across branch switches.
+
+- Identify files that block required state directories. Preserve the entry and stop before a new claim or repair writes anything.
+- Preserve the original run when correcting a rejected example draft. Keep named tests available during repair and compare pasted acceptance criteria consistently.
+- Leave an unrelated staged edit alone when preparing a handoff.
+
+- Let the claimant stage examples for a clean high-tier plan before requesting approval. Freeze a submitted draft before asking for a decision.
+
+- Select downstream checks and flag file conflicts when a feature spells a project path with a leading `./`. Keep unrelated work available.
+
+- Keep checking inherited changes after an interrupted local merge. Reuse a matching receipt on recovery, even if another change has landed since.
+
+- Recheck proven commands before a new local merge. If two passing changes break a rule together, keep the integration branch intact and show how to reproduce the failure in the worker's checkout.
+
+- In a ticket-specific improvement brief, show unresolved checks with a comparable passing run first. Leave the project-wide order unchanged.
+- Discard a stale failure after a newer merge-ready result for the same pull request.
+- Suppress suggestions for new work while a release is waiting on checks or a merge decision.
+- Draft a project verification skill for one mapped feature with `sstack feature check-guide ID`. Review it before installing.
+- Skip unrelated directories when checking scoped wildcard paths for conflicts.
+
+- Keep the pull request outcome in the handoff after a job finishes. Identify the next actor and keep a local merge decision separate.
+- Read a subset of feature IDs in one command. Report missing map and test coverage when assessing changes and parallel work.
+
+- Keep a pull request's wait reason, owner and next check across sessions. Show the last observation in `status --work` without a network call.
+- Group the six verification stages in GitHub Actions and report individual timings.
+
+- Distinguish running and queued checks, failures, cancellations and review requests in the ship report. Give a next step for the observed cause.
+
 ## [1.1.0-rc.3] - 2026-12-30
 
 - Add a reviewed inventory of project features in one operation. Preview the IDs first. An invalid row leaves the entire map unchanged. [Setup example](docs/DEVELOPER.md#map-an-existing-application-in-one-operation).

@@ -81,6 +81,7 @@ COMPUTED_REASON = ("Unattended, do not unset or export a variable whose name is 
                    "drop the unattended switch past this guard. Name the variable literally.")
 APPROVE_REASON = ("Unattended, no session may approve a merge: approvals are the director's. Leave the run at "
                   "merge-ready and carry on with factory next.")
+IMPROVE_REASON = "Only an attended session can approve or revoke project lessons. Leave the proposal for review."
 _RESETTERS = {"sudo", "su", "doas", "runuser"}  # each starts from a fresh environment by default
 _AGENTS = {"claude", "codex", "cursor-agent"}
 _AGENT_PACKAGES = ("claude-code", "@openai/codex", "cursor-agent")
@@ -177,6 +178,9 @@ def block(ctx: Context, steps: list[Step], host: str | None = None) -> str | Non
             return WAKE_REASON
         if "land" in tokens and any(t.startswith("--approve") for t in tokens):
             return APPROVE_REASON
+        if ("improve" in words and any(t.partition("=")[0] in ("--approve", "--revoke") for t in words)
+                and any(t.rsplit("/", 1)[-1] in ("factory", "sstack") for t in words[:words.index("improve")])):
+            return IMPROVE_REASON
         if any(tokens[i:i + 2] == ["remote", "protect"] for i in range(len(tokens) - 1)):
             return PROTECT_REASON
         if _gh_gate(words):

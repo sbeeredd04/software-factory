@@ -26,7 +26,7 @@ USE = {
     "loop": "Continue an sstack run through build, verification, review and authorized integration.",
     "stack": "Plan or maintain a dependency-ordered series of pull requests for verified changes.",
     "audit": "Audit project instructions, setup or code. Cite findings and leave the source intact.",
-    "improve": "Investigate repeated failures and propose a controlled trial of a workflow or skill.",
+    "improve": "Investigate repeated failures or costly steps, review obsolete advice and compare alternatives.",
     "design": "Choose a design assessment for a broad structural concern.",
     "smell-audit": "Measure code smells and identify the first change worth investigating.",
     "refactor": "Remove a measured structural problem while preserving tested behavior.",

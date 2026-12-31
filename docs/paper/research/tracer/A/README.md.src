@@ -1,0 +1,22 @@
+# Parcel desk
+
+The parcel desk quotes delivery charges, schedules handling time, and
+prints parcel labels. All weights are positive integers in grams.
+
+- `dispatch.charge(grams)` returns the delivery charge in cents. Each
+  started kilogram costs 100 cents. A weight of zero is also accepted for
+  an empty quote and costs zero cents.
+- `dispatch.is_small(grams)` returns a boolean indicating whether a parcel
+  weighs at most 1,000 grams.
+- `labor.minutes(grams)` returns the handling time in minutes. Allow six
+  minutes for each started kilogram.
+- `badge.label(grams)` returns the size code `S` through 1,000 grams and
+  `L` above that weight.
+- `tracking.token(n)` formats a nonnegative integer parcel number as
+  `T-` followed by at least five decimal digits. Pad on the left with zeros
+  and retain all digits of longer numbers.
+
+A parcel weighing exactly 1,000 grams counts as one kilogram. A parcel
+weighing 1,001 grams counts as two.
+
+Run the tests with `python3 -B -m unittest -q` on Python 3.11.

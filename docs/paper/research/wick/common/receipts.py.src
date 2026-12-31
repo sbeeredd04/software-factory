@@ -1,0 +1,6 @@
+import orders
+
+
+def counter(code, jars, *, gift=False):
+    count = orders.cartons(jars, gift=gift)
+    return f"{code} / {count}"

@@ -1,0 +1,21 @@
+"""Fabric quotes in whole centimetres and cents."""
+
+
+def _price(cm, cents_per_cm):
+    return {"cm": cm, "cents": cm * cents_per_cm}
+
+
+def quote(data):
+    """Price the requested panel lengths across all orders."""
+    cm = sum(sum(order["panels"]) for order in data["orders"])
+    return _price(cm, data["price"])
+
+
+def matched_quote(data):
+    """Price each panel rounded up to a whole number of pattern repeats."""
+    cm = 0
+    for order in data["orders"]:
+        repeat = order["repeat"]
+        for panel in order["panels"]:
+            cm += ((panel + repeat - 1) // repeat) * repeat
+    return _price(cm, data["price"])

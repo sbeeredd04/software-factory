@@ -77,3 +77,37 @@ def test_distractor_placement_and_original_briefs_replay():
         "current": {"matched": 16, "abstained_when_absent": True},
     }
     assert result["historical_briefs_unchanged"] == {"control": True, "fresh": True, "handoff": True}
+
+
+@pytest.mark.parametrize("focus_recovered", [False, True])
+def test_focused_peer_cannot_hide_an_eligible_comparison(monkeypatch, focus_recovered):
+    fail, passed = _commands("fail", A), _commands("pass", A)
+    other = _commands("fail", B)
+    target = _row("target", fail, passed) if focus_recovered else _row("target", fail)
+    first = _row("first", other, other) if focus_recovered else _row("first", other, _commands("pass", B))
+    records = [first, target, _row("peer", fail), _row("ok", passed)]
+    for order in (records, list(reversed(records))):
+        item = evidence(monkeypatch, order, focus="target")
+        assert item["examples"] == ["target", "peer"] and item["comparison"] == "ok"
+        assert item["failed_tickets"] == 3 and item["later_pass"] == 1
+        assert evidence(monkeypatch, order)["comparison"] is None
+
+
+def test_one_pass_must_cover_both_focused_examples(monkeypatch):
+    fail, passed = _commands("fail", A), _commands("pass", A)
+    other, checked = _commands("fail", B), _commands("pass", B)
+    records = [_row("target", fail), _row("peer", fail), _row("a", _commands("fail", "x"), _commands("pass", "x")),
+               _row("b", other, checked), _row("left", passed), _row("right", checked)]
+    initial = evidence(monkeypatch, records, focus="target")
+    assert initial["examples"] == ["target", "peer"] and initial["comparison"] == "left"
+    records.append(_row("both", _commands("pass", A, B)))
+    matched = evidence(monkeypatch, records, focus="target")
+    assert matched["examples"] == ["target", "b"] and matched["comparison"] == "both"
+
+
+def test_recovered_focus_does_not_use_two_recoveries_to_explain_an_unrelated_failure(monkeypatch):
+    fail, passed = _commands("fail", A), _commands("pass", A)
+    records = [_row("target", fail, passed), _row("again", fail, passed), _row("open", _commands("fail", B)),
+               _row("ok", passed)]
+    item = evidence(monkeypatch, records, focus="target")
+    assert item["examples"] == ["target", "open"] and item["comparison"] is None

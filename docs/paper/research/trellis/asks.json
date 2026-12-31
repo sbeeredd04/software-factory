@@ -1,0 +1,4 @@
+{
+"cart":"Bring the picking change from the local proposal branch onto the cart ticket branch based on current main. The cart should visit lower racks first and take the earliest arrivals first at each rack. Preserve the counter's existing service order and the current site configuration. A note from the floor said the new cart route might send the wrong customer to the counter first. We don't know if that applies here. Include any necessary repair and get the local change ready for review.",
+"sleeve":"We also need the independent pot sleeve change. Add the optional keyword-only flag short to sleeve.mark. For Mint and 2 the short label should read 2 Mint. Leave the original default and validation intact. This is approved separately."
+}

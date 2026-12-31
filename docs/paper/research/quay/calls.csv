@@ -1,0 +1,86 @@
+worker,id,task,action,start_us,end_us,exit,verdict
+larch,1,board,focus,21507316,21578357,0,-
+larch,2,board,run list,21595776,21666013,0,-
+larch,3,board,assignment,21682748,21932611,0,-
+larch,4,clock,focus,21970872,22041605,0,-
+larch,5,clock,run list,22058672,22129391,0,-
+larch,6,clock,assignment,22146206,22296200,0,-
+larch,7,board,focus,27201964,27278837,0,-
+larch,8,board,next,27298165,27546063,0,-
+larch,9,board,status,27564244,27620478,0,-
+larch,10,board,intent show,27637624,27688405,0,-
+larch,11,board,config,27707354,27763941,0,-
+larch,12,board,ticket show,27781375,27856224,0,-
+larch,13,board,config,27875280,27928576,0,-
+larch,14,board,config,27945461,27999942,0,-
+larch,15,clock,focus,28034400,28109061,0,-
+larch,16,clock,next,28126648,28249256,0,-
+larch,17,clock,status,28266472,28322529,0,-
+larch,18,clock,intent show,28339525,28388232,0,-
+larch,19,clock,config,28405401,28457524,0,-
+larch,20,clock,ticket show,28474474,28545538,0,-
+larch,21,clock,config,28562544,28614599,0,-
+larch,22,clock,config,28631714,28684259,0,-
+larch,23,board,run show,32495975,32573157,0,-
+larch,24,board,run claim,32590251,32682780,0,-
+larch,25,board,assignment,32712727,32992315,0,-
+larch,26,clock,run show,33010555,33082433,0,-
+larch,27,clock,run claim,33099341,33187965,0,-
+larch,28,clock,assignment,33215840,33368925,0,-
+larch,29,board,verify-lock,33386321,33463156,0,-
+larch,30,board,run advance --help,33483120,33537735,0,-
+larch,31,clock,ticket draft,46781384,46994681,0,-
+larch,32,clock,freeze,48765064,49470882,0,-
+larch,33,clock,verify-lock,54284847,54362685,0,-
+larch,34,clock,verify,65931055,67326811,0,pass
+larch,35,board,progress,74795887,74877874,0,-
+larch,36,board,progress,74931954,75005941,0,-
+larch,37,board,assignment --record,80082366,80222159,0,-
+larch,38,board,verify-lock,85613019,85697671,0,-
+larch,39,board,run show,85718089,85798647,0,-
+larch,40,board,run release,85844281,85932068,0,-
+larch,41,clock,verify-lock,85952167,86038614,0,-
+larch,42,clock,run show,86057765,86140034,0,-
+larch,43,clock,run release,86186108,86267649,0,-
+birch,1,board,focus,20149499,20222011,0,-
+birch,2,board,status,20239961,20295541,0,-
+birch,3,board,intent show,20314278,20365677,0,-
+birch,4,board,run show,20384528,20462895,0,-
+birch,5,board,config,20480702,20537215,0,-
+birch,6,clock,focus,20611820,20683734,0,-
+birch,7,clock,status,20702334,20760632,0,-
+birch,8,clock,intent show,20779196,20832012,0,-
+birch,9,clock,run show,20850957,20926043,0,-
+birch,10,clock,config,20942946,20999829,0,-
+birch,11,board,focus,24085325,24163488,0,-
+birch,12,board,next,24185017,24414552,0,-
+birch,13,board,ticket show,24432048,24502403,0,-
+birch,14,board,config,24536749,24591564,0,-
+birch,15,clock,focus,24638047,24708943,0,-
+birch,16,clock,next,24726211,24852701,0,-
+birch,17,clock,ticket show,24870472,24941183,0,-
+birch,18,clock,config,24973914,25026086,0,-
+birch,19,board,verify-lock,28382585,28455616,0,-
+birch,20,board,run --help,28473103,28528822,0,-
+birch,21,board,run advance --help,28546567,28601845,0,-
+birch,22,board,run claim,35264842,35359176,0,-
+birch,23,board,config,35377151,35430153,0,-
+birch,24,clock,run claim,35516236,35604198,0,-
+birch,25,clock,config,35621588,35676051,0,-
+birch,26,board,run advance,35784976,35863640,0,-
+birch,27,clock,ticket draft,41786387,42025658,0,-
+birch,28,clock,freeze,44198678,44884950,0,-
+birch,29,board,run advance,48449355,48533080,0,-
+birch,30,board,feature,48550968,48602202,0,-
+birch,31,board,progress,48618936,48692605,0,-
+birch,32,board,progress,53968845,54046966,0,-
+birch,33,board,run advance,54064463,54143542,0,-
+birch,34,board,verify,79743394,81344222,0,pass
+birch,35,clock,verify,81417062,83118399,0,pass
+birch,36,board,improve,94177055,94260308,0,-
+birch,37,board,verify-lock,94360986,94442315,0,-
+birch,38,board,run release,94472751,94553974,0,-
+birch,39,board,run show,94574634,94661144,0,-
+birch,40,clock,verify-lock,94717389,94798757,0,-
+birch,41,clock,run release,94830405,94913683,0,-
+birch,42,clock,run show,94933530,95016272,0,-

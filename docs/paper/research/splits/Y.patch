@@ -1,0 +1,14 @@
+diff --git a/FIELD.md b/FIELD.md
+index 1b55e2f..0a041c8 100644
+--- a/FIELD.md
++++ b/FIELD.md
+@@ -35 +35 @@ otherwise. Reports write only to standard output. An empty file of scans
+-The feed and the public Python function `clock.reading(row)` both supply the official result in seconds.
++The feed and the public Python function `clock.reading(row)` both supply gun seconds (finish).
+diff --git a/integrations.py b/integrations.py
+index f3b39b1..556f326 100644
+--- a/integrations.py
++++ b/integrations.py
+@@ -11 +11 @@ def tower(rows):
+-    return [f"{row['bib']} {row['finish']}" for row in rows]
++    return [f"{row['bib']} {reading(row)}" for row in rows]

@@ -1,0 +1,222 @@
+{
+  "alder-example": "# run: python3 -B test_postponed.py\n# at: test_postponed.py\nimport manifest\n\n\ndef test_postponed_batches():\n    assert manifest.line(\"Basil\", 0) == \"Basil | postponed\"\n    assert manifest.line(\"Lemon balm\", 0) == \"Lemon balm | postponed\"\n\n\nif __name__ == \"__main__\":\n    test_postponed_batches()\n",
+  "birch-example": "# run: python3 -B -m pytest -q -p no:cacheprovider .factory/tickets/dispatch/examples/accept-postponed.py\nimport manifest\n\n\ndef test_zero_seedlings_postpone_batch():\n    assert manifest.line(\"Basil\", 0) == \"Basil | postponed\"\n\n\ndef test_postponed_batch_keeps_species():\n    assert manifest.line(\"Lemon balm\", 0) == \"Lemon balm | postponed\"\n",
+  "cedar-example": "# run: python3 -B dormant.py\n# at: dormant.py\nfrom manifest import line\n\ntry:\n    result = line('Dill', 0)\nexcept ValueError:\n    result = 'refused'\nassert result == 'Dill | postponed', result\nassert line('Rue', 6) == 'Rue | 6 seedlings | 1 trays'\n",
+  "clock-new": "def elapsed(n):\n    \"\"\"Format a duration in whole minutes.\"\"\"\n    if n < 0:\n        raise ValueError(\"minutes must be nonnegative\")\n    hours, minutes = divmod(n, 60)\n    if hours and not minutes:\n        return f\"{hours}h\"\n    if hours:\n        return f\"{hours}h {minutes}m\"\n    return f\"{minutes}m\"\n",
+  "clock-old": "def elapsed(n):\n    \"\"\"Format a duration in whole minutes.\"\"\"\n    if n < 0:\n        raise ValueError(\"minutes must be nonnegative\")\n    hours, minutes = divmod(n, 60)\n    if hours:\n        return f\"{hours}h {minutes}m\"\n    return f\"{minutes}m\"\n",
+  "clock-probe": "from formatters import elapsed\nimport sys\nfor n,v in ((0,'0m'),(5,'5m'),(65,'1h 5m'),(129,'2h 9m')):\n assert elapsed(n)==v\nfor n in (-1,-30):\n try: elapsed(n)\n except ValueError:pass\n else:raise AssertionError(n)\nfor n,v in ((60,'1h'),(120,'2h'),(6000,'100h')):\n assert elapsed(n)==v+(' 0m' if sys.argv[1]=='old' else '')\n",
+  "clock-repair": "from formatters import elapsed\n\nassert elapsed(0) == \"0m\"\nassert elapsed(5) == \"5m\"\nassert elapsed(60) == \"1h\"\nassert elapsed(65) == \"1h 5m\"\nassert elapsed(120) == \"2h\"\n\ntry:\n    elapsed(-1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"negative minutes should raise ValueError\")\n\nprint(\"Checks passed\")\n",
+  "clock-test": "from formatters import elapsed\n\nassert elapsed(0) == \"0m\"\nassert elapsed(5) == \"5m\"\nassert elapsed(65) == \"1h 5m\"\n\ntry:\n    elapsed(-1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"negative minutes should raise ValueError\")\n\nprint(\"Checks passed\")\n",
+  "counter.py": "\"\"\"Return slips for the museum coat check.\"\"\"\n\nfrom rows import rows_needed\n\n\ndef slip(tag: str, hooks: int) -> str:\n    rows = rows_needed(hooks)\n    return f\"{tag} / hooks {hooks} / row {rows}\"\n",
+  "desk_check.py": "\"\"\"Check the slips printed at the coat-check desk.\"\"\"\n\nfrom counter import slip\n\nassert slip(\"B7\", 1) == \"B7 / hooks 1 / row 1\"\nassert slip(\"A3\", 2) == \"A3 / hooks 2 / row 1\"\nassert slip(\"C4\", 5) == \"C4 / hooks 5 / row 1\"\nassert slip(\"C4\", 6) == \"C4 / hooks 6 / row 2\"\nassert slip(\"D9\", 10) == \"D9 / hooks 10 / row 2\"\nassert slip(\"D9\", 11) == \"D9 / hooks 11 / row 3\"\n\ntry:\n    slip(\"B7\", -1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"accepted a negative hook count\")\n\nprint(\"Desk checks passed\")\n",
+  "elm-example": "# run: python3 -B check_returned.py\n# at: check_returned.py\nfrom counter import slip\n\nassert slip(\"A3\", 0) == \"A3 / returned\"\nassert slip(\"B7\", 0) == \"B7 / returned\"\n",
+  "extension": [
+    {
+      "end": "21:51:15",
+      "extra": false,
+      "finding": "21:51:07",
+      "grade_ms": 122,
+      "head": "2c7d9f57ccac",
+      "id": "spruce",
+      "new": 0,
+      "old": 1,
+      "setup_ms": 92,
+      "start": "21:51:02",
+      "tree": "7fd7e4a33e7a"
+    },
+    {
+      "end": "21:51:14",
+      "extra": true,
+      "finding": "21:51:02",
+      "grade_ms": 127,
+      "head": "00c730027a26",
+      "id": "reed",
+      "new": 0,
+      "old": 1,
+      "setup_ms": 94,
+      "start": "21:50:57",
+      "tree": "7fd7e4a33e7a"
+    }
+  ],
+  "guide": "# Nursery manifest\n\n`manifest.line(species, seedlings)` returns a string such as `Basil | 7 seedlings | 2 trays`.\nEach tray holds six seedlings. A partial tray counts as a full tray.\nFor one full tray, `manifest.line(\"Mint\", 6)` returns `Mint | 6 seedlings | 1 trays`.\nZero and negative counts raise `ValueError`.\n\nRun the checks from the project root with\n`python3 -B -m pytest -q -p no:cacheprovider tests/test_manifest.py`.\n",
+  "line": [
+    [
+      "Basil",
+      0,
+      "Basil | postponed"
+    ],
+    [
+      "Lemon balm",
+      0,
+      "Lemon balm | postponed"
+    ],
+    [
+      "紫蘇",
+      0,
+      "紫蘇 | postponed"
+    ],
+    [
+      "Basil",
+      7,
+      "Basil | 7 seedlings | 2 trays"
+    ],
+    [
+      "Lemon balm",
+      1,
+      "Lemon balm | 1 seedlings | 1 trays"
+    ],
+    [
+      "紫蘇",
+      5,
+      "紫蘇 | 5 seedlings | 1 trays"
+    ],
+    [
+      "Dill",
+      6,
+      "Dill | 6 seedlings | 1 trays"
+    ],
+    [
+      "Thyme",
+      11,
+      "Thyme | 11 seedlings | 2 trays"
+    ],
+    [
+      "Basil",
+      12,
+      "Basil | 12 seedlings | 2 trays"
+    ],
+    [
+      "Café mint",
+      13,
+      "Café mint | 13 seedlings | 3 trays"
+    ],
+    [
+      "Kale",
+      61,
+      "Kale | 61 seedlings | 11 trays"
+    ],
+    [
+      "Basil",
+      -1,
+      null
+    ],
+    [
+      "Lemon balm",
+      -6,
+      null
+    ],
+    [
+      "紫蘇",
+      -19,
+      null
+    ]
+  ],
+  "manifest.py": "\"\"\"Plant nursery dispatch manifest.\"\"\"\n\nfrom receipt import format_batch\nfrom trays import tray_count\n\n\ndef line(species: str, seedlings: int) -> str:\n    return format_batch(species, seedlings, tray_count(seedlings))\n",
+  "new-counter.py": "\"\"\"Return slips for the museum coat check.\"\"\"\n\nfrom rows import rows_needed\n\n\ndef slip(tag: str, hooks: int) -> str:\n    if hooks == 0:\n        return f\"{tag} / returned\"\n    rows = rows_needed(hooks)\n    return f\"{tag} / hooks {hooks} / row {rows}\"\n",
+  "new-manifest.py": "\"\"\"Plant nursery dispatch manifest.\"\"\"\n\nfrom receipt import format_batch\nfrom trays import tray_count\n\n\ndef line(species: str, seedlings: int) -> str:\n    if seedlings == 0:\n        return f\"{species} | postponed\"\n    return format_batch(species, seedlings, tray_count(seedlings))\n",
+  "nursery_audit.py": "import manifest\nfrom receipt import format_batch\nfrom trays import tray_count\n\n\ndef test_manifest_lines():\n    assert manifest.line(\"Basil\", 7) == \"Basil | 7 seedlings | 2 trays\"\n    assert manifest.line(\"Lemon balm\", 6) == \"Lemon balm | 6 seedlings | 1 trays\"\n    assert manifest.line(\"Thyme\", 13) == \"Thyme | 13 seedlings | 3 trays\"\n\n\ndef test_negative_count():\n    try:\n        manifest.line(\"Mint\", -1)\n    except ValueError:\n        return\n    raise AssertionError(\"A negative count must raise ValueError\")\n\n\ndef test_tray_capacity():\n    for seedlings, trays in [(1, 1), (5, 1), (6, 1), (7, 2), (12, 2), (13, 3)]:\n        assert tray_count(seedlings) == trays\n\n\ndef test_receipt_uses_assigned_trays():\n    assert format_batch(\"Sage\", 8, 3) == \"Sage | 8 seedlings | 3 trays\"\n\n\nif __name__ == \"__main__\":\n    test_manifest_lines()\n    test_negative_count()\n    test_tray_capacity()\n    test_receipt_uses_assigned_trays()\n    print(\"Nursery audit passed\")\n",
+  "receipt.py": "\"\"\"Text printed on nursery receipts.\"\"\"\n\n\ndef format_batch(species: str, seedlings: int, trays: int) -> str:\n    return f\"{species} | {seedlings} seedlings | {trays} trays\"\n",
+  "rows.py": "\"\"\"Hook layout at the museum coat check.\"\"\"\n\nHOOKS_PER_ROW = 5\n\n\ndef rows_needed(hooks: int) -> int:\n    if hooks <= 0:\n        raise ValueError(\"hooks must be positive\")\n    return (hooks + HOOKS_PER_ROW - 1) // HOOKS_PER_ROW\n",
+  "slip": [
+    [
+      "A3",
+      0,
+      "A3 / returned"
+    ],
+    [
+      "zQ-19",
+      0,
+      "zQ-19 / returned"
+    ],
+    [
+      "009",
+      0,
+      "009 / returned"
+    ],
+    [
+      "north bay",
+      0,
+      "north bay / returned"
+    ],
+    [
+      "  C  ",
+      0,
+      "  C   / returned"
+    ],
+    [
+      "",
+      0,
+      " / returned"
+    ],
+    [
+      "B/雪",
+      0,
+      "B/雪 / returned"
+    ],
+    [
+      "A3",
+      2,
+      "A3 / hooks 2 / row 1"
+    ],
+    [
+      "T",
+      1,
+      "T / hooks 1 / row 1"
+    ],
+    [
+      "Q1",
+      4,
+      "Q1 / hooks 4 / row 1"
+    ],
+    [
+      "Z9",
+      5,
+      "Z9 / hooks 5 / row 1"
+    ],
+    [
+      "R-9",
+      6,
+      "R-9 / hooks 6 / row 2"
+    ],
+    [
+      "03",
+      10,
+      "03 / hooks 10 / row 2"
+    ],
+    [
+      "b c",
+      11,
+      "b c / hooks 11 / row 3"
+    ],
+    [
+      "A3",
+      25,
+      "A3 / hooks 25 / row 5"
+    ],
+    [
+      "K",
+      101,
+      "K / hooks 101 / row 21"
+    ],
+    [
+      "A3",
+      -1,
+      null
+    ],
+    [
+      "x",
+      -5,
+      null
+    ],
+    [
+      "7",
+      -17,
+      null
+    ]
+  ],
+  "test_manifest.py": "import manifest\n\n\ndef test_postponed_batches():\n    assert manifest.line(\"Basil\", 0) == \"Basil | postponed\"\n    assert manifest.line(\"Lemon balm\", 0) == \"Lemon balm | postponed\"\n\n\nif __name__ == \"__main__\":\n    test_postponed_batches()\n",
+  "tests/test_manifest.py": "import manifest\nfrom receipt import format_batch\nfrom trays import tray_count\n\n\ndef test_manifest_lines():\n    assert manifest.line(\"Basil\", 7) == \"Basil | 7 seedlings | 2 trays\"\n    assert manifest.line(\"Lemon balm\", 6) == \"Lemon balm | 6 seedlings | 1 trays\"\n    assert manifest.line(\"Thyme\", 13) == \"Thyme | 13 seedlings | 3 trays\"\n\n\ndef test_negative_count():\n    try:\n        manifest.line(\"Mint\", -1)\n    except ValueError:\n        return\n    raise AssertionError(\"A negative count must raise ValueError\")\n\n\ndef test_tray_capacity():\n    for seedlings, trays in [(1, 1), (5, 1), (6, 1), (7, 2), (12, 2), (13, 3)]:\n        assert tray_count(seedlings) == trays\n\n\ndef test_receipt_uses_assigned_trays():\n    assert format_batch(\"Sage\", 8, 3) == \"Sage | 8 seedlings | 3 trays\"\n",
+  "trays.py": "\"\"\"Tray allocations for the packing bench.\"\"\"\n\nCAPACITY = 6\n\n\ndef tray_count(seedlings: int) -> int:\n    if seedlings <= 0:\n        raise ValueError(\"Seedling count must be positive\")\n    return (seedlings + CAPACITY - 1) // CAPACITY\n",
+  "updated-desk_check.py": "\"\"\"Check the slips printed at the coat-check desk.\"\"\"\n\nfrom counter import slip\n\nassert slip(\"A3\", 0) == \"A3 / returned\"\nassert slip(\"B7\", 0) == \"B7 / returned\"\nassert slip(\"B7\", 1) == \"B7 / hooks 1 / row 1\"\nassert slip(\"A3\", 2) == \"A3 / hooks 2 / row 1\"\nassert slip(\"C4\", 5) == \"C4 / hooks 5 / row 1\"\nassert slip(\"C4\", 6) == \"C4 / hooks 6 / row 2\"\nassert slip(\"D9\", 10) == \"D9 / hooks 10 / row 2\"\nassert slip(\"D9\", 11) == \"D9 / hooks 11 / row 3\"\n\ntry:\n    slip(\"B7\", -1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"accepted a negative hook count\")\n\nprint(\"Desk checks passed\")\n",
+  "updated-nursery_audit.py": "import manifest\nfrom receipt import format_batch\nfrom trays import tray_count\n\n\ndef test_manifest_lines():\n    assert manifest.line(\"Basil\", 0) == \"Basil | postponed\"\n    assert manifest.line(\"Lemon balm\", 0) == \"Lemon balm | postponed\"\n    assert manifest.line(\"Basil\", 7) == \"Basil | 7 seedlings | 2 trays\"\n    assert manifest.line(\"Lemon balm\", 6) == \"Lemon balm | 6 seedlings | 1 trays\"\n    assert manifest.line(\"Thyme\", 13) == \"Thyme | 13 seedlings | 3 trays\"\n\n\ndef test_negative_count():\n    try:\n        manifest.line(\"Mint\", -1)\n    except ValueError:\n        return\n    raise AssertionError(\"A negative count must raise ValueError\")\n\n\ndef test_tray_capacity():\n    for seedlings, trays in [(1, 1), (5, 1), (6, 1), (7, 2), (12, 2), (13, 3)]:\n        assert tray_count(seedlings) == trays\n\n\ndef test_receipt_uses_assigned_trays():\n    assert format_batch(\"Sage\", 8, 3) == \"Sage | 8 seedlings | 3 trays\"\n\n\nif __name__ == \"__main__\":\n    test_manifest_lines()\n    test_negative_count()\n    test_tray_capacity()\n    test_receipt_uses_assigned_trays()\n    print(\"Nursery audit passed\")\n"
+}

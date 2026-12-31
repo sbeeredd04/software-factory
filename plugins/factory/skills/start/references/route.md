@@ -53,3 +53,8 @@ An individual `next --ticket` call never changes the saved target.
 ## Continuity
 
 For external jobs, handoffs or unrelated findings follow the [continuity guide](../../loop/references/continuity.md).
+
+## Workflow review
+
+Use only [Review the workflow](../../loop/references/report.md#review-the-workflow)
+for this ticket. Return to start step 5 to report and continue.

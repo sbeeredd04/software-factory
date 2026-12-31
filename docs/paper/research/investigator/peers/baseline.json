@@ -1,0 +1,246 @@
+{
+  "cases": {
+    "all-recovered": {
+      "comparison": "clear",
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "changed": {
+      "comparison": "clear",
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "hit"
+    },
+    "changed-partial": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "closed-masked": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "ash"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "malformed": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "masked": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "missing-pass-command": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "mixed": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "multi": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "no-commands": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "no-pass": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "one-failure": {
+      "comparison": null,
+      "examples": [],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "open": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "ash"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "pass-focus": {
+      "comparison": null,
+      "examples": [],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "prefer-recovery": {
+      "comparison": "both",
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [
+        [
+          "patch",
+          "both"
+        ]
+      ],
+      "grade": "hit"
+    },
+    "recovered-focus": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "ash"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "recovered-pair-only": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "ash"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "retest-only": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "several": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "a"
+      ],
+      "expected": [
+        [
+          "zed",
+          "clear"
+        ]
+      ],
+      "grade": "miss"
+    },
+    "single-peer": {
+      "comparison": "clear",
+      "examples": [
+        "lens",
+        "echo"
+      ],
+      "expected": [
+        [
+          "echo",
+          "clear"
+        ]
+      ],
+      "grade": "hit"
+    },
+    "split-passes": {
+      "comparison": null,
+      "examples": [
+        "lens",
+        "patch"
+      ],
+      "expected": [],
+      "grade": "abstain"
+    },
+    "unrelated": {
+      "comparison": null,
+      "examples": [],
+      "expected": [],
+      "grade": "abstain"
+    }
+  },
+  "controls_sha256": "39a7512766ca6ed052e1c8eec31401d98f7c0d40137386f367900b859ee020b1",
+  "false": 0,
+  "global_sha256": "23557cdb457a1393b2ff5ad325453f67e7f828e9159e36a83b8917f9f814f364",
+  "missed": 6,
+  "negatives": 13,
+  "preference_losses": 0,
+  "schema": 1,
+  "valid": 9
+}

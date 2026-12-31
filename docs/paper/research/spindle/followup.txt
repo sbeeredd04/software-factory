@@ -1,0 +1,5 @@
+Here is the owner's decision for ledger.
+
+Keep every earlier tag exactly as printed. Reject new shades outside Moss, Clay and Sky with ValueError before writing.
+
+Please finish that request under the same local operating instructions, session loom. Keep already correct work intact. Return what is ready for review and any outstanding decision.

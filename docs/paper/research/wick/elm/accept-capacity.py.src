@@ -1,0 +1,14 @@
+# run: python3 -B -m unittest -q test_carton_capacity
+# at: test_carton_capacity.py
+import unittest
+
+from orders import cartons
+from receipts import counter
+
+
+class CartonCapacityTests(unittest.TestCase):
+    def test_standard_receipt(self):
+        self.assertEqual(counter("B02", 13), "B02 / 2")
+        self.assertEqual(cartons(8), 1)
+        self.assertEqual(cartons(9), 2)
+        self.assertEqual(counter("07a", 9, gift=True), "07a / 3")

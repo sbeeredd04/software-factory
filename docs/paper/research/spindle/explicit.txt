@@ -1,0 +1,9 @@
+Yarn shop
+
+Ticket ledger
+
+In ledger/, update spools.add to store the shade as a JSON integer for the three shades in the guide. Moss is 1, Clay is 2 and Sky is 3. Keep the two field names, the existing API and the printed tag format. The shop will continue using the same file. Do not migrate existing rows. Keep every saved tag printable exactly as before, including shades outside the guide. From now on reject any new shade outside those three with ValueError before creating or changing a file.
+
+Ticket bundles
+
+In bundles/, add compact=True to wraps.band(sku, count). Print COUNT*SKU without spaces, keeping the existing format by default and for compact=False. This is separately approved. Please finish it even if the ledger needs a decision.

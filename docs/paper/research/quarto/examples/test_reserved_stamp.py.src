@@ -1,0 +1,11 @@
+# run: python3 -B -m unittest -q test_reserved_stamp
+# at: test_reserved_stamp.py
+import unittest
+
+import stamp
+
+
+class BundleStamp(unittest.TestCase):
+    def test_label_order(self):
+        self.assertEqual(stamp.mark("X", 2), "X x 2")
+        self.assertEqual(stamp.mark("X", 2, reverse=True), "2 x X")

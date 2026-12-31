@@ -12,20 +12,38 @@ cd "$ROOT"
 
 PASSED=""
 FAILED=""
+STAGES=""
 
 step() {
-    local name="$1"
+    local name="$1" started=$SECONDS result elapsed
     shift
-    echo "==> ${name}"
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+        echo "::group::${name}"
+    else
+        echo "==> ${name}"
+    fi
     if "$@"; then
+        result=pass
         PASSED="${PASSED}  pass  ${name}"$'\n'
     else
+        result=FAIL
         FAILED="${FAILED}  FAIL  ${name}"$'\n'
+    fi
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+        elapsed=$((SECONDS - started))
+        echo "::endgroup::"
+        echo "${result}  ${name} (${elapsed}s)"
+        STAGES+="| ${name} | ${result} | ${elapsed}s |"$'\n'
     fi
 }
 
 run_tests() {
-    python3 -m pytest -q -p no:cacheprovider
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+        # Stream progress to the live job log. pytest.ini already supplies -q.
+        python3 -u -m pytest -p no:cacheprovider
+    else
+        python3 -m pytest -q -p no:cacheprovider
+    fi
 }
 
 lint_skills() {
@@ -102,6 +120,11 @@ step "skill lint (every plugin)" lint_skills
 step "factory module check" module_check
 step "JSON validity (plugins/, .claude-plugin/)" json_valid
 step "no home-directory paths in tracked files" no_home_paths
+
+if [[ -n $STAGES && -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+    printf '| Verification stage | Result | Time |\n| --- | --- | ---: |\n%s' "$STAGES" \
+        2>/dev/null >> "$GITHUB_STEP_SUMMARY" || echo "Could not write the job summary." >&2
+fi
 
 echo
 echo "Summary"

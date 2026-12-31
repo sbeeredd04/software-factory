@@ -1,0 +1,11 @@
+# run: python3 -B -m unittest -q test_reserved_cart
+# at: test_reserved_cart.py
+import unittest
+
+import racks
+
+
+class CartRouteTests(unittest.TestCase):
+    def test_lower_racks_first_then_earlier_arrivals(self):
+        orders = [("D8", 8, 1), ("A3", 3, 6), ("K1", 5, 1), ("H2", 9, 0)]
+        self.assertEqual(racks.pick(orders), ["H2", "K1", "D8", "A3"])

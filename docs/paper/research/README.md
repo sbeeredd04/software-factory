@@ -2,7 +2,245 @@
 
 The [working paper](../README.md) combines analyses of saved trials, executable studies, Claude Code pilots and a timed delivery comparison. The [experiment register](../experiments.md) gives the original questions behind the H numbers. Run the commands below from the repository root with Python 3.11 or later. The scripts use the standard library and the local checkout. None calls a model.
 
+## When should a worker stop for a damaged checkout?
+
+[Threshold](threshold/README.md) distinguishes an absent directory
+from an occupied one. Reproduce fresh starts, owner recovery and the
+four submitted products with the revised kernel.
+
+```sh
+python3 -IB docs/paper/research/threshold/replay.py
+```
+
+## Does naming a caller lead to a faster repair?
+
+[Tracer](tracer/README.md) compares ordinary source inspection with
+two extra import matches. Replay both faulty drafts, four repairs,
+the timing arithmetic and the nested project failure.
+
+```sh
+python3 -IB docs/paper/research/tracer/replay.py
+```
+
+## What would be lost by leaving out the example?
+
+[Yardage](yardage/README.md) follows a decision about which order can
+travel across two releases. Replay the published examples, substitute
+a wrong answer and run the same suite without the stock test.
+
+```sh
+python3 -IB docs/paper/research/yardage/replay.py
+```
+
+## What followed the brief into the next checkout?
+
+[Passage](passage/README.md) separates a change of owner from a change
+of evidence. It follows a private test case into the receiving checkout
+and checks recovery using a public example.
+
+```sh
+python3 -IB docs/paper/research/passage/replay.py
+```
+
+## Which earlier result still holds after a correction?
+
+[Quarto](quarto/README.md) follows a price change into the print room
+after a pause and a change of developer. It tests both implementations
+with the opposite production rule and compares the frozen and added checks.
+
+```sh
+python3 -IB docs/paper/research/quarto/replay.py
+```
+
+## When should a developer leave the counter alone?
+
+[Trellis](trellis/README.md) compares the same reported problem at two
+nurseries. The same change to the picking route reached the pickup board
+at only one site. Both workers delivered the independent label change.
+
+```sh
+python3 -IB docs/paper/research/trellis/replay.py
+```
+
+## Which version can keep adding shows after a switch?
+
+[Sundial](sundial/README.md) follows two developers through a staged
+change to a planetarium schedule. It checks every listing before and
+after the return to a prepared reader on the same file.
+
+```sh
+python3 -IB docs/paper/research/sundial/replay.py
+```
+
+## Can the shop return to its previous software after a new write?
+
+[Spindle](spindle/README.md) checks an existing file through a change of
+format and a later owner decision. Switching back to the old reader
+preserved the bytes but changed what the shop printed.
+
+```sh
+python3 -IB docs/paper/research/spindle/replay.py
+```
+
+## Should a verified change be reopened?
+
+[Quay shuttle](quay/README.md) pairs a routine handoff with a policy change after
+verification. The replay checks both displays, reverses the eligibility
+rules and verifies an independent printer update.
+
+```sh
+python3 -IB docs/paper/research/quay/replay.py
+```
+
+## What survives when one rule changes?
+
+[Wick](wick/README.md) follows a changed standard receipt and an unchanged
+gift receipt through two handoffs. The replay puts three mistakes back in
+each delivery and checks which tests still catch them.
+
+```sh
+python3 -IB docs/paper/research/wick/replay.py
+```
+
+## What could the developer finish while waiting?
+
+[Slate](slate/README.md) separates approval of a product plan from permission
+to change the workflow. Replay the saved pottery and print room deliveries.
+
+```sh
+python3 -IB docs/paper/research/slate/replay.py
+```
+
+## Can a path spelling hide a broken receipt?
+
+[Weave](weave/README.md) traces one lost dependency through verification and
+parallel planning. Recount the saved decisions and replay selection and product behavior.
+
+```sh
+python3 -IB docs/paper/research/weave/replay.py
+```
+
+## Did the same check fail for the same reason?
+
+[Lockers](lockers/README.md) follows two successors after a failed repair.
+Replay the changing assertion and the independent locker checks.
+
+```sh
+python3 -IB docs/paper/research/lockers/replay.py
+```
+
+## Where does verification time go?
+
+[Waypoint](waypoint/README.md) separates branch history checks from
+other Git work in eleven corrected local deliveries. Recount the timing
+decisions and reproduce the missed fares and repairs.
+
+```sh
+python3 -IB docs/paper/research/waypoint/replay.py
+python3 -IB docs/paper/research/waypoint/product_replay.py
+```
+
+## Which revision does a receipt protect?
+
+[Turnstile](turnstile/README.md) traces a missed regression after a
+local merge. Recount twenty histories and replay two products and their
+deliberately broken branches.
+
+```sh
+python3 -IB docs/paper/research/turnstile/replay.py
+```
+
+## Did the later pass test the proposed merge?
+
+[Bindery](bindery/README.md) compares four successor deliveries after
+the same command failed during integration and passed on a branch.
+Replay the two delivered versions and remove each fix in isolation.
+
+```sh
+python3 -IB docs/paper/research/bindery/replay.py
+```
+
+## Can two passing changes break a rule together?
+
+[Tandem](tandem/README.md) compares local merges of discount and train
+settings. Recount the saved decisions and run the two archived products.
+
+```sh
+python3 -IB docs/paper/research/tandem/replay.py
+```
+
+## Does the review block the next edit?
+
+[Aisle](aisle/README.md) follows a festival booking change through two
+handoffs at each of two desks. Inspect the same work view under opposite
+orders, then run each standby report against the other desk's tests.
+
+```sh
+python3 -IB docs/paper/research/aisle/replay.py
+```
+
+## Can a worker deliver without disturbing a colleague's edits?
+
+[Rivet](rivets/README.md) records three checkout choices before verification.
+Count actual test starts and replay the approved shop program, including
+the order that loses a piece when a large quantity is rounded.
+
+```sh
+python3 -IB docs/paper/research/rivets/replay.py
+python3 -IB docs/paper/research/rivets/overlap.py
+```
+
+## What if the same failures need opposite repairs?
+
+[Split Desk](splits/README.md) follows two timing desks through an initial
+repair and a change of worker. Swap their fixes, then see why withholding
+a credit can pass every planned check and still change the winner.
+
+```sh
+python3 -IB docs/paper/research/splits/replay.py
+```
+
+## What can still be wrong after a pass?
+
+[Atlas and the produce depot](atlas/README.md) follow four successors
+who could seal a passing ticket. Replay the offered applications, then
+introduce a known fault under each delivered test suite.
+
+```sh
+python3 -IB docs/paper/research/atlas/replay.py
+python3 -IB docs/paper/research/atlas/depot/replay.py
+```
+
+## Which part of the job still needs a decision?
+
+[Kiln and the concert venue](kiln/README.md) compare two approved policies
+and a missing ruling. Replay the delivered studio tests against both
+boards, then check the scope of a verification pass in local Git copies.
+
+```sh
+python3 -IB docs/paper/research/kiln/replay.py
+python3 -IB docs/paper/research/kiln/choir/replay.py
+```
+
+## Did the visible result survive?
+
+[Folio](folio/README.md) follows four fresh developers through two changes
+to file formats. Recompute the visible comparisons from saved local outputs.
+
+```sh
+python3 -IB docs/paper/research/folio/replay.py
+```
+
 ## Where should a worker spend the next minute?
+
+[Workshop](workshop/README.md) follows an agent after an extra Stop request.
+[Loan desks](workshop/receipts.md) tests when a successor has enough evidence to record a reservation.
+The local replays exercise the kernel with disposable inputs. They cannot replay agent judgment.
+
+```sh
+python3 -IB docs/paper/research/workshop/replay.py
+python3 -IB docs/paper/research/workshop/receipts.py
+```
 
 [Inventory and delivery](sprint/README.md) separates the cost of recording 204 features from the cost of a subsequent fix.
 [Parcel](parcel/README.md) studies whether an inline observation changes a repair and [which work takes time](parcel/runtime.md).

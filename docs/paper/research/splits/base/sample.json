@@ -1,0 +1,9 @@
+[
+  {"bib": "014",  "start": 0,   "finish": 1138, "penalty": 0},
+  {"bib": "27",   "start": 60,  "finish": 1170, "penalty": 0},
+  {"bib": "100",  "start": 120, "finish": 1224, "penalty": 6},
+  {"bib": "0007", "start": 0,   "finish": 1791, "penalty": 12},
+  {"bib": "208",  "start": 120, "finish": 1920, "penalty": 0},
+  {"bib": "03",   "start": 180, "finish": 1967, "penalty": 8},
+  {"bib": "311",  "start": 180, "finish": 2000, "penalty": 0}
+]

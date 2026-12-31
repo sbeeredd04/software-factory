@@ -1,0 +1,19 @@
+event,us
+discovery start,0
+design launch,130758987
+discovery end,216683146
+setup start,216702305
+setup end,221923534
+prepare launch,226520627
+prepare join,313577703
+prepare captured,324842448
+prepare checked,324968240
+review start,324985846
+review accepted,330810353
+emit approved,330828406
+emit ready,333273905
+switch launch,336099342
+switch join,434184051
+switch captured,434549012
+switch checked,434782420
+switch audited,435363948

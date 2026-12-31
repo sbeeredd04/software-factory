@@ -1,0 +1,9 @@
+"""Format a paper band for a bundle of spools."""
+
+
+def band(sku: str, count: int) -> str:
+    if not isinstance(sku, str) or not sku.isascii() or not sku.isalnum():
+        raise ValueError("Expected an ASCII alphanumeric SKU")
+    if type(count) is not int or not 1 <= count <= 48:
+        raise ValueError("Expected a count from 1 to 48")
+    return f"{sku} x {count}"

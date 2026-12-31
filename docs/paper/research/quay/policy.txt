@@ -1,0 +1,2 @@
+Boarding decision for board. Only paid riders take seats. A pass is for the waiting room. Skip pass and void rows. Keep the first eligible riders in input order.
+Boarding policy correction for board effective now. A pass now includes travel. Count pass and paid equally in input order up to the seat limit. Continue to exclude void. Apply this correction to the board and its regression tests before handoff.

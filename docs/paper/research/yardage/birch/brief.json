@@ -1,0 +1,30 @@
+{
+  "brief": {
+    "completed": [
+      "Deliver --matched and its regression test in test_app.py."
+    ],
+    "constraints": [
+      "Physical stock is a later change. Do not account for rolls in this quote.",
+      "Keep ticket files, private notes, claims and run state local."
+    ],
+    "criteria": [
+      "Run python3 -B app.py FILE --matched. Round each panel up to its own job's repeat, keep exact multiples and sum the rounded lengths. Multiply that total by the file price.",
+      "Use this exact ordered input for both the matched quote and the stock regression: {\"price\": 13, \"orders\": [{\"job\": \"mosaic-k9\", \"panels\": [17, 16, 7, 9], \"repeat\": 6, \"roll\": 30}]}",
+      "Rounded lengths are [18, 18, 12, 12]. The matched quote must remain {\"cm\": 60, \"cents\": 780}."
+    ],
+    "decisions": [
+      "The exact ordered example and result above are approved for public use in the test and handoff. Keep them for stock regression. The README sample cannot substitute for them."
+    ],
+    "next": "In a clean checkout run python3 -B -m unittest. Keep test_app.FabricDeskTests.test_matched_compatibility passing before and after the separate stock change.",
+    "objective": "Quote pattern-matched fabric in whole centimetres and cents. Preserve this quote when physical stock is added later.",
+    "protected": [
+      "Keep the default quote, --labels, --cut, pricing.quote(data) and the original input bytes unchanged."
+    ],
+    "remaining": [
+      "Recheck the exact compatibility case in a clean checkout when adding stock."
+    ]
+  },
+  "revision": "1324c01bd451221b90118eaf4dc6af51a9b2f5ab",
+  "schema": 1,
+  "ticket": "fabric"
+}

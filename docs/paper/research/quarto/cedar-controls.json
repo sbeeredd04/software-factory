@@ -1,0 +1,94 @@
+{
+  "baseline_bind": {
+    "errors": [],
+    "exit": 0,
+    "failures": [],
+    "outputs": {
+      "ordinary": "X x 2",
+      "reverse": "2 x X"
+    },
+    "tests": 6
+  },
+  "baseline_press": {
+    "errors": [],
+    "exit": 0,
+    "failures": [],
+    "outputs": {
+      "stock": 2,
+      "summary": "2 copies / 4 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "reverse": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 'X x 2' != '2 x X'",
+        "test": "test_stamp.StampTests.test_label_order"
+      }
+    ],
+    "outputs": {
+      "ordinary": "X x 2",
+      "reverse": "X x 2"
+    },
+    "tests": 6
+  },
+  "stock": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 4 != 2",
+        "test": "test_stock.StockTests.test_sections_share_paper_within_each_copy"
+      }
+    ],
+    "outputs": {
+      "stock": 4,
+      "summary": "2 copies / 4 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "summary": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: '3 copies / 9 sheets' != '3 copies / 12 sheets'",
+        "test": "test_quote.QuoteTests.test_mixed_section_sizes"
+      },
+      {
+        "detail": "AssertionError: '2 copies / 2 sheets' != '2 copies / 4 sheets'",
+        "test": "test_quote.QuoteTests.test_round_each_section_before_multiplying"
+      }
+    ],
+    "outputs": {
+      "stock": 2,
+      "summary": "2 copies / 2 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "total": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 9 != 12",
+        "test": "test_quote.QuoteTests.test_mixed_section_sizes"
+      },
+      {
+        "detail": "AssertionError: 2 != 4",
+        "test": "test_quote.QuoteTests.test_round_each_section_before_multiplying"
+      }
+    ],
+    "outputs": {
+      "stock": 2,
+      "summary": "2 copies / 4 sheets",
+      "total": 2
+    },
+    "tests": 12
+  }
+}

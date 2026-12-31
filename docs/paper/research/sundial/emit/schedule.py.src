@@ -1,0 +1,15 @@
+"""Record a show on the planetarium schedule."""
+
+import json
+from pathlib import Path
+
+
+def add(path: Path, show: str, minute: int) -> None:
+    if not (isinstance(show, str) and show.isascii() and show.isalnum() and len(show) <= 8):
+        raise ValueError("invalid show")
+    if type(minute) is not int or not 0 <= minute < 1440:
+        raise ValueError("invalid minute")
+
+    row = {"show": show, "minute": minute}
+    with path.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(row) + "\n")

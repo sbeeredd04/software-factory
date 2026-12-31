@@ -1,0 +1,67 @@
+diff --git a/survey.py b/survey.py
+index cc83bea..9b5339e 100644
+--- a/survey.py
++++ b/survey.py
+@@ -112,12 +112,18 @@ def staff(root, day):
+
+
+ _PUBLIC_READINGS = """
+-    SELECT CASE WHEN s.restricted THEN s.district ELSE r.station END AS place,
+-           r.species, r.count
++    SELECT r.station, s.district, s.restricted, r.species, r.count
+     FROM readings AS r JOIN sites AS s ON s.station = r.station
+ """
+
+
++def _public_reading(row):
++    station, district, restricted, species, count = row
++    # Match _details for legacy text flags that SQLite would coerce to zero.
++    place = district if restricted else station
++    return place, species, count
++
++
+ def digest(root, day, kind) -> str:
+     if kind not in ("json", "csv"):
+         raise ValueError(f"Unknown digest kind {kind!r}")
+@@ -126,7 +132,8 @@ def digest(root, day, kind) -> str:
+     totals = Counter()
+     with closing(sqlite3.connect(uri, uri=True)) as db:
+         rows = db.execute(_PUBLIC_READINGS + " WHERE r.day = ?", (day,))
+-        for place, species, count in rows:
++        for row in rows:
++            place, species, count = _public_reading(row)
+             totals[place, species] += count
+
+     entries = [
+@@ -156,7 +163,7 @@ def publish(root, rid, job):
+         ).fetchone()
+         if reading is None:
+             raise ValueError(f"Unknown reading {rid!r}")
+-        place, species, count = reading
++        place, species, count = _public_reading(reading)
+         slip = {
+             "rid": rid,
+             "place": place,
+diff --git a/test_survey.py b/test_survey.py
+index 2596c34..6436231 100644
+--- a/test_survey.py
++++ b/test_survey.py
+@@ -56,6 +56,18 @@ class SurveyTest(unittest.TestCase):
+         survey.reindex(self.root)
+         self.assertEqual(json.loads(survey.digest(self.root, self.day, "json")), expected)
+
++    def test_legacy_text_flag_keeps_station_private(self):
++        survey.site(self.root, "P7", "South Pool", "restricted")
++        survey.add(self.root, "r1", "P7", self.day, "fern", 1)
++        survey.init(self.root)
++        self.assertEqual(survey.lookup(self.root, "P7"), ("South Pool", True))
++        slip = survey.publish(self.root, "r1", "dawn")
++        entries = json.loads(survey.digest(self.root, self.day, "json"))
++        rows = list(csv.reader(io.StringIO(survey.digest(self.root, self.day, "csv"))))
++        self.assertEqual([slip["place"], entries[0]["place"], rows[1][0]], ["South Pool"] * 3)
++        survey.site(self.root, "P7", "South Pool", False)
++        self.assertEqual(survey.publish(self.root, "r1", "dawn"), slip)
++
+     def test_digest_combines_public_places_and_preserves_text(self):
+         place = '岬, "Nord"'
+         species = 'grèbe, "冬" 🐦'

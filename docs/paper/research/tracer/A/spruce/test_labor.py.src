@@ -1,0 +1,14 @@
+import unittest
+
+import labor
+
+
+class HandlingTests(unittest.TestCase):
+    def test_small_parcel(self):
+        self.assertEqual(labor.minutes(250), 6)
+        self.assertEqual(labor.minutes(1000), 6)
+
+    def test_handling_per_started_kilogram(self):
+        self.assertEqual(labor.minutes(1001), 12)
+        self.assertEqual(labor.minutes(2000), 12)
+        self.assertEqual(labor.minutes(2001), 18)

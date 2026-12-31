@@ -43,8 +43,9 @@ Read `.factory/tickets/<id>/ticket.md`, list its `examples/`, `factory ticket sh
 `factory next --session <session> --ticket <goal>`. Use the original goal from
 `factory focus --session <session>`, or the handed-off ID when there is no broader goal.
 If it names a different ticket or reports a blocker, preserve any work, release the claim
-and select by loop step 6 with the original scope. For a fast ticket with no
-prior freeze, continue to step 5. Otherwise `factory verify-lock <id>` `ok: true`
+and select by loop step 6 with the original scope. Without a prior freeze,
+continue to step 5 for fast work or a high plan still settling scope before
+its first approval request (`plan.md` step 5). Otherwise `factory verify-lock <id>` `ok: true`
 confirms the frozen examples. No ticket folder: report,
 hand back to factory:start. Otherwise unapproved: `factory run advance <id> intake --session
 <session> --detail "<why>"`, stop, hand the ticket to factory:intake.

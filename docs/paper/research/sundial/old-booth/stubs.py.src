@@ -1,0 +1,9 @@
+"""Print a group ticket label."""
+
+
+def label(code: str, count: int) -> str:
+    if not (isinstance(code, str) and code.isascii() and code.isalnum() and len(code) <= 8):
+        raise ValueError("invalid code")
+    if type(count) is not int or not 1 <= count <= 99:
+        raise ValueError("invalid count")
+    return f"{code} x {count}"

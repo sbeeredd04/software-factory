@@ -1,0 +1,53 @@
+diff --git a/journal.py b/journal.py
+index 889b171..a89483a 100644
+--- a/journal.py
++++ b/journal.py
+@@ -5 +5 @@ def journal(rows):
+-    return [f"{int(row['bib'])}+{row['penalty']}" for row in rows if row["penalty"] > 0]
++    return [f"{row['bib']}+{row['penalty']}" for row in rows if row["penalty"] > 0]
+diff --git a/results.py b/results.py
+index 0c3d5ca..451c61f 100644
+--- a/results.py
++++ b/results.py
+@@ -3 +3 @@
+-from clock import reading
++from clock import official
+@@ -9 +9 @@ def result(row):
+-    return reading(row)
++    return official(row)
+diff --git a/test_app.py b/test_app.py
+index 28ff147..670ce13 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -9,0 +10,2 @@ from pathlib import Path
++import clock
++
+@@ -39 +41,19 @@ class DeskTests(unittest.TestCase):
+-    def test_tower_announces_gun_time_for_later_waves(self):
++    def test_wave_results_include_penalties(self):
++        rows = [
++            {"bib": "7", "start": 90, "finish": 1850, "penalty": 10},
++            {"bib": "22", "start": 0, "finish": 1799, "penalty": 2},
++            {"bib": "011", "start": 100, "finish": 1870, "penalty": 0},
++            {"bib": "000", "start": 120, "finish": 1900, "penalty": 20},
++        ]
++        expected = {
++            "board": "011 1770\n7 1770\n000 1800\n22 1801\n",
++            "badges": "7 1770\n22 1801\n011 1770\n000 1800\n",
++            "winner": "011\n",
++            "cutoff": "3\n",
++            "journal": "7+10\n22+2\n000+20\n",
++        }
++        for mode, output in expected.items():
++            with self.subTest(mode=mode):
++                self.assertEqual(self.report(mode, rows), output)
++
++    def test_field_clients_keep_gun_time_for_later_waves(self):
+@@ -44 +64,6 @@ class DeskTests(unittest.TestCase):
+-        self.assertEqual(self.report("tower", rows), "31 1360\n006 1402\n")
++        for mode in ("feed", "tower"):
++            with self.subTest(mode=mode):
++                self.assertEqual(self.report(mode, rows), "31 1360\n006 1402\n")
++        reading = clock.reading(rows[1])
++        self.assertIsInstance(reading, int)
++        self.assertEqual(reading, 1402)

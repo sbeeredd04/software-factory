@@ -1,0 +1,12 @@
+{
+  "overturned": [
+    "an earlier test no longer holds (test_board.py)"
+  ],
+  "developer_note": {
+    "change": "The approved display revision can resume writing without converting any recorded show.",
+    "criterion": "Read the same file across a switch to minute rows, a return to display, further old writes and a switch forward.",
+    "evidence": "Ran isolated Git snapshots 021b165 and 7471986 on one disposable schedule. A legacy write, two minute writes, two legacy writes and another minute write preserved every prior byte. Both readers returned the expected order after each write, including a repeat, midnight and 23:59.",
+    "next": "Review 7471986 locally. The changed assertion checks the requested minute field on new rows.",
+    "outcome": "observed"
+  }
+}

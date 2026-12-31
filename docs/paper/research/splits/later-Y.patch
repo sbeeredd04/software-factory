@@ -1,0 +1,51 @@
+diff --git a/FIELD.md b/FIELD.md
+index 0a041c8..26cc41f 100644
+--- a/FIELD.md
++++ b/FIELD.md
+@@ -15 +15,5 @@ and finish is at or after start. Penalties are nonnegative whole seconds.
+-The official result in seconds is finish minus start plus penalty.
++A scan may include an early start allowance in `credit`, a nonnegative integer
++in seconds. A missing credit counts as zero.
++
++The official result is finish minus start plus penalty minus credit, with a
++minimum of zero seconds. Credits leave gun times and penalty records unchanged.
+diff --git a/clock.py b/clock.py
+index df61a4a..51b5c31 100644
+--- a/clock.py
++++ b/clock.py
+@@ -10,2 +10,3 @@ def official(row):
+-    """Elapsed seconds including the referee's penalty."""
+-    return row["finish"] - row["start"] + row["penalty"]
++    """Return elapsed seconds after penalties and credits, with a minimum of zero."""
++    penalized = row["finish"] - row["start"] + row["penalty"]
++    return max(0, penalized - row.get("credit", 0))
+diff --git a/test_app.py b/test_app.py
+index 670ce13..9e95e49 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -58,0 +59,25 @@ class DeskTests(unittest.TestCase):
++    def test_credits_change_official_results_only(self):
++        rows = [
++            {"bib": "8", "start": 30, "finish": 40, "penalty": 3, "credit": 13},
++            {"bib": "09", "start": 80, "finish": 90, "penalty": 2, "credit": 19},
++            {"bib": "2", "start": 50, "finish": 52, "penalty": 1},
++            {"bib": "14", "start": 100, "finish": 1900, "penalty": 8, "credit": 8},
++            {"bib": "31", "start": 99, "finish": 1900, "penalty": 0, "credit": 0},
++            {"bib": "060", "start": 90, "finish": 93, "penalty": 10, "credit": 6},
++        ]
++        gun_times = "8 40\n09 90\n2 52\n14 1900\n31 1900\n060 93\n"
++        expected = {
++            "board": "09 0\n8 0\n2 3\n060 7\n14 1800\n31 1801\n",
++            "badges": "8 0\n09 0\n2 3\n14 1800\n31 1801\n060 7\n",
++            "winner": "09\n",
++            "cutoff": "5\n",
++            "journal": "8+3\n09+2\n2+1\n14+8\n060+10\n",
++            "feed": gun_times,
++            "tower": gun_times,
++        }
++        for mode, output in expected.items():
++            with self.subTest(mode=mode):
++                self.assertEqual(self.report(mode, rows), output)
++        self.assertEqual(clock.official(rows[-1]), 7)
++        self.assertEqual(clock.reading(rows[-1]), 93)
++

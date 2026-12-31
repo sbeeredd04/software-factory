@@ -1,0 +1,22 @@
+# run: python3 -B -m unittest -q test_reserved_display
+# at: test_reserved_display.py
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from screen import listings
+
+
+class DisplayTests(unittest.TestCase):
+    def test_mixed_schedule(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "shows.jsonl"
+            path.write_text(
+                '{"show":"Moon","start":"18:45"}\n'
+                '{"show":"Solar","minute":545}\n'
+                '{"show":"Star","start":"00:30"}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                listings(path), ["Moon @ 18:45", "Solar @ 09:05", "Star @ 00:30"]
+            )

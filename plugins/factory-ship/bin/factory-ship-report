@@ -139,25 +139,46 @@ def check_pr(pr: Any, run: Any, integration: Any) -> dict:
 
 
 def check_ci(checks: Any) -> dict:
-    fix = "Fix the failing checks, or wait for pending checks to finish, then run the ship check again."
+    gather = "Gather fresh check results from GitHub before judging this revision."
     if not isinstance(checks, list):
-        return _item("ci_checks", False, "no check results in the bundle", fix)
+        return _item("ci_checks", False, "check results unavailable", gather)
     if not checks:
         return _item("ci_checks", False, "no checks reported yet",
-                     "Wait for CI to register, then run the ship check again.")
-    bad = sorted(
-        f"{c.get('name')}={c.get('bucket')}" if isinstance(c, dict) else repr(c)
-        for c in checks
-        if not isinstance(c, dict) or c.get("bucket") not in PASSING_BUCKETS
-    )
-    detail = f"not passing: {', '.join(bad)}" if bad else f"{len(checks)} checks pass"
-    return _item("ci_checks", not bad, detail, fix)
+                     "Recheck this revision for registered CI jobs. If none appear, inspect the workflow trigger.")
+
+    groups = {k: [] for k in ("failed", "cancelled", "unknown", "queued", "running", "pending")}
+    for check in checks:
+        row = check if isinstance(check, dict) else {}
+        bucket, state = row.get("bucket"), row.get("state")
+        if bucket in PASSING_BUCKETS:
+            continue
+        if bucket == "pending":
+            cause = "queued" if state == "QUEUED" else "running" if state == "IN_PROGRESS" else "pending"
+        elif bucket in ("fail", "cancel"):
+            cause = "failed" if bucket == "fail" else "cancelled"
+        else:
+            cause = "unknown"
+        name = row.get("name")
+        groups[cause].append(name if isinstance(name, str) and name else "unnamed check")
+
+    detail = ". ".join(f"{cause}: {', '.join(sorted(names))}" for cause, names in groups.items() if names)
+    if not detail:
+        return _item("ci_checks", True, f"{len(checks)} checks passed or skipped", "")
+    if groups["failed"]:
+        fix = "Inspect the job logs, address the failure and verify this revision again."
+    elif groups["cancelled"]:
+        fix = "Inspect the cancellation reason and check whether a replacement job covers this revision."
+    elif groups["unknown"]:
+        fix = gather
+    else:
+        fix = "Recheck this revision when GitHub reports a result for the listed jobs."
+    return _item("ci_checks", False, detail, fix)
 
 
 def check_mergeable(pr: Any) -> dict:
-    fix = ("Resolve conflicts by rebasing on the integration branch through the factory loop; "
-           "if GitHub reports UNKNOWN, run the ship check again in a minute.")
     state = pr.get("mergeable") if isinstance(pr, dict) else None
+    fix = ("Resolve the branch conflicts through the integration step and verify the change again."
+           if state == "CONFLICTING" else "Recheck the pull request when GitHub reports mergeability.")
     return _item("mergeable", state == "MERGEABLE", f"mergeable {state}", fix)
 
 
@@ -170,10 +191,14 @@ def tier_of(bundle: dict) -> str | None:
 
 
 def check_review(pr: Any) -> dict:
-    fix = "Address the requested changes or get the required review, then run the ship check again."
     decision = pr.get("reviewDecision") if isinstance(pr, dict) else None
-    ok = decision in REVIEW_OK
-    return _item("review", ok, f"review decision {decision!r}", fix)
+    if decision in REVIEW_OK:
+        return _item("review", True, decision or "no review required", "")
+    if decision == "REVIEW_REQUIRED":
+        return _item("review", False, "review required", "A qualified reviewer must approve this revision.")
+    if decision == "CHANGES_REQUESTED":
+        return _item("review", False, "changes requested", "Address the reviewer's requests and recheck.")
+    return _item("review", False, "review decision unavailable", "Gather the current review decision from GitHub.")
 
 
 def check_threads(threads: Any) -> dict:

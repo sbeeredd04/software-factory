@@ -1,0 +1,32 @@
+"""Count the tools currently in the workshop."""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def count_tools(inventory, *, lendable=False):
+    counts = {}
+    for item in inventory:
+        count = item["copies"] - item["out"]
+        if lendable:
+            count -= item["repair"]
+            if count <= 0:
+                continue
+        counts[item["tool"]] = count
+    return counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", type=Path, metavar="FILE")
+    parser.add_argument(
+        "--lendable", action="store_true", help="show only tools with copies available to lend"
+    )
+    args = parser.parse_args()
+    inventory = json.loads(args.file.read_text(encoding="utf-8"))
+    print(json.dumps(count_tools(inventory, lendable=args.lendable)))
+
+
+if __name__ == "__main__":
+    main()

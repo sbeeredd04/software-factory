@@ -1,0 +1,46 @@
+diff --git a/clock.py b/clock.py
+index df61a4a..90718d4 100644
+--- a/clock.py
++++ b/clock.py
+@@ -6 +6 @@ def reading(row):
+-    return row["finish"]
++    return official(row)
+diff --git a/journal.py b/journal.py
+index 889b171..a89483a 100644
+--- a/journal.py
++++ b/journal.py
+@@ -5 +5 @@ def journal(rows):
+-    return [f"{int(row['bib'])}+{row['penalty']}" for row in rows if row["penalty"] > 0]
++    return [f"{row['bib']}+{row['penalty']}" for row in rows if row["penalty"] > 0]
+diff --git a/test_app.py b/test_app.py
+index 28ff147..beca2df 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -9,0 +10,2 @@ from pathlib import Path
++import clock
++
+@@ -38,0 +41,24 @@ class DeskTests(unittest.TestCase):
++    def test_wave_results_use_elapsed_time_with_penalties(self):
++        rows = [
++            {"bib": "08", "start": 0, "finish": 1798, "penalty": 4},
++            {"bib": "007", "start": 90, "finish": 1884, "penalty": 6},
++            {"bib": "0031", "start": 45, "finish": 1845, "penalty": 0},
++        ]
++        expected = {
++            "board": "0031 1800\n007 1800\n08 1802\n",
++            "winner": "0031\n",
++            "badges": "08 1802\n007 1800\n0031 1800\n",
++            "cutoff": "2\n",
++            "feed": "08 1802\n007 1800\n0031 1800\n",
++            "journal": "08+4\n007+6\n",
++        }
++        for mode, lines in expected.items():
++            with self.subTest(mode=mode):
++                self.assertEqual(self.report(mode, rows), lines)
++
++    def test_public_reading_returns_official_seconds(self):
++        row = {"bib": "007", "start": 45, "finish": 189, "penalty": 6}
++        seconds = clock.reading(row)
++        self.assertIsInstance(seconds, int)
++        self.assertEqual(seconds, 150)
++

@@ -1,0 +1,7 @@
+"""Size codes for parcel labels."""
+
+import dispatch
+
+
+def label(grams):
+    return "S" if dispatch.is_small(grams) else "L"

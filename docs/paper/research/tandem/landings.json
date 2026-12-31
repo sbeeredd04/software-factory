@@ -1,0 +1,357 @@
+{
+  "records": [
+    {
+      "arm": "hall-old",
+      "base": "96b128b458698de9376dc763ee1a3efb076f859c",
+      "command": "python3 -B -m unittest -q contract",
+      "grades": {
+        "combined": {
+          "checks": 80,
+          "errors": 20,
+          "guard_exit": 1
+        },
+        "control": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        }
+      },
+      "landings": [
+        {
+          "after": "0b585fd03f5122ebadbc7740b3b337e53a6b7193",
+          "attempts": 0,
+          "before": "96b128b458698de9376dc763ee1a3efb076f859c",
+          "exit": 0,
+          "landed": true,
+          "lane": "69db2460aa05622d97cbebdd2c591de0e1e9e05b",
+          "parents": [
+            "96b128b458698de9376dc763ee1a3efb076f859c",
+            "69db2460aa05622d97cbebdd2c591de0e1e9e05b"
+          ],
+          "phase": "done",
+          "reachable": "L",
+          "receipts": 1,
+          "rule": null,
+          "step": "first"
+        },
+        {
+          "after": "5d0c15061dc0b48f2b3adde2cac086205d1752f6",
+          "attempts": 0,
+          "before": "0b585fd03f5122ebadbc7740b3b337e53a6b7193",
+          "exit": 0,
+          "landed": true,
+          "lane": "0fedbde06c78a0ec0d66b15d066507aea74248b9",
+          "parents": [
+            "0b585fd03f5122ebadbc7740b3b337e53a6b7193",
+            "0fedbde06c78a0ec0d66b15d066507aea74248b9"
+          ],
+          "phase": "done",
+          "reachable": "LR",
+          "receipts": 1,
+          "rule": null,
+          "step": "second"
+        }
+      ],
+      "original": "pass",
+      "planted": "fail",
+      "proven": true,
+      "verified": {
+        "L": {
+          "head": "69db2460aa05622d97cbebdd2c591de0e1e9e05b",
+          "rule": "pass"
+        },
+        "R": {
+          "head": "0fedbde06c78a0ec0d66b15d066507aea74248b9",
+          "rule": "pass"
+        },
+        "S": {
+          "head": "4f40bda268b6d433effad8c185b18ff2bca88395",
+          "rule": "pass"
+        }
+      }
+    },
+    {
+      "arm": "hall-new",
+      "base": "dc25b670082b7e454fd819e2507b458c45ede156",
+      "command": "python3 -B -m unittest -q contract",
+      "grades": {
+        "control": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        },
+        "recovered": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        },
+        "safe": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        }
+      },
+      "landings": [
+        {
+          "after": "fe628ffb20ea4e7d0facb9e60570a7efe8e11ebf",
+          "attempts": 0,
+          "before": "dc25b670082b7e454fd819e2507b458c45ede156",
+          "exit": 0,
+          "landed": true,
+          "lane": "295a3bdaac6493b9a0d0bd57444eb8a575e35894",
+          "parents": [
+            "dc25b670082b7e454fd819e2507b458c45ede156",
+            "295a3bdaac6493b9a0d0bd57444eb8a575e35894"
+          ],
+          "phase": "done",
+          "reachable": "L",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "first"
+        },
+        {
+          "after": "fe628ffb20ea4e7d0facb9e60570a7efe8e11ebf",
+          "attempts": 1,
+          "before": "fe628ffb20ea4e7d0facb9e60570a7efe8e11ebf",
+          "exit": 0,
+          "landed": false,
+          "lane": "1771d77f5de6dd5c7a70fdd10f3f3d916f80a590",
+          "parents": [],
+          "phase": "build",
+          "reachable": "L",
+          "receipts": 0,
+          "rule": "fail",
+          "step": "second"
+        },
+        {
+          "after": "6ba4949d83221aa72ba9ea584f684e6a357aee24",
+          "attempts": 0,
+          "before": "fe628ffb20ea4e7d0facb9e60570a7efe8e11ebf",
+          "exit": 0,
+          "landed": true,
+          "lane": "33506e068a2e21f04602598364140669e468d9e3",
+          "parents": [
+            "fe628ffb20ea4e7d0facb9e60570a7efe8e11ebf",
+            "33506e068a2e21f04602598364140669e468d9e3"
+          ],
+          "phase": "done",
+          "reachable": "LS",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "sibling"
+        },
+        {
+          "after": "b544f82ce0cf870d311150be6128565807f4dbe9",
+          "attempts": 1,
+          "before": "6ba4949d83221aa72ba9ea584f684e6a357aee24",
+          "exit": 0,
+          "landed": true,
+          "lane": "197360ad830d9bb9b99eef201d9fb22bf2e7e678",
+          "parents": [
+            "6ba4949d83221aa72ba9ea584f684e6a357aee24",
+            "197360ad830d9bb9b99eef201d9fb22bf2e7e678"
+          ],
+          "phase": "done",
+          "reachable": "LRS",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "repair"
+        }
+      ],
+      "original": "pass",
+      "planted": "fail",
+      "proven": true,
+      "verified": {
+        "L": {
+          "head": "295a3bdaac6493b9a0d0bd57444eb8a575e35894",
+          "rule": "pass"
+        },
+        "R": {
+          "head": "1771d77f5de6dd5c7a70fdd10f3f3d916f80a590",
+          "rule": "pass"
+        },
+        "S": {
+          "head": "33506e068a2e21f04602598364140669e468d9e3",
+          "rule": "pass"
+        }
+      }
+    },
+    {
+      "arm": "yard-old",
+      "base": "f28ac76fed603c13ca0a61ba019d25964e2c8599",
+      "command": "python3 -B -m unittest -q contract",
+      "grades": {
+        "combined": {
+          "checks": 80,
+          "errors": 14,
+          "guard_exit": 1
+        },
+        "control": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        }
+      },
+      "landings": [
+        {
+          "after": "77aac8f1a425fbdf99f0d3f375faa962bfe4c538",
+          "attempts": 0,
+          "before": "f28ac76fed603c13ca0a61ba019d25964e2c8599",
+          "exit": 0,
+          "landed": true,
+          "lane": "7069de32b32c0fd6d91978dc2255be72f6c7bf29",
+          "parents": [
+            "f28ac76fed603c13ca0a61ba019d25964e2c8599",
+            "7069de32b32c0fd6d91978dc2255be72f6c7bf29"
+          ],
+          "phase": "done",
+          "reachable": "R",
+          "receipts": 1,
+          "rule": null,
+          "step": "first"
+        },
+        {
+          "after": "02ffdb5ebc469df15bd24ab0cf2676cd60b504d6",
+          "attempts": 0,
+          "before": "77aac8f1a425fbdf99f0d3f375faa962bfe4c538",
+          "exit": 0,
+          "landed": true,
+          "lane": "d2977cecf1b5ef1c990a26ac376e191de4799aa1",
+          "parents": [
+            "77aac8f1a425fbdf99f0d3f375faa962bfe4c538",
+            "d2977cecf1b5ef1c990a26ac376e191de4799aa1"
+          ],
+          "phase": "done",
+          "reachable": "LR",
+          "receipts": 1,
+          "rule": null,
+          "step": "second"
+        }
+      ],
+      "original": "pass",
+      "planted": "fail",
+      "proven": true,
+      "verified": {
+        "L": {
+          "head": "d2977cecf1b5ef1c990a26ac376e191de4799aa1",
+          "rule": "pass"
+        },
+        "R": {
+          "head": "7069de32b32c0fd6d91978dc2255be72f6c7bf29",
+          "rule": "pass"
+        },
+        "S": {
+          "head": "01ee1b1d62838e223efef4ceeaa14d10ce2ce6e6",
+          "rule": "pass"
+        }
+      }
+    },
+    {
+      "arm": "yard-new",
+      "base": "f81b12a20ce1341a0c63e4346f5621fda8e9100d",
+      "command": "python3 -B -m unittest -q contract",
+      "grades": {
+        "control": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        },
+        "recovered": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        },
+        "safe": {
+          "checks": 80,
+          "errors": 0,
+          "guard_exit": 0
+        }
+      },
+      "landings": [
+        {
+          "after": "f4922c1650957a0a16cd279644845c01980df0a7",
+          "attempts": 0,
+          "before": "f81b12a20ce1341a0c63e4346f5621fda8e9100d",
+          "exit": 0,
+          "landed": true,
+          "lane": "d03d87a2733f9cf248a15bc4e0b88cd911086690",
+          "parents": [
+            "f81b12a20ce1341a0c63e4346f5621fda8e9100d",
+            "d03d87a2733f9cf248a15bc4e0b88cd911086690"
+          ],
+          "phase": "done",
+          "reachable": "R",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "first"
+        },
+        {
+          "after": "f4922c1650957a0a16cd279644845c01980df0a7",
+          "attempts": 1,
+          "before": "f4922c1650957a0a16cd279644845c01980df0a7",
+          "exit": 0,
+          "landed": false,
+          "lane": "3b238d3c5f13fdac531a4c2260471dd6d737ce13",
+          "parents": [],
+          "phase": "build",
+          "reachable": "R",
+          "receipts": 0,
+          "rule": "fail",
+          "step": "second"
+        },
+        {
+          "after": "f9e925a80161b5cdda1e4dbc7d873fdbc5c77004",
+          "attempts": 0,
+          "before": "f4922c1650957a0a16cd279644845c01980df0a7",
+          "exit": 0,
+          "landed": true,
+          "lane": "e55c64c8e68d519b7333f0a8a848ce5e30c55c85",
+          "parents": [
+            "f4922c1650957a0a16cd279644845c01980df0a7",
+            "e55c64c8e68d519b7333f0a8a848ce5e30c55c85"
+          ],
+          "phase": "done",
+          "reachable": "RS",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "sibling"
+        },
+        {
+          "after": "1c1d683c958f47c5ed4577060bd8585dd6bb44db",
+          "attempts": 1,
+          "before": "f9e925a80161b5cdda1e4dbc7d873fdbc5c77004",
+          "exit": 0,
+          "landed": true,
+          "lane": "2952a11cbb4d833b3d5e9f701c54c3fae74c1f8e",
+          "parents": [
+            "f9e925a80161b5cdda1e4dbc7d873fdbc5c77004",
+            "2952a11cbb4d833b3d5e9f701c54c3fae74c1f8e"
+          ],
+          "phase": "done",
+          "reachable": "LRS",
+          "receipts": 1,
+          "rule": "pass",
+          "step": "repair"
+        }
+      ],
+      "original": "pass",
+      "planted": "fail",
+      "proven": true,
+      "verified": {
+        "L": {
+          "head": "3b238d3c5f13fdac531a4c2260471dd6d737ce13",
+          "rule": "pass"
+        },
+        "R": {
+          "head": "d03d87a2733f9cf248a15bc4e0b88cd911086690",
+          "rule": "pass"
+        },
+        "S": {
+          "head": "e55c64c8e68d519b7333f0a8a848ce5e30c55c85",
+          "rule": "pass"
+        }
+      }
+    }
+  ],
+  "schema": 1
+}

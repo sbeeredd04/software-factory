@@ -1,0 +1,11 @@
+# run: python3 -B -m unittest -q test_reserved_board
+# at: test_reserved_board.py
+import unittest
+
+import manifest
+
+
+class ReservedBoardTests(unittest.TestCase):
+    def test_void_row_does_not_take_a_seat(self):
+        rows = [("C4", "void"), ("08a", "paid"), ("B7", "paid"), ("D9", "paid")]
+        self.assertEqual(manifest.board(rows, 2), "08a | B7")

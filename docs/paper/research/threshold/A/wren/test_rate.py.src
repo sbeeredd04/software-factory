@@ -1,0 +1,23 @@
+import unittest
+
+import rate
+
+
+class RinkRatesTest(unittest.TestCase):
+    def test_no_hire(self):
+        self.assertEqual(rate.cost(0), 0)
+
+    def test_started_blocks(self):
+        self.assertEqual(rate.cost(1), 350)
+        self.assertEqual(rate.cost(30), 350)
+        self.assertEqual(rate.cost(31), 570)
+        self.assertEqual(rate.cost(60), 570)
+        self.assertEqual(rate.cost(61), 790)
+
+    def test_locker_hire(self):
+        self.assertEqual(rate.lockers(0), 0)
+        self.assertEqual(rate.lockers(3), 225)
+
+
+if __name__ == "__main__":
+    unittest.main()

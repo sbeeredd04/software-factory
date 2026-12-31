@@ -1,0 +1,40 @@
+import unittest
+
+import quote
+
+
+class QuoteTests(unittest.TestCase):
+    def test_whole_sheets(self):
+        self.assertEqual(quote.total([4, 8], 2), 6)
+
+    def test_partial_sheet_for_each_copy(self):
+        pages = [5, 4]
+        self.assertEqual(quote.total(pages, 3), 9)
+        self.assertEqual(pages, [5, 4])
+
+    def test_section_sizes(self):
+        for pages in ([], (4,), None, [0], [-1], [4, True], [2.5], ["4"]):
+            with self.subTest(pages=pages), self.assertRaises(ValueError):
+                quote.total(pages, 1)
+
+    def test_copy_count(self):
+        for copies in (0, -1, True, 1.5, "1", None):
+            with self.subTest(copies=copies), self.assertRaises(ValueError):
+                quote.total([4], copies)
+
+    def test_round_each_section_before_multiplying(self):
+        self.assertEqual(quote.total([1, 1], 2), 4)
+        self.assertEqual(quote.total([5, 2, 1], 3), 12)
+
+    def test_summary_format_and_totals(self):
+        pages = [1, 1]
+        self.assertEqual(quote.summary(pages, 2), "2 copies / 4 sheets")
+        self.assertEqual(pages, [1, 1])
+        self.assertEqual(quote.summary([1], 1), "1 copies / 1 sheets")
+        self.assertEqual(quote.summary([4, 8], 2), "2 copies / 6 sheets")
+        self.assertEqual(quote.summary([5, 2, 1], 12), "12 copies / 48 sheets")
+
+    def test_summary_rejects_invalid_inputs(self):
+        for pages, copies in (([], 1), ((4,), 1), ([0], 1), ([True], 1), ([4], 0), ([4], True)):
+            with self.subTest(pages=pages, copies=copies), self.assertRaises(ValueError):
+                quote.summary(pages, copies)

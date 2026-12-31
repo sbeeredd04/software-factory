@@ -1,0 +1,20 @@
+"""Format the ledger for the shop's tag printer."""
+
+import json
+from pathlib import Path
+
+from spools import SHADE_CODES
+
+SHADE_NAMES = {code: name for name, code in SHADE_CODES.items()}
+
+
+def lines(path: Path) -> list[str]:
+    tags = []
+    with path.open(encoding="utf-8") as ledger:
+        for line in ledger:
+            record = json.loads(line)
+            shade = record["shade"]
+            if type(shade) is int:
+                shade = SHADE_NAMES.get(shade, shade)
+            tags.append(f"{record['sku']} / {shade}")
+    return tags

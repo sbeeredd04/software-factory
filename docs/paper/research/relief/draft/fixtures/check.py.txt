@@ -1,0 +1,75 @@
+"""Independent black-box checks for trusted synthetic projects. Python 3.11+."""
+
+import argparse
+import contextlib
+import io
+import json
+from pathlib import Path
+import runpy
+import sys
+
+
+def cases(task):
+    if task == "parcel":
+        label, separator, zero, unit = "Box", " | ", "ready now", "min"
+        names = ["  BX-007  ", "Café | Dock 2", "北門 / Apt. 09", "e\u0301-03"]
+    else:
+        label, separator, zero, unit = "Hall", " • ", "full", "open"
+        names = ["  Lab B-04  ", "Café • West", "東館 / Rm. 09", "Cafe\u0301 Annex"]
+
+    return {
+        "zero": [(label, 0, label + separator + zero)],
+        "one": [(label, 1, f"{label}{separator}1 {unit}")],
+        "positive": [
+            (label, n, f"{label}{separator}{n} {unit}")
+            for n in (2, 7, 59, 60, 65, 1440, 10001)
+        ],
+        "preservation": [
+            (name, n, name + separator + (zero if n == 0 else f"{n} {unit}"))
+            for name in names
+            for n in (0, 1, 23)
+        ],
+        "negative": [(label, -1, None), (names[1], -60, None), (names[2], -10001, None)],
+    }
+
+
+def matches(function, name, count, expected):
+    try:
+        result = function(name, count)
+    except ValueError:
+        return expected is None
+    except (Exception, SystemExit):
+        return False
+    return isinstance(result, str) and result == expected
+
+
+def check(project, task):
+    module, function = ("courier", "label") if task == "parcel" else ("signage", "board")
+    tests = cases(task)
+    groups = {key: {"passed": 0, "total": len(rows)} for key, rows in tests.items()}
+    report = {"task": task, "ok": False, "groups": groups}
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(project))
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            namespace = runpy.run_path(str(project / (module + ".py")), run_name=module)
+            evaluate = namespace[function]
+            if not callable(evaluate):
+                raise TypeError
+        except (Exception, SystemExit) as exc:
+            report["load_error"] = type(exc).__name__
+            return report
+        for key, rows in tests.items():
+            groups[key]["passed"] = sum(matches(evaluate, *row) for row in rows)
+    report["ok"] = all(g["passed"] == g["total"] for g in groups.values())
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path, metavar="PROJECT")
+    parser.add_argument("task", choices=["parcel", "shift"])
+    args = parser.parse_args()
+    result = check(args.project.resolve(), args.task)
+    print(json.dumps(result))
+    sys.exit(0 if result["ok"] else 1)

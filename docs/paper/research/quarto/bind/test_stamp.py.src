@@ -1,0 +1,22 @@
+import unittest
+
+import stamp
+
+
+class StampTests(unittest.TestCase):
+    def test_bundle_label(self):
+        self.assertEqual(stamp.mark("Q3a", 12), "Q3a x 12")
+
+    def test_limits(self):
+        self.assertEqual(stamp.mark("X", 1), "X x 1")
+        self.assertEqual(stamp.mark("1234567890", 999), "1234567890 x 999")
+
+    def test_bad_code(self):
+        for code in ("", "12345678901", "a-b", " a", "München", None, 7):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                stamp.mark(code, 1)
+
+    def test_bad_quantity(self):
+        for copies in (0, -1, 1000, True, "2", 1.5, None):
+            with self.subTest(copies=copies), self.assertRaises(ValueError):
+                stamp.mark("Q3a", copies)

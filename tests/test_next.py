@@ -316,11 +316,39 @@ def test_an_empty_backlog_ends_with_an_offer(project, cli):
     assert "one fresh factory:ahead agent" in data["offer"] and "Begin none of them" in data["offer"]
 
 
+def test_offer_when_the_only_ticket_already_landed_elsewhere(project, cli):
+    rule(project, cli)
+    _imported(project, "base")
+    git(project, "commit", "-q", "--allow-empty", "-m", "Merge factory/base (base) into dev")
+    result = nxt(project, cli)
+    assert result["ticket"] is None and "landed" in result["reason"]
+    assert "offer" in result
+
+
 def test_no_offer_while_a_question_waits_for_the_director(project, cli):
     rule(project, cli)
     create(project, cli, "A", "2026-01-01T00:00:00Z")
     park(project, cli, "A")
     assert "offer" not in nxt(project, cli)
+
+
+@pytest.mark.parametrize("event,reason", [
+    ("ci_pending", "merge queue"), ("check_rerun", "merge queue"),
+    ("merge_queued", "merge queue"), ("merge_ready", "merge authority"),
+])
+def test_no_offer_until_the_last_release_wait_ends(project, cli, event, reason):
+    rule(project, cli)
+    set_phase(project, "release", "integrate")
+    path = project / ".factory" / "runs" / "release.json"
+    record = json.loads(path.read_text())
+    record["unattended"] = True
+    record["history"].append({"event": event, "detail": {"pr": 7}})
+    path.write_text(json.dumps(record))
+    waiting = nxt(project, cli)
+    assert waiting["ticket"] is None and reason in waiting["reason"]
+    assert "offer" not in waiting
+    set_phase(project, "release", "done")
+    assert "offer" in nxt(project, cli)
 
 
 def test_no_offer_while_another_session_works(project, cli):

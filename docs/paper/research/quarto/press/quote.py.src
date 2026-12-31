@@ -1,0 +1,14 @@
+"""Sheet counts for booklet quotes."""
+
+
+def total(pages: list[int], copies: int) -> int:
+    """Return the sheets needed for all copies of one booklet."""
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("expected a nonempty list of section sizes")
+    if any(isinstance(n, bool) or not isinstance(n, int) or n < 1 for n in pages):
+        raise ValueError("each section needs a positive integer page count")
+    if isinstance(copies, bool) or not isinstance(copies, int) or copies < 1:
+        raise ValueError("expected a positive integer copy count")
+
+    sheets_per_copy = (sum(pages) + 3) // 4
+    return copies * sheets_per_copy

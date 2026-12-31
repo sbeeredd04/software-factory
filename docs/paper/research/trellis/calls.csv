@@ -1,0 +1,111 @@
+stage,project,action,start_us,end_us,status
+pine-setup,orders,setup,119464233,119721642,0
+pine-setup,orders,feature add-many,119743292,119803612,0
+pine-setup,orders,feature affected,119824432,119885062,0
+pine-setup,orders,begin cart,119966234,120388159,0
+pine-setup,orders,ticket draft,120410034,120675476,0
+pine-setup,orders,freeze cart,120697285,121479705,0
+pine-setup,orders,verify-lock cart,121500723,121581905,0
+pine-setup,orders,run release,121602533,121686006,0
+pine-setup,orders,assignment cart,121707244,121871358,0
+pine-setup,pots,setup,122040164,122439993,0
+pine-setup,pots,begin sleeve,122471447,122902274,0
+pine-setup,pots,ticket draft,122925000,123182016,0
+pine-setup,pots,freeze sleeve,123203885,123979739,0
+pine-setup,pots,verify-lock sleeve,124001660,124085161,0
+pine-setup,pots,run release,124106023,124189694,0
+pine-setup,pots,assignment sleeve,124211290,124377845,0
+pine,orders,focus,174533857,174604129,0
+pine,orders,run show,174621119,174691400,0
+pine,orders,assignment cart,174707853,174850036,0
+pine,pots,focus,174876521,174945938,0
+pine,pots,run show,174963153,175032170,0
+pine,pots,assignment sleeve,175048663,175191023,0
+pine,orders,focus,179379500,179452405,0
+pine,orders,next,179469011,179587396,0
+pine,orders,intent show,179604158,179654821,0
+pine,orders,config get,179672595,179727851,0
+pine,pots,focus,179757826,179827389,0
+pine,pots,next,179844205,179962183,0
+pine,pots,intent show,179978909,180025383,0
+pine,pots,config get,180042098,180094222,0
+pine,orders,status,187956859,188011815,0
+pine,orders,config get,188028542,188082050,0
+pine,orders,config get,188098811,188154390,0
+pine,orders,ticket show,188197072,188267898,0
+pine,orders,verify-lock cart,188285372,188359784,0
+pine,pots,status,188378250,188437202,0
+pine,pots,config get,188455572,188515997,0
+pine,pots,config get,188533439,188585324,0
+pine,pots,ticket show,188624807,188694541,0
+pine,pots,verify-lock sleeve,188711354,188781441,0
+pine,orders,run claim,193406030,193499846,0
+pine,orders,assignment cart,193518335,193687684,0
+pine,pots,run claim,193736838,193835889,0
+pine,pots,assignment sleeve,193854089,194013328,0
+pine,orders,progress cart,216864395,216941045,0
+pine,orders,verify cart,234753253,236225720,0
+pine,pots,verify sleeve,238702608,240072702,0
+pine,orders,progress cart,248926425,248999281,0
+pine,orders,verify-lock cart,249017263,249085633,0
+pine,orders,run release,249130152,249201717,0
+pine,orders,run show,249218549,249288333,0
+pine,pots,verify-lock sleeve,249307566,249376771,0
+pine,pots,run release,249421459,249491909,0
+pine,pots,run show,249511771,249583491,0
+oak-setup,orders,setup,119464235,119720864,0
+oak-setup,orders,feature add-many,119743999,119803611,0
+oak-setup,orders,feature affected,119824436,119885062,0
+oak-setup,orders,begin cart,119966231,120388158,0
+oak-setup,orders,ticket draft,120410035,120675476,0
+oak-setup,orders,freeze cart,120697398,121479706,0
+oak-setup,orders,verify-lock cart,121500721,121581562,0
+oak-setup,orders,run release,121602535,121686055,0
+oak-setup,orders,assignment cart,121707246,121871683,0
+oak-setup,pots,setup,122040173,122439993,0
+oak-setup,pots,begin sleeve,122471630,122902274,0
+oak-setup,pots,ticket draft,122925001,123182004,0
+oak-setup,pots,freeze sleeve,123203842,123979737,0
+oak-setup,pots,verify-lock sleeve,124001526,124085181,0
+oak-setup,pots,run release,124106024,124189694,0
+oak-setup,pots,assignment sleeve,124211106,124377846,0
+oak,orders,focus,183024348,183094462,0
+oak,orders,run list,183111002,183180166,0
+oak,pots,focus,183207303,183277127,0
+oak,pots,run list,183293751,183363887,0
+oak,orders,assignment cart,186367500,186509639,0
+oak,orders,focus,186527058,186596499,0
+oak,orders,next,186613451,186730833,0
+oak,orders,run claim,190056710,190155797,0
+oak,orders,assignment cart,190174479,190334555,0
+oak,orders,intent show,190352606,190400218,0
+oak,orders,status,193406026,193467634,0
+oak,orders,run show,193484894,193559458,0
+oak,orders,config get,193577654,193632741,0
+oak,orders,config get,193651563,193712709,0
+oak,orders,ticket show,193732576,193812347,0
+oak,orders,verify-lock cart,193830720,193907225,0
+oak,orders,intent show,198728319,198778472,0
+oak,orders,assignment cart,209828278,209960461,0
+oak,orders,progress cart,220754011,220824911,0
+oak,orders,verify cart,220841845,222220892,0
+oak,orders,assignment cart,231070000,231201893,0
+oak,orders,verify-lock cart,231218937,231288022,0
+oak,orders,run release,231323290,231393067,0
+oak,pots,assignment sleeve,231410389,231549921,0
+oak,pots,focus,231567051,231636409,0
+oak,pots,next,231653274,231771073,0
+oak,pots,status,231788142,231842475,0
+oak,pots,intent show,231859752,231907204,0
+oak,pots,config get,231924130,231975501,0
+oak,pots,config get,231992376,232043159,0
+oak,pots,run show,232060259,232129410,0
+oak,pots,run claim,236525679,236615242,0
+oak,pots,assignment sleeve,236632713,236785052,0
+oak,pots,ticket show,236802424,236873552,0
+oak,pots,verify-lock sleeve,236891491,236961653,0
+oak,pots,verify sleeve,252144350,253479701,0
+oak,pots,verify-lock sleeve,253496606,253564679,0
+oak,pots,run release,256917930,256998491,0
+oak,pots,run list,257027394,257104687,0
+oak,orders,run list,257137110,257216512,0

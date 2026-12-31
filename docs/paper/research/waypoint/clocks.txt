@@ -1,0 +1,56 @@
+2026-12-31T05:48:01.432458+00:00 discovery start
+2026-12-31T05:48:19.743448+00:00 design launch
+2026-12-31T05:50:04.624830+00:00 design join
+2026-12-31T05:50:04.691066+00:00 history group-start
+2026-12-31T05:50:04.691528+00:00 small history launch
+2026-12-31T05:50:04.693454+00:00 reference history launch
+2026-12-31T05:50:04.695025+00:00 large history launch
+2026-12-31T05:50:31.182419+00:00 small history return-0
+2026-12-31T05:51:32.119241+00:00 reference history return-0
+2026-12-31T05:51:32.119371+00:00 large history return-0
+2026-12-31T05:51:32.159527+00:00 history group-join
+2026-12-31T05:51:32.159790+00:00 small target launch
+2026-12-31T05:51:38.663447+00:00 small target return-0
+2026-12-31T05:51:38.663620+00:00 reference target launch
+2026-12-31T05:51:47.410765+00:00 reference target return-0
+2026-12-31T05:51:47.410969+00:00 large target launch
+2026-12-31T05:51:55.331967+00:00 large target return-0
+2026-12-31T05:51:55.332060+00:00 target group-join
+2026-12-31T05:54:09.915593+00:00 ferry setup-cost 0.032278250000672415
+2026-12-31T05:54:09.915873+00:00 ferry build-start
+2026-12-31T05:54:09.916005+00:00 ferry-4-1-normal history launch
+2026-12-31T05:54:09.917241+00:00 ferry-4-1-direct history launch
+2026-12-31T05:54:09.918592+00:00 ferry-16-1-direct history launch
+2026-12-31T05:54:09.920279+00:00 ferry-16-1-normal history launch
+2026-12-31T05:54:24.553822+00:00 ferry-4-1-direct history return-0
+2026-12-31T05:54:24.604091+00:00 ferry-4-2-direct history launch
+2026-12-31T05:54:33.807202+00:00 ferry-4-1-normal history return-0
+2026-12-31T05:54:33.857457+00:00 ferry-4-2-normal history launch
+2026-12-31T05:54:39.294544+00:00 ferry-4-2-direct history return-0
+2026-12-31T05:54:39.344812+00:00 ferry-16-2-normal history launch
+2026-12-31T05:54:58.775165+00:00 ferry-4-2-normal history return-0
+2026-12-31T05:54:58.817725+00:00 ferry-16-2-direct history launch
+2026-12-31T05:55:02.613999+00:00 ferry-16-1-direct history return-0
+2026-12-31T05:55:33.776928+00:00 ferry-16-1-normal history return-0
+2026-12-31T05:55:54.854370+00:00 ferry-16-2-direct history return-0
+2026-12-31T05:56:06.325635+00:00 ferry-16-2-normal history return-0
+2026-12-31T05:56:06.368508+00:00 ferry build-join
+2026-12-31T05:56:06.368707+00:00 ferry-4-1-normal target launch
+2026-12-31T05:56:13.011069+00:00 ferry-4-1-normal target return-0
+2026-12-31T05:56:13.012065+00:00 ferry-4-1-direct target launch
+2026-12-31T05:56:23.706640+00:00 ferry-4-1-direct target return-0
+2026-12-31T05:56:23.707448+00:00 ferry-16-1-direct target launch
+2026-12-31T05:56:36.730801+00:00 ferry-16-1-direct target return-0
+2026-12-31T05:56:36.741914+00:00 ferry-16-1-normal target launch
+2026-12-31T05:56:56.964097+00:00 ferry-16-1-normal target return-0
+2026-12-31T05:56:56.967695+00:00 ferry-4-2-direct target launch
+2026-12-31T05:57:00.832809+00:00 ferry-4-2-direct target return-0
+2026-12-31T05:57:00.833618+00:00 ferry-4-2-normal target launch
+2026-12-31T05:57:07.135919+00:00 ferry-4-2-normal target return-0
+2026-12-31T05:57:07.137205+00:00 ferry-16-2-normal target launch
+2026-12-31T05:57:14.077234+00:00 ferry-16-2-normal target return-0
+2026-12-31T05:57:14.078220+00:00 ferry-16-2-direct target launch
+2026-12-31T05:57:19.074929+00:00 ferry-16-2-direct target return-0
+2026-12-31T05:57:19.075934+00:00 ferry delivery-join
+2026-12-31T05:57:22.722771+00:00 ferry review-start
+2026-12-31T05:57:35.632265+00:00 ferry review-join

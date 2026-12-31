@@ -104,3 +104,24 @@ def test_a_pull_request_merged_elsewhere_is_picked_and_marked_landed(cli, projec
     assert code == 0 and (data["landed"], data["phase"]) == (True, "done"), data
     landed = [e for e in record(project, "t1")["history"] if e["event"] == "landed"][-1]
     assert landed["detail"]["external"] is True and landed["detail"]["pr"] == 7, landed
+
+
+def test_fresh_merge_ready_supersedes_a_failed_check_from_sync(cli, project, tmp_path):
+    lane, env, head = at_merge_ready(cli, project, tmp_path, RED)
+    _, nxt = sync_then_next(cli, project, env)
+    assert nxt["reason"].startswith("pr_red")
+    script(tmp_path, **{"pr checks": GREEN, "pr list": [
+        json.dumps([{"number": 7, "state": "OPEN", "headRefOid": head}]), 0]})
+    settings = {**env, **UNATTENDED}
+    assert cli(lane, "run", "claim", "t1", "--session", "t2", env=settings)[0] == 0
+    code, result, _ = cli(lane, "land", "t1", "--session", "t2", "--remote", env=settings)
+    assert code == 0 and result["merge_ready"], result
+
+    nxt = cli(project, "next", env=settings)[1]
+    assert nxt["ticket"] is None and "merge-ready" in nxt["reason"]
+    status = cli(project, "status", "--work", env=settings)[1]
+    assert status["runs"][0]["merge_authority_pending"] is True
+    assert not status["runs"][0].get("attention")
+
+    script(tmp_path, **{"pr checks": RED})
+    assert sync_then_next(cli, project, env)[1]["reason"].startswith("pr_red")

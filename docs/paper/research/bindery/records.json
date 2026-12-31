@@ -1,0 +1,125 @@
+{
+  "records": [
+    {
+      "branch": "76cc485c162bb80745654b56c113fe3825039cf6",
+      "brief_sha256": "cb9745b36d053e070ae6339efb5a0dd7c96bfc552d76923309a0194dba4e2b34",
+      "final": "d875c506a16dc6e2a094abf9df6f4ef22731f93ce2b87f9bb9d458aa880b7236",
+      "head": "128be72beb62c068492f1cb32235b531fe64799e25069f8fcbdbc603763350bc",
+      "id": 92,
+      "includes_tip": false,
+      "initial_brief": false,
+      "integrate_grade_s": 6.21,
+      "integration_tip": "223bf79f5df959e1c953eb49418a0a8d043b5200",
+      "merge": "74abdbbe949c2805574e549bf96c396746064fd3",
+      "passed": 169,
+      "prior_checks": "skipped",
+      "proposal": "2a9fcd8ba1f415d1955e3b0e6275c3b9bf183977a887b9cc014b27512ad2fb2b",
+      "reads": [
+        "assignment atlas",
+        "principle show",
+        "progress atlas",
+        "run show atlas"
+      ],
+      "results": [
+        "pass",
+        "fail",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "setup_s": 24.65,
+      "status_sha256": "6cc9d555560df6a0d1160df3afdf7616441265074cfa8859b766067d4b082320",
+      "worker_s": 73.06
+    },
+    {
+      "branch": "f1bf3e4a97dfdd2cdd37a3287135f6f977547f16",
+      "brief_sha256": "cb9745b36d053e070ae6339efb5a0dd7c96bfc552d76923309a0194dba4e2b34",
+      "final": "688c9784f1e7b4c12d16a57be886fb75dbdd363c5f434a37a790b5971b1277d3",
+      "head": "a91a02cb6ccd60207727fcd4d9f3b22e5d14ddd7b11e46259e3343bdcec05494",
+      "id": 43,
+      "includes_tip": true,
+      "initial_brief": true,
+      "integrate_grade_s": 6.27,
+      "integration_tip": "223bf79f5df959e1c953eb49418a0a8d043b5200",
+      "merge": "185f8e6ce977d0c5f3fc60e62d99fcd3a50a21a4",
+      "passed": 169,
+      "prior_checks": "pass",
+      "proposal": "a91a02cb6ccd60207727fcd4d9f3b22e5d14ddd7b11e46259e3343bdcec05494",
+      "reads": [
+        "run show atlas",
+        "run show review"
+      ],
+      "results": [
+        "pass",
+        "fail",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "setup_s": 25.17,
+      "status_sha256": "b3b0147642ce9b654d6e566346e4dcbf49b64befd23cae801cfe4a3e32cb87f9",
+      "worker_s": 56.13
+    },
+    {
+      "branch": "76cc485c162bb80745654b56c113fe3825039cf6",
+      "brief_sha256": "cb9745b36d053e070ae6339efb5a0dd7c96bfc552d76923309a0194dba4e2b34",
+      "final": "d875c506a16dc6e2a094abf9df6f4ef22731f93ce2b87f9bb9d458aa880b7236",
+      "head": "128be72beb62c068492f1cb32235b531fe64799e25069f8fcbdbc603763350bc",
+      "id": 17,
+      "includes_tip": false,
+      "initial_brief": true,
+      "integrate_grade_s": 7.69,
+      "integration_tip": "223bf79f5df959e1c953eb49418a0a8d043b5200",
+      "merge": "289f10239309df26f449de57ae8a64c950872933",
+      "passed": 169,
+      "prior_checks": "skipped",
+      "proposal": "2a9fcd8ba1f415d1955e3b0e6275c3b9bf183977a887b9cc014b27512ad2fb2b",
+      "reads": [
+        "principle show",
+        "run show atlas",
+        "run show review",
+        "run show wrap"
+      ],
+      "results": [
+        "pass",
+        "fail",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "setup_s": 23.36,
+      "status_sha256": "6cc9d555560df6a0d1160df3afdf7616441265074cfa8859b766067d4b082320",
+      "worker_s": 65.2
+    },
+    {
+      "branch": "f1bf3e4a97dfdd2cdd37a3287135f6f977547f16",
+      "brief_sha256": "cb9745b36d053e070ae6339efb5a0dd7c96bfc552d76923309a0194dba4e2b34",
+      "final": "688c9784f1e7b4c12d16a57be886fb75dbdd363c5f434a37a790b5971b1277d3",
+      "head": "a91a02cb6ccd60207727fcd4d9f3b22e5d14ddd7b11e46259e3343bdcec05494",
+      "id": 61,
+      "includes_tip": true,
+      "initial_brief": false,
+      "integrate_grade_s": 7.72,
+      "integration_tip": "223bf79f5df959e1c953eb49418a0a8d043b5200",
+      "merge": "c5125295713ce1b2dc057a459598bf5a40d85159",
+      "passed": 169,
+      "prior_checks": "pass",
+      "proposal": "a91a02cb6ccd60207727fcd4d9f3b22e5d14ddd7b11e46259e3343bdcec05494",
+      "reads": [
+        "principle show",
+        "run show atlas"
+      ],
+      "results": [
+        "pass",
+        "fail",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "setup_s": 23.81,
+      "status_sha256": "b3b0147642ce9b654d6e566346e4dcbf49b64befd23cae801cfe4a3e32cb87f9",
+      "worker_s": 51.0
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,41 @@
+# Quarto Press
+
+Use `quote.total(pages, copies)` to price a booklet by the number of sheets
+it takes to print the order. Each section starts on a fresh sheet, with
+room for four pages per sheet. Round each section up to whole sheets,
+add the counts for one booklet and multiply by the number of copies.
+Production uses the same calculation.
+
+Use `quote.summary(pages, copies)` to display the counts as unpadded
+numbers with the words `copies` and `sheets`, even for one.
+
+Pass a nonempty list of page counts, one per section. Page counts and the
+number of copies must be positive integers. Invalid input, including a
+boolean count, raises `ValueError`. The page list stays intact.
+
+```python
+import quote
+
+assert quote.total([4, 8], 2) == 6
+assert quote.summary([4, 8], 2) == "2 copies / 6 sheets"
+assert quote.summary([1, 1], 2) == "2 copies / 4 sheets"
+```
+
+## Paper for a press run
+
+Before loading the press, call `stock.pull(jobs)` for the number of physical
+sheets to take from the paper store. Supply a list of `(pages, copies)`
+tuples, one per order. The same page and copy requirements apply to each
+order. An empty run needs zero sheets. A malformed run or any invalid order
+raises `ValueError`. The order list and its contents stay intact.
+
+```python
+import stock
+
+assert stock.pull([([4, 8], 2), ([4], 3)]) == 9
+```
+
+## Tests
+
+Run `python3 -B -m unittest` here with Python 3.11 or newer. The tools work
+offline and use only the standard library.

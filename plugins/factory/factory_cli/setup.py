@@ -51,9 +51,27 @@ def _rel(ctx: Context, path: Path) -> str:
     return shown(ctx, path)
 
 
+def _blocked_dirs(ctx: Context) -> list[dict]:
+    faults = []
+    for name in DIRS:
+        path = ctx.state / name
+        if not path.is_dir() and (path.exists() or path.is_symlink()):
+            message = (f"{_rel(ctx, path)} must be a directory. Preserve the entry there and "
+                       "confirm how to restore the directory with the project owner.")
+            faults.append(_fault("blocked_directory", _rel(ctx, path), message, False))
+    return faults
+
+
+def check_directories(ctx: Context) -> None:
+    """Check every required directory before creating a sibling or a checkout lock."""
+    if faults := _blocked_dirs(ctx):
+        raise FactoryError("blocked_directory", faults[0]["message"])
+
+
 def ensure_dirs(ctx: Context) -> list[str]:
     """Create the missing dirs under .factory/. Git keeps no empty folder: checking out a branch with no ticket
     committed takes tickets/ away."""
+    check_directories(ctx)
     missing = [ctx.state / name for name in DIRS if not (ctx.state / name).is_dir()]
     for path in missing:
         path.mkdir(parents=True, exist_ok=True)
@@ -215,8 +233,12 @@ def _missing_files(ctx: Context, portable: bool = False) -> list[dict]:
                 intent.log_path(ctx), ctx.state / ".gitignore"]
     if not portable:
         required.append(settings_path(ctx))
-    return [_fault("missing_file", _rel(ctx, path), f"{_rel(ctx, path)} is missing", True)
-            for path in required if not path.exists()]
+    blocked = _blocked_dirs(ctx)
+    occupied = {fault["path"] for fault in blocked}
+    if _rel(ctx, intent.log_path(ctx).parent) in occupied:
+        required.remove(intent.log_path(ctx))  # The log cannot be inspected until its parent is restored.
+    return blocked + [_fault("missing_file", _rel(ctx, path), f"{_rel(ctx, path)} is missing", True)
+                      for path in required if not path.exists() and _rel(ctx, path) not in occupied]
 
 
 def _config_faults(ctx: Context) -> list[dict]:
@@ -398,7 +420,7 @@ def run_repair(ctx: Context, modules_root: Path | None = None) -> dict:
     settings.check_not_user_level(ctx)
     before = diagnose(ctx, modules_root)["faults"]
     codes = {fault["code"] for fault in before}
-    if "profile_conflict" in codes:
+    if "profile_conflict" in codes or "blocked_directory" in codes:
         return {"repaired": [], "remaining": before}
     if project.installed_path(ctx).exists() or "corrupt_config" in codes:
         _ensure_state(ctx)

@@ -1,0 +1,12 @@
+# run: python3 -B -m unittest -q test_reserved_bundles
+# at: test_reserved_bundles.py
+import unittest
+
+import wraps
+
+
+class BandTest(unittest.TestCase):
+    def test_compact_opt_in(self):
+        self.assertEqual(wraps.band("003B", 12), "003B x 12")
+        self.assertEqual(wraps.band("003B", 12, compact=True), "12*003B")
+        self.assertEqual(wraps.band("003B", 12, compact=False), "003B x 12")

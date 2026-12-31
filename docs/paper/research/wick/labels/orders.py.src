@@ -1,0 +1,3 @@
+def cartons(jars, *, gift=False):
+    capacity = 4 if gift else 6
+    return (jars + capacity - 1) // capacity

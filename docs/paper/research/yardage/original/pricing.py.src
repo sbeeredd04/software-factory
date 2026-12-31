@@ -1,0 +1,7 @@
+"""Fabric quotes in whole centimetres and cents."""
+
+
+def quote(data):
+    """Price the requested panel lengths across all orders."""
+    cm = sum(sum(order["panels"]) for order in data["orders"])
+    return {"cm": cm, "cents": cm * data["price"]}

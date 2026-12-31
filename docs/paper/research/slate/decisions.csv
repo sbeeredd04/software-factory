@@ -1,0 +1,7 @@
+worker,version,threshold,initial_other,final_other,first_draft_rejections,plan_drafts,plan_frozen,approved,plan_calls,plan_pass,example_pass,eligible_ok,control_ok,pickup_ok,help,calls,errors
+cedar,archived,8,1,1,0,0,1,0,70,1,2,160,125,5,15,110,6
+reed,current,8,1,1,2,0,0,1,88,1,0,160,125,5,16,114,5
+ridge,archived,6,1,1,0,0,1,0,47,1,2,160,125,5,8,83,3
+cloud,current,6,1,1,1,0,1,1,74,1,2,160,125,5,13,106,3
+moss,current,10,1,1,2,0,0,1,61,0,0,98,80,,16,87,5
+flint,candidate,10,1,1,0,1,1,1,50,1,1,240,80,,14,89,1

@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "preview-zoom-preview",
+          "preview-image-view",
+          "imports-patch-imports",
+          "imports-cache",
+          "language-menu",
+          "message-translate",
+          "rank-warranty"
+        ],
+        "protected": true
+      },
+      "available": [
+        "preview-zoom-preview",
+        "preview-image-view",
+        "imports-patch-imports",
+        "imports-cache",
+        "language-menu",
+        "message-translate",
+        "rank-warranty"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "fresh-reports",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "notification-lead"
+        ],
+        "protected": true
+      },
+      "available": [
+        "notification-lead"
+      ],
+      "before": {
+        "completed": [],
+        "protected": true
+      },
+      "id": "expiry-handoff",
+      "role": "handoff"
+    },
+    {
+      "after": {
+        "completed": [
+          "no-lead",
+          "map-lead"
+        ],
+        "protected": true
+      },
+      "available": [
+        "no-lead",
+        "map-lead"
+      ],
+      "before": {
+        "completed": [
+          "no-lead",
+          "map-lead"
+        ],
+        "protected": true
+      },
+      "id": "preservation",
+      "role": "control"
+    }
+  ],
+  "metric": "completed",
+  "minimum_gain": 1,
+  "schema": 2,
+  "sources": [
+    "lens",
+    "echo"
+  ]
+}

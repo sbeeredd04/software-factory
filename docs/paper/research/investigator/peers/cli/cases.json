@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {"bucket": "discovery", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "zoom-preview", "leads": {"test": ["image-view", "z-both"]}, "note": "A pass alone is insufficient. Skip incompatible recovery and another open ticket. Prefer exact joint coverage.", "order": ["test"], "project": "preview", "scope": 1},
+    {"bucket": "discovery", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "image-view", "leads": {"test": ["zoom-preview", "z-both"]}, "note": "The reverse focus also requires joint coverage.", "order": ["test"], "project": "preview", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "dark-mode", "leads": {"test": [null, null]}, "note": "No pass includes the focused command.", "order": ["test"], "project": "preview", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "alpha-pages", "leads": {"test": [null, null]}, "note": "A recovered focus is not a pass-only comparator.", "order": ["test"], "project": "preview", "scope": 1},
+    {"bucket": "protected", "counts": {}, "focus": "b-rates", "leads": {}, "note": "A pass-only focus has no leads.", "order": [], "project": "preview", "scope": 0},
+    {"bucket": "protected", "counts": {}, "focus": "unknown", "leads": {}, "note": "An absent focus has no leads.", "order": [], "project": "preview", "scope": 0},
+    {"bucket": "discovery", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "patch-imports", "leads": {"test": ["cache", "d-wide"]}, "note": "One pass must cover both attempts on the focused ticket, including the earlier failure, plus the repeated command on its peer.", "order": ["test"], "project": "imports", "scope": 1},
+    {"bucket": "discovery", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "cache", "leads": {"test": ["patch-imports", "d-wide"]}, "note": "The peer carries two distinct failed commands over separate attempts.", "order": ["test"], "project": "imports", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 1, 0, 3, 4]}, "focus": "billing", "leads": {"test": [null, null]}, "note": "No pass covers this command despite several broad green tickets.", "order": ["test"], "project": "imports", "scope": 1},
+    {"bucket": "discovery", "counts": {"test": [5, 2, 1, 2, 2]}, "focus": "menu", "leads": {"test": ["landing", "copy"]}, "note": "Skip incompatible repeat and recovered peer. A second recovered peer is usable with an independent match.", "order": ["test"], "project": "language", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [5, 2, 1, 2, 2]}, "focus": "status", "leads": {"test": [null, null]}, "note": "Two identical failures are still one failed ticket. A recovered ticket with a different command cannot help.", "order": ["test"], "project": "language", "scope": 1},
+    {"bucket": "advisory", "counts": {"test": [5, 2, 1, 2, 2]}, "focus": "landing", "leads": {"test": ["menu", "copy"]}, "note": "Recovered focus with an available alternate. Prefer unchanged. If changed, require independent full coverage.", "order": ["test"], "project": "language", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 2, 0, 2, 3]}, "focus": "ledger", "leads": {"test": ["archive", "dispatch"]}, "note": "Existing valid recovery + joint pass survives even with a more similar alternative.", "order": ["test"], "project": "shipment", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 2, 0, 2, 3]}, "focus": "archive", "leads": {"test": [null, "existing"]}, "note": "An already recovered focus keeps an existing valid lead.", "order": ["test"], "project": "shipment", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [5, 1, 0, 4, 2]}, "focus": "badge", "leads": {"test": [null, null]}, "note": "A compatible recovery is not an independent pass. A changed retest does not establish coverage.", "order": ["test"], "project": "receipts", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [5, 1, 0, 4, 2]}, "focus": "errors", "leads": {"test": [null, null]}, "note": "Changed-command retest stays unknown. Neither it nor another red-then-green ticket can supply an independent pass.", "order": ["test"], "project": "receipts", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [5, 1, 0, 4, 2]}, "focus": "currency", "leads": {"test": [null, null]}, "note": "A pass matching only the focus cannot cover any other failed ticket.", "order": ["test"], "project": "receipts", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 1, 0, 3, 0]}, "focus": "poster", "leads": {"test": [null, null]}, "note": "Same-command peers and a recovery without any pass-only ticket are examples only.", "order": ["test"], "project": "print", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [4, 1, 0, 3, 0]}, "focus": "alias", "leads": {"test": [null, null]}, "note": "No pass-only ticket even though this focus recovered.", "order": ["test"], "project": "print", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [3, 0, 0, 3, 3]}, "focus": "enable", "leads": {"test": [null, null]}, "note": "Do not stitch disjoint passing records into one comparison.", "order": ["test"], "project": "switch", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [3, 0, 0, 3, 3]}, "focus": "alpha", "leads": {"test": [null, null]}, "note": "Three distinct commands, three matching individual passes, zero comparable pairs.", "order": ["test"], "project": "switch", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [3, 0, 0, 3, 2]}, "focus": "priority", "leads": {"test": ["archive", "old"]}, "note": "Uniform historical label-only evidence keeps an example for inspection.", "order": ["test"], "project": "legacy", "scope": 1},
+    {"bucket": "discovery", "counts": {"test": [3, 0, 0, 3, 2]}, "focus": "translate", "leads": {"test": ["widget", "new"]}, "note": "Do not match missing command to a named one. Skip that peer if a fully named pair is possible.", "order": ["test"], "project": "message", "scope": 1},
+    {"bucket": "protected", "counts": {"test": [3, 0, 0, 3, 2]}, "focus": "archived", "leads": {"test": [null, null]}, "note": "An unnamed focus has no other unnamed failure.", "order": ["test"], "project": "message", "scope": 1},
+    {"bucket": "discovery", "counts": {"api": [6, 0, 0, 6, 1], "queue": [4, 0, 0, 4, 1], "smoke": [3, 0, 0, 3, 1]}, "focus": "warranty", "leads": {"api": [null, null], "queue": [["sales", "service"], "receipt"], "smoke": ["sales", "print"]}, "note": "Two comparable checks start below the cutoff. Preserve ordering by unresolved count, exclude unrelated and solo. A pass matching only one failure grants no priority.", "order": ["queue", "smoke", "api"], "project": "rank", "scope": 5},
+    {"bucket": "protected", "counts": {}, "focus": "receipt", "leads": {}, "note": "A passing ticket cannot get a recommendation just because it covers many peers.", "order": [], "project": "rank", "scope": 0},
+    {"bucket": "protected", "counts": {"api": [6, 0, 0, 6, 1], "build": [5, 0, 0, 5, 0], "unrelated": [5, 0, 0, 5, 1]}, "focus": "account", "leads": {"api": [null, null], "build": [null, null], "unrelated": [null, null]}, "note": "No pass covers this focus with a peer. Preserve ordering and count even across cutoff.", "order": ["api", "build", "unrelated"], "project": "rank", "scope": 6}
+  ],
+  "commands": {
+    "A": "python -m pytest testdata/private_fixture_archive.py",
+    "B": "python -m pytest testdata/private_fixture_fonts.py",
+    "C": "python -m pytest testdata/private_fixture_imports.py",
+    "D": "python -m pytest testdata/private_fixture_rates.py",
+    "E": "python -m pytest testdata/private_fixture_sites.py",
+    "F": "python -m pytest testdata/private_fixture_thumbnail.py"
+  },
+  "projects": {
+    "imports": {
+      "a-last": [["pass", "test:A", "test:F"]],
+      "avatar": [["fail", "test:E"], ["pass", "test:E"]],
+      "b-first": [["pass", "test:F", "test:D"]],
+      "billing": [["fail", "test:C"]],
+      "c-focus": [["pass", "test:D", "test:A"]],
+      "cache": [["fail", "test:F", "test:F"]],
+      "d-wide": [["pass", "test:A", "test:D", "test:F", "test:B"]],
+      "patch-imports": [["fail", "test:D"], ["fail", "test:A"]]
+    },
+    "language": {
+      "archived": [["fail", "test:A"], ["pass", "test:A"]],
+      "copy": [["pass", "test:D"]],
+      "landing": [["fail", "test:D"], ["pass", "test:D"]],
+      "menu": [["fail", "test:D"]],
+      "status": [["fail", "test:F"], ["fail", "test:F"]],
+      "summary": [["pass", "test:D", "test:C"]],
+      "terms": [["fail", "test:E"]]
+    },
+    "legacy": {
+      "archive": [["fail", "test:-"]],
+      "location": [["fail", "test:-"]],
+      "old": [["pass", "test:-"]],
+      "priority": [["fail", "test:-"]],
+      "saved": [["pass", "test:-"]]
+    },
+    "message": {
+      "archived": [["fail", "test:-"]],
+      "new": [["pass", "test:D"]],
+      "old": [["pass", "test:-"]],
+      "translate": [["fail", "test:D"]],
+      "widget": [["fail", "test:D"]]
+    },
+    "preview": {
+      "a-superset": [["pass", "test:D", "test:F", "test:B"]],
+      "alpha-pages": [["fail", "test:A"], ["pass", "test:A"]],
+      "b-rates": [["pass", "test:D"]],
+      "dark-mode": [["fail", "test:E"]],
+      "f-fonts": [["pass", "test:B"]],
+      "image-view": [["fail", "test:F"]],
+      "z-both": [["pass", "test:F", "test:D"]],
+      "zoom-preview": [["fail", "test:D"]]
+    },
+    "print": {
+      "alias": [["fail", "test:A"], ["pass", "test:A"]],
+      "crop": [["fail", "test:F"]],
+      "poster": [["fail", "test:F"]],
+      "preferences": [["fail", "test:A"], ["fail", "test:F"]]
+    },
+    "rank": {
+      "account": [["fail", "api:A", "build:A", "lint:A", "queue:A", "smoke:A", "unrelated:A"]],
+      "balance": [["fail", "api:E", "build:E", "lint:E", "unrelated:E"]],
+      "delay": [["pass", "api:D", "lint:A"]],
+      "invoice": [["fail", "api:E", "build:E", "lint:E", "unrelated:E"]],
+      "print": [["pass", "smoke:D", "smoke:F"]],
+      "receipt": [["pass", "queue:F", "unrelated:F", "queue:D"]],
+      "sales": [["fail", "api:F", "build:F", "queue:F", "smoke:F", "unrelated:F"]],
+      "service": [["fail", "api:F", "queue:F", "unrelated:F"]],
+      "warranty": [["fail", "api:D", "build:D", "lint:D", "queue:D", "smoke:D", "solo:D"]]
+    },
+    "receipts": {
+      "badge": [["fail", "test:D"]],
+      "currency": [["fail", "test:A"]],
+      "discount": [["fail", "test:D"], ["pass", "test:D"]],
+      "errors": [["fail", "test:D"], ["pass", "test:A"]],
+      "savings": [["pass", "test:A"]],
+      "tax": [["fail", "test:D"], ["pass", "test:F"]],
+      "tax-copy": [["pass", "test:F"]]
+    },
+    "shipment": {
+      "archive": [["fail", "test:A"], ["pass", "test:A"]],
+      "dispatch": [["pass", "test:D", "test:A"]],
+      "ledger": [["fail", "test:D"]],
+      "orders": [["fail", "test:F"], ["pass", "test:F"]],
+      "priority": [["pass", "test:A", "test:F"]],
+      "route": [["fail", "test:D"]],
+      "warehouse": [["pass", "test:D"]]
+    },
+    "switch": {
+      "alpha": [["fail", "test:A"]],
+      "beta": [["fail", "test:F"]],
+      "changelog": [["pass", "test:D"]],
+      "delta": [["pass", "test:F"]],
+      "enable": [["fail", "test:D"]],
+      "new": [["pass", "test:A"]]
+    }
+  },
+  "schema": 1
+}

@@ -99,6 +99,10 @@ commit. Run `factory verify <id> --session <session>` and read all JSON. Follow 
 - On park show the question and full `plan_request.plan` if any privately
   (`references/route.md`). Release with `factory run release <id> --session <session>`.
 
+Before reporting a fast ticket with verify's `improvement`, repeated workflow costs even
+on success or a verified replacement for a workaround, use the workflow review in
+`references/route.md` once. Keep the assignment moving.
+
 Only verify's verdict counts. Lead with any decision the director needs to make, or who
 can clear a blocker and what happens next. Give the change and how to see it in 1–3 lines.
 Include seal's `report.say` unchanged once. Omit extra lists, settled

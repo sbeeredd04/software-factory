@@ -1,0 +1,17 @@
+# Trellis orders
+
+Each order has a ticket string, an arrival sequence and a rack number.
+Tickets and arrival sequences are unique. Both numbers are nonnegative
+integers. The list can be empty or in any order. The desk and cart each
+return a list of ticket strings and leave the orders unchanged.
+
+The pickup board always calls the earliest arrival first. To check the
+counter display by hand, run this from the orders directory.
+
+```sh
+python3 -c 'import desk; print(desk.line([("P7",3,0),("B2",1,5),("Z4",2,1)]))'
+```
+
+Expected tickets in order are `["B2","Z4","P7"]`.
+
+Run the unit tests with `python3 -m unittest discover`.

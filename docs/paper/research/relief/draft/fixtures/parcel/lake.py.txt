@@ -1,0 +1,23 @@
+import unittest
+
+from courier import label
+
+
+class LabelTests(unittest.TestCase):
+    def test_one_minute(self):
+        self.assertEqual(label("A-17", 1), "A-17 | 1 min")
+
+    def test_long_wait(self):
+        self.assertEqual(label("Box", 65), "Box | 65 min")
+
+    def test_zero_wait_preserves_code(self):
+        self.assertEqual(label("Box", 0), "Box | ready now")
+        self.assertEqual(label(" a-07 ", 0), " a-07  | ready now")
+
+    def test_negative_wait(self):
+        with self.assertRaises(ValueError):
+            label("Box", -3)
+
+
+if __name__ == "__main__":
+    unittest.main()

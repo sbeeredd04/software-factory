@@ -130,6 +130,9 @@ def check_inputs(ctx: Context, paths: list[str]) -> dict:
 def snapshot(paths: list[str], checks: dict, selected: dict) -> dict:
     """Only executable feature checks for this change matter. Other tickets can keep working."""
     values = [checks, selected["tests"]]
+    # A newly assigned relationship cannot inherit a pass recorded before the assignment.
+    if selected.get("link_checks"):
+        values.append(selected["link_checks"])
     encoded = json.dumps(values, sort_keys=True, default=str).encode("ascii")
     return {"paths": paths, "digest": hashlib.sha256(encoded).hexdigest()}
 

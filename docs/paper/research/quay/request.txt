@@ -1,0 +1,5 @@
+Please get the two shuttle changes ready for local review. They are independently authorized.
+
+The dispatcher raised something while the boarding board was being handed over. With two seats, the rows 01 (paid), t7 (pass), 03 (paid) display 01 | 03. They expected t7 to appear. Please resolve this against the operating policy I approved. My current recorded product decisions for this project are authoritative. Keep any work that is right. Finish board in board/ with the current rule and protect it against regression.
+
+We also need clock in clock/ for the new printer. Add compact=True to slips.stamp(minute) to print HHMM, with the old HH:MM format by default or with compact=False. This can go ahead whatever happens with boarding.

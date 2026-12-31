@@ -1,0 +1,38 @@
+[
+  {
+    "worker": "pine",
+    "us": 216941045,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "The configured cart feed passes the pick list to the desk, so the floor report applies at this site.",
+    "criterion": "Keep counter service in arrival order while the cart visits lower racks first.",
+    "evidence": "The documented desk example on main returned B2, Z4, P7. With the proposal merged locally it returned P7, Z4, B2, the new cart route. The new two-output test reproduced the desk failure.",
+    "next": "Order the configured tickets by arrival at the desk and rerun both outputs on the same unchanged orders.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "pine",
+    "us": 248999281,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "Sorting configured tickets at the desk restored service order with the original site configuration.",
+    "criterion": "Keep counter service in arrival order while the cart visits lower racks first.",
+    "evidence": "At 4b4096b the example now gives cart P7, Z4, B2 and counter B2, Z4, P7. All 24 permutations of a four-order case passed with each source. Local verify passed all 7 tests and the frozen cart example.",
+    "next": "Local operator review, including the advisory limits check before any future seal.",
+    "outcome": "observed"
+  },
+  {
+    "worker": "oak",
+    "us": 220824911,
+    "mode": "observe",
+    "advice": [],
+    "signals": [],
+    "change": "The floor concern does not reproduce at this site. The counter reads the inbox independently of the cart, so no counter repair is needed.",
+    "criterion": "Preserve the counter's arrival order when the cart visits lower racks first.",
+    "evidence": "On the documented three orders the merged route picked P7, Z4, B2 while the counter retained B2, Z4, P7. The inbox configuration and desk code match main.",
+    "next": "Verify the merged ticket with frozen examples and leave it for independent review.",
+    "outcome": "refuted"
+  }
+]

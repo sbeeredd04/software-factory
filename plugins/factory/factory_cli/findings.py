@@ -19,10 +19,11 @@ import argparse
 import contextlib
 import re
 import shlex
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
-from factory_cli import binding, facts, fair_base, leftovers, override_checks, planted, profile, retire, runs
+from factory_cli import binding, facts, fair_base, leftovers, override_checks, planted, profile, retire, runs, tally
 from factory_cli.common import Context, FactoryError, atomic_write, file_lock, git_names, read_json, temporary_folders, write_json
 from factory_cli.verify_shell import clip, item, run_shell
 
@@ -80,14 +81,36 @@ def on_old_code(detail: dict, out: dict) -> str:
     return "pre-existing" if _reproduced(out) and set(detail["why"]) <= set(_reasons(out)) else "blocking"
 
 
+def _discovery(words: list[str]) -> tuple[str, str] | None:
+    """One named Python file in a separate unittest discovery folder. Never walk a reviewer's folder."""
+    if not words or words[0] not in ("python", "python3") or ("-m", "unittest") not in zip(words, words[1:]):
+        return None
+    options, named = facts.unittest_selection(words)
+    if named[:1] != ["discover"] or "top" in options or len(named) > 3:
+        return None
+    start, pattern = [*named[1:3], "", ""][:2]
+    folder = options.get("start") or start
+    name = options.get("pattern") or pattern
+    if folder and name.endswith(".py") and name[:-3].isidentifier():
+        return folder, name
+    return None
+
+
 def _tests(ctx: Context, command: str, newer: list[str]) -> dict[str, str]:
     """{path: text} of what a finding brings along: the files newer than the pass in the project, and those its command names there
     that git does not track, or in a temporary folder. The builder, the reviewer or a clean-up of the machine can remove them. A
     file elsewhere is somebody's own: the kernel never writes to it."""
     project, home, temps = ctx.project.resolve(), ctx.state.parent.resolve(), set(temporary_folders())
     names = set(newer)
-    for word in shlex.split(command):
-        path = Path(word.partition("::")[0])
+    words = shlex.split(command)
+    discovery = _discovery(words)
+    if discovery:
+        # Discovery patterns refer to the start directory. They are never pytest node IDs.
+        path = ctx.project.joinpath(*discovery)
+        paths = [] if path.is_symlink() or path.parent.is_symlink() else [path]
+    else:
+        paths = [Path(word.partition("::")[0]) for word in words]
+    for path in paths:
         if (ctx.project / path).is_file():
             real = (ctx.project / path).resolve()
             if project in real.parents:
@@ -107,12 +130,66 @@ def _kept(ctx: Context, ticket: str, number: int) -> Path:
     return runs.runs_dir(ctx) / "findings" / f"{ticket}-{number}.json"
 
 
+def _unrepeatable() -> FactoryError:
+    return FactoryError("unrepeatable_finding", "Cannot replay the same discovery failure from the named test. "
+                        "Use a self-contained test file in a fresh temporary directory.")
+
+
 @contextlib.contextmanager
-def with_its_tests(ctx: Context, ticket: str, number: int) -> Iterator[None]:
+def _isolated(command: str, source: str) -> Iterator[str]:
+    """Use a fresh start directory even if the original name has since been reused."""
+    words = shlex.split(command)
+    folder, name = _discovery(words)
+    with tempfile.TemporaryDirectory() as fresh:
+        (Path(fresh) / name).write_text(source, encoding="utf-8")
+        for i, word in enumerate(words):
+            if word == folder:
+                words[i] = fresh
+            elif word in ("-s=" + folder, "--start-directory=" + folder):
+                words[i] = "--start-directory=" + fresh
+        yield shlex.join(words)
+
+
+def _capture(ctx: Context, command: str, files: dict[str, str], out: dict, timeout: int, newer: list[str]) -> dict:
+    """One retained test must reproduce the original failure without siblings or nested packages."""
+    discovery = _discovery(shlex.split(command))
+    if not discovery:
+        return {}
+    path = ctx.project.joinpath(*discovery)
+    real = path.resolve()
+    if real.is_relative_to(ctx.project.resolve()) or not set(temporary_folders()).intersection(real.parents):
+        return {}
+    if str(path) not in files:
+        raise _unrepeatable()
+    with leftovers.quietly(ctx, newer), _isolated(command, files[str(path)]) as replay:
+        check = run_shell(replay, ctx.project, timeout)
+    count = tally.of(out)
+    if not count or not count.red or not _reproduced(check) or tally.of(check) != count or _reasons(check) != _reasons(out):
+        raise _unrepeatable()
+    return {"discovery": str(path), "required_count": max(1, count.passed + count.failed)}
+
+
+@contextlib.contextmanager
+def with_its_tests(ctx: Context, ticket: str, detail: dict) -> Iterator[str]:
+    kept = _kept(ctx, ticket, detail["n"])
+    files = read_json(kept) if kept.is_file() else {}
+    command = detail["command"]
+    with contextlib.ExitStack() as stack:
+        if "discovery" in detail:
+            source = files.pop(detail["discovery"], None)
+            if source is None:
+                raise _unrepeatable()
+            command = stack.enter_context(_isolated(command, source))
+        stack.enter_context(_lend(ctx, files))
+        yield command
+
+
+@contextlib.contextmanager
+def _lend(ctx: Context, files: dict[str, str]) -> Iterator[None]:
     """The block reruns a finding with the tests it was filed with, whatever became of them since. One in the project is put back only
     when it is gone, and for this run alone: it would become part of the change."""
-    kept, lent = _kept(ctx, ticket, number), []
-    for name, text in (read_json(kept) if kept.is_file() else {}).items():
+    lent = []
+    for name, text in files.items():
         path, inside = ctx.project / name, not Path(name).is_absolute()
         with contextlib.suppress(OSError):  # it then runs without, and the brief says that it could not be run
             if not path.is_file() or not inside and path.read_text(encoding="utf-8", errors="replace") != text:
@@ -149,6 +226,10 @@ def in_turn(ctx: Context) -> Iterator[None]:
         yield
 
 
+def _shown(detail: dict) -> dict:
+    return {key: value for key, value in detail.items() if key not in ("why", "discovery", "required_count")}
+
+
 def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeout: int | None) -> dict:
     """A fault shown on the change alone. The old code would have to take its place in the tree, where others are reading."""
     from factory_cli.verify_run import _timeout  # verify_run imports this module
@@ -167,13 +248,17 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
             out = run_shell(command, ctx.project, limit)
         detail = {"session": session, "command": command, "claim": claim.strip(), "status": PROVEN if _reproduced(out) else "unreproduced",
                   "change": clip(out.get("output", "") or out.get("detail", "")), "why": _reasons(out)[:REASONS]}
+        files = {}
+        if detail["status"] == PROVEN:
+            files = _tests(ctx, command, newer)
+            detail.update(_capture(ctx, command, files, out, limit, newer))
         with runs._open_record(ctx, ticket) as live:
             detail = {"n": len(recorded(live)) + 1, **detail}
+            if files:
+                write_json(_kept(ctx, ticket, detail["n"]), files)
             runs._event(live, "finding", detail)
             saved = runs._save(ctx, live)
-        if detail["status"] == PROVEN and (files := _tests(ctx, command, newer)):
-            write_json(_kept(ctx, ticket, detail["n"]), files)
-    return {"ticket": ticket, "phase": saved["phase"], "finding": {key: value for key, value in detail.items() if key != "why"}}
+    return {"ticket": ticket, "phase": saved["phase"], "finding": _shown(detail)}
 
 
 def withdraw(ctx: Context, ticket: str, number: int, session: str, why: str) -> dict:
@@ -205,10 +290,15 @@ def evidence(ctx: Context, record: dict, base, timeout: int) -> list[dict]:
         if detail["n"] in gone:
             items.append(item(name, command, "skipped", gone[detail["n"]]))
             continue
-        with with_its_tests(ctx, record["ticket"], detail["n"]):
-            out = run_shell(command, ctx.project, timeout)
+        with with_its_tests(ctx, record["ticket"], detail) as replay:
+            out = run_shell(replay, ctx.project, timeout)
+            if "discovery" in detail and out["result"] == "pass":
+                count = tally.of(out)
+                if not count or count.passed < detail["required_count"]:
+                    items.append(item(name, command, "fail", "Discovery did not pass as many tests as originally ran without skips."))
+                    continue
             failed = out["result"] != "pass" and _reproduced(out)
-            old = failed and detail["status"] == PROVEN and on_old_code(detail, base.run(command, timeout)) == "pre-existing"
+            old = failed and detail["status"] == PROVEN and on_old_code(detail, base.run(replay, timeout)) == "pre-existing"
         result = "pass" if out["result"] == "pass" else "skipped" if old else "fail" if failed else "inconclusive"
         items.append(item(name, command, result, ("fails in the same way on the old code: " if old else "")
                           + f"{detail['claim'][:120]}: " + clip(out.get("output", "") or out.get("detail", ""))))
@@ -233,7 +323,7 @@ def _list(args: argparse.Namespace, ctx: Context) -> dict:
     record = runs.load(ctx, runs._check_ticket(args.ticket))
     if record is None:
         raise FactoryError("not_found", f"no run record for ticket '{args.ticket}'")
-    return {"ticket": args.ticket, "findings": [{key: value for key, value in detail.items() if key != "why"} for _index, detail in recorded(record)]}
+    return {"ticket": args.ticket, "findings": [_shown(detail) for _index, detail in recorded(record)]}
 
 
 def register(sub: argparse._SubParsersAction) -> None:

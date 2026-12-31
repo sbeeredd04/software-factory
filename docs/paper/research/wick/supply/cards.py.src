@@ -1,0 +1,2 @@
+def stock(code, count):
+    return f"{code} [{count}]"

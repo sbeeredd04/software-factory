@@ -1,0 +1,17 @@
+"""Paper pulls for press runs."""
+
+from booklet import sheets_for, validate_order
+
+
+def pull(jobs: list[tuple[list[int], int]]) -> int:
+    """Count the physical sheets to take from stock for a run."""
+    if not isinstance(jobs, list):
+        raise ValueError("expected a list of jobs")
+    sheets = 0
+    for job in jobs:
+        if not isinstance(job, tuple) or len(job) != 2:
+            raise ValueError("expected a (pages, copies) pair")
+        pages, copies = job
+        validate_order(pages, copies)
+        sheets += copies * sheets_for(sum(pages))
+    return sheets
