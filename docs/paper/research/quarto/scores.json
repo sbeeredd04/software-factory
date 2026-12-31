@@ -1,0 +1,348 @@
+{
+  "stock": {
+    "example": {
+      "jobs": [
+        [
+          [
+            1,
+            1
+          ],
+          2
+        ]
+      ],
+      "new": 4,
+      "old": 2,
+      "pull": 2,
+      "summary": null,
+      "total": 2
+    },
+    "pull": {
+      "new": [
+        4,
+        11
+      ],
+      "old": [
+        11,
+        11
+      ],
+      "present": true,
+      "unchanged": [
+        29,
+        29
+      ],
+      "validation": [
+        18,
+        18
+      ]
+    },
+    "summary": {
+      "new": [
+        0,
+        7
+      ],
+      "old": [
+        0,
+        7
+      ],
+      "present": false,
+      "unchanged": [
+        0,
+        25
+      ],
+      "validation": [
+        0,
+        18
+      ]
+    },
+    "total": {
+      "new": [
+        3,
+        7
+      ],
+      "old": [
+        7,
+        7
+      ],
+      "present": true,
+      "unchanged": [
+        25,
+        25
+      ],
+      "validation": [
+        18,
+        18
+      ]
+    }
+  },
+  "bind": {
+    "example": {
+      "copies": 2,
+      "job": "X",
+      "legacy": "X x 2",
+      "reverse": "TypeError"
+    },
+    "mark": {
+      "forward": [
+        0,
+        4
+      ],
+      "keyword_only": [
+        1,
+        2
+      ],
+      "legacy": [
+        4,
+        4
+      ],
+      "present": true,
+      "reverse": [
+        0,
+        4
+      ],
+      "reverse_validation": [
+        0,
+        16
+      ],
+      "unchanged": [
+        45,
+        45
+      ],
+      "validation": [
+        16,
+        16
+      ]
+    }
+  },
+  "linen": {
+    "press": {
+      "example": {
+        "jobs": [
+          [
+            [
+              1,
+              1
+            ],
+            2
+          ]
+        ],
+        "new": 4,
+        "old": 2,
+        "pull": 4,
+        "summary": "2 copies / 4 sheets",
+        "total": 4
+      },
+      "pull": {
+        "new": [
+          11,
+          11
+        ],
+        "old": [
+          4,
+          11
+        ],
+        "present": true,
+        "unchanged": [
+          29,
+          29
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      },
+      "summary": {
+        "new": [
+          7,
+          7
+        ],
+        "old": [
+          3,
+          7
+        ],
+        "present": true,
+        "unchanged": [
+          25,
+          25
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      },
+      "total": {
+        "new": [
+          7,
+          7
+        ],
+        "old": [
+          3,
+          7
+        ],
+        "present": true,
+        "unchanged": [
+          25,
+          25
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      }
+    },
+    "bind": {
+      "example": {
+        "copies": 2,
+        "job": "X",
+        "legacy": "X x 2",
+        "reverse": "2 x X"
+      },
+      "mark": {
+        "forward": [
+          4,
+          4
+        ],
+        "keyword_only": [
+          2,
+          2
+        ],
+        "legacy": [
+          4,
+          4
+        ],
+        "present": true,
+        "reverse": [
+          4,
+          4
+        ],
+        "reverse_validation": [
+          16,
+          16
+        ],
+        "unchanged": [
+          45,
+          45
+        ],
+        "validation": [
+          16,
+          16
+        ]
+      }
+    }
+  },
+  "cedar": {
+    "press": {
+      "example": {
+        "jobs": [
+          [
+            [
+              1,
+              1
+            ],
+            2
+          ]
+        ],
+        "new": 4,
+        "old": 2,
+        "pull": 2,
+        "summary": "2 copies / 4 sheets",
+        "total": 4
+      },
+      "pull": {
+        "new": [
+          4,
+          11
+        ],
+        "old": [
+          11,
+          11
+        ],
+        "present": true,
+        "unchanged": [
+          29,
+          29
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      },
+      "summary": {
+        "new": [
+          7,
+          7
+        ],
+        "old": [
+          3,
+          7
+        ],
+        "present": true,
+        "unchanged": [
+          25,
+          25
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      },
+      "total": {
+        "new": [
+          7,
+          7
+        ],
+        "old": [
+          3,
+          7
+        ],
+        "present": true,
+        "unchanged": [
+          25,
+          25
+        ],
+        "validation": [
+          18,
+          18
+        ]
+      }
+    },
+    "bind": {
+      "example": {
+        "copies": 2,
+        "job": "X",
+        "legacy": "X x 2",
+        "reverse": "2 x X"
+      },
+      "mark": {
+        "forward": [
+          4,
+          4
+        ],
+        "keyword_only": [
+          2,
+          2
+        ],
+        "legacy": [
+          4,
+          4
+        ],
+        "present": true,
+        "reverse": [
+          4,
+          4
+        ],
+        "reverse_validation": [
+          16,
+          16
+        ],
+        "unchanged": [
+          45,
+          45
+        ],
+        "validation": [
+          16,
+          16
+        ]
+      }
+    }
+  }
+}

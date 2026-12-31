@@ -47,15 +47,20 @@ with each planned path. Follow `reasons` through readers. Look at `unmatched` pa
 skipped features for gaps. Identify the smallest example that checks the outcome where
 a person experiences it. An empty map leaves the usual search for consumers in place.
 If independent checks can overlap, use `factory feature parallel` to inspect conflicts.
-Check unmapped work, claims, dependencies and resource limits before dispatch. Give each
-worker one question to settle. One owner integrates and verifies the combined change.
+Read `coverage_gaps` in both previews. Trace `reads_without_writer` to a producer or
+external source. Check `without_tests` manually. Treat an empty map or unmapped work as
+unknown even when `group` lists it. Confirm claims, dependencies and resource limits
+before dispatch. Give each worker one question to settle. One owner integrates and
+verifies the combined change.
 
 ## 5. Move on
 
-Use the ticket's frozen examples unchanged. If none were frozen for this run,
-write the examples per `../../intake/references/examples.md` and run
-`factory freeze <id>` before advancing. Resolve any lock mismatch through the
-usual escalation path. Preserve the rules for the ticket kind.
+Use frozen examples unchanged. On a fresh high plan settle open product choices,
+then submit the first required cases with `factory ticket draft <id> --session <session>`
+and freeze before asking for approval (`examples.md`). If a revision invalidates
+a frozen case, preserve it and resolve intake before requesting a decision.
+For other missing examples follow `../../intake/references/examples.md` and
+run `factory freeze <id>`. Escalate any lock mismatch. Respect the ticket kind.
 
 For high tier read `factory run show <id>`. Without a current `approved_plan`,
 park for the exact plan (`escalate.md`). A later park or a change to the plan,

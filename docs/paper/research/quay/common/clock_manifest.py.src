@@ -1,0 +1,6 @@
+def select(rows, seats):
+    return [code for code, status in rows[:seats]]
+
+
+def board(rows, seats):
+    return " | ".join(select(rows, seats)) or "-"

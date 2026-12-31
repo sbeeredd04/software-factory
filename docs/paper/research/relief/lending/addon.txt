@@ -1,0 +1,5 @@
+New shift, same application and database. Preserve every original API and behavior including idempotency, reopening existing databases and the CLI. Add maintenance and repair without rewriting existing loan or queue history. Commands use the same op and key convention.
+- retire(item,count) takes that many available copies offline for maintenance. If more than the available count, give "in_use" and leave the desk unchanged. Reserved free copies can go offline. The queue keeps its order.
+- restore(item,count) restores previously retired copies. If too many, give "not_retired". Both operations require positive integers and known items with the original error conventions.
+- status(item) must now also report "retired" (0 for existing data), and "available" must exclude retired copies. Any subsequent borrow considers those offline copies unavailable. A restored copy serves the original queue first.
+Keep the handoff accurate. Run tests locally.

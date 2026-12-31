@@ -1,0 +1,1 @@
+For the museum guide, make stops list each gallery exactly once in the order we first visit it. Add the number of distinct galleries to count using works=N galleries=M. Keep every work on its own label in input order with the existing ID and title. Leave the collection file unchanged. Finish locally with regression coverage and give me a short handoff.

@@ -1,6 +1,6 @@
 # Gather
 
-Start with `factory improve --brief`. Its three leads prioritise unresolved cases,
+Use the supplied brief or run `factory improve --brief`. Its three leads prioritise unresolved cases,
 then recurrence. This ranking measures neither severity nor cost. A retry of
 one ticket counts once. Check the totals before describing coverage.
 
@@ -10,6 +10,12 @@ verdict details. A later pass concerns that check only. An absent check, a rerun
 without evidence or an inconclusive retest leaves the outcome unknown. An
 unrelated pass cannot establish recovery. Look for a common mechanism across
 different features. Two failures of a broad suite may have unrelated causes.
+
+For a repeated check on one ticket, `factory improve --brief --ticket <id>`
+can narrow the search.
+The ticket stays first. For an open check, the brief looks for another failure
+and one pass covering both. A recovery on a different command can be skipped.
+If no pass covers the pair, the examples remain and the comparison is empty.
 
 Use `factory improve` for the full ticket index when the brief omits a relevant
 case. Widen only for contrary evidence, a missing comparison, a specific

@@ -1,0 +1,114 @@
+stage,id,job,action,start_us,end_us,exit,verdict
+alder-first,1,ledger,assignment,21015386,21162604,0,-
+alder-first,2,ledger,focus,21182654,21264110,0,-
+alder-first,3,ledger,run list,21284575,21367812,0,-
+alder-first,4,ledger,status,21388051,21454672,0,-
+alder-first,5,ledger,intent show,21475588,21537075,0,-
+alder-first,6,ledger,config,21557501,21623361,0,-
+alder-first,7,bundles,assignment,21667189,21814165,0,-
+alder-first,8,bundles,focus,21833989,21915150,0,-
+alder-first,9,bundles,run list,21934613,22016946,0,-
+alder-first,10,bundles,status,22037545,22102600,0,-
+alder-first,11,bundles,intent show,22122856,22178784,0,-
+alder-first,12,bundles,config,22197920,22259817,0,-
+alder-first,13,ledger,assignment,29576100,29749244,0,-
+alder-first,14,ledger,focus,29770124,29858198,0,-
+alder-first,15,ledger,next,29879162,30022934,0,-
+alder-first,16,bundles,assignment,30062001,30238560,0,-
+alder-first,17,bundles,focus,30258585,30342772,0,-
+alder-first,18,bundles,next,30362720,30503275,0,-
+alder-first,19,ledger,run show,34765573,34848719,0,-
+alder-first,20,ledger,run claim,34868370,34972061,0,-
+alder-first,21,ledger,assignment,34992074,35176950,0,-
+alder-first,22,ledger,ticket show,35197838,35281825,0,-
+alder-first,23,ledger,config,35302241,35366817,0,-
+alder-first,24,ledger,intent render,35386217,35444420,0,-
+alder-first,25,bundles,run show,35478345,35563866,0,-
+alder-first,26,bundles,run claim,35583876,35689309,0,-
+alder-first,27,bundles,assignment,35709683,35893066,0,-
+alder-first,28,bundles,ticket show,35912993,35993857,0,-
+alder-first,29,bundles,config,36013757,36077220,0,-
+alder-first,30,bundles,intent render,36096731,36153500,0,-
+alder-first,31,ledger,verify-lock,39241950,39323674,0,-
+alder-first,32,ledger,authority,39346346,39412165,0,-
+alder-first,33,bundles,config,46267985,46335041,0,-
+alder-first,34,ledger,progress,46380805,46469507,0,-
+alder-first,35,bundles,ticket draft,53341901,53610510,0,-
+alder-first,36,bundles,freeze,56139893,56991858,0,-
+alder-first,37,bundles,verify-lock,63022605,63104731,0,-
+alder-first,38,bundles,verify,72220813,73861689,0,pass
+alder-first,39,bundles,run release,86656523,86818047,0,-
+alder-first,40,ledger,assume,86855281,87018349,0,-
+alder-first,41,ledger,progress,87050652,87232821,0,-
+alder-first,42,ledger,verify-lock,112684892,112864413,0,-
+alder-first,43,ledger,verify,116217164,119466859,0,pass
+alder-first,44,ledger,assignment --record,126787866,126987488,0,-
+alder-first,45,ledger,run release,130133941,130235425,0,-
+alder-first,46,ledger,verify-lock,130352911,130439765,0,-
+alder-first,47,bundles,verify-lock,130571469,130666142,0,-
+hazel-first,1,ledger,run list,17320796,17405556,0,-
+hazel-first,2,ledger,focus,17426524,17511947,0,-
+hazel-first,3,ledger,next,17532238,17672641,0,-
+hazel-first,4,bundles,run list,17707522,17790775,0,-
+hazel-first,5,bundles,focus,17811902,17894122,0,-
+hazel-first,6,bundles,next,17914820,18056994,0,-
+hazel-first,7,ledger,focus,21791207,21876674,0,-
+hazel-first,8,ledger,run claim,21897515,22002402,0,-
+hazel-first,9,ledger,assignment,22021958,22204665,0,-
+hazel-first,10,ledger,intent show,22224106,22281868,0,-
+hazel-first,11,ledger,config,22301553,22362072,0,-
+hazel-first,12,bundles,focus,22383971,22468277,0,-
+hazel-first,13,bundles,run claim,22487847,22588767,0,-
+hazel-first,14,bundles,assignment,22609322,22785245,0,-
+hazel-first,15,bundles,intent show,22804659,22859992,0,-
+hazel-first,16,bundles,config,22879505,22939831,0,-
+hazel-first,17,ledger,status,30410375,30472295,0,-
+hazel-first,18,ledger,config,30492081,30553326,0,-
+hazel-first,19,ledger,ticket show,30573006,30653704,0,-
+hazel-first,20,ledger,run show,30672615,30751959,0,-
+hazel-first,21,bundles,status,30789103,30852774,0,-
+hazel-first,22,bundles,config,30872304,30932720,0,-
+hazel-first,23,bundles,ticket show,30952558,31032722,0,-
+hazel-first,24,bundles,run show,31051525,31133170,0,-
+hazel-first,25,ledger,verify-lock,31155793,31238416,0,-
+hazel-first,26,ledger,config,38815258,38877808,0,-
+hazel-first,27,bundles,config,38977946,39037493,0,-
+hazel-first,28,bundles,ticket draft,44408142,44686703,0,-
+hazel-first,29,bundles,freeze,47705314,48543025,0,-
+hazel-first,30,bundles,verify,73453007,76743484,0,pass
+hazel-first,31,bundles,verify-lock,81845519,81957916,0,-
+hazel-first,32,bundles,run release,82015875,82132604,0,-
+hazel-first,33,ledger,progress,82156250,82255344,0,-
+hazel-first,34,ledger,verify-lock,82277078,82369571,0,-
+hazel-first,35,ledger,progress,108958984,109091558,0,-
+hazel-first,36,ledger,verify-lock,126188131,126306311,0,-
+hazel-first,37,ledger,verify,128853917,131048282,0,pass
+hazel-first,38,ledger,assignment --record,138901554,139099244,0,-
+hazel-first,39,ledger,verify-lock,139123466,139217582,0,-
+hazel-first,40,ledger,run release,143126138,143223653,0,-
+hazel-first,41,ledger,assignment,143321900,143691171,0,-
+hazel-first,42,bundles,assignment,143796129,144113707,0,-
+alder-final,48,ledger,focus,9546329,9626517,0,-
+alder-final,49,ledger,assignment,9645648,9901782,0,-
+alder-final,50,ledger,run show,9919941,9992387,0,-
+alder-final,51,ledger,status,10009849,10066093,0,-
+alder-final,52,ledger,next,10083809,10339693,0,-
+alder-final,53,ledger,strike --help,10358301,10422898,0,-
+alder-final,54,ledger,run claim,12987457,13095050,0,-
+alder-final,55,ledger,assignment,13113769,13401918,0,-
+alder-final,56,ledger,assumed,13428738,13486117,2,-
+alder-final,57,ledger,assumed --help,16043236,16101421,0,-
+alder-final,58,ledger,assumed,16120407,16229577,0,-
+alder-final,59,ledger,intent show,16249254,16302045,0,-
+alder-final,60,ledger,verify-lock,16321038,16402942,0,-
+alder-final,61,ledger,strike,19486624,19678066,0,-
+alder-final,62,ledger,intent show,22233326,22284798,0,-
+alder-final,63,ledger,assignment,22302496,22456082,0,-
+alder-final,64,ledger,assignment --record,30649420,30783342,0,-
+alder-final,65,ledger,verify,52003518,53579640,0,pass
+alder-final,66,ledger,assumed,61207184,61279879,0,-
+alder-final,67,ledger,verify-lock,61297252,61365166,0,-
+alder-final,68,ledger,progress,61382411,61452333,0,-
+alder-final,69,ledger,assignment --record,61469622,61598478,0,-
+alder-final,70,ledger,improve,61615425,61685447,0,-
+alder-final,71,ledger,run release,61702450,61772565,0,-

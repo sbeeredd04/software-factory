@@ -1,0 +1,23 @@
+import unittest
+
+import rate
+
+
+class PrintShopTest(unittest.TestCase):
+    def test_empty_order(self):
+        self.assertEqual(rate.sheets(0), 0)
+        self.assertEqual(rate.labels(0), 0)
+
+    def test_sheets_for_full_and_partial_orders(self):
+        self.assertEqual(rate.sheets(1), 1)
+        self.assertEqual(rate.sheets(6), 1)
+        self.assertEqual(rate.sheets(7), 2)
+        self.assertEqual(rate.sheets(12), 2)
+
+    def test_labels_for_full_and_partial_bundles(self):
+        self.assertEqual(rate.labels(6), 1)
+        self.assertEqual(rate.labels(7), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

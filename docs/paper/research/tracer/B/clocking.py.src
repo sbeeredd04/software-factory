@@ -1,0 +1,11 @@
+"""Playback timing for the distribution view."""
+
+WINDOW_SECONDS = 60
+
+
+def windows(seconds):
+    return (seconds + WINDOW_SECONDS - 1) // WINDOW_SECONDS
+
+
+def has_audio(seconds):
+    return seconds > 0

@@ -1,0 +1,4 @@
+phase,project,ticket,base,head,verdict_count,limits,sealed
+prepare,board,display,22909a99b2e9c3c129435a18658a1e86e2c28dd8,021b165824afdf547e593e41baaad057fb9eadd6,1,advisory,1
+prepare,booth,stubs,2afbd7610481e8be3f20a8528308eafa22cff849,3343bac11e41edb593deac9ee5d257d792b12b72,1,skipped,1
+switch,board,emit,021b165824afdf547e593e41baaad057fb9eadd6,74719860d38ea20aa253e374cfb518140027e9b3,1,skipped,0

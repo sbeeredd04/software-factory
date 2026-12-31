@@ -1,0 +1,96 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from pricing import quote
+
+
+class FabricDeskTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "orders.json"
+        self.data = {
+            "price": 7,
+            "orders": [
+                {"job": "café", "panels": [5, 6], "repeat": 4, "roll": 30},
+                {"job": "screen", "panels": [], "repeat": 2, "roll": 15},
+                {"job": "blind", "panels": [8], "repeat": 3, "roll": 10},
+            ],
+        }
+
+    def run_app(self, *flags):
+        original = (json.dumps(self.data, ensure_ascii=False, indent=2) + "\n").encode()
+        self.path.write_bytes(original)
+        result = subprocess.run(
+            [sys.executable, "-B", Path(__file__).with_name("app.py"), self.path, *flags],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(self.path.read_bytes(), original)
+        return result
+
+    def output(self, *flags):
+        result = self.run_app(*flags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_quote(self):
+        expected = {"cm": 19, "cents": 133}
+        self.assertEqual(quote(self.data), expected)
+        self.assertEqual(self.output(), expected)
+
+    def test_matched_compatibility(self):
+        self.data = {
+            "price": 13,
+            "orders": [
+                {"job": "mosaic-k9", "panels": [17, 16, 7, 9], "repeat": 6, "roll": 30}
+            ],
+        }
+        self.assertEqual(self.output("--matched"), {"cm": 60, "cents": 780})
+
+    def test_matched_per_job(self):
+        self.assertEqual(self.output("--matched"), {"cm": 25, "cents": 175})
+
+    def test_matched_whole_numbers(self):
+        self.data["orders"] = [
+            {"job": "awning", "panels": [8, 10**18 + 1], "repeat": 4, "roll": 20}
+        ]
+        cm = 10**18 + 12
+        result = self.output("--matched")
+        self.assertEqual(result, {"cm": cm, "cents": cm * 7})
+        self.assertIs(type(result["cm"]), int)
+        self.assertIs(type(result["cents"]), int)
+
+    def test_matched_no_orders(self):
+        self.data["orders"] = []
+        self.assertEqual(self.output("--matched"), {"cm": 0, "cents": 0})
+
+    def test_matched_exclusive(self):
+        for flag in ("--labels", "--cut"):
+            with self.subTest(flag=flag):
+                result = self.run_app("--matched", flag)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+
+    def test_labels(self):
+        self.assertEqual(self.output("--labels"), {"café": 2, "screen": 0, "blind": 1})
+
+    def test_cut(self):
+        self.assertEqual(self.output("--cut"), {"café": 11, "screen": 0, "blind": 8})
+
+    def test_no_orders(self):
+        self.data["orders"] = []
+        self.assertEqual(self.output(), {"cm": 0, "cents": 0})
+        self.assertEqual(self.output("--labels"), {})
+        self.assertEqual(self.output("--cut"), {})
+
+    def test_invalid_flags(self):
+        for flags in [("--unknown",), ("--lab",), ("--labels", "--cut")]:
+            with self.subTest(flags=flags):
+                result = self.run_app(*flags)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")

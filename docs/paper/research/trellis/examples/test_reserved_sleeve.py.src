@@ -1,0 +1,10 @@
+# run: python3 -B -m unittest -q test_reserved_sleeve
+# at: test_reserved_sleeve.py
+import unittest
+
+import sleeve
+
+
+class ShortSleeveTests(unittest.TestCase):
+    def test_short_label(self):
+        self.assertEqual(sleeve.mark("Mint", 2, short=True), "2 Mint")

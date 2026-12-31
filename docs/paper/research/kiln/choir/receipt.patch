@@ -1,0 +1,23 @@
+diff --git a/receipt.py b/receipt.py
+index 253682b..6511c2c 100644
+--- a/receipt.py
++++ b/receipt.py
+@@ -10 +10,2 @@ def main(path: Path) -> None:
+-    print(f"shows={len(shows)}")
++    parties = sum(len(show["parties"]) for show in shows)
++    print(f"shows={len(shows)} parties={parties}")
+diff --git a/test_app.py b/test_app.py
+index 5d33cec..7784c61 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -42 +42,6 @@ class ConcertCommands(unittest.TestCase):
+-        self.assertEqual(self.run_command("receipt.py", shows), "shows=2\n")
++        self.assertEqual(self.run_command("receipt.py", shows), "shows=2 parties=1\n")
++
++    def test_receipt_counts_all_saved_parties_including_holds_and_cancellations(self):
++        source = Path(__file__).with_name("examples") / "today.json"
++        shows = json.loads(source.read_text(encoding="utf-8"))
++        self.assertEqual(self.run_command("receipt.py", shows), "shows=2 parties=5\n")
+@@ -46 +51 @@ class ConcertCommands(unittest.TestCase):
+-        self.assertEqual(self.run_command("receipt.py", []), "shows=0\n")
++        self.assertEqual(self.run_command("receipt.py", []), "shows=0 parties=0\n")

@@ -45,6 +45,7 @@ In the Overleaf archive the same file is named `main.tex`. Choose pdfLaTeX and a
 | First use and handoff | [Workspace](research/workspace/README.md) | [Recount the observations](research/workspace/replay.py) of Git visibility during setup and transfer. |
 | Inherited changes | [Crossing](research/crossing/README.md) | [Recount](research/crossing/replay.py) the two prohibited additions and five permitted merges separately. |
 | Table 18 | [Beacon](research/beacon/README.md) | [Recount the paired histories](research/beacon/replay.py) from [the saved observations](research/beacon/results.json). |
+| Table 19 | [Bindery](research/bindery/README.md) | [Replay the deliveries and remove each repair](research/bindery/replay.py) using the [saved records](research/bindery/records.json). |
 | Parked decisions | [Echo](research/echo/README.md) | [Recount](research/echo/replay.py) two projects, eight handoffs and the protected failure. |
 | High-risk plan approval | [Warrant](research/warrant/README.md) | [Recount](research/warrant/replay.py) the 15 paired decisions. Check the protected edit and the later change of objective separately. |
 | Finding a command | [Latch](research/latch/README.md) | [Recount](research/latch/replay.py) eight handoffs, the four matched pairs and the decision to keep the current index. |

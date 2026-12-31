@@ -1,0 +1,19 @@
+{
+  "adoption_authorized": false,
+  "after": 3,
+  "before": 3,
+  "cases": 3,
+  "decision": "hold",
+  "fresh_gain": 0,
+  "gain": 0,
+  "holds": [
+    "insufficient_sources",
+    "no_fresh_gain",
+    "below_minimum_gain"
+  ],
+  "losses": [],
+  "metric": "completed",
+  "minimum_gain": 1,
+  "next": "Keep the baseline. Resolve gaps with new evidence under the original criterion.",
+  "read_only": true
+}

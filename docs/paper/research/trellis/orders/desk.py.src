@@ -1,0 +1,6 @@
+"""Pickup board for the nursery counter."""
+
+
+def line(orders):
+    """List tickets in arrival order, earliest first."""
+    return [ticket for ticket, _, _ in sorted(orders, key=lambda order: order[1])]

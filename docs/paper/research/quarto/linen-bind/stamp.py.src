@@ -1,0 +1,12 @@
+"""Job labels for the bindery."""
+
+
+def mark(job: str, copies: int, *, reverse: bool = False) -> str:
+    """Format a job code and its copy count for the bundle stamp."""
+    if not isinstance(job, str) or not (1 <= len(job) <= 10) or not job.isascii() or not job.isalnum():
+        raise ValueError("expected a job code of 1 to 10 ASCII letters or digits")
+    if isinstance(copies, bool) or not isinstance(copies, int) or not 1 <= copies <= 999:
+        raise ValueError("expected an integer copy count from 1 to 999")
+    if reverse:
+        return f"{copies} x {job}"
+    return f"{job} x {copies}"

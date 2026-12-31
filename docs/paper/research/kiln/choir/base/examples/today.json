@@ -1,0 +1,19 @@
+[
+  {
+    "show": "Matinee",
+    "capacity": 10,
+    "parties": [
+      {"state": "booked", "size": 3},
+      {"state": "hold", "size": 2},
+      {"state": "cancelled", "size": 1}
+    ]
+  },
+  {
+    "show": "Evening Concert",
+    "capacity": 20,
+    "parties": [
+      {"state": "booked", "size": 5},
+      {"state": "booked", "size": 4}
+    ]
+  }
+]

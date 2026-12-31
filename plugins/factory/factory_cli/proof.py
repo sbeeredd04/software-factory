@@ -9,6 +9,7 @@ numbered line the director can strike (assume.py).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path, PurePosixPath
 
 from factory_cli import assume, facts, fair_base, tier, verify_scope
@@ -18,6 +19,7 @@ from factory_cli.verify_judge import _holds_limits, _own_tests
 
 _DOCS = (".md", ".rst", ".adoc")
 _SHOWN = 3
+_REFACTOR = " A change that nobody can notice, such as a refactoring, is verified with --same-behaviour"
 
 
 def _named(names: list[str]) -> str:
@@ -59,7 +61,36 @@ def absent(project: Path, start: str, lay: frozenset[str] = frozenset()) -> dict
                  + (f" {_named(old)} lay there untracked before the run began and is no test of its change." if old else "")
                  + (f" A test inside a source file ({_named(inside)}) goes back with the code on the base side and shows nothing:"
                     " put it in a file of its own, as tests/<name>.rs or src/tests.rs." if inside else "")
-                 + " A change that nobody can notice, such as a refactoring, is verified with --same-behaviour")
+                 + _REFACTOR)
+
+
+def direct_script(command: str, paths: list[str]) -> str | None:
+    """A literal changed path in a simple Python invocation. For explanation only, never to select a test."""
+    match = re.fullmatch(r"""python3? +(?:-B +)?(['"]?)([\w./ -]+\.py)\1""", command)
+    if not match:
+        return None
+    quote, script = match.groups()
+    if script.startswith(("-", "/")) or (" " in script and not quote):
+        return None
+    path = script.removeprefix("./")
+    return path if path in paths and ".." not in PurePosixPath(path).parts else None
+
+
+def explain_script(project: Path, missing: dict, paths: list[str], lay: frozenset[str], evidence: list[dict]) -> None:
+    """Only the explanation changes. A configured script can itself be product code."""
+    for item in evidence:
+        if item["check"] != "test" or item["result"] != "pass":
+            continue
+        path = direct_script(item["command"], paths)
+        if path and path not in lay and not facts.is_test(path, project):
+            missing["detail"] = (
+                "Project check passed. Still no proof of a base failure. "
+                + "Evidence: " + missing["detail"].removesuffix(_REFACTOR)
+                + f" {path} is not a recognized change test. A wrapper can fail just because the script is absent."
+                " Keep the assertion in the example at a vacant path, with the same bytes on both revisions."
+                " Edit a recognized test already run or, at fresh intake, freeze the assertion itself before coding"
+            )
+            return
 
 
 def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:

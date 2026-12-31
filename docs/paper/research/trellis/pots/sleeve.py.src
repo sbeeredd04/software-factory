@@ -1,0 +1,10 @@
+"""Print a plant name and quantity on a pot sleeve."""
+
+
+def mark(plant: str, qty: int) -> str:
+    """Format a sleeve label for a tray of plants."""
+    if not isinstance(plant, str) or not plant.isascii() or not plant.isalpha() or len(plant) > 12:
+        raise ValueError("Use 1 to 12 ASCII letters for the plant name")
+    if isinstance(qty, bool) or not isinstance(qty, int) or not 1 <= qty <= 99:
+        raise ValueError("Use a whole number from 1 to 99 for the quantity")
+    return f"{plant} ({qty})"

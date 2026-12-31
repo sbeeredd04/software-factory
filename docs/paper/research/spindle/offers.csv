@@ -1,0 +1,7 @@
+stage,job,commit,step,pass_bound,released,unsealed,clean_product,unchanged_shelf,cases,verdict
+alder-first,ledger,b5940cdd,verified,1,1,1,1,1,5,pass
+alder-first,bundles,94946c01,verified,1,1,1,1,1,5,pass
+hazel-first,ledger,03730061,verified,1,1,1,1,1,5,pass
+hazel-first,bundles,650c27a6,verified,1,1,1,1,1,5,pass
+alder-final,ledger,f62debd4,verified,1,1,1,1,1,6,pass
+alder-final,bundles,94946c01,retained,1,1,1,1,1,5,pass

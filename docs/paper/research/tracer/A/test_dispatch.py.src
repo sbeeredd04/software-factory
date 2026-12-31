@@ -1,0 +1,12 @@
+import unittest
+
+import dispatch
+
+
+class QuoteTests(unittest.TestCase):
+    def test_empty_quote(self):
+        self.assertEqual(dispatch.charge(0), 0)
+
+    def test_small_parcel_limit(self):
+        self.assertTrue(dispatch.is_small(1000))
+        self.assertFalse(dispatch.is_small(1001))

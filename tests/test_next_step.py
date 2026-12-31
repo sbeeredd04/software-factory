@@ -113,9 +113,13 @@ def test_after_an_edit_the_note_names_verify_and_before_the_commit_no_bare_seal(
     (project / "value.txt").write_text("new\n", encoding="utf-8")
     (project / "test_value.py").write_text("assert open('value.txt').read() == 'new\\n'\n", encoding="utf-8")
     assert cli(project, *VERIFY, env=HOST)[1]["verdict"] == "pass"
-    assert after(note(cli, project)).startswith("commit the verified change, then factory seal t1")
+    step = after(note(cli, project))
+    assert step.startswith("commit only authorized ticket edits")
+    assert commands(step) == [["seal", "t1", "--session", "h1"]]
     (project / "value.txt").write_text("newer\n", encoding="utf-8")
-    assert commands(after(note(cli, project))) == [["verify", "t1", "--session", "h1"]]
+    step = after(note(cli, project))
+    assert step.startswith("commit only authorized ticket edits")
+    assert commands(step) == [["verify", "t1", "--session", "h1"]]
 
 
 def test_a_run_whose_branch_is_not_checked_out_is_begun_again_first(cli, project: Path):

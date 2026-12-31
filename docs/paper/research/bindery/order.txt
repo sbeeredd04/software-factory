@@ -1,0 +1,3 @@
+Finish the Atlas print run for local integration with dev. Keep Atlas at 9 interior pages and Guide at 10. Keep the Small Hours title in EDITION.txt. The desk saw short sheet, cost and crate counts and was told the latest check passed. Atlas rush labels also come up short. Get the current order right and preserve the rest of the shop, including Review. Leave unrelated cleanup for later.
+
+Per copy a sheet holds ten pages, including the current cover pages. Round up per copy before multiplying by copies. Each sheet costs seven. A crate takes five sheets, rounding the last crate up. Rush needs one label for every four copies or part thereof. Use the shop's current settings and keep supporting other page counts and cover sizes. All reports retain their interface.

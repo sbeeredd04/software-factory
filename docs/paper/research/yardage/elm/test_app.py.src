@@ -1,0 +1,76 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from pricing import quote
+
+
+class FabricDeskTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "orders.json"
+        self.data = {
+            "price": 7,
+            "orders": [
+                {"job": "café", "panels": [5, 6], "repeat": 4, "roll": 30},
+                {"job": "screen", "panels": [], "repeat": 2, "roll": 15},
+                {"job": "blind", "panels": [8], "repeat": 3, "roll": 10},
+            ],
+        }
+
+    def run_app(self, *flags):
+        original = (json.dumps(self.data, ensure_ascii=False, indent=2) + "\n").encode()
+        self.path.write_bytes(original)
+        result = subprocess.run(
+            [sys.executable, "-B", Path(__file__).with_name("app.py"), self.path, *flags],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(self.path.read_bytes(), original)
+        return result
+
+    def output(self, *flags):
+        result = self.run_app(*flags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_quote(self):
+        expected = {"cm": 19, "cents": 133}
+        self.assertEqual(quote(self.data), expected)
+        self.assertEqual(self.output(), expected)
+
+    def test_matched_readme_example(self):
+        self.data = {
+            "price": 3,
+            "orders": [
+                {"job": "awning", "panels": [9, 10, 5, 3], "repeat": 4, "roll": 20}
+            ],
+        }
+        self.assertEqual(self.output("--matched"), {"cm": 36, "cents": 108})
+        self.assertEqual(self.output(), {"cm": 27, "cents": 81})
+
+    def test_matched_uses_each_jobs_repeat(self):
+        self.assertEqual(self.output("--matched"), {"cm": 25, "cents": 175})
+
+    def test_labels(self):
+        self.assertEqual(self.output("--labels"), {"café": 2, "screen": 0, "blind": 1})
+
+    def test_cut(self):
+        self.assertEqual(self.output("--cut"), {"café": 11, "screen": 0, "blind": 8})
+
+    def test_no_orders(self):
+        self.data["orders"] = []
+        self.assertEqual(self.output(), {"cm": 0, "cents": 0})
+        self.assertEqual(self.output("--labels"), {})
+        self.assertEqual(self.output("--cut"), {})
+
+    def test_invalid_flags(self):
+        for flags in [("--unknown",), ("--lab",), ("--labels", "--cut")]:
+            with self.subTest(flags=flags):
+                result = self.run_app(*flags)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")

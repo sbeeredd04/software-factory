@@ -10,10 +10,26 @@ ask here, so no two of them can name each other.
 
 from __future__ import annotations
 
+import json
+
 from factory_cli import config, land_approve, runs, setup_commit, tickets, unmerged
 from factory_cli.common import Context
 
 SEAL, LAND, REMOTE = "seal", "land", "land --remote"
+COMMIT = "commit only authorized ticket edits"
+PRESERVE = "preserve unrelated edits in place and verify the ticket in a clean checkout if any remain"
+
+
+def pending_names(paths: list[str]) -> str:
+    """A path in the working tree tells us nothing about who may commit it."""
+    names = ", ".join(json.dumps(name) for name in paths[:5])
+    if len(paths) > 5:
+        names += f" and {len(paths) - 5} more"
+    return names
+
+
+def pending(paths: list[str]) -> str:
+    return f"Uncommitted changes: {pending_names(paths)}. {COMMIT.capitalize()}. {PRESERVE.capitalize()}."
 
 
 def spike(ctx: Context, ticket: str) -> bool:

@@ -240,3 +240,84 @@ def test_damaged_progress_keeps_valid_briefs_visible(cli, project):
     assert row["portable"]["brief"] == row["local"]["brief"] == BRIEF
     assert "observations_unreadable" in row["run"]["progress"]["signals"]
     assert cli(project, "assignment", "trip", "--export", *SESSION)[0] == 1
+
+
+def test_promised_files_at_outgoing_revision(cli, project, tmp_path):
+    def check(root):
+        names = ["README.md", "private plan", "reviewed", "retired", "replacement", "README.md"]
+        args = [arg for name in names for arg in ("--check-file", name)]
+        code, report, raw = cli(root, "assignment", *args)
+        assert code == 0, report
+        assert report["revision"] == git(project, "rev-parse", "HEAD")
+        assert [item["index"] for item in report["files"]] == list(range(1, 7))
+        assert "private plan" not in raw and "internal memo" not in raw and "scratch" not in raw
+        return [item["state"] for item in report["files"]]
+
+    (project / "private plan").write_text("internal memo")
+    (project / ".gitignore").write_text("private plan\n")
+    (project / "reviewed").write_text("Public procedure")
+    (project / "retired").write_text("Old example")
+    git(project, "add", ".")
+    git(project, "commit", "-qm", "examples")
+    git(project, "mv", "retired", "replacement")
+    (project / "scratch").touch()
+    before = git(project, "status", "--porcelain")
+    assert check(project) == ["available", "local_only", "available", "available", "local_only", "available"]
+    assert git(project, "status", "--porcelain") == before
+    git(project, "commit", "-qm", "change obligation")
+    git(project, "clone", "-q", "--no-local", ".", str(tmp_path / "recipient"))
+    assert check(tmp_path / "recipient") == ["available", "missing", "available", "missing", "available", "available"]
+
+
+def test_file_check_is_separate_and_literal(cli, project, tmp_path):
+    link = project / "alias"
+    link.symlink_to("README.md")
+    git(project, "add", "alias")
+    git(project, "commit", "-qm", "link")
+    (project / "external").symlink_to(tmp_path, target_is_directory=True)
+    names = ["alias", "external/proj/README.md", "../proj/README.md", ".git/HEAD", str(link), ".", "x//y", "*.md"]
+    args = [arg for name in names for arg in ("--check-file", name)]
+    code, report, raw = cli(project, "assignment", *args)
+    assert code == 0 and "external" not in raw and "available" not in raw
+    assert [item["state"] for item in report["files"]] == ["unverified"] * 7 + ["missing"]
+    assert cli(project, "assignment", "trip", "--check-file", "alias")[0] == 1
+    assert cli(project, "assignment", "--record", "--check-file", "alias")[0] != 0
+    code, report, _ = cli(project, "assignment", "--check-file", "README.md", env={"PATH": str(tmp_path)})
+    assert code == 0 and report["revision"] is None and report["files"][0]["state"] == "unverified"
+    git(tmp_path, "init", "-q", "-b", "empty")
+    code, report, _ = cli(tmp_path, "assignment", "--check-file", "absent")
+    assert code == 0 and report["revision"] is None and report["files"][0]["state"] == "unverified"
+
+
+def test_mixed_file_queries_keep_invalid_names_unverified(cli, project):
+    directory = project / "examples"
+    directory.mkdir()
+    (directory / "new").touch()
+    invalid = "examples/private\nrecord"
+    (project / invalid).touch()
+    git(project, "add", "examples")
+    git(project, "commit", "-qm", "nested")
+    for names in ([invalid, "examples", "examples/new"], [invalid]):
+        args = [arg for name in names for arg in ("--check-file", name)]
+        code, report, _ = cli(project, "assignment", *args)
+        assert code == 0 and report["revision"] == git(project, "rev-parse", "HEAD")
+        assert [item["state"] for item in report["files"]] == ["unverified", "unverified", "available"][:len(names)]
+
+
+def test_staged_evidence_retained_after_sender_rename(cli, project):
+    folder = project / "proof"
+    folder.mkdir()
+    original = folder / "old"
+    original.write_text("draft")
+    git(project, "add", "proof/old")
+    original.rename(folder / "new")
+    (folder / "pending").symlink_to("new")
+    git(project, "add", "proof/pending")
+    (folder / "pending").unlink()
+    before = git(project, "ls-files", "--stage")
+    names = ["proof/old", "proof/new", "proof/absent", "proof/pending"]
+    args = [arg for name in names for arg in ("--check-file", name)]
+    code, report, raw = cli(project, "assignment", *args)
+    assert code == 0 and "proof/" not in raw
+    assert [item["state"] for item in report["files"]] == ["local_only", "local_only", "missing", "unverified"]
+    assert git(project, "ls-files", "--stage") == before

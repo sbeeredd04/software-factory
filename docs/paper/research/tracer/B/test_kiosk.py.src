@@ -1,0 +1,11 @@
+import unittest
+
+import kiosk
+
+
+class KioskTests(unittest.TestCase):
+    def test_empty_chapter(self):
+        self.assertIs(kiosk.ready(0), False)
+
+    def test_available_chapter(self):
+        self.assertIs(kiosk.ready(10), True)

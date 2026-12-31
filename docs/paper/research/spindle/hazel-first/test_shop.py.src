@@ -1,0 +1,74 @@
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import spools
+import tags
+import wraps
+
+
+class ShopTests(unittest.TestCase):
+    def test_empty_ledger(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            path.touch()
+            self.assertEqual(tags.lines(path), [])
+
+    def test_spool_tags_in_entry_order(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            self.assertIsNone(spools.add(path, "09B", "Sky"))
+            spools.add(path, "002", "Moss")
+            spools.add(path, "09B", "Sky")
+            spools.add(path, "a7", "Clay")
+            self.assertEqual(
+                tags.lines(path),
+                ["09B / Sky", "002 / Moss", "09B / Sky", "a7 / Clay"],
+            )
+
+    def test_append_codes_to_saved_shelf(self):
+        saved = Path(__file__).with_name("shelf.jsonl").read_bytes()
+        old_tags = [
+            "003 / Moss", "7a / 1", "0X2 / Clay",
+            "J14 / Café", "003 / Moss", "o9 / Sky",
+        ]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            path.write_bytes(saved)
+            self.assertEqual(tags.lines(path), old_tags)
+            for shade in ("Moss", "Clay", "Sky"):
+                spools.add(path, "007", shade)
+
+            data = path.read_bytes()
+            self.assertTrue(data.startswith(saved))
+            self.assertTrue(data.endswith(b"\n"))
+            rows = [json.loads(line) for line in data[len(saved):].splitlines()]
+            self.assertEqual(rows, [{"sku": "007", "shade": i} for i in (1, 2, 3)])
+            for row in rows:
+                self.assertIs(type(row["shade"]), int)
+            self.assertEqual(
+                tags.lines(path),
+                old_tags + ["007 / Moss", "007 / Clay", "007 / Sky"],
+            )
+
+    def test_invalid_shade_leaves_ledger_untouched(self):
+        for shade in ("Café", "1", "moss", "Sky ", "", 1, True, None, []):
+            with self.subTest(shade=shade), TemporaryDirectory() as directory:
+                path = Path(directory) / "ledger.jsonl"
+                with self.assertRaises(ValueError):
+                    spools.add(path, "002", shade)
+                self.assertFalse(path.exists())
+
+                spools.add(path, "01", "Sky")
+                saved = path.read_bytes()
+                with self.assertRaises(ValueError):
+                    spools.add(path, "002", shade)
+                self.assertEqual(path.read_bytes(), saved)
+
+    def test_bundle_band(self):
+        self.assertEqual(wraps.band("003B", 12), "003B x 12")
+
+
+if __name__ == "__main__":
+    unittest.main()

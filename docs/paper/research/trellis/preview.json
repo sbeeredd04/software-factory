@@ -1,0 +1,34 @@
+{
+  "changed": [
+    "racks.py"
+  ],
+  "coverage_gaps": {
+    "empty_map": false,
+    "reads_without_writer": {},
+    "unmapped": [],
+    "without_tests": []
+  },
+  "data": [
+    "cart.sequence"
+  ],
+  "reasons": {
+    "picking": {
+      "kind": "file",
+      "path": "racks.py"
+    }
+  },
+  "selected": [
+    "picking"
+  ],
+  "skipped": [],
+  "tests": [
+    {
+      "command": "python3 -B -m unittest -q test_racks",
+      "feature": "picking"
+    }
+  ],
+  "touched": [
+    "picking"
+  ],
+  "unmatched": []
+}

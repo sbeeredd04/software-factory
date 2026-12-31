@@ -1,0 +1,13 @@
+"""Delivery quotes and parcel sizes."""
+
+GRAMS_PER_KG = 1000
+CENTS_PER_KG = 100
+
+
+def charge(grams):
+    kilograms = (grams + GRAMS_PER_KG - 1) // GRAMS_PER_KG
+    return kilograms * CENTS_PER_KG
+
+
+def is_small(grams):
+    return grams <= GRAMS_PER_KG

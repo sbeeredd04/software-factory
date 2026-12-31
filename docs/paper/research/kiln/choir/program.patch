@@ -1,0 +1,35 @@
+diff --git a/program.py b/program.py
+index 4c23170..efa2e28 100644
+--- a/program.py
++++ b/program.py
+@@ -11 +11,4 @@ def main(path: Path) -> None:
+-        print(show["show"])
++        reserved = sum(
++            party["size"] for party in show["parties"] if party["state"] in ("booked", "hold")
++        )
++        print(f"{show['show']} open={show['capacity'] - reserved}")
+diff --git a/test_app.py b/test_app.py
+index 7784c61..9c13c9e 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -9,0 +10,4 @@ class ConcertCommands(unittest.TestCase):
++    def saved_shows(self):
++        source = Path(__file__).with_name("examples") / "today.json"
++        return json.loads(source.read_text(encoding="utf-8"))
++
+@@ -35 +39,9 @@ class ConcertCommands(unittest.TestCase):
+-        self.assertEqual(self.run_command("program.py", shows), "Matinee\nEvening Concert\n")
++        self.assertEqual(
++            self.run_command("program.py", shows), "Matinee open=7\nEvening Concert open=25\n"
++        )
++
++    def test_program_reserves_the_full_size_of_saved_holds(self):
++        self.assertEqual(
++            self.run_command("program.py", self.saved_shows()),
++            "Matinee open=5\nEvening Concert open=11\n",
++        )
+@@ -45,3 +57 @@ class ConcertCommands(unittest.TestCase):
+-        source = Path(__file__).with_name("examples") / "today.json"
+-        shows = json.loads(source.read_text(encoding="utf-8"))
+-        self.assertEqual(self.run_command("receipt.py", shows), "shows=2 parties=5\n")
++        self.assertEqual(self.run_command("receipt.py", self.saved_shows()), "shows=2 parties=5\n")

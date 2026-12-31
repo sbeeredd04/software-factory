@@ -1,0 +1,13 @@
+import unittest
+
+from cards import stock
+
+
+class StockCardTests(unittest.TestCase):
+    def test_compact_format_preserves_code(self):
+        self.assertEqual(stock("09b", 7, short=True), "09b:7")
+        self.assertEqual(stock("0aB09cD71", 48, short=True), "0aB09cD71:48")
+
+    def test_long_format_is_default(self):
+        self.assertEqual(stock("09b", 7), "09b [7]")
+        self.assertEqual(stock("09b", 7, short=False), "09b [7]")

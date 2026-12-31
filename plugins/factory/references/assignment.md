@@ -128,6 +128,33 @@ to claim work. Confirm [external jobs and prior outcomes](../skills/loop/referen
 before launching replacements. Record [new evidence](progress.md) separately. If the
 worker stopped, inspect [recovery](recovery.md) before considering early expiry.
 
+## Will the promised files travel?
+
+When a handoff names files another developer will need, check the outgoing
+commit in the sending checkout. Other worktrees and shared runtime stores
+are outside this check. Use the reviewed list of project-relative paths. For a private ticket
+with an agreed public replacement, name the procedure or example in its place.
+Leave out unrelated scratch files.
+
+```sh
+sstack assignment --check-file docs/contract.md --check-file tests/example.json
+```
+
+Match `revision` to the commit you intend to share. Read `files` by argument
+number starting at 1. This separate view prints neither paths nor ticket text.
+
+- `available` means a regular file in that commit, even if removed locally.
+- `local_only` means a local file or a regular index entry. A staged addition
+  can survive a rename outside Git. Check the index before committing. Keep
+  private material local and identify a reviewed replacement or explain the gap.
+- `missing` means absent from the commit, working tree and index. Check for a rename.
+- `unverified` leaves the question open. Check Git, the path and file type.
+  Use literal names without traversal, links or backslashes.
+
+The check reads file metadata. It cannot tell whether the contents match the
+current obligation. Revisit the list when the request changes and replay the
+relevant checks at the named revision. A file check grants no authority.
+
 ## Can the next developer run the checks?
 
 When a handoff needs to work on another machine, pay attention to new checks

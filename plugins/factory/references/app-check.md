@@ -66,3 +66,13 @@ appear under `skipped`. Keep it manual until the project owner approves a
 repeatable, noninteractive test for automatic execution on verification and
 landing. Only then include its exact command with all existing `--test`
 values. Leave settings, profiles, feature status and host entries unchanged.
+
+## Preview a reusable skill
+
+When the owner wants a skill, run `factory feature check-guide ID`. Review
+`skill_md` with the maintainer. It points to the conventional procedure when
+linked and summarizes the current checks. It includes the requested ID.
+Keep the demonstration in the project guide so the skill can reuse it.
+Check the proposed `name` for collisions before any separate install.
+The preview runs no checks and creates no files. Verify discovery in the
+target host separately. A draft or an installed skill proves no app behavior.

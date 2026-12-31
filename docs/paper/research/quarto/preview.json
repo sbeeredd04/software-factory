@@ -1,0 +1,34 @@
+{
+  "changed": [
+    "quote.py"
+  ],
+  "coverage_gaps": {
+    "empty_map": false,
+    "reads_without_writer": {},
+    "unmapped": [],
+    "without_tests": []
+  },
+  "data": [
+    "offer.count"
+  ],
+  "reasons": {
+    "quotes": {
+      "kind": "file",
+      "path": "quote.py"
+    }
+  },
+  "selected": [
+    "quotes"
+  ],
+  "skipped": [],
+  "tests": [
+    {
+      "command": "python3 -B -m unittest -q test_quote",
+      "feature": "quotes"
+    }
+  ],
+  "touched": [
+    "quotes"
+  ],
+  "unmatched": []
+}

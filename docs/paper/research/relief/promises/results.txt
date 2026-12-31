@@ -1,0 +1,6 @@
+baseline inventory fields ['available', 'execution', 'faults', 'invalid_handoffs', 'notice', 'run', 'runtime']
+assignment (no specific alerts) omissions 5 of 5, false warnings 0 of 5
+sender filesystem omissions 3 of 5, false warnings 1 of 5
+index omissions 1 of 5, false warnings 1 of 5
+HEAD lookup omissions 0 of 5, false warnings 0 of 5
+explicit check omissions 0 of 5, false warnings 0 of 5

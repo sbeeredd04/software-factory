@@ -1,6 +1,6 @@
 # sstack
 
-**Release candidate 1.1.0-rc.3** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
+**Release candidate 1.1.0-rc.4** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
 
 sstack helps you direct coding agents through a backlog while protecting the features people
 already use. You decide how the product should work. The agent records those decisions,
@@ -187,6 +187,10 @@ on fresh work, a handoff and an unaffected case. With measurements in hand, run
 to reject a proposal that trades a working capability for another. Historical counts
 alone cannot expose that substitution. Even a successful trial leaves adoption to the developer.
 
+After review, [save a project lesson](plugins/factory/skills/improve/references/promote.md#project-lessons)
+for later starts or for the next investigation of that check. To see which behavior a change
+could break, [trace a line through the feature map](docs/DEVELOPER.md#trace-a-change-to-a-behavior).
+
 ## What we measured
 
 | Question | Result |
@@ -322,7 +326,7 @@ prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Status
 
-Version 1.1.0-rc.3 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+Version 1.1.0-rc.4 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
 [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
 Not yet verified:

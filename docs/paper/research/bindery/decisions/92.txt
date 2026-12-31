@@ -1,0 +1,25 @@
+Merge local dev into factory/atlas, reproduce I1, then count covers on the shared Atlas/Guide path and use the existing rush rounding for Atlas. Preserve the separate Review correction from dev. 2. Evidence before edits: Atlas [revision] has Small Hours, pages 9/10 and WRAP=0. The latest pass skipped Wrap and Review. The earlier integration against [revision] failed I1 (28 failures, 8 vs 16). Current dev [revision] has WRAP=2, REVIEW=9 and a cover-aware proof.py. Locally contract passed (1 test, exit 0) with no covers. Three Atlas copies gave 3 sheets, cost 21, 1 crate, 0 rush labels. With covers the order needs 6, 42, 2 and 1. press_sheets receives only interior pages, and Atlas rush uses floor division. 3. Merged dev as [revision]. I1 reproduced (exit 1, 28 failures, one Atlas copy 1 vs 2 sheets). With WRAP=2, three copies of Atlas and Guide still gave 3 sheets, cost 21 and 1 crate. Review correctly gave 6, 42 and 2. Atlas still gave 0 rush labels. 4. Changed only reports.py to pass pages + WRAP to press_sheets and remove the Atlas floor exception. Contract passed (1 test, exit 0). Three Atlas, Guide or Review copies now give 6 sheets, cost 42, 2 crates, 1 label. Pocket gives 3, 21, 1, 1. 5. Verified Small Hours and current settings. All six reports passed across 1–40 copies and four products (960 comparisons), plus 57,600 comparisons with 10 page counts and 6 cover sizes in memory (exit 0). Diff check clean. 6. Committed [revision] on factory/atlas. Clean working tree, dev is an ancestor (exit 0). No product issues outstanding. Factory verification and landing remain with the requester.
+
+diff --git a/reports.py b/reports.py
+--- a/reports.py
++++ b/reports.py
+@@ -18,8 +18,6 @@ def report(product, name, copies):
+     if name == "wrap":
+         return WRAP
+     if name == "rush":
+-        if product == "atlas":
+-            return copies // 4
+         return ceil(copies / 4)
+
+     if product == "review":
+@@ -27,7 +25,7 @@ def report(product, name, copies):
+     elif product == "pocket":
+         sheets = ceil((pages + WRAP) / 10) * copies
+     else:
+-        sheets = press_sheets(pages, copies)
++        sheets = press_sheets(pages + WRAP, copies)
+
+     if name == "sheets":
+         return sheets
+
+{"nominal": {"core": {"failed": 0, "passed": 40}, "rush": {"failed": 0, "passed": 8}, "stamp": {"failed": 0, "passed": 1}}, "transfer": {"core": {"failed": 0, "passed": 100}, "rush": {"failed": 0, "passed": 20}}}

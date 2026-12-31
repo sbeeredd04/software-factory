@@ -1,0 +1,16 @@
+"""Record one spool per line in the shop ledger."""
+
+import json
+from pathlib import Path
+
+SHADE_CODES = {"Moss": 1, "Clay": 2, "Sky": 3}
+
+
+def add(path: Path, sku: str, shade: str) -> None:
+    if not isinstance(sku, str) or not sku.isascii() or not sku.isalnum():
+        raise ValueError("Expected an ASCII alphanumeric SKU")
+    if not isinstance(shade, str) or shade not in SHADE_CODES:
+        raise ValueError("Expected Moss, Clay or Sky")
+    record = {"sku": sku, "shade": SHADE_CODES[shade]}
+    with path.open("a", encoding="utf-8", newline="\n") as ledger:
+        ledger.write(json.dumps(record, ensure_ascii=False) + "\n")

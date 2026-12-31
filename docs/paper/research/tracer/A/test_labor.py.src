@@ -1,0 +1,9 @@
+import unittest
+
+import labor
+
+
+class HandlingTests(unittest.TestCase):
+    def test_small_parcel(self):
+        self.assertEqual(labor.minutes(250), 6)
+        self.assertEqual(labor.minutes(1000), 6)

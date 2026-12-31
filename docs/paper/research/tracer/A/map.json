@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "files": [
+        "dispatch.py"
+      ],
+      "id": "dispatch",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_dispatch"
+      ],
+      "title": "Delivery quotes"
+    },
+    {
+      "files": [
+        "labor.py"
+      ],
+      "id": "labor",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_labor"
+      ],
+      "title": "Handling time"
+    },
+    {
+      "files": [
+        "badge.py"
+      ],
+      "id": "badge",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_badge"
+      ],
+      "title": "Parcel size labels"
+    },
+    {
+      "files": [
+        "tracking.py"
+      ],
+      "id": "tracking",
+      "status": "shipped",
+      "tests": [
+        "python3 -B -m unittest -q test_tracking"
+      ],
+      "title": "Tracking numbers"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,53 @@
+diff --git a/FIELD.md b/FIELD.md
+index 1b55e2f..5aa9e92 100644
+--- a/FIELD.md
++++ b/FIELD.md
+@@ -15 +15,5 @@ and finish is at or after start. Penalties are nonnegative whole seconds.
+-The official result in seconds is finish minus start plus penalty.
++A scan may also include an early start allowance in `credit`, a nonnegative
++whole number of seconds. A missing credit counts as zero.
++
++For the official result, subtract start from finish, add the penalty and
++subtract the credit. If the result is negative, use zero seconds.
+diff --git a/clock.py b/clock.py
+index 90718d4..20e72a4 100644
+--- a/clock.py
++++ b/clock.py
+@@ -10,2 +10,3 @@ def official(row):
+-    """Elapsed seconds including the referee's penalty."""
+-    return row["finish"] - row["start"] + row["penalty"]
++    """Return elapsed seconds after penalty and credit, with a minimum of zero."""
++    penalized = row["finish"] - row["start"] + row["penalty"]
++    return max(0, penalized - row.get("credit", 0))
+diff --git a/test_app.py b/test_app.py
+index beca2df..bb34c1a 100644
+--- a/test_app.py
++++ b/test_app.py
+@@ -58,0 +59,27 @@ class DeskTests(unittest.TestCase):
++    def test_credit_creates_tie_at_cutoff(self):
++        rows = [
++            {"bib": "8", "start": 0, "finish": 1800, "penalty": 0},
++            {"bib": "03", "start": 0, "finish": 1801, "penalty": 0, "credit": 0},
++            {"bib": "100", "start": 150, "finish": 1952, "penalty": 2, "credit": 4},
++        ]
++        expected = {
++            "board": "100 1800\n8 1800\n03 1801\n",
++            "winner": "100\n",
++            "badges": "8 1800\n03 1801\n100 1800\n",
++            "cutoff": "2\n",
++            "feed": "8 1800\n03 1801\n100 1800\n",
++            "tower": "8 1800\n03 1801\n100 1952\n",
++            "journal": "100+2\n",
++        }
++        for mode, lines in expected.items():
++            with self.subTest(mode=mode):
++                self.assertEqual(self.report(mode, rows), lines)
++
++    def test_credit_offsets_penalty_without_making_time_negative(self):
++        row = {"bib": "007", "start": 45, "finish": 48, "penalty": 6}
++        for credit, expected in ((5, 4), (9, 0), (10, 0)):
++            with self.subTest(credit=credit):
++                seconds = clock.reading(dict(row, credit=credit))
++                self.assertIsInstance(seconds, int)
++                self.assertEqual(seconds, expected)
++

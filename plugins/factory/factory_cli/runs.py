@@ -370,6 +370,8 @@ def _check_gates(ctx: Context, record: dict, current: str, target: str, session:
     from factory_cli import assume, ending  # they import this module
 
     ticket = record["ticket"]
+    if current == "build" and target == "verify":
+        tickets.require_no_draft(ctx, ticket)  # same run lock as the first submission
     if current == "intake" and target == "plan" and not _frozen(ctx, ticket):
         raise FactoryError("not_frozen", f"examples for '{ticket}' are not frozen or no longer match examples.lock; "
                            f"run `factory freeze {ticket}` and check `factory verify-lock {ticket}` before moving to plan")
@@ -496,6 +498,8 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
                   "binding": _bound(ctx, record, outcome)}
+        if rules is not None and inputs is not None:
+            detail["kernel_checks"] = True
         if outcome == "pass":
             plan_approval.check_protected(ctx, record)
             if rules is None:  # A manual verdict has no kernel witness for a proven check.

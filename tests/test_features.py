@@ -215,3 +215,31 @@ def test_a_red_feature_test_reruns_on_the_fair_base_with_ignored_files(cli, proj
     assert (item["result"], item["detail"].startswith("passes on the base")) == ("fail", True)
     assert (project / "value.txt").read_text() == "new\n"
     assert len(git(project, "worktree", "list", "--porcelain").split("\n\n")) == 1  # no base worktree
+
+
+def test_show_many_is_one_fresh_read_with_no_unrequested_entries(cli, project):
+    for name in ("loans", "items", "members"):
+        add(cli, project, name)
+    path = project / ".factory" / "features.json"
+    before = path.read_bytes()
+    code, data, _ = cli(project, "feature", "show", "items", "loans", "items")
+    assert code == 0 and set(data) == {"features"}
+    assert set(data["features"]) == {"items", "loans"}
+    for key, item in data["features"].items():
+        assert {"id": key, **item} == cli(project, "feature", "show", key)[1]["feature"]
+    assert path.read_bytes() == before
+    for missing in ("unknown", "../parent"):
+        code, error, _ = cli(project, "feature", "show", "items", missing)
+        assert code and "error" in error and "features" not in error
+    assert cli(project, "feature", "update", "items", "--title", "Revised")[0] == 0
+    current = cli(project, "feature", "show", "items", "loans")[1]["features"]
+    assert current["items"]["title"] == "Revised"
+
+
+def test_show_many_loads_exactly_once(monkeypatch):
+    from factory_cli import features
+
+    reads = []
+    monkeypatch.setattr(features, "load", lambda ctx: reads.append(ctx) or {"left": {}, "right": {}})
+    assert features.show(None, "left", "right")["features"] == {"left": {}, "right": {}}
+    assert reads == [None]

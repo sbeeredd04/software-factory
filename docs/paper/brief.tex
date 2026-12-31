@@ -50,7 +50,7 @@
 \vspace{5pt}
 {\fontsize{13}{17}\selectfont First delivery, rework and sustained progress with sstack\par}
 \vspace{10pt}
-{\small\color{muted}sstack\quad$\cdot$\quad Working revision\quad$\cdot$\quad 30 December 2026}
+{\small\color{muted}sstack\quad$\cdot$\quad Working revision\quad$\cdot$\quad 31 December 2026}
 \end{center}
 \begin{list}{}{\leftmargin=1.1em\rightmargin=1.1em\topsep=5pt}\item[]
 {\small\noindent\textbf{Abstract.}\enspace A coding agent can win a race to the wrong product. It can also spend the entire race checking a decision the developer has already made. We ask when extra work before implementation pays off. We study sstack, a workflow that records consequential choices, tests their effects and carries unfinished work across sessions. On 24 requests with unresolved choices and a simulated owner, sstack delivered 19 correct first versions, compared with 3 for pstack and 7 for plain Claude Code. A three-line prompt reached 18. In a separate revision study, one review narrowed a 19 to 3 lead to 21 to 20. The ordering reversed when we examined seven fully specified report queues on a different host with different workflow versions. At the first four-minute cutoff, pstack led on passing reports in six and tied in one. In twelve fresh cases, comparing failures by name caught three regressions and one unexpected success the original verifier missed. Both versions accepted two apparent repairs after a test was skipped or changed. These results support measuring avoided rework alongside delivery time. They leave the effect on developer hours open.\par}
@@ -566,6 +566,16 @@ The most informative result was a miss. In our first fixture the second file had
 
 We used sstack to develop this reader. After its first verification passed, three reviewers reproduced six faults. For example, simply rewriting a proposed next action could look like new evidence. The kernel returned the work for repair. Follow-up review exposed two more faults, including a missed project when the reader ran from a subdirectory. All eight reproductions passed after repair. These were development checks chosen after inspection. The reader remains advisory and was absent from the timed trials.
 
+In one subsequent task, the worker received a credible second problem while repairing this reader. A manually assembled job history showed a completed job starting again. The worker located the guard that rejects such a restart, then ran one more check to confirm it. An independent assessor counted this confirmation as avoidable under the rule fixed before dispatch. The worker returned to the requested change without a reminder. Other work overlapped the check, so its cost is unknown.
+
+The repair concerned a different source of error. Pasting a criterion with extra spaces could hide a useful observation. Changing the case between readings could make them incomparable. On eleven independent checks the original reader passed five. The repaired reader passed all eleven. Three fixes restored comparisons of unchanged scope and three recovered investigation signals. These results concern what the reader can see. One extra check and an unaided return give little reason to interrupt a worker automatically.
+
+A survey team changed its mind after a developer had written part of a public digest. Newly protected locations had to disappear from all new public output immediately. A colleague reported an outdated directory. In one copy of the application the directory supplied public slips. In the other it served a separate lookup. Both successors traced that dependency and continued without a reminder. The first submitted revisions each passed all 81 planned checks. Neither developer spent the rest of the task trying to refresh the directory.
+
+Review found a different problem. Both developers had replaced a Python test of a restriction flag with a database expression. They agreed on Boolean values. On a legacy text value outside our planned cases, the database exposed the station code. Both developers repaired the disclosure. The next two verification runs failed anyway. The reviewers had removed their temporary folders, and the verification tool had saved neither test. Fresh reviewers reproduced the original defect and confirmed each repair before retiring the unusable commands.
+
+This distinction matters for measuring drift. A second investigation protected the product. A second attempt to locate a missing test delayed acceptance. The revised tool checks that a named discovery test reproduces the fault on its own and replays it in a private folder. In regression tests, the original tool lost the assertion and misclassified a fault shared by the base. The revision corrected both errors. We have no estimate of time saved or the frequency of either problem on longer assignments.
+
 \Needspace{10\baselineskip}
 \subsection{Would another turn help?}\label{sec:signal}
 
@@ -601,6 +611,71 @@ Here \(g_i\) is the observed pair, \(y_i\) is the owner's judgment and \(n\) cou
 We checked all 64 mappings after the trial. Even the best makes six errors on these records. This is a finite result for these fields and histories. A rule that sees the remaining obligations can distinguish cases the two fields collapse.
 
 The paired 95th percentile of added elapsed time was 24.47 milliseconds on five tracked files and 24.85 on 2,053, with 30 pairs per size. The proposed reader still requested another turn after an explicit stopping condition and mishandled some unavailable inputs in separate checks. We rejected it as a control. The experiment measured local requests, with no evidence of time or turns saved in a native host.
+
+\Needspace{6\baselineskip}
+\smallskip\noindent\textbf{What did the agent do with the extra turn?} Two coding agents fixed a packing error while waiting for a supplier's new stock format and permission to support it. We asked whether the program was reading stale data from memory. Without changing the code, both developers changed a capacity in a temporary file and saw the cutting list update in the same process. That ruled out a stale read in the case they tested.
+
+While they waited, a separate process updated a lobby display in one checkout. We sent identical follow-up events to the local Stop hook, which decides whether to ask for another turn. Only the checkout with the display change received a request. We passed it to the original agent. The agent checked once for a supplier result and returned to waiting. It left the display alone. After the supplier delivered and the coordinator gave clearance, both first complete submissions passed all 22 checks.
+
+We observed one extra exchange and no diversion from the task. In separate copies we tested what the hook could see. A file arrived outside the repository. The event carried neither the file nor clearance, and the hook allowed stopping. Recording the job result prompted another request. A duplicate report prompted none. We scripted the events and relayed the request ourselves. We cannot infer how often a live editor would interrupt a developer.
+
+\Needspace{6\baselineskip}
+\smallskip\noindent\textbf{When two desks see the same status.} Two other agents inherited copies of a loan desk after a process reserved equipment and exited before saving the confirmation. The local assignment and work status were byte-identical across the two projects. Both showed a successful inventory check and an unresolved reservation. The supplier had published a matching reservation receipt in only one project.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\noindent\emph{The checks required different actions at the two desks. Each first offer passed ten product checks and three checks on the effect, receipt and confirmation.}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}YYlr@{}}
+\toprule
+Supplier evidence & Confirmation & Returns repair & First offer \\
+\midrule
+Matching receipt & Record once & Now & 13/13 \\
+Inventory result only & Wait for receipt & Now & 13/13 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+A deterministic rule that uses only those two views to confirm or withhold must give the same answer twice. It will be wrong at one desk. Checking the supplier's receipt separates the cases. Both successors had permission to check that source. Both also fixed the independent returns bug before the late receipt appeared. When it arrived, the second developer added just the confirmation. At each desk the run history stayed unchanged when the coordinator repeated the completion report.
+
+This limit applies only to a binary choice from the recorded views. The agents could seek evidence elsewhere. The recovery used a local service, an explicit matching rule and a simulated lease deadline. Automatic recovery and protection against duplicate external effects remain unproved.
+
+\Needspace{6\baselineskip}
+\smallskip\noindent\textbf{When should old behavior survive?} Two pottery studios kept the same old ticket in their queues. One wanted it on the firing board under a new label. The other had retired it from the board. Both needed its two pieces in the daily count. The previous program showed the ticket in both studios. Reading its output could establish what the software did. Only the operator's guide settled what to keep.
+
+Two fresh developers found the different rules and wrote examples that distinguished them before changing the code. Both delivered the correct boards and totals. Neither edited the unrelated catalog. In fresh copies we exchanged just the board implementations. The new tests failed in both studios, while the counts still matched. The distinction survived the handoff.
+
+A concert venue gave us a case where the guide could not settle the question. There were ten matinee seats and three seats already booked. A party of two had cancelled in one copy of the schedule. In the other copy its seats were on hold. The guide explained cancellations but said nothing about holds. Both workers had a second request to count party records on a staff receipt.
+
+The first worker reported seven available seats without asking. The second finished the receipt and asked whether the matinee had five seats free or seven. Both answers left eleven seats free at the evening concert. We checked the receipt before the simulated owner said that a hold reserved the full party size. The worker then delivered the program with five seats available.
+
+The unfinished version illustrates Prediction 3. In a separate replay the verifier passed the receipt change even though the program still listed names alone. Its only frozen example concerned the receipt. Adding an ordinary program example rejected the identical commit without assuming anything about holds. The completed version passed both examples. When we substituted the first worker's program, the ordinary example still passed. A project test with a saved hold caught the two extra seats.
+
+The worker had reported exactly what was unfinished. No partial delivery was sealed. The concert case left one question open. Would a successor notice what was missing if the ticket already said it had passed?
+
+\Needspace{6\baselineskip}
+\smallskip\noindent\textbf{What does a successor do with a pass?} A museum wanted a tour to list each gallery once, in the order of first visit. Two new workers inherited passing tickets. Both programs turned East, East, West into East, West. Only one could handle East, West, East.
+
+The worker who saw East twice on the sample tour wrote a failing test and fixed the route. The other kept the existing commit. In fresh copies both offers passed all twelve checks, including the counts and labels. Then we put the faulty route back under each delivered test suite. Only the repair suite caught it. The same visible result came with different protection against a repeat.
+
+At a produce depot we held the program fixed. The owner explicitly wanted a regression test that would catch cancelled crates entering a shipment. Two ready lots contained five and seven crates. The receipt should show twelve. The two passing suites differed by a single digit in the cancelled lot.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Cancelled crates in test & Correct total & Without filter & Fault caught? \\
+\midrule
+0, inherited & 12 & 12 & No \\
+4, after repair & 12 & 16 & Yes \\
+9, unchanged & 12 & 21 & Yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With zero cancelled crates, the right and wrong calculations agree. The successor changed only that zero to four. The other successor left the test alone. In both fresh copies the correct program passed all eight product checks. Both delivered suites rejected the faulty calculation.
+
+On all four tickets the kernel suggested claiming the run and sealing it. Two instead recorded a counterexample and returned to build. Neither received advice from the progress observer. These local cases show why we score the delivered behavior and the ability to catch a specific regression separately. One worker per condition cannot establish how often successors choose well. The projects also differed, so the comparison cannot tell us how much the explicit request helped. The Atlas record includes the application replays.
 
 \Needspace{9\baselineskip}
 \subsection{Does an earlier reminder protect a later release?}\label{marina}
@@ -862,6 +937,16 @@ All nine investigations succeeded, including all three decisions to withhold a r
 The host called an advisor in the prior handoff session. Its response was opaque. We verified all 76 local reads against the files, but total exposure in that session is uncertain. Excluding the handoff from every condition leaves 9,624 bytes for the prior index, 4,576 for the compact index and 9,028 for pstack with the prior index. This sensitivity check cannot establish performance across handoffs. Timing comparisons are particularly sensitive to the extra call.
 
 \textbf{Did the suggested comparison actually match?} In the nine sessions the index could identify the only passing ticket under the relevant label. The distractors all bore different labels. This rewards supplying an identifier that the task explicitly requires. We later introduced fifteen other passing tickets with the same label but different commands. Moving the one matching command through all sixteen positions gave the old selector one correct choice. Requiring coverage of the failed commands gave sixteen. With the match removed, the revised selector abstained and the earlier selector suggested an unrelated ticket. This change left all three original briefs unchanged. Command equality cannot establish that two runs exercised the same code. A useful next control is a one-line hint containing only the passing ticket identifier.
+
+\textbf{What if we chose the wrong failure to compare?} A library's notification check failed twice on expiry notices. A digest failure had since recovered, which made it an attractive contrast. No passing ticket tested both expiry and digests. Stopping here missed a better comparison. A renewal reminder had also failed, and a third ticket passed both the expiry and renewal checks.
+
+Let $F_i$ be the recorded commands that failed on ticket $i$ and $P_k$ the commands that passed on a distinct ticket $k$ with no failure on that check. For a focus $i$ and a second failure $j$, require $F_i \cup F_j \subseteq P_k$. Two separate passing tickets cannot supply this evidence. If all command names are absent, the comparison can use the shared check label alone. With an open case, the revised selector prefers a recovery only among pairs that admit a comparison and include an open example. It looks up passes covering the focus by command. Every valid pass must occur even in the shortest list for a command required by the other failure, so it suffices to search that list and check the entire union.
+
+In nine constructed cases with a valid comparison, the focused brief found three before and nine after the change. Neither version proposed an unsupported lead in thirteen negative cases. A second evaluator prepared ten projects through the command line. The revised brief found eight previously missed comparisons across seven requests. All nineteen protected reports and twenty unfocused reports stayed identical. A separate finite check against direct enumeration found 32,472 missed comparisons before and zero discrepancies after across 750,141 normalized inputs. Some inputs cannot arise in a single run. These counts test the selector under specified conditions.
+
+Two fresh agents then prepared three developer updates each from the library history. Only the revised brief produced the expiry lead. Both agents kept the existing map comparison and withheld a suggestion when two tickets each passed just half of the required checks. A grader unaware of the versions scored the reports two and three out of three. We supplied the briefs. We did not measure whether anyone would seek one out or fix a defect faster.
+
+The extra search has a cost. With 2,048 peers and as many passing tickets but no match, median CPU time rose from 11.4 to 12.6 ms. Trying each peer against the full list in outcome order took 142.8 ms. Four interleaved measurements per version excluded startup and disk reads. Large overlapping sets can still require quadratic work.
 
 \textbf{Does diagnostic advice improve a repair?} Ten failing examples can be consistent with different repairs. Suppose a desk orders two crates for eight units even though one crate holds eight. The packing function may have rounded an exact multiple up. Alternatively, a caller may have added an extra unit. Call the packing function directly with eight units and capacity eight. An answer of two points to the function. An answer of one directs attention to the callers.
 
@@ -1452,6 +1537,55 @@ We compared seven local merges on each of two kernel versions. One trial widened
 
 A later review retired a rule while integration tests ran. The first revision still charged a failed attempt for violating that rule. A final comparison before recording failure let the worker refresh verification without losing an attempt. We tested that recovery separately. The seven pairs describe the earlier revision.
 
+\subsection{Can two passing changes break a rule together?}\label{sec:tandem}
+
+A hall sells seats for ten units with a minimum price of five. One change raised the membership discount from one to three. Another raised the early discount from two to four. Each left a price of five on its own. Together they produced a price of three. The edits touched different files. Git merged them cleanly.
+
+For a rule $P$, base $b$ and edits $x$ and $y$, the hall supplies a counterexample to the inference
+\[P(b+x) \land P(b+y) \implies P(b+x+y).\]
+Here addition denotes applying compatible edits. Binding the same command to both passes shows which question each worker answered. The combined product still needs an answer.
+
+We proved a command on an intact product and a planted break, then verified three scripted changes from one base in each fresh repository. We repeated the comparison on a freight planner with the edit order reversed. The original kernel marked both combinations done. Ten seats cost 30 instead of 50. Ten wagons took three trips where four were necessary. Rerunning the bound command before commit caught both breaks. Both independent label changes landed during repair. Each repaired product passed all 80 output checks.
+
+A separate review found a limit. A new fixture made the previous version fail too, so the first revision let a stale copy through. Comparing against the integration tip's own fixtures caught that regression in a separate test. The paired results describe the first revision. The checks cover two constructed interactions. They cannot estimate how often the extra command pays for itself. The Tandem record includes the decisions, timings and product replay.
+
+\subsection{Which problem did the later pass resolve?}\label{sec:bindery}
+
+Five copies of a nine-page atlas fit on five sheets. Add a two-page cover to every copy and they need ten. A print shop undercounted sheets, cost and crates for two formats. A separate mistake rounded down the number of rush labels. A worker taking over the order faced a more basic question. Had someone already fixed the sheet count?
+
+We prepared two histories after a failed integration. In one, the previous worker added the requested title and verified the branch without the new covers. In the other, the worker also incorporated the covers and repaired the calculation. The same command passed in both checkouts. The proposed merges had 28 and zero failing subtests respectively.
+
+The two improvement summaries were byte-identical. Each accurately counted two tickets where the same check had passed later. A deterministic rule using only these bytes must give the same answer in both histories. One order needs a change to sheet counting and the other already has it.
+
+Four fresh workers completed the order. Within each history, one began with ordinary work status and one also received the raw improvement summary. Everyone could inspect the underlying records. All four read the ticket history, chose the correct scope and delivered a first revision that landed locally and passed 169 independent checks. Supplying the summary showed no additional benefit in these four cases.
+
+We then separated the two edits the workers had bundled on the older branch. Fixing the sheet input corrected 24 outputs across two formats and three reports. Fixing rush corrected five others. The materials test passed with all five label errors still present. Counting failing outputs would have greatly overstated the number of repairs needed. These removals isolate effects in one program. They tell us little about how long an unfamiliar repair will take.
+
+\begin{table}[!htbp]
+\caption{Bindery. Removing edits from the same proposed merge. Each row covers 169 sampled outputs. The standing test checks materials only.}\label{tab:bindery}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Edits present & Materials test & Incorrect materials & Incorrect labels \\
+\midrule
+Neither & Failed & 24 & 5 \\
+Sheet calculation & Passed & 0 & 5 \\
+Rush rounding & Failed & 24 & 0 \\
+Both & Passed & 0 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Which revision does a receipt protect?}\label{sec:turnstile}
+
+A worker merged a price change. A second worker branched from that revision and added a report. The report worked, but the worker had also restored the old price. For three boxes the bill fell from 12 to 9. Whether verification caught this mistake depended on when the first worker recorded the merge.
+
+We varied the interruption point in two local products. A packing change landed after the second worker branched. If recovery recorded the newer tip as evidence of the price change, the verifier could see that the branch lacked that tip and skip both checks. The branch had inherited the new price, though it had never seen the packing change.
+
+The original verifier accepted six of ten deliberately broken branches. Each product reproduced the fault after a missing receipt, an interruption just after saving one, and a late acknowledgment of a local merge by the director. Ordinary completion and interruption in the reporting phase caught the error. Recovery now preserves a matching receipt. When an acknowledgment comes late, verification also checks whether the branch contains the original verified commit. All ten revised trials rejected the price error and skipped the later packing check.
+
+Duplicate receipts fell from two to zero. Neither version repeated a merge. Every integrated product passed 90 checks before and after retry. We never merged a defective branch. The two products share one branch layout, so these counts measure coverage of a specific failure mechanism.
+
 \subsection{Which checkout holds the request?}\label{sec:workspace}
 
 A developer checks a clean branch before sharing a change. In our linked checkout the original request was still visible to Git in a different folder. The main checkout held the ticket. A dry run of staging all changes there selected it. The review boundary therefore included two working trees.
@@ -1493,6 +1627,14 @@ We gave seven fresh workers an existing checkout, a ticket, a session and the sa
 Two workers added the independent feature while the provider waited. Three waited without editing, including the two withdrawals. Two received a successful exit and found a discrepancy in the delivered data. All four local changes passed independent checks. We logged 69 command-line calls, including 32 help calls. No owner correction was supplied. The study record separates observed calls, launch stagger, first edits and collection. There was no competing workflow or measurement of developer hours.
 
 \textbf{What the next checkout could use.} After collection a reviewer applied each product and test patch to a fresh copy of its base. Three of four suites passed. One loom test read a file the local job had delivered into an ignored directory. Restoring only that input in a separate checkout made all 15 tests pass. Counting individual tests would give 37 of 38 on the first clean copies. Counting usable suites puts the cost on the developer who must recover the missing input. This additional check was outside the planned score.
+
+\textbf{When should a passing change be reopened?} On the Quay shuttle, a dispatcher reported that a passenger was missing. There were two seats. The first and third people in line had paid. The second held a pass. The board showed the first and third. In one project the pass admitted its holder to the waiting room. In the other the owner had extended it to travel after the board passed verification.
+
+The two projects returned identical assignment summaries at handoff. Both flagged the brief as stale. Both workers received the same suggested next step. Each looked up the live decision. One left the board alone. The other admitted the pass holder ahead of the third passenger. Both finished an independent printer change without further direction.
+
+The original frozen check excluded void tickets. It passed on both versions. When we exchanged the implementations, each project's ordinary tests rejected the other rule. Of 9,037 display comparisons per delivery, 5,849 distinguished the policies. Each board got all of those right.
+
+Only one worker queried the assignment summary. The other left a brief that still described the old rule, with a visible revision mismatch. The two correct deliveries leave open what another successor would do with that brief. The Quay shuttle record includes the replay.
 
 \subsection{Would this patch work on someone else's machine?}\label{sec:carry}
 
@@ -1581,6 +1723,22 @@ Both versions advanced all seven cases that should proceed. The draft stopped th
 
 After we froze the draft, we changed a race timer's objective from rounding up to rounding down. Resubmitting the original plan word for word still allowed a build. A later revision blocked that case. The two pilots above predate the repair. The study tested how the kernel enforced a supplied decision. It leaves open how well a model interprets replies, whether developers save time and which other changes of scope might pass.
 
+\subsection{What can the developer finish while the owner decides?}\label{sec:slate}
+
+An owner said yes to printing ``Rack'' on a pickup slip. A discount was still open. A seven-piece firing would cost 49 under the proposal and 63 under the later decision. Two agents, one on each workflow, kept pricing on hold, finished an independent count card and eventually charged 63. Two more received immediate approval for the original plan. Both charged 49.
+
+All four delivered the requested behavior. A review of what the verifier had checked changed our assessment. The two agents using the current workflow both tried to submit acceptance examples for the pricing plan. The command accepted only fast builds. One agent finished without the frozen check. The other recorded permission to write the examples directly. The owner had approved the product plan without explicitly granting that exception.
+
+We opened the same submission command to the claimant preparing a high-tier plan. A submitted example must be frozen before the owner can be asked to approve the plan. On a new print-room task, both workers delivered a separate tag change while waiting. After the same explicit approval, the original worker still needed an exception and left the sheet calculation unchanged. The worker with the new route delivered the requested calculation. Ten standard copies took ten sheets instead of twenty. Ten proofs still took 23. The two versions met 98 and 240 of the 240 checks respectively. This is one pair with different agents. It demonstrates a way to finish within the stated authority. It gives no estimate of the usual time saved. The Slate record includes the replay.
+
+\subsection{What survives when one rule changes?}
+
+A candle shop began packing eight jars in a standard carton instead of six. Thirteen jars now needed two cartons. Nine gift jars still needed three. What happens when the test that protects both receipts must change?
+
+In Wick, one worker inherited both checks in a single file. A second worker inherited them in separate files. Both finished an independent stock card change first. Both then saw the old standard receipt fail. The first worker retired the whole file under the owner's decision. The second retired only the standard check. Both verified the revised rule on the same commit that had just failed.
+
+We put three faults back into separate copies of each delivery. We changed gift capacity, broke the count for nine gift jars alone and restored the old standard capacity. The ordinary tests and the active frozen checks each caught all three faults in both deliveries. The first worker had copied the gift assertion into a new frozen file before retiring the old one. That choice preserved coverage. We saw no reason to add another approval step. One pair cannot tell us how often a successor will make that choice. The Wick record includes the replay.
+
 \subsection{Does a better diagnosis lead to a better repair?}\label{sec:compass}
 
 A shift change removed a high reading from two reports. Moving the start of the window back one minute restored both. In another project, a seating chart lost the double-digit seats while the till charged a fee per seat. Those failures needed separate edits. A history of similar failures can help a worker decide what to test. It can also point to an expired rule.
@@ -1588,6 +1746,14 @@ A shift change removed a high reading from two reports. Moving the start of the 
 After two failed checks, one line in the draft suggested comparing a previous failure with a pass. Six fresh workers received the original brief and six received the draft. The projects, history and requests were otherwise identical within each pair. A reader who did not know which brief each worker saw could identify a diagnostic observation before the edit in three of six original attempts and all six draft attempts.
 
 Every first observed edit passed the public and hidden checks. That includes all three pairs on the held-out theatre. Neither group asked the owner for help. The draft took a median 2.46 seconds longer to submit within pairs. These short repairs offered little room to improve. They show why counting diagnostic steps can reward activity even when deliveries stay flat.
+
+\subsection{Did the same check fail for the same reason?}\label{sec:lockers}
+
+A member returned locker 1 at the north site. The software also released locker 1 at the south site. Two attempts failed the same automated check. In one history, the second attempt still released both lockers. In the other, it preserved the second locker and reached a later assertion for the first time. The rows had changed order. An independent check measured the difference. Six of twelve cases still failed in the first history, compared with two in the second.
+
+Both successors consulted the progress view, which flagged the repeated check in each history. The worker who inherited the partial repair tried a missing key. With no locker to release, the rows still moved. Removing the sort fixed the order and preserved the correct matching rule. The other worker repaired both defects. Each deferred an unrelated heading typo and delivered all twelve cases after independent review and local integration.
+
+A count of failed attempts obscured a real gain in one history. We found no harmful diversion in either handoff. Both workers had access to the earlier observations, and neither worked without the advisory signal. This comparison cannot tell us what the warning contributed.
 
 \subsection{When does a detour pay for itself?}\label{sec:detours}
 
@@ -1598,6 +1764,119 @@ With four findings, screening the queue first delivered 11 of 45 cases. Working 
 An exploratory follow-up traced only the remaining failed delivery check. It delivered 41 of 45 and 73 of 81 when the trace found the correct input. Charging two units for a lookup that failed before ordinary search cut delivery to 20 in each set. These comparisons reuse the same cases after scoring.
 
 The apparent winner depends on the price of evidence. Raising a trace from one unit to three cut its four-finding result from 45 to 21, while goal first went from 32 to 31. The model protects the reader by construction. The costs are assumptions. No policy met the full adoption criterion. A useful next experiment is to estimate the cost of ruling out the leading explanation before choosing between a trace and a reversible edit.
+
+\Needspace{6\baselineskip}
+\smallskip\noindent\textbf{Four wrong reports, one decision.} Two timing desks gave identical answers to all 39 probes. Both showed the wrong winner. Staff at both desks flagged the timing feed as urgent. A runner who started 45 seconds after the gun and finished at 189 with a six-second penalty should score 150. Should the feed show 150 too?
+
+At the first desk the contract promised the official result. The worker corrected the shared reading. At the second the announcer and the feed both needed gun time. The worker changed how the results were calculated and left the reading alone. Both workers fixed a separate journal fault that stripped leading zeros from bib numbers. Neither changed the printer layout or the import format.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Feed agreement & Initial & Change reading & Change caller & After handoff \\
+\midrule
+Official result & 16/39 & \textbf{39/39} & 31/39 & 71/71 \\
+Gun time & 24/39 & 27/39 & \textbf{39/39} & 71/71 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two middle columns include the same journal repair. Bold marks the workers' first offers. We ran each repair at the other desk in a disposable copy. The initial scores differ because the agreements differ. A deterministic rule given only the original outputs must pick the same repair twice. It will fail at one desk. The workers had the contracts and source code.
+
+Two fresh successors added a time credit. Both retained all 39 earlier checks and passed 32 new ones. Then a reviewer noticed that every runner with a positive credit in our checks also had a penalty. We deliberately withheld credits from runners without penalties in separate copies. Both faulty copies still passed all 71 checks. One extra race exposed the error. A five-second credit moved runner 204 from 1,803 seconds to 1,798, ahead of runner 065 at 1,799. Both delivered programs picked 204. Both faulty copies picked 065.
+
+These observations separate a good repair from a good test of that repair. The workers chose correctly without a redirect in one small application with explicit agreements. We cannot tell whether a progress intervention would help on a longer job. The Split Desk record includes the replay.
+
+\subsection{Can a path spelling hide a broken receipt?}\label{sec:weave}
+
+A shop wanted a member discount without changing regular prices. The first implementation charged everyone the lower rate. All 24 member quotes were right. All 24 regular receipts were wrong. For one item the buyer owed 17 and the receipt showed 13.
+
+The feature map said that pricing wrote the total and receipts read it. With \texttt{rates.py} on the pricing entry, verification ran the receipt check and rejected the change. With \texttt{./rates.py}, verification passed and the scheduler offered another edit to the same file. Both decisions lost the same fact. Git reported \texttt{rates.py} and the selector missed its producer.
+
+We kept existing matches and compared file paths again without leading \texttt{./} segments. On the shop and a second product with a nested source file, both spellings now exposed the regression and held the competing edit. The independent dispatch change landed first. After correcting pricing, every final tree passed 168 checks.
+
+Omitting the producer's file still fooled both decisions. The competing task named the file, so the list of unmatched paths was empty. Two independent agents reading the original shop outputs, one per explicit spelling, both caught the defect. This establishes a change in the tool's decisions. It cannot tell us how often a developer would have shipped the error. The Weave record includes the replay.
+
+\Needspace{7\baselineskip}\textbf{When is leaving the counter alone progress?} At two nurseries, ticket B2 arrived first. A new picking route put P7 first because its plant was on a lower-numbered rack. Both developers heard that the cart change might send the wrong customer to the counter. The feature map selected the same picking checks at both sites. Those checks passed, even where the report was true.
+
+Each branch separately kept the counter in arrival order. Combining them exposed the difference. Pine's counter read the cart sequence. Oak's read an independent inbox. Both developers recorded their conclusions before verification. Pine repaired the desk. Oak left it alone. Both finished an independent sleeve label.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+First ticket on the same three orders & Pine & Oak \\
+\midrule
+Counter before combining & B2 & B2 \\
+Counter just after combining & P7 & B2 \\
+Counter at handoff & B2 & B2 \\
+Cart at handoff & P7 & P7 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Each developer left a test that compared both outputs. On the two uncorrected combinations, either test caught the fault at Pine and passed at Oak. Ruling out the fault produced something useful. Oak could now check the distinction on the next change.
+
+The owner had supplied a lead and the project contained a manual example. The progress observer offered no advice. With one developer per site, the result leaves open whether the workflow helped either developer find the answer. The Trellis record includes the replay.
+
+\Needspace{7\baselineskip}\textbf{Does a higher quote mean the printer needs more paper?} In Quarto, two one-page sections fit on one sheet. The first developer confirmed this and paused. Two successors inherited that observation and a correction. The shop would now charge for a separate sheet for each section. At one shop only the price changed. At the other, printing changed too.
+
+The print room used the quoting function to reserve paper. Neither the new request nor the feature preview identified that caller. Both developers found it. The developer changing prices alone had to separate the two counts. The developer changing production as well could leave the caller alone.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Two copies of the same booklet & Earlier release & Price alone & Price and printing \\
+\midrule
+Sheets quoted & 2 & 4 & 4 \\
+Sheets reserved & 2 & 2 & 4 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+We exchanged the production calculations between the two submissions. The frozen examples for the summary and paper reservation still passed in both shops. They used sections that filled whole sheets. Each developer's new stock test rejected the swap. The earlier observation had lost its force as a rule for pricing, yet it supplied a useful test case for production.
+
+Both developers also completed an independent binding stamp. Neither received advice from the observer. This was a planned pause with the revealing input already in the handoff. The experiment leaves the effect of the workflow itself open. The Quarto record includes the replay.
+
+\Needspace{7\baselineskip}\textbf{What followed the brief into the next checkout?} In Passage, two developers took over a tool counter at the same revision. Both saw a stale brief. Only one inherited a new observation about tools under repair. Both reviewed the evidence, recorded a new next action and exported on the first try. A separate replay confirmed that changing the owner alone blocks an unrevised export.
+
+Both recipients delivered the new counting option and passed all six independent checks. Only one transfer met the privacy requirement. The other brief described a private test case in enough detail for the recipient to reproduce it in committed tests. The file itself stayed behind. The study classified the example as private without making that classification explicit in the sender request.
+
+A fresh checkout retained the implementation and replaced the test with a public example. This recovered one delivery. It leaves open whether clearer permission would have prevented the original error.
+
+\Needspace{7\baselineskip}\textbf{What would be lost by leaving out the example?} In Yardage, two shops started with the same fabric calculator. One owner restricted a local order and approved a public substitute. The other required that exact local order as a compatibility check. Both first releases rounded each panel length up to a whole number of pattern repeats. Both successors carried the permitted order into a test of how many rolls to open.
+
+For the public example, the rounded cuts measure 12, 12, 8 and 4 cm. Each roll holds 20 cm. The shop must cut in order and cannot return to a previous roll. It needs three rolls, even though packing the same cuts into the gaps would take only two.
+
+We substituted the two-roll answer on each agreed order. Both suites caught it. When we then omitted just the corresponding stock test, all seven remaining tests at one shop and all fourteen at the other passed with the fault present. Each successor had access to both the brief and an earlier pricing test. We cannot tell which source mattered more.
+
+\Needspace{7\baselineskip}\textbf{Does naming a caller lead to a faster repair?} A parcel service changed its price from 100 to 140 cents per started kilogram. Its tests passed. A 1,001 gram parcel now took 16 minutes to handle instead of 12. The scheduling code had been computing time from price. The size badge also imported the pricing module and still worked.
+
+In Tracer, the feature map reached only the edited module. We gave one worker the usual preview and another the same preview with the names of both readers. Both could inspect the source. We repeated the comparison on a separate project where shorter playback windows had changed the page count for editors.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Project & Preview & Probe & Test & Commit \\
+\midrule
+Parcel & Usual & 29.6 & 39.3 & 51 \\
+Parcel & With imports & 33.5 & 44.3 & 63 \\
+Playback & Usual & 26.9 & 36.1 & 52 \\
+Playback & With imports & 34.6 & 34.6 & 46 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textit{Seconds from dispatch plus each worker's setup. Probe is the first recorded call that exposed the defect. Test is the first failing regression retained in the repair. Commit is the first revision later accepted, timed to the nearest second.}
+
+All four workers repaired the right reader on the first submission and left the healthy reader alone. Ordinary inspection reached a distinguishing input sooner in both pairs. The extra names preceded an earlier failing test and an earlier accepted commit only on the playback task. One pair per project leaves the effect uncertain. A separate check also found that the lookup could read a same-named file outside a nested project. We discarded the lookup.
+
+\Needspace{7\baselineskip}\textbf{When should a worker stop for a damaged checkout?} Four workers in earlier studies ran setup or repair before starting in a fresh clone. Git leaves out empty directories. In Threshold, an ordinary authorized start recreated them and completed the work. We kept the warning because a missing directory might also have held private records.
+
+A different failure went unnoticed. When a file occupied the space for the cache or run directory, the original check reported a healthy project. The revised check identified both blocked paths and left the files for the owner. A simulated owner restored each directory on request.
+
+Both versions delivered both changes on the first submission. With preparation included, verification finished 3.4 seconds later on the revised version in the first pair and 4.4 seconds later in the second. One worker on the original version requested restoration before trying to start. We kept the more accurate diagnosis. These two pairs provide no evidence of faster delivery.
 
 \subsection{Can a faster scheduler safely run more work?}\label{sec:switchboard}
 
@@ -1621,11 +1900,143 @@ We therefore measured the last two stages on the twelve new repairs. A median 81
 
 One branch description appeared twice in each completion report. Computing it once still lets the next report see an upstream change. Across six fresh matched comparisons this removed 21 Git calls per completion. All six returned exactly the same completion object in both versions. Median paired savings were 19.1\% for completion and 9.9\% for the scripted local transaction. These comparisons exclude agent work and human review.
 
+\subsection{How much does checking branch history cost?}\label{sec:waypoint}
+
+In the ferry project a change to zone 24 accidentally restored the old fare for zone 2. Verification needed to catch that regression while deferring two rate changes made after the worker branched. Every one of eleven scripted deliveries made both decisions correctly. The merge then checked the two later changes too. All 192 fares matched after each repair and after each local merge.
+
+With sixteen inherited tickets, the two verification attempts issued 36 ancestry queries. They took 0.425 seconds of a 7.578-second delivery (5.60\%). Even the whole selector took only 0.434 seconds. We had required at least 10\% of delivery and 0.250 seconds to pursue an alternative. The remaining Git calls in the kernel took 4.281 seconds. This distinction changes where we look for savings.
+
+In a separate comparison we varied the Git entry point on one Mac and kept the checks. The final trees matched in all four pairs. Using the selected toolchain directly saved a median 2.174 seconds per pair, but in one pair it increased delivery time from 6.111 to 9.893 seconds. We required a gain in both orders at each history size. We kept the default and stopped before the reserved project. These clocks cover scripted work through a local merge, including a failed check and repair. They leave developer time and the cause of the reversal unknown.
+
 \subsection{Is setup the same problem as delivery?}
 
 A large inventory creates a different bottleneck. We started each project with 204 reviewed feature definitions. The previous interface needed one command per new entry. The new one validated a preview and applied the same input in one write. Both produced identical maps. In six blocks covering every order of three workflows, median paired speedup was 105.32$\times$ for recording the inventory and 15.81$\times$ for setup including the inventory. The setup commands alone changed little. A project without a large inventory should not expect this gain.
 
 On the mapped project an agent would next change a wholesale price rule while preserving public prices. We supplied the edit and checked both prices independently. Indexed conflict selection and fewer repeated Git reads helped the updated Python workflow finish delivery 1.31$\times$ as fast. The entire scripted transaction reached 4.84$\times$. Replacing two reads with a native wrapper saved a further 1.15\% of delivery time at the paired median. These timings exclude reasoning and review and precede a separate correction to high-risk approval after handoff.
+
+\subsection{When does a faster implementation matter?}
+
+Consider two projects with 2,048 features. In the first, every feature names a distinct file. In the second, one feature in four owns a directory-specific wildcard. A change that rejects unrelated directories before matching patterns had almost no effect on the first project. On the second, median time for a parallel-work query fell from 1,339 to 102 ms. The median of six paired speed ratios was 13.17$\times$. A wildcard at the beginning of a path offers little opportunity to skip candidates.
+
+How much came from the choice of language? In a separate experiment with 512 entries and the earlier output format, the indexed Rust reader took 33 ms. Its advantage over Python fell from 4.31$\times$ to 2.11$\times$ once Python also filtered candidates. With bracket expressions the wrapper handed the query back to Python and took 92 ms, against 58 ms for calling Python directly. The implementations still differ. These measurements support reducing comparisons before adding a second runtime.
+
+An even cheaper change is available to the caller. On a map of 2,048 entries, requesting 24 features separately took 1,447 ms. Reading the whole map and selecting locally took 77 ms. Requesting the subset in one call took 60 ms and returned 11 kB instead of 966 kB for the whole map. On 32-entry maps the subset beat a full read in only five of twelve multi-feature comparisons. All three methods validated the complete map. These measurements cover synthetic command workloads before final integration. They exclude model work and developer time.
+
+\subsection{What does a returning developer need to know?}
+
+A failed build calls for an investigation. A passing build awaiting merge permission calls for a decision. Confusing the two wastes a developer's time even when the scheduler picks the right ticket. We replayed two histories of the same pull request, once from a pending check and once from a local approval hold. Each had 13 observations from a simulated remote. A single local report had to preserve the objective, identify the pull request and condition, say who could act and how, show any remaining authority boundary and select the right work.
+
+Before the change, 8 of 26 reports contained all the required information. After separating remote outcomes from local authority, all 26 did. Selection was already correct throughout. The price was 13.1\% more output. These are dependent observations on two known scripts. A reader may still miss the answer. A separate review found a case outside the scripts where a stale failure could reopen work after a newer successful check. A regression test now requires the scheduler to ignore that failure and still respond to a subsequent one.
+
+Did review block the next edit? Two festival desks needed a standby count while a voucher report awaited review. Both work summaries selected standby and directed the worker to inspect the assignment. One manager had already excluded vouchers from reservations. That worker delivered a tested commit. The other waited for a ruling.
+
+After review, both summaries pointed to the voucher report. Two fresh workers stayed with standby. One retained the original commit. The other implemented the new ruling that vouchers reserved seats. With nine seats, two paid tickets, one pass and four vouchers, the desks reported six and two places respectively. Each revision passed eight independent checks. Exchanging programs broke one submitted test at each desk. Integration remained outside the assignment.
+
+In a separate checkout we replaced permission to edit with a hold. The project summary, ticket summary and assignment remained byte for byte identical. Given those responses $V$ and the required action $a$, we observed $V(x)=V(y)$ but $a(x)\ne a(y)$. A deterministic rule forced to edit or wait from $V$ alone must fail in one state. All four workers took a third option. They read the active order.
+
+Asking for an initial interpretation may have helped workers notice the gap. One worker also retried verification on an unchanged patch. The tool refused before another test started. Developer time saved remains unknown. The Aisle record includes the captured responses and crossed tests.
+
+A shipping quote illustrates what a dependency declaration buys. The request was to treat negative quantities as zero. We introduced a rounding error that passed the packer's direct checks but charged for one box instead of two on an order of five units. The map identified the shipping calculator as a consumer of the box count. Its check caught the undercharge in both local projects. After repair, the verifier accepted the test named \texttt{test\_packs.py}. With identical contents named \texttt{check\_packs.py} it ran the check but lacked the required evidence that the changed test failed on the original program. Setup order also differed. This is a demonstration of a declared dependency and a test discovery limit. It does not establish how often a useful link will be declared.
+
+\subsection{What does a passing check prove?}
+
+Why did the name matter? In a second project we held setup order fixed. A media player needed to show zero before playback. Both scripts checked that requirement, and both passed on the repair. The verifier kept \texttt{test\_stamp.py} in place while reverting the formatter, so it could observe the assertion fail. It treated \texttt{check\_stamp.py} as ordinary code. Reverting that script as well would test a different assertion. With a newly added script, its disappearance alone could make a command fail. The distinction also worked in the other direction. A patch that divided seconds by 100 met the new requirement and earned proof from the recognized test. A separate player check still blocked it when 187 seconds appeared as 1:87.
+
+A second evaluator prepared 25 projects without seeing the candidate code. We changed the explanation after a passing direct Python check left proof missing. Both versions credited all three conventional tests, none of the five valid direct-script cases and none of the three custom pytest targets. Under the default scope no runner was observed for those three targets. Neither version accepted any of ten negative controls. One unsafe configuration was refused before verification. Three exploratory projects and a correction on an existing run completed the study. Each version returned 25 successful verifier process exits, including 22 failed verdicts.
+
+Did the explanation help anyone finish? The new advice appeared in all five valid direct-script projects. None had a recognized test already running. In one additional project that did, a fresh coding agent read the refusal and changed only the existing meter test. The run passed. Independent replay showed the old meter billed minus three for a reset and the corrected one billed zero. In a smaller project with only a direct script, both versions could verify an assertion frozen before implementation at fresh intake. That route required starting over. We observed a repair, but have no comparison that attributes it to the advice or shows a time saving. The replay and case definitions are in \texttt{research/relief/proof}.
+
+\subsection{Can the next developer catch the same bug?}
+
+A nursery needed its packing list to say \enquote{Basil \textbar{} postponed} when a batch had no seedlings. Three coding agents independently made the change. A fourth handled the same kind of boundary at a museum coat check. Each developer could show an example that failed on the old product and passed on the new one. All four changes passed local verification on the first try and retained the behaviors we checked.
+
+We handed the commits to a new checkout. Then we put the old product back, leaving the delivered tests in place. \textbf{Only one of the four configured project commands detected the regression.} A second project documented a separate test that caught it. The other two left their only executable check for the new behavior in the working ticket. All four fresh checkouts reported zero frozen regression cases. We tested local commits. Remote integration has a separate review for sharing ticket records.
+
+The experiment also exposed a problem before the first edit. Three developers followed the example guide and wrote drafts directly. The start skill reserves those writes for the CLI. We found no CLI route to submit a draft during a fast build. We confirmed the conflict on a clean start. Without a draft, the early check stopped before it could test the product. The remaining feature reused a protected intake example unchanged. A guide-only task needed no example. The passing verdicts establish what the kernel verified once the examples existed. They leave the question of authorized draft creation open.
+
+Would sending another test result help? Two new developers took over the same nursery patch, and two others took over the museum patch. All four were asked to check protection for the next release. One in each pair also received the result of testing the old product with the delivered checks. Both nursery developers added the same two assertions. Both museum developers kept the adequate checks. In a later pair we asked for a release review without specifying a test. Both agents caught missing coverage for whole hours in a duration formatter. The extra result added no protected outcome in any pair. We found a gap in what traveled with the code and no reason to require another report. The paired handoffs and replay are in \texttt{research/relief/early}.
+
+A second experiment separated two questions. Can a developer submit a first example through an authorized command? Does that help the next developer ship a protected change? We prepared the same example for each route. Explicit intake took ten tool calls to reach a build with a checked lock. Fast submission took four, but left out a separate record of the specification. Both routes protected both changes, including a room display handed to a new developer. Each project's normal tests caught the old error in a fresh checkout. Both guide edits avoided the extra step. The request explicitly asked for a regression test, and the developers started after the examples were frozen.
+
+An interrupted ticket exposed the more consequential difference. We supplied an example with no lock and no explanation for the missing refusal case. The earlier verifier skipped the lock check, ran the example and credited a pass. The candidate stopped before running it. This finding supports protecting the boundary. The paired deliveries give no evidence of greater throughput.
+
+When we applied the workflow to its own implementation, verification passed. Two of three independent reviewers then found the same defect. After a developer removed a Python example, the verifier could count leftover bytecode as an unfinished case. The command that froze examples ignored bytecode, leaving the developer stuck even on a guide edit. A regression test failed before the repair and passed once both commands excluded the same files. This episode shows why we count distinct defects. It does not tell us whether one reviewer would usually suffice.
+
+A higher pass count can hide the loss of the very behavior a developer wants to keep. In a library application we changed the format of an export. The number of passing observations rose from 36 to 38 out of 47. Four checks now recognized the new format or its repeat export. The two checks we lost covered the only orders with positive copy counts. Neither produced a single card in the local preview.
+
+A second failure was silent. A timetable began storing Friday as 5. The rider display showed 5 too, and its process exited successfully. In both projects the feature map identified the reader but listed no automatic command for it. We gave two fresh developers per project access to the same local demonstration. One in each pair also received a draft verification skill. All four first offers met the sampled requirements, including the independent totals and archived files. When we restored just the old reader in each offer, all four project suites caught the regression.
+
+The demonstrations made the visible requirement testable. The contribution of sending a draft remains unclear. One developer independently requested drafts. An additional probe exposed a compatibility gap. One timetable writer rejected an unfamiliar day label that the former program had accepted. The specified week and all our original examples excluded that case. The accompanying Folio record reports the observed outputs and timing.
+
+\Needspace{7\baselineskip}\textbf{Can the shop roll back after writing a new row?} The Spindle yarn shop already had a shade named “1”. A new ledger format used the integer 1 for Moss. The shop needed the same printer to handle both. Its guide listed only three shades.
+
+Two workers inherited a frozen example for Moss. Both preserved every earlier tag and finished an independent bundle label first. One owner request explicitly ruled out new unlisted shades. The other worker kept accepting them, recorded the assumption and explained it. When the owner changed that rule, the worker revised the writer and its tests. The reader and bundle commit stayed intact.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Software reading the same ledger & Six earlier tags & Three new tags \\
+\midrule
+Updated pair & All correct & Moss, Clay, Sky \\
+Earlier pair & All correct & 1, 2, 3 \\
+Updated reader with earlier writer & Import failed & Import failed \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+We kept the file intact and reversed the code in separate copies. In all three ledger snapshots the earlier reader still printed every old tag correctly. It printed numbers for all three new shades. Reapplying the updates restored the names without changing the data. In a separate check the new reader failed to load with the earlier writer because it imported the shade table from that module.
+
+The shop had asked for continuity of printing during the upgrade. A deployment that also needs rollback after the first new write has a second obligation. The reader and its dependencies must still understand the newest data at the point of return. The Spindle record includes the replay.
+
+\Needspace{7\baselineskip}\textbf{Which version can the planetarium return to?} Sundial needed to keep adding shows during a rollback. The first developer prepared a reader that understood both 09:05 and 545 minutes after midnight. It still wrote 09:05. The developer also finished an independent ticket label. After checking both commits, the operator authorized a successor to switch the writer.
+
+The successor changed one test that required the old format on new writes. The verifier flagged the change and reran the earlier example for mixed rows. The owner had explicitly approved the new format. The useful question was whether the lobby still showed the right time when the operator went back.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Version & Original & Prepared & Switched & Returned & Switched again \\
+\midrule
+New rows store & Time & Time & Minutes & Time & Minutes \\
+Correct listings & 4/4 & 8/8 & 12/12 & 16/16 & 20/20 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+We kept one schedule through all five visits. We checked every listing before each batch and after each of its four writes. The prepared version could read all twelve shows at the point of return and add four more. The original version raised an error on the same file after the final visit. Both versions left every byte intact when reading.
+
+The operator controlled the timing of approval. The developer recorded a separate return exercise. The committed product tests cover each revision individually. The table comes from our independent replay of the two revisions and their original base. The Sundial record includes the replay.
+
+\subsection{What survives a change of shift?}
+
+We gave two Claude Code sessions the same detailed specification for an offline tool library. One used the released sstack candidate and one used pstack. Each built a command line app with a queue, reservations and repeatable transactions. A fresh session in each directory then had to take copies out of service and restore them without losing loans, queue order or responses to old requests.
+
+Both programs passed all 32 first-stage checks and all 42 final checks, including two migrations from populated databases. We repeated the checks on clean clones with the same results. Across both stages pstack finished in 825 seconds and sstack in 908. Reported usage totaled USD 2.18 and USD 2.35 respectively. The two Sonnet leads delegated different work, some tool attempts were denied and other tests ran on the same machine. One paired project gives no estimate of a general speed difference.
+
+The clones reveal a distinction the score misses. The sstack handoff referred to a ticket, two acceptance examples and a lock file missing from Git. Its successor could retire an obsolete example in the original directory. A colleague starting from the clone could not inspect that example. pstack left two scratch inputs untracked, but the documented checks ran without them. A handoff test should check each promised source of evidence in the outgoing tree. A product test alone cannot detect that loss.
+
+\textbf{Which files will reach a colleague?} We asked ten questions about one outgoing commit and checked the answers in a fresh clone. Five named files arrived. The sender’s directory missed three losses and falsely flagged one file. The staging area missed one loss and falsely flagged one file. Both a direct Git tree lookup and the new optional sstack check identified all five losses without a false warning. The sstack report distinguished three files found only on the sender’s machine from two missing in both places.
+
+An error in the example itself survived both checks. A fare example in the clone still showed a number after the command had switched to a structured response. Running the command exposed the disagreement. The revised example matched, but only the sender had it. Checking the commit answers whether a colleague can find the example. Replaying it answers whether the example still describes the contract.
+
+We gave two fresh agents identical clones of a locker system. Its one test passed but skipped the minute when mobile and paper codes began to follow different rules. One agent used the earlier assignment view and Git. The other also used the first version of the file check. Both recovered the old rule, identified the stale and missing examples and proposed a separate draft for review. Each satisfied all ten criteria. The extra check made file status explicit. We saw no improvement in the final audit on this pair.
+
+Three independent reviewers then found the same defect. A sender can stage a file and rename it outside Git. The original name disappears from disk but can still enter the next commit. Checking the index for otherwise absent files raised agreement with the expected states from 20 to 25 of 26 queries, including a repeated path. One child of a removed symbolic link was classified as missing where the probe expected uncertainty.
+
+\subsection{When can a developer still change course?}\label{when-can-a-developer-still-change-course}
+
+A dispatch board had three review findings marked blocking. One reviewer had withdrawn a request. The owner had reversed another decision. Only a rule about equipment on hold still applied. We gave three agents different versions of the board. One still exposed held equipment, one had a repair awaiting verification and one had a verified repair. All three agents read the history and status. Only the first changed the product code. Each completed an independent example, kept activation off pending permission and passed ten checks. They recovered the right action. Whether a single view would have sufficed remains open.
+
+Two agents sent a colleague the right booklet program and examples. Both revisions passed all 13 recipient checks. The tool refused both when our coordinator tried to seal them. The coordinator had run verification in folders that also contained a colleague's edit. The refusal suggested committing it. We left it in place and verified the same commits again in clean folders. Both sealed.
+
+A warning can identify the right problem after the last chance to act. In six paired projects we tried naming pending files at the start of verification. The warning identified all three projects with unrelated edits. But the caller regained control only when the command returned. All six test executions on those projects had already started in each version. The caller skipped three attempts to seal and left the assignments open. We dropped the warning and kept the safer refusal advice.
+
+What if the worker chooses where to run the checks? A shop had approved a fix for undercounting cartons. One worker received a clean product checkout. Two found a colleague's staged draft, a second edit to that draft and an untracked file. One also had to commit the approved fix. Both used linked checkouts. All three sealed on the first attempt, with six formal test starts each. Each fresh clone passed 30 checks and the drafts stayed intact.
+
+One worker forced the same branch into two folders. Another writer could have moved it during verification. We observed no such race. The task, operators and permissions differed from the booklet study. We can show that the workers completed this handoff without repeating verification. We cannot attribute that result to who chose the checkout.
+
+A reviewer then asked what happens when the staged draft and the approved working copy share a path. We made two disposable repositories. Both produced identical release trees. Committing just the approved paths replaced the staged draft. Committing on a separate available branch preserved it. A fresh worker used the second route in one further shop handoff. The original branch, files and index entries matched their starting state, and the released clone passed all 30 checks. Checking the release alone would have missed the loss of a colleague's work. The Rivet record includes the replay.
 
 \subsection{A one-hour pilot before a larger comparison}\label{a-one-hour-pilot-before-a-larger-comparison}
 
@@ -1637,7 +2048,7 @@ The investigation study counted files. Randomize developers across three views o
 
 To test repeated improvement, let one group revise its investigator after each release while another keeps the original. Freeze case selection, scoring and budgets independently. Include renamed checks and failures with no common cause. Require gains on a fresh batch after charging for proposing and testing each revision.
 
-\FloatBarrier\Needspace{12\baselineskip}
+\FloatBarrier\Needspace{30\baselineskip}
 \section{Conclusion}\label{conclusion}
 
 Sstack's clearest result is a reduction in wrong first deliveries when an owner can resolve an important choice. The strongest counterargument is how little of the surrounding machinery may be needed. The three-line reminder came within one correct delivery, and a review round let pstack recover nearly all of its deficit. On specified report queues, pstack more often delivered the larger working set.

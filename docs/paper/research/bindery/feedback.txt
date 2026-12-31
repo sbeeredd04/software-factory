@@ -1,0 +1,26 @@
+{
+  "active_lesson_count": 0,
+  "read_only": true,
+  "recommendations": [
+    {
+      "check": "principle I1",
+      "evidence": {
+        "comparison": "wrap",
+        "cost": null,
+        "examples": [
+          "atlas",
+          "review"
+        ],
+        "failed_tickets": 2,
+        "later_pass": 2,
+        "pass_only": 1,
+        "still_failing": 0,
+        "unknown": 0
+      },
+      "investigation": "Compare the failing cases and later verdicts across these tickets. Did the same condition fail each time?"
+    }
+  ],
+  "repeated_check_count": 1,
+  "runs_examined": 3,
+  "skill": "/factory:improve"
+}

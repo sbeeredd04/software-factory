@@ -1,0 +1,21 @@
+event,us
+discovery start,0
+design launch,42372987
+discovery end,136673394
+setup start,136689359
+setup end,143904951
+baseline start,148115661
+baseline end,148180333
+common launch,151269405
+common join,201106420
+fork start,201333214
+fork end,204023632
+linen launch,211060503
+cedar launch,218812343
+linen join,326897331
+linen checked,328458496
+cedar join,367475743
+cedar checked,368081351
+controls start,368132287
+controls end,368661116
+reversals end,369538341

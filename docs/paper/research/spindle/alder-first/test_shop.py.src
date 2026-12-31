@@ -1,0 +1,66 @@
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import spools
+import tags
+import wraps
+
+
+class ShopTests(unittest.TestCase):
+    def test_empty_ledger(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            path.touch()
+            self.assertEqual(tags.lines(path), [])
+
+    def test_spool_tags_in_entry_order(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            self.assertIsNone(spools.add(path, "09B", "Sky"))
+            spools.add(path, "002", "Moss")
+            spools.add(path, "09B", "Sky")
+            spools.add(path, "a7", "Clay")
+            self.assertEqual(
+                tags.lines(path),
+                ["09B / Sky", "002 / Moss", "09B / Sky", "a7 / Clay"],
+            )
+
+    def test_append_shade_codes_to_existing_ledger(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            original = Path(__file__).with_name("shelf.jsonl").read_bytes()
+            path.write_bytes(original)
+            for sku, shade in [("003", "Moss"), ("0X2", "Clay"), ("o9", "Sky")]:
+                self.assertIsNone(spools.add(path, sku, shade))
+
+            data = path.read_bytes()
+            self.assertTrue(data.startswith(original))
+            self.assertTrue(data.endswith(b"\n"))
+            added = [json.loads(row) for row in data[len(original):].splitlines()]
+            self.assertEqual(added, [
+                {"sku": "003", "shade": 1},
+                {"sku": "0X2", "shade": 2},
+                {"sku": "o9", "shade": 3},
+            ])
+            for record in added:
+                self.assertIs(type(record["shade"]), int)
+            self.assertEqual(tags.lines(path), [
+                "003 / Moss", "7a / 1", "0X2 / Clay", "J14 / Café", "003 / Moss", "o9 / Sky",
+                "003 / Moss", "0X2 / Clay", "o9 / Sky",
+            ])
+
+    def test_other_shade_strings_keep_their_text(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            spools.add(path, "7a", "1")
+            spools.add(path, "J14", "Café")
+            self.assertEqual(tags.lines(path), ["7a / 1", "J14 / Café"])
+
+    def test_bundle_band(self):
+        self.assertEqual(wraps.band("003B", 12), "003B x 12")
+
+
+if __name__ == "__main__":
+    unittest.main()

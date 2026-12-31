@@ -82,6 +82,26 @@ def test_seal_refuses_a_run_whose_branch_is_not_checked_out(cli, project: Path):
     assert seal(cli, project)[1]["phase"] == "done"
 
 
+def test_seal_preserves_staged_and_untracked_work_without_assigning_ownership(cli, project: Path):
+    built(cli, project)
+    (project / "draft one.txt").write_text("staged notes\n", encoding="utf-8")
+    git(project, "add", "draft one.txt")
+    names = [f"private-{i}.txt" for i in range(4)] + ["name\n\x1b[31m.txt"]
+    for name in names:
+        (project / name).write_text("unsent notes\n", encoding="utf-8")
+    status = ("status", "--porcelain", "-z", "--", "draft one.txt", *names)
+    before = git(project, *status)
+    assert verify(cli, project)[1]["verdict"] == "pass"
+    code, data = seal(cli, project)
+    assert (code, data["error"]["code"]) == (1, "uncommitted")
+    message = data["error"]["message"]
+    assert all(part in message for part in ('"draft one.txt"', r'name\n\u001b', "1 more"))
+    assert all(part in message for part in ("only authorized", "Preserve unrelated", "verify", "clean checkout"))
+    assert not any(part in message for part in ("\x1b", "\n", "unsent notes", "staged notes"))
+    assert git(project, *status) == before
+    assert git(project, "show", ":draft one.txt").strip() == "staged notes"
+
+
 def test_seal_refuses_verified_work_that_no_commit_holds(cli, project: Path):
     """A file the commit forgot passed verify in the tree, and the branch does not have it."""
     built(cli, project)

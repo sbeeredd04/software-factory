@@ -106,13 +106,120 @@ def threads(where: Path, pr: int, head: str | None) -> int | None:
         return None
 
 
+def review_wait(data: dict, threads: int | None) -> str:
+    # A thread count requires a readable review and a matching head.
+    return "review_required" if threads == 0 and data.get("reviewDecision") == "REVIEW_REQUIRED" else "review_unverified"
+
+
+def wait_info(pr: int, reason: str) -> dict:
+    """Render only known causes. Never echo error text or instructions from the cache."""
+    choices = {
+        "review_required": ("reviewer", "needs approval from a reviewer. Recheck after review."),
+        "review_unverified": ("agent", "has unconfirmed review evidence. Recheck access, head and threads."),
+        "check_missing": ("agent", f"has no {remote.CHECK} check reported. Recheck registration and workflow setup."),
+        "check_unverified": ("agent", f"has no reliable {remote.CHECK} result. Check access and job status."),
+        "ci_pending": ("github", f"is waiting on GitHub. {remote.CHECK} has not finished. Recheck after CI."),
+        "ci_queued": ("github", f"has {remote.CHECK} queued on GitHub. Recheck when a runner starts."),
+        "ci_running": ("github", f"has {remote.CHECK} running on GitHub. Recheck when it finishes."),
+        "check_rerun": ("github", f"is waiting on GitHub to rerun {remote.CHECK}. Recheck after CI."),
+        "merge_queued": ("github", "is waiting for GitHub to merge. Confirm the merge on the server."),
+        "unknown": ("agent", "needs a fresh observation. Recheck the pull request with factory pr sync."),
+    }
+    if not isinstance(reason, str) or reason not in choices:
+        reason = "unknown"
+    owner, step = choices[reason]
+    return {"pr": pr, "reason": reason, "owner": owner, "next": f"Pull request {pr} {step}"}
+
+
+def _wait_index(record: dict, *, include_open: bool = False) -> int | None:
+    if record.get("phase") == "integrate":
+        history = record.get("history") or []
+        for i in range(len(history) - 1, runs._last_pass(history), -1):
+            kind = history[i].get("event")
+            if include_open and kind in ("merge_ready", "pr_opened"):
+                return i
+            if kind == "merge_ready":
+                return None
+            if kind in WAITS:
+                return i
+    return None
+
+
 def waiting(record: dict) -> str | None:
     """What a run in integrate waits on since its latest pass (land --remote released it), or None."""
-    if record.get("phase") != "integrate":
+    index = _wait_index(record)
+    return record["history"][index]["event"] if index is not None else None
+
+
+def _signal(entry: dict) -> str | None:
+    """The scheduler and the read-only summary give priority to the same evidence."""
+    if entry.get("state") == "MERGED":
+        return "pr_merged"
+    if entry.get("behind"):
+        return "pr_behind"
+    if entry.get("review") == "pending":
         return None
-    history = record.get("history") or []
-    kinds = [e.get("event") for e in history[runs._last_pass(history) + 1:] if e.get("event") in (*WAITS, "merge_ready")]
-    return kinds[-1] if kinds and kinds[-1] != "merge_ready" else None  # merge-ready waits on the director instead
+    if entry.get("review") or entry.get("threads"):
+        return "pr_review"
+    if entry.get("check") == "fail":
+        return "pr_red"
+    if entry.get("check") == "pass":
+        return "pr_green"
+    return None
+
+
+def recorded_wait(record: dict, snapshot: dict, *, authority_pending: bool = False) -> dict | None:
+    """Describe the latest hold or its observed outcome. Never replay cached advice."""
+    index = _wait_index(record, include_open=True)
+    pr = pr_of(record) if index is not None else None
+    if not pr:
+        return None
+    ticket, event = record["ticket"], record["history"][index]
+    kind = event["event"]
+    if snapshot.get("wait_events", {}).get(ticket) == index:
+        if ticket in snapshot.get("kept", []):
+            return wait_info(pr, "review_unverified")
+        entry = snapshot.get("prs", {}).get(ticket)
+        if not isinstance(entry, dict) or entry.get("pr") != pr:
+            return wait_info(pr, "unknown")
+        signal = _signal(entry)
+        if signal == "pr_merged":
+            return _outcome(pr, signal)
+        if not signal:
+            observed = (entry.get("wait") or {}).get("reason")
+            if entry.get("review") == "pending":
+                if observed == "review_required" and entry.get("state") == "OPEN":
+                    return wait_info(pr, observed)
+                return wait_info(pr, "review_unverified")
+            if entry.get("state") == "OPEN" and entry.get("check") == "pending" and observed in (
+                "ci_pending", "ci_running", "ci_queued", "check_missing", "check_unverified"
+            ):
+                return wait_info(pr, observed)
+            return wait_info(pr, "unknown")
+        if entry.get("state") != "OPEN":
+            return wait_info(pr, "unknown")
+        if signal == "pr_green":
+            if kind == "merge_queued":
+                return wait_info(pr, kind)
+            if kind == "merge_ready" and authority_pending:
+                return {"pr": pr, "reason": "merge_authority", "owner": "director",
+                        "next": f"Pull request {pr} passed {remote.CHECK}. The director decides whether to merge."}
+        return _outcome(pr, signal)
+    if kind in ("merge_ready", "pr_opened"):
+        return wait_info(pr, "unknown")
+    detail = event.get("detail") or {}
+    return wait_info(pr, detail.get("wait_reason", kind if kind != "ci_pending" else "unknown"))
+
+
+def _outcome(pr: int, signal: str) -> dict:
+    steps = {
+        "pr_merged": "was merged. Confirm the revision and reconcile the local run.",
+        "pr_behind": "is behind or conflicts with its base. Check the base and verify the reconciliation.",
+        "pr_review": "has requested changes or an open thread. Inspect the review and address it.",
+        "pr_red": f"failed {remote.CHECK}. Inspect the failing job before retrying.",
+        "pr_green": f"passed {remote.CHECK}. Recheck the revision and merge authority before proceeding.",
+    }
+    return {"pr": pr, "reason": signal, "owner": "agent", "next": f"Pull request {pr} {steps[signal]}"}
 
 
 def merged_oid(data: dict, head: str | None = None) -> str | None:
@@ -132,9 +239,16 @@ def _status(where: Path, ticket: str, pr: int, heads: list[str]) -> dict | None:
     merged = head in heads and merged_oid(data, head)
     current = bool(heads and head == heads[-1] and data.get("state") == "OPEN")
     review, count = (None, None) if merged else review_status(where, pr, data, heads[-1] if heads else None)
-    return {"ticket": ticket, "pr": pr, "state": "MERGED" if merged else "OPEN" if current else "UNKNOWN",
-            "check": remote.check_state(where, pr) if current else "pending", "review": review,
-            "behind": current and data.get("mergeStateStatus") in ("BEHIND", "DIRTY"), "threads": count}
+    checks = remote._checks(where, pr) if current else None
+    check = remote._check_state(checks)
+    behind = current and data.get("mergeStateStatus") in ("BEHIND", "DIRTY")
+    result = {"ticket": ticket, "pr": pr, "state": "MERGED" if merged else "OPEN" if current else "UNKNOWN",
+              "check": check, "review": review, "behind": behind, "threads": count}
+    if not behind and review == "pending":
+        result["wait"] = wait_info(pr, review_wait(data, count))
+    elif current and not behind and not review and not count and check == "pending":
+        result["wait"] = wait_info(pr, remote.check_wait(checks))
+    return result
 
 
 def _last(path: Path) -> dict:
@@ -157,7 +271,9 @@ def sync(ctx: Context) -> dict:
         kept = sorted(t for t, entry in fresh.items() if entry is None)
         prs = [entry or last.get(t) for t, entry in fresh.items()]
         prs = [entry for entry in prs if isinstance(entry, dict)]
-        write_json(path, {"schema": 1, "at": now(), "kept": kept, "prs": {entry["ticket"]: entry for entry in prs}})
+        waits = {r["ticket"]: index for r, _ in found if (index := _wait_index(r, include_open=True)) is not None}
+        write_json(path, {"schema": 1, "at": now(), "kept": kept, "wait_events": waits,
+                          "prs": {entry["ticket"]: entry for entry in prs}})
     return {"prs": prs, "kept": kept}
 
 
@@ -170,6 +286,12 @@ def reason(ctx: Context, record: dict) -> str | None:
         snapshot = read_json(path)
         if record["ticket"] in snapshot.get("kept", []):
             return None  # Retained observations are not a fresh signal to resume.
+        if "wait_events" in snapshot:
+            # Older snapshots indexed only CI waits. A new merge-ready observation
+            # supersedes earlier failures even though it ends the CI wait.
+            observed = snapshot["wait_events"].get(record["ticket"])
+            if observed != _wait_index(record, include_open=True) and observed != _wait_index(record):
+                return None
         entry = snapshot.get("prs", {}).get(record["ticket"])
     except (FactoryError, OSError, AttributeError):
         return None
@@ -177,19 +299,17 @@ def reason(ctx: Context, record: dict) -> str | None:
         return None
     land = (f"claim it with factory run claim {record['ticket']} --session <session>, then run "
             f"factory land {record['ticket']} --session <session> --remote")
-    if entry.get("state") == "MERGED":
+    signal = _signal(entry)
+    if signal == "pr_merged":
         return f"pr_merged: pull request {pr} was merged; {land} to mark it landed"
-    # blockers rank conflicts, then review, then CI: fixing a conflict reruns the check anyway
-    if entry.get("behind"):
+    if signal == "pr_behind":
         return f"pr_behind: pull request {pr} is behind or in conflict with its base; {land}, which sends it back to build"
-    if entry.get("review") == "pending":
-        return None
-    if entry.get("review") or entry.get("threads"):
+    if signal == "pr_review":
         return (f"pr_review: changes were requested or a review thread is open on pull request {pr}; {land}, "
                 "which sends it back to build")
-    if entry.get("check") == "fail":
+    if signal == "pr_red":
         return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which reruns it once or sends it back to build"
-    if entry.get("check") == "pass" and waiting(record) in ("ci_pending", "check_rerun"):
+    if signal == "pr_green" and waiting(record) in ("ci_pending", "check_rerun"):
         return f"pr_green: {remote.CHECK} passed on pull request {pr}; {land} to merge it"
     return None
 

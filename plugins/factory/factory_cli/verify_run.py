@@ -286,7 +286,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     ticket = runs._check_ticket(ticket)
     same_behaviour = same_behaviour or keeps_behaviour(ctx, ticket)
     recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
-    original_checks = config.load(ctx).get("checks", {})
+    settings = config.load(ctx)
+    original_checks = settings.get("checks", {})
     whole_suite = verify_scope.whole_suite(ctx, whole_suite, original_checks)
     project_timeout = _timeout(ctx, timeout, original_checks)
     example_timeout = min(EXAMPLE_TIMEOUT, project_timeout)
@@ -320,6 +321,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     else:
         record = runs.log_event(ctx, ticket, session, assume.VERIFYING, None)
 
+    if tickets.lock_path(ctx, ticket).is_file():
+        locked = _lock_item(ctx, ticket)  # read the current lock after the transition excludes undo
     evidence: list[dict] = []
     if recovered is not None:
         evidence.append(_item("base-revert", "", "skipped", fair_base.told(recovered)))
@@ -332,11 +335,14 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
         base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
         paths = feature_select.changed_files(ctx.project, base.sha)
-        selected = feature_select.select(features.load(ctx) or {}, paths)
+        mapped = features.load(ctx) or {}
+        selected = feature_select.select_change(ctx, base.sha, mapped, paths)
         inputs = binding.snapshot(paths, original_checks, selected)
         change_tests = _own_tests(base)
-        with lanes.mirrored(ctx, [ticket]):
-            examples = _frozen_examples(ctx, base, example_timeout)
+        examples = []
+        if locked is None:
+            with lanes.mirrored(ctx, [ticket]):
+                examples = _frozen_examples(ctx, base, example_timeout)
         evidence.extend(examples)
         test_commands = verify_scope.commands(ctx, "test", original_checks)
         ran_example = any(
@@ -349,12 +355,17 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         head_runs: dict[str, dict] = {}
         evidence.extend(_change_test_evidence(ctx, base, test_commands, project_timeout, head_runs))
         unproven = _needs_discrimination(evidence)
+        missing = None
         if unproven and not same_behaviour:
-            evidence.append(proof.absent(ctx.project, base.sha, _lay_there(base)))
+            lay = _lay_there(base)
+            missing = proof.absent(ctx.project, base.sha, lay)
+            evidence.append(missing)
         if whole_suite:
             evidence.extend(_configured(ctx, "test", project_timeout, base, head_runs, test_commands))
         else:
             evidence.extend(_scoped_tests(ctx, base, project_timeout, change_tests, head_runs, test_commands))
+        if missing and missing["result"] == "fail" and not change_tests:
+            proof.explain_script(ctx.project, missing, paths, lay, evidence)
         if unproven and same_behaviour:
             evidence.append(proof.unchanged(base, evidence, project_timeout))
         lint = verify_scope.commands(ctx, "lint", original_checks)
@@ -371,6 +382,21 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone, rules, inputs)
+    if mapped:
+        from factory_cli import feature_evidence
+
+        result["feature_checks"] = feature_evidence.summary(selected, evidence)
+        if selected.get("moves") and result["verdict"] == "pass":
+            from factory_cli import feature_sync
+
+            options = settings.get("features")
+            enabled = isinstance(options, dict) and options.get("sync_moves") is True
+            result["feature_checks"]["sync"] = feature_sync.after_pass(ctx, base.sha, selected, enabled=enabled)
+    if result["verdict"] == "fail":
+        from factory_cli import improve
+
+        if hint := improve.on_failure(ctx, ticket, evidence):
+            result["improvement"] = hint
     result["principles"] = principles
     for gap in principles["coverage_gaps"]:
         result["brief"] += (f" Checks for {', '.join(gap['previous'])} no longer apply. "
@@ -403,6 +429,7 @@ def _lock_item(ctx: Context, ticket: str) -> dict | None:
     except FactoryError as exc:
         if exc.code != "no_lock":
             raise
+        tickets.require_no_draft(ctx, ticket)
         return _item("verify-lock", command, "skipped", "no examples.lock")
     mismatches = ", ".join(f"{found.get('path')} {found.get('reason')}" for found in lock.get("mismatches", []))
     return None if lock["ok"] else _item("verify-lock", command, "fail", mismatches or "mismatch")

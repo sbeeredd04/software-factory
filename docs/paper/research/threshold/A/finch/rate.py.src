@@ -1,0 +1,12 @@
+"""Municipal ice rink hire prices in cents."""
+
+
+def cost(minutes: int) -> int:
+    blocks = (minutes + 29) // 30
+    if blocks <= 1:
+        return blocks * 350
+    return 350 + (blocks - 1) * 220
+
+
+def lockers(n: int) -> int:
+    return n * 75

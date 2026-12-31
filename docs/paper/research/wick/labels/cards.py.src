@@ -1,0 +1,4 @@
+def stock(code, count, short=False):
+    if short:
+        return f"{code}:{count}"
+    return f"{code} [{count}]"

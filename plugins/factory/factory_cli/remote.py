@@ -140,14 +140,17 @@ def _pull_request(ctx: Context, plan: dict, record: dict) -> int:
     return int(number.group(1))
 
 
-def _checks(lane: Path, pr: int) -> list[dict]:
-    """The pull request's factory/verify entries (gh pr checks --json: name, bucket, link)."""
-    proc = _gh(lane, "pr", "checks", str(pr), "--json", "name,bucket,link")
+def _checks(lane: Path, pr: int) -> list[dict] | None:
+    """An empty list means the required check was absent. None means the read failed."""
+    proc = _gh(lane, "pr", "checks", str(pr), "--json", "name,bucket,link,state")
     try:
-        entries = json.loads(proc.stdout or "[]")
+        entries = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        entries = []  # gh says "no checks reported" in plain text
-    return [e for e in entries if isinstance(e, dict) and e.get("name") == CHECK] if isinstance(entries, list) else []
+        return [] if _said(proc).lower().startswith("no checks reported") else None
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get("name"), str)
+                                                and isinstance(e.get("bucket"), str) for e in entries):
+        return None
+    return [e for e in entries if e["name"] == CHECK]
 
 
 def check_state(lane: Path, pr: int) -> str:
@@ -155,8 +158,21 @@ def check_state(lane: Path, pr: int) -> str:
     return _check_state(_checks(lane, pr))
 
 
-def _check_state(entries: list[dict]) -> str:
-    buckets = {entry.get("bucket") for entry in entries}
+def check_wait(entries: list[dict] | None) -> str:
+    if entries == []:
+        return "check_missing"
+    if entries and all(e.get("bucket") in ("pass", "pending") for e in entries):
+        states = [e.get("state") for e in entries if e.get("bucket") == "pending"]
+        if states and all(state == "QUEUED" for state in states):
+            return "ci_queued"
+        if "IN_PROGRESS" in states:
+            return "ci_running"
+        return "ci_pending"
+    return "check_unverified"
+
+
+def _check_state(entries: list[dict] | None) -> str:
+    buckets = {entry.get("bucket") for entry in entries or []}
     if buckets & {"fail", "cancel"}:
         return "fail"
     return "pass" if buckets == {"pass"} else "pending"
@@ -219,8 +235,7 @@ def _send_back(ctx: Context, plan: dict, ticket: str, session: str, seen: dict, 
     else:
         review, threads = pr_tend.review_status(lane, pr, seen, plan["head"])
         if review == "pending":
-            return _wait(ctx, plan, ticket, session, "ci_pending",
-                         f"Pull request {pr} needs review or its details could not be confirmed for the verified head")
+            return _wait(ctx, plan, ticket, session, pr_tend.review_wait(seen, threads))
         if not review and not threads:
             checks = _checks(lane, pr)
             return _failed_check(ctx, plan, ticket, session, checks) if _check_state(checks) == "fail" else None
@@ -234,9 +249,7 @@ def _failed_check(ctx: Context, plan: dict, ticket: str, session: str, checks: l
     """Both the initial read and the last read before merging can find a failed check."""
     pr = plan["pr"]
     if not _since_pass(ctx, ticket, "check_rerun", plan["head"]) and _rerun(ctx.project, checks):
-        return _wait(ctx, plan, ticket, session, "check_rerun", (
-            f"{CHECK} failed on pull request {pr}; it was rerun once on the unchanged head, and the claim is "
-            "released: factory pr sync sees the result, and factory next picks the run then"))
+        return _wait(ctx, plan, ticket, session, "check_rerun")
     runs.land_failed(ctx, ticket, session, "fail", {"into": plan["into"], "pr": pr, "check": CHECK})
     phase = (runs.load(ctx, ticket) or {}).get("phase")
     return _result(plan, ticket, session, phase, check="fail", next_step=(
@@ -244,14 +257,16 @@ def _failed_check(ctx: Context, plan: dict, ticket: str, session: str, checks: l
         f"then factory verify {ticket} --session {session}"))
 
 
-def _wait(ctx: Context, plan: dict, ticket: str, session: str, kind: str, why: str) -> dict:
-    """Log that the pull request waits on the server (kind: ci_pending, check_rerun, merge_queued) and release
-    the claim, so other work goes on; pr sync and next bring the run back when the server moves."""
-    runs.log_event(ctx, ticket, session, kind, {"pr": plan["pr"], "lane_head": plan["head"]})
+def _wait(ctx: Context, plan: dict, ticket: str, session: str, reason: str) -> dict:
+    """Keep the scheduler's existing wake events and retain the specific cause across handoffs."""
+    kind = reason if reason in pr_tend.WAITS else "ci_pending"
+    wait = pr_tend.wait_info(plan["pr"], reason)
+    runs.log_event(ctx, ticket, session, kind, {"pr": plan["pr"], "lane_head": plan["head"], "wait_reason": reason})
     runs.release(ctx, ticket, session)
-    return _result(plan, ticket, session, "integrate", check="pending" if kind == "ci_pending" else kind, next_step=(
-        f"{why}; to try it by hand, run factory run claim {ticket} --session {session}, then "
-        f"factory land {ticket} --session {session} --remote"))
+    return _result(plan, ticket, session, "integrate", check="pending" if kind == "ci_pending" else kind, wait=wait,
+                   next_step=(f"{wait['next']} Claim released. After factory pr sync and factory next select this ticket, "
+                              f"run factory run claim {ticket} --session {session}, then "
+                              f"factory land {ticket} --session {session} --remote"))
 
 
 def _result(plan: dict, ticket: str, session: str, phase: str | None, **extra) -> dict:
@@ -356,11 +371,7 @@ def land(ctx: Context, ticket: str, session: str, report: dict | None = None) ->
     if state == "fail":
         return _failed_check(ctx, plan, ticket, session, checks)
     if state != "pass":
-        why = (f"{CHECK} has not finished on pull request {plan['pr']}" if checks else
-               f"pull request {plan['pr']} has no {CHECK} check: the director adds the workflow on the default branch that "
-               "reports it (docs/ARCHITECTURE.md, Remote land gate), and until then nothing lands")
-        return _wait(ctx, plan, ticket, session, "ci_pending", (
-            f"{why}; the claim is released: factory pr sync sees when it finishes, and factory next picks the run then"))
+        return _wait(ctx, plan, ticket, session, check_wait(checks))
     merge = merged or tip
     if not external:
         binding.require_plan(ctx, runs._require(ctx, ticket))
@@ -368,9 +379,7 @@ def land(ctx: Context, ticket: str, session: str, report: dict | None = None) ->
         done, oid = (False, None) if _since_pass(ctx, ticket, "merge_queued", head) else _merge(lane, plan["pr"], head)
         merge = oid or tip
         if not (done or _held_remotely(ctx, head, into)):  # landed only on MERGED or the head on the remote
-            return _wait(ctx, plan, ticket, session, "merge_queued", (
-                f"the server accepted the merge of pull request {plan['pr']} but has not merged it (a merge "
-                "queue); factory pr sync sees when it merges, and factory next picks the run then"))
+            return _wait(ctx, plan, ticket, session, "merge_queued")
     local._mark_landed(ctx, ticket, session, plan, tip or "", {"merge": merge, "evidence": [], "already": external})
     return _result(plan, ticket, session, "done", landed=True, merge=merge, check=state,
                    next_step="landed; run factory next")

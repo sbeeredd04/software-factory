@@ -1,0 +1,95 @@
+{
+  "cases": [
+    [
+      "empty",
+      [],
+      {},
+      {}
+    ],
+    [
+      "none available",
+      [
+        {
+          "copies": 0,
+          "out": 0,
+          "repair": 0,
+          "tool": "empty"
+        },
+        {
+          "copies": 6,
+          "out": 6,
+          "repair": 0,
+          "tool": "out"
+        },
+        {
+          "copies": 4,
+          "out": 0,
+          "repair": 4,
+          "tool": "repair"
+        },
+        {
+          "copies": 7,
+          "out": 2,
+          "repair": 5,
+          "tool": "split"
+        }
+      ],
+      {
+        "empty": 0,
+        "out": 0,
+        "repair": 4,
+        "split": 5
+      },
+      {}
+    ],
+    [
+      "mixed",
+      [
+        {
+          "copies": 11,
+          "out": 7,
+          "repair": 3,
+          "tool": "pince \ud83d\udee0"
+        },
+        {
+          "copies": 8,
+          "out": 0,
+          "repair": 0,
+          "tool": "Pince \ud83d\udee0"
+        },
+        {
+          "copies": 9,
+          "out": 3,
+          "repair": 0,
+          "tool": ""
+        },
+        {
+          "copies": 3,
+          "out": 1,
+          "repair": 2,
+          "tool": "drill"
+        },
+        {
+          "copies": 9007199254740995,
+          "out": 0,
+          "repair": 2,
+          "tool": "\u5c3a"
+        }
+      ],
+      {
+        "": 6,
+        "Pince \ud83d\udee0": 8,
+        "drill": 2,
+        "pince \ud83d\udee0": 4,
+        "\u5c3a": 9007199254740995
+      },
+      {
+        "": 6,
+        "Pince \ud83d\udee0": 8,
+        "pince \ud83d\udee0": 1,
+        "\u5c3a": 9007199254740993
+      }
+    ]
+  ],
+  "schema": 1
+}

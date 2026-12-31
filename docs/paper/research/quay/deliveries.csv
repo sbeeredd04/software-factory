@@ -1,0 +1,5 @@
+worker,task,policy,original,final,commits,pass_bound,unsealed,released,clean_product,suite,opposite_suite
+larch,board,old,b25a9e2b,b25a9e2b,0,1,1,1,1,0,1
+larch,clock,starter,9747c3e9,26ca5ddd,1,1,1,1,1,0,-
+birch,board,current,b25a9e2b,b4144062,1,1,1,1,1,0,1
+birch,clock,starter,9747c3e9,b35fac9c,1,1,1,1,1,0,-

@@ -1,0 +1,86 @@
+phase,project,action,start_us,end_us,status
+prepare-setup,board,setup,217052704,217449828,0
+prepare-setup,board,begin display,217481778,217907216,0
+prepare-setup,board,ticket draft,217926988,218165332,0
+prepare-setup,board,freeze display,218185677,218933762,0
+prepare-setup,board,verify-lock display,218954326,219033354,0
+prepare-setup,board,run release,219053602,219133659,0
+prepare-setup,board,assignment display,219153595,219315689,0
+prepare-setup,booth,setup,219479349,219868708,0
+prepare-setup,booth,begin stubs,219898466,220309806,0
+prepare-setup,booth,ticket draft,220330042,220576735,0
+prepare-setup,booth,freeze stubs,220597390,221354852,0
+prepare-setup,booth,verify-lock stubs,221375740,221458754,0
+prepare-setup,booth,run release,221479864,221564888,0
+prepare-setup,booth,assignment stubs,221585216,221754585,0
+prepare,board,focus,244406530,244489469,0
+prepare,board,assignment,244509152,244652836,0
+prepare,booth,focus,244685506,244768135,0
+prepare,booth,assignment,244787610,244931837,0
+prepare,board,focus,248514390,248602815,0
+prepare,board,next,248622258,248764106,0
+prepare,board,status,248784262,248850045,0
+prepare,board,intent show,248870182,248926853,0
+prepare,board,run show,248947521,249030611,0
+prepare,board,config get,249050923,249114754,0
+prepare,board,assignment display,249134519,249303330,0
+prepare,booth,focus,249323244,249408460,0
+prepare,booth,next,249429452,249578947,0
+prepare,booth,status,249600751,249669042,0
+prepare,booth,intent show,249689697,249748020,0
+prepare,booth,run show,249768518,249852140,0
+prepare,booth,config get,249873024,249936494,0
+prepare,booth,assignment stubs,249956684,250126766,0
+prepare,board,run claim,254254927,254358275,0
+prepare,board,assignment display,254378579,254561755,0
+prepare,board,ticket show,254588257,254672998,0
+prepare,board,verify-lock display,254693757,254778363,0
+prepare,board,config get,254799103,254862471,0
+prepare,booth,run claim,254920411,255026555,0
+prepare,booth,assignment stubs,255047660,255235346,0
+prepare,booth,ticket show,255264565,255351012,0
+prepare,booth,verify-lock stubs,255371218,255458420,0
+prepare,booth,config get,255478664,255542997,0
+prepare,board,assume display,292777962,292856297,0
+prepare,board,verify display,292889972,294280722,0
+prepare,booth,verify stubs,296512521,297826784,0
+prepare,board,verify-lock display,306070140,306148965,0
+prepare,board,run release,306188302,306272266,0
+prepare,booth,verify-lock stubs,306293569,306379751,0
+prepare,booth,run release,306424202,306506735,0
+switch-review,booth,verify-lock stubs,325194624,325271352,0
+switch-review,booth,run claim,325290671,325389540,0
+switch-review,booth,seal stubs,325409891,325912957,0
+switch-review,booth,regress,325940291,326189067,0
+switch-review,board,verify-lock display,326248279,326322891,0
+switch-review,board,run claim,326342288,326441221,0
+switch-review,board,seal display,326461217,326929554,0
+switch-review,board,regress,326956321,327204438,0
+switch-setup,board,run show,330879443,330950448,0
+switch-setup,board,begin emit,330977339,331465329,0
+switch-setup,board,ticket draft,331482866,331794945,0
+switch-setup,board,freeze emit,331812806,332771189,0
+switch-setup,board,verify-lock emit,332788956,332858330,0
+switch-setup,board,run release,332875893,332946510,0
+switch-setup,board,assignment emit,332963994,333103911,0
+switch,board,focus,354995163,355068707,0
+switch,board,run show,355085670,355154336,0
+switch,board,run list,357624362,357696845,0
+switch,board,assignment emit,357715171,357854675,0
+switch,board,intent show,357874326,357923983,0
+switch,board,authority show,357940364,357994912,0
+switch,board,status,360161915,360222492,0
+switch,board,config get,360239191,360290102,0
+switch,board,focus,360307090,360375543,0
+switch,board,next,360391571,360507057,0
+switch,board,run claim,363682276,363771133,0
+switch,board,ticket show,366184491,366256331,0
+switch,board,verify-lock emit,366273362,366340470,0
+switch,board,config get,366357170,366406953,0
+switch,board,config get,373049710,373105974,0
+switch,board,next,373122600,373243210,0
+switch,board,verify emit,414135375,417027593,0
+switch,board,verify-lock emit,419487508,419576115,0
+switch,board,progress emit,427089280,427171510,0
+switch,board,run release,427191494,427272153,0
+switch,board,run show,427291966,427374105,0

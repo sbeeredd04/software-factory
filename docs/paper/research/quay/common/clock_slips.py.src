@@ -1,0 +1,4 @@
+def stamp(minute, compact=False):
+    hour, minute = divmod(minute, 60)
+    separator = "" if compact else ":"
+    return f"{hour:02d}{separator}{minute:02d}"

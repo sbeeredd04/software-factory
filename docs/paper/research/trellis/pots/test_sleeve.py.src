@@ -1,0 +1,22 @@
+import unittest
+
+import sleeve
+
+
+class SleeveTests(unittest.TestCase):
+    def test_tray_label(self):
+        self.assertEqual(sleeve.mark("Mint", 2), "Mint (2)")
+
+    def test_valid_limits(self):
+        self.assertEqual(sleeve.mark("a", 1), "a (1)")
+        self.assertEqual(sleeve.mark("SnapdragonsX", 99), "SnapdragonsX (99)")
+
+    def test_invalid_plant(self):
+        for plant in ("", "A" * 13, "Mint ", "A-B", "B2", "Café", None, 1):
+            with self.subTest(plant=plant), self.assertRaises(ValueError):
+                sleeve.mark(plant, 2)
+
+    def test_invalid_quantity(self):
+        for qty in (0, -1, 100, True, False, 1.5, "2", None):
+            with self.subTest(qty=qty), self.assertRaises(ValueError):
+                sleeve.mark("Mint", qty)

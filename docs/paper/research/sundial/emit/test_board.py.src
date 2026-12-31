@@ -1,0 +1,89 @@
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from schedule import add
+from screen import listings
+
+
+class BoardTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "shows.jsonl"
+
+    def test_missing_schedule(self):
+        self.assertEqual(listings(self.path), [])
+
+    def test_existing_schedule(self):
+        self.path.write_text(
+            '{"show":"Solar","start":"09:05"}\n'
+            '{"show":"Moon","start":"08:00"}\n',
+            encoding="utf-8",
+        )
+        self.assertEqual(listings(self.path), ["Solar @ 09:05", "Moon @ 08:00"])
+
+    def test_mixed_schedule_survives_read_and_append(self):
+        saved = (
+            b'{"show":"Moon","minute":1439}\n'
+            b'{"show":"Star","start":"00:00"}\n'
+            b'{"minute":0,"show":"Star"}\n'
+            b'{"show":"Solar","minute":545}\n'
+            b'{"show":"Moon","minute":1439}\n'
+        )
+        self.path.write_bytes(saved)
+        expected = [
+            "Moon @ 23:59", "Star @ 00:00", "Star @ 00:00",
+            "Solar @ 09:05", "Moon @ 23:59",
+        ]
+        self.assertEqual(listings(self.path), expected)
+        self.assertEqual(self.path.read_bytes(), saved)
+
+        add(self.path, "Solar", 545)
+        updated = self.path.read_bytes()
+        self.assertTrue(updated.startswith(saved))
+        appended = updated[len(saved):]
+        self.assertTrue(appended.endswith(b"\n"))
+        self.assertEqual(appended.splitlines(), [appended[:-1]])
+        row = json.loads(appended.decode("utf-8"))
+        self.assertEqual(row, {"show": "Solar", "minute": 545})
+        self.assertIs(type(row["minute"]), int)
+        self.assertEqual(listings(self.path), expected + ["Solar @ 09:05"])
+        self.assertEqual(self.path.read_bytes(), updated)
+
+    def test_invalid_minute_rows(self):
+        rows = [
+            {"show": "Solar", "minute": value}
+            for value in (-1, 1440, True, False, 42.0, "60", None)
+        ]
+        rows.extend([{"minute": 60}, {"show": "Solar", "minute": 60, "other": 0}])
+        for row in rows:
+            with self.subTest(row=row):
+                self.path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    listings(self.path)
+
+    def test_add_keeps_order_and_duplicates(self):
+        self.assertIsNone(add(self.path, "Solar", 545))
+        add(self.path, "Orbit123", 1439)
+        add(self.path, "7", 0)
+        add(self.path, "Solar", 545)
+        self.assertEqual(
+            listings(self.path),
+            ["Solar @ 09:05", "Orbit123 @ 23:59", "7 @ 00:00", "Solar @ 09:05"],
+        )
+
+    def test_invalid_show_does_not_create_schedule(self):
+        for show in ("", "123456789", "A B", "A_B", "É", 42, None):
+            with self.subTest(show=show), self.assertRaises(ValueError):
+                add(self.path, show, 60)
+            self.assertFalse(self.path.exists())
+
+    def test_invalid_minute_leaves_schedule_alone(self):
+        add(self.path, "Solar", 545)
+        before = self.path.read_bytes()
+        for minute in (-1, 1440, True, False, 42.0, "60", None):
+            with self.subTest(minute=minute), self.assertRaises(ValueError):
+                add(self.path, "Moon", minute)
+            self.assertEqual(self.path.read_bytes(), before)

@@ -1,0 +1,7 @@
+"""Picking list for the nursery cart."""
+
+
+def pick(orders):
+    """Visit lower racks first and pick earlier arrivals first at each rack."""
+    route = sorted(orders, key=lambda order: (order[2], order[1]))
+    return [ticket for ticket, _, _ in route]

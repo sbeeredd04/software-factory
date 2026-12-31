@@ -1,0 +1,20 @@
+import unittest
+
+import clocking
+
+
+class PlaybackTests(unittest.TestCase):
+    def test_empty_chapter(self):
+        self.assertFalse(clocking.has_audio(0))
+        self.assertEqual(clocking.windows(0), 0)
+
+    def test_short_chapter(self):
+        self.assertTrue(clocking.has_audio(30))
+        self.assertEqual(clocking.windows(30), 1)
+        self.assertEqual(clocking.windows(75), 2)
+
+    def test_started_playback_windows(self):
+        self.assertEqual(clocking.windows(45), 1)
+        self.assertEqual(clocking.windows(46), 2)
+        self.assertEqual(clocking.windows(90), 2)
+        self.assertEqual(clocking.windows(91), 3)

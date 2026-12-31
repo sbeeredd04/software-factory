@@ -1,0 +1,11 @@
+import unittest
+
+import tracking
+
+
+class TrackingTests(unittest.TestCase):
+    def test_short_number(self):
+        self.assertEqual(tracking.token(42), "T-00042")
+
+    def test_long_number(self):
+        self.assertEqual(tracking.token(123456), "T-123456")

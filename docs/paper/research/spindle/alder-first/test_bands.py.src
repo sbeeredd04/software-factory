@@ -1,0 +1,43 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import spools
+import tags
+import wraps
+
+
+class ShopTests(unittest.TestCase):
+    def test_empty_ledger(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            path.touch()
+            self.assertEqual(tags.lines(path), [])
+
+    def test_spool_tags_in_entry_order(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.jsonl"
+            self.assertIsNone(spools.add(path, "09B", "Sky"))
+            spools.add(path, "002", "Moss")
+            spools.add(path, "09B", "Sky")
+            spools.add(path, "a7", "Clay")
+            self.assertEqual(
+                tags.lines(path),
+                ["09B / Sky", "002 / Moss", "09B / Sky", "a7 / Clay"],
+            )
+
+    def test_bundle_band(self):
+        self.assertEqual(wraps.band("003B", 12), "003B x 12")
+
+    def test_bundle_band_formats(self):
+        self.assertEqual(wraps.band("003b", 12, compact=True), "12*003b")
+        self.assertEqual(wraps.band("003b", 12, compact=False), "003b x 12")
+
+    def test_compact_band_validation(self):
+        for sku, count in [("00-1", 1), ("A", 0), ("A", 49), ("A", True)]:
+            with self.subTest(sku=sku, count=count), self.assertRaises(ValueError):
+                wraps.band(sku, count, compact=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

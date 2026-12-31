@@ -1,0 +1,24 @@
+# Audiobook distribution
+
+Use these functions to prepare chapters for distribution. Durations are
+nonnegative integers in seconds.
+
+- `clocking.windows(seconds)` counts the playback windows shown in the
+  distribution view. A window lasts 45 seconds. Include a partial final
+  window in the count.
+- `clocking.has_audio(seconds)` returns `True` for a positive duration
+  and `False` for zero.
+- `review.pages(seconds)` returns the number of pages for editorial review.
+  Each page covers one minute of audio. A partial minute occupies a full
+  page.
+- `kiosk.ready(seconds)` returns `True` if the chapter has a positive
+  duration and `False` if it is empty.
+- `indexer.code(n)` formats a nonnegative integer chapter number as
+  `CH` followed by at least four decimal digits. Pad on the left with
+  zeros and retain all digits of longer numbers.
+
+An empty chapter has zero windows and zero pages. At 45 seconds both
+counts are one. From 46 through 60 seconds a chapter has two windows
+and one page. At 61 seconds both counts are two.
+
+Run the tests with `python3 -B -m unittest -q` on Python 3.11.

@@ -26,8 +26,9 @@ Ask separately about trials and publication. Keep their scopes distinct.
 ## Apply
 
 Write every text yourself in one line, with no quotes, backticks or `$`.
-Use `--supersedes` only for active lessons the approved change resolves. Omit the flag
-when the evidence consists solely of ticket IDs.
+Before any edits, check `factory intent show`. Use `--supersedes` only for active
+lessons without `adaptation` that the approved change resolves. Omit the flag
+if none qualify. For a protected lesson, follow “Withdraw a lesson” separately.
 
 ### principle
 
@@ -72,3 +73,43 @@ then `factory intent render`.
 4. Record an approved filing with
    `factory intent append --type note --source developer --text "Filed factory issue <url>."`
    and `factory intent render`. Keep unresolved lessons active.
+
+## Project lessons
+
+Start with `factory improve --brief --ticket <id> --check "<label>"`. Check both
+failures and the comparable success. Confirm the common cause in the evidence.
+Use [a named trial](trial.md) on independent work. Never reuse the sample numbers.
+
+For one local change pass a JSON object on standard input to `factory improve --propose`.
+Use the exact `check`, `scope`, one short `reason`, the proposed `lesson` and a
+`trial` object in schema 2. Set `trial.sources` to the two example IDs, focused ticket
+first. Preserve the private input for this review. A `workflow` lesson can influence
+future starts. An `improve` lesson can raise a matching investigation among ties.
+Treat both as advice. A suggestion cannot grant permissions or lower a check.
+
+Show the exact lesson, location, before and after, evidence, cost, a protected case,
+and how you can undo the change. Check the preview's impact on open plans.
+If a high-risk plan is active, mention the need for fresh approval and offer to
+save the lesson after delivery. Ask one question in plain language. For example,
+“Should I save ‘Check the existing export columns before adding new ones’ in this
+project so the next worker sees it?” Leave the proposal untouched when unattended,
+when the developer declines or when approval is uncertain.
+
+After explicit consent, supply the same JSON to `factory improve --approve <digest>
+--session <session>`. A stale proposal needs a new preview and decision. Confirm
+the returned lesson ID. On later comparable work, check whether the old problem
+returned and whether unrelated tasks paid extra cost.
+
+### Withdraw a lesson
+
+Use `factory improve --review` to preview each withdrawal separately. Check
+`resurfaces` for older advice that would become eligible. All active lessons
+remain in the project intent even when they fall outside the next brief.
+Show the exact text, evidence, effect on future work and any need to renew
+high-risk approvals. Ask for one decision on that change.
+Recheck the preview before acting. If its effect changed, renew consent.
+
+Only with explicit, attended approval, run `factory improve --revoke <digest>
+--session <session>`. Use the approval digest because branch changes can renumber
+lesson IDs. Confirm the effect with `factory improve --review`. The history stays
+in the intent log. Installed code requires a separately reviewed software change.

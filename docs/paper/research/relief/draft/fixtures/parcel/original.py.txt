@@ -1,0 +1,8 @@
+def _wait_text(minutes: int) -> str:
+    if minutes <= 0:
+        raise ValueError("minutes must be positive")
+    return f"{minutes} min"
+
+
+def label(code: str, minutes: int) -> str:
+    return f"{code} | {_wait_text(minutes)}"

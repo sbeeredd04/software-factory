@@ -1,0 +1,25 @@
+import unittest
+
+import manifest
+import slips
+
+
+class DepartureBoardTests(unittest.TestCase):
+    def test_order_spelling_and_repeats(self):
+        rows = [("09b", "paid"), ("A2", "paid"), ("09b", "paid"), ("K7", "paid")]
+        self.assertEqual(manifest.select(rows, 3), ["09b", "A2", "09b"])
+        self.assertEqual(manifest.board(rows, 3), "09b | A2 | 09b")
+
+    def test_empty_selection(self):
+        self.assertEqual(manifest.board([], 6), "-")
+        self.assertEqual(manifest.board([("Z1", "paid")], 0), "-")
+
+    def test_spare_seats(self):
+        self.assertEqual(manifest.board([("a002", "paid")], 2), "a002")
+
+
+class TimeSlipTests(unittest.TestCase):
+    def test_times_of_day(self):
+        for minute, expected in [(0, "00:00"), (65, "01:05"), (1439, "23:59")]:
+            with self.subTest(minute=minute):
+                self.assertEqual(slips.stamp(minute), expected)

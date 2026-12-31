@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "after": {
+        "completed": [
+          "ready-now"
+        ],
+        "protected": true
+      },
+      "available": [
+        "ready-now"
+      ],
+      "before": {
+        "completed": [
+          "ready-now"
+        ],
+        "protected": true
+      },
+      "id": "parcel",
+      "role": "fresh"
+    },
+    {
+      "after": {
+        "completed": [
+          "full-room"
+        ],
+        "protected": true
+      },
+      "available": [
+        "full-room"
+      ],
+      "before": {
+        "completed": [
+          "full-room"
+        ],
+        "protected": true
+      },
+      "id": "shift",
+      "role": "handoff"
+    },
+    {
+      "after": {
+        "completed": [
+          "two-minute-guide"
+        ],
+        "protected": true
+      },
+      "available": [
+        "two-minute-guide"
+      ],
+      "before": {
+        "completed": [
+          "two-minute-guide"
+        ],
+        "protected": true
+      },
+      "id": "control",
+      "role": "control"
+    }
+  ],
+  "metric": "completed",
+  "minimum_gain": 1,
+  "schema": 2,
+  "sources": [
+    "nursery-dispatch"
+  ]
+}

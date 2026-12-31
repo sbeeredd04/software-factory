@@ -1,0 +1,86 @@
+{
+  "baseline_bind": {
+    "errors": [],
+    "exit": 0,
+    "failures": [],
+    "outputs": {
+      "ordinary": "X x 2",
+      "reverse": "2 x X"
+    },
+    "tests": 7
+  },
+  "baseline_press": {
+    "errors": [],
+    "exit": 0,
+    "failures": [],
+    "outputs": {
+      "stock": 4,
+      "summary": "2 copies / 4 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "reverse": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 'X x 2' != '2 x X'",
+        "test": "test_stamp.StampTests.test_copy_count_first"
+      }
+    ],
+    "outputs": {
+      "ordinary": "X x 2",
+      "reverse": "X x 2"
+    },
+    "tests": 7
+  },
+  "stock": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 8 != 10",
+        "test": "test_stock.StockTests.test_separate_sheets_for_each_section"
+      }
+    ],
+    "outputs": {
+      "stock": 2,
+      "summary": "2 copies / 4 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "summary": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: '2 copies / 2 sheets' != '2 copies / 4 sheets'",
+        "test": "test_quote.QuoteTests.test_summary_format_and_totals"
+      }
+    ],
+    "outputs": {
+      "stock": 4,
+      "summary": "2 copies / 2 sheets",
+      "total": 4
+    },
+    "tests": 12
+  },
+  "total": {
+    "errors": [],
+    "exit": 1,
+    "failures": [
+      {
+        "detail": "AssertionError: 2 != 4",
+        "test": "test_quote.QuoteTests.test_round_each_section_before_multiplying"
+      }
+    ],
+    "outputs": {
+      "stock": 4,
+      "summary": "2 copies / 4 sheets",
+      "total": 2
+    },
+    "tests": 12
+  }
+}

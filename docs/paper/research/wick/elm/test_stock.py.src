@@ -1,0 +1,12 @@
+import unittest
+
+import cards
+
+
+class StockTests(unittest.TestCase):
+    def test_card_formats(self):
+        for code, count in (("x", 1), ("00bA9", 7), ("0aB09cD71", 48)):
+            with self.subTest(code=code, count=count):
+                self.assertEqual(cards.stock(code, count, short=True), f"{code}:{count}")
+                self.assertEqual(cards.stock(code, count, short=False), f"{code} [{count}]")
+                self.assertEqual(cards.stock(code, count), f"{code} [{count}]")

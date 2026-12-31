@@ -1,0 +1,19 @@
+# Quarto Press
+
+Use `quote.total(pages, copies)` to price a booklet by the number of sheets
+it takes to print the order. The press fits four pages on a sheet. It prints
+the sections in sequence, filling the last sheet of each copy with blanks
+as needed.
+
+Pass a nonempty list of page counts, one per section. Page counts and the
+number of copies must be positive integers. Invalid input, including a
+boolean count, raises `ValueError`. The page list stays intact.
+
+```python
+import quote
+
+assert quote.total([4, 8], 2) == 6
+```
+
+Run `python3 -B -m unittest` here with Python 3.11 or newer. The tools work
+offline and use only the standard library.

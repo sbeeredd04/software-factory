@@ -253,6 +253,113 @@ def test_a_finding_keeps_the_test_it_was_filed_with(cli, project: Path, tmp_path
         assert {e["check"]: e["result"] for e in data["evidence"]}["finding 1"] == "fail", data
 
 
+def discovery_command(folder: Path) -> str:
+    return f"python3 -B -m unittest discover -s '{folder}' -p test_example.py"
+
+
+def file_discovery(cli, lane: Path, test: Path, assertion: str) -> None:
+    test.parent.mkdir()
+    test.write_text("import unittest\nfrom pathlib import Path\n\nclass Example(unittest.TestCase):\n"
+                    f"    def test_value(self):\n        {assertion}\n", encoding="utf-8")
+    code, data = add(cli, lane, discovery_command(test.parent))
+    assert code == 0 and data["finding"]["status"] == "proven" and "AssertionError" in data["finding"]["change"], data
+    listed = cli(lane, "finding", "list", "t1")[1]["findings"]
+    assert listed == [data["finding"]] and "required_count" not in listed[0] and "discovery" not in listed[0]
+    test.unlink()
+    test.parent.rmdir()
+
+
+def test_discovery_replays_the_filed_test_after_the_folder_is_gone(cli, project: Path, tmp_path: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    test = tmp_path / "review :: trial" / "test_example.py"
+    file_discovery(cli, lane, test, "self.assertNotEqual(Path('value.txt').read_text().strip(), 'bad')")
+    assert reviewed(cli, lane)["statuses"] == ["blocking"]
+    assert not test.parent.exists()
+    code, data, _ = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)
+    assert code == 0 and data["verdict"] == "fail", data
+    finding, = [e for e in data["evidence"] if e["check"] == "finding 1"]
+    assert finding["result"] == "fail" and "AssertionError" in finding["detail"], finding
+    assert not test.parent.exists()
+
+    test.parent.mkdir()
+    sentinel = "raise RuntimeError('new owner')\n"
+    test.write_text(sentinel, encoding="utf-8")
+    (lane / "value.txt").write_text("good\n", encoding="utf-8")
+    code, data, _ = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)
+    assert code == 0 and data["verdict"] == "pass", data
+    finding, = [e for e in data["evidence"] if e["check"] == "finding 1"]
+    assert finding["result"] == "pass" and "Ran 1 test" in finding["detail"], finding
+    assert list(test.parent.iterdir()) == [test] and test.read_text(encoding="utf-8") == sentinel
+
+
+def test_discovery_recognises_the_same_fault_on_old_code_after_cleanup(cli, project: Path, tmp_path: Path):
+    lane = verified(cli, project, {"value.txt": "good\n"})
+    test = tmp_path / "review" / "test_example.py"
+    file_discovery(cli, lane, test, "self.assertNotEqual(Path('a.txt').read_text().strip(), '1')")
+    data = reviewed(cli, lane)
+    assert (data["statuses"], data["phase"]) == (["pre-existing"], "integrate"), data
+    assert not test.parent.exists()
+
+
+def test_discovery_refuses_to_keep_only_the_passing_test_above_a_package(cli, project: Path, tmp_path: Path):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    folder = tmp_path / "review"
+    package = folder / "pkg"
+    package.mkdir(parents=True)
+    (package / "__init__.py").touch()
+    example = "import unittest\n\nclass Example(unittest.TestCase):\n    def test_value(self):\n        "
+    (folder / "test_example.py").write_text(example + "pass\n", encoding="utf-8")
+    (package / "test_example.py").write_text(example + "self.fail('nested fault')\n", encoding="utf-8")
+    code, data = add(cli, lane, discovery_command(folder))
+    assert code != 0 and data["error"]["code"] == "unrepeatable_finding", data
+    assert cli(lane, "finding", "list", "t1")[1]["findings"] == []
+
+
+@pytest.mark.parametrize("other", ["pass", "self.assertNotEqual(value, 'bad')"])
+def test_discovery_cannot_pass_by_skipping_the_failing_test(cli, project: Path, tmp_path: Path, other: str):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    folder = tmp_path / "review"
+    folder.mkdir()
+    (folder / "test_example.py").write_text(f"""import unittest
+from pathlib import Path
+
+path = Path('value.txt')
+value = path.read_text().strip() if path.exists() else ''
+
+class Example(unittest.TestCase):
+    def test_other(self):
+        {other}
+
+    @unittest.skipIf(value == 'good', 'skip the original check')
+    def test_value(self):
+        self.assertNotEqual(value, 'bad')
+""", encoding="utf-8")
+    assert reviewed(cli, lane, discovery_command(folder))["statuses"] == ["blocking"]
+    (lane / "value.txt").write_text("good\n", encoding="utf-8")
+    code, data, _ = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)
+    assert code == 0 and data["verdict"] == "fail", data
+    assert [e["result"] for e in data["evidence"] if e["check"] == "finding 1"] == ["fail"], data
+
+
+def test_discovery_never_falls_back_to_a_reused_temp_root(monkeypatch, tmp_path: Path):
+    folder, project = tmp_path / "review", tmp_path / "project"
+    folder.mkdir()
+    project.mkdir()
+    ctx = Context(project=project, plugin_root=tmp_path)
+    monkeypatch.setattr(findings, "temporary_folders", lambda: [folder.resolve()])
+    command = f"python3 -m unittest discover --start-directory={folder} --pattern=test_example.py"
+    test = folder / "test_example.py"
+    test.write_text("raise AssertionError('original')", encoding="utf-8")
+    (folder / "sibling.py").write_text("unrelated", encoding="utf-8")
+    files = findings._tests(ctx, command, [])
+    assert files == {str(test): test.read_text(encoding="utf-8")}
+    with pytest.raises(FactoryError, match="self-contained"):
+        findings._capture(ctx, command, {}, {}, 1, [])
+    detail = {"n": 1, "command": command, "discovery": str(test)}
+    with pytest.raises(FactoryError, match="self-contained"), findings.with_its_tests(ctx, "t1", detail):
+        pytest.fail("read a replacement instead of the missing snapshot")
+
+
 def test_the_kernel_keeps_no_file_of_somebody_else(monkeypatch, tmp_path: Path):
     """It writes the file back later, so it takes none that lies among somebody's own, and none that git has."""
     places = {name: tmp_path / name for name in ("temp", "temp/project", "own")}

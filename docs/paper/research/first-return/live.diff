@@ -1,0 +1,12 @@
+diff --git a/survey.py b/survey.py
+--- a/survey.py
++++ b/survey.py
+@@ -122,7 +122,7 @@ def publish(root, rid, job):
+         if reading is None:
+             raise ValueError(f"Unknown reading {rid!r}")
+         station, species, count = reading
+-        district, restricted = _directory_entry(db, station)
++        district, restricted = _site_details(db, station)
+         slip = {
+             "rid": rid,
+             "place": district if restricted else station,

@@ -1,0 +1,15 @@
+"""Order validation and four-page sheet sizing for booklet jobs."""
+
+
+def validate_order(pages: list[int], copies: int) -> None:
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("expected a nonempty list of section sizes")
+    if any(isinstance(n, bool) or not isinstance(n, int) or n < 1 for n in pages):
+        raise ValueError("each section needs a positive integer page count")
+    if isinstance(copies, bool) or not isinstance(copies, int) or copies < 1:
+        raise ValueError("expected a positive integer copy count")
+
+
+def sheets_for(page_count: int) -> int:
+    """Round one continuous block of pages up to whole sheets."""
+    return (page_count + 3) // 4

@@ -1,0 +1,20 @@
+import unittest
+
+from stubs import label
+
+
+class StubTests(unittest.TestCase):
+    def test_group_label(self):
+        self.assertEqual(label("A", 2), "A x 2")
+        self.assertEqual(label("Orbit123", 99), "Orbit123 x 99")
+        self.assertEqual(label("0", 1), "0 x 1")
+
+    def test_invalid_code(self):
+        for code in ("", "123456789", "A B", "A_B", "É", None, 4):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                label(code, 1)
+
+    def test_invalid_count(self):
+        for count in (0, -1, 100, True, False, 2.0, "2", None):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                label("A", count)

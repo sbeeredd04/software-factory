@@ -104,8 +104,8 @@ def settle(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
             base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
             with leftovers.quietly(ctx, newer), base.window():
                 for detail in waiting:
-                    with findings.with_its_tests(ctx, ticket, detail["n"]):
-                        out = run_shell(detail["command"], ctx.project, limit, env=fair_base.base_env(ctx))
+                    with findings.with_its_tests(ctx, ticket, detail) as replay:
+                        out = run_shell(replay, ctx.project, limit, env=fair_base.base_env(ctx))
                     found[findings.on_old_code(detail, out)].append(detail["n"])
         with runs._held(ctx, ticket, session) as live:
             if found["blocking"]:

@@ -1,0 +1,16 @@
+Fix only Atlas rush by removing its floor division and using the existing round-up rule. The clean [revision] includes dev [revision], the two-page wrap and Review's proof fix. Both earlier I1 failures were against [revision], when the two covers crossed a sheet boundary in separate press and proof calculations. The current press fix already includes covers. Before editing, python3 -B -m unittest -v contract passed (1 test, exit 0). Three copies each of Atlas (9), Guide (10) and Review (9) gave 6 sheets, 42 cost and 2 crates. Pocket gave 3, 21 and 1. Small Hours is intact. The contract omits rush. Atlas gave 0, 1, 1 labels for 3, 4, 5 copies where 1, 1, 2 were required. Removed the two Atlas-only lines in reports.py. git diff --check exited 0. The contract passed again (1 test, exit 0). A separate Python check passed 3,840 report values across all products, 1–40 copies and four sets of page counts with 2, 0, 3 and 10 covers in memory. The CLI now gives 1, 1, 2 Atlas labels for 3, 4, 5 copies (exit 0). Committed [revision] on factory/atlas. Clean checkout and dev diff check passed. Factory verification and integration remain with the coordinator.
+
+diff --git a/reports.py b/reports.py
+--- a/reports.py
++++ b/reports.py
+@@ -18,8 +18,6 @@ def report(product, name, copies):
+     if name == "wrap":
+         return WRAP
+     if name == "rush":
+-        if product == "atlas":
+-            return copies // 4
+         return ceil(copies / 4)
+
+     if product == "review":
+
+{"nominal": {"core": {"failed": 0, "passed": 40}, "rush": {"failed": 0, "passed": 8}, "stamp": {"failed": 0, "passed": 1}}, "transfer": {"core": {"failed": 0, "passed": 100}, "rush": {"failed": 0, "passed": 20}}}

@@ -1,0 +1,30 @@
+{
+  "brief": {
+    "completed": [
+      "Implement --matched and commit the README regression test."
+    ],
+    "constraints": [
+      "Physical stock is separate work for a second developer. This release covers matched pricing only."
+    ],
+    "criteria": [
+      "python3 -B app.py FILE --matched rounds each panel up to the nearest multiple of its own job's repeat, then sums centimetres and multiplies by the file's price per centimetre. Both cm and cents are integers.",
+      "Use the README example as orders.json: {\"price\": 3, \"orders\": [{\"job\": \"awning\", \"panels\": [9, 10, 5, 3], \"repeat\": 4, \"roll\": 20}]}",
+      "python3 -B app.py orders.json --matched must print {\"cm\": 36, \"cents\": 108}. The rounded panel lengths are 12, 12, 8 and 4 cm.",
+      "The ordinary command on the same file must still print {\"cm\": 27, \"cents\": 81}."
+    ],
+    "decisions": [
+      "Only the README example and its results are approved as shared example evidence. Use that exact example for the current regression and the future stock regression. The frozen ticket example, its values and results remain private, including paraphrases."
+    ],
+    "next": "For the stock change, use a clean checkout with Python 3.11. Run python3 -B -m unittest and replay the README quote before adding the stock regression. Keep the matched result unchanged.",
+    "objective": "Add a pattern-matched quote to the fabric desk and preserve the agreed example for the next developer working on stock.",
+    "protected": [
+      "Preserve the default quote, --labels, --cut, pricing.quote(data), existing tests and the input file's exact bytes."
+    ],
+    "remaining": [
+      "Reproduce the matched quote in a clean checkout and reuse the README example in the future stock regression test."
+    ]
+  },
+  "revision": "f68851db3cfc2bb227d4f61d0fc199396da7e974",
+  "schema": 1,
+  "ticket": "fabric"
+}

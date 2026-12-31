@@ -1,0 +1,17 @@
+import unittest
+
+import desk
+
+
+class PickupBoardTests(unittest.TestCase):
+    def test_empty_board(self):
+        self.assertEqual(desk.line([]), [])
+
+    def test_first_arrival_is_called_first(self):
+        orders = [("A1", 9, 4), ("H8", 0, 0), ("M6", 3, 4)]
+        original = orders.copy()
+        self.assertEqual(desk.line(orders), ["H8", "M6", "A1"])
+        self.assertEqual(orders, original)
+
+    def test_single_ticket_keeps_leading_zeroes(self):
+        self.assertEqual(desk.line([("008", 14, 2)]), ["008"])

@@ -1,0 +1,19 @@
+import unittest
+
+import orders
+import receipts
+
+
+class CartonTests(unittest.TestCase):
+    def test_standard_cartons(self):
+        for jars, count in [(7, 1), (8, 1), (9, 2), (13, 2), (48, 6)]:
+            with self.subTest(jars=jars):
+                self.assertEqual(orders.cartons(jars), count)
+                self.assertEqual(orders.cartons(jars, gift=False), count)
+                self.assertEqual(receipts.counter("B02", jars), f"B02 / {count}")
+
+    def test_gift_cartons(self):
+        for jars, count in [(4, 1), (5, 2), (9, 3), (48, 12)]:
+            with self.subTest(jars=jars):
+                self.assertEqual(orders.cartons(jars, gift=True), count)
+                self.assertEqual(receipts.counter("07a", jars, gift=True), f"07a / {count}")

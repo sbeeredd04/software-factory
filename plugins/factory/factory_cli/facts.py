@@ -283,15 +283,9 @@ _UNITTEST_VALUES = {"-s": "start", "--start-directory": "start", "-p": "pattern"
                     "-t": "top", "--top-level-directory": "top", "-k": "", "--durations": ""}
 
 
-def discovers(command: str, path: str, root: Path) -> bool:
-    """Whether a unittest command loads this test file. Discovery takes the names that fit its pattern below its start folder and
-    goes down only into packages, so a test beside the code, or in a folder without __init__.py, never runs. A command that
-    names its tests loads what it names."""
-    try:
-        words = shlex.split(command)
-    except ValueError:
-        return True  # nothing can be read from it, so nothing says the file is left out
-    words = iter(words[words.index("unittest") + 1:] if "unittest" in words else [])
+def unittest_selection(tokens: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Split discovery options from positional paths and named tests."""
+    words = iter(tokens[tokens.index("unittest") + 1:] if "unittest" in tokens else [])
     said: dict[str, str] = {}
     named = []
     for word in words:
@@ -300,6 +294,18 @@ def discovers(command: str, path: str, root: Path) -> bool:
             said[_UNITTEST_VALUES[name]] = value if equals else next(words, "")
         elif not word.startswith("-"):
             named.append(word)
+    return said, named
+
+
+def discovers(command: str, path: str, root: Path) -> bool:
+    """Whether a unittest command loads this test file. Discovery takes the names that fit its pattern below its start folder and
+    goes down only into packages, so a test beside the code, or in a folder without __init__.py, never runs. A command that
+    names its tests loads what it names."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return True  # nothing can be read from it, so nothing says the file is left out
+    said, named = unittest_selection(words)
     if named and named[0] != "discover":
         return path in named
     start, pattern = [*named[1:3], "", ""][:2]

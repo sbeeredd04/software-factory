@@ -33,8 +33,8 @@ The run record is the source of truth for that (ARCHITECTURE.md AD-8). Read it w
    integration branch. Read `references/gather.md`.
 3. **Judge.** Write the bundle to a temp file and run
    `factory-ship-report --input <file>`. Read `references/verdict.md`.
-4. **Report.** Give the verdict first, then each blocking item with its fix, then the
-   evidence. Read `references/verdict.md`.
+4. **Report.** Lead with the verdict, who can act and what to check next. Keep the
+   evidence available. Read `references/verdict.md`.
 
 Read a reference only when you reach its step.
 

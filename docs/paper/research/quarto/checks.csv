@@ -1,0 +1,27 @@
+worker,project,verdict,check,result
+common-setup,press,pass,.factory/tickets/stock/examples/accept-stock.py,pass
+common-setup,press,pass,feature pressroom,skipped
+common-setup,press,pass,change-test,pass
+common-setup,press,pass,test,pass
+common-setup,press,pass,lint,skipped
+linen,press,pass,.factory/tickets/summary/examples/accept-summary.py,pass
+linen,press,pass,regress stock/examples/accept-stock.py,pass
+linen,press,pass,feature quotes,pass
+linen,press,pass,change-test,pass
+linen,press,pass,test,pass
+linen,press,pass,lint,skipped
+linen,bind,pass,.factory/tickets/stamp/examples/accept-stamp.py,pass
+linen,bind,pass,change-test,pass
+linen,bind,pass,test,pass
+linen,bind,pass,lint,skipped
+cedar,press,pass,.factory/tickets/summary/examples/accept-summary.py,pass
+cedar,press,pass,regress stock/examples/accept-stock.py,pass
+cedar,press,pass,feature pressroom,skipped
+cedar,press,pass,feature quotes,pass
+cedar,press,pass,change-test,pass
+cedar,press,pass,test,pass
+cedar,press,pass,lint,skipped
+cedar,bind,pass,.factory/tickets/stamp/examples/accept-stamp.py,pass
+cedar,bind,pass,change-test,pass
+cedar,bind,pass,test,pass
+cedar,bind,pass,lint,skipped
