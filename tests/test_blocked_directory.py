@@ -85,3 +85,21 @@ def test_dangling_link_is_occupied(cli, project):
     assert fault["code"] == "blocked_directory" and not fault["repair"]
     assert ok(cli, project, "repair")["remaining"] == [fault]
     assert cache.is_symlink() and not cache.exists()
+
+
+def test_obstruction_precedes_missing_install_recovery(cli, project):
+    ok(cli, project, "setup", "--portable", "--commit")
+    state = project / ".factory"
+    (state / "installed.json").unlink()
+    cache = state / "cache"
+    cache.rmdir()
+    cache.write_bytes(OWNER_BYTES)
+    assert_refused(cli, project, cache, *BEGIN)
+
+
+def test_obstruction_precedes_missing_ticket_request(cli, project):
+    ok(cli, project, "setup", "--portable", "--commit")
+    tickets = project / ".factory/tickets"
+    tickets.rmdir()
+    tickets.write_bytes(OWNER_BYTES)
+    assert_refused(cli, project, tickets, "begin", "trees", "--session", "one")

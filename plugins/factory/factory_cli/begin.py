@@ -254,12 +254,12 @@ def begin(
     runs._check_ticket(ticket)
     if not session.strip():
         raise FactoryError("invalid_session", "--session must name the claiming session")
+    setup.check_directories(ctx)
     known = (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file() or runs.load(ctx, ticket) is not None
     if not ask.strip() and not known:  # a run taken up again has its ticket on its own branch
         raise FactoryError("invalid_ask", "--ask must carry the director's ask when the ticket has no ticket.md")
     if not project.installed_path(ctx).is_file():
         setup.require_healthy(ctx)  # before the lock, which would be the first file of a .factory/
-    setup.check_directories(ctx)
     given = "".join(f" {name} {shlex.quote(value)}" for name, value in (("--ask", ask), ("--lane", lane)) if value)
     with runs.checkout(ctx, ticket, session, given):  # before any branch switch: the checkout may be another session's
         return _open(ctx, ticket, session, ask, lane, branch, base_sha)

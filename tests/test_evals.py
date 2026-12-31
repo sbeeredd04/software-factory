@@ -5,6 +5,7 @@ These tests never run the evals; that happens only in the isolated runner.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -59,3 +60,7 @@ def test_scaffold_seeds_a_git_repository(case: Path, tmp_path: Path):
     log = subprocess.run(["git", "log", "--oneline"], cwd=tmp_path, check=True,
                          capture_output=True, text=True).stdout
     assert log.strip()
+    installed = tmp_path / ".factory/installed.json"
+    if installed.is_file():
+        core = REPO / "plugins/factory/.claude-plugin/plugin.json"
+        assert json.loads(installed.read_text())["core_version"] == json.loads(core.read_text())["version"]
