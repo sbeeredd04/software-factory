@@ -286,7 +286,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     ticket = runs._check_ticket(ticket)
     same_behaviour = same_behaviour or keeps_behaviour(ctx, ticket)
     recovered = fair_base.recover(ctx)  # a base run killed mid-window left the change reverted
-    original_checks = config.load(ctx).get("checks", {})
+    settings = config.load(ctx)
+    original_checks = settings.get("checks", {})
     whole_suite = verify_scope.whole_suite(ctx, whole_suite, original_checks)
     project_timeout = _timeout(ctx, timeout, original_checks)
     example_timeout = min(EXAMPLE_TIMEOUT, project_timeout)
@@ -334,7 +335,8 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
         recipe = profile.ensure_fresh(ctx)  # before any base window; None without a recipe
         base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
         paths = feature_select.changed_files(ctx.project, base.sha)
-        selected = feature_select.select(features.load(ctx) or {}, paths)
+        mapped = features.load(ctx) or {}
+        selected = feature_select.select_change(ctx, base.sha, mapped, paths)
         inputs = binding.snapshot(paths, original_checks, selected)
         change_tests = _own_tests(base)
         examples = []
@@ -380,6 +382,21 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     _lifts(evidence, project_timeout, ticket, session)
     outcome = _outcome(evidence)  # after the block: a file that could not be put back is an error
     result = _finish(ctx, ticket, session, outcome, evidence, list(tier_result["reasons"]), undone, rules, inputs)
+    if mapped:
+        from factory_cli import feature_evidence
+
+        result["feature_checks"] = feature_evidence.summary(selected, evidence)
+        if selected.get("moves") and result["verdict"] == "pass":
+            from factory_cli import feature_sync
+
+            options = settings.get("features")
+            enabled = isinstance(options, dict) and options.get("sync_moves") is True
+            result["feature_checks"]["sync"] = feature_sync.after_pass(ctx, base.sha, selected, enabled=enabled)
+    if result["verdict"] == "fail":
+        from factory_cli import improve
+
+        if hint := improve.on_failure(ctx, ticket, evidence):
+            result["improvement"] = hint
     result["principles"] = principles
     for gap in principles["coverage_gaps"]:
         result["brief"] += (f" Checks for {', '.join(gap['previous'])} no longer apply. "

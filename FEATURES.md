@@ -14,6 +14,19 @@ to inspect working changes, including untracked files outside `.factory/`.
 
 Starting with a reviewed inventory? [Add the entries in one operation](docs/DEVELOPER.md#map-an-existing-application-in-one-operation) and preview which readers a change reaches.
 
+## Check a live dependency
+
+```sh
+python3 plugins/factory/bin/sstack feature coverage --file plugins/factory/factory_cli/feature_select.py --line 30
+python3 plugins/factory/bin/sstack feature coverage --all
+```
+
+The second view includes every declared data link. On this project, inspect
+`features → verify` through `feature.selection`. Its reader test includes the
+case where an untested intermediate still feeds a broken export. A checked box
+at both ends would miss that distinction. [Trace a change to a behavior](docs/DEVELOPER.md#trace-a-change-to-a-behavior)
+to assign a check, review pending file moves and inspect current evidence.
+
 ## Where to look
 
 Use `feature show ID` for the source paths, inputs, outputs and focused check.

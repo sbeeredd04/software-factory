@@ -80,3 +80,9 @@ def test_app_check_and_shared_inputs_reach_their_consumers():
     ):
         reached = feature_select.select(graph, ["plugins/factory/" + source])
         assert consumer in reached["selected"], source
+
+
+def test_approved_guidance_flows_from_improve_to_the_next_start():
+    result = feature_select.select(repository_map(), ["plugins/factory/factory_cli/improvement_proposal.py"])
+    assert result["touched"] == ["improve"]
+    assert result["reasons"]["start"]["via"] == "improve"

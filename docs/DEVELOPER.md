@@ -49,6 +49,70 @@ The preview lists the new IDs without writing the map. The last command should r
 
 One invalid entry or duplicate ID rejects the entire batch. Resolve an existing ID with `sstack feature update`. Use `sstack feature show` to inspect the whole map in one read. For a subset, `sstack feature show search download` fetches both IDs from one snapshot. Unknown IDs reject the request. Keep the reviewed inventory with the project if it is useful. The CLI owns the resulting map.
 
+## Trace a change to a behavior
+
+A change to the price calculation can break a receipt without touching its file.
+First find the producer, every downstream reader and the check that observes the
+amount on the receipt. For a configured project, the following are read-only views.
+
+```sh
+sstack feature coverage
+sstack feature coverage --file src/price.py --line 42
+sstack feature affected --base HEAD
+sstack feature evidence change-price
+```
+
+The inventory counts tracked and nonignored additions. It counts each physical
+UTF-8 line once even when several features own the file. `--all` includes every
+file, its owners and the complete declared data graph. Python files up to 2 MiB
+can also report enclosing classes and functions. A source range does not show
+whether an instruction ran. Inspect unknown files and stale patterns separately.
+
+The graph counts one link for each writer, reader and written data name. Pattern
+overlap is approximate. To attach a behavioral check, choose an **existing** test
+on the reader whose assertions exercise the handoff. For example, if `price`
+writes `total` and `receipt` reads it, use the exact reviewed command.
+
+```sh
+sstack feature link price receipt --data total --test 'sh tests/receipt-total.sh'
+```
+
+The selector still runs the reader test once. It reports that observation beside
+the link. Review the assertion and break the handoff in a disposable copy to show
+the check can catch a regression. When the declaration or command stops matching,
+the reference goes stale. Use `--remove` in place of `--test ...` to withdraw it.
+The inventory distinguishes **assigned** from **unassigned**. Inspect `verify` for
+actual failures and skips. `feature evidence` rechecks the latest kernel pass
+against this checkout without rerunning commands. A stale pass needs fresh verification.
+
+### Keep ownership through file moves
+
+With the commit before the move as `REF`, `sstack feature sync --base REF` previews
+exact moves. Check ambiguous paths and edited files yourself. `--apply` writes the
+unambiguous changes in the checkout that owns the map. Git-based previews and
+verification follow exact moves automatically. To persist them after passing
+verification, a project can opt in through `.factory/overrides.toml`.
+
+```toml
+[features]
+sync_moves = true
+```
+
+Automatic maintenance requires committed moves in a single checkout. A linked
+worktree could still depend on the old path. Review pending moves before retiring
+old declarations. Tests, status, data dependencies and approvals remain unchanged.
+Verification runs on demand and at delivery checkpoints. No background watcher
+monitors arbitrary edits.
+
+### Review a project lesson
+
+A repeat across tickets can return one `improvement` suggestion with two failures
+and a comparable success. Follow [the lesson review](../plugins/factory/skills/improve/references/promote.md#project-lessons).
+A preview is read-only. Consent can save a project lesson to the existing intent log.
+Workflow lessons appear on later starts. Investigation lessons can break ranking
+ties in `improve --brief`. The lesson can be revoked. It cannot install a plugin,
+authorize a command or override the current request.
+
 ## When the check you expected is missing
 
 Run `sstack feature affected --file src/rates.py`. Follow `reasons` from the

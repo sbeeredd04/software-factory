@@ -135,6 +135,7 @@ def _behind(existing: str, entries: list[dict]) -> str:
 def append(
     ctx: Context, kind: str, text: str, source: str = "developer",
     supersedes: list[str] | None = None, pending: bool = False,
+    *, expected_entries: list[dict] | None = None, adaptation: dict | None = None,
 ) -> dict:
     """Validate and append one entry, and render INTENT.md, which sessions are told to read; return {id, version}. The
     log is opened in append mode only."""
@@ -148,12 +149,20 @@ def append(
         handle.seek(0)
         existing = handle.read()
         entries = _parse(existing, path)
+        if expected_entries is not None and entries != expected_entries:
+            raise FactoryError("stale_proposal", "Project intent changed. Review the current proposal again.")
         _check_new(entries, kind, text, source, olds)
+        if olds and not pending and expected_entries is None:
+            for old in current(entries)[0]:
+                if old["id"] in olds and "adaptation" in old:
+                    raise FactoryError("protected_adaptation", f"Withdraw this lesson with sstack improve --revoke {old['id']}.")
         entry: dict[str, Any] = {
             "id": _next_id(entries), "at": now(), "type": kind, "text": text,
             "source": source, "supersedes": olds,
             "status": "pending" if pending else "active",
         }
+        if adaptation is not None:
+            entry["adaptation"] = adaptation
         handle.write(_behind(existing, [entry]))
         handle.flush()
         atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one

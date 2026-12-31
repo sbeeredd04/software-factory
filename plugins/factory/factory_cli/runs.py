@@ -498,6 +498,8 @@ def verdict(ctx: Context, ticket: str, session: str, outcome: str, evidence_file
             raise FactoryError("illegal_transition", f"run '{ticket}' is in {record['phase']}, not verify")
         detail = {"verdict": outcome, "evidence": _read_evidence(evidence_file), "from": "verify",
                   "binding": _bound(ctx, record, outcome)}
+        if rules is not None and inputs is not None:
+            detail["kernel_checks"] = True
         if outcome == "pass":
             plan_approval.check_protected(ctx, record)
             if rules is None:  # A manual verdict has no kernel witness for a proven check.

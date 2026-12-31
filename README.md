@@ -187,6 +187,10 @@ on fresh work, a handoff and an unaffected case. With measurements in hand, run
 to reject a proposal that trades a working capability for another. Historical counts
 alone cannot expose that substitution. Even a successful trial leaves adoption to the developer.
 
+After review, [save a project lesson](plugins/factory/skills/improve/references/promote.md#project-lessons)
+for later starts or for the next investigation of that check. To see which behavior a change
+could break, [trace a line through the feature map](docs/DEVELOPER.md#trace-a-change-to-a-behavior).
+
 ## What we measured
 
 | Question | Result |

@@ -238,12 +238,18 @@ def _steps(current: str, target: str) -> list[str]:
     return list(forward[: forward.index(target) + 1])
 
 
-def _principles(ctx: Context) -> int:
+def _guidance(ctx: Context) -> dict:
     try:
         active, _pending = intent.current(intent.read_entries(ctx))
     except FactoryError:
-        return 0
-    return sum(1 for entry in active if entry.get("type") == "principle")
+        active = []
+    result = {"principles": sum(1 for entry in active if entry.get("type") == "principle")}
+    if any("adaptation" in entry for entry in active):
+        from factory_cli import improvement_proposal
+
+        if advice := improvement_proposal.lessons(active, "workflow"):
+            result["workflow_advice"] = advice[-3:]
+    return result
 
 
 def begin(
@@ -338,7 +344,7 @@ def _open(
         "tier": record.get("tier", "low"),
         "approval_required": approval,
         "unattended": project.unattended(ctx),
-        "principles": _principles(ctx),
+        **_guidance(ctx),
         "created_ticket": created_ticket,
         "created_run": created_run,
         "healthy": True,

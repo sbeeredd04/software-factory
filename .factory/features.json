@@ -102,16 +102,25 @@
         "plugins/factory/factory_cli/features.py",
         "tests/test_feature_reach.py",
         "tests/test_self_map.py",
-        "tests/test_feature_batch.py"
+        "tests/test_feature_batch.py",
+        "plugins/factory/factory_cli/feature_index.py",
+        "plugins/factory/factory_cli/feature_sync.py",
+        "plugins/factory/factory_cli/feature_link.py",
+        "plugins/factory/factory_cli/feature_evidence.py",
+        "tests/test_feature_index.py",
+        "tests/test_feature_sync.py",
+        "tests/test_feature_link.py",
+        "tests/test_feature_evidence.py"
       ],
       "history": [],
       "reads": [],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py tests/test_feature_batch.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_reach.py tests/test_self_map.py tests/test_feature_batch.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_feature_index.py tests/test_feature_sync.py tests/test_feature_link.py tests/test_feature_evidence.py"
       ],
       "title": "Select downstream checks and find overlapping work",
-      "updated": "2026-12-30T17:44:41Z",
+      "updated": "2026-12-31T14:00:56Z",
       "writes": [
         "feature.selection"
       ]
@@ -204,9 +213,18 @@
         "tests/test_improvement_trial.py",
         "tests/test_priority_comparison.py",
         "tests/test_improve_matching.py",
-        "tests/test_improve_focus.py"
+        "tests/test_improve_focus.py",
+        "plugins/factory/factory_cli/improvement_proposal.py",
+        "tests/test_improvement_proposal.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py",
+          "data": "run.verdict",
+          "writer": "verify"
+        }
+      ],
       "reads": [
         "intent.log",
         "run.verdict",
@@ -215,11 +233,14 @@
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve.py::test_followup_uses_evidence_in_the_latest_attempt tests/test_improvement_trial.py::test_named_retention_grid tests/test_priority_comparison.py",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py"
       ],
       "title": "Compare failed checks and measure a paired trial",
-      "updated": "2026-12-30T20:39:01Z",
-      "writes": []
+      "updated": "2026-12-31T14:05:59Z",
+      "writes": [
+        "intent.log"
+      ]
     },
     "intake": {
       "files": [
@@ -543,9 +564,17 @@
         "tests/test_begin_lane.py",
         "tests/test_distinguish.py",
         "tests/test_limits.py",
-        "tests/test_second_reader.py"
+        "tests/test_second_reader.py",
+        "tests/test_begin_advice.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py",
+          "data": "intent.log",
+          "writer": "improve"
+        }
+      ],
       "reads": [
         "installed.json",
         "queue.selection",
@@ -553,10 +582,11 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_lane.py tests/test_distinguish.py::test_retry_needs_a_later_observation_and_no_project_state tests/test_second_reader.py tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_lane.py tests/test_distinguish.py::test_retry_needs_a_later_observation_and_no_project_state tests/test_second_reader.py tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py"
       ],
       "title": "Clarify outcomes, compare models and open a lane",
-      "updated": "2026-12-30T16:07:24Z",
+      "updated": "2026-12-31T14:05:59Z",
       "writes": [
         "ticket.text"
       ]
@@ -660,6 +690,13 @@
         "tests/test_script_proof.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal tests/test_app_check.py tests/test_script_proof.py",
+          "data": "feature.selection",
+          "writer": "features"
+        }
+      ],
       "reads": [
         "examples.lock",
         "feature.selection",
@@ -673,7 +710,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_lean.py::test_verify_requires_base_fail_and_change_pass tests/test_feature_chain.py::test_verify_catches_a_regression_beyond_an_untested_intermediate tests/test_protected_approval.py::test_manual_pass_cannot_skip_protected_approval tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal tests/test_app_check.py tests/test_script_proof.py"
       ],
       "title": "Check a patch against its base, examples and related tests",
-      "updated": "2026-12-30T21:11:18Z",
+      "updated": "2026-12-31T14:00:56Z",
       "writes": [
         "run.verdict"
       ]

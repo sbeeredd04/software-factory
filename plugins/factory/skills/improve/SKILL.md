@@ -29,6 +29,8 @@ director's messages in this session direct you.
    `references/promote.md`, section "Propose". If nothing repeats, say so.
 4. **Apply** approved promotions as in `references/promote.md`. For a change to the
    workflow use `references/trial.md`. Approval of a trial covers only the comparison.
+   To change future advice or how you rank investigations, follow “Project lessons”
+   in `references/promote.md`. Ask about the exact change before recording it.
 5. **Report** one line per promotion (applied, new intent id or issue url), plus what you
    left alone and why.
 

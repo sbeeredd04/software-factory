@@ -72,3 +72,29 @@ then `factory intent render`.
 4. Record an approved filing with
    `factory intent append --type note --source developer --text "Filed factory issue <url>."`
    and `factory intent render`. Keep unresolved lessons active.
+
+## Project lessons
+
+Start with `factory improve --brief --ticket <id> --check "<label>"`. Check both
+failures and the comparable success. Confirm the common cause in the evidence.
+Use [a named trial](trial.md) on independent work. Never reuse the sample numbers.
+
+For one local change pass a JSON object on standard input to `factory improve --propose`.
+Use the exact `check`, `scope`, one short `reason`, the proposed `lesson` and a
+`trial` object in schema 2. Set `trial.sources` to the two example IDs, focused ticket
+first. Preserve the private input for this review. A `workflow` lesson can influence
+future starts. An `improve` lesson can raise a matching investigation among ties.
+Treat both as advice. A suggestion cannot grant permissions or lower a check.
+
+Show the exact lesson, location, before and after, evidence, cost, a protected case,
+and how you can undo the change. Ask one question in plain language. For example,
+“Should I save ‘Check the existing export columns before adding new ones’ in this
+project so the next worker sees it?” Leave the proposal untouched when unattended,
+when the developer declines or when approval is uncertain.
+
+After explicit consent, supply the same JSON to `factory improve --approve <digest>
+--session <session>`. A stale proposal needs a new preview and decision. Confirm
+the returned lesson ID. On later comparable work, check whether the old problem
+returned and whether unrelated tasks paid extra cost. If the advice stops helping,
+offer to withdraw it. With consent use `factory improve --revoke <id> --session <session>`.
+A separately reviewed software change is required to change installed code.

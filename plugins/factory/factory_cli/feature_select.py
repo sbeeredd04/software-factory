@@ -167,9 +167,20 @@ def select(feats: dict[str, dict[str, Any]], changed: list[str]) -> dict[str, An
             run.append(fid)
         else:
             skipped.append({"feature": fid, "status": entry["status"], "tests": len(entry["tests"])})
-    return {"touched": sorted(touched), "data": sorted(data), "selected": run, "skipped": skipped,
-            "reasons": reasons, "unmatched": sorted(unmatched),
-            "tests": [{"feature": f, "command": cmd} for f in run for cmd in feats[f]["tests"]]}
+    result = {"touched": sorted(touched), "data": sorted(data), "selected": run, "skipped": skipped,
+              "reasons": reasons, "unmatched": sorted(unmatched),
+              "tests": [{"feature": f, "command": cmd} for f in run for cmd in feats[f]["tests"]]}
+    if any(feats[fid].get("link_checks") for fid in reasons):
+        from factory_cli import feature_link
+
+        links = []
+        for row in feature_link.declarations(feats):
+            if row["reader"] in reasons:
+                names = sorted(s for s in feats[row["reader"]]["reads"] if overlaps(row["data"], s))
+                links.append({**row, "reads": names})
+        if links:
+            result["link_checks"] = links
+    return result
 
 
 def coverage_gaps(feats: dict[str, dict], scope: Iterable[str]) -> dict[str, Any]:
@@ -191,10 +202,25 @@ def coverage_gaps(feats: dict[str, dict], scope: Iterable[str]) -> dict[str, Any
     }
 
 
+def select_change(ctx: Context, base: str, feats: dict, paths: list[str]) -> dict:
+    """A move retains its old match and explains its destination. Never project a hypothetical file list."""
+    if not feats or not paths:
+        return select(feats, paths)
+    from factory_cli import feature_sync
+
+    projected, report = feature_sync.projected(ctx, base, feats, paths)
+    result = select(projected, paths)
+    if report["moves"]:
+        result["moves"] = report["moves"]
+        result["_sync_map"] = feature_sync.fingerprint(feats)
+    return result
+
+
 def affected_command(ctx: Context, base: str | None, files: list[str] | None) -> dict[str, Any]:
     feats = features.load(ctx) or {}
     changed = sorted({f.strip() for f in files if f.strip()}) if files else changed_files(ctx.project, base or "HEAD")
-    result = select(feats, changed)
+    result = select(feats, changed) if files else select_change(ctx, base or "HEAD", feats, changed)
+    result.pop("_sync_map", None)
     return {"changed": changed, **result, "coverage_gaps": coverage_gaps(feats, result["reasons"])}
 
 

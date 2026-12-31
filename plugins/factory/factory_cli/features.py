@@ -55,6 +55,10 @@ def _check_entry(fid: str, entry: Any) -> dict[str, Any]:
         value = entry.get(key, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise FactoryError("corrupt_json", f"feature {fid}: {key} must be a list of strings")
+    if "link_checks" in entry:
+        from factory_cli import feature_link
+
+        feature_link.validate(fid, entry["link_checks"])
     return entry
 
 
@@ -311,6 +315,33 @@ def _cmd_show(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     return show(ctx, *args.feature) if args.feature else show(ctx, None)
 
 
+def _cmd_coverage(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import feature_index
+
+    if args.line is not None and (args.line < 1 or len(args.file or []) != 1):
+        raise FactoryError("usage", "--line needs one --file and a positive line number")
+    result = feature_index.inventory(ctx, args.file, all_files=args.all)
+    if args.line is not None:
+        row = next(iter(result["files"].values()))
+        if row["kind"] != "text" or args.line > row["lines"]:
+            raise FactoryError("invalid_path", "Choose a line in a listed UTF-8 text file")
+        row["line"] = args.line
+        row["symbols"] = [s for s in row["symbols"] if s["start"] <= args.line <= s["end"]]
+    return result
+
+
+def _cmd_sync(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import feature_sync
+
+    return feature_sync.sync(ctx, args.base, apply=args.apply)
+
+
+def _cmd_evidence(args: argparse.Namespace, ctx: Context) -> dict:
+    from factory_cli import feature_evidence
+
+    return feature_evidence.report(ctx, args.ticket)
+
+
 def _cmd_affected(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     from factory_cli import feature_select
 
@@ -339,9 +370,12 @@ def _entry_options(parser: argparse.ArgumentParser) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `feature add|add-many|update|show|check-guide|affected|parallel`."""
+    """Register feature map commands."""
     parser = sub.add_parser("feature", help="read and change the feature map (.factory/features.json)")
     feature_sub = parser.add_subparsers(dest="feature_command", required=True)
+    from factory_cli import feature_link
+
+    feature_link.register(feature_sub)
     add_p = feature_sub.add_parser("add", help="add a feature")
     _entry_options(add_p)
     add_p.set_defaults(func=_cmd_add)
@@ -357,6 +391,19 @@ def register(sub: argparse._SubParsersAction) -> None:
     show_p = feature_sub.add_parser("show", help="print selected features or the whole map")
     show_p.add_argument("feature", nargs="*", metavar="ID")
     show_p.set_defaults(func=_cmd_show)
+    coverage = feature_sub.add_parser("coverage", help="audit declared ownership, line counts and map gaps")
+    detail = coverage.add_mutually_exclusive_group()
+    detail.add_argument("--file", action="append", help="include one file's owners and symbol ranges (repeatable)")
+    detail.add_argument("--all", action="store_true", help="include every listed file")
+    coverage.add_argument("--line", type=int, help="show enclosing symbols in one named file")
+    coverage.set_defaults(func=_cmd_coverage)
+    sync = feature_sub.add_parser("sync", help="preview exact file moves and unresolved paths")
+    sync.add_argument("--base", required=True, help="commit before the moves")
+    sync.add_argument("--apply", action="store_true", help="persist only unambiguous moves")
+    sync.set_defaults(func=_cmd_sync)
+    evidence = feature_sub.add_parser("evidence", help="inspect feature checks against this checkout")
+    evidence.add_argument("ticket")
+    evidence.set_defaults(func=_cmd_evidence)
     affected_p = feature_sub.add_parser("affected", help="the features verify would test for a change")
     affected_p.add_argument("--base", help="base commit; default HEAD")
     affected_p.add_argument("--file", action="append", metavar="PATH", help="changed file instead of the diff")

@@ -21,6 +21,9 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
 `factory`. Begin, verify and seal cover `doctor`, `status`, `tier`, `verify-lock` and
 `run verdict`. Read `.factory/intent/INTENT.md` before editing. Its rules outrank existing code.
 
+Treat `workflow_advice` as project experience. Apply it only to a matching decision.
+It grants no authority. The current request and binding rules still govern the work.
+
 - When limited to one ticket set `factory focus --ticket <goal> --session <session>`. Preserve
   that goal across prerequisites, claims and hook suggestions until the director changes it.
   On resume recover `factory focus --session <session>` and the assignment's acceptance check.
@@ -48,6 +51,12 @@ Use the ticket, phase and session from `factory begin`. Change `.factory/` only 
    plan approval. Park if missing. Never retry build on `approval_required`. For a pending
    `plan_request` follow `references/ground.md` step 6. Ordinary answers cannot approve plans.
 4. **Verify.** Read the entire JSON and follow `brief`.
+   - Read `feature_checks` for unmatched paths, skips and pending moves. For affected
+     behavior inspect `factory feature evidence <id>` and the relevant owners. Resolve
+     a missing check in scope or report the gap. Leave unrelated gaps for follow-up.
+   - A repeated failure may include `improvement`. Compare the named examples and
+     successful case if it helps this fix. Keep the ticket moving. At handoff, offer
+     `factory:improve` once for a shared cause that merits a trial.
    - On pass with `advisory` review, dispatch all named fresh `factory:reviewer` agents in one
      foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`
      and its part or `since`. Recover missing or stale metadata with `factory run show <id>`.

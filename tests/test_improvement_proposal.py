@@ -1,0 +1,212 @@
+"""Only a reviewed, scoped proposal can change the project's active advice."""
+
+import argparse
+import json
+
+import pytest
+
+from conftest import PLUGIN, git
+from factory_cli import improve, improvement_proposal as proposal, intent, runs
+from factory_cli.common import Context, FactoryError
+from test_improve import _verdict, alias, snapshot
+
+
+@pytest.fixture
+def body():
+    trial = json.loads((PLUGIN / "skills/improve/references/named.json").read_text())
+    trial["sources"] = ["first", "second"]
+    return {"check": "test", "scope": "workflow", "reason": "Two exports lost existing columns.",
+            "lesson": "Compare the old export before adding columns.", "trial": trial}
+
+
+@pytest.fixture
+def history(monkeypatch, project):
+    records = [{"ticket": ticket, "history": [_verdict(verdict, ("test", verdict))]}
+               for ticket, verdict in (("first", "fail"), ("second", "fail"), ("baseline", "pass"))]
+    monkeypatch.setattr(runs, "list_runs", lambda _: records)
+    return Context(project, PLUGIN), records
+
+
+def call(monkeypatch, ctx, data, *, approve=None, revoke=None, session=None):
+    monkeypatch.setattr(proposal, "given", lambda: data if isinstance(data, str) else json.dumps(data))
+    args = argparse.Namespace(propose=approve is None and revoke is None, approve=approve, revoke=revoke, session=session)
+    return proposal.command(args, ctx)
+
+
+def test_real_preview_approval_retry_and_rollback(cli, project, tmp_path, body):
+    def ok(*args):
+        code, data, _ = cli(project, *args)
+        assert code == 0, data
+
+    ok("setup")
+    ok("setup", "--commit")
+    for ticket, verdict in (("first", "fail"), ("second", "fail"), ("baseline", "pass")):
+        path = tmp_path / "results.json"
+        path.write_text(json.dumps(_verdict(verdict, ("test", verdict))["detail"]["evidence"]))
+        ok("run", "create", ticket, "--branch", "feat/" + ticket, "--base-sha", git(project, "rev-parse", "HEAD"))
+        ok("run", "claim", ticket, "--session", "writer")
+        for phase in ("plan", "build", "verify"):
+            ok("run", "advance", ticket, phase, "--session", "writer")
+        ok("run", "verdict", ticket, "--session", "writer", "--verdict", verdict, "--evidence-file", str(path))
+        ok("run", "release", ticket, "--session", "writer")
+    before = snapshot(project)
+    code, preview, raw = alias(project, "improve", "--propose", stdin=json.dumps(body))
+    assert code == 0 and preview["read_only"] and "private" not in raw and str(project) not in raw
+    assert preview["change"] == {"source": "developer", "type": "lesson", "text": "[workflow/test] " + body["lesson"]}
+    assert preview["trial"]["decision"] == "review" and preview["trial"]["gain"] == 75
+    assert preview["evidence"]["comparison"] == "baseline" and preview["reason"] == body["reason"]
+    assert preview["rollback"] == "sstack improve --revoke I1" and before == snapshot(project)
+    approval = ("improve", "--approve", preview["digest"])
+    ctx = Context(project, PLUGIN)
+    for changed in (True, False):
+        code, result, _ = alias(project, *approval, stdin=json.dumps(body, sort_keys=True))
+        assert code == 0 and result["changed"] is changed and result["id"] == "I1"
+        assert proposal.active(ctx, "workflow") == [{"id": "I1", "check": "test", "lesson": body["lesson"]}]
+        assert not proposal.active(ctx, "improve")
+    assert intent.version(ctx) == 1 and "private" not in intent.log_path(ctx).read_text()
+    code, begin, _ = alias(project, "begin", "third", "--session", "writer", "--ask", "Adjust the export", "--lane", "fast")
+    assert code == 0 and begin["workflow_advice"] == proposal.active(ctx, "workflow"), begin
+    assert alias(project, *preview["rollback"].split()[1:])[1]["revoked"] == "I1"
+    assert not proposal.active(ctx, "workflow")
+    assert alias(project, *approval, stdin=json.dumps(body))[1]["error"]["code"] == "stale_proposal"
+    assert intent.version(ctx) == 2
+
+
+def test_improve_scope_can_promote_a_lower_ranked_eligible_check(monkeypatch, body, history):
+    ctx, records = history
+    for row in records:
+        verdict = row["history"][0]["detail"]["verdict"]
+        row["history"] = [_verdict(verdict, *((name, verdict) for name in ("a", "b", "c", "test")))]
+    body["scope"] = "improve"
+    assert "test" not in [item["check"] for item in improve.report(ctx, brief=True)["recommendations"]]
+    first = call(monkeypatch, ctx, body)
+    records.reverse()
+    assert first == call(monkeypatch, ctx, body)
+    call(monkeypatch, ctx, body, approve=first["digest"])
+    assert proposal.active(ctx, "improve") == [{"id": "I1", "check": "test", "lesson": body["lesson"]}]
+    assert not proposal.active(ctx, "workflow")
+    lead = improve.report(ctx, brief=True)["recommendations"][0]
+    assert lead["check"] == "test" and lead["advice"] == proposal.active(ctx, "improve")[0]
+    assert "advice" not in improve.report(ctx, brief=True)["recommendations"][1]
+    with pytest.raises(FactoryError, match="already active"):
+        call(monkeypatch, ctx, body)
+    call(monkeypatch, ctx, None, revoke="I1")
+    assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "a"
+
+
+def test_changed_inputs_evidence_or_intent_need_new_review(monkeypatch, body, history):
+    ctx, records = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    with pytest.raises(FactoryError, match="proposal, evidence or project changed"):
+        call(monkeypatch, Context(ctx.project.parent / "other", PLUGIN), body, approve=digest)
+    for changed in ({"reason": "Another reason."}, {"scope": "improve"}, {"lesson": "Other advice."},
+                    {"trial": {**body["trial"], "minimum_gain": 61}}):
+        with pytest.raises(FactoryError, match="proposal, evidence or project changed"):
+            call(monkeypatch, ctx, {**body, **changed}, approve=digest)
+    for row in records:
+        row["history"][0]["detail"]["evidence"][0]["command"] = "changed"
+    with pytest.raises(FactoryError, match="proposal, evidence or project changed"):
+        call(monkeypatch, ctx, body, approve=digest)
+    assert not ctx.state.exists()
+    digest = call(monkeypatch, ctx, body)["digest"]
+    intent.append(ctx, "preference", "Preserve the old format.")
+    with pytest.raises(FactoryError, match="proposal, evidence or project changed"):
+        call(monkeypatch, ctx, body, approve=digest)
+    with pytest.raises(FactoryError, match="intent changed"):
+        intent.append(ctx, "lesson", "Stale writer", expected_entries=[])
+    assert intent.version(ctx) == 1
+
+
+def test_bogus_or_tampered_lessons_do_not_activate(monkeypatch, body, history):
+    ctx, _ = history
+    text = call(monkeypatch, ctx, body)["change"]["text"]
+    intent.append(ctx, "lesson", text)
+    assert not proposal.active(ctx, "workflow")
+    with pytest.raises(FactoryError, match="active improvement"):
+        call(monkeypatch, ctx, None, revoke="I1")
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    entries = intent.read_entries(ctx)
+    entries[-1]["text"] += " Edited."
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    assert not proposal.active(ctx, "workflow")
+
+
+def test_trial_must_preserve_outcomes_and_hold_out_comparison(monkeypatch, body, history):
+    ctx, records = history
+    trial = body["trial"]
+    case = trial["cases"][0]
+    for invalid in ({"sources": ["first", "bogus"]}, {"minimum_gain": 1000},
+                    {"cases": [{**case, "id": "baseline"}, *trial["cases"][1:]]},
+                    {"cases": [{**case, "after": {**case["after"], "completed": ["new-rule"]}}, *trial["cases"][1:]]}):
+        with pytest.raises(FactoryError) as err:
+            call(monkeypatch, ctx, {**body, "trial": {**trial, **invalid}})
+        assert err.value.code == "invalid_proposal"
+    records.pop()
+    with pytest.raises(FactoryError, match="comparable pass"):
+        call(monkeypatch, ctx, body)
+    assert not ctx.state.exists()
+
+
+def test_unattended_can_preview_only(cli, monkeypatch, body, history):
+    ctx, _ = history
+    assert cli(ctx.project, "autopilot", "mark", env={"CLAUDE_CODE_SESSION_ID": "bot"})[0] == 0
+    preview = call(monkeypatch, ctx, body, session="bot")
+    before = snapshot(ctx.project)
+    for mode in ({"approve": preview["digest"]}, {"revoke": "I1"}):
+        with pytest.raises(FactoryError, match="attended session"):
+            call(monkeypatch, ctx, body, session="bot", **mode)
+    for env, session in (({"CLAUDE_CODE_SESSION_ID": "bot"}, "other"), ({"FACTORY_UNATTENDED": "1"}, "other"), ({}, "bot")):
+        for mode in (("--approve", preview["digest"]), ("--revoke", "I1")):
+            code, data, _ = cli(ctx.project, "improve", *mode, "--session", session, env=env, stdin=json.dumps(body))
+            assert code == 1 and data["error"]["code"] == "attended_only"
+    assert before == snapshot(ctx.project)
+
+
+def test_ordinary_intent_cannot_revoke_an_approval(cli, monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    change = ("intent", "append", "--type", "note", "--supersedes", "I1", "--text", "Retire this")
+    for env in ({}, {"FACTORY_UNATTENDED": "1"}):
+        code, data, _ = cli(ctx.project, *change, env=env)
+        assert code == 1 and data["error"]["code"] == "protected_adaptation"
+    assert cli(ctx.project, *change, "--pending")[0] == 0
+    assert proposal.active(ctx, "workflow")[0]["id"] == "I1"
+    assert cli(ctx.project, "improve", "--revoke", "I1")[1]["revoked"] == "I1"
+    assert not proposal.active(ctx, "workflow")
+
+
+def test_host_mark_alone_guards_approval_and_revocation(cli, project):
+    assert cli(project, "autopilot", "mark", env={"CLAUDE_CODE_SESSION_ID": "bot"})[0] == 0
+
+    def guarded(command, host="bot"):
+        event = {"tool_name": "Bash", "session_id": host, "tool_input": {"command": command}}
+        code, data, _ = cli(project, "guard", stdin=json.dumps(event))
+        assert code == 0
+        return data and data["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+    assert guarded("factory improve --approve DIGEST --session other")
+    assert guarded("sstack improve --revoke=I1")
+    assert guarded("python3 plugins/factory/bin/sstack --project . improve --approve=DIGEST")
+    assert not guarded("printf '%s' improve --revoke")
+    assert not guarded("factory improve --propose")
+    assert not guarded("sstack improve --brief")
+    assert not guarded("factory improve --approve DIGEST", host="attended")
+
+
+@pytest.mark.parametrize("args", [("--a", "DIGEST"), ("--rev", "I1"),
+                                  ("--revoke", "I1", "--session", "bot", "--session", "other"),
+                                  ("--approve", "one", "--approve", "two")])
+def test_decision_flags_must_be_unambiguous(cli, project, args):
+    code, data, _ = cli(project, "improve", *args)
+    assert code == 2 and data["error"]["code"] == "usage"
+
+
+@pytest.mark.parametrize("bad", ["{}", "{", '{"scope":"improve","scope":"workflow"}', {"lesson": "one\ntwo"},
+                                 {"scope": "settings"}, {"patch": "change files"}, {"reason": " "}])
+def test_input_restricted_to_a_single_advisory_change(monkeypatch, history, body, bad):
+    ctx, _ = history
+    with pytest.raises(FactoryError):
+        call(monkeypatch, ctx, bad if isinstance(bad, str) else {**body, **bad})
+    assert not ctx.state.exists()

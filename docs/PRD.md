@@ -2,7 +2,7 @@
 
 **An adaptive operating system for autonomous software development**
 
-Local review · 30 December 2026 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
+Local review · 31 December 2026 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
 
 ## 1. What we are building
 
@@ -158,6 +158,8 @@ Status describes the local review build. A passing mechanism test says nothing a
 
 | Priority | Capability and theory | What exists | Next acceptance test |
 | --- | --- | --- | --- |
+| P0 | Product graph · graph theory and runtime verification | Live file and line inventory, exact move synchronization, reader tests assigned to declared links and patch-bound evidence | Follow a rename, ambiguous split, broken reader and repair across releases. Compare against independently identified consumers and count missed links, unnecessary checks and stale passes |
+| P0 | Project adaptation · feedback control and decision theory | Recurring check comparison, named trials, reviewed workflow lessons and reversible changes to investigation priority | Show fewer repeats after approval on unfamiliar work with no extra questions on unrelated work. Withdraw the lesson and check the next decision |
 | P0 | Objective preservation · control theory | [Exact commitments survive ordinary updates](paper/research/obligations/README.md). [Stage](paper/research/delivery/stage/README.md) checked partial delivery and actual calls across two clean handoffs | Interrupt after an effect but before commit. Recover from a receipt, handle missing evidence and repeated callbacks, and deliver all unaffected work |
 | P0 | Meaningful progress · feedback control | [Paired observations](paper/research/activity/shadow/README.md) separate watched content from timestamps. A missing dependency still hides a real change | Measure whether workers return to the approved outcome unaided while preserving useful investigations. Compare against independent assignment, job and ruling evidence |
 | P0 | Durable memory · distributed systems | Local record, export, revision comparison and [separate reporting of invalid briefs](paper/research/delivery/gallery/README.md) | Measure successful automatic recovery after interruption on a second machine. No private data leaves by default |
@@ -165,12 +167,18 @@ Status describes the local review build. A passing mechanism test says nothing a
 | P1 | Adaptive execution · decision theory | Existing fast, full and high-risk lanes. [Three identical first batches](paper/research/delivery/first_batch.json) appeared later for sstack | Measure time saved and safeguards retained across task sizes, including incorrect risk classifications |
 | P1 | Investigation · information theory | A smaller evidence index and distinguishing examples | Compare uncertainty removed per read with the full record, including missed alternatives |
 | P1 | Scheduling · operations research | Dependency selection and cycle witnesses | Optimize downstream accepted work under changing constraints. Cost ordering failed the current comparison |
-| P1 | Regression prevention · graph theory | Feature maps, affected checks and conflict detection | Find missing edges using actual consumers. Measure both missed readers and excess checks |
 | P1 | Loop termination · automata theory | Attempt limits and advisory repetition signals | Prove a shared budget decreases even across retries, resets and phase returns |
 | P1 | Invariants · program verification and temporal logic | Frozen examples, scoped verification and finite models | Check that a stale verification never authorizes a changed revision. State model bounds explicitly |
 | P2 | Developer adaptation · preference learning | Explicit corrections and project principles | Distinguish one-off choices from durable preferences, confirm scope and test revocation |
-| P2 | Workflow improvement · adaptive systems | Evidence collection, named-outcome trial comparisons and human review | Replicate a benefit on unfamiliar projects with rollback and subsequent monitoring |
 | P2 | Resource allocation · constrained optimization | Attempt and fuel budgets | Compare model, token, reviewer and time allocations per retained result under fixed limits |
+
+### Two immediate release questions
+
+**Which existing behavior could this change break?** Start at a changed line. Show its candidate owners, the data they write, downstream readers and the exact checks that ran. Keep unknown ownership and uncovered relationships visible. A live inventory should account for every in-scope file even when its role is unknown. Preserve reviewed catalog IDs and relationship assessments through import and subsequent edits. Before retiring any previous map, reconcile every entry against an independent reference and replay the protected behaviors. A matching count alone is insufficient.
+
+**What changed because the developer taught sstack something?** Start with a repeated failure and a successful comparison. Test one proposed correction on fresh work, a handoff and an unaffected task. Show the developer the change, expected benefit, cost, scope and undo action. Require explicit consent for that change. Check the next applicable decision, measure later outcomes and offer withdrawal if the lesson stops helping. A suggestion, an approval and a measured improvement are separate events.
+
+These two questions take priority over the effort allocation below for this iteration.
 
 ### What the next cycles should optimize
 
