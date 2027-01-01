@@ -25,6 +25,7 @@ after come first; candidates are taken one per file in turn, at most K, and the 
 from __future__ import annotations
 
 import contextlib
+import os
 import re
 import subprocess
 from collections.abc import Callable
@@ -227,9 +228,11 @@ def kill(runner: str, untouched: dict, broken: dict, counted: int | None) -> str
     return "killed" if before is not None and after is not None and after - before else "survived"
 
 
-def _apply(tree: Path, patch: str, reverse: bool = False) -> str | None:
+def _apply(tree: Path, patch: str, reverse: bool = False, *, private: bool = False) -> str | None:
     args = ["git", "-C", str(tree), "apply", "--whitespace=nowarn", *(["-R"] if reverse else []), "-"]
-    proc = subprocess.run(args, input=patch, capture_output=True, text=True, check=False)
+    # Git replaces the file. Do not expose a private checkout through the caller's default creation mode.
+    mask = 0o077 if private and os.name == "posix" else -1
+    proc = subprocess.run(args, input=patch, capture_output=True, text=True, check=False, umask=mask)
     return None if proc.returncode == 0 else (proc.stderr or proc.stdout).strip() or "git apply failed"
 
 
@@ -243,47 +246,54 @@ def no_window(_paths: list[str]) -> contextlib.AbstractContextManager:
 def _note(journal: tuple[Path, dict] | None, source: Path, path: str, planted: bytes) -> None:
     """Tell the journal what is planted at path: after a kill it is taken out again, and not kept as newer work."""
     if journal is not None:
-        fair_base.note(journal[0], path, planted, "100755" if source.stat().st_mode & 0o100 else "100644")
+        fair_base.note(journal[0], path, planted, access=source.lstat().st_mode)
 
 
 def _touched(tree: Path, patch: str) -> list[str] | str:
     """The files a patch writes (both sides of a rename), named from the project, or why git cannot apply it there: git passes
     over what a patch names outside the folder it runs in, and says nothing."""
-    proc = subprocess.run(["git", "-C", str(tree), "apply", "--numstat", "-z", "-"], input=patch.encode("utf-8"),
-                          capture_output=True, check=False)
-    if proc.returncode != 0:
-        return (proc.stderr or proc.stdout).decode("utf-8", "replace").strip() or "git apply failed"
-    fields = proc.stdout.decode("utf-8", "surrogateescape").split("\0")
+    # Git may list only the destination of a rename. Read the reverse inventory too, without writing it.
+    fields = []
+    directions = ([], ["-R"]) if "\nrename " in patch else ([],)
+    for flags in directions:
+        args = ["git", "-C", str(tree), "apply", "--numstat", "-z", *flags, "-"]
+        proc = subprocess.run(args, input=patch.encode("utf-8"), capture_output=True, check=False)
+        if proc.returncode != 0:
+            return (proc.stderr or proc.stdout).decode("utf-8", "replace").strip() or "git apply failed"
+        fields.extend(proc.stdout.decode("utf-8", "surrogateescape").removesuffix("\0").split("\0"))
     paths, index = [], 0
     while index < len(fields) and fields[index]:
-        head = fields[index].split("\t")
+        head = fields[index].split("\t", 2)
         if len(head) >= 3 and head[2]:
             paths.append(head[2])
             index += 1
         else:  # a rename: the numstat record is followed by the old and new paths
             paths += fields[index + 1:index + 3]
             index += 3
-    return sorted(set(from_project(tree, paths))) or (
+    names = sorted(set(from_project(tree, paths)))
+    if any(Path(name).is_absolute() or ".." in Path(name).parts for name in names):
+        return "it names a path outside the project"
+    return names or (
         "it names no file of the project; make it with git diff, which names files from the top of the repository")
 
 
 def run_patch(tree: Path, patch: str, command: str, timeout: int, env: dict[str, str],
               window: Window = no_window) -> dict:
-    """Run command with patch applied, then reverse it; an apply failure is an error result."""
+    """Run with the patch applied. A checkout has a journal to restore it. Only scratch needs a reverse patch."""
     touched = _touched(tree, patch)
     if isinstance(touched, str):
         return {"result": "error", "code": None, "detail": f"break patch does not apply: {touched}"}
     with window(touched) as journal:
-        problem = _apply(tree, patch)
+        problem = _apply(tree, patch, private=journal is not None)
         if problem:
             return {"result": "error", "code": None, "detail": f"break patch does not apply: {problem}"}
-        for path in touched:
-            if (tree / path).is_file():
-                _note(journal, tree / path, path, (tree / path).read_bytes())
+        if journal is not None:
+            fair_base.note_applied(journal[0], tree, touched)
         try:
             return run_shell(command, tree, timeout, env)
         finally:
-            _apply(tree, patch, reverse=True)
+            if journal is None:
+                _apply(tree, patch, reverse=True)
 
 
 def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[str, str],
@@ -299,7 +309,8 @@ def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[
         try:
             return run_shell(command, tree, timeout, env)
         finally:
-            path.write_bytes(original)
+            if journal is None:
+                path.write_bytes(original)
 
 
 def unproven(recipe: dict | None, commands: list[str]) -> list[str]:

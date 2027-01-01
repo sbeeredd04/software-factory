@@ -95,6 +95,79 @@ def test_zero_seconds_leaves_the_suite_out(cli, tmp_path: Path):
     assert suite(cli, project)[:2] == ("pass", "")
 
 
+@pytest.mark.parametrize(("command", "script"), [
+    ("python3 delivery.py", "delivery.py"),
+    ("python3 delivery.py pytest", "delivery.py"),
+    ("python3 pytest_delivery.py", "pytest_delivery.py"),
+    ("python3 -m pytest -q && python3 delivery.py", "delivery.py"),
+])
+def test_disabling_the_whole_suite_keeps_the_project_delivery_check(cli, project: Path, command: str, script: str):
+    """The new bulk price is right, but only the project's separate command checks the single-item price."""
+    pytest_command = "python3 -m pytest -q"
+    args = ["pytest"] if command.endswith(" pytest") else []
+    write(project, {
+        ".gitignore": "__pycache__/\n",
+        "price.py": PRICE.format(100),
+        "desk.py": "from price import price\n\ndef receipt(n):\n    return str(price(n))\n",
+        "tests/test_desk.py": "from desk import receipt\n\ndef test_empty():\n    assert receipt(0) == '0'\n",
+        script: f"import sys\nfrom desk import receipt\n\nassert sys.argv[1:] == {args!r}\n\nassert receipt(1) == '100'\n",
+    })
+    for args in (("setup",), ("config", "set-checks", "--test", pytest_command, "--test", command), ("setup", "--commit")):
+        code, data, _ = cli(project, *args)
+        assert code == 0, data
+    seconds(project, 0)
+    git(project, "commit", "-qam", "chore: leave the whole suite out")
+    code, data, _ = cli(project, "begin", "t1", "--session", "s", "--ask", "Discount pairs and keep single items at full price")
+    assert code == 0, data
+    write(project, {"price.py": PRICE.format(90), "tests/test_price.py": OWN.format(180)})
+    code, data, _ = cli(project, "verify", "t1", "--session", "s")
+    assert code == 0, data
+    checks = [(item["check"], item["command"], item["result"]) for item in data["evidence"]
+              if item["check"] in ("change-test", "test", "suite")]
+    assert (data["verdict"], data["phase"], checks) == ("fail", "build", [
+        ("change-test", f"{pytest_command} tests/test_price.py", "pass"),
+        ("test", command, "fail"),
+    ]), data["evidence"]
+    delivery = next(item for item in data["evidence"] if item["command"] == command)
+    assert "passes on the base, fails on the change" in delivery["detail"]
+
+
+@pytest.mark.parametrize(("published", "verdict"), [(200, "fail"), (150, "pass")])
+def test_a_receipt_checked_against_the_preview_must_also_match_the_export(cli, project: Path, published: int, verdict: str):
+    """The change test sees the preview. The first configured check then generates the actual receipt price."""
+    generate = "python3 -m unittest discover -s release_tests"
+    check = "python3 check.py pytest"
+    receipt = ("from pathlib import Path\nfrom runpy import run_path\n"
+               "export = Path('build/export')\n"
+               "price = int(export.read_text()) if export.exists() else run_path('fares.py')['preview']\n"
+               "assert price == {}\n")
+    write(project, {
+        ".gitignore": "__pycache__/\nbuild/\n",
+        "fares.py": "preview = 200\npublished = 200\n",
+        "tests/test_receipt.py": receipt.format(200),
+        "check.py": "from runpy import run_path\nrun_path('tests/test_receipt.py')\n",
+        "release_tests/test_export.py": (
+            "import unittest\nfrom pathlib import Path\nfrom runpy import run_path\n"
+            "class Export(unittest.TestCase):\n"
+            "    def test_export(self):\n"
+            "        rate = run_path('fares.py')['published']\n"
+            "        Path('build').mkdir(exist_ok=True)\n"
+            "        Path('build/export').write_text(str(rate))\n"
+            "        self.assertGreater(rate, 0)\n"),
+    })
+    for args in (("setup",), ("config", "set-checks", "--test", generate, "--test", check), ("setup", "--commit"),
+                 ("begin", "t1", "--session", "s", "--ask", "Lower preview and exported fare to 150")):
+        code, data, _ = cli(project, *args)
+        assert code == 0, data
+    write(project, {"fares.py": f"preview = 150\npublished = {published}\n", "tests/test_receipt.py": receipt.format(150)})
+    assert not (project / "build/export").exists()
+    code, data, _ = cli(project, "verify", "t1", "--session", "s")
+    assert code == 0, data
+    assert data["verdict"] == verdict, data["evidence"]
+    checks = [(e["command"], e["result"]) for e in data["evidence"] if e["check"] == "test"]
+    assert checks == [(generate, "pass"), (check, verdict)]
+
+
 def test_two_lanes_that_break_each_other_do_not_both_land(cli, project: Path):
     """One lane renames a function and every caller; another, cut before, adds a caller. Each is green alone and git merges them."""
     write(project, {"price.py": "def total(n):\n    return n\n", "conftest.py": "", ".gitignore": "__pycache__/\n.pytest_cache/\n"})
@@ -111,3 +184,32 @@ def test_two_lanes_that_break_each_other_do_not_both_land(cli, project: Path):
     code, data = land(cli, two, "t2")
     assert (code, data["landed"]) == (0, False), data
     assert record(project, "t2")["phase"] != "done" and settled(project)
+
+
+def test_a_skipped_retry_cannot_turn_a_failure_into_a_pass(tmp_path):
+    from factory_cli import quick_suite
+    from factory_cli.common import Context
+
+    script = """from pathlib import Path
+import unittest
+
+
+class Retry(unittest.TestCase):
+    def test_retry(self):
+        if Path('first').exists():
+            self.skipTest("fixture unavailable")
+        Path('first').touch()
+        self.fail()
+"""
+    (tmp_path / "test_retry.py").write_text(script)
+    ctx = Context(project=tmp_path, plugin_root=tmp_path)
+    command = "python3 -m unittest -q"
+    runs = {}
+
+    def judge(cmd):
+        assert runs[cmd]["code"] == 1
+        return {"command": cmd, "result": "fail", "detail": "fails on change"}
+
+    [row] = quick_suite.evidence(ctx, runs, judge, {"test": [command]})
+    assert row["result"] == "fail" and "1 skipped" in row["detail"], row
+    assert "fails on change" in row["detail"]

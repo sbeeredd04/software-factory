@@ -18,6 +18,8 @@ from __future__ import annotations
 import argparse
 import re
 import shlex
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from factory_cli import assume, intent, project, runs, tickets
 from factory_cli.common import Context, FactoryError
@@ -25,9 +27,8 @@ from factory_cli.common import Context, FactoryError
 RETIRED = "retired"
 OVERRULED = "finding_retired"
 SHOWN = 5  # rulings the brief names
-RULINGS = ("principle", "decision", "preference")
 _FINDING = re.compile(r"finding (\d+)\Z")  # as findings.evidence names it
-_CHECK = re.compile(r"(?:^regress |/tickets/)([^/]+)/(examples/.+)$")  # a frozen example as verify names it
+_CHECK = re.compile(r"(?:^regress |/tickets/)([^/]+)/(examples/.+)\Z", re.DOTALL)  # a frozen example as verify names it
 
 
 def _events(record: dict | None) -> list[dict]:
@@ -49,6 +50,86 @@ def retired(ctx: Context, owner: str) -> dict[str, str]:
     """{example: why} for the frozen examples of a ticket that no longer count. A retirement the director struck is none."""
     return {event["example"]: f"retired: {event['entry']} holds instead" for event in _events(runs.load(ctx, owner))
             if _taken_back(ctx, owner, event) is None}
+
+
+def handoff(ticket: str, records: list[dict], view: dict) -> list[dict]:
+    """Retirements live on the earlier owner. A strike lives on the run that set the file aside."""
+    record = next((r for r in records if r.get("ticket") == ticket), None)
+    if record is None:
+        return []
+    struck = assume.struck(record)
+    active = {e.get("id"): e.get("text") for e in view.get("active", ()) if e.get("type") in intent.RULINGS}
+    files = {}
+    for owner in records:
+        name = owner.get("ticket")
+        for item in owner.get("history") or ():
+            if item.get("event") != RETIRED:
+                continue
+            event = item.get("detail")
+            if not isinstance(event, dict) or event.get("by") != ticket:
+                continue
+            path = event.get("example")
+            if (not isinstance(name, str) or not tickets._valid_id(name)
+                    or not isinstance(path, str) or not path.startswith("examples/") or not path.isprintable()
+                    or any(part in ("", ".", "..") for part in path.split("/"))
+                    or not all(isinstance(event.get(k), str) for k in ("entry", "text"))):
+                continue
+            if _line(name, event) in struck:
+                continue
+            row = {"ticket": name, "example": path}
+            if active.get(event["entry"]) == event["text"]:
+                row["entry"] = event["entry"]
+            files[name, path] = row
+    return list(files.values())
+
+
+def _example(ticket: str, item: dict) -> tuple[str, str] | None:
+    """Recognize only kernel labels for this ticket and its regressions."""
+    label = item.get("check") if isinstance(item, dict) else None
+    found = _CHECK.search(label) if isinstance(label, str) else None
+    if found:
+        owner, example = found.groups()
+        if label in (f".factory/tickets/{ticket}/{example}", f"regress {owner}/{example}") and tickets._valid_id(owner):
+            return owner, example
+    return None
+
+
+@contextmanager
+def current_failures(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> Iterator[None]:
+    """Keep retirements stable from the final check of failed examples through the attempt charge."""
+    failed = [(item, key) for item in evidence if item["result"] == "fail" and (key := _example(ticket, item))]
+    if not failed:
+        yield
+        return
+    with intent.rule_lock(ctx, shared=True):
+        gone = {owner: retired(ctx, owner) for owner in {key[0] for _, key in failed}}
+        for item, (owner, example) in failed:
+            if reason := gone[owner].get(example):
+                item.update(result="skipped", detail=f"{reason}. This check failed during verification and no longer counts.")
+        if not any(item["result"] == "fail" for item in evidence):
+            raise FactoryError("examples_changed", "All failing examples were retired during verification. No attempt was spent. "
+                               f"Run factory verify {ticket} --session {shlex.quote(session)} again.")
+        yield
+
+
+def examples_changed(ctx: Context, ticket: str) -> bool:
+    """A retirement leaves the lock intact. Compare only examples named by the last kernel pass, including regressions."""
+    history = (runs.load(ctx, ticket) or {}).get("history") or []
+    last = runs._last_pass(history)
+    detail = history[last]["detail"] if last >= 0 else {}
+    if detail.get("kernel_checks") is not True:
+        return False
+    by_owner: dict[str, dict[str, str]] = {}
+    for item in detail.get("evidence") or []:
+        if not (key := _example(ticket, item)):
+            continue
+        owner, example = key
+        if owner not in by_owner:
+            by_owner[owner] = retired(ctx, owner)
+        was_retired = item.get("result") == "skipped" and str(item.get("detail")).startswith("retired: ")
+        if was_retired != (example in by_owner[owner]):
+            return True
+    return False
 
 
 def _finding_line(event: dict) -> str:
@@ -98,7 +179,7 @@ def _since(ctx: Context, began: str) -> list[dict]:
     """The rulings in force made since then: the rule of a line struck since, on whichever run and however long the rule has been
     on record, then the later entries, the latest first."""
     struck = {rule for run in runs.list_runs(ctx) for rule in assume.struck(run, began).values()}
-    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in RULINGS]
+    rulings = [entry for entry in intent.current(intent.read_entries(ctx))[0] if entry.get("type") in intent.RULINGS]
     return ([entry for entry in rulings if entry.get("text") in struck]
             + [entry for entry in rulings if entry.get("text") not in struck and entry.get("at", "") >= began][::-1])
 
@@ -157,6 +238,11 @@ def hint(ctx: Context, ticket: str, session: str, evidence: list[dict]) -> str:
 def retire(ctx: Context, ticket: str, example: str, entry: str, session: str) -> dict:
     if project.unattended(ctx):
         raise FactoryError("attended_only", "a frozen example is retired in the director's own session, not in an unattended one; park the run")
+    with intent.rule_lock(ctx):
+        return _retire_example(ctx, ticket, example, entry, session)
+
+
+def _retire_example(ctx: Context, ticket: str, example: str, entry: str, session: str) -> dict:
     owner, _, name = example.partition("/")
     rel = f"{tickets.EXAMPLES}/{name.removeprefix(f'{tickets.EXAMPLES}/')}"
     record = runs.load(ctx, tickets.validate_id(owner))

@@ -8,9 +8,12 @@ the temp file is written and before the rename, `enospc` raises a disk-full erro
 from __future__ import annotations
 
 import json
+import os
 import signal
 import subprocess
 from pathlib import Path
+
+import pytest
 
 from conftest import git
 from test_authority import UNATTENDED
@@ -92,6 +95,60 @@ def test_precompact_checkpoints_only_unattended_and_always_leaves_the_note(cli, 
     assert git(lane, "rev-parse", "HEAD") != head
 
 
+@pytest.mark.parametrize("deleted", [False, True])
+def test_checkpoint_preserves_a_staged_version_before_hooks_and_on_retry(cli, project, deleted):
+    lane = lane_run(cli, project)
+    path = lane / "a.txt"
+    if deleted:
+        git(lane, "rm", "-q", "a.txt")
+    else:
+        path.write_text("staged\n")
+        git(lane, "add", "a.txt")
+    path.write_text("draft\n")
+    (lane / "other.txt").write_text("untracked\n")
+    head = git(lane, "rev-parse", "HEAD")
+    index = git(lane, "ls-files", "--stage")
+    hook = project / ".git/hooks/pre-commit"
+    hook.write_text("#!/bin/sh\ntouch hook-ran\nexit 1\n")
+    hook.chmod(0o755)
+
+    code, data = precompact(cli, lane, env=UNATTENDED)
+    assert code == 0 and "Resume run t1" in data["resume"], data
+    assert git(lane, "ls-files", "--stage") == index
+    assert data["checkpoints"][0]["skipped_partial"] is True
+    path.write_text("later draft\n")
+    os.utime(lane / "README.md", (1, 1))  # A normal git status would rewrite the index.
+    index_path = lane / git(lane, "rev-parse", "--git-path", "index")
+    original = index_path.read_bytes()
+    code, data, _ = cli(lane, "checkpoint", "t1", "--session", "t1")
+    assert code == 0 and not data["committed"] and data["skipped_partial"], data
+    assert index_path.read_bytes() == original
+    assert not (lane / "hook-ran").exists()
+    assert git(lane, "ls-files", "--stage") == index
+    assert git(lane, "rev-parse", "HEAD") == head
+    assert path.read_text() == "later draft\n"
+
+    hook.unlink()
+    git(lane, "add", "a.txt")
+    code, data = precompact(cli, lane, env=UNATTENDED)
+    assert code == 0 and data["checkpoints"][0]["committed"], data
+    assert git(lane, "show", "HEAD:a.txt") == "later draft"
+    assert git(lane, "show", "HEAD:other.txt") == "untracked"
+
+
+def test_checkpoint_fails_closed_without_repeating_git_status_errors(project):
+    from conftest import PLUGIN
+    from factory_cli import common, resume
+
+    (project / "draft.txt").write_text("keep this draft")
+    git(project, "config", "status.showUntrackedFiles", "private-invalid-mode")
+    run = {"ticket": "orders", "phase": "build", "branch": "main"}
+    outcome = resume.checkpoint(common.Context(project, PLUGIN), run, project, None)
+    assert not outcome["committed"] and "inspect" in outcome["error"]
+    assert "private-invalid-mode" not in str(outcome)
+    assert git(project, "ls-files", "draft.txt") == ""
+
+
 def test_checkpoint_leaves_secret_files_out_of_the_commit_and_logs_them(cli, project):
     lane = lane_run(cli, project)
     (lane / "value.txt").write_text("half\n", encoding="utf-8")
@@ -105,6 +162,48 @@ def test_checkpoint_leaves_secret_files_out_of_the_commit_and_logs_them(cli, pro
     assert "?? .env" in git(lane, "status", "--porcelain")
     skipped = [e for e in record(project, "t1")["history"] if e["event"] == "checkpoint_skipped_secret"]
     assert skipped and sorted(skipped[-1]["detail"]["paths"]) == [".env", "keys/server.pem"], skipped
+
+
+def test_checkpoint_queries_the_lanes_markers_together(project, tmp_path):
+    from unittest.mock import patch
+
+    from factory_cli import resume
+
+    project = project.rename(tmp_path / "MERGE_HEAD\nlines")
+    lane = tmp_path / "lane"
+    git(project, "worktree", "add", "-q", "-b", "orders", str(lane))
+    with patch.object(subprocess, "run", wraps=subprocess.run) as invoked:
+        assert resume._in_progress(lane) is None
+    assert invoked.call_count == 1
+    for name in resume.IN_PROGRESS:
+        marker = lane / git(lane, "rev-parse", "--git-path", name)
+        marker.touch()
+        assert resume._in_progress(lane) == name
+        assert resume._in_progress(project) is None
+        marker.unlink()
+
+
+@pytest.mark.parametrize("output", [None, b".git/MERGE_HEAD\n", b"unexpected\n" * 6])
+def test_checkpoint_preserves_the_index_if_marker_lookup_fails(project, output):
+    from unittest.mock import patch
+
+    from conftest import PLUGIN
+    from factory_cli import common, resume
+
+    (project / "draft.txt").write_text("draft")
+    head = git(project, "rev-parse", "HEAD")
+    index = (project / ".git/index").read_bytes()
+    run = {"ticket": "orders", "phase": "build", "branch": "main"}
+    failed = (subprocess.CalledProcessError(1, ["git"], stderr=b"private details") if output is None
+              else subprocess.CompletedProcess(["git"], 0, output, b"private details"))
+    with patch.object(subprocess, "run", side_effect=[failed]) as invoked:
+        outcome = resume.checkpoint(common.Context(project, PLUGIN), run, project, None)
+    assert not outcome["committed"] and "inspect" in outcome["error"]
+    assert "private details" not in str(outcome)
+    assert invoked.call_count == 1
+    assert (project / ".git/index").read_bytes() == index
+    assert git(project, "rev-parse", "HEAD") == head
+    assert git(project, "status", "--porcelain") == "?? draft.txt"
 
 
 def test_checkpoint_skips_a_lane_in_the_middle_of_a_merge(cli, project):
@@ -138,3 +237,52 @@ def test_checkpoint_catches_a_secret_under_a_non_ascii_path(cli, project):
     tree = subprocess.run(["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", "HEAD"], cwd=lane,
                           capture_output=True, text=True).stdout.splitlines()
     assert "café/.env" not in tree and "clé.pem" not in tree and "value.txt" in tree, tree
+
+
+def test_resume_scans_worktrees_once_and_refreshes_after_branch_change(cli, project, tmp_path):
+    from unittest.mock import call, patch
+
+    from conftest import PLUGIN
+    from factory_cli import common, resume
+
+    base = git(project, "rev-parse", "HEAD")
+    lane = tmp_path / "lane"
+    git(project, "worktree", "add", "-q", "-b", "fares", str(lane), base)
+    git(project, "branch", "stops", base)
+    for name in ("fares", "stops"):
+        assert cli(project, "run", "create", name, "--branch", name, "--base-sha", base)[0] == 0
+
+    ctx = common.Context(project, PLUGIN)
+    for expected in ("fares", "stops"):
+        git(lane, "switch", "-q", expected)
+        with patch.object(common, "_git_out", wraps=common._git_out) as git_out:
+            found = resume.mine(ctx, "fresh", str(lane))
+        assert [(record["ticket"], path) for record, path in found] == [(expected, lane.resolve())]
+        assert git_out.call_args_list.count(call(project, "worktree", "list", "--porcelain")) == 1
+
+
+def test_checkpoint_skips_a_checkout_that_switched_after_discovery(project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import common, resume
+
+    ctx = common.Context(project, PLUGIN)
+    branch = git(project, "branch", "--show-current")
+    head = git(project, "rev-parse", "HEAD")
+    run = {"ticket": "orders", "phase": "build", "branch": branch}
+    (project / "draft.txt").write_text("Keep this draft.")
+    git(project, "switch", "-qc", "different")
+    outcome = resume.checkpoint(ctx, run, project, None)
+    assert not outcome["committed"] and "branch" in outcome["error"]
+    assert git(project, "status", "--porcelain") == "?? draft.txt"
+    git(project, "switch", "-q", branch)
+    real = resume.untracked.stage
+
+    def change_after_staging(lane):
+        real(lane)
+        git(lane, "switch", "-q", "different")
+
+    monkeypatch.setattr(resume.untracked, "stage", change_after_staging)
+    outcome = resume.checkpoint(ctx, run, project, None)
+    assert not outcome["committed"] and "branch" in outcome["error"]
+    assert git(project, "rev-parse", "HEAD") == head
+    assert git(project, "diff", "--cached", "--name-only") == "draft.txt"

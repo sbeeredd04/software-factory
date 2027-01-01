@@ -117,6 +117,21 @@ def test_review_predicts_which_older_investigation_returns(cli, monkeypatch, bod
     assert [r["id"] for r in proposal.review(ctx)["lessons"]] == ["I2", "I3"]
 
 
+def test_review_keeps_undated_approvals_without_guessing_from_run_history(monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    entry, = intent.read_entries(ctx)
+    monkeypatch.setattr(runs, "list_runs", lambda _: pytest.fail("review read run history"))
+    entry.pop("at")
+    monkeypatch.setattr(intent, "read_entries", lambda _: [entry])
+    assert proposal.review(ctx)["lessons"][0]["approved_at"] is None
+    for bad in ("unknown", "2026-02-30T00:00:00Z", {}):
+        entry["at"] = bad
+        row, = proposal.review(ctx)["lessons"]
+        assert row["approved_at"] is None and row["rollback"].endswith(digest)
+
+
 def test_review_never_needs_a_run_or_a_write_mode(cli, history, monkeypatch):
     ctx, _ = history
     monkeypatch.setattr(runs, "list_runs", lambda _: pytest.fail("review read run history"))
@@ -249,19 +264,24 @@ def test_input_restricted_to_a_single_advisory_change(monkeypatch, history, body
 def test_carried_identical_lessons_revoke_only_the_reviewed_digest(monkeypatch, body, history):
     ctx, _ = history
     git(ctx.project, "switch", "-qc", "other")
+    monkeypatch.setenv("FACTORY_NOW", "2026-02-01T09:00:00Z")
     first = call(monkeypatch, ctx, body)["digest"]
     call(monkeypatch, ctx, body, approve=first)
     git(ctx.project, "add", ".factory/intent")
     git(ctx.project, "commit", "-qm", "Store the other branch's approval")
     git(ctx.project, "switch", "-q", "main")
+    monkeypatch.setenv("FACTORY_NOW", "2026-02-02T09:00:00Z")
     second = {**body, "reason": "A second review of the same lesson."}
     digest = call(monkeypatch, ctx, second)["digest"]
     assert digest != first
     assert call(monkeypatch, ctx, second, approve=digest)["id"] == "I1"
+    monkeypatch.setenv("FACTORY_NOW", "2026-02-03T09:00:00Z")
     with intent.carried(ctx, "other"):
         git(ctx.project, "switch", "-q", "other")
     entries = intent.read_entries(ctx)
     assert [(e["id"], e["adaptation"]["digest"]) for e in entries] == [("I1", first), ("I2", digest)]
+    assert [(row["id"], row["approved_at"]) for row in proposal.review(ctx)["lessons"]] == [
+        ("I1", "2026-02-01T09:00:00Z"), ("I2", "2026-02-02T09:00:00Z")]
     with pytest.raises(FactoryError, match="--revoke " + digest):
         intent.append(ctx, "note", "Retire", supersedes=["I2"], expected_entries=entries)
     with pytest.raises(FactoryError, match="digest"):
@@ -320,6 +340,7 @@ def test_adaptation_decisions_wait_for_the_merge_lock(monkeypatch, body, history
 @pytest.mark.parametrize("bad", [{"adaptation": None}, {"adaptation": {}}, {"adaptation": {"digest": []}}, {"revokes": []}])
 def test_malformed_identity_refused_before_carry_or_append(monkeypatch, history, bad):
     ctx, _ = history
+    git(ctx.project, "branch", "other")
     before = snapshot(ctx.project)
     row = json.dumps({"id": "I1", "text": "Lesson", **bad})
     monkeypatch.setattr(intent, "_committed", lambda ctx, ref="HEAD": "" if ref == "HEAD" else row)
@@ -329,3 +350,117 @@ def test_malformed_identity_refused_before_carry_or_append(monkeypatch, history,
     with pytest.raises(FactoryError) as refused:
         intent._moved([], [json.loads(row)], [])
     assert refused.value.code == "corrupt_json"
+
+
+def _incident(ticket, result, commands):
+    event = _verdict(result, ("lint", result))
+    event["detail"]["evidence"].extend(
+        {"check": "test", "command": cmd, "result": result} for cmd in commands
+    )
+    return {"ticket": ticket, "history": [event]}
+
+
+def test_investigation_priority_matches_the_focused_commands(monkeypatch, body, history):
+    ctx, records = history
+    old = ["internal-a", "internal-b"]
+    records[:] = [_incident(t, result, old) for t, result in
+                  (("first", "fail"), ("second", "fail"), ("baseline", "pass"))]
+    data = {**body, "scope": "improve"}
+    preview = call(monkeypatch, ctx, data)
+    digest = preview["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    assert "internal-" not in json.dumps(preview) + intent.log_path(ctx).read_text()
+
+    def leads(**kwargs):
+        return improve.report(ctx, brief=True, **kwargs)["recommendations"]
+
+    for commands, matches in ((["internal-b", "internal-a"], True), (["internal-z"], False),
+                              (old[:1], False), (old + ["internal-c"], False), ([""], False)):
+        records[3:] = [_incident(t, result, commands) for t, result in
+                       (("a-fault", "fail"), ("a-peer", "fail"), ("a-pass", "pass"))]
+        for result in (leads(ticket="a-fault"), leads()):
+            assert result[0]["check"] == ("test" if matches else "lint")
+            assert ("advice" in next(row for row in result if row["check"] == "test")) is matches
+            assert "internal-" not in json.dumps(result)
+        assert ("advice" in leads(ticket="a-fault", check="test")[0]) is matches
+        hint = improve.on_failure(ctx, "a-fault", records[3]["history"][0]["detail"]["evidence"])
+        assert hint["check"] == ("test" if matches else "lint")
+        assert leads(ticket="first")[0]["advice"]["lesson"] == body["lesson"]
+    call(monkeypatch, ctx, None, revoke=digest)
+    assert leads(ticket="first")[0]["check"] == "lint"
+
+
+def test_mixed_pair_cannot_lend_its_approved_command_to_another_failure(monkeypatch, body, history):
+    ctx, records = history
+    data = {**body, "scope": "improve"}
+    digest = call(monkeypatch, ctx, data)["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    records.extend([_incident("new", "fail", ["other"]), _incident("both", "pass", ["private command", "other"])])
+    lead, = improve.report(ctx, brief=True, ticket="new", check="test")["recommendations"]
+    assert lead["evidence"]["examples"] == ["new", "first"]
+    assert lead["evidence"]["comparison"] == "both"
+    assert "advice" not in lead
+
+
+def test_review_does_not_offer_unbound_investigation_priority(monkeypatch, body, history):
+    ctx, _ = history
+    basis = "a" * 64
+    text = "[improve/test] Legacy advice"
+    old = proposal._digest([basis, "improve", "test", text])
+    legacy = {"basis": basis, "scope": "improve", "check": "test", "digest": old}
+    intent.append(ctx, "lesson", text, adaptation=legacy)
+    row, = proposal.review(ctx)["lessons"]
+    assert not row["eligible"] and row["rollback"].endswith(old)
+    assert "advice" not in improve.report(ctx, brief=True)["recommendations"][0]
+    data = {**body, "scope": "improve"}
+    digest = call(monkeypatch, ctx, data)["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    assert proposal.review(ctx)["lessons"][-1]["resurfaces"] is None
+    call(monkeypatch, ctx, None, revoke=digest)
+    assert not proposal.review(ctx)["lessons"][0]["eligible"]
+    assert call(monkeypatch, ctx, None, revoke=old)["revoked"] == "I1"
+
+
+def test_priority_does_not_fall_back_until_the_newer_lesson_is_withdrawn(monkeypatch, body, history):
+    ctx, records = history
+    for cmd in ("left", "right"):
+        records[:] = [_incident(t, v, [cmd]) for t, v in (("first", "fail"), ("second", "fail"), ("baseline", "pass"))]
+        data = {**body, "scope": "improve", "lesson": f"Inspect {cmd}."}
+        digest = call(monkeypatch, ctx, data)["digest"]
+        call(monkeypatch, ctx, data, approve=digest)
+    records[:] = [_incident(t, v, ["left"]) for t, v in (("one", "fail"), ("two", "fail"), ("three", "pass"))]
+    assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "lint"
+    call(monkeypatch, ctx, None, revoke=digest)
+    assert improve.report(ctx, brief=True)["recommendations"][0]["advice"]["lesson"] == "Inspect left."
+
+
+def test_command_binding_is_part_of_the_reviewed_change(monkeypatch, body, history):
+    ctx, _ = history
+    data = {**body, "scope": "improve"}
+    digest = call(monkeypatch, ctx, data)["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    entries = intent.read_entries(ctx)
+    meta = entries[0]["adaptation"]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    for altered in ("c" * 64, [], None):
+        meta["command_set"] = altered
+        assert not proposal.active(ctx, "improve")
+    del meta["command_set"]
+    assert not proposal.active(ctx, "improve")
+
+
+def test_investigation_scope_survives_return_to_an_older_branch(cli, monkeypatch, body, history):
+    ctx, records = history
+    assert cli(ctx.project, "setup", "--portable", "--commit")[0] == 0
+    git(ctx.project, "branch", "prior")
+    data = {**body, "scope": "improve"}
+    digest = call(monkeypatch, ctx, data)["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    git(ctx.project, "add", ".factory/intent")
+    git(ctx.project, "commit", "-qm", "Keep the reviewed investigation")
+    with intent.carried(ctx, "prior"):
+        git(ctx.project, "switch", "-q", "prior")
+    assert improve.report(ctx, brief=True)["recommendations"][0]["advice"]["lesson"] == body["lesson"]
+    records[:] = [_incident(t, v, ["other"]) for t, v in (("one", "fail"), ("two", "fail"), ("three", "pass"))]
+    assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "lint"
+    assert call(monkeypatch, ctx, None, revoke=digest)["revoked"] == "I1"

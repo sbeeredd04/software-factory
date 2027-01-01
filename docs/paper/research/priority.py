@@ -8,11 +8,14 @@ from itertools import product
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugins" / "factory"))
+PLUGIN = Path(__file__).resolve().parents[3] / "plugins" / "factory"
+sys.path.insert(0, str(PLUGIN))
 from factory_cli import next as selector
 from factory_cli import queue as intake
+from factory_cli.common import Context
 
 GOAL = "release"
 NAMES = ("a", "b", "c", "d")
@@ -48,17 +51,19 @@ def choose(edges, states, order="forward", *, target=GOAL):
     with ExitStack() as stack:
         for module, name, value in (
             (intake, "load_state", lambda ctx: {"items": {}, "cursor": {}}),
+            (intake, "_copies", lambda *_: {}),
             (selector.runs, "list_runs", lambda ctx: run_list),
             (selector, "_frozen_without_run", lambda *_: []),
             (selector, "_imported_without_run", lambda *_: []),
             (selector.regress, "landed", lambda *_: set()),
-            (selector.fuel, "binds", lambda *_: False),
+            (selector.fuel, "binds", lambda ctx, record=None, host=None: False),
             (selector, "_held_by_other", lambda *_: False),
-            (selector.next_step, "step", lambda *_: "resume"),
+            (selector.next_step, "candidate", lambda *_: "resume"),
             (selector.tickets, "meta", meta),
         ):
             stack.enter_context(patch.object(module, name, value))
-        return selector.pick(None, "worker", target), reads
+        with TemporaryDirectory() as empty:
+            return selector.pick(Context(Path(empty), PLUGIN), "worker", target), reads
 
 
 def expected(edges, states, order):

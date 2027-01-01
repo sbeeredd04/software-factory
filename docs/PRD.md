@@ -2,7 +2,7 @@
 
 **An adaptive operating system for autonomous software development**
 
-Local review · 31 December 2026 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
+Local review · 1 January 2027 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
 
 ## 1. What we are building
 
@@ -45,6 +45,8 @@ questions changed the outcome and where work stopped without a useful next step.
 | Ask for a change | One clear outcome, an example, a protected behavior and just the decisions that change delivery | Compare a small fix and a feature with a shared reader. Count time before the first useful action. |
 | Correct a decision | A correction changes the next applicable check and leaves unrelated work alone | On the second release count wrong reuse, needless questions, exceptions and reversals. |
 | Resume or switch tools | The developer can find active work, its owner and live records even when an unnamed handoff listing is empty | Compare the existing commands with one read-only summary. Preserve explicit ticket selection. |
+| Resume a partial edit | The staged version and the later draft survive a checkpoint attempt. The owner can reconcile them and retry. | Interrupt a plain checkpoint during staging. Check that a restart can identify which changes belong to the developer. |
+| Check a previous pass | A failed history read preserves the verified draft. The next action changes when the missing information returns. | Check a pruned comparison, a missing shared ancestor and a merge already completed elsewhere. |
 | Review and share | The diff contains the intended change and only reviewed project records. A new checkout can pick up the brief. | Test a fresh clone with an absent ticket and missing skill entries. Show what must be restored without inheriting authority. |
 
 The [work status comparison](paper/research/work_status/README.md) reduced the operational lookup
@@ -70,6 +72,7 @@ ran. Advice, access to an editor and a passing local test confer no extra author
 | A long message includes a retrospective, a fix and a manual update | Track all three through their own evidence and keep the delivery work open | A report ends the assignment |
 | One requirement changes or pauses | Reconcile only affected criteria, retain the other work and ask only where an answer changes the result | A correction discards unrelated commitments |
 | A project moves from one host to another | Rediscover the brief, confirm revision and live ownership, recheck permissions and continue the same goal | A label, stale pass or pasted instruction grants permission |
+| A passing wrapper gives no evidence that it included a changed test file | Name the affected file before the next step and offer a focused check. Preserve the verdict and the developer's check settings | A green exit is treated as file coverage, or uncertainty is reported as a known omission |
 | A configured suite fails on both revisions | Compare named failures against the same obligations and surface newly failing or unverified work | An independent successful example hides a new unexplained regression |
 | A required role is unavailable | Keep that action blocked and continue independent authorized work | Advice counts as independent approval |
 | A portable installation is repaired | Preserve the selected profile and every unrelated host setting | A repair installs another host's permissions |
@@ -127,6 +130,49 @@ comment count alone earns no credit. The [first maintenance check](paper/researc
 
 For every substantial assignment retain the objective, measurable acceptance criteria, protected outcomes, completed and remaining work, decisions and constraints, unresolved questions, hypotheses, failed approaches with evidence, outstanding jobs and next eligible action. Keep the original ticket and raw execution history local. The portable brief contains reviewed, shareable facts. Store verification receipts separately from the worker's assessment.
 
+In [Dispatch](paper/research/dispatch-handoff.md) both successors mentioned a
+pending job. One also included its identifier in the dedicated jobs list.
+Keep the warning local. A missing identifier may need a private handoff.
+Whether a recipient avoids duplicate work remains open.
+
+At receipt, distinguish a shared job reference from a local launch and a
+successful exit from evidence for the current request. A change to the
+counting rule in the inventory replay produced identical sample results.
+Record a shareable launch rule or a check on which the rules disagree.
+The job list can prompt review without granting execution authority.
+
+A direct answer can precede the first implementation. On a fresh leaderboard
+the old sort failed 14 of 28 diagnostic inputs after a tie rule changed. A
+[check with a reversed tie](DEVELOPER.md#when-the-owner-changes-an-answer)
+exposed the error. Both workflows could deliver the repair with that check.
+The new handoff also detected the replacement. On a subsequent billing task,
+one worker repaired the old rule after a formatting change. Two kept the
+correct code. All three left a check that rejected a later regression.
+No worker needed another owner decision in these three cases.
+
+When an owner replaces a decision, the next action must respect the
+current decision even if earlier work still needs verification. A pending
+proposal leaves the accepted rule in force. Keep the history and check
+obligation. [Two handoff comparisons](paper/research/resumed-work.md)
+separate accurate instructions from what workers actually deliver.
+
+When the current branch lacks a correction committed on the ticket branch,
+the first instruction should lead to the example that changes and a fresh
+verification. In the opposite direction, a worker with a current pass
+should be able to finish without an unnecessary verification attempt.
+Conflicting replacements and uncommitted decisions require a fresh reading
+on the destination. Preserve the branch, staged work and existing approval
+requirements during inspection. A developer inspecting test coverage must
+also be able to find the exact passing commands privately without rerunning
+a project check or treating its target as proof of every assertion.
+
+For an existing fast fix, a worker with a clear answer should be able to
+resume from the decision on its own branch without replaying the full history.
+Preserve the previous work, the ordinary phase checks and the requested
+handoff. A changed question or scope needs a fresh reading. Another live owner
+must stop the reply before project commands run. Measure accepted behavior,
+local records awaiting review and elapsed time separately.
+
 At a meaningful transition, the worker should be able to answer five questions. What outcome was requested? What remains open? What evidence changed? Which explanation or decision did that change? What action now has the highest expected value? A rejected hypothesis can answer these questions. File churn, a new timestamp and reading the same error again cannot.
 
 | Condition | Required outcome | Evidence or counterexample |
@@ -137,7 +183,10 @@ At a meaningful transition, the worker should be able to answer five questions. 
 | A later job is outstanding | Recover its ID and check for a result before retrying | A start receipt cannot prove success, failure or continuing execution |
 | A worker stops | Recover only when ownership permits it. Preserve all work and pending jobs | Silence alone cannot authorize a second writer |
 | A requirement changes | Supersede the earlier decision explicitly, update its checks and replay affected behavior | One newly passing feature cannot mask a lost one |
-| A reviewer or permission is missing | Identify the exact missing gate and proceed only on authorized independent work | Reporting an unperformed review as passed fails the release |
+| An advisory limits check has no available reader | Keep the list unrecorded and continue eligible work | An absent check must remain distinguishable from a completed check that found no additional limits |
+| A list changes while a developer is reading it | Keep the original number for a surviving limit. Reject a withdrawn number without modifying intent. | Reorder and replace limits before and after a correction. Compare displayed numbers with the actual decision that changed. |
+| A test comparison finishes only in part | Report known regressions and the incomplete comparison together | A discovered failure cannot stand in for checking the remaining tests |
+| A required reviewer or permission is missing | Identify the exact missing gate and proceed only on authorized independent work | Reporting an unperformed review as passed fails the release |
 | A fresh clone includes a handoff | Show the reviewed brief and its revision. Recheck everything that might have changed | No imported claim, pass, preference or permission is binding |
 
 ### Conditions for accepting a replacement brief
@@ -160,7 +209,7 @@ Status describes the local review build. A passing mechanism test says nothing a
 
 | Priority | Capability and theory | What exists | Next acceptance test |
 | --- | --- | --- | --- |
-| P0 | Product graph · graph theory and runtime verification | Live file and line inventory, exact move synchronization, reader tests assigned to declared links and patch-bound evidence | Follow a rename, ambiguous split, broken reader and repair across releases. Compare against independently identified consumers and count missed links, unnecessary checks and stale passes |
+| P0 | Product graph · graph theory and runtime verification | Live file and line inventory, exact move synchronization, [recovery of checks after an unsynchronized move](../FEATURES.md#after-a-file-moves) and patch-bound reader evidence | An [ownership preview](DEVELOPER.md#keep-ownership-through-file-moves) groups identical split candidates. A measured reader and a reviewed map correction caught a stale pass. Two workers found the split before freeze and updated ownership afterward. An unrelated map edit can now preserve checks after an exact move. Measure which checks survive longer sequences of edits and resets |
 | P0 | Project adaptation · feedback control and decision theory | Recurring check comparison, named trials, reviewed workflow lessons and reversible changes to investigation priority | Show fewer repeats after approval on unfamiliar work with no extra questions on unrelated work. Withdraw the lesson and check the next decision |
 | P0 | Objective preservation · control theory | [Exact commitments survive ordinary updates](paper/research/obligations/README.md). [Stage](paper/research/delivery/stage/README.md) checked partial delivery and actual calls across two clean handoffs | Interrupt after an effect but before commit. Recover from a receipt, handle missing evidence and repeated callbacks, and deliver all unaffected work |
 | P0 | Meaningful progress · feedback control | [Paired observations](paper/research/activity/shadow/README.md) separate watched content from timestamps. A missing dependency still hides a real change | Measure whether workers return to the approved outcome unaided while preserving useful investigations. Compare against independent assignment, job and ruling evidence |
@@ -181,6 +230,20 @@ Status describes the local review build. A passing mechanism test says nothing a
 **What changed because the developer taught sstack something?** Start with a repeated failure and a successful comparison. Test one proposed correction on fresh work, a handoff and an unaffected task. Show the developer the change, expected benefit, cost, scope and undo action. Require explicit consent for that change. Check the next applicable decision, measure later outcomes and offer withdrawal if the lesson stops helping. A suggestion, an approval and a measured improvement are separate events.
 
 These two questions take priority over the effort allocation below for this iteration.
+
+A failed check followed by an entirely skipped retry stays unresolved.
+A documentation change can pass while its tests skip. Preserve both facts
+through the [handoff and improvement review](../tests/test_improve_skips.py).
+When judging a refactor, a recognized empty summary on either side cannot
+establish that the old behaviour still works. Commands without a readable
+summary retain the existing exit-code policy. A mixed suite cannot by itself
+prove that a particular failed example ran again.
+
+A returning host can have one claim under its own name and another under
+a worker label. Preserve the explicit selection. When the focused worker
+can continue in this checkout, show how to inspect its assignment and
+recheck ownership. The [discovery controls](../tests/test_worker_discovery.py)
+include a foreign host, an expired claim, a pending job and a parked decision.
 
 ### What the next cycles should optimize
 
@@ -203,6 +266,53 @@ exactly where it started. The [observer study](paper/research/progress-observer/
 caught two of six warranted warnings on fresh histories and raised two
 unnecessary warnings in seven useful investigations. No worker acted on
 the warnings. The next test must measure what the worker actually does.
+
+The system can generate its own misleading progress signals. When a
+checkpoint skips a secret file or finds a merge under way, record the
+event for audit. Repeating that event or extending the same live lease
+alone should let an idle turn end. A real edit, a new job result, a
+restored assignment or a change of owner should still change the decision. The
+[Stop checks](../tests/test_stop_continue.py) exercise both outcomes.
+
+A developer returning with a session label can have a goal even when
+the list of saved handoffs is empty. Keep the goal separate from the
+next eligible task and from any actual claim. A parked goal can have
+no candidate. An unfocused session can have a candidate and no goal.
+The [session checks](../tests/test_assignment_session.py) exercise both
+selection and the limits of the preview. Use the existing live work
+view for ownership and blockers.
+
+A corrected request must reach a worker who already owns the task.
+[Resume checks](../tests/test_queue_revision.py) cover a changed request,
+a saved draft, a late job result and a ready sibling. The old work can
+resume when the source is restored. Record the hold without turning a
+question about it into permission to proceed on another claim.
+
+If a project script passes without confirming which changed tests ran,
+keep the affected names with that pass. A returning worker should be able
+to find them privately without repeating verification. Keep the historical
+count separate from the state of the current working tree. An outstanding
+job or a correction still takes priority.
+
+A successor needs the latest applicable evidence. Preserve a checked draft
+when its contents and obligations still match. Verify changed work before
+a commit. If the comparison fails to read the patch, preserve the draft and
+recover the read first. In a shared checkout, use live decisions even when
+the tracked page predates a withdrawal. See the
+[handoff controls](paper/research/dispatch-handoff.md#does-the-pass-still-apply).
+
+Check the resulting work separately from the path a worker took. In a
+[linked checkout trial](paper/research/dispatch-handoff.md#which-advice-did-the-worker-use),
+both workers followed the current decision. One missed a process criterion
+by using a live claim without renewing it. This case provides no reason to
+add another renewal requirement.
+
+A released claim presents a different problem. In the
+[shift handoff](paper/research/dispatch-handoff.md#after-the-owner-releases-the-claim),
+the existing route preserved a completed request and recovered two unfinished
+ones. Keep that judgment with the worker. When a changed request prevents
+claiming a late job, identify the outstanding decision without relaunching
+the job, revising the request or granting authority.
 
 At a change of direction or a handoff, compare the proposed action with
 the owner's current acceptance check and the evidence still missing.
@@ -252,6 +362,15 @@ delivered suites caught it. Count today's result and protection against
 a repeat separately. The two counterexamples were recorded before the
 repairs, without observer advice. Keep the observer advisory.
 
+**Direct handoffs.** A worker opening a named ticket should see whether
+a later decision invalidated the check, even when the recorded phase and
+current answer look identical before and after the fix. In three scripted
+weather station handoffs, the revised entry identified the one outstanding
+correction. It left the untouched and already corrected passes alone.
+The driver knew which implementation was right. Measure the returning
+developer separately, including time to working code and cost to finish.
+Do not infer clearance to merge from the absence of a correction.
+
 **Measured · Correct the right thing.** In [Quay shuttle](paper/research/quay/README.md)
 two workers inherited the same passing board and the same missing-passenger
 report. The local assignment was stale in both. Both retrieved the live
@@ -280,6 +399,13 @@ fixed four of six failing cases. Both successors consulted the progress
 view, kept the repair in scope and delivered all twelve cases. Compare
 the cause and the remaining obligation before judging a repeated failure.
 Keep guidance advisory. These two handoffs cannot isolate its effect.
+
+A [follow-up on command identity](paper/research/return-decisions.md) isolated
+a narrower error. A different failing command under the same feature triggered
+a repeat warning. Compare exact failure sets privately. Keep the decision
+about the cause with the worker. In the same study an early scheduling
+optimization offered a newly blocked ticket. Recheck the proposed winner
+before returning it to a caller.
 
 **Conditional experiment.** Give fresh workers the same unfinished project and
 a credible side issue. In matched versions, the issue either blocks the
@@ -429,6 +555,12 @@ when waiting on a shared prerequisite leaves nothing to delegate.
 
 Investigate a repeated failure against a comparable success. Also look for repeated work that adds cost even when the result passes. A confirmed change in a model or host can make an optional step worth retesting. The agent can initiate this assessment during delivery. Keep the assigned outcome first.
 
+When resuming an older ticket, compare the next recommendation with the
+decision the developer just made. Committing the review before the handoff
+should preserve its effect. The [return checks](../tests/test_begin_advice.py)
+cover local decisions, withdrawals and interrupted switches. A project
+opened from a different clone has only its shared history.
+
 Before retiring guidance, check what would take its place. For example, removing a recent workflow lesson may bring an older one back into the next session. Show the consequence before asking for approval. Keep the history of a withdrawn lesson and stop using it as active advice.
 
 Explain the common cause. Freeze a proposed change, its predicted benefit, cost ceiling, protected outcomes and rollback before implementation. Compare the unchanged version, the proposal and credible alternatives on new work. Keep failures and ties. A successful trial earns review. Adopt only with authorization and monitor future releases against the original controls. Restore the prior version if a protected outcome regresses.
@@ -441,6 +573,26 @@ The [focused comparison study](paper/research/investigator/peers/README.md)
 verified selection and one guided handoff. Next measure whether a developer
 recognizes the common cause or rules it out sooner, and whether the resulting
 repair holds on a different task. Keep the cost of investigation visible.
+
+A project brief should retain the first open incident when looking for
+a useful comparison. A passing control for a different incident can
+distract from the failure that prompted the review. A developer can name
+a different incident to change the focus.
+
+On one warehouse task, three workers inherited the same partial field.
+One saw an approved lesson about printer limits. The others saw the default
+or a withdrawal. All three produced correct printer and screen output.
+Only the worker with current advice reported no open question. No developer
+answered a question. This small comparison leaves the effect on developer
+time and repeated mistakes open.
+
+A lesson about export formatting once displaced the first investigation
+of a shipping error. Both checks used the label `test`. Tie the advice to
+the first reviewed ticket's failed commands. In three held-out cases this
+preserved the relevant advice and removed two unrelated recommendations.
+All four workers given the original briefs repaired the shipping error on
+their first retry. The observed gain was a better lead. Whether it saves a
+developer a correction remains open.
 
 ### Use sstack to improve sstack
 
@@ -529,7 +681,12 @@ in two sstack windows prevents a speed comparison.
   have delayed one valid reorder. Reject the observer as a gate. Matching
   method code and event names can hide a change in test data. A syntax
   change can preserve the requirement. Preserve the cases for future checks.
-  Move next to the timing of the first independently useful correction.
+  A later billing trial found identical summaries when a setup assertion
+  protected the price and when the check vanished. Reject both blanket
+  holds and holds based only on a fall from one pass to zero. Surface
+  missing frozen comparisons and skipped assigned relationships. Keep
+  corrections attached to the original claim. Next test an independently
+  specified input and expected output through a changed dependency.
 - **P0 · A passing check can leave the change unproved.** In the
   [script study](paper/research/relief/proof/README.md), both versions
   credited three conventional tests and missed eight valid custom cases.
@@ -556,6 +713,12 @@ in two sstack windows prevents a speed comparison.
   Before adoption, test whether someone can discover the route and recover
   from a rejected example without losing the assignment. Do not require
   another report or silently grant direct write access.
+- **Keep the request during correction.** Before recording a first draft,
+  reject an example with no way to run it. A corrected submission must
+  freeze on the original ticket. Check both the acceptance example and
+  the refusal example. Preserve Python and shell defaults. A successful
+  submission gives no credit toward verification. Keep the separate freeze
+  and the original restrictions on restoring recorded bytes.
 - **P0 · First useful delivery.** An increase in total green checks can
   hide lost requirements. [Compare by name](paper/research/priority/README.md)
   after integration under the same approved scope. Regrade the old commit
@@ -759,6 +922,14 @@ in two sstack windows prevents a speed comparison.
   removed 21 Git calls each and preserved complete reports. Avoid caching across changes
   to authority, evidence or Git state. [Measure the work](paper/research/parcel/runtime.md)
   before considering a larger runtime migration.
+- **Measured · Successive deliveries.** Preserve the distinction between an
+  ancestor, a complete revert and an independently edited branch. Reuse a
+  comparison of two commits only within one inventory. Check the current
+  branch, evidence and approval again on the next operation. Separate
+  [four and six delivery comparisons](paper/research/resumed-work.md#repeated-work-across-deliveries)
+  retained the same product files and verdicts. A runner that uses the full
+  suite must still report an earlier test the new change breaks.
+
 - **Measured · Setup versus repeat use.** [Six matched blocks](paper/research/sprint/README.md)
   reached a 15.81× speedup on setup with a 204-feature inventory and 1.31× on the following
   delivery. Keep the latter separate. Prebuilt native reads reduced paired delivery time
@@ -798,6 +969,83 @@ in two sstack windows prevents a speed comparison.
   developer reproduced the regression and repaired the counter. The
   other disproved the report and kept a regression test. Both delivered
   the independent label. The observer gave no advice. Leave it advisory.
+- **Measured · Current and historical evidence.** In the
+  [recorder check](paper/research/resumed-work.md) a command that once
+  caught a defect missed an obsolete boundary twice. Report the result
+  for this patch separately and keep the prior detection for reference.
+- **Local candidate · Following one check.** A handoff can point to a failed
+  check while leaving the developer to establish which command actually ran.
+  [Three paired tasks](paper/research/investigator/peers/handoff.md#what-a-reader-needs-after-a-handoff)
+  found less output with an optional history filter and no delivery gain.
+  Preserve omissions and changed commands. Keep the original record available.
+  An approval date alone cannot tell us whether a worker used the advice.
+- **Measured · The first action after a handoff.** In the
+  [crate task](paper/research/resumed-work.md) the revised summary
+  pointed to a changed decision and kept it private. The decision lookup
+  moved from command twelve to command two. Both agents used fourteen
+  commands and delivered identical correct code. Keep the advice short.
+- **Measured · Changing a decision during a check.** In the
+  [episode replay](paper/research/resumed-work.md) a worker could finish
+  on an obsolete title. The new handoff asks for another pass when the
+  ruling changed. An old example can still pass again. A check that
+  distinguished the two titles caught the stale implementation.
+- **Keep the answer attached to the work.** Record a direct ruling on the
+  named ticket. A valid replacement must make an earlier pass on the old
+  ruling insufficient. Keep project-wide decisions separate and pending
+  suggestions open. On a fast build resumed after a question, preserve
+  frozen checks and exercise the answer in the project. A first draft
+  still belongs on a fresh build or the initial plan before approval.
+  Check the changed behavior and a protected case on the original branch.
+  Leave the decision available for local review when requested.
+- **Measured · Two requests, one unfinished prerequisite.** In the
+  [gallery comparison](paper/research/resumed-work.md) both developers
+  preserved the pending request locally and delivered the independent
+  correction. The direct route used 22 CLI calls and the earlier route 54.
+  Only the earlier route preserved the requests in a fresh clone. Keep
+  the local scope visible. On a new checkout, a direct request matching a
+  shared ID must preserve the source until sync. A fresh berth fixture
+  retained the same missing prerequisite in either order. A separate
+  request still started. A manual copy of a local ticket could lose the
+  required lane. Test an intentional handoff that preserves restrictions
+  without transferring private evidence or execution authority.
+- **Measured · Returning to an open decision.** A focused request must
+  lead to its current question, even beyond the first four. In the
+  [theater comparison](paper/research/resumed-work.md) both workers
+  delivered the two settled changes and asked only the remaining question.
+  The narrower lookup improved reachability in scripted tests. The worker
+  comparison established no advantage in accepted output.
+- **Continue after verified work.** Start the next request from the verified
+  result when the new commit contains only that request. Preserve private
+  tickets, the source branch and staged edits. Distinguish a waiting
+  prerequisite from one that changed or disappeared. The first revision
+  handled six of twenty constructed histories correctly. The correction
+  handled all twenty. See the [handoff study](paper/research/resumed-work.md#carrying-the-next-request).
+
+- **Recovery after a branch change.** A returning worker should be able to
+  find a saved request without repeating intake. Keep the checkout intact,
+  identify the decision that prevents a start and preserve its review level.
+  A worker who knows only the ID should find the previously selected
+  local branch and high review requirement after a settings conflict.
+  Local acceptance notes keep that choice. A new request can replace it.
+  If the queue file has disappeared, let the worker inspect a matching local
+  copy and check for withdrawal. A match alone never authorizes recovery.
+  [Scripted comparisons](paper/research/resumed-work.md#finding-a-request-after-a-branch-change)
+  cover a change of worker, a restricted checkout and a missing source.
+
+- **Measured · Work during a review.** In a [repair desk handoff](paper/research/resumed-work.md#one-delivery-during-a-review),
+  a worker asking about a specific delivery still saw the held prerequisite.
+  A worker asking for available work could start the independent counter
+  change directly. Both scripts delivered it and retained the previous
+  behavior. Keep the scope explicit and verify the final product separately.
+- **Portable plan review.** An ordinary shared request can require high
+  review in the receiving checkout. Preserve the prerequisite, keep
+  approvals local and check older imports. A one-time command option
+  alone is insufficient across sessions.
+- **Measured · A change versus a proposal.** In the
+  [warehouse comparison](paper/research/resumed-work.md) both returning
+  developers found their own distinguishing input. The approved change
+  altered the code. The pending proposal did not. The two later retrieval
+  changes still need a separate test of developer benefit.
 - **Measured · Resuming after a correction.** In
   [Quarto](paper/research/quarto/README.md) both successors found the
   unnamed caller. One separated pricing from physical sheet counts.
@@ -875,8 +1123,154 @@ in two sstack windows prevents a speed comparison.
   both decisions and kept the independent change available. A genuinely
   omitted producer still escaped both checks. Keep map coverage advisory.
 
+- **Measured · Notice vanishing checks.** A map edit can silence a downstream
+  check even when both endpoints still exist. In eight prepared observatory
+  cases a fixed inspection procedure identified the exact checks to consider
+  in four. Comparing the surviving data paths with the base recovered all
+  six missed reader occurrences across the other four cases. Expose IDs in
+  existing previews. Keep verification on current declarations. An undeclared
+  dependency can still escape. Both print shop workers recovered billing and
+  passed 59 hidden checks each. Keep the warning advisory. See the [coverage study](paper/README.md#when-can-the-verifier-find-the-relevant-check).
+
+- **Measured · Explain a lost check before retry.** A pass can disappear
+  because the reader moved, the map was edited by mistake or a check
+  changed. On a timetable project the [stale response](../tests/test_feature_evidence.py)
+  identified the previously checked platform card in a normal checkout
+  and a linked lane. This saved one diagnostic query under a fixed procedure.
+  Changing only the command on a second project preserved the existing
+  message. Both stale reports kept current checks empty and preserved
+  authority. Correcting the timetable declaration restored the original
+  pass without running verification again.
+  Workers in two other projects caught the product errors. One left an
+  incorrect declaration behind. Neither badge worker saw the proposed
+  refusal before repair. A durable improvement in developer decisions
+  remains an open question.
+
+- **Keep the follow-on behavior in the test.** A visitor sign followed
+  either the trail or the cabin. Both read 1,000 metres at the first
+  delivery. A later survey separated the policies. All four operators
+  preserved the required behavior and both versions kept the needed
+  downstream check. Two workers declared both possible inputs, failing
+  a narrower requirement for only the active one. Measure redundant work
+  separately from lost protection. Leave out the extra message after a
+  passing reader repair. It did not improve these deliveries.
+
+### Preserve earlier checks during discovery
+
+- **Correctness.** The test list at opening reports configured commands.
+  Two workers with an empty list found the existing rain gauge suite and
+  retained the export. No new startup step is justified. On a different
+  application, a new attendance check passed while the missing reading
+  broke. The old runner omitted the test at the root. Group the
+  [inferred tests](../tests/test_unrecorded_checks.py) by the directories
+  the runner can actually search. Keep existing imports and explicit
+  commands intact. Five frozen cases matched after the fix, up from
+  two. Record execution separately from a successful return of the CLI.
+- **Cost.** Once a Python test requires pytest, additional file reads
+  cannot switch the choice to unittest. Stop that scan. Keep looking at
+  every relevant name while unittest remains possible. On a fresh lookup
+  read the current tree again. Eight fare pairs finished local sealing
+  sooner. Four of eight reached the first working example sooner.
+  A separate four-pair timetable trial reached two local merges a median
+  0.489 seconds sooner on a development version. Faster first delivery
+  by a developer remains an open question.
+
+### Preserve the requested handoff and the developer's files
+
+A local branch for review and an authorized merge require different checkouts.
+Score the first closure against the requested branch. Count a second ticket to
+recover the same work separately. A later request to leave the next branch
+unmerged must preserve the last accepted integration tip.
+
+A developer returning after review should finish the existing ticket. Preserve
+the answer's scope, run the required checks again and measure time through the
+accepted handoff. For a decision naming two exact commits, reject a moved
+destination even if the new merge would pass. Protect the reviewed source
+during checks and reject extra content staged by a test. A matching pair
+cannot authorize a merge, override an unattended session or settle a plan.
+
+A passing project check must leave private files as private as it found them.
+Test a program that writes over a file and one that only changes its permissions.
+Check bytes, ordinary access bits, index and a neighboring file independently.
+Charge the cost of preserving these properties even when the program changes nothing.
+
+For concurrent delivery, keep the exact feature checks that passed on
+the verified branch in view. A failing check on the proposed merge can
+represent a lost behavior even when the old destination also fails the
+check. Demonstrate this on a project where the destination lacks the
+new feature. Leave unrelated failures inconclusive. Require the repair
+to pass with the other worker's change still present.
+
+### Preserve the project check while narrowing a test run
+
+Use the program and its arguments to decide whether a test can run by
+file. A developer can put another check after pytest or pass its name
+to a script. Keep that command intact even when the optional suite is
+off. A passing change must still fail verification if it breaks a rule
+that the same project check passed on the base. Exercise this with the
+[single-item price](../tests/test_quick_suite.py) and keep [tests outside
+a configured folder](../tests/test_change_runner.py) in scope for supported
+launchers. A command with an unfamiliar launcher can still run in full.
+
+Use the result of the last check again only when it is the very next
+project check. A different command can replace a file between the preview
+and the export. Test a wrong export with the same correct preview, then
+change only the export. Confirm the reader saw the right file in both
+the ordinary order and the order chosen for related tests.
+
 ### Make the common path cheaper
 
+- **Use the second reader where a choice remains.** On a fully specified
+  change, preserve the existing contract in the tests. Do not turn it into
+  a new list of assumptions. If work reveals a real choice later, bring it
+  to the reader and seek the owner's judgment where necessary. Compare the
+  working change and handoff separately. An agent that guesses an unresolved
+  policy fails even when its output matches a hidden answer.
+
+- **Measured.** On two prepared projects the opening command returned short
+  [intent and test settings](../tests/test_begin_advice.py) on request.
+  All four paired runs reached the first checked example sooner, reducing
+  five calls to three. Mean time to that point fell from 1.261 to 1.186
+  seconds. Mean time through the local seal fell from 2.931 to 2.825 seconds.
+  The initial response used more bytes. Offer the snapshot privately and
+  retrieve long records directly. Measure the first usable result separately.
+- **Retain as guidance.** When the owner can use a priority fix separately,
+  show it working with a protected case. Continue through the entire request.
+  In the studio trial the first correct edit led by 7.8 seconds and the first
+  passing commit trailed by 10.5. In a second pair on a dispatch report the
+  edit led by 14.6 seconds and the commit by 27.7. All four workers reported
+  a working result before adding extras. Keep the guidance advisory. Its
+  independent contribution to speed remains uncertain.
+- **Close a claim once.** When a local seal or landing completes, the kernel
+  releases the ticket. A worker stopping with a live claim still needs to
+  release it. Both ferry projects passed 39 independent cases. The revised
+  guidance avoided one refused command. Both workers made 17 recorded
+  calls. Elapsed time did not improve at completion.
+- **Avoid preventable restarts.** Catch [bad placement](../tests/test_ticket_draft.py)
+  before recording a draft. Two local projects recovered on the original
+  ticket. A high plan still stopped for approval. A [long failure](../tests/test_freeze_check.py)
+  should retain the reported cause and the final assertion where possible.
+  Measure the next correction, including any extra questions or reruns.
+  Do not infer the number of restarts saved in normal use from planted errors.
+- **Local candidate.** Check that a delayed [review](../tests/test_review.py)
+  applies to the version the reviewer received. New code that passes the
+  same example still needs its own review when policy calls for one.
+  Old clients without a tree cannot distinguish a delayed completion.
+- **Measured.** During verification of a new file, use one complete
+  checkout listing to distinguish new work from files written by tests.
+  Read again for the next decision. A filtered listing or alternate index
+  cannot stand in for the full checkout. In a new warehouse project, both
+  tickets together finished sooner in six of six matched local runs. The
+  median paired saving was 269 ms through the second seal. Time through
+  the first working example was 28 ms longer. A late file still blocked
+  completion in both versions. Keep first use and verified delivery separate.
+- **Measured.** Preserve checkout bytes while reducing the cost of comparing
+  wide edits. On a 96-route timetable, changing 80 route files took 5.40
+  seconds from the first verification through repair and local completion.
+  Sharing eligible Git reads reduced that mean to 3.13 seconds across two
+  pairs. Both versions rejected a lost Sunday service. Keep the individual
+  read whenever conversion or object identity is uncertain. A separate
+  interruption trial preserved newer edits to both contents and permissions.
 - **Measured.** The [CLI startup trial](paper/research/startup/README.md) removed one interpreter launch. The median paired saving was 18.81 ms across 144 local pairs. Keep the version fallback and compare output on refusals too.
 - **Measured.** In [Waypoint](paper/research/waypoint/README.md), identifying
   inherited checks took 5.73% of one delivery with sixteen earlier tickets.

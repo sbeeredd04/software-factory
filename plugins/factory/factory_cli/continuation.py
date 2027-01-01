@@ -3,7 +3,8 @@
 Checked after the background-task rule of stop_hook.py. Only runs this session owns count: a claim
 records the claiming command's CLAUDE_CODE_SESSION_ID as host_session, and the Stop event's
 session_id must equal it. A claim with no host_session (made outside Claude Code) belongs to no
-session, so a person working beside an agent is never held by the agent's claims. Block the stop:
+session, so a person working beside an agent is never held by the agent's claims. A queue hold
+suspends work on that run and prevents assumptions about an ambiguous question. Block the stop:
 1. unattended, when the turn ends on a question and autopilot.block_questions is on (D10 pending,
    default on), unless every owned run is high tier: the agent records an assumption with
    `factory assume` and goes on;
@@ -29,10 +30,11 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import json
 import re
-import shlex
 import subprocess
 import unicodedata
+from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
 
@@ -73,6 +75,17 @@ def _main_checkout(ctx: Context) -> Path:
     return next((place for place, _branch in worktrees(ctx.project)), ctx.project.resolve())
 
 
+def _checkout_index(ctx: Context) -> tuple[Path, dict[str, list[Path]]]:
+    """One observation of the main checkout and lanes. Each ownership check reads Git again."""
+    trees = worktrees(ctx.project)
+    main = trees[0][0] if trees else ctx.project.resolve()
+    by_branch = defaultdict(list)
+    for place, branch in trees:
+        if branch:
+            by_branch[branch].append(place)
+    return main, by_branch
+
+
 def _inside(cwd: Path, places: list[Path], main: Path) -> bool:
     """cwd is in one of places, the main checkout never counting (a person works there)."""
     for place in (p.resolve() for p in places):
@@ -84,17 +97,24 @@ def _inside(cwd: Path, places: list[Path], main: Path) -> bool:
 def owned(ctx: Context, host: str, cwd: str | None = None) -> list[dict]:
     """Open runs with a live claim this session owns: made from the Claude Code session `host`,
     or, after /clear or --continue changed the id, the session works inside the run's lane."""
-    found, main = [], None
+    return _owned(ctx, host, cwd, runs.list_runs(ctx))
+
+
+def _owned(ctx: Context, host: str, cwd: str | None, records: list[dict]) -> list[dict]:
+    found, checkouts = [], None
     here = Path(cwd).resolve() if cwd else None
-    for record in runs.list_runs(ctx):
+    for record in records:
         lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"])
         if record.get("phase") not in OPEN or lock is None or claims.expired(lock):
             continue
         mine = bool(host) and lock.get("host_session") == host
         if not mine and here is not None:
-            main = main or _main_checkout(ctx)
+            if checkouts is None:
+                checkouts = _checkout_index(ctx)
+            main, by_branch = checkouts
             places = [Path(lock["worktree"])] if isinstance(lock.get("worktree"), str) else []
-            places += _worktrees(ctx, {str(record["branch"])}) if record.get("branch") else []
+            if record.get("branch"):
+                places.extend(by_branch.get(str(record["branch"]), ()))
             mine = _inside(here, places, main)
         if mine:
             found.append(record)
@@ -112,12 +132,12 @@ def _host_owns(ctx: Context, record: dict, host: str) -> bool:
     return claims.label(claims.read_lock(runs.runs_dir(ctx), record["ticket"]), host) is not None
 
 
-def _queue_work(ctx: Context) -> str | None:
+def _queue_work(ctx: Context, paused: set[str]) -> str | None:
     folder = (ctx.home or ctx.project) / str((config.load(ctx).get("queue") or {}).get("dir", "backlog"))
     if not folder.is_dir():
         return None
-    new = [item["id"] for item, verdict in queue.pull(ctx)["items"] if verdict["class"] == "workable"]
-    return new[0] if new else None
+    return next((item["id"] for item, verdict in queue.pull(ctx)["items"]
+                 if verdict["class"] == "workable" and item["id"] not in paused), None)
 
 
 def _untouched(ctx: Context, record: dict) -> bool:
@@ -136,26 +156,32 @@ def reason(ctx: Context, event: dict) -> str | None:
     held = owned(ctx, host, event.get("cwd"))
     alone = project.unattended(ctx, host)
     target = focus.read(ctx, host)
+    selection = queue.selection(ctx) if held else ({}, set())
+    paused = {r["ticket"] for r in held if r["ticket"] in selection[0]}
+    other = []
     if target and held:
-        allowed = next_mod.focused_tickets(ctx, target)
+        allowed = next_mod.focused_tickets(ctx, target, selection=selection)
         other = [r for r in held if r["ticket"] not in allowed and r["phase"] in ACTIVE and not next_step.waits(ctx, r)]
         held = [r for r in held if allowed.get(r["ticket"]) == []]
-        if other and not any(r["phase"] in ACTIVE for r in held):
-            return (f"Run {other[0]['ticket']} still has work outside goal {target}. Preserve it for handoff. "
-                    "Report the open claim and any required review. Do not begin more work on that ticket.")
+    held = [r for r in held if r["ticket"] not in paused]
+    if other and not any(r["phase"] in ACTIVE for r in held):
+        return (f"Run {other[0]['ticket']} still has work outside goal {target}. Preserve it for handoff. "
+                "Report the open claim and any required review. Do not begin more work on that ticket.")
     if target and alone and not held:
         # A parked or completed assignment must not restart on an unrelated queue item
         # or a question in the report. Existing claims still take the safety path below.
         return _focused_next(ctx, host, target)
-    if alone and cfg.get("block_questions", True) is True and ends_on_question(event.get("last_assistant_message")):
+    if (alone and (held or not paused) and cfg.get("block_questions", True) is True
+            and ends_on_question(event.get("last_assistant_message"))):
         low = [r for r in held if r.get("tier", "low") != "high"]
-        if held and not low:
-            return None  # every owned run is high tier: the director is asked
-        ticket, name = (low[0]["ticket"], next_step.name(ctx, low[0], host, host)) if low else ("<id>", "<session>")
+        if paused or (held and not low):
+            return None  # ambiguous across claims, or every eligible run needs the director
+        ticket = low[0]["ticket"] if low else "<id>"
+        argument = next_step.session_arg(ctx, low[0], host) if low else project.session_arg(host)
         park = (" Park only for a class-I action (factory authority show), a high-tier run or a principle "
                 "conflict, with a question rendered by factory ask.") if not low or next_step.parks(low[0]) else ""
         return (f"Unattended, so do not end the turn on a question. Pick the answer you would recommend, record "
-                f"it with `factory assume {ticket} --session {name} <<'TEXT'` (the words on the next line), list it "
+                f"it with `factory assume {ticket} {argument} <<'TEXT'` (the words on the next line), list it "
                 "in the report, and continue; new scope, an intent mismatch or a spec contradiction takes the narrowest "
                 f"reading.{park}")
     active = [r for r in held if r["phase"] in ACTIVE and not next_step.waits(ctx, r)]
@@ -166,7 +192,7 @@ def reason(ctx: Context, event: dict) -> str | None:
     if claimed or (active and alone):
         run = (claimed or active)[0]
         at = where(ctx, run, event.get("cwd"))
-        park = (f" Or park it: `factory ask --ticket {run['ticket']} --session {next_step.name(at, run, host, host)} --action ... "
+        park = (f" Or park it: `factory ask --ticket {run['ticket']} {next_step.session_arg(at, run, host)} --action ... "
                 "--cost ... --risk ... --default ... --yes-no ...` records the park.") if next_step.parks(run) else ""
         return (f"Run {run['ticket']} is claimed and in {run['phase']}; next: {next_step.step(at, run, host, host)}.{park}"
                 + runs.job_note(run))
@@ -183,22 +209,19 @@ def reason(ctx: Context, event: dict) -> str | None:
         return _focused_next(ctx, host, target)
     picked = next_mod.pick(ctx)
     if picked["ticket"]:
-        return f"Unattended and ticket {picked['ticket']} is workable: run factory next --session <session> and work it."
-    fresh = _queue_work(ctx)
+        return f"Unattended and ticket {picked['ticket']} is workable: run factory next {project.session_arg(host)} and work it."
+    fresh = _queue_work(ctx, paused)
     if fresh:
         return f"Unattended and the queue has a new workable ticket ({fresh}): run factory queue sync, then factory next."
     return None
 
 
 def _focused_next(ctx: Context, host: str, target: str) -> str | None:
-    # A session can claim a prerequisite under a separate worker label. Keep the
-    # label on the command we suggest, exactly as the claim check requires.
-    for label in dict.fromkeys([host, *claims.labels(runs.runs_dir(ctx), host).values()]):
-        picked = next_mod.pick(ctx, label, target)
-        if picked["ticket"]:
-            return (f"Unattended goal {target}: ticket {picked['ticket']} is workable. "
-                    f"Run factory next --ticket {target} --session {shlex.quote(label)}.")
-    return None
+    _, ticket, session = next_mod.focused_route(ctx, host, target)
+    if not ticket:
+        return None
+    return (f"Unattended goal {target}: ticket {ticket} is workable. "
+            f"Run factory next --ticket {target} {project.session_arg(session)}.")
 
 
 def _worktrees(ctx: Context, branches: set[str]) -> list[Path]:
@@ -225,31 +248,48 @@ def _stat(digest: "hashlib._Hash", path: Path) -> None:
         digest.update(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}\n".encode())
 
 
+def _administrative(entry: dict) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    if entry.get("event") in ("checkpoint_skipped_secret", "checkpoint_skipped_in_progress"):
+        return True
+    detail = entry.get("detail")
+    return entry.get("event") == "renewed" and isinstance(detail, dict) and detail.get("lease_only") is True
+
+
 def fingerprint(ctx: Context, host: str, cwd: str | None = None) -> str:
     """Changes when this session did work: its owned runs and their lanes; unattended, also the
     queue state and the main checkout."""
     digest = hashlib.sha256()
-    mine = owned(ctx, host, cwd)
+    records = runs.list_runs(ctx)
     target = focus.read(ctx, host)
     if target:
         chain = next_mod.focused_tickets(ctx, target)
         digest.update(target.encode())
-        mine = [record for record in mine if record["ticket"] in chain]
+        records = [record for record in records if record["ticket"] in chain]
         for ticket, blockers in sorted(chain.items()):
             digest.update(repr((ticket, blockers)).encode())
-            _stat(digest, runs.runs_dir(ctx) / f"{ticket}.json")
-            _stat(digest, ctx.state / "tickets" / ticket / "ticket.md")
-            _stat(digest, ctx.state / "tickets" / ticket / "examples.lock")
-    else:
-        for record in mine:
-            _stat(digest, runs.runs_dir(ctx) / f"{record['ticket']}.json")
-    trees = _worktrees(ctx, {str(r["branch"]) for r in mine if r.get("branch")})
+    mine = _owned(ctx, host, cwd, records)
+    # A resumed build can recover its ticket without changing phase, branch or owner.
+    for ticket in sorted(chain if target else (record["ticket"] for record in mine)):
+        folder = ctx.state / "tickets" / ticket
+        _stat(digest, folder / "ticket.md")
+        _stat(digest, folder / "examples.lock")
+    for record in (records if target else mine):
+        history = [e for e in record.get("history", []) if not _administrative(e)]
+        view = {**record, "history": history}
+        if isinstance(record.get("claim"), dict):
+            view["claim"] = {k: v for k, v in record["claim"].items() if k != "lease_until"}
+        digest.update(json.dumps(view, sort_keys=True).encode())
+    branches = {r["branch"] for r in mine if r.get("branch")}
+    trees = {place: branch for place, branch in worktrees(ctx.project) if branch in branches}
     if project.unattended(ctx, host):
-        trees.append(ctx.project)
+        trees.setdefault(ctx.project, None)
         if not target:
             for path in sorted((ctx.state / "queue").glob("*.json")):
                 _stat(digest, path)
-    for where in sorted(set(trees)):
+    for where, branch in sorted(trees.items()):
+        digest.update(repr(branch).encode())  # Two branches can be at the same commit.
         _tree_state(digest, where)
     return digest.hexdigest()
 
@@ -270,5 +310,4 @@ def decide(ctx: Context, event: dict) -> str | None:
         return None  # no progress since the last block: blocking again would not resolve it
     store["sessions"][session] = {"fingerprint": mark}
     write_json(path, store)
-    host = str(event.get("session_id") or "")
-    return why.replace("<session>", host) if host else why
+    return why

@@ -104,6 +104,7 @@ def test_prove_sees_a_good_test_fail_on_a_mutant(tmp_path):
     assert code == 0, raw
     found = data["recipe"]["commands"][0]["break"]
     assert (found["seen_failing"], found["how"]) == (True, "mutant"), found
+    assert "break_attempts" not in data
     assert found["killed_by"].startswith("calc.py:2")
     assert subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True).stdout == ""
 
@@ -167,6 +168,57 @@ def test_a_break_patch_that_misses_a_command_keeps_its_earlier_proof(tmp_path):
     code, data, raw = run_cli(root, "profile", "prove", "--break", str(tmp_path / "notes.patch"))
     assert code == 0, raw
     assert data["recipe"]["commands"][0]["break"]["how"] == "mutant"
+    assert data["break_attempts"][0]["result"] == "survived"
+
+
+def test_explicit_break_reports_this_attempt_without_losing_previous_proof(tmp_path):
+    root = make_repo(tmp_path / "attempt", {**PYTHON_PYTEST, "notes.txt": "a\n"})
+    patch = tmp_path / "break.patch"
+
+    def prove(change):
+        patch.write_text(change)
+        code, data, raw = run_cli(root, "profile", "prove", "--break", str(patch))
+        assert code == 0, raw
+        return data
+
+    (root / "calc.py").write_text("def add(a, b):\n    return a - b\n")
+    broken = git(root, "diff") + "\n"
+    git(root, "restore", "calc.py")
+    first = prove(broken)
+    previous = first["recipe"]["commands"][0]["break"]
+    assert previous["result"] == "killed"
+    (root / "notes.txt").write_text("b\n")
+    unrelated = git(root, "diff") + "\n"
+    git(root, "restore", "notes.txt")
+    for change, expected in ((unrelated, "survived"), ("bad patch\n", "invalid")):
+        data = prove(change)
+        assert data["recipe"]["commands"][0]["break"] == previous
+        attempt, = data["break_attempts"]
+        assert attempt["command"] == data["recipe"]["commands"][0]["command"]
+        assert (attempt["kind"], attempt["result"], attempt["seen_failing"]) == ("test", expected, False)
+    assert first["break_attempts"][0]["result"] == "killed"
+    show = run_cli(root, "profile", "show")[1]
+    assert show["commands"][0]["break"] == previous and "break_attempts" not in show
+    assert "break_attempts" not in (root / ".factory/profile/recipe.toml").read_text()
+
+
+def test_explicit_break_distinguishes_a_draft_test_from_the_committed_suite(tmp_path):
+    root = make_repo(tmp_path / "draft", WEAK)
+    patch = tmp_path / "subtract.patch"
+    patch.write_text("--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a + b\n+    return a - b\n")
+    args = ("profile", "prove", "--break", str(patch))
+    test = "tests/test_calc.py"
+    (root / test).write_text(PYTHON_PYTEST[test])
+    code, draft, raw = run_cli(root, *args)
+    assert code == 0, raw
+    assert draft["recipe"]["proven_in"] == "scratch" and draft["break_attempts"][0]["result"] == "survived"
+    assert "HEAD" in draft["break_scope"] and "uncommitted" in draft["break_scope"]
+    assert "break_scope" not in (root / ".factory/profile/recipe.toml").read_text()
+    git(root, "commit", "-qm", "Check the sum", "--", test)
+    code, saved, raw = run_cli(root, *args)
+    assert code == 0, raw
+    assert saved["recipe"]["proven_in"] == "checkout" and saved["break_attempts"][0]["result"] == "killed"
+    assert "break_scope" not in saved
 
 
 def _verify_with_a_check_never_seen_failing(cli, project):

@@ -171,7 +171,8 @@ def inventory(ctx: Context, files: list[str] | None = None, *, all_files: bool =
     pending = set()
     for fid, entry in feats.items():
         for pattern in entry.get("files", []):
-            declarations[feature_select._file_key(pattern)].add((fid, pattern))
+            # Git lists canonical paths. Directory spellings retain their final slash.
+            declarations[feature_select._file_spellings(pattern)[2]].add((fid, pattern))
             pending.add((fid, pattern))
     candidates = feature_select._link_index(sorted(declarations))
     paths = _listed(ctx.project)

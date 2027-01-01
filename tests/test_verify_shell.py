@@ -46,3 +46,33 @@ def test_a_recorded_check_with_a_pipe_is_as_red_as_its_reddest_program(tmp_path:
     assert verify_shell.run_check("exit 3 | cat", tmp_path, 10)["code"] == 3
     assert verify_shell.run_check("true | cat", tmp_path, 10)["code"] == 0
     assert verify_shell.run_shell("exit 3 | cat", tmp_path, 10)["code"] == 0
+
+
+def test_background_verifier_keeps_its_signal_policy_but_the_command_can_clean_up(tmp_path):
+    import signal
+
+    (tmp_path / "cleanup.py").write_text(
+        "import pathlib, time\ntry:\n    time.sleep(30)\n"
+        "except KeyboardInterrupt:\n    pathlib.Path('released').touch()\n")
+    previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        outcome = verify_shell.run_once("python3 cleanup.py", tmp_path, 1)
+        assert signal.getsignal(signal.SIGINT) == signal.SIG_IGN
+        assert outcome["result"] == "error" and (tmp_path / "released").exists()
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+def test_preserve_the_end_of_failed_output_and_keep_other_summaries_unchanged(tmp_path: Path):
+    cause = "ValueError: missing number"
+    raw = "Starting\n" * 15 + cause + "\n" + "    at run (file.js:4:9)\n" * 15
+    summary = verify_shell.clip(raw)
+    assert cause not in summary
+    for code in (0, 1):
+        result = verify_shell.run_once(f"printf '%s' '{raw}'; exit {code}", tmp_path, 10)
+        assert result["output"] == raw and result["code"] == code
+        detail = result["detail"]
+        assert len(detail) == 240 and detail.endswith(summary[-155:])
+        assert (cause in detail) == bool(code)
+        if not code:
+            assert detail == summary

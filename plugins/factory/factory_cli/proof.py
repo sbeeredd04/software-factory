@@ -12,14 +12,14 @@ from __future__ import annotations
 import re
 from pathlib import Path, PurePosixPath
 
-from factory_cli import assume, facts, fair_base, tier, verify_scope
+from factory_cli import assume, facts, fair_base, tally, tier, verify_scope
 from factory_cli.common import git_names
 from factory_cli.verify_examples import _Base, _item
 from factory_cli.verify_judge import _holds_limits, _own_tests
 
 _DOCS = (".md", ".rst", ".adoc")
 _SHOWN = 3
-_REFACTOR = " A change that nobody can notice, such as a refactoring, is verified with --same-behaviour"
+_REFACTOR = " If behaviour is unchanged, use --same-behaviour and test the changed code before and after the edit"
 
 
 def _named(names: list[str]) -> str:
@@ -56,7 +56,8 @@ def absent(project: Path, start: str, lay: frozenset[str] = frozenset()) -> dict
     tests = [path for path in files if facts.is_test(path, project) and path not in lay]
     old = [path for path in files if path in lay]
     inside = [path for path in files if verify_scope.inline_tests(project, path, start) is not None]
-    return _item(assume.UNTESTED, "", "fail", "no frozen example, reproduction commit or change test failed on the base and passed"
+    return _item(assume.UNTESTED, "", "fail", "Use a test that fails before this change and passes now. "
+                 "No frozen example, reproduction commit or change test failed on the base and passed"
                  f" on the change. Changed: {_named(files) or 'nothing'}; test files among them: {_named(tests) or 'none'}."
                  + (f" {_named(old)} lay there untracked before the run began and is no test of its change." if old else "")
                  + (f" A test inside a source file ({_named(inside)}) goes back with the code on the base side and shows nothing:"
@@ -110,11 +111,14 @@ def unchanged(base: _Base, evidence: list[dict], timeout: int) -> dict:
     def of_the_code(command: str) -> bool:
         return bool(tied) and not any(path in command for path in stray)
 
-    held = [entry["command"] for entry in evidence if entry["result"] == "skipped" and entry["command"]
-            and (entry["check"] == "change-test" and of_the_code(entry["command"])
-                 or entry["check"].startswith(".factory/"))]  # its tests, a refactoring's examples
+    def also_passed(command: str) -> bool:
+        before = base.run(command, timeout, keep_tests=False, check=True)
+        return before["code"] == 0 and not tally.empty_reason(before)
+
+    held = [entry["command"] for entry in evidence if entry.get("passed_both")
+            and (entry["check"] != "change-test" or of_the_code(entry["command"]))]
     held += [entry["command"] for entry in evidence if entry["check"] == "test" and entry["result"] == "pass"
-             and of_the_code(entry["command"]) and base.run(entry["command"], timeout, keep_tests=False, check=True)["code"] == 0]
+             and of_the_code(entry["command"]) and also_passed(entry["command"])]
     if held:
         return _item(assume.SAME, "", "skipped", f"nobody notices a difference; `{_named(list(dict.fromkeys(held)))}` passes"
                      " before and after, and no test fails without the change")

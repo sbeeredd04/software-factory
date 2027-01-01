@@ -236,7 +236,7 @@ def _remove_lock(ctx: Context, ticket: str, record: dict | None) -> dict:
     return {"ticket": ticket, "frozen": False}
 
 
-def _baseline(ctx: Context, ticket: str) -> str:
+def _baseline(ctx: Context, ticket: str, *, drafting: bool = False) -> str:
     """Check the current worktree, index and tip, without hiding any change for the base replay."""
     record = runs.load(ctx, ticket) or {}
     if not record.get("base_sha") or not record.get("branch") or unmerged.checked_out(ctx) != record["branch"]:
@@ -248,8 +248,10 @@ def _baseline(ctx: Context, ticket: str) -> str:
     for revisions in (("--cached", start), (start, "HEAD")):
         paths.update(git_names(ctx.project, "diff", "--name-only", "-z", "--no-renames", *revisions, "--", ".", ":(exclude).factory"))
     if paths:
-        raise FactoryError("baseline_changed", f"work outside .factory differs from the start ({', '.join(sorted(paths)[:3])}). "
-                           "Keep existing edits. An ordinary freeze can still check the base, without an early snapshot")
+        advice = tickets.draft_recovery(record) if drafting else tickets.FREEZE_PUBLISHED
+        changed = ", ".join(sorted(paths)[:3])
+        raise FactoryError("baseline_changed", f"Work outside .factory differs from the start ({changed}). "
+                           f"Keep existing edits. {advice}")
     return start
 
 

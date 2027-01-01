@@ -28,7 +28,7 @@ import argparse
 import os
 import subprocess
 
-from factory_cli import authority, autopilot, claims, project, runs, unmerged
+from factory_cli import authority, autopilot, claims, project, runs, setup_commit, unmerged
 from factory_cli.common import Context, FactoryError, file_lock, now, read_json, write_json
 
 STORE = ("autopilot", "approvals.json")
@@ -108,14 +108,15 @@ def contained(ctx: Context, head: str | None, into: str) -> bool:
     return proc.returncode == 0
 
 
-def cleared(ctx: Context, record: dict, into: str) -> bool:
+def cleared(ctx: Context, record: dict, tips: setup_commit.Branches) -> bool:
     """A merge-ready run may go on now. A remote-only run with a remote goes on with the grant or an
     approval, and the server decides (a pull request merged on GitHub is tended by pr_tend); with no
     remote only the director's merge commit moves it, grant or not. Any other run: the grant, an
     approval, or a lane head the integration branch holds. Where the kernel merges nothing (unmerged.lands), neither the
     grant nor an approval moves it: only a person's merge does."""
     ticket, head = record["ticket"], lane_head(record)
-    allowed = unmerged.lands(ctx) and (authority.merge_allowed(ctx, record) or approved(ctx, ticket, head))
+    into = unmerged.into(ctx, tips)[0]
+    allowed = unmerged.lands(ctx, tips) and (authority.merge_allowed(ctx, record) or approved(ctx, ticket, head))
     if remote_only(ctx, ticket):
         return allowed if has_remote(ctx) else contained(ctx, head, into)
     return allowed or contained(ctx, head, into)

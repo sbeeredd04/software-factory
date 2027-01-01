@@ -2,6 +2,8 @@
 
 from itertools import combinations, product
 
+import pytest
+
 from factory_cli import feature_select
 
 
@@ -100,6 +102,57 @@ def test_parallel_matches_file_aliases_but_keeps_data_names_distinct():
     assert conflict["files"] == ["././src/a.py", "src/a.py"] and not conflict["data"]
 
 
+def test_internal_file_aliases_block_shared_edits_and_keep_data_names_literal():
+    for alias in ("src/./rates.py", "./src//rates.py", "src//././rates.py", ".//src/rates.py"):
+        graph = {
+            "busy": entry(files=[alias], writes=["tax/./rates"], status="in_progress"),
+            "copy": entry(files=["src/rates.py"], status="pending"),
+            "other": entry(files=["src/rates.py.bak"], reads=["tax/rates"], status="pending"),
+        }
+        preview = feature_select.parallel(graph)
+        assert preview["group"] == preview["free"] == ["other"]
+        assert preview["conflicts"] == [
+            {"a": "busy", "b": "copy", "files": sorted([alias, "src/rates.py"]), "data": []}
+        ]
+        assert feature_select.select(graph, ["src/rates.py"])["touched"] == ["busy", "copy"]
+
+
+def test_internal_aliases_leave_patterns_and_non_project_paths_alone():
+    for path in ("/src//a", "src/../lib//a", "src/./*.py", "src/[/.//]a", ".// foo", ".//"):
+        assert feature_select._file_spellings(path) == (path, path, path)
+
+
+@pytest.mark.parametrize("pattern, path", [
+    ("src/./*.py", "./src/./rates.py"),
+    ("./src//*.py", "src//rates.py"),
+    ("src/.", "./src/./rates.py"),
+])
+def test_prefix_only_matches_survive_literal_normalization(pattern, path):
+    graph = {"busy": entry(files=[pattern], status="in_progress"),
+             "copy": entry(files=[path], status="pending")}
+    assert not feature_select.parallel(graph)["free"]
+    assert feature_select.select(graph, [path])["touched"] == ["busy", "copy"]
+
+
+def test_normalized_directory_never_selects_a_regular_file():
+    graph = {"owner": entry(files=["src/dir//"])}
+    assert not feature_select.select(graph, ["src/dir"])["selected"]
+    assert feature_select.select(graph, ["src/dir/file.py"])["selected"] == ["owner"]
+
+
+def test_directory_ending_in_space_keeps_its_own_files(cli, project):
+    from test_features import add
+
+    add(cli, project, "owner", "--file", "src/dir //")
+    for folder in ("src/dir ", "src/dir"):
+        (project / folder).mkdir(parents=True)
+        (project / folder / "file.py").touch()
+    code, coverage, _ = cli(project, "feature", "coverage", "--all")
+    assert code == 0
+    assert coverage["files"]["src/dir /file.py"]["owners"] == ["owner"]
+    assert coverage["files"]["src/dir/file.py"]["owners"] == []
+
+
 def test_file_aliases_keep_literal_paths_and_directory_conflicts():
     graph = {"root": entry(files=["."], status="in_progress"),
              "child": entry(files=["./src/a.py"], status="pending")}
@@ -135,6 +188,42 @@ def test_index_agrees_with_pairwise_overlap_for_every_name():
     links = feature_select._link_index(names)
     for name in names:
         assert links(name) == [other for other in names if feature_select.overlaps(name, other)]
+
+
+def test_changed_paths_keep_raw_reasons_and_only_normalize_file_ownership():
+    graph = {
+        "owner": entry(files=["src/*.py", "./src//a.py", "src/"]),
+        "raw": entry(reads=["./src/*.py"]),
+        "plain": entry(reads=["src/*.py"]),
+        "alias": entry(reads=["src/a.py"]),
+        "other": entry(files=["src/dir//"]),
+    }
+    paths = ["src/z.py", "./src/a.py", "src//b.py", "./src/a.py", "src/dir", "src2/other.py"]
+    result = feature_select.select(graph, paths)
+    assert result["touched"] == ["owner"]
+    assert result["data"] == ["./src/*.py", "src/*.py"]
+    assert result["reasons"]["owner"] == {"kind": "file", "path": "./src/a.py"}
+    assert result["reasons"]["raw"]["path"] == "./src/a.py"
+    assert result["reasons"]["plain"]["path"] == "src//b.py"
+    assert result["unmatched"] == ["src2/other.py"]
+
+
+def test_many_changed_paths_only_check_matching_prefixes(monkeypatch):
+    graph = {str(i): entry([f"data/{i:04}/*.csv"], files=[f"src/{i:04}.py"]) for i in range(200)}
+    changed = [f"src/{i:04}.py" if i % 2 else f"data/{i:04}/row.csv" for i in range(len(graph))]
+    original = feature_select.matches
+    calls = 0
+
+    def counted(path, pattern):
+        nonlocal calls
+        calls += 1
+        return original(path, pattern)
+
+    monkeypatch.setattr(feature_select, "matches", counted)
+    result = feature_select.select(graph, changed)
+    assert result["selected"] == sorted(graph) and not result["unmatched"]
+    assert len(result["touched"]) == len(result["data"]) == 100
+    assert calls <= 5 * len(graph)
 
 
 def test_scoped_globs_only_check_names_with_a_matching_prefix(monkeypatch):

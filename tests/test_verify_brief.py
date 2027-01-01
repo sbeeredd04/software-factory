@@ -50,12 +50,34 @@ def test_a_pass_names_seal_and_no_failing_list():
     assert ("then factory seal t1 --session s." in brief, "Failing" in brief) == (True, False)
 
 
+def test_a_first_pass_does_not_offer_to_replace_a_choice_that_does_not_exist():
+    fresh = {**RECORD, "phase": "integrate"}
+    for limits in ("skipped", "advisory"):
+        brief = verdict_brief("t1", "s", "pass", fresh, [], limits=limits)
+        assert "--instead" not in brief and "0 on the run" not in brief
+        assert "factory assume t1 --session s <<'TEXT'" in brief
+        assert "- <choice>, because <evidence>" in brief
+        assert ("--limits" in brief) == (limits == "advisory")
+        assert brief.index("factory assume") < brief.index("factory seal")
+
+
 def test_a_pass_asks_for_the_choices_then_for_the_limits_they_do_not_say_before_seal():
     held = [{"event": "assumption", "detail": {"text": "blue"}}]
     brief = verdict_brief("t1", "s", "pass", {**RECORD, "phase": "integrate", "history": held}, [item("x", "pass")], "advisory", "advisory")
     asked = brief.index("factory assume t1 --session s <<'TEXT' (1 on the run so far; one of them that no longer holds: the same with --instead <its number>")
     said = brief.index("that no choice on the run says already")
     assert brief.index("factory:reviewer") < asked < brief.index("factory:limits") < said < brief.index("factory seal t1")
+
+
+def test_a_missing_limits_check_is_distinct_from_a_check_with_nothing_to_list():
+    record = {**RECORD, "phase": "integrate"}
+    brief = verdict_brief("t1", "s", "pass", record, [], limits="advisory", start="f" * 40)
+    assert "If no fresh reader can run, skip --limits" in brief and "not listed" in brief
+    assert "Continue eligible work without asking or waiting" in brief
+    assert "`none` only when the fresh check leaves nothing to list" in brief
+    assert "without another reader" in brief
+    skipped = verdict_brief("t1", "s", "pass", record, [])
+    assert "--limits" not in skipped and "not listed" not in skipped
 
 
 def test_an_advisory_reviewer_is_named_before_seal():

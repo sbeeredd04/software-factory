@@ -193,7 +193,7 @@ def _parse_after(ticket: str, raw: str) -> list[str]:
 
 
 def meta(ctx: Context, ticket: str) -> dict[str, Any]:
-    """{kind, after} from ticket.md frontmatter; defaults when the file or keys are absent."""
+    """Kind, prerequisites and optional high review from ticket.md frontmatter; defaults when the file or keys are absent."""
     path = ticket_dir(ctx, ticket) / TICKET_FILE
     fields: dict[str, str] = {}
     if path.is_file():
@@ -206,7 +206,10 @@ def meta(ctx: Context, ticket: str) -> dict[str, Any]:
         raise FactoryError(
             "invalid_kind", f"ticket {ticket}: kind {kind!r} is not one of {', '.join(KINDS)}",
         )
-    return {"kind": kind, "after": _parse_after(ticket, fields.get("after", ""))}
+    result = {"kind": kind, "after": _parse_after(ticket, fields.get("after", ""))}
+    if fields.get("review", "").strip().lower() == "high":
+        result["review"] = "high"
+    return result
 
 
 def show(ctx: Context, ticket: str) -> dict[str, Any]:
@@ -365,10 +368,14 @@ def _first_draft(run: dict) -> bool:
             or any(e["event"] in (binding.FROZEN, binding.UNFROZEN, "verdict") for e in history)):
         return False
     moves = [(e["phase"], runs._detail(e)) for e in history if e["event"] == "advanced"]
-    if run.get("tier") != "high":
-        return run["phase"] == "build" and [(p, d.get("note")) for p, d in moves] == [
+    if run["phase"] == "build":
+        return run.get("tier") != "high" and [(p, d.get("note")) for p, d in moves] == [
             ("plan", "lane fast"), ("build", "lane fast")]
-    if run["phase"] != "plan" or not moves or moves[0][0] != "plan" or moves[0][1].get("note") != "lane high":
+    if run["phase"] != "plan" or not moves or moves[0][0] != "plan":
+        return False
+    # A full plan can raise its tier before the first approval request.
+    lane = moves[0][1].get("note")
+    if lane != "lane full" and not (lane == "lane high" and run.get("tier") == "high"):
         return False
     # Resuming clears the live request, so also check the history of the scope.
     return all(phase in ("plan", "parked", "ground")
@@ -377,8 +384,24 @@ def _first_draft(run: dict) -> bool:
                for phase, detail in moves)
 
 
+FREEZE_PUBLISHED = "An ordinary freeze can still check the base, without an early snapshot."
+RESTORE_DRAFT = "Restore the recorded draft with identical files on the clean starting checkout."
+_NO_DRAFT = ("No draft was recorded. If examples are required, submit them on the clean starting checkout "
+             "before proceeding. Otherwise, ")
+CONTINUE_PLAN = _NO_DRAFT + "continue the plan with any required approval."
+VERIFY_WITH_TESTS = (_NO_DRAFT + "if project tests cover the change, run factory verify with this ticket and session "
+                     "when ready. Report the missing early snapshot.")
+
+
+def draft_recovery(run: dict) -> str:
+    """A refused draft has no examples directory to freeze."""
+    if _pending(run) is not None:
+        return RESTORE_DRAFT
+    return VERIFY_WITH_TESTS if run["phase"] == "build" else CONTINUE_PLAN
+
+
 def _cmd_draft(args: argparse.Namespace, ctx: Context) -> dict:
-    from factory_cli import fair_base, freeze_check, unmerged
+    from factory_cli import example_files, fair_base, freeze_check, unmerged, verify_examples
 
     ticket = validate_id(args.ticket)
     files = _draft_input(ticket)
@@ -390,7 +413,8 @@ def _cmd_draft(args: argparse.Namespace, ctx: Context) -> dict:
             raise FactoryError("wrong_checkout", "Use the checkout holding this ticket's live claim.")
         require_lock(ctx, run)
         if not _first_draft(run):
-            raise FactoryError("not_fresh", "Submit the first examples on a fresh fast build or high plan before requesting approval.")
+            raise FactoryError("not_fresh", "Submit the first examples on a fresh fast build or an initial full or high "
+                               "plan before requesting approval.")
         unmerged.require_ticket(ctx, ticket)
         # An interrupted write leaves at most a private cache directory, never half a ticket.
         cache = ctx.state / "cache"
@@ -400,7 +424,7 @@ def _cmd_draft(args: argparse.Namespace, ctx: Context) -> dict:
                 atomic_write(Path(stage) / name, text)
             if fair_base.pending(ctx) is not None:
                 raise FactoryError("baseline_changed", "Resolve the interrupted base comparison before drafting.")
-            freeze_check._baseline(ctx, ticket)
+            freeze_check._baseline(ctx, ticket, drafting=True)
             _draft_target(ctx, ticket)
             runs._check_session(ctx, ticket, args.session, live=True)
             # Record the expected bytes before publishing. A lost reply or an interrupted
@@ -410,6 +434,17 @@ def _cmd_draft(args: argparse.Namespace, ctx: Context) -> dict:
             if pending is not None and pending != hashes:
                 raise FactoryError("draft_changed", "Restore the same draft that this run already accepted.")
             if pending is None:
+                # A recorded draft can only be restored byte for byte.
+                for name in files:
+                    path = Path(stage) / name
+                    if name != NO_REJECT and verify_examples.example_command(ctx, path) is None:
+                        raise FactoryError("invalid_draft", f"{name} needs a first line like '# run: <command>' "
+                                           "in its comment style. Resubmit the complete set. No draft was recorded.")
+                    place = example_files.place(path, NO_REJECT)
+                    problem = place and example_files.bad_place(place, (ctx.project,))
+                    if problem:
+                        raise FactoryError("invalid_draft", f"{name}: {problem}. Choose an unused project path and "
+                                           "resubmit the complete set. No draft was recorded.")
                 runs._event(run, "drafted", {"files": hashes})
                 runs._save(ctx, run)
             runs._check_session(ctx, ticket, args.session, live=True)
@@ -432,7 +467,24 @@ def register(sub: argparse._SubParsersAction) -> None:
     show_p = ticket_sub.add_parser("show", help="print a ticket's kind, after and frozen state")
     show_p.add_argument("ticket")
     show_p.set_defaults(func=_cmd_ticket_show)
-    draft = ticket_sub.add_parser("draft", help="stage first examples on a fresh fast build or high plan from a JSON filename-to-text map on stdin")
+    draft = ticket_sub.add_parser(
+        "draft", help="stage first examples on a fresh fast build or initial full or high plan "
+                      "from a JSON filename-to-text map on stdin",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "Stage the first examples in the clean checkout where you hold the claim.\n"
+            "Use a fresh fast build or an initial full or high plan before asking for approval.\n\n"
+            "Pipe one UTF-8 JSON object (up to 64 KiB) to stdin. Use distinct filenames\n"
+            "with extensions and no directories. Each value is the nonempty text of a file.\n"
+            "Include an accept-* file and either a reject-* file or NO_REJECT.md\n"
+            "explaining why no rejection applies. Drafting does not run or freeze them."
+        ),
+        epilog="""Example input for a fixed greeting
+{
+  "accept-hello.sh": "test -f greeting.txt && grep -qx hello greeting.txt",
+  "NO_REJECT.md": "The greeting takes no input."
+}""",
+    )
     draft.add_argument("ticket")
     draft.add_argument("--session", required=True)
     draft.set_defaults(func=_cmd_draft)

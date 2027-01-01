@@ -356,3 +356,59 @@ def test_before_build_checks_again_after_example_execution(cli, shop: Path):
     code, data = cli(shop, "freeze", "t1", "--before-build")[:2]
     assert code == 1 and data["error"]["code"] == "baseline_changed", data
     assert not (shop / ".factory/tickets/t1/examples.lock").exists()
+
+
+def test_a_spike_cannot_replace_a_red_example_with_a_skip():
+    from factory_cli.verify_examples import _judge_spike
+
+    run = {"result": "pass", "code": 0, "output": "1 skipped in 0.01s"}
+    item = _judge_spike("decision", "pytest", "exit 1", run)
+    assert item["result"] == "fail" and "1 skipped" in item["detail"]
+
+
+def test_the_locked_failure_keeps_the_cause_before_a_long_stack(cli, shop: Path):
+    draft(shop, {"accept-report.py": """print("Checking order totals")
+print("Preparing items " * 35)
+print("TypeError: total is not a function")
+print("    at run (lib/report.js:12:34)")
+print("    at test (lib/suite.js:77:42)\\n" * 15)
+raise SystemExit(1)
+"""})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0, data
+    saved = json.loads((shop / ".factory/tickets/t1/examples.lock").read_text())
+    detail = data["fails_today"]["examples/accept-report.py"]
+    assert saved["red_at_freeze"]["examples/accept-report.py"] == detail
+    assert detail.startswith("exit 1: Checking order totals") and len(detail) <= 248
+    assert "TypeError: total is not a function" in detail
+
+
+def test_a_hidden_exception_cannot_displace_the_final_assertion(cli, shop: Path):
+    draft(shop, {"accept-price.py": """print("Receipt details " * 40)
+print("ValueError: missing field in /" + "home/example/receipt")
+print("test line " * 40)
+print("RuntimeError: total unavailable")
+print("FAILED tests/test_price.py::test_total - expected 41 but got 40")
+raise SystemExit(1)
+"""})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0, data
+    detail = data["fails_today"]["examples/accept-price.py"]
+    assert "ValueError: missing field in /…/receipt" in detail and "home/example" not in detail
+    assert "RuntimeError: total unavailable" in detail and len(detail) <= 248
+    assert detail.endswith("FAILED tests/test_price.py::test_total - expected 41 but got 40")
+
+
+def test_repeated_banners_cannot_mix_failure_streams(cli, shop: Path):
+    draft(shop, {"accept-price.py": """import sys
+print("=" * 100)
+print("ValueError: unrelated notice")
+print("=" * 100, file=sys.stderr)
+print("TypeError: invalid total", file=sys.stderr)
+print("report line " * 50, file=sys.stderr)
+raise SystemExit(1)
+"""})
+    code, data = cli(shop, "freeze", "t1")[:2]
+    assert code == 0, data
+    detail = data["fails_today"]["examples/accept-price.py"]
+    assert "unrelated notice" not in detail and "TypeError: invalid total" in detail

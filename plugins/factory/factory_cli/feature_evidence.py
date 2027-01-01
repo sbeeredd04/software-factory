@@ -27,20 +27,53 @@ def _results(selected: dict, evidence: list[dict]) -> dict[str, str]:
         values = [row.get("result") for row in rows]
         if all(value == "pass" for value in values):
             results[fid] = "pass"
+        elif all(value == "skipped" for value in values):
+            results[fid] = "skipped"
         else:
             results[fid] = next((v for v in ("fail", "error", "inconclusive") if v in values), "unknown")
     results.update({row["feature"]: "skipped" for row in selected["skipped"]})
     return results
 
 
-def _links(selected: dict, evidence: list[dict]) -> list[dict]:
-    rows = selected.get("link_checks", [])
-    if not rows:
-        return []
+def _observations(evidence: list[dict]) -> dict[tuple[str, str], list]:
     seen = defaultdict(list)
     for item in evidence:
         if isinstance(item, dict) and all(isinstance(item.get(k), str) for k in ("check", "command")):
             seen[item["check"], item["command"]].append(item.get("result"))
+    return seen
+
+
+def _latest_attempt(record: dict) -> dict:
+    """A newer verification attempt supersedes every earlier pass."""
+    for entry in reversed(record["history"]):
+        if entry.get("event") in ("verdict", "rerun"):
+            return entry if isinstance(entry.get("detail"), dict) else {}
+        if entry.get("phase") == "verify" and entry.get("event") in ("advanced", assume.VERIFYING):
+            break
+    return {}
+
+
+def passed_commands(record: dict, lock: str | None) -> set[tuple[str, str]]:
+    """Unique feature passes from the same run snapshot land validated with binding.check."""
+    entry = _latest_attempt(record)
+    detail = entry.get("detail", {})
+    if entry.get("event") != "verdict" or detail.get("verdict") != "pass" or detail.get("kernel_checks") is not True:
+        return set()
+    bound = detail.get("binding")
+    if not isinstance(bound, dict) or not bound.get("checks") or bound.get("skipped") or bound.get("lock") != lock:
+        return set()
+    evidence = detail.get("evidence")
+    if not isinstance(evidence, list):
+        return set()
+    return {(check, command) for (check, command), results in _observations(evidence).items()
+            if check.startswith(feature_select.PREFIX) and command.strip() and results == ["pass"]}
+
+
+def _links(selected: dict, evidence: list[dict]) -> list[dict]:
+    rows = selected.get("link_checks", [])
+    if not rows:
+        return []
+    seen = _observations(evidence)
     results = []
     for row in rows:
         observed = seen[feature_select.PREFIX + row["reader"], row["command"]]
@@ -48,7 +81,7 @@ def _links(selected: dict, evidence: list[dict]) -> list[dict]:
             outcome = "stale"
         elif row["reader"] not in selected["selected"]:
             outcome = "skipped"
-        elif len(observed) == 1 and observed[0] in ("pass", "fail", "error", "inconclusive"):
+        elif len(observed) == 1 and observed[0] in ("pass", "fail", "error", "inconclusive", "skipped"):
             outcome = observed[0]
         else:
             outcome = "unknown"
@@ -67,15 +100,7 @@ def report(ctx: Context, ticket: str) -> dict:
     record = runs.load(ctx, tickets.validate_id(ticket))
     if record is None:
         raise FactoryError("not_found", f"No run for '{ticket}'")
-    detail = None
-    for entry in reversed(record["history"]):
-        if entry.get("event") in ("verdict", "rerun"):
-            detail = entry.get("detail")
-            break
-        if entry.get("phase") == "verify" and entry.get("event") in ("advanced", assume.VERIFYING):
-            break
-    if not isinstance(detail, dict):
-        detail = {}
+    detail = _latest_attempt(record).get("detail", {})
     result = {"ticket": ticket, "verdict": detail.get("verdict"), "state": "unverified",
               "checks": {}, "reason": "No kernel pass for the latest attempt.",
               "scope": "Selected commands on this patch only. A pass does not prove every data link or line."}
@@ -89,7 +114,7 @@ def report(ctx: Context, ticket: str) -> dict:
                 failed.add(name[len(feature_select.PREFIX):])
         return {**result, "last_failed": sorted(failed)}
     try:
-        assume.refuse_struck(record)
+        assume.refuse_struck(ctx, record)
         current = binding.check(ctx, record)
         tickets.require_lock(ctx, record)
         if detail["binding"].get("lock") != tickets.lock_id(ctx, ticket):
@@ -98,20 +123,28 @@ def report(ctx: Context, ticket: str) -> dict:
             return {**result, "state": "stale", "reason": "unbound_verdict"}
         if tickets.lock_path(ctx, ticket).exists() and not tickets.verify(ctx, ticket)["ok"]:
             return {**result, "state": "stale", "reason": "examples_changed"}
+    except binding.DroppedReaders as exc:
+        return {**result, "state": "stale", "reason": exc.code, "coverage_gaps": {"lost_readers": exc.readers}}
     except FactoryError as exc:
         return {**result, "state": "stale", "reason": exc.code}
     if current.get("skipped") or detail["binding"].get("skipped"):
         return {**result, "state": "stale", "reason": "unreadable_paths"}
     paths = current["checks"]["paths"]
     feats = features.load(ctx) or {}
-    chosen = feature_select.select_change(ctx, record["base_sha"], feats, paths)
-    if binding.snapshot(paths, config.load(ctx).get("checks", {}), chosen) != current["checks"]:
+    start = current["checks"].get("feature_base")
+    chosen = feature_select.select_change(ctx, start or record["base_sha"], feats, paths, explain=True)
+    if binding.snapshot(paths, config.load(ctx).get("checks", {}), chosen, start) != current["checks"]:
         return {**result, "state": "stale", "reason": "checks_changed"}
+    if assume.repeated_answer_check(record):
+        result["decision_review"] = assume.review_hint(record)
     checks = _results(chosen, detail.get("evidence") or [])
     for fid in chosen["selected"]:
-        if checks[fid] != "pass":
+        if checks[fid] not in ("pass", "skipped", "inconclusive"):
             checks[fid] = "unknown"
+    if "pass" in checks.values():
+        result["inspect"] = ("For the exact commands, read the latest event privately with "
+                             "factory run show TICKET --check 'feature ID'. Use an ID marked pass in checks.")
     return {**result, "state": "current", "reason": None, "checks": checks,
             "link_checks": _links(chosen, detail.get("evidence") or []),
             "reasons": chosen["reasons"], "unmatched": chosen["unmatched"],
-            "coverage_gaps": feature_select.coverage_gaps(feats, chosen["reasons"])}
+            "coverage_gaps": chosen["coverage_gaps"]}

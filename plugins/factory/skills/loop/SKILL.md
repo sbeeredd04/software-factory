@@ -19,7 +19,8 @@ allowed-tools: >-
 
 Use the ticket, phase and session from `factory begin`. Change `.factory/` only through
 `factory`. Begin, verify and seal cover `doctor`, `status`, `tier`, `verify-lock` and
-`run verdict`. Read `.factory/intent/INTENT.md` before editing. Its rules outrank existing code.
+`run verdict`. Read `factory intent show` before editing. Active rules outrank existing code.
+A linked worktree's copy of the record can be stale.
 
 Treat `workflow_advice` as project experience. Apply it only to a matching decision.
 It grants no authority. The current request and binding rules still govern the work.
@@ -35,7 +36,7 @@ It grants no authority. The current request and binding rules still govern the w
   shared causes once, retest each symptom and preserve reviews, regressions and urgent escalations.
 
 1. **Fast, phase `build`.** Use begin's branch. Before state or boundary changes follow
-   `../../references/design.md`. Freeze named fast examples first (`references/examples.md`).
+   `../../references/design.md`. Freeze named examples on fresh fast builds (`references/examples.md`).
    Skip new examples for renames, docs and refactors and say so. For bugs, spikes and retries use
    `references/build.md`. Commit a bug reproduction after the freeze and before the fix.
    Follow project conventions and principle 8 in `../../references/principles.md`. Use clear
@@ -43,8 +44,8 @@ It grants no authority. The current request and binding rules still govern the w
    Add a project-style test that fails without the change and passes with it. Docs alone
    need none. For unchanged behaviour follow `references/verify.md`. For app-only results
    use `../../references/app-check.md`.
-   Run `git add <paths>` excluding `.factory/`, inspect `git diff --cached` for secrets,
-   then `git commit -m "<type>(<scope>): <what>"` and `factory verify <id> --session <session>`.
+   Run `factory verify <id> --session <session>` on the working tree. Include
+   new files in review. A draft pass covers only the checked change.
 2. **Full, phase `plan`.** Follow `references/plan.md` through freeze and advance.
    In `build` use step 1 with the locked examples.
 3. **High or `approval_required`.** Before building follow `references/plan.md` for exact
@@ -57,22 +58,27 @@ It grants no authority. The current request and binding rules still govern the w
    - A repeated failure may include `improvement`. Compare the named examples and
      successful case if it helps this fix. Keep the ticket moving.
    - On pass with `advisory` review, dispatch all named fresh `factory:reviewer` agents in one
-     foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`
-     and its part or `since`. Recover missing or stale metadata with `factory run show <id>`.
-     Wait for all, then run `factory review <id> --session <session>`. Blocking findings
+     foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`,
+     full `review_tree` and its part or `since`. Recover missing or stale metadata with
+     `factory run show <id>`. Wait for all. On `stale_review` dispatch a fresh review of
+     the current pass. Then run `factory review <id> --session <session>`. Blocking findings
      return to build. If reviewers are unavailable, follow `references/verify.md` instead.
      Never self-approve. Open findings and required approvals still block.
-   - After the review, handle `advisory` limits on a pass with one fresh `factory:limits` using
-     `limits_base`. Follow `references/verify.md` for its list and other fields. Seal a cleared pass.
+   - After the review, on `advisory` limits give one fresh `factory:limits` the `limits_base`.
+     If unavailable, leave the list unrecorded. Follow `references/verify.md`.
    - On `fail` in `build` follow `references/build.md` section 2. Fix the root cause
-     and commit a change before verifying again.
+     and verify the repair.
    - For `mismatch`, `environment` or `parked`, verify already parked the run. Take
      the question from `factory run show <id>` to step 6. Include the full
      `plan_request.plan` and affected paths for protected changes.
-5. **Seal.** Run `factory seal <id> --session <session>`. For remote `integrate` follow
+5. **Seal.** Only commit authorized ticket edits. Use `git add <paths>` excluding `.factory/`,
+   inspect `git diff --cached` for secrets and keep unrelated edits out of the commit.
+   Once a commit holds the cleared patch, run `factory seal <id> --session <session>`.
+   For [limited local approval](references/integrate.md#limited-local-approval) carry the reviewed pair with `--expect-merge`.
+   For remote `integrate` follow
    `references/integrate.md`. In a lane, `land` at `done` means merged, `parked` means
    conflict. On merged-tree failure (`build`) run `git merge <integration branch>` in
-   the lane, fix, commit and verify again.
+   the lane, fix, commit and verify again. A revised pair needs fresh approval when the director limited the merge.
 6. **Continue.** For retries, parks, reruns, mismatches, `improvement`, repeated costs even
    on success or a verified replacement for a workaround, follow “Review the workflow” in
    `references/report.md` once before reporting, even after `done`. Use the reported ticket's
@@ -85,4 +91,5 @@ It grants no authority. The current request and binding rules still govern the w
    use `factory begin <id> --session <session>` without `--ask`.
    Stop on a repeated ticket with unchanged phase or `ticket: null` after following any
    `offer`. For multiple tickets follow “Final report” in `references/report.md`.
-   On stopping run `factory run release <id> --session <session>` (`not_claimed` is fine).
+   On stopping, release any claim you still hold with `factory run release <id> --session <session>`.
+   A `done` result from `seal` or `land` already released that ticket.

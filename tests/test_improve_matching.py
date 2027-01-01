@@ -90,7 +90,45 @@ def test_focused_peer_cannot_hide_an_eligible_comparison(monkeypatch, focus_reco
         item = evidence(monkeypatch, order, focus="target")
         assert item["examples"] == ["target", "peer"] and item["comparison"] == "ok"
         assert item["failed_tickets"] == 3 and item["later_pass"] == 1
-        assert evidence(monkeypatch, order)["comparison"] is None
+        assert evidence(monkeypatch, order, brief=False)["comparison"] is None
+        brief = evidence(monkeypatch, order)
+        if focus_recovered:  # The first open failure is on the other command. Keep it first.
+            assert brief["examples"] == ["first", "target"] and brief["comparison"] is None
+        else:
+            assert brief["examples"] == ["peer", "target"] and brief["comparison"] == "ok"
+
+
+def test_brief_skips_an_unrelated_recovery_only_with_one_covering_pass(monkeypatch):
+    fail, passed = _commands("fail", A), _commands("pass", A)
+    other = _commands("fail", B)
+    records = [_row("window", fail, fail), _row("calendar", other, _commands("pass", B)),
+               _row("overnight", fail), _row("clean", passed)]
+    item = evidence(monkeypatch, records)
+    assert item["examples"] == ["window", "overnight"] and item["comparison"] == "clean"
+    ambiguous = evidence(monkeypatch, records + [_row("clean", _commands("pass", B))])
+    assert ambiguous["examples"] == ["window", "calendar"] and ambiguous["comparison"] is None
+    preferred = evidence(monkeypatch, records + [_row("both", _commands("pass", A, B))])
+    assert preferred["examples"] == ["window", "calendar"] and preferred["comparison"] == "both"
+
+
+def test_brief_keeps_the_repeat_even_when_a_later_open_case_has_a_match(monkeypatch):
+    c = "pytest private/uploads"
+    records = [_row("resume", _commands("fail", A), _commands("fail", A, B)),
+               _row("avatar", _commands("fail", c), _commands("pass", c)),
+               _row("backup", _commands("fail", B), _commands("pass", B)),
+               _row("convert", _commands("fail", c)),
+               _row("render", _commands("pass", c)), _row("partial", _commands("pass", B))]
+    for order in (records, list(reversed(records))):
+        split = order + [_row("direct", _commands("pass", A))]
+        item = evidence(monkeypatch, split)
+        assert item["examples"] == ["resume", "avatar"] and item["comparison"] is None
+        assert evidence(monkeypatch, split, focus="convert")["comparison"] == "render"
+
+        joint = order + [_row("direct", _commands("pass", A, B))]
+        item = evidence(monkeypatch, joint)
+        assert item["examples"] == ["resume", "backup"] and item["comparison"] == "direct"
+        index = evidence(monkeypatch, joint, brief=False)
+        assert index["examples"] == ["resume", "avatar"] and index["comparison"] is None
 
 
 def test_one_pass_must_cover_both_focused_examples(monkeypatch):

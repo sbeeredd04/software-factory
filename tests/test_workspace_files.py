@@ -98,3 +98,62 @@ def test_git_warning_discards_partial_inventory(cli, project, tmp_path):
     code, row, output = cli(project, "status", "--files", env={"PATH": str(tmp_path) + os.pathsep + os.environ["PATH"]})
     assert code == 0 and row["git"] == "unavailable" and row["files"] == {}
     assert row["attention"] and "private-ticket" not in output
+
+
+def test_files_distinguishes_active_local_rulings_from_an_identical_git_inventory(cli, project):
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    private = "Use the second loading bay after noon."
+    args = ("intent", "append", "--type", "decision", "--source", "prompt", "--text", private)
+    assert cli(project, *args)[0] == 0
+    git(project, "add", ".factory/intent/log.jsonl")
+    index = project / ".git/index"
+    before = index.read_bytes()
+    staged = inspect(cli, project)
+    assert index.read_bytes() == before
+    git(project, "commit", "-qm", "Record the approved choice")
+    committed = inspect(cli, project)
+    assert staged["files"] == committed["files"]
+    difference = set(staged["attention"]) - set(committed["attention"])
+    assert len(difference) == 1
+    review = difference.pop().lower()
+    assert "review" in review and "commit" in review and "privately" in review
+    assert private not in json.dumps(staged)
+    assert cli(project, *args)[0] == 0
+    assert inspect(cli, project) == committed
+    assert cli(project, "intent", "append", "--type", "preference", "--text", "Later", "--pending")[0] == 0
+    assert inspect(cli, project) == committed
+    assert cli(project, "intent", "append", "--type", "principle", "--text", "Always document exceptions.")[0] == 0
+    assert inspect(cli, project) == staged
+    assert "attention" not in cli(project, "status")[1]
+
+
+def test_files_with_an_uncertain_history_never_repeats_private_material(cli, project):
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    baseline = inspect(cli, project)
+    log = project / ".factory/intent/log.jsonl"
+    private = "Confidential owner choice"
+    assert cli(project, "intent", "append", "--type", "decision", "--text", private)[0] == 0
+    local = inspect(cli, project)
+    raw = log.read_text(encoding="utf-8")
+    for bad in ("{", raw.replace("{", '{"source":"event",', 1), raw + raw):
+        log.write_text(bad, encoding="utf-8")
+        unknown = inspect(cli, project)
+        assert unknown["attention"] != local["attention"]
+        assert unknown["attention"] != baseline["attention"]
+        assert private not in json.dumps(unknown)
+        assert log.read_text(encoding="utf-8") == bad
+    log.write_text(raw, encoding="utf-8")
+    git(project, "add", ".factory/intent/log.jsonl")
+    git(project, "commit", "-qm", "Record an active decision")
+    log.write_text("", encoding="utf-8")
+    assert inspect(cli, project)["attention"] == unknown["attention"]
+    log.unlink()
+    log.mkdir()
+    assert inspect(cli, project)["attention"] == unknown["attention"]
+    log.rmdir()
+    git(project, "rm", "--cached", ".factory/intent/log.jsonl")
+    (log.parent / "INTENT.md").unlink(missing_ok=True)
+    assert inspect(cli, project)["attention"] == unknown["attention"]
+    log.parent.rename(project / "saved-log")
+    log.parent.symlink_to(project / "saved-log", target_is_directory=True)
+    assert inspect(cli, project)["attention"] == unknown["attention"]

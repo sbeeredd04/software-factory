@@ -204,17 +204,17 @@ def _lend(ctx: Context, files: dict[str, str]) -> Iterator[None]:
                 path.parent.rmdir()
 
 
-def reviewed_run(ctx: Context, ticket: str, session: str) -> dict:
-    """The record of a verified run, for a reviewer that did not write it."""
-    record = runs.load(ctx, runs._check_ticket(ticket))
-    if record is None:
-        raise FactoryError("not_found", f"no run record for ticket '{ticket}'")
+def check_reviewer(record: dict, session: str, tree: str | None) -> None:
+    """Validate the dispatched review again under the run lock before granting credit."""
+    ticket = record["ticket"]
     if record["phase"] != "integrate":
         raise FactoryError("wrong_phase", f"run '{ticket}' is in {record['phase']}; findings are filed after verify passes (integrate)")
     if session in authors(record):
         raise FactoryError("not_fresh", f"session '{session}' held the claim on '{ticket}'; a finding must come "
                            "from a fresh reviewer that did not write the patch")
-    return record
+    if tree is not None and (not tree or tree != (binding.latest(record) or {}).get("tree")):
+        raise FactoryError("stale_review", f"the review of '{ticket}' does not match its latest pass. "
+                           "Dispatch a fresh reviewer for the current version.")
 
 
 @contextlib.contextmanager
@@ -230,10 +230,10 @@ def _shown(detail: dict) -> dict:
     return {key: value for key, value in detail.items() if key not in ("why", "discovery", "required_count")}
 
 
-def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeout: int | None) -> dict:
+def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeout: int | None, *, tree: str | None = None) -> dict:
     """A fault shown on the change alone. The old code would have to take its place in the tree, where others are reading."""
     from factory_cli.verify_run import _timeout  # verify_run imports this module
-    reviewed_run(ctx, ticket, session)
+    check_reviewer(runs._require(ctx, ticket), session, tree)
     override_checks.check_command(command)
     if not facts.recognised(command) and command not in profile._configured_checks(ctx):
         raise FactoryError("unrecognised_command", f"{command!r} is not a recognised runner call and not a recorded check: write what shows the "
@@ -241,7 +241,8 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
                            "<folder>/test_<fault>.py, with no cd, no && and no variable in front")
     limit = _timeout(ctx, timeout)
     with in_turn(ctx):
-        record = reviewed_run(ctx, ticket, session)  # again: it may have been settled while this one waited
+        record = runs._require(ctx, ticket)
+        check_reviewer(record, session, tree)  # it may have been settled while this one waited
         newer = binding.newer(ctx.project, record)
         binding.check(ctx, record, less=newer)  # beside the reviewers' own tests the tree is what passed
         with leftovers.quietly(ctx, newer):  # and stays that: the reviewer's command writes there as any test does
@@ -253,6 +254,7 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
             files = _tests(ctx, command, newer)
             detail.update(_capture(ctx, command, files, out, limit, newer))
         with runs._open_record(ctx, ticket) as live:
+            check_reviewer(live, session, tree)
             detail = {"n": len(recorded(live)) + 1, **detail}
             if files:
                 write_json(_kept(ctx, ticket, detail["n"]), files)
@@ -316,7 +318,7 @@ def refuse_open(record: dict) -> None:
 
 
 def _add(args: argparse.Namespace, ctx: Context) -> dict:
-    return add(ctx, args.ticket, args.session, args.command, args.claim, args.timeout)
+    return add(ctx, args.ticket, args.session, args.command, args.claim, args.timeout, tree=args.tree)
 
 
 def _list(args: argparse.Namespace, ctx: Context) -> dict:
@@ -341,7 +343,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     done_cmd = verbs.add_parser("done", help="a fresh reviewer has read the change, whether it proved something or not")
     done_cmd.add_argument("ticket", help="ticket id")
     done_cmd.add_argument("--session", required=True, help="the reviewer's session id; never the run's claimant")
-    done_cmd.set_defaults(func=lambda args, ctx: review.done(ctx, args.ticket, args.session))
+    for cmd in (add_cmd, done_cmd):
+        cmd.add_argument("--tree", help="full review_tree from the verify result that dispatched this review")
+    done_cmd.set_defaults(func=lambda args, ctx: review.done(ctx, args.ticket, args.session, tree=args.tree))
     back_cmd = verbs.add_parser("withdraw", help="another fresh reviewer takes a finding back whose fault is gone and whose test asks for more")
     back_cmd.add_argument("ticket", help="ticket id")
     back_cmd.add_argument("--finding", type=int, required=True, metavar="N", help="a finding of this run that blocks or is not settled, by its number")

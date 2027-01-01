@@ -119,6 +119,14 @@ def keeps_behaviour(ctx: Context, ticket: str) -> bool:
     return tickets.judged_as(ctx, ticket) == "refactor"
 
 
+def _both_green(check: str, command: str, base: dict, head: dict, detail: str) -> dict:
+    """Two zero exits may support unchanged behaviour but cannot prove a new one."""
+    for side, run in (("base", base), ("change", head)):
+        if reason := tally.empty_reason(run):
+            return _item(check, command, "skipped", f"{side}: {reason}")
+    return {**_item(check, command, "skipped", detail), "passed_both": True}
+
+
 def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, keeps: bool = False) -> dict:
     """Fail when the base side passes or the change side does not, or when no test passed on the change that did not
     before (tally.unearned). Do not edit the example. In a refactoring (keeps) an example that passes on both sides is
@@ -127,7 +135,7 @@ def _judge_pair(check: str, command: str, base: dict, head: dict, before: str, k
         detail = f"{before} {base['detail']}; change {head['detail']}"
         return _item(check, command, "error", detail)
     if keeps and base["code"] == head["code"] == 0:
-        return _item(check, command, "skipped", "passes before and after, as a refactoring keeps it")
+        return _both_green(check, command, base, head, "passes before and after, as a refactoring keeps it")
     if base["code"] == 0 and not keeps:
         return _item(
             check, command, "fail",
@@ -158,7 +166,16 @@ def _judge_spike(check: str, command: str, red: str, head: dict) -> dict:
         return _item(check, command, "error", f"change {head['detail']}")
     if head["code"] != 0:
         return _item(check, command, "fail", f"fails on the change (at freeze {red}; change exit {head['code']}): {head['detail']}")
+    if reason := tally.empty_reason(head):
+        return _item(check, command, "fail", f"at freeze {red}; no test passed on the change ({reason})")
     return _item(check, command, "pass", f"at freeze {red}; change exit 0")
+
+
+def _record_skips(judged: dict, run: dict, key: str) -> None:
+    """Count omissions only beside observed passes on this side of the frozen command."""
+    counts = tally.of(run)
+    if counts and counts.passed and counts.skipped:
+        judged[key] = counts.skipped
 
 
 def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
@@ -181,10 +198,16 @@ def _frozen_examples(ctx: Context, base: _Base, timeout: int) -> list[dict]:
             evidence.append(_item(rel, command, "error", problem))
             continue
         if name in red:
-            evidence.append(_judge_spike(rel, command, red[name], run_example(path, command, ctx.project, timeout)))
-            continue
-        with base.window():
-            before = run_example(path, command, ctx.project, timeout, fair_base.base_env(ctx))
-        after = run_example(path, command, ctx.project, timeout)
-        evidence.append(_judge_pair(rel, command, before, after, "base", keeps))
+            after = run_example(path, command, ctx.project, timeout)
+            judged = _judge_spike(rel, command, red[name], after)
+        else:
+            with base.window():
+                before = run_example(path, command, ctx.project, timeout, fair_base.base_env(ctx))
+            after = run_example(path, command, ctx.project, timeout)
+            judged = _judge_pair(rel, command, before, after, "base", keeps)
+            if judged.get("passed_both"):
+                _record_skips(judged, before, "base_skipped")
+        if judged["result"] == "pass" or judged.get("passed_both"):
+            _record_skips(judged, after, "skipped")
+        evidence.append(judged)
     return evidence

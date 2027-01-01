@@ -57,6 +57,13 @@ If removing it loses an outcome, on demand may still earn review.
 
 ## Read the results
 
+Two extra outcomes may come from one request or two. Read `metric_by_role`
+to see how many pairs got better, tied or got worse on the selected metric
+among fresh requests, handoffs and controls. Higher completion or lower cost
+is better. A cheaper run can still fail a protected check. Read the verdict
+and losses before drawing a conclusion. Counts cannot establish that requests
+were independent or unseen.
+
 For trials with identifiable outcomes, use [schema 2](named.json).
 A gain in total may conceal a loss. If booking and cancellation become booking
 and export, the number of outcomes is unchanged but cancellation is lost. Feed the actual comparison

@@ -5,6 +5,7 @@ After a SIGKILL the journal puts the change back. Somebody may have worked on by
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -260,3 +261,151 @@ def test_an_example_is_frozen_against_the_whole_base_after_a_kill(cli, project: 
     code, data, _ = cli(project, "freeze", TICKET)
     assert code == 0, data
     assert (project / "new_module.py").is_file()
+
+
+@pytest.mark.parametrize("access", [0o600, 0o640, 0o644])
+def test_reverted_files_keep_local_access_when_somebody_restores_the_bytes(project: Path, access: int):
+    base = changed_project(project)
+    code = project / "app.py"
+    code.chmod(access)
+    before = snapshot(project)
+    kill_inside_the_window(project, base)
+    assert code.read_text() == "VALUE = 1\n" and code.stat().st_mode & 0o777 == access
+    code.write_text("VALUE = 2\n")
+    result = fair_base.recover(ctx_for(project))
+    assert "app.py" not in result["restored"] and snapshot(project) == before
+
+
+@pytest.mark.parametrize("access", [0o600, 0o200, 0o000])
+def test_recovery_preserves_a_private_mode_set_after_the_kill(project: Path, access: int):
+    base = changed_project(project)
+    code = project / "app.py"
+    code.chmod(0o644)
+    kill_inside_the_window(project, base)
+    code.chmod(access)
+    result = fair_base.recover(ctx_for(project))
+    assert "app.py" in result["kept"] and code.stat().st_mode & 0o777 == access
+    assert (project / "new_module.py").read_text() == "NEW = 1\n"
+    assert (project / result["aside"] / "app.py").read_text() == "VALUE = 2\n"
+
+
+@pytest.mark.parametrize("mode", [0o600, 0o744])
+def test_planted_journal_recognizes_the_mode_actually_written(project: Path, mode: int):
+    from factory_cli import planted
+
+    code = project / "app.py"
+    code.write_text("original")
+    code.chmod(0o644)
+    ctx = ctx_for(project)
+    with fair_base.journaled(ctx, TICKET, "HEAD", ["app.py"]) as journal:
+        code.write_text("broken")
+        code.chmod(mode)
+        planted._note(journal, code, "app.py", code.read_bytes())
+        assert fair_base._holds(project, "app.py", journal[0] / fair_base._WROTE)
+    assert code.read_text() == "original" and code.stat().st_mode & 0o777 == 0o644
+
+
+@pytest.mark.parametrize(("mode", "mask"), [(0o600, 0o022), (0o644, 0o077)])
+def test_a_checkout_patch_stays_private_and_has_one_restore(project: Path, mode: int, mask: int, monkeypatch):
+    from factory_cli import planted
+
+    code = project / "app.py"
+    code.write_text("original\n")
+    code.chmod(mode)
+    patch = "--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-original\n+broken\n"
+    observed = []
+
+    def check(*_args):
+        observed.append((code.read_text(), code.stat().st_mode & 0o777))
+        return {"code": 0}
+
+    def window(paths):
+        return fair_base.journaled(ctx_for(project), TICKET, "HEAD", paths)
+
+    monkeypatch.setattr(fair_base, "kept", [])
+    monkeypatch.setattr(planted, "run_shell", check)
+    old_mask = os.umask(mask)
+    try:
+        assert planted.run_patch(project, patch, "true", 30, {}, window) == {"code": 0}
+    finally:
+        os.umask(old_mask)
+    assert observed == [("broken\n", 0o600)]
+    assert code.read_text() == "original\n" and code.stat().st_mode & 0o777 == mode
+    assert not fair_base.kept
+
+
+def test_saving_during_a_checkout_mutation_keeps_the_edit_in_the_journal(project: Path, monkeypatch):
+    from factory_cli import planted
+
+    code = project / "app.py"
+    code.write_text("original\n")
+
+    def edit(*_args):
+        assert code.read_text() == "broken\n"
+        code.write_text("concurrent edit\n")
+        return {"code": 0}
+
+    def window(paths):
+        return fair_base.journaled(ctx_for(project), TICKET, "HEAD", paths)
+
+    monkeypatch.setattr(fair_base, "kept", [])
+    monkeypatch.setattr(planted, "run_shell", edit)
+    change = {"file": "app.py", "line": 1, "after": "broken"}
+    planted._run_mutant(project, change, "true", 30, {}, window)
+    assert code.read_text() == "original\n"
+    assert fair_base.kept and fair_base.kept[0]["instead"] == ["app.py"]
+    assert (project / fair_base.kept[0]["saved"] / "app.py").read_text() == "concurrent edit\n"
+
+
+@pytest.mark.parametrize("target", ["renamed", "new/renamed", "source/renamed", "existing/renamed"])
+def test_a_checkout_rename_restores_the_source_and_only_removes_new_folders(project: Path, monkeypatch, target: str):
+    from factory_cli import planted
+
+    (project / "existing").mkdir()
+    source = project / "source"
+    source.write_text("original\n")
+    source.chmod(0o600)
+    patch = f"diff --git a/source b/{target}\nsimilarity index 100%\nrename from source\nrename to {target}\n"
+
+    def check(*_args):
+        assert (project / target).read_text() == "original\n"
+        return {"code": 0}
+
+    def window(paths):
+        return fair_base.journaled(ctx_for(project), TICKET, "HEAD", paths)
+
+    monkeypatch.setattr(fair_base, "kept", [])
+    monkeypatch.setattr(planted, "run_shell", check)
+    assert planted.run_patch(project, patch, "true", 30, {}, window) == {"code": 0}
+    assert source.read_text() == "original\n" and source.stat().st_mode & 0o777 == 0o600
+    assert (project / "existing").is_dir() and not (project / "new").exists()
+    assert not (project / target).exists() and not fair_base.kept
+
+
+@pytest.mark.parametrize("absolute", [False, True])
+def test_checkout_patch_can_temporarily_replace_a_directory_link(project: Path, monkeypatch, absolute: bool):
+    from factory_cli import planted
+
+    real = project / "existing"
+    real.mkdir()
+    (real / "child").write_text("untouched\n")
+    link = project / "shortcut"
+    target = str(real) if absolute else real.name
+    link.symlink_to(target)
+    patch = ("diff --git a/shortcut b/shortcut\ndeleted file mode 120000\n--- a/shortcut\n+++ /dev/null\n"
+             f"@@ -1 +0,0 @@\n-{target}\n\\ No newline at end of file\n"
+             "diff --git a/shortcut/child b/shortcut/child\nnew file mode 100644\n--- /dev/null\n"
+             "+++ b/shortcut/child\n@@ -0,0 +1 @@\n+temporary\n")
+
+    def check(*_args):
+        assert (link / "child").read_text() == "temporary\n"
+        return {"code": 0}
+
+    def window(paths):
+        return fair_base.journaled(ctx_for(project), TICKET, "HEAD", paths)
+
+    monkeypatch.setattr(fair_base, "kept", [])
+    monkeypatch.setattr(planted, "run_shell", check)
+    assert planted.run_patch(project, patch, "true", 30, {}, window) == {"code": 0}
+    assert (real / "child").read_text() == "untouched\n"
+    assert link.is_symlink() and os.readlink(link) == target and not fair_base.kept

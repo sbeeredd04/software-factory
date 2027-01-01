@@ -10,21 +10,23 @@ log has grown too gives it the next one there (carried).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from typing import IO, Any
+from typing import Any
 
-from factory_cli.common import Context, FactoryError, atomic_write, given, now
+from factory_cli.common import STATE_DIR, Context, FactoryError, atomic_write, file_lock, given, now, read_json, run_git, write_json
 
 try:
     import fcntl
 except ImportError:  # pragma: no cover - non-POSIX platforms
     fcntl = None  # type: ignore[assignment]
 
+RULINGS = ("principle", "decision", "preference")
 TYPES = ("principle", "spec", "decision", "preference", "note", "lesson")
 SOURCES = ("prompt", "intake", "developer", "event")
 SECTION_TITLES = {
@@ -49,19 +51,35 @@ def render_path(ctx: Context) -> Path:
     return ctx.state / "intent" / "INTENT.md"
 
 
-def _parse(text: str, path: Path) -> list[dict]:
+def _unique_fields(pairs: list[tuple]) -> dict:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate intent field")
+    return fields
+
+
+def _parse(text: str, path: Path, *, unique: bool = False) -> list[dict]:
     """Parse log text into entries; any bad line raises corrupt_json naming it."""
     entries: list[dict] = []
     lines = text.removesuffix("\n").split("\n") if text else []  # splitlines() also ends a line inside a pasted text
     for number, line in enumerate(lines, start=1):
         try:
-            entry = json.loads(line)
+            entry = json.loads(line, object_pairs_hook=_unique_fields if unique else None)
         except json.JSONDecodeError as exc:
             raise FactoryError("corrupt_json", f"{path} line {number} is not valid JSON: {exc}") from exc
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             raise FactoryError("corrupt_json", f"{path} line {number} is not an intent entry")
-        if "adaptation" in entry or "revokes" in entry:
-            _identity(entry)
+        _identity(entry)
+        if "replaces" in entry and (not isinstance(entry["replaces"], list)
+                                    or not all(isinstance(t, str) for t in entry["replaces"])):
+            raise FactoryError("corrupt_json", f"{path} line {number} has invalid replacement words")
+        if "replacement_targets" in entry:
+            targets = entry["replacement_targets"]
+            if not isinstance(targets, list) or not all(
+                isinstance(t, dict) and set(t) == {"status", "type", "text"} and t["status"] in ("active", "pending")
+                and isinstance(t["text"], str) and isinstance(t["type"], str) for t in targets
+            ):
+                raise FactoryError("corrupt_json", f"{path} line {number} has invalid replacement targets")
         entries.append(entry)
     return entries
 
@@ -72,6 +90,22 @@ def read_entries(ctx: Context) -> list[dict]:
     if not path.is_file():
         return []
     return _parse(path.read_text(encoding="utf-8"), path)
+
+
+def branch_entries(ctx: Context, branch: str) -> list[dict] | None:
+    """A branch log alone cannot predict which local edits will travel with a switch."""
+    log = log_path(ctx)
+    folder = log.parent.relative_to(ctx.project).as_posix()
+    if _working(log) != _committed(ctx) or _git(ctx, "diff", "--cached", "--quiet", "--no-ext-diff",
+                                               "HEAD", "--", folder).returncode:
+        return None
+    entries = _parse(_committed(ctx, f"refs/heads/{branch}"), log)
+    for entry in entries:
+        parents = entry.get("supersedes", [])
+        if (entry.get("status", "active") not in ("active", "pending") or not isinstance(entry.get("text"), str)
+                or not isinstance(parents, list) or not all(isinstance(parent, str) for parent in parents)):
+            return None
+    return entries
 
 
 def version(ctx: Context) -> int:
@@ -90,9 +124,13 @@ def current(entries: list[dict]) -> tuple[list[dict], list[dict]]:
     return active, pending
 
 
-def _next_id(entries: list[dict]) -> str:
+def _next_number(entries: list[dict]) -> int:
     numbers = [int(e["id"][1:]) for e in entries if e["id"][:1] == "I" and e["id"][1:].isdigit()]
-    return f"I{max(numbers, default=0) + 1}"
+    return max(numbers, default=0) + 1
+
+
+def _next_id(entries: list[dict]) -> str:
+    return f"I{_next_number(entries)}"
 
 
 def _check_new(entries: list[dict], kind: str, text: str, source: str, supersedes: list[str]) -> None:
@@ -109,20 +147,21 @@ def _check_new(entries: list[dict], kind: str, text: str, source: str, supersede
         raise FactoryError("unknown_id", f"cannot supersede unknown entries: {', '.join(missing)}")
 
 
-def _lock(handle: IO[str]) -> None:
-    if fcntl is not None:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+def _writer(ctx: Context):
+    # Lock a stable file before opening the log. A branch transfer replaces the log's inode.
+    return file_lock(ctx.state / "cache" / "intent-write.lock")
 
 
 @contextmanager
-def rule_lock(ctx: Context) -> Iterator[None]:
+def rule_lock(ctx: Context, *, shared: bool = False) -> Iterator[None]:
     """Serialize rule publication with the final local merge commit. A Git hook cannot wait on its own parent."""
     path = ctx.state / "cache" / "principles.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         if fcntl is not None:
             try:
-                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
+                fcntl.flock(handle.fileno(), mode | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise FactoryError("principles_busy", "a rule update or local merge is in progress. "
                                    "Retry this command when it finishes") from exc
@@ -135,19 +174,19 @@ def _behind(existing: str, entries: list[dict]) -> str:
     return prefix + "".join(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n" for entry in entries)
 
 
-def _identity(entry: dict) -> tuple[str, str]:
+def _identity(entry: dict) -> tuple[str, str, str]:
     """An approval and its withdrawal each travel by digest, even when their words match another entry."""
     if "adaptation" in entry:
         meta = entry["adaptation"]
         if (isinstance(meta, dict) and "revokes" not in entry and meta.get("scope") in ("workflow", "improve")
                 and isinstance(meta.get("check"), str) and meta["check"]
                 and all(isinstance(meta.get(k), str) and re.fullmatch("[0-9a-f]{64}", meta[k]) for k in ("digest", "basis"))):
-            return "approval", meta["digest"]
+            return "approval", meta["digest"], ""
     elif "revokes" in entry:
         if isinstance(entry["revokes"], str) and re.fullmatch("[0-9a-f]{64}", entry["revokes"]):
-            return "withdrawal", entry["revokes"]
-    elif isinstance(entry.get("text"), str):
-        return "text", entry["text"]
+            return "withdrawal", entry["revokes"], ""
+    elif isinstance(entry.get("text"), str) and isinstance(entry.get("type", ""), str):
+        return ("pending" if entry.get("status") == "pending" else "active"), entry["text"], entry.get("type", "")
     raise FactoryError("corrupt_json", "Invalid intent text or improvement metadata. Inspect the intent log.")
 
 
@@ -159,12 +198,24 @@ def append(
     """Validate and append one entry, and render INTENT.md, which sessions are told to read; return {id, version}. The
     log is opened in append mode only."""
     olds = list(dict.fromkeys(supersedes or []))
+    # Approving or withdrawing advice changes the intent bound to a high-risk plan.
+    if olds or adaptation is not None or revokes is not None:
+        guard = rule_lock(ctx)
+    elif not pending and kind in RULINGS:
+        # A second live ruling can restore old words. Ordinary writers still queue on _writer.
+        guard = rule_lock(ctx, shared=True)
+    else:
+        guard = nullcontext()
+    with guard:
+        return _append_locked(ctx, kind, text, olds, source, pending, expected_entries, adaptation, revokes)
+
+
+def _append_locked(ctx: Context, kind: str, text: str, olds: list[str], source: str = "developer", pending: bool = False,
+                   expected_entries: list[dict] | None = None, adaptation: dict | None = None, revokes: str | None = None) -> dict:
+    """The caller holds the rule lock when superseding a ruling or publishing a correction."""
     path = log_path(ctx)
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Approving or withdrawing advice changes the intent bound to a high-risk plan.
-    guard = rule_lock(ctx) if olds or adaptation is not None or revokes is not None else nullcontext()
-    with guard, path.open("a+", encoding="utf-8") as handle:
-        _lock(handle)
+    with _writer(ctx), path.open("a+", encoding="utf-8") as handle:
         handle.seek(0)
         existing = handle.read()
         entries = _parse(existing, path)
@@ -190,9 +241,24 @@ def append(
         if revokes is not None:
             entry["revokes"] = revokes
         _identity(entry)
-        handle.write(_behind(existing, [entry]))
-        handle.flush()
-        atomic_write(render_path(ctx), render(ctx))  # under the log's lock, so no older render lands on a newer one
+        previous = None
+        if adaptation is not None or revokes is not None:
+            # A receipt alone supplies no entry. Retire a proof before publishing the withdrawal.
+            reviews = _reviews(ctx)
+            if revokes is not None:
+                previous = reviews
+                reviews = {k: v for k, v in reviews.items() if v["approval"] != revokes}
+            approval = adaptation["digest"] if adaptation else None
+            reviews.setdefault(_review_key(entry), {"approval": approval, "committed": False})
+            write_json(_review_path(ctx), {"schema": 1, "reviews": reviews})
+        try:
+            handle.write(_behind(existing, [entry]))
+            handle.flush()
+        except OSError:
+            if previous is not None and _working(path) == existing:
+                write_json(_review_path(ctx), {"schema": 1, "reviews": previous})
+            raise
+        atomic_write(render_path(ctx), render(ctx))
     return {"id": entry["id"], "version": len(entries) + 1}
 
 
@@ -202,63 +268,324 @@ def _git(ctx: Context, *args: str) -> subprocess.CompletedProcess[str]:
 
 def _committed(ctx: Context, ref: str = "HEAD") -> str:
     """The log at this commit, empty when it has none."""
-    found = _git(ctx, "show", f"{ref}:./{log_path(ctx).relative_to(ctx.project).as_posix()}")
-    return found.stdout if found.returncode == 0 else ""
+    path = log_path(ctx).relative_to(ctx.project).as_posix()
+    found = _git(ctx, "show", f"{ref}:./{path}")
+    if found.returncode == 0:
+        return found.stdout
+    # A missing path and a failed object read can both exit 128. Only a successful tree lookup proves absence.
+    tree = _git(ctx, "ls-tree", "-z", "--end-of-options", ref, "--", path)
+    if tree.returncode == 0:
+        if not tree.stdout:
+            return ""
+        meta = tree.stdout.partition("\t")[0].split()
+        if len(meta) == 3 and meta[1] == "blob":
+            blob = _git(ctx, "cat-file", "blob", meta[2])
+            if blob.returncode == 0:
+                return blob.stdout
+    raise FactoryError("git_failed", f"Cannot read committed project intent at {ref}. Check the checkout before continuing.")
+
+
+def uncommitted_rulings(ctx: Context) -> bool | None:
+    """Compare live human rulings with HEAD. The index is not evidence of a commit."""
+    from factory_cli.common import parse_time
+
+    def rulings(entries: list[dict]) -> set[tuple]:
+        active, _ = current(entries)
+        return {_identity(e) for e in active if e["type"] in RULINGS and e["source"] in ("developer", "prompt")
+                and "adaptation" not in e and "revokes" not in e}
+
+    path = log_path(ctx)
+    try:
+        if ctx.lane or any(p.is_symlink() for p in (ctx.state, path.parent, path)):
+            return None
+        if not path.is_file():
+            return None
+        here = path.read_text(encoding="utf-8")
+        base = _committed(ctx)
+        if here == base:
+            return False
+        if base and not here.startswith(base.removesuffix("\n") + "\n"):
+            return None
+        entries = _parse(here, path, unique=True)
+        seen = set()
+        for entry in entries:
+            parents = entry.get("supersedes")
+            if (not re.fullmatch("I[1-9][0-9]*", entry["id"]) or entry["id"] in seen
+                    or not isinstance(entry.get("at"), str) or parse_time(entry["at"]).tzinfo is None
+                    or entry.get("status") not in ("active", "pending")
+                    or entry.get("source") not in SOURCES or entry.get("type") not in TYPES
+                    or not isinstance(entry.get("text"), str) or not entry["text"].strip()
+                    or not isinstance(parents, list) or not all(isinstance(p, str) and p in seen for p in parents)):
+                return None
+            seen.add(entry["id"])
+        # A pasted string may contain Unicode line separators. Only LF separates records.
+        count = base.count("\n") + int(bool(base) and not base.endswith("\n"))
+        return bool(rulings(entries) - rulings(entries[:count]))
+    except (FactoryError, OSError, ValueError, RecursionError):
+        return None
 
 
 def _moved(left: list[dict], here: list[dict], there: list[dict]) -> list[dict]:
     """Carry uncommitted entries under fresh IDs. Preserve the original words or approval digest
     across intermediate branches where the superseded entry may be missing."""
     old = {(entry["id"], _identity(entry)) for entry in left}
-    words = {entry["id"]: entry["text"] for entry in here if _identity(entry)[0] == "text"}
-    ids = {_identity(entry): entry["id"] for entry in current(there)[0]}
+    words = {entry["id"]: key for entry in here if (key := _identity(entry))[0] in ("active", "pending")}
+    live = {_identity(entry): entry for group in current(there) for entry in group}
     withdrawn = {entry["revokes"] for entry in there if "revokes" in entry}
     moved: list[dict] = []
+    first = None
     for entry in here:
         key = _identity(entry)
         if (entry["id"], key) in old or (key[0] == "approval" and key[1] in withdrawn):
             continue
-        said = []
         if key[0] == "withdrawal":
             withdrawn.add(key[1])
-            targets = [("approval", key[1])]
+            targets = [("approval", key[1], "")]
+        elif "replacement_targets" in entry:
+            # Use the original targets, never an intermediate branch's duplicate IDs.
+            targets = [_identity(t) for t in entry["replacement_targets"]]
         else:
-            said = [*entry.get("replaces", []), *(words[past] for past in entry.get("supersedes") or [] if past in words)]
-            targets = [("text", text) for text in said]
-        gone = list(dict.fromkeys(ids[target] for target in targets if target in ids))
-        if key in ids and not gone:
+            targets = [words[past] for past in entry.get("supersedes") or [] if past in words]
+            # Earlier logs saved words alone. Keep known types and preserve gaps through another hop.
+            known = {t[1] for t in targets}
+            targets.extend(("active", text, "") for text in entry.get("replaces", []) if text not in known)
+        targets = list(dict.fromkeys(targets))
+        resolved = []
+        for target in targets:
+            if target[0] == "active" and not target[2] and target not in live:
+                matches = [k for k in live if k[:2] == target[:2]]
+                if len(matches) != 1 or matches[0][2] == "principle":
+                    continue
+                target = matches[0]
+            if target in live:
+                resolved.append(target)
+        gone = [live[target]["id"] for target in resolved]
+        previous = live.get(key)
+        if previous and (not targets or (key[0] == "withdrawal" and not gone)):
             continue
-        ids[key] = _next_id([*there, *moved])
-        moved.append({**entry, "id": ids[key], "supersedes": gone, **({"replaces": list(dict.fromkeys(said))} if said else {})})
+        # Carry unresolved targets even past a copy of the replacement. Never retire a proven rule by deduplication.
+        if previous and previous["id"] not in gone and (key[0] == "pending" or
+                (key[0] == "active" and key[2] != "principle")):
+            gone.append(previous["id"])
+        for target in resolved:
+            if key[0] != "pending" or target[0] == "pending":
+                live.pop(target, None)
+        if first is None:
+            first = _next_number(there)
+        carried = {**entry, "id": f"I{first + len(moved)}", "supersedes": gone}
+        live[key] = carried
+        if targets and key[0] in ("active", "pending") and "replacement_targets" not in entry:
+            carried["replacement_targets"] = [
+                {"status": status, "text": text, "type": kind} for status, text, kind in targets
+            ]
+            if said := [text for status, text, _ in targets if status == "active"]:
+                carried["replaces"] = said
+        moved.append(carried)
     return moved
+
+
+SWITCH_RECORD = Path(STATE_DIR) / "cache" / "intent-switch.json"
+
+
+def _carry_path(ctx: Context) -> Path:
+    return (ctx.home or ctx.project) / SWITCH_RECORD
+
+
+def _fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _working(log: Path) -> str:
+    return log.read_text(encoding="utf-8") if log.is_file() else ""
+
+
+def _review_path(ctx: Context) -> Path:
+    return ctx.state / "cache" / "intent-reviews.json"
+
+
+def reviewed_switch(ctx: Context, to: str) -> bool:
+    """Git can switch cleanly even when that would restore a withdrawn lesson."""
+    if ctx.lane or not _review_path(ctx).is_file():
+        return False
+    path = log_path(ctx).relative_to(ctx.project).as_posix()
+    return _git(ctx, "diff", "--quiet", "--no-ext-diff", "HEAD", to, "--", path).returncode != 0
+
+
+def _reviews(ctx: Context) -> dict[str, dict]:
+    path = _review_path(ctx)
+    if path.is_symlink() or path.parent.is_symlink():
+        raise FactoryError("corrupt_state", "The local review receipt cannot be a symbolic link.")
+    if not path.exists():
+        return {}
+    home = ctx.home or ctx.project
+    if run_git(home, "ls-files", "--", path.relative_to(home).as_posix()):
+        raise FactoryError("corrupt_state", "A local review receipt cannot be tracked.")
+    doc = read_json(path)
+    if not (isinstance(doc, dict) and doc.get("schema") == 1 and isinstance(doc.get("reviews"), dict)
+            and all(re.fullmatch("[0-9a-f]{64}", k) and isinstance(v, dict) and isinstance(v.get("committed"), bool)
+                    and "approval" in v and (v["approval"] is None or (isinstance(v["approval"], str)
+                    and re.fullmatch("[0-9a-f]{64}", v["approval"])))
+                    for k, v in doc["reviews"].items())):
+        raise FactoryError("corrupt_state", "Inspect the local review receipt.")
+    return doc["reviews"]
+
+
+def _review_key(entry: dict) -> str:
+    # A transfer may renumber the approval and the target of a withdrawal.
+    omit = ("id", "supersedes") if "revokes" in entry else ("id",)
+    payload = {k: v for k, v in entry.items() if k not in omit}
+    return _fingerprint(json.dumps(payload, sort_keys=True))
+
+
+def _witnessed(ctx: Context, left: str, here: str) -> list[str]:
+    """Only the log supplies content. Remember which local reviews also have a committed copy."""
+    if not _review_path(ctx).is_file():
+        return []
+    log = log_path(ctx)
+    entries = _parse(here, log)
+    # Superseding a note cannot undo an attended withdrawal.
+    active = {_review_key(e) for e in current(entries)[0] if "adaptation" in e}
+    active.update(_review_key(e) for e in entries if "revokes" in e)
+    with _writer(ctx):
+        proofs = _reviews(ctx)
+        confirmed = {_review_key(e) for e in _parse(left, log) if "adaptation" in e or "revokes" in e}
+        added = {key for key in confirmed & active & proofs.keys() if not proofs[key]["committed"]}
+        if added:
+            for key in added:
+                proofs[key]["committed"] = True
+            write_json(_review_path(ctx), {"schema": 1, "reviews": proofs})
+        return sorted(key for key in active & proofs.keys() if proofs[key]["committed"])
+
+
+def _transfer(log: Path, left: str, here: str, there: str, reviewed: list[str]) -> str | None:
+    original, local = _parse(left, log), _parse(here, log)
+    if left == there:
+        return None
+    destination = _parse(there, log)
+    if reviewed:
+        # A different investigation on the destination keeps its own priority.
+        local_ids = {_identity(e) for e in local}
+        occupied = {e["adaptation"]["check"] for e in current(destination)[0]
+                    if e.get("adaptation", {}).get("scope") == "improve" and _identity(e) not in local_ids}
+        proofs = set(reviewed)
+
+        def witnessed(entry: dict) -> bool:
+            return ("adaptation" in entry or "revokes" in entry) and _review_key(entry) in proofs
+
+        original = [e for e in original if not witnessed(e)]
+        local = [e for e in local if not (e.get("adaptation", {}).get("scope") == "improve"
+                 and e["adaptation"]["check"] in occupied and witnessed(e))]
+    return there + _behind(there, _moved(original, local, destination))
+
+
+def _finish(ctx: Context, record: dict, head: str, result: str | None) -> None:
+    with _writer(ctx):
+        log = log_path(ctx)
+        if _fingerprint(_working(log)) != record["before"]:
+            raise FactoryError("intent_changed", "Project intent changed during the branch switch. Review the log.")
+        if result is not None:
+            # A restart between the two atomic writes must only refresh the rendered page.
+            write_json(_carry_path(ctx), {**record, "head": head, "after": _fingerprint(result)})
+            # A retry may still have the old generated page. Never pair it with the recovered log.
+            render_path(ctx).unlink(missing_ok=True)
+            atomic_write(log, result)
+        atomic_write(render_path(ctx), render(ctx))
+        _carry_path(ctx).unlink()
+
+
+def _restore_index(ctx: Context, target: str) -> None:
+    """A crash before checkout can leave just the destination's intent staged."""
+    folder = log_path(ctx).parent.relative_to(ctx.project).as_posix()
+
+    def matches(ref: str) -> bool:
+        diff = _git(ctx, "diff", "--cached", "--quiet", "--no-ext-diff", ref, "--", folder)
+        if diff.returncode not in (0, 1):
+            raise FactoryError("git_failed", "Cannot inspect staged project intent.")
+        return diff.returncode == 0
+
+    if not matches("HEAD"):
+        if not matches(target):
+            raise FactoryError("intent_changed", "Staged intent changed during the switch. Review it before resuming.")
+        run_git(ctx.project, "reset", "--quiet", "HEAD", "--", folder)
+
+
+def recover_switch(ctx: Context) -> None:
+    """Finish an interrupted transfer before begin can reuse the already checked-out branch."""
+    path = _carry_path(ctx)
+    if not path.exists():
+        return
+    if ctx.lane:
+        raise FactoryError("intent_pending", "Resume the interrupted switch in the main checkout first.")
+    if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+        raise FactoryError("corrupt_state", "Inspect the local intent switch record.")
+    record = read_json(path)
+    if (not isinstance(record, dict) or record.get("schema") != 1 or not all(
+            isinstance(record.get(k), str) and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", record[k])
+            for k in ("source", "target", "before"))):
+        raise FactoryError("corrupt_state", "Inspect the local intent switch record.")
+    reviewed = record.get("reviewed", [])
+    if not isinstance(reviewed, list) or any(not isinstance(v, str) or not re.fullmatch("[0-9a-f]{64}", v)
+                                             for v in reviewed):
+        raise FactoryError("corrupt_state", "Inspect the local intent switch record.")
+    head = run_git(ctx.project, "rev-parse", "--verify", "HEAD").strip()
+    log = log_path(ctx)
+    here = _working(log)
+    stamp = _fingerprint(here)
+    if record.get("head") == head and stamp == record.get("after"):
+        _finish(ctx, {"before": stamp}, head, None)
+        return
+    if stamp != record["before"]:
+        raise FactoryError("intent_changed", "The intent log changed after an interrupted switch. "
+                           "Reconcile it with HEAD before setting aside .factory/cache/intent-switch.json.")
+    if head == record["source"]:
+        _restore_index(ctx, record["target"])
+        result = None
+    else:
+        result = _transfer(log, _committed(ctx, record["source"]), here, _committed(ctx, head), reviewed)
+    _finish(ctx, record, head, result)
 
 
 @contextmanager
 def carried(ctx: Context, to: str) -> Iterator[None]:
-    """Around a switch to the branch or commit `to`: the entries that no commit has yet go along, behind the log found there. git
+    """Carry loose entries and locally witnessed reviews behind the log found on the destination. Git
     refuses such a switch once the log has grown there too, and no session may commit, stash or edit it. The log never leaves
     the disk: with the index as it is there, git keeps the file as it is here."""
     if ctx.lane:  # the log is the main checkout's, which this switch does not touch
         yield
         return
-    log, page, left, here = log_path(ctx), render_path(ctx), _committed(ctx), read_entries(ctx)
-    original = _parse(left, log)
-    _parse(_committed(ctx, to), log)  # Refuse malformed metadata before changing the index or switching branches.
+    log, page = log_path(ctx), render_path(ctx)
+    source = run_git(ctx.project, "rev-parse", "--verify", "HEAD").strip()
+    left, here = _committed(ctx, source), _working(log)
+    target = run_git(ctx.project, "rev-parse", "--verify", "--end-of-options", f"{to}^{{commit}}").strip()
+    reviewed = _witnessed(ctx, left, here)
+    result = _transfer(log, left, here, _committed(ctx, target), reviewed)
     folder = log.parent.relative_to(ctx.project).as_posix()
     shown = page.read_bytes() if page.is_file() else None
+    record = {"schema": 1, "source": source, "target": target, "before": _fingerprint(here)}
+    if _git(ctx, "diff", "--cached", "--quiet", "--no-ext-diff", source, "--", folder).returncode != 0:
+        raise FactoryError("intent_changed", "Keep the staged intent changes on this branch before switching.")
+    if reviewed:
+        record["reviewed"] = reviewed
+    if _carry_path(ctx).parent.is_symlink():
+        raise FactoryError("corrupt_state", "The local cache cannot be a symbolic link.")
+    write_json(_carry_path(ctx), record)
     page.unlink(missing_ok=True)  # git would not overwrite it; it is rendered again
-    _git(ctx, "reset", "--quiet", to, "--", folder)
     try:
+        run_git(ctx.project, "reset", "--quiet", target, "--", folder)
         yield
+        # Reuse the verified log only if we landed on the commit we inspected.
+        head = run_git(ctx.project, "rev-parse", "--verify", "HEAD").strip()
+        if head != target:
+            result = _transfer(log, left, here, _committed(ctx, head), reviewed)
     except BaseException:
-        _git(ctx, "reset", "--quiet", "--", folder)
         if shown is not None:
             page.write_bytes(shown)
+        current_head = _git(ctx, "rev-parse", "--verify", "HEAD")
+        if current_head.returncode == 0 and current_head.stdout.strip() == source:
+            _restore_index(ctx, target)
+            _carry_path(ctx).unlink()
         raise
-    there = _committed(ctx)
-    if there != left:
-        atomic_write(log, there + _behind(there, _moved(original, here, _parse(there, log))))
-    atomic_write(page, render(ctx))
+    _finish(ctx, record, head, result)
 
 
 def _bullet(entry: dict, flag: str = "") -> list[str]:
@@ -294,10 +621,13 @@ def _split_ids(raw: str | None) -> list[str]:
 
 def _said(words: str) -> list[str]:
     """One entry; or, when the words open with a dash, one for each line `- <entry>` with the lines that carry it on."""
-    if not words.lstrip().startswith("- "):
+    first = words.lstrip().partition("\n")[0]
+    if not first.startswith("- ") and first.rstrip() != "-":
         return [" ".join(words.split())]
     found: list[str] = []
     for line in filter(None, (line.strip() for line in words.split("\n"))):
+        if line == "-":
+            raise FactoryError("invalid_text", "Give each list entry some text after the dash.")
         if line.startswith("- "):
             found.append(line[2:].strip())
         else:
@@ -305,26 +635,94 @@ def _said(words: str) -> list[str]:
     return found
 
 
+def _ticket_decisions(ctx: Context, ticket: str, texts: list[str]) -> list[str]:
+    """Prepare the whole batch before the first append. A run can have its ticket on another branch."""
+    from factory_cli import runs, tickets
+
+    if not (tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE).is_file():
+        run = runs.load(ctx, ticket)
+        if not isinstance(run, dict) or run.get("ticket") != ticket:
+            raise FactoryError("not_found", f"No ticket {ticket}. Check the ID with sstack status --work.")
+    result = []
+    for text in texts:
+        words = text.strip()
+        prefix, colon, body = words.partition(":")
+        if colon and (not body or body[0].isspace()) and tickets._valid_id(prefix):
+            if prefix != ticket:
+                raise FactoryError("invalid_text", f"Entry starts with {prefix}: but --ticket names {ticket}. Use one scope.")
+            words = body.strip()
+            if words and words.split(maxsplit=1)[0] == f"{ticket}:":
+                raise FactoryError("invalid_text", "Give the ticket prefix only once.")
+        if not words:
+            raise FactoryError("invalid_text", "Give a decision after the ticket ID.")
+        result.append(f"{ticket}: {words}")
+    return result
+
+
 def cmd_append(args: argparse.Namespace, ctx: Context) -> dict:
     texts, olds = _said(given()) if args.text is None else [args.text], _split_ids(args.supersedes)
     if len(texts) > 1 and olds:
         raise FactoryError("invalid_text", "--supersedes goes with one entry; append the others in a call of their own")
-    done = [append(ctx, args.type, text, args.source, olds, args.pending) for text in texts]
+    expected = None
+    if args.ticket:
+        if args.type != "decision":
+            raise FactoryError("invalid_type", "--ticket applies only to --type decision")
+        if len(args.ticket) != 1:
+            raise FactoryError("invalid_ticket", "Give one --ticket ID per call.")
+        if args.supersedes is not None and not olds:
+            raise FactoryError("invalid_text", "Give the decision ID to replace. Check sstack intent show.")
+        ticket = args.ticket[0]
+        texts = _ticket_decisions(ctx, ticket, texts)
+        if olds:
+            if not args.pending and args.source not in ("developer", "prompt"):
+                raise FactoryError("invalid_source", "Only a developer or prompt can replace a ticket decision. "
+                                   "Use --pending to propose a change.")
+            # The writer checks this snapshot again under lock before using branch-local IDs.
+            expected = read_entries(ctx)
+            for entry in expected:
+                if entry["id"] not in olds:
+                    continue
+                if entry.get("type") != "decision" or not entry["text"].startswith(f"{ticket}: "):
+                    raise FactoryError("invalid_ticket", f"{entry['id']} is not a decision for {ticket}. "
+                                       "Check sstack intent show.")
+    done = [append(ctx, args.type, text, args.source, olds, args.pending, expected_entries=expected) for text in texts]
     return done[0] if len(done) == 1 else {"ids": [entry["id"] for entry in done], "version": done[-1]["version"]}
 
 
 def cmd_render(args: argparse.Namespace, ctx: Context) -> dict:
-    entries = read_entries(ctx)
-    active, pending = current(entries)
-    path = render_path(ctx)
-    atomic_write(path, render(ctx))
-    return {"version": len(entries), "active": active, "pending": pending, "path": str(path)}
+    with _writer(ctx):
+        entries = read_entries(ctx)
+        active, pending = current(entries)
+        path = render_path(ctx)
+        atomic_write(path, render(ctx))
+        return {"version": len(entries), "active": active, "pending": pending, "path": str(path)}
 
 
-def cmd_show(args: argparse.Namespace, ctx: Context) -> dict:
+def current_view(ctx: Context) -> dict:
     entries = read_entries(ctx)
     active, pending = current(entries)
     return {"version": len(entries), "active": active, "pending": pending}
+
+
+def cmd_show(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.entry is None:
+        return current_view(ctx)
+    entries = read_entries(ctx)
+    active, pending = current(entries)
+
+    # IDs belong to this log. Follow explicit replacements in append order, never a text match.
+    related = set()
+    for entry in entries:
+        if entry["id"] == args.entry or related.intersection(entry.get("supersedes") or ()):
+            related.add(entry["id"])
+    if not related:
+        raise FactoryError("unknown_id", f"No {args.entry} in this intent log. Check factory intent show.")
+
+    def selected(rows: list[dict]) -> list[dict]:
+        return [{key: entry[key] for key in ("id", "type", "text") if key in entry}
+                for entry in rows if entry["id"] in related]
+
+    return {"version": len(entries), "from_id": args.entry, "active": selected(active), "pending": selected(pending)}
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -334,9 +732,13 @@ def register(sub: argparse._SubParsersAction) -> None:
     add = verbs.add_parser("append", help="append an intent entry; from standard input, one for each line that starts with a dash")
     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
     add.add_argument("--text", help="the entry, when it is not on standard input; in double quotes a shell runs what stands between backticks")
+    add.add_argument("--ticket", metavar="ID", action="append",
+                     help="prefix each decision with its ticket ID and a colon. Omit for project-wide decisions.")
     add.add_argument("--source", default="developer", help=f"one of {', '.join(SOURCES)}")
     add.add_argument("--supersedes", help="comma-separated entry ids, e.g. I1,I2")
     add.add_argument("--pending", action="store_true", help="mark the entry pending")
     add.set_defaults(func=cmd_append)
     verbs.add_parser("render", help="write INTENT.md from the log").set_defaults(func=cmd_render)
-    verbs.add_parser("show", help="print active and pending entries").set_defaults(func=cmd_show)
+    show = verbs.add_parser("show", help="print active and pending entries")
+    show.add_argument("entry", metavar="ID", nargs="?", help="show this local entry and its replacements that remain current")
+    show.set_defaults(func=cmd_show)

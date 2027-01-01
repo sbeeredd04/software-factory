@@ -93,6 +93,20 @@ def test_a_lane_whose_branch_carries_run_records_still_shares_the_main_state(lan
     assert state_home(lane_a) == project.resolve()
 
 
+def test_switching_in_a_lane_keeps_the_main_checkouts_grants(cli, project):
+    setup_main(cli, project)
+    old = git(project, "rev-parse", "HEAD")
+    grants = project / ".factory/authority.toml"
+    grants.write_text("[authority]\nstatus_writeback = false\n")
+    git(project, "add", "-f", ".factory/authority.toml")
+    git(project, "commit", "-qm", "Record the current decision")
+    lane = add_lane(project, "desk", "desk")
+    code, data, _ = cli(lane, "begin", TICKET, "--session", SESSION, "--ask", ASK,
+                        "--branch", "route", "--base-sha", old)
+    assert code == 0 and git(lane, "rev-parse", "HEAD") == old, data
+    assert state_home(lane) == project.resolve() and "false" in grants.read_text()
+
+
 def test_a_run_begun_in_a_lane_is_seen_and_held_everywhere(cli, lanes, project: Path):
     lane_a, lane_b = lanes
     code, data, _ = cli(lane_a, "begin", TICKET, "--session", SESSION, "--ask", ASK)

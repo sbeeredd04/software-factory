@@ -15,7 +15,7 @@ import re
 import subprocess
 from collections.abc import Iterable
 
-from factory_cli import fair_base, lanes, leftovers, retire, runs, tickets
+from factory_cli import fair_base, lanes, leftovers, retire, runs, tally, tickets
 from factory_cli.common import Context, FactoryError
 from factory_cli.verify_shell import item
 
@@ -115,6 +115,9 @@ def run_cases(ctx: Context, active: list[str], timeout: int, base=None, pending:
                     evidence.append(item(name, "", "skipped", "no runnable command"))
                     continue
                 outcome = verify_run.run_example(path, command, ctx.project, timeout)
+                if outcome["result"] == "pass" and (reason := tally.empty_reason(outcome)):
+                    evidence.append(item(name, command, "skipped", reason))
+                    continue
                 if base is not None and outcome["result"] == "fail":
                     red.append((len(evidence), ticket, path, command))
                 evidence.append(item(name, command, outcome["result"], outcome["detail"]))

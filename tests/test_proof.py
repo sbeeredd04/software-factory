@@ -70,6 +70,21 @@ def test_what_a_user_can_notice_still_needs_a_test(cli, shop: Path, changed: dic
     assert (data["verdict"], result(data, "discriminate")) == ("fail", "fail")
 
 
+def test_a_test_that_already_passed_needs_a_case_that_shows_the_change(cli, shop: Path):
+    path = "tests/test_" + "bulk_order_" * 12 + "price.py"
+    write(shop, {"price.py": PRICE.replace("n * 100", "n * (90 if n >= 12 else 100)"), path: TEST})
+    data = verify(cli, shop)
+    assert data["verdict"] == "fail"
+    assert any(e["check"] == "change-test" and "passes on the base too" in e["detail"] for e in data["evidence"])
+    assert path in next(e["detail"] for e in data["evidence"] if e["check"] == "discriminate")
+    brief = data["brief"]
+    assert "Use a test that fails before this change and passes now." in brief.partition("--same-behaviour")[0]
+    assert "If behaviour is unchanged, use --same-behaviour and test the changed code before and after the edit" in brief
+
+    write(shop, {path: TEST + "\n\ndef test_bulk():\n    assert price(12) == 1080\n"})
+    assert verify(cli, shop)["verdict"] == "pass"
+
+
 def test_a_kept_behaviour_passes_on_a_test_that_covers_it_as_a_line_to_strike(cli, shop: Path):
     write(shop, {"price.py": NAMED})
     assert verify(cli, shop)["verdict"] == "fail"
@@ -226,3 +241,37 @@ def test_a_command_that_did_not_finish_gets_a_second_try(tmp_path: Path, monkeyp
     assert verify_shell.run_shell("sleep 30", tmp_path, 1)["detail"] == "timeout after 1s, twice"
     monkeypatch.setattr(verify_shell, "RETRY", 0)
     assert verify_shell.run_shell("sleep 30", tmp_path, 1)["detail"] == "timeout after 1s"
+
+
+@pytest.mark.parametrize("added", [False, True], ids=["existing", "new"])
+def test_a_base_with_only_skips_cannot_establish_unchanged_behavior(cli, tmp_path, added):
+    project = repository(tmp_path / "shop", "main")
+    case = {"tests/test_price.py": """import pytest
+import price
+
+
+@pytest.mark.skipif(not hasattr(price, "UNIT"), reason="no unit")
+def test_unit():
+    assert price.price(2) == 200
+"""}
+    write(project, {"price.py": PRICE, **({} if added else case)})
+    set_up(cli, project)
+    assert begin(cli, project)[0] == 0
+    write(project, {"price.py": NAMED, **(case if added else {})})
+    data = verify(cli, project, "--same-behaviour")
+    assert result(data, "test") == ("skipped" if added else "pass"), data["evidence"]
+    assert result(data, "same-behaviour") == data["verdict"] == "fail", data["evidence"]
+
+
+@pytest.mark.parametrize("empty", ["base", "change", None])
+def test_only_examples_exercised_on_both_sides_support_a_refactor(empty):
+    from factory_cli.verify_examples import _judge_pair
+
+    def outcome(side):
+        return {"result": "pass", "code": 0, "output": "1 skipped in 0.01s" if side == empty else "1 passed in 0.01s"}
+
+    item = _judge_pair(".factory/example", "pytest", outcome("base"), outcome("change"), "base", keeps=True)
+    assert item["result"] == "skipped"
+    assert bool(item.get("passed_both")) == (empty is None)
+    if empty:
+        assert item["detail"] == f"{empty}: 1 skipped"

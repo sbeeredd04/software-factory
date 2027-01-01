@@ -13,16 +13,28 @@ import os
 import re
 import signal
 import subprocess
+import sys
 from contextlib import suppress
 from pathlib import Path
 
 _HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
 
 
-def clip(text: str) -> str:
+def clip(text: str, *, failure: bool = False) -> str:
     """At most 240 characters: the start, then the end, where runners name what failed."""
-    text = " ".join(_HOME.sub("/…", text or "").split())
-    return text if len(text) <= 240 else f"{text[:80]} ... {text[-155:]}"
+    masked = _HOME.sub("/…", text or "")
+    text = " ".join(masked.split())
+    if len(text) <= 240:
+        return text
+    head, tail = text[:80], text[-155:]
+    if failure:
+        # A long traceback can hide the exception. Keep the final assertion intact.
+        error = re.search(r"^[ \t]*[\w.]*(?:Error|Exception)(?: \[[\w.]+\])?:[^\n]+", masked, re.MULTILINE)
+        if error:
+            cause = " ".join(error.group().split())[:70]
+            if cause not in head and cause not in tail:
+                head = f"{head[:75 - len(cause)]} ... {cause}"
+    return f"{head} ... {tail}"
 
 
 GRACE = 5  # seconds an interrupted command gets to clean up
@@ -73,11 +85,14 @@ def run_check(command: str, cwd: Path, timeout: int, env: dict[str, str] | None 
 
 
 def run_once(command: str, cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
+    argv = ["/bin/sh", "-c", command]
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        # A background launcher can ignore interrupts. Reset only the child, before the shell inherits that policy.
+        reset = "import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])"
+        argv = [sys.executable, "-I", "-S", "-c", reset, *argv]
     proc = subprocess.Popen(
-        command,
+        argv,
         cwd=cwd,
-        shell=True,
-        executable="/bin/sh",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -99,7 +114,7 @@ def run_once(command: str, cwd: Path, timeout: int, env: dict[str, str] | None =
     output = "\n".join(part for part in (out, err) if part)
     if code == 0:
         return {"result": "pass", "code": 0, "detail": clip(err or out), "output": output}
-    return {"result": "fail", "code": code, "detail": clip(err or out) or f"exit {code}", "output": output}
+    return {"result": "fail", "code": code, "detail": clip(err or out, failure=True) or f"exit {code}", "output": output}
 
 
 def item(check: str, command: str, result: str, detail: str) -> dict:

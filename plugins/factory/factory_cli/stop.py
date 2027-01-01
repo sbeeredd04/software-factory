@@ -20,23 +20,37 @@ from factory_cli.common import Context, FactoryError, event_text
 def _handle(args: argparse.Namespace, ctx: Context) -> dict | None:
     del args
     event = stop_hook._parse(event_text())
+    notices = []
+    spent = False
+    operation = "Fuel accounting"
     try:
         spent = fuel.at_stop(ctx, event)
-        resume.at_hook(ctx, event)  # unattended: the lane's edits survive a crash as a wip commit
+        operation = "Checkpoint"
+        for result in resume.at_hook(ctx, event):
+            if result.get("skipped_partial"):
+                notices.append(f"Checkpoint skipped for {result['ticket']}. Preserve both the staged and working versions "
+                               "until their owner reconciles them.")
+            elif "error" in result:
+                notices.append(f"Checkpoint failed for {result['ticket']}. Check the lane before retrying.")
+        operation = "Heartbeat"
         host = str(event.get("session_id") or "") or None
         if project.unattended(ctx, host):
             waker.beat(ctx, host, "stop")  # the re-waker's heartbeat
-    except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
-        sys.stderr.write(f"factory stop: fuel accounting failed: {exc}\n")
-        spent = False
+    except (FactoryError, OSError, ValueError, KeyError, TypeError):
+        notices.append(f"{operation} failed. Check session ownership and run status.")
     if not spent and stop_hook.pending(event) and not event.get("stop_hook_active"):
-        stop_hook.log_fired(True)
-        return {"decision": "block", "reason": _waiting_on(event)}
-    try:
-        why = None if spent else continuation.decide(ctx, event)
-    except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
-        sys.stderr.write(f"factory stop: turn control failed, allowing the stop: {exc}\n")
-        why = None
+        why = _waiting_on(event)
+    else:
+        try:
+            why = None if spent else continuation.decide(ctx, event)
+        except (FactoryError, OSError, ValueError, KeyError, TypeError) as exc:
+            sys.stderr.write(f"factory stop: turn control failed, allowing the stop: {exc}\n")
+            why = None
+    if notices:
+        if why:
+            why = " ".join([*notices, why])
+        else:
+            sys.stderr.write(" ".join(notices) + "\n")
     stop_hook.log_fired(why is not None)
     return {"decision": "block", "reason": why} if why else None
 

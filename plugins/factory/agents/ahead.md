@@ -23,10 +23,10 @@ them.
 
 ## Steps
 
-1. **Read the record whole:** `.factory/intent/INTENT.md`, everything they have settled, corrected or
-   asked for as a rule until now, with the day, and the project's instruction files (`CLAUDE.md`,
-   `AGENTS.md`). Read them for what this person is after, what they come back to and what they ask for
-   once a thing is done.
+1. **Read the current record** with `factory intent show`. Use the active entries and their dates
+   to see what the director settled or corrected. Pending entries are proposals. Read the
+   project's instruction files (`CLAUDE.md`, `AGENTS.md`) for what this person comes back to
+   and what they ask for once a thing is done.
 2. **See what stands:** the last commits, the tickets in `.factory/tickets/` and the project as far as a
    proposal touches it.
 3. **Name the three.** Each is one sentence that says what is to be different afterwards, as definite as

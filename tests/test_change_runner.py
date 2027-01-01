@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from conftest import run_cli
-from factory_cli import facts, verify_scope
+from factory_cli import facts, failing_units, verify_scope
 from factory_cli.verify_run import _repro_judge, _tries
 from test_first_run import set_up
 from test_overturned import write
@@ -74,6 +74,36 @@ def test_an_aimed_file_stands_in_place_of_the_paths_and_a_shell_line_runs_whole(
     assert verify_scope.aim(command, [PY], tmp_path) == aimed
 
 
+@pytest.mark.parametrize("launcher", [
+    "env LANG=C python3 -W error -m pytest",
+    "env LANG=C python3 -X dev -m pytest",
+    "python3 -Werror -I -m pytest",
+    "uv run --frozen pytest",
+    "uv run --locked --with pytest python3 -m pytest",
+    "poetry run pytest",
+    "pipenv run py.test",
+])
+def test_runner_options_keep_a_changed_test_outside_the_suite(tmp_path: Path, launcher: str):
+    (tmp_path / "tests").mkdir()
+    path = "outside/test_regression.py"
+    assert _tries([f"{launcher} -q tests"], [path], tmp_path) == {path: [f"{launcher} -q {path}"]}
+
+
+@pytest.mark.parametrize("command", [
+    "python3 audit.py pytest", "python3 -c 'pass' pytest", "make pytest", "python3 -m http.server pytest",
+    "go test ./... && python3 delivery.py", "cd app && python3 -m pytest",
+])
+def test_a_runner_name_in_an_argument_or_a_shell_line_keeps_the_original_command(tmp_path: Path, command: str):
+    assert failing_units.runner(command) is None
+    assert verify_scope.aimed([command], tmp_path, "unused", []) == ([], [command])
+
+
+def test_a_mixed_check_runs_intact_for_both_test_files(tmp_path: Path):
+    command = "go test ./... && python3 -m pytest -q"
+    paths = ["outside/test_regression.py", "a/x_test.go"]
+    assert _tries([command], paths, tmp_path) == {path: [command] for path in paths}
+
+
 ADD = "def add(a, b):\n    return %s\n"
 TEST_ADD = "from calc import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n"
 TEST_FLOAT = TEST_ADD + "\n\ndef test_float():\n    assert isinstance(add(1, 2), float)\n"
@@ -90,6 +120,7 @@ def test_a_test_that_was_red_before_does_not_stand_in_the_way_of_a_command_that_
     write(project, {"calc.py": ADD % "float(a + b)", "tests/test_calc.py": TEST_FLOAT})
     data = verified(project)
     assert (data["verdict"], change_tests(data)) == ("pass", [("pass", "python3 -m pytest -q tests/test_calc.py")]), data["evidence"]
+    assert "unconfirmed_change_tests" not in data and "focused_only_tests" not in data
 
 
 def test_a_command_that_changes_folder_runs_whole(project: Path):
@@ -198,12 +229,69 @@ CALC = "def add(a, b):\n    return a + b\n"
 @pytest.mark.parametrize(("sub", "verdict", "result"), [("a + b", "fail", "fail"), ("a - b", "pass", "pass")])
 def test_a_changed_unittest_file_that_discovery_leaves_out_is_run_by_its_own_path(project: Path, place: str, sub: str, verdict: str, result: str):
     """Beside the code, or in a folder without __init__.py, it never ran: a red test of the change passed behind a right one."""
-    begun(project, {"app/__init__.py": "", "app/calc.py": CALC, "tests/test_add.py": CASE % ("add", "add(1, 2)", 3)})
+    begun(project, {"app/__init__.py": "", "app/calc.py": CALC, "tests/test_add.py": CASE % ("add", "add(1, 2)", 3)},
+          f"{UNITTEST} discover -s tests")
     write(project, {"app/calc.py": CALC + "\n\ndef mul(a, b):\n    return a * b\n\n\ndef sub(a, b):\n    return %s\n" % sub,
                     "tests/test_mul.py": CASE % ("mul", "mul(2, 3)", 6), place: CASE % ("sub", "sub(3, 2)", 1)})
     data = verified(project)
     assert data["verdict"] == verdict, data["evidence"]
+    if verdict == "fail":
+        assert "focused_only_tests" not in data
     assert (result, f"{UNITTEST} {place}") in change_tests(data), data["evidence"]
+
+
+@pytest.mark.parametrize("command", [f"{UNITTEST} discover -s ./tests", f"{PYTEST} ./tests"])
+def test_a_focused_pass_outside_the_project_suite_is_visible(project: Path, command: str):
+    begun(project, {"app/__init__.py": "", "app/calc.py": CALC, "tests/test_add.py": CASE % ("add", "add(1, 2)", 3)}, command)
+    write(project, {"app/calc.py": CALC + "\n\ndef sub(a, b):\n    return a - b\n",
+                    "app/test_sub.py": CASE % ("sub", "sub(3, 2)", 1),
+                    "tests/test_second.py": CASE % ("sub", "sub(2, 0)", 2)})
+    data = verified(project)
+    assert data["verdict"] == "pass" and "unconfirmed_change_tests" not in data
+    assert data.get("focused_only_tests") == ["app/test_sub.py"], data["brief"]
+    assert "app/test_sub.py" in data["brief"] and data["brief"].index("discovery") < data["brief"].index("Next:")
+    from conftest import PLUGIN
+    from factory_cli import runs, say
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    handoff = say.text(ctx, runs.load(ctx, "t1"), "")
+    assert "outside the project test paths" in handoff
+    assert "app/test_sub.py" not in handoff
+
+
+@pytest.mark.parametrize("prefix", ["env -C nested", "env --chdir=nested"])
+def test_relative_suite_after_a_directory_change_is_not_treated_as_rooted(tmp_path: Path, prefix: str):
+    (tmp_path / "tests").mkdir()
+    other = tmp_path / "nested/tests"
+    other.mkdir(parents=True)
+    (other / "test_sub.py").touch()
+    commands = ["pytest tests", f"{prefix} pytest tests"]
+    assert verify_scope.outside_targets(tmp_path, commands, {"nested/tests/test_sub.py"}) == []
+
+
+
+@pytest.mark.parametrize("other", [
+    f"{PYTEST} .", f"{PYTEST} ./app", f"{PYTEST} app/test_rule.py::test_fee",
+    f"{UNITTEST} discover -s .", f"{UNITTEST} discover ./app", f"{UNITTEST} app.test_rule",
+    f"{UNITTEST} discover -s tests && make check", f"{UNITTEST} discover -s '",
+    "pytest --mystery app tests", "pytest", "pytest tests app/*.py", "pytest tests && make check", "make check", "pytest '",
+])
+def test_another_command_may_cover_the_focused_file(tmp_path: Path, other: str):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "app").mkdir()
+    path = "app/test_rule.py"
+    (tmp_path / path).touch()
+    assert verify_scope.outside_targets(tmp_path, ["pytest tests", other], {path}) == []
+
+
+def test_discovery_paths_are_compared_by_component(tmp_path: Path):
+    for folder in ("unit tests", "unit tests extra"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "test_sum.py").touch()
+    other = "unit tests extra/test_sum.py"
+    for command in ("pytest './unit tests'", f"{UNITTEST} discover -s 'unit tests'"):
+        assert verify_scope.outside_targets(tmp_path, [command], {"unit tests/test_sum.py", other}) == [other]
 
 
 def test_unittest_files_under_two_names_are_each_judged_by_the_command_that_loads_them(project: Path):
@@ -212,3 +300,104 @@ def test_unittest_files_under_two_names_are_each_judged_by_the_command_that_load
     write(project, {"calc.py": CALC + "\n\ndef sub(a, b):\n    return a - b\n", "test_sub.py": flat % ("sub", "sub(3, 2)", 1)})
     data = verified(project)
     assert (data["verdict"], change_tests(data)) == ("pass", [("pass", f"{UNITTEST} discover -s .")]), data["evidence"]
+    assert "unconfirmed_change_tests" not in data and "focused_only_tests" not in data
+
+
+@pytest.mark.parametrize("wrapper", ["pass", "assert open('value.txt').read().strip() == 'new'"])
+@pytest.mark.parametrize("command", [
+    "python3 -B checks.py",
+    "python3 -B checks.py pytest",
+    "python3 -B checks.py && python3 -m pytest -q test_legacy.py",
+])
+def test_passing_wrapper_cannot_confirm_a_changed_test_file(project: Path, wrapper: str, command: str):
+    from test_lean import DISCRIMINATING, example
+
+    begun(project, {"value.txt": "old\n", "checks.py": wrapper + "\n",
+                    "test_legacy.py": "def test_legacy():\n    assert 1 + 1 == 2\n"}, command)
+    example(project, DISCRIMINATING)
+    assert run_cli(project, "freeze", "t1")[0] == 0
+    write(project, {"value.txt": "new\n", "test_price.py": "raise AssertionError('not in wrapper')\n"})
+    code, data, _ = run_cli(project, "verify", "t1", "--session", "s", "--whole-suite")
+    assert code == 0 and data["verdict"] == "pass" and data["phase"] == "integrate", data
+    assert data.get("unconfirmed_change_tests") == ["test_price.py"], data["brief"]
+    assert data["brief"].index("test_price.py") < data["brief"].index("Next:")
+    assert "focused" in data["brief"] and "cannot confirm" in data["brief"]
+    assert change_tests(data) == [("skipped" if wrapper == "pass" else "pass", command)]
+
+
+@pytest.mark.parametrize("command", [
+    "python3 tests/test_calc.py pytest tests/test_unseen.py",
+    "python3 -m pytest -q tests/test_calc.py 2>&1",
+    "python3 -m pytest -q tests/test_calc.py -k '(test_value or test_other)' 2>&1",
+])
+def test_a_script_or_redirected_runner_only_identifies_its_own_test(project: Path, command: str):
+    begun(project, {"value.txt": "old\n"}, command)
+    write(project, {
+        "value.txt": "new\n",
+        "tests/test_calc.py": ("def test_value():\n    assert open('value.txt').read().strip() == 'new'\n"
+                               "if __name__ == '__main__':\n    test_value()\n"),
+        "tests/test_unseen.py": "raise AssertionError('never reached')\n",
+    })
+    data = verified(project)
+    assert data["verdict"] == "pass" and change_tests(data) == [("pass", command)], data["evidence"]
+    assert data["unconfirmed_change_tests"] == ["tests/test_unseen.py"]
+
+
+@pytest.mark.parametrize("command", [
+    "python3 checks.py pytest test_hidden.py",
+    "python3 -m pytest -q test_other.py 2>&1",
+    "pytest -k test_hidden.py test_other.py 2>&1",
+    "pytest test_other.py > test_hidden.py",
+    "python3 checks.py || pytest test_hidden.py",
+])
+def test_a_script_argument_or_another_command_does_not_identify_the_test(tmp_path: Path, command: str):
+    from factory_cli.verify_run import _unconfirmed_files
+
+    path = "test_hidden.py"
+    (tmp_path / path).touch()
+    assert _unconfirmed_files(tmp_path, {path: [command]}, {command}, {command}) == [path]
+
+
+def test_later_success_does_not_erase_earlier_wrapper_uncertainty(project: Path):
+    begun(project, {"value.txt": "old\n", "smoke.py": "pass\n",
+                    "green.py": "assert open('value.txt').read().strip() == 'new'\n"},
+          "python3 smoke.py", "python3 green.py")
+    write(project, {"value.txt": "new\n", "test_unseen.py": "raise AssertionError('missed')\n"})
+    data = verified(project)
+    assert data["verdict"] == "pass" and change_tests(data) == [("pass", "python3 green.py")]
+    assert data["unconfirmed_change_tests"] == ["test_unseen.py"]
+
+
+@pytest.mark.parametrize("cmd, path", [
+    ('node "./web/fee.test.js"', "web/fee.test.js"),
+    ("sh ./tests/a.test.js", "tests/a.test.js"),
+    ("python3 -B 'test days.py'", "test days.py"),
+])
+def test_a_direct_script_covers_only_its_own_path(tmp_path, cmd, path):
+    from factory_cli.verify_run import _unconfirmed_files
+
+    other = "test_hidden.py"
+    tries = {path: [cmd], other: [cmd]}
+    assert _unconfirmed_files(tmp_path, tries, {cmd}, {cmd}) == [other]
+    tries[other].insert(0, UNITTEST)
+    assert _unconfirmed_files(tmp_path, tries, {cmd, UNITTEST}, {cmd}) == []
+
+
+def test_unconfirmed_files_never_hide_the_next_action():
+    from factory_cli.verify_brief import verdict_brief
+
+    paths = ["test_a.py", "test_b.py", "test\nx.py", "test_d.py"]
+    brief = verdict_brief("t1", "s", "pass", {"phase": "integrate", "attempts": 0}, [], unconfirmed=paths)
+    assert "test_a.py" in brief and "1 more in unconfirmed_change_tests" in brief
+    assert "\n" not in brief and "Next:" in brief
+
+
+@pytest.mark.parametrize("folder", ["pytest", "archive/pytest", "old_pytest"])
+def test_a_unittest_root_named_after_pytest_does_not_change_the_runner(project: Path, folder: str):
+    command = f"{UNITTEST} discover -s {folder}"
+    other = f"{UNITTEST} discover -s tests"
+    assert facts.runner_of(f"{UNITTEST} {folder}/test_legacy.py") == "unittest"
+    assert facts.runner_of(command) == "unittest"
+    assert failing_units.runner(command) is None
+    assert _tries([command, other], [PY], project) == {PY: [other]}
+    assert verify_scope.aimed([command, other], project, "HEAD", []) == ([], [command, other])

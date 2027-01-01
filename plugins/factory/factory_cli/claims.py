@@ -144,14 +144,14 @@ def check_session(folder: Path, ticket: str, session: str, worktree: str | None 
 
 def take(folder: Path, ticket: str, session: str, minutes: int,
          unattended: bool = False, worktree: str | None = None, lane: bool = False,
-         *, portable: bool = False) -> tuple[str, str | None, dict]:
+         *, portable: bool = False) -> tuple[str, dict, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
     An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
     a later command under another session id cannot turn the run attended.
     A claim this session may not use (usable) is never renewed: while live it is claimed_by_other, once expired it is
     taken over.
-    Returns (event, previous session, new claim).
+    Returns the event, its path-free detail and the new claim.
     """
     new: dict = {"session": session, "lease_until": lease_until(minutes)}
     existing = read_lock(folder, ticket)
@@ -167,18 +167,23 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
         new["host_session"] = current
     if portable or (renewing and existing.get("portable")):
         new["portable"] = True
+    detail = {"session": session, "previous": None}
     if renewing:
+        # The live lock is the only place that still has the prior host and checkout together.
+        if (not expired(existing) and parse_time(new["lease_until"]) >= parse_time(existing["lease_until"])
+                and {**existing, "lease_until": new["lease_until"]} == new):
+            detail["lease_only"] = True
         atomic_write(lock_path(folder, ticket), dumps(new))
-        return "renewed", None, new
-    event, previous = "claimed", None
+        return "renewed", detail, new
+    event = "claimed"
     if existing is not None:
         if not expired(existing):
             raise refusal(existing, ticket, session)
         lock_path(folder, ticket).unlink(missing_ok=True)
-        event, previous = "taken_over", existing.get("session")
+        event, detail["previous"] = "taken_over", existing.get("session")
     if not create_lock(folder, ticket, new):
         raise FactoryError("claimed_by_other", f"run '{ticket}' was claimed by another session first")
-    return event, previous, new
+    return event, detail, new
 
 
 def expire_host(folder: Path, host: str) -> list[str]:

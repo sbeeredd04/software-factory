@@ -86,7 +86,7 @@ def test_pass_requires_current_approval_but_progress_can_advance(cli, project, l
 def test_stale_approval_overrides_rework_instructions(phase, monkeypatch):
     from factory_cli import next_step
 
-    monkeypatch.setattr(next_step.assume, "unheld", lambda run: ["change a threshold"])
+    monkeypatch.setattr(next_step.assume, "unheld", lambda run, ctx=None: ["change a threshold"])
     monkeypatch.setattr(next_step.runs, "approved", lambda ctx, run: False)
     run = {"ticket": T, "phase": phase, "branch": "topic", "approved_plan": {"plan": "Original"}}
     instructions = " ".join(next_step._work(None, run, S, True))

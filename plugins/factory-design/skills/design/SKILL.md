@@ -31,7 +31,9 @@ Refactoring changes structure and keeps behaviour. A smell is a sign, not a verd
 
 ## Rules that outrank the catalog
 
-- If `.factory/intent/INTENT.md` exists, read it first. Recorded intent outranks this palette.
+- In a factory project, use the active entries from the caller's `factory intent show`.
+  For standalone use without the kernel, read `.factory/intent/INTENT.md` if present.
+  Recorded intent outranks this palette.
 - A smaller diff that hides the symptom fails. Fix the class of problem in the module that already owns it.
 - No second path, no flag whose only job is to hide a smell, no helper with one caller "for now."
 - Separate a refactor from a feature. Tests stay green after each move.

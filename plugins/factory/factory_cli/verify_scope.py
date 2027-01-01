@@ -23,7 +23,7 @@ import shlex
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from factory_cli import config, facts, failing_units, fair_base
+from factory_cli import config, facts, failing_units, fair_base, shell
 from factory_cli.common import Context, FactoryError
 
 # What names another file in a language that is not Python: a path behind from, import, require or include, as
@@ -62,6 +62,45 @@ def whole_suite(ctx: Context, asked: bool, checks: dict | None = None) -> bool:
     return value
 
 
+def pytest_paths(words: list[str], root: Path | None, *, explicit: bool = False) -> list[int]:
+    """Positions of path operands in a direct pytest command. For advice, abstain on ambiguous operands."""
+    starts = [at for at, word in enumerate(words) if Path(word).name in ("pytest", "py.test")]
+    start = starts[-1] + 1
+    candidates = [at for at in range(start, len(words)) if not words[at].startswith("-")]
+    paths = [at for at in candidates if root and (root / words[at].split("::")[0]).exists()
+             and (at == start or not words[at - 1].startswith("-") or _SWITCH.match(words[at - 1]))]
+    return [] if explicit and (len(starts) != 1 or paths != candidates) else paths
+
+
+def outside_targets(root: Path, commands: list[str], paths: set[str]) -> list[str]:
+    """Only report a targeted pass outside every explicit project test path. Unknown scope earns no advice."""
+    if not paths or not commands:
+        return []
+    targets = []
+    for command in commands:
+        words = failing_units.direct_words(command)
+        if not words or shell.command_words(words) != words:  # A wrapper can change the working directory.
+            return []
+        if failing_units.runner_argv(words) == "pytest":
+            named = [words[i].split("::")[0] for i in pytest_paths(words, root, explicit=True)]
+        elif facts.invokes_unittest(command):
+            options, args = facts.unittest_selection(words)
+            if args[:1] != ["discover"] or len(args) > (1 if "start" in options else 2):
+                return []
+            named = [options.get("start") or (args[1] if len(args) > 1 else "")]
+        else:
+            return []
+        if not named or not all(named):
+            return []
+        targets.extend(root / name for name in named)
+    try:
+        roots = {target.resolve(strict=True) for target in targets}
+        resolved = ((p, (root / p).resolve(strict=True)) for p in paths)
+        return sorted(p for p, file in resolved if not any(file.is_relative_to(target) for target in roots))
+    except (OSError, RuntimeError):
+        return []
+
+
 def aim(command: str, files: list[str], root: Path | None = None) -> str:
     """A pytest command aimed at these test files, which stand in place of the paths it names: behind `pytest -q tests` a
     file would run with the whole folder. A command that does more than call pytest, such as `cd app && pytest`, cannot
@@ -69,10 +108,7 @@ def aim(command: str, files: list[str], root: Path | None = None) -> str:
     if not files or failing_units.runner(command) != "pytest":
         return command
     words = shlex.split(command)
-    start = max(at for at, word in enumerate(words) if Path(word).name in ("pytest", "py.test")) + 1
-    paths = [at for at in range(start, len(words)) if root and not words[at].startswith("-")
-             and (root / words[at].split("::")[0]).exists()
-             and (at == start or not words[at - 1].startswith("-") or _SWITCH.match(words[at - 1]))]
+    paths = pytest_paths(words, root)
     kept = shlex.join(word for at, word in enumerate(words) if at not in paths) if paths else command
     return f"{kept} {shlex.join(files)}"
 
@@ -206,19 +242,24 @@ def _listed(project: Path) -> list[str]:
 
 def aimed(commands: list[str], project: Path, base_sha: str, change_tests: list[str]) -> tuple[list[str], list[str]]:
     """(commands to run, configured commands that cannot be aimed). Empty commands: nothing is related."""
+    # Opaque commands may include another required check, even when no related file remains.
+    targets = ["go" if facts.go_test(cmd) else failing_units.runner(cmd) if facts.names_pytest(cmd) else None
+               for cmd in commands]
+    if not any(targets):
+        return [], commands.copy()
     changed = sources(project, base_sha)
     stems = _stems(changed)
     py_files: list[str] | None = None
     planned: list[str] = []
     unaimed: list[str] = []
-    for command in commands:
-        if "pytest" in command:
+    for command, kind in zip(commands, targets):
+        if kind == "pytest":
             if py_files is None:
                 py_files = python_related(project, _listed(project), stems, set(change_tests)) if stems else []
             if py_files:
                 run = aim(command, py_files, project)
                 (unaimed if run == command else planned).append(run)
-        elif command.startswith("go test"):
+        elif kind == "go":
             planned.extend(
                 f"go test -count=1 {package}" for package in go_packages(changed) if (project / package).is_dir()
             )

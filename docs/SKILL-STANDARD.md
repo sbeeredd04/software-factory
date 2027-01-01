@@ -68,6 +68,9 @@ in the skill's review notes instead of assuming.
   `../../references/principles.md`. ARCHITECTURE.md establishes `${CLAUDE_PLUGIN_ROOT}` only for hook
   commands; whether it expands inside skill text is unverified, so do not rely on it until
   the isolated runner confirms it. The linter accepts both forms.
+- To point to another skill's own procedure, name the skill in the link, for example
+  `../loop/references/examples.md`. The path must resolve inside that skill's
+  references directory. A local file with the same name cannot satisfy it.
 - Every `references/...` path named in `SKILL.md` exists.
 
 ### 4. Prose

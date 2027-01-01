@@ -23,11 +23,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from dataclasses import replace
 from pathlib import Path
 
-from factory_cli import claims, continuation, focus, next_step, project, runs, secret_paths, unmerged, untracked
+from factory_cli import claims, continuation, focus, intent, next_step, project, queue, runs, secret_paths, unmerged, untracked
 from factory_cli.common import Context, FactoryError, event_text, git_names
 
 
@@ -36,13 +37,14 @@ def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[
     session's notes), also runs whose unattended claim expired: a session the waker relaunched has a new
     host id, and the dead launch's claims are what it resumes."""
     here = Path(cwd).resolve() if cwd else None
-    main = continuation._main_checkout(ctx)
+    records = runs.list_runs(ctx)
+    main, by_branch = continuation._checkout_index(ctx)
     found = []
-    for record in runs.list_runs(ctx):
+    for record in records:
         if record.get("phase") not in continuation.OPEN:
             continue
         lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"]) or {}
-        checkouts = continuation._worktrees(ctx, {str(record.get("branch"))}) if record.get("branch") else []
+        checkouts = by_branch.get(str(record["branch"]), ()) if record.get("branch") else ()
         lanes = [lane for lane in checkouts if lane.resolve() != main]
         inside = [lane for lane in lanes if here is not None and continuation._inside(here, [lane], main)]
         owns = bool(host) and lock.get("host_session") == host
@@ -61,9 +63,18 @@ def _last_verdict(record: dict) -> str:
     return "none"
 
 
-def note(ctx: Context, record: dict, host: str | None = None, own: bool = True) -> str:
+def note(ctx: Context, record: dict, host: str | None = None, own: bool = True,
+         holds: dict[str, str] | None = None) -> str:
     """One resume note, for the session host that works in ctx. own: the session is known to work on the run."""
     ticket = record["ticket"]
+    try:
+        if holds is None:  # a standalone WIP checkpoint
+            holds = queue.holds(ctx, ticket=ticket)
+    except (FactoryError, OSError, ValueError):
+        return f"Queue unreadable for run {ticket}. Recover the queue before resuming." + runs.job_note(record)
+    if ticket in holds:
+        return (f"Queue hold for run {ticket}. Compare factory queue pull with factory queue show before resuming."
+                + runs.job_note(record))
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     claim = "released" if lock is None else "expired" if claims.expired(lock) else "live"
     step = next_step.step(ctx, record, host, host)
@@ -84,13 +95,19 @@ def notes(ctx: Context, host: str, cwd: str | None) -> str:
     known, here = [record["ticket"] for record in found], None if ctx.lane else unmerged.checked_out(ctx)
     from factory_cli import next as next_mod
 
-    try:
-        target = focus.read(ctx, host)
-        allowed = next_mod.focused_tickets(ctx, target) if target else None
-    except (FactoryError, OSError, ValueError):
-        return "Session focus is unreadable. Recover the assignment before selecting more work."
     found += [record for record in runs.list_runs(ctx)
               if here and record.get("branch") == here and record.get("phase") in continuation.OPEN and record["ticket"] not in known]
+    try:
+        target = focus.read(ctx, host)
+    except (FactoryError, OSError, ValueError):
+        return "Session focus is unreadable. Recover the assignment before selecting more work."
+    try:
+        selection = queue.selection(ctx) if target or found else ({}, set())
+        allowed, session = None, host
+        if target:
+            allowed, _, session = next_mod.focused_route(ctx, host, target, resume_selection=selection)
+    except (FactoryError, OSError, ValueError):
+        return "Session queue is unreadable. Recover the assignment before selecting more work."
     said = []
     for record in found:
         if allowed is not None and record["ticket"] not in allowed:
@@ -101,10 +118,10 @@ def notes(ctx: Context, host: str, cwd: str | None) -> str:
                         + runs.job_note(record))
             continue
         own = record["ticket"] in known
-        said.append(note(continuation.where(ctx, record, cwd) if own else ctx, record, host or None, own=own))
+        said.append(note(continuation.where(ctx, record, cwd) if own else ctx, record, host or None, own=own, holds=selection[0]))
     if target:
         said.append(f"Stay on goal {target} and its unfinished prerequisites. Run factory next --ticket {target} "
-                    "--session <session>. If none is ready, report the reason and stop.")
+                    f"{project.session_arg(session)}. If none is ready, report the reason and stop.")
     return " ".join(said)
 
 
@@ -122,24 +139,65 @@ def _staged(lane: Path) -> list[str]:
 
 def _in_progress(lane: Path) -> str | None:
     """A merge, rebase, cherry-pick or revert under way in the lane (a worktree has its own git dir)."""
+    args = [arg for name in IN_PROGRESS for arg in ("--git-path", name)]
+    found = subprocess.run(["git", "-C", str(lane), "rev-parse", *args], capture_output=True, check=True)
+    # Each line repeats the same directory. Its name may itself contain a marker and a newline.
+    paths = os.fsdecode(found.stdout)
+    suffixes = [f"/{name}\n" for name in IN_PROGRESS]
+    width = (len(paths) - sum(map(len, suffixes))) // len(suffixes)
+    folder = paths[:width]
+    if width <= 0 or paths != "".join(folder + end for end in suffixes) or not (lane / folder).is_dir():
+        raise ValueError("Unexpected Git marker paths")
     for name in IN_PROGRESS:
-        found = _git(lane, "rev-parse", "--git-path", name).stdout.strip()
-        if found and (lane / found).exists():
-            return name
+        try:
+            (lane / folder / name).lstat()
+        except FileNotFoundError:
+            continue
+        return name
     return None
 
 
 def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> dict:
     """Commit the lane's edits outside .factory/ as a wip commit; never skips commit hooks.
+    Leave partially staged edits for their owner to resolve before staging anything.
     Secret file names (secret_paths) are unstaged first and logged, never committed. A lane in the
     middle of a merge, rebase, cherry-pick or revert is left alone: committing would conclude it with
     whatever conflict markers it holds."""
     ticket = record["ticket"]
-    state = _in_progress(lane)
+
+    def blocked() -> dict | None:
+        if (lane / intent.SWITCH_RECORD).exists():
+            reason = "An intent switch is pending. Resume with sstack begin before checkpointing this checkout."
+        else:
+            branch = _git(lane, "branch", "--show-current")
+            if branch.returncode == 0 and record.get("branch") and branch.stdout.strip() == record["branch"]:
+                return None
+            reason = "Cannot confirm the run's branch. Check the checkout before resuming."
+        return {"ticket": ticket, "committed": False, "commit": None, "error": reason}
+
+    try:
+        state = _in_progress(lane)
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        return {"ticket": ticket, "committed": False, "commit": None,
+                "error": "Checkpoint skipped. Cannot inspect Git operations in this checkout."}
     if state:
         if session:
             runs.log_event(ctx, ticket, session, "checkpoint_skipped_in_progress", {"state": state})
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_in_progress": state}
+    if refused := blocked():
+        return refused
+    # A normal status can lock and refresh the index even if we decline the checkpoint.
+    status = subprocess.run(["git", "-C", str(lane), "--no-optional-locks", "status", "--porcelain",
+                             "--no-renames", "--untracked-files=all", "-z"], capture_output=True)
+    if status.returncode:
+        return {"ticket": ticket, "committed": False, "commit": None,
+                "error": "Checkpoint skipped. Cannot inspect staged and unstaged edits."}
+    # A staged deletion followed by a new draft has two status entries (D and ??).
+    entries = [(row[:2], row[3:]) for row in status.stdout.split(b"\0") if row]
+    staged = {name for state, name in entries if state[:1] not in b" ?"}
+    if any(name in staged and state[1:] != b" " for state, name in entries):
+        return {"ticket": ticket, "committed": False, "commit": None, "skipped_partial": True,
+                "error": "Checkpoint skipped. Review staged and unstaged edits to the same path before retrying."}
     try:
         untracked.stage(lane)
     except subprocess.CalledProcessError as exc:
@@ -158,8 +216,11 @@ def checkpoint(ctx: Context, record: dict, lane: Path, session: str | None) -> d
     if _git(lane, "diff", "--cached", "--quiet").returncode == 0:
         return {"ticket": ticket, "committed": False, "commit": None, "skipped_secret": skipped}
     files = _staged(lane)
+    message = note(replace(ctx, project=lane, home=ctx.home or ctx.project), record)
+    if refused := blocked():
+        return refused
     done = _git(lane, "commit", "-q", "-m", f"wip({ticket}): checkpoint at {record['phase']}",
-                "-m", f"Factory-Resume: {note(replace(ctx, project=lane, home=ctx.home or ctx.project), record)}")
+                "-m", f"Factory-Resume: {message}")
     if done.returncode != 0:
         _git(lane, "reset", "-q")
         return {"ticket": ticket, "committed": False, "commit": None, "error": (done.stderr or done.stdout).strip()}

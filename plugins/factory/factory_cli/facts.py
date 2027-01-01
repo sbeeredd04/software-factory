@@ -250,10 +250,6 @@ def _node_tests(root: Path, files: list[str]) -> list[dict]:
     return [_candidate("test", "node --test", "node-test", f"{tests[0]}:1", [])] if tests else []
 
 
-def _python_tests(files: list[str]) -> list[str]:
-    return [name for name in files if name.endswith(".py") and is_test(name)]
-
-
 def _pytest_source(root: Path, files: list[str]) -> str | None:
     for name, marker in (("pytest.ini", "[pytest]"), ("pyproject.toml", "[tool.pytest"),
                          ("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):
@@ -262,21 +258,71 @@ def _pytest_source(root: Path, files: list[str]) -> str | None:
             return f"{name}:{line_of(text, marker)}"
     if "conftest.py" in files or any(name.endswith("/conftest.py") for name in files):
         return "conftest.py:1" if "conftest.py" in files else f"{next(n for n in files if n.endswith('/conftest.py'))}:1"
-    tests = _python_tests(files)
-    return f"{tests[0]}:1" if tests and not _unittest_alone(root, tests) else None
+    return None
 
 
-def _unittest_alone(root: Path, tests: list[str]) -> bool:
-    """Whether every test file that holds a test is written for unittest alone. One test function outside a class, in any of
-    them, needs pytest, which runs the TestCase classes too: chosen by the first file, unittest never saw that function."""
-    texts = [text for text in (read_text(root / name) or "" for name in tests) if _PY_COLLECTED.search(text)]
-    return bool(texts) and all("unittest" in text and "pytest" not in text and not _PY_FUNCTION.search(text) for text in texts)
+def _python_test_candidates(root: Path, files: list[str], *, require_collected: bool) -> list[dict]:
+    """Diagnose can suggest pytest from configuration or a filename alone. Automatic checks need a collected test.
+    One test outside unittest settles the runner. Choosing unittest requires every file and every naming pattern."""
+    inputs = [name for name in (*PY_CONFIGS, *PY_DEPS) if name in files]
+
+    def pytest(source: str) -> list[dict]:
+        return [_candidate("test", "python3 -m pytest -q", "pytest", source, inputs)]
+
+    source = None if require_collected else _pytest_source(root, files)
+    if source:
+        return pytest(source)
+    tests = []
+    collected = False
+    for name in files:
+        if not name.endswith(".py") or not is_test(name):
+            continue
+        tests.append(name)
+        text = read_text(root / name) or ""
+        if not _PY_COLLECTED.search(text):
+            continue
+        if require_collected and not collected:
+            source = _pytest_source(root, files)
+        collected = True
+        if source or "unittest" not in text or "pytest" in text or _PY_FUNCTION.search(text):
+            return pytest(source or f"{tests[0]}:1")
+    if not collected:
+        return pytest(f"{tests[0]}:1") if tests and not require_collected else []
+    return _unittest_candidates(files, tests, inputs)
 
 
-def _unittest_patterns(tests: list[str]) -> list[str]:
-    """The option that makes discover load these files: none for its own test*.py, else the ending of the name, as *_test.py."""
-    names = [PurePosixPath(name).name for name in tests]
-    return list(dict.fromkeys("" if name.startswith("test") else f" -p '*{re.search(r'[._-][^._-]+[.]py$', name)[0]}'" for name in names))
+def _unittest_candidates(files: list[str], tests: list[str], inputs: list[str]) -> list[dict]:
+    """Discovery descends through packages only. Preserve package imports and run each root and pattern once."""
+    packages = {PurePosixPath(f).parent for f in files if f.endswith("/__init__.py")}
+    # Keep the old tests/ import root. A second discovery from . must not re-import it as a package.
+    legacy = PurePosixPath("tests")
+    overlap = legacy in packages and any(f.startswith("tests/") for f in tests)
+    packages.discard(legacy)
+    direct = []
+    found = {}
+    for name in tests:
+        path = PurePosixPath(name)
+        start = path.parent
+        while start.name and start in packages:
+            start = start.parent
+        if overlap and not start.name:
+            direct.append(name)
+            continue
+        folder = str(start)
+        if folder.startswith("-"):
+            folder = "./" + folder
+        pattern = ""
+        if not path.name.startswith("test"):
+            suffix = re.search(r"[._-][^._-]+[.]py$", path.name)
+            pattern = " -p " + shlex.quote("*" + suffix[0] if suffix else path.name)
+        command = f"python3 -m unittest discover -s {shlex.quote(folder)}{pattern}"
+        if command not in found:
+            found[command] = _candidate("test", command, "unittest", f"{name}:1", inputs)
+    if direct:
+        paths = shlex.join("./" + name if name.startswith("-") else name for name in direct)
+        command = f"python3 -m unittest {paths}"
+        found[command] = _candidate("test", command, "unittest", f"{direct[0]}:1", inputs)
+    return list(found.values())
 
 
 _UNITTEST_VALUES = {"-s": "start", "--start-directory": "start", "-p": "pattern", "--pattern": "pattern",
@@ -321,16 +367,7 @@ def discovers(command: str, path: str, root: Path) -> bool:
 def _python(root: Path, files: list[str]) -> list[dict]:
     if not any(name.endswith(".py") for name in files):
         return []
-    inputs = [name for name in (*PY_CONFIGS, *PY_DEPS) if name in files]
-    found = []
-    source = _pytest_source(root, files)
-    if source:
-        found.append(_candidate("test", "python3 -m pytest -q", "pytest", source, inputs))
-    else:
-        tests = _python_tests(files)
-        start = "tests" if any(n.startswith("tests/") for n in tests) else "."
-        found += [_candidate("test", f"python3 -m unittest discover -s {start}{pattern}", "unittest", f"{tests[0]}:1", inputs)
-                  for pattern in _unittest_patterns(tests)]
+    found = _python_test_candidates(root, files, require_collected=False)
     pyproject = read_text(root / "pyproject.toml") if "pyproject.toml" in files else None
     for name in ("ruff.toml", ".ruff.toml"):
         if name in files:
@@ -415,10 +452,19 @@ def test_commands(root: Path) -> list[str]:
     """What runs the project's tests by its own files, when no command is on record. A make target or a CI step may do more
     than test, npm's placeholder script does nothing, and a Python file of bare asserts is a script: none of them counts."""
     files = git_files(root)
-    collected = any(_PY_COLLECTED.search(read_text(root / name) or "") for name in _python_tests(files))
-    found = [*(_python(root, files) if collected else []), *(_node(root, files) if _has_test_script(package_json(root)) else []),
+    found = [*_python_test_candidates(root, files, require_collected=True),
+             *(_node(root, files) if _has_test_script(package_json(root)) else []),
              *_node_tests(root, files), *_other(root, files)]
     return [item["command"] for item in found if item["kind"] == "test" and item["runner"] != "make"]
+
+
+def invokes_unittest(command: str) -> bool:
+    return bool(re.match(r"(?:\S*/)?python[0-9.]*(?: -[BEIsSu]+)* -m unittest(?: |$)", command))
+
+
+def names_pytest(command: str) -> bool:
+    """A unittest discovery directory may itself be named pytest."""
+    return "pytest" in command and not invokes_unittest(command)
 
 
 def runner_of(command: str, root: Path | None = None) -> str:
@@ -428,6 +474,8 @@ def runner_of(command: str, root: Path | None = None) -> str:
     except ValueError:
         return "unknown"
     text = " ".join(words)
+    if invokes_unittest(text):
+        return "unittest"
     if re.search(r"(?:\A|\s|/)(?:pytest|py\.test)(?:\s|\Z)", text) or "-m pytest" in text:
         return "pytest"
     if "-m unittest" in text:
@@ -461,6 +509,11 @@ _TAKES = {"pytest": {".py"}, "unittest": {".py"}, "go": {".go"}, "cargo": {".rs"
           **dict.fromkeys(("node-test", "jest", "vitest", "mocha"), _JS_SUFFIXES)}
 _CHAIN = re.compile(r"&&|\|\||[;|]|(?<![<>])&(?!>)")  # what puts a second command behind the first; 2>&1 does not
 _CD = re.compile(r"\A\s*cd\s+\S+\s*&&\s*")  # a folder first is still one runner
+
+
+def go_test(command: str) -> bool:
+    """A single Go check can redirect output or compute its package list."""
+    return bool(re.match(r"go test(?:\s|$)", command)) and "\n" not in command and not _CHAIN.search(command)
 
 
 def takes(command: str, path: str, root: Path | None = None) -> bool:

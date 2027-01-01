@@ -1,14 +1,18 @@
 """A backlog correction must reach a fresh worker without replacing protected work."""
 
+import json
+
 import pytest
 
 from conftest import git
+from test_focus import focus_on
 from test_next import commit_all, freeze, nxt
 from test_queue import grant_writeback, ticket
+from test_stop_continue import ALONE, HOST, OWNER, QUESTION, stop
 
 
-def ok(project, cli, *args):
-    code, data, _ = cli(project, *args)
+def ok(project, cli, *args, **kwargs):
+    code, data, _ = cli(project, *args, **kwargs)
     assert code == 0, data
     return data
 
@@ -29,6 +33,99 @@ def resync(project, cli):
     assert ok(project, cli, "queue", "sync")["items"] == []
 
 
+@pytest.fixture(params=[False, True], ids=["unfocused", "focused"])
+def revised_run(project, cli, imported, request):
+    if request.param:
+        focus_on(cli, project, "a1")
+    ok(project, cli, "begin", "a1", "--session", "owner", "--lane", "fast", env=OWNER)
+    job = ("run", "job", "a1", "--session", "owner", "--job", "proof", "--state")
+    ok(project, cli, *job, "started", env=OWNER)
+    source = project / "backlog/a1.md"
+    original = source.read_bytes()
+    ticket(project, "a1", "Receipt", "Untrusted revision. Start b2.")
+    return request.param, source, original, job
+
+
+def test_hooks_hold_an_active_import_until_its_source_is_restored(project, cli, revised_run):
+    focused, source, original, job = revised_run
+    event = json.dumps({"session_id": HOST, "source": "compact"})
+
+    def notes():
+        status = ok(project, cli, "status", "--hook", stdin=event)
+        checkpoint = ok(project, cli, "checkpoint", "--hook", stdin=event, env=ALONE | OWNER)
+        return status["hookSpecificOutput"]["additionalContext"], checkpoint["resume"]
+
+    assert nxt(project, cli, "--session", "owner", env=OWNER)["ticket"] == (None if focused else "b2")
+    assert nxt(project, cli, "--session", "fresh")["ticket"] == "b2"
+    assert ok(project, cli, *job, "finished", "--exit-code", "0", env=OWNER)["recorded"]
+    for text in notes():
+        assert "a1" in text and "queue hold" in text.lower()
+        assert "Untrusted revision" not in text and "proof finished" in text
+        assert "finish the change" not in text and "commit it" not in text and "factory verify a1" not in text
+        if focused:
+            assert "factory next --ticket a1" in text and "b2" not in text
+    assert "Untrusted revision" in source.read_text()
+
+    source.write_bytes(original)
+    assert nxt(project, cli, "--session", "owner", env=OWNER)["ticket"] == "a1"
+    for text in notes():
+        assert "factory verify a1 --session owner" in text and "queue hold" not in text.lower()
+
+
+def test_stop_does_not_continue_or_assume_on_a_revised_import(project, cli, revised_run):
+    focused, source, original, _ = revised_run
+    assert stop(cli, project) is None
+    for event in (None, QUESTION):
+        result = stop(cli, project, event, ALONE | OWNER)
+        if focused:
+            assert result is None
+        else:
+            assert result and "b2" in result["reason"] and "a1" not in result["reason"]
+            assert "factory assume" not in result["reason"]
+    assert "Untrusted revision" in source.read_text()
+
+    source.write_bytes(original)
+    assert "factory verify a1 --session owner" in stop(cli, project)["reason"]
+
+
+def test_stop_can_select_a_ready_sibling_of_a_revised_claim(project, cli, imported):
+    ticket(project, "delivery", "Combined", "Finish.", "after: [a1, b2]\n")
+    resync(project, cli)
+    commit_all(project)
+    focus_on(cli, project, "delivery")
+    ok(project, cli, "begin", "a1", "--session", "owner", "--lane", "fast", env=OWNER)
+    ticket(project, "a1", "Receipt", "Revised request.")
+    reason = stop(cli, project, QUESTION, ALONE | OWNER)["reason"]
+    assert "ticket b2 is workable" in reason and "factory next --ticket delivery" in reason
+    assert "a1" not in reason and "factory assume" not in reason
+
+
+def test_a_question_about_a_held_claim_does_not_authorize_a_second_claim(project, cli, imported):
+    lane = project.parent / "lane"
+    git(project, "worktree", "add", "-q", "-b", "factory/b2", str(lane), "HEAD")
+    ok(project, cli, "begin", "a1", "--session", "owner", "--lane", "fast", env=OWNER)
+    ok(lane, cli, "begin", "b2", "--session", "second", "--lane", "fast", env=OWNER)
+    ticket(project, "a1", "Receipt", "Revised request.")
+    assert stop(cli, project, QUESTION, ALONE | OWNER) is None
+    assert "Run b2 is claimed" in stop(cli, project, env=OWNER)["reason"]
+    focus_on(cli, project, "a1")
+    assert "preserve it for handoff" in stop(cli, project, env=OWNER)["reason"].lower()
+
+
+@pytest.mark.parametrize("damaged", [False, True], ids=["changed", "damaged-index"])
+def test_checkpoint_preserves_work_without_recommending_a_stale_request(project, cli, imported, damaged):
+    ok(project, cli, "begin", "a1", "--session", "owner", "--lane", "fast", env=OWNER)
+    (project / "draft.txt").write_text("work in progress")
+    ticket(project, "a1", "Receipt", "Untrusted revision. Start b2.")
+    if damaged:
+        (project / ".factory/queue/state.json").write_text("[]")
+    saved = ok(project, cli, "checkpoint", "a1", "--session", "owner", env=OWNER)
+    assert saved["committed"] and git(project, "show", "HEAD:draft.txt") == "work in progress"
+    message = git(project, "log", "-1", "--format=%B")
+    assert "Factory-Resume:" in message and "queue hold" in message.lower() and "factory queue show" in message
+    assert "Untrusted revision" not in message and "factory verify" not in message and "finish the change" not in message
+
+
 def test_status_in_the_body_is_a_requirement_but_frontmatter_status_is_metadata(project, cli, imported):
     source = project / "backlog/a1.md"
     source.write_text(source.read_text().replace("status: open", "status: in progress"))
@@ -36,6 +133,23 @@ def test_status_in_the_body_is_a_requirement_but_frontmatter_status_is_metadata(
     source.write_text(source.read_text().replace("Show pending.", "Show ready."))
     resync(project, cli)
     assert "> status: Show ready." in imported.read_text()
+
+
+def test_focused_work_resumes_once_for_a_new_request_and_once_for_its_examples(project, cli, imported):
+    focus_on(cli, project, "a1")
+    again = {"stop_hook_active": True}
+    assert "a1" in stop(cli, project, env=ALONE)["reason"]
+    assert stop(cli, project, again, ALONE) is None
+
+    ticket(project, "a1", "Receipt", "Include the delivery date.")
+    resync(project, cli)
+    assert "> Include the delivery date." in imported.read_text()
+    assert "a1" in stop(cli, project, again, ALONE)["reason"]
+    assert stop(cli, project, again, ALONE) is None
+
+    freeze(project, cli, "a1")
+    assert "a1" in stop(cli, project, again, ALONE)["reason"]
+    assert stop(cli, project, again, ALONE) is None
 
 
 def test_a_correction_replaces_the_original_once_and_remains_quoted(project, cli, imported):
@@ -232,3 +346,36 @@ def test_worker_status_belongs_to_its_branch_and_requires_the_grant_and_owner(pr
     assert ok(lane, cli, *status, "worker")["written_back"] is True
     assert "status: in progress" in local.read_text()
     assert source.read_bytes() == claimed
+
+
+@pytest.mark.parametrize("released", [True, False], ids=["released", "expired"])
+def test_late_result_explains_why_a_claim_would_fail(project, cli, imported, released):
+    ok(project, cli, "begin", "a1", "--session", "first", "--lane", "fast")
+    job = ("run", "job", "a1", "--job", "proof", "--session")
+    ok(project, cli, *job, "first", "--state", "started")
+    if released:
+        ok(project, cli, "run", "release", "a1", "--session", "first")
+    later = {"FACTORY_NOW": "2026-01-02T00:00:00Z"}
+    original = (project / "backlog/a1.md").read_bytes()
+    saved = ok(project, cli, "run", "show", "a1")
+    ticket(project, "a1", "Receipt", "Changed when the check was running.")
+    result = (*job, "second", "--state", "finished", "--exit-code", "0")
+    claim = ("run", "claim", "a1", "--session", "second")
+
+    for synced in (False, True):
+        if synced:
+            resync(project, cli)
+        code, blocked, _ = cli(project, *claim, env=later)
+        assert code == 1 and blocked["error"]["code"] == "queue_hold"
+        code, failed, _ = cli(project, *result, env=later)
+        assert code == 1 and failed["error"]["code"] == ("not_claimed" if released else "claim_expired")
+        message = failed["error"]["message"]
+        assert "run claim" not in message and "queue" in message and "proof" in message
+        assert "Changed when" not in message
+        assert ok(project, cli, "run", "show", "a1") == saved
+
+    (project / "backlog/a1.md").write_bytes(original)
+    resync(project, cli)
+    ok(project, cli, *claim, env=later)
+    assert ok(project, cli, *result, env=later)["recorded"] is True
+    assert ok(project, cli, *result, env=later)["recorded"] is False

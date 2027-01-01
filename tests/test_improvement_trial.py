@@ -186,3 +186,41 @@ def test_named_retention_grid():
     observed = json.loads(raw)
     assert observed["counts_missed_losses"] == {"hold": 54, "review": 28}
     assert observed["named"] == {"hold": 16, "review": 65, "reject": 175}
+
+
+@pytest.mark.parametrize("metric", ["completed", "elapsed_ms"])
+def test_equal_gains_can_cover_different_numbers_of_new_requests(project, metric):
+    def compare(gains):
+        evidence = trial(metric)
+        pair = evidence["cases"].pop(0)
+        for i, gain in enumerate(gains):
+            after = dict(pair["before"])
+            after[metric] += gain if metric == "completed" else -gain
+            evidence["cases"].append({**pair, "id": f"fresh-{i}", "after": after})
+        return evaluate(project, evidence, "review")
+
+    narrow, broad = compare([0, 2]), compare([1, 1])
+    narrow_roles = narrow.pop("metric_by_role")
+    broad_roles = broad.pop("metric_by_role")
+    assert narrow == broad
+    assert narrow_roles == {
+        "fresh": {"better": 1, "tied": 1, "worse": 0},
+        "handoff": {"better": 1, "tied": 0, "worse": 0},
+        "control": {"better": 0, "tied": 1, "worse": 0},
+    }
+    assert broad_roles == {**narrow_roles, "fresh": {"better": 2, "tied": 0, "worse": 0}}
+
+
+def test_metric_direction_is_separate_from_lost_protection(project):
+    evidence = trial("tokens")
+    evidence["cases"].pop(1)
+    evidence["cases"][0]["after"]["protected"] = False
+    evidence["cases"][1]["after"]["tokens"] += 1
+    result = evaluate(project, evidence, "reject")
+    assert result["metric_by_role"] == {
+        "fresh": {"better": 1, "tied": 0, "worse": 0},
+        "handoff": {"better": 0, "tied": 0, "worse": 0},
+        "control": {"better": 0, "tied": 0, "worse": 1},
+    }
+    assert [row["reason"] for row in result["losses"]] == ["protected_failure", "higher_cost"]
+    assert "missing_handoff" in result["holds"]

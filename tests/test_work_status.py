@@ -38,6 +38,26 @@ def test_inventory_separates_claim_from_scheduling(cli, project):
     assert snapshot(project) == before
 
 
+def test_progress_marks_the_brief_stale_but_keeps_the_next_check_private(cli, project):
+    start(cli, project)
+    assert record(cli, project)[1]["recorded"]
+    ready = inspect(cli, project, "--ticket", "trip", *SESSION)
+    row, = ready["runs"]
+    assert row["local_brief"] == "checkout_unchecked"
+    stale = {**ready, "runs": [{**row, "local_brief": "stale"}]}
+    ruled_out = {"criterion": "Report transfers", "outcome": "refuted", "evidence": "Same stop code on both legs",
+                 "change": "Stop codes match", "next": "Compare the service dates"}
+    side = {"criterion": "Legend layout", "outcome": "deferred", "evidence": "Long labels wrap",
+            "change": "Separate display issue", "next": "Measure the legend width"}
+    for note in (ruled_out, side):
+        assert cli(project, "progress", "trip", "--record", *SESSION, stdin=json.dumps(note))[1]["recorded"]
+        assert inspect(cli, project, "--ticket", "trip", *SESSION) == stale
+        view = cli(project, "assignment", "trip", *SESSION)[1]
+        assert view["local_stale"] and view["run"]["progress"]["latest"]["next"] == ruled_out["next"]
+        assert record(cli, project)[1]["recorded"]
+        assert inspect(cli, project, "--ticket", "trip", *SESSION) == ready
+
+
 def test_expired_owner_and_unknown_job(cli, project):
     start(cli, project)
     assert cli(project, "run", "job", "trip", *SESSION, "--job", "audit", "--state", "started")[0] == 0
@@ -74,7 +94,31 @@ def test_no_setup_or_portable_brief_grants_no_action(cli, project):
     data = inspect(cli, project, "--ticket", "trip")
     assert data["handoffs"] == ["trip"] and data["runtime"] == "not_configured"
     assert data["runs"] == [] and data["selection"]["ticket"] is None
+    assert "sstack assignment trip" in data["notice"] and "daily" not in json.dumps(data)
     assert BRIEF["objective"] not in json.dumps(data) and snapshot(project) == before
+
+
+def test_portable_jobs_prompt_review_until_local_reconciliation(cli, project):
+    start(cli, project)
+    original = inspect(cli, project, *SESSION)
+    folder = project / "sstack-handoffs"
+    folder.mkdir()
+    brief = dict(BRIEF, jobs=["private-job-key"])
+    handoff = dict(schema=1, ticket="trip", revision=original["revision"], brief=brief)
+    path = folder / "trip.json"
+    path.write_text(json.dumps(handoff))
+    before = snapshot(project)
+    view = inspect(cli, project, *SESSION)
+    assert "sstack assignment trip" in view["notice"] and "private-job-key" not in json.dumps(view)
+    assert view["action"] == original["action"] and view["selection"] == original["selection"]
+    assert view["runs"] == original["runs"] and snapshot(project) == before
+    assert "sstack assignment trip" not in inspect(cli, project, "--ticket", "other")["notice"]
+
+    assert cli(project, "assignment", "trip", "--record", "--revise", *SESSION,
+               stdin=json.dumps(dict(BRIEF, jobs=[])))[0] == 0
+    assert inspect(cli, project, *SESSION)["notice"] == original["notice"]
+    path.write_text(json.dumps(dict(handoff, brief=dict(brief, jobs=["another-key"]))))
+    assert "sstack assignment trip" in inspect(cli, project, *SESSION)["notice"]
 
 
 def test_shared_lease_does_not_identify_this_checkout(cli, project, tmp_path):
@@ -103,6 +147,31 @@ def test_pass_is_historical_even_when_the_head_still_matches(cli, project):
     assert verdict["result"] == "pass" and verdict["head"] == view["revision"]
     assert "recheck" in view["action"].lower() and "new private material" not in json.dumps(view)
     assert snapshot(project) == before
+
+
+def test_only_the_latest_kernel_pass_can_prompt_a_comparison_review():
+    from factory_cli import work_status
+
+    claim = {"check": "same-behaviour", "result": "skipped", "unconfirmed_examples": 2}
+    cases = [{"check": f".factory/tickets/rate/examples/accept-{n}.py", "command": "check", "result": "skipped"}
+             for n in (1, 2)]
+    detail = {"verdict": "pass", "kernel_checks": True, "binding": {"head": "old"}, "evidence": [*cases, claim]}
+    history = [{"event": "verdict", "detail": detail}]
+    record = {"ticket": "rate", "history": history}
+    last = work_status._last_verdict(record)
+    assert last["unconfirmed_examples"] == 2 and last["checks"] == {"skipped": 3}
+    row = {"ticket": "rate", "claim": "owned", "branch": "local", "checkout": ".", "phase": "integrate",
+           "jobs": {"started_without_exit": []}, "last_verdict": last}
+    view = {"runtime": "configured", "blocker": None, "branch": "local", "revision": "new",
+            "selection": {"ticket": "rate"}, "runs": [row]}
+    assert "--check" not in work_status._action(view)
+    view["revision"] = "old"
+    assert "2 frozen examples" in work_status._action(view)
+    assert "intent show" in work_status._action(view, correction=True)
+    for changes in ({"evidence": []}, {"kernel_checks": False}, {"verdict": "fail"},
+                    {"evidence": [dict(claim, unconfirmed_examples=True)]}):
+        history.append({"event": "verdict", "detail": {**detail, **changes}})
+        assert "unconfirmed_examples" not in work_status._last_verdict(record)
 
 
 def test_stale_brief_and_pending_question_stay_private(cli, project):
@@ -156,3 +225,226 @@ def test_checkout_blocker_is_distinct_from_scope(cli, project):
     assert view["selection"]["ticket"] == "second" and view["runs"] == []
     assert view["blocker"] == "checkout_in_use" and "checkout" in view["action"]
     assert snapshot(project) == before
+
+
+def test_focused_views_scan_once_and_recheck_the_next_call(cli, project):
+    from unittest.mock import patch
+
+    from conftest import PLUGIN
+    from factory_cli import assignment, queue_local, regress, tickets, work_status
+    from factory_cli.common import Context
+    from test_queue import ticket
+
+    assert cli(project, "setup", "--portable")[0] == 0
+    ticket(project, "trip", "Print totals", "Show the total.", "after: [route]\n")
+    route = ticket(project, "route", "Compute route", "Find stops.")
+    assert cli(project, "queue", "sync")[0] == 0
+    ctx = Context(project=project, plugin_root=PLUGIN)
+
+    def check(expected, reachable):
+        for view in (assignment.blockers, work_status.inspect):
+            with (patch.object(regress, "landed", wraps=regress.landed) as history,
+                  patch.object(queue_local, "backend", wraps=queue_local.backend) as backlog,
+                  patch.object(tickets, "meta", wraps=tickets.meta) as metadata):
+                assert view(ctx, "trip", "reader")["selection"]["ticket"] == expected
+                assert history.call_count == backlog.call_count == 1
+                assert metadata.call_count == reachable
+
+    check("route", 2)
+    route.write_text("Changed request\n")
+    check(None, 1)
+
+
+def test_inventory_hashes_unchanged_intent_once_per_view(cli, project, monkeypatch):
+    from pathlib import Path
+
+    from conftest import PLUGIN
+    from factory_cli import work_status
+    from factory_cli.common import Context
+
+    set_up(cli, project)
+    head = git(project, "rev-parse", "HEAD")
+    for name in ("trip", "route"):
+        assert cli(project, "run", "create", name, "--branch", "main", "--base-sha", head)[0] == 0
+        assert cli(project, "run", "claim", name, *SESSION)[0] == 0
+        assert cli(project, "assignment", name, "--record", *SESSION, stdin=json.dumps(BRIEF))[0] == 0
+        if name == "trip":
+            assert cli(project, "run", "release", name, *SESSION)[0] == 0
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    reads = []
+    read = Path.read_bytes
+
+    def count(path):
+        if path == ctx.state / "intent" / "log.jsonl":
+            reads.append(path)
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", count)
+
+    def briefs():
+        return {row["ticket"]: row["local_brief"] for row in work_status.inspect(ctx, None, "owner")["runs"]}
+
+    assert briefs() == {"trip": "stale", "route": "checkout_unchecked"}
+    assert len(reads) == 1
+    assert cli(project, "intent", "append", "--type", "decision", stdin="Include all transfers.")[0] == 0
+    assert briefs() == {"trip": "stale", "route": "stale"}
+    assert len(reads) == 2
+
+
+def test_inventory_uses_one_scan_for_the_selection_and_rows(cli, project, monkeypatch):
+    from unittest.mock import patch
+    from conftest import PLUGIN
+    from factory_cli import fuel, runs, work_status
+    from factory_cli.common import Context
+
+    assert cli(project, "setup", "--portable")[0] == 0
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    head = git(project, "rev-parse", "HEAD")
+
+    def view():
+        with patch.object(runs, "list_runs", wraps=runs.list_runs) as history:
+            snapshot = work_status.inspect(ctx, None, "reader")
+            assert history.call_count == 1
+            return snapshot
+
+    assert view()["runs"] == []
+    assert cli(project, "run", "create", "trip", "--branch", "main", "--base-sha", head)[0] == 0
+    latest = view()
+    assert latest["selection"]["ticket"] == latest["runs"][0]["ticket"] == "trip"
+
+    monkeypatch.setattr(fuel, "binds", lambda ctx, host=None: True)
+    monkeypatch.setattr(fuel, "day_over", lambda ctx: True)
+    limited = view()
+    assert limited["selection"]["ticket"] is None
+    assert limited["runs"] == latest["runs"]
+
+
+def test_work_summary_keeps_the_selected_phase_until_the_next_read(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import runs, work_status
+    from factory_cli.common import Context
+
+    start(cli, project)
+    ctx = Context(project, PLUGIN)
+    original = runs.list_runs
+
+    def park_after_read(context):
+        records = original(context)
+        monkeypatch.setattr(runs, "list_runs", original)
+        assert cli(project, "run", "advance", "trip", "parked", *SESSION, "--question", "Which stop?")[0] == 0
+        return records
+
+    monkeypatch.setattr(runs, "list_runs", park_after_read)
+    first = work_status.inspect(ctx, None, SESSION[-1])
+    assert first["selection"]["ticket"] == "trip" and first["runs"][0]["phase"] == "build"
+    later = work_status.inspect(ctx, None, SESSION[-1])
+    assert later["selection"]["ticket"] is None and later["runs"][0]["question_pending"]
+
+
+def test_session_inventory_points_to_live_work_without_inheriting_it(project, cli):
+    start(cli, project)
+    assert cli(project, "focus", "--ticket", "trip", *SESSION)[0] == 0
+    before = snapshot(project)
+    plain = cli(project, "assignment")[1]
+    code, listing, raw = cli(project, "assignment", *SESSION)
+    assert code == 0 and listing["available"] == [] and listing["run"] is None
+    assert listing["focus"] == listing["selection"]["ticket"] == "trip"
+    assert listing["execution"] == "unconfirmed"
+    assert "Internal planning notes" not in raw and "owner" not in raw
+    lookup = "sstack status --work --session S"
+    assert lookup in listing["notice"] and lookup not in plain["notice"]
+    _, *args = lookup.split()
+    args[-1] = SESSION[-1]
+    code, work, _ = cli(project, *args)
+    assert code == 0
+    assert work["focus"] == work["selection"]["ticket"] == "trip"
+    assert work["runs"][0]["claim"] == "owned"
+    assert "Internal planning notes" not in json.dumps(work)
+    assert lookup not in cli(project, "assignment", "trip", *SESSION)[1]["notice"]
+    assert snapshot(project) == before
+
+
+def test_first_start_only_checks_committed_code_for_code_edits(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import setup_commit, work_status
+    from factory_cli.common import Context
+    from test_queue import ticket
+
+    ticket(project, "trip", "Print totals", "Show the total.")
+    git(project, "add", "backlog")
+    git(project, "commit", "-qm", "Add a request")
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert cli(project, "queue", "sync")[0] == 0
+    monkeypatch.delenv("FACTORY_UNATTENDED", raising=False)
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
+    ctx = Context(project, PLUGIN)
+    calls = []
+    run = setup_commit._git
+
+    def trace(ctx, *args, **env):
+        calls.append(args)
+        return run(ctx, *args, **env)
+
+    monkeypatch.setattr(setup_commit, "_git", trace)
+
+    def check(blocker, trees, heads):
+        calls.clear()
+        view = work_status.inspect(ctx, "trip", "reader")
+        assert view["selection"]["ticket"] == "trip"
+        assert view["blocker"] == blocker
+        assert sum(args[0] == "ls-tree" for args in calls) == trees
+        assert calls.count(("rev-parse", "--verify", "--quiet", "HEAD")) == heads
+
+    check(None, 0, 1)
+    (project / "notes.md").write_text("More detail")
+    check(None, 0, 2)
+    (project / "trip.py").write_text("count = 0\n")
+    check("no_commit", 1, 1)
+    git(project, "add", "trip.py")
+    git(project, "commit", "-qm", "Add first source file")
+    (project / "trip.py").write_text("count = 1\n")
+    check(None, 1, 2)
+
+
+def test_return_to_a_pass_recovers_private_test_names_without_verifying_again(cli, project):
+    from test_change_runner import begun
+    from test_lean import DISCRIMINATING, example
+
+    begun(project, {"value.txt": "old\n", "probe.py": "pass\n"}, "python3 probe.py")
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", "t1")[0] == 0
+    (project / "value.txt").write_text("new\n")
+    paths = ["test_first.py", "test_private.py"]
+    for name in paths:
+        (project / name).write_text("raise AssertionError('not in wrapper')\n")
+    result = cli(project, "verify", "t1", "--session", "s")[1]
+    assert result["verdict"] == "pass" and result["unconfirmed_change_tests"] == paths
+    (project / paths[0]).unlink()
+    before = snapshot(project)
+    view = inspect(cli, project, "--ticket", "t1", "--session", "s")
+    assert view["runs"][0]["last_verdict"]["unconfirmed_change_tests"] == 2
+    assert "last pass" in view["action"].lower() and "Recheck" in view["action"]
+    assert "sstack run show t1 --check change-test" in view["action"]
+    assert not any(token in json.dumps(view) for token in [*paths, "probe.py", "not in wrapper"])
+    private = cli(project, "run", "show", "t1", "--check", "change-test")[1]["events"][-1]
+    assert private["unconfirmed_change_tests"] == paths
+    assert paths[0] not in cli(project, "run", "show", "t1", "--check", "test")[2]
+    assert snapshot(project) == before
+
+
+def test_changed_test_lookup_yields_to_live_obligations():
+    from factory_cli import work_status
+
+    last = {"head": "a", "unconfirmed_change_tests": 1, "unconfirmed_examples": 2}
+    row = {"ticket": "rate", "claim": "owned", "branch": "local", "checkout": ".", "phase": "integrate",
+           "jobs": {"started_without_exit": []}, "last_verdict": last}
+    view = {"runtime": "configured", "blocker": None, "branch": "local", "revision": "a",
+            "selection": {"ticket": "rate"}, "runs": [row]}
+    action = work_status._action(view)
+    assert "1 changed test file" in action and "2 frozen examples" in action and "Recheck" in action
+    assert "change-test" not in work_status._action(view, correction=True)
+    assert "change-test" not in work_status._action({**view, "revision": "b"})
+    for hold in ({"claim": "live"}, {"checkout": "../elsewhere"}, {"jobs": {"started_without_exit": ["build"]}},
+                 {"phase": "build"}, {"last_verdict": {"head": "a", "checks": {"skipped": 1}}}):
+        assert "change-test" not in work_status._action({**view, "runs": [{**row, **hold}]})

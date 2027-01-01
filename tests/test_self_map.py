@@ -93,9 +93,31 @@ def test_named_relationship_checks_follow_the_declared_data_and_existing_reader_
 
     assignments = feature_link.declarations(repository_map())
     assert all(row["valid"] for row in assignments)
-    assert {("features", "verify", "feature.selection"), ("features", "land", "feature.selection"),
-            ("verify", "land", "run.verdict"), ("verify", "improve", "run.verdict"),
+    assert {("intent", reader, "intent.rulings") for reader in ("queue", "verify", "runs", "land", "status")} <= {
+        (row["writer"], row["reader"], row["data"]) for row in assignments
+    }
+    assert {("intent", "verify", "principle.checks"),
+            ("checks", "verify", "checks.config"),
+            ("progress", "handoff", "progress.notes"),
+            ("land", "runs", "run.landed"),
+            ("intake", "verify", "examples.retired"), ("intake", "land", "examples.retired"),
+            ("queue", "handoff", "queue.selection"), ("intake", "verify", "examples.lock"),
+            ("queue", "start", "ticket.text"), ("queue", "runs", "ticket.text"), ("intake", "runs", "examples.lock"),
+            ("start", "runs", "ticket.text"), ("queue", "intake", "ticket.text"),
+            ("queue", "start", "queue.selection"), ("runs", "start", "run.claim"),
+            ("start", "queue", "ticket.text"), ("queue", "queue", "ticket.text"),
+            ("intent", "start", "intent.rulings"),
+            ("verify", "progress", "run.verdict"), ("verify", "start", "run.verdict"),
+            ("land", "queue", "run.merge_ready"),
+            ("runs", "handoff", "run.jobs"), ("runs", "status", "run.jobs"),
+            ("intent", "status", "intent.log"), ("handoff", "status", "handoff.brief"),
+            ("intent", "unattended", "intent.switch"),
+            ("queue", "unattended", "queue.selection"), ("queue", "status", "queue.selection"),
+            ("queue", "runs", "queue.selection"),
+            ("features", "verify", "feature.selection"), ("features", "land", "feature.selection"),
+            ("verify", "land", "run.verdict"), ("verify", "improve", "run.verdict"), ("verify", "runs", "run.verdict"),
             ("intent", "improve", "intent.log"), ("improve", "improve", "intent.log"),
+            ("intent", "handoff", "intent.log"), ("improve", "handoff", "intent.log"),
             ("intent", "start", "intent.log"), ("improve", "start", "intent.log")} <= {
         (row["writer"], row["reader"], row["data"]) for row in assignments
     }

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from conftest import PLUGIN, git
-from factory_cli import assume, overturned, quick_suite
+from factory_cli import assume, overturned, quick_suite, verify_run
 from factory_cli.common import Context
 from factory_cli.verify_examples import _Base
 from test_first_run import begin, repository, set_up
@@ -104,6 +104,26 @@ def test_the_director_strikes_it_like_any_other_line(cli, shop: Path):
     assert (code, data["struck"], data["follow_up"]) == (0, LINE, "t1-fix-1"), data
 
 
+def test_unittest_compares_old_tests_without_copying_unrelated_files(project: Path, monkeypatch: pytest.MonkeyPatch):
+    test = ("import unittest\nfrom price import price\n\n"
+            "class Rates(unittest.TestCase):\n    def test_bulk(self):\n        self.assertEqual(price(12), %d)\n")
+    write(project, {"price.py": PRICE, "test_price.py": test % 1080, "other.py": "count = 3\n"})
+    base = _Base(Context(project, PLUGIN), "rates", git(project, "rev-parse", "HEAD"))
+    write(project, {"price.py": FLAT, "test_price.py": test % 1200})
+    copied = []
+    checkout = overturned.fair_base.checked_out
+
+    def observe(root, sha, path, mode):
+        copied.append(path)
+        return checkout(root, sha, path, mode)
+
+    monkeypatch.setattr(overturned.fair_base, "checked_out", observe)
+    assert overturned.found(base, ["python3 -m unittest discover"], 30) == (
+        ["an earlier test no longer holds (test_price.py)"], True)
+    assert "other.py" not in copied
+    assert (project / "test_price.py").read_text() == test % 1200
+
+
 def test_a_runner_that_cannot_be_aimed_names_the_file(cli, tmp_path: Path):
     project = repository(tmp_path / "p", "main")
     write(project, {"app.txt": "old\n", "web/a.test.js": "grep -qx old app.txt\n"})
@@ -144,6 +164,19 @@ def test_the_report_and_the_pull_request_say_when_nothing_was_compared():
     record = {"history": [{"event": "verdict"}, {"event": "overturned", "detail": {"overturned": [], "compared": False}}]}
     assert assume.sentence(record) == " Earlier tests overturned: not compared."
     assert assume.paragraphs(record)[0].startswith("Earlier tests this change overturns: not compared")
+
+
+def test_summary_keeps_the_warning_beside_an_overturned_test(cli, shop: Path, monkeypatch: pytest.MonkeyPatch):
+    """The edited test is compared, but the project leaves out the whole suite reached by pytest.ini."""
+    write(shop, {"price.py": FLAT, "tests/test_price.py": HEAD + TWELVE % 1200, "pytest.ini": "[pytest]\n"})
+    monkeypatch.setattr(quick_suite, "_seconds", lambda *_: 0)
+    monkeypatch.setenv("FACTORY_NOW", "2026-01-01T00:00:00Z")
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
+    data = verify_run.verify(Context(shop, PLUGIN), "t1", "s", 30)
+    assert (data["verdict"], data["overturned"]) == ("pass", [LINE])
+    report = cli(shop, "seal", "t1", "--session", "s")[1]["report"]
+    assert f"1. {LINE}" in report["summary"]
+    assert "comparison incomplete" in report["summary"].lower()
 
 
 def test_a_later_verdict_takes_the_list_away():

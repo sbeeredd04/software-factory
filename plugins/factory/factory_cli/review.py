@@ -74,11 +74,13 @@ def told(ctx: Context, record: dict, evidence: list[dict]) -> tuple[str, str]:
     return f"fresh reviewers proved {proved}" * bool(proved), "what changed since the last review" if due(ctx, record) else ""
 
 
-def done(ctx: Context, ticket: str, session: str) -> dict:
+def done(ctx: Context, ticket: str, session: str, *, tree: str | None = None) -> dict:
     """The reviewer has read the version that passed: said also when it proved nothing, so that nobody has to guess."""
-    record = findings.reviewed_run(ctx, ticket, session)
-    proven = sum(detail["session"] == session and detail["status"] == findings.PROVEN for _index, detail in findings.recorded(record))
-    runs.note(ctx, ticket, REVIEWED, {"session": session, "proven": proven})
+    with runs._open_record(ctx, ticket) as record:
+        findings.check_reviewer(record, session, tree)
+        proven = sum(detail["session"] == session and detail["status"] == findings.PROVEN for _index, detail in findings.recorded(record))
+        runs._event(record, REVIEWED, {"session": session, "proven": proven})
+        runs._save(ctx, record)
     return {"ticket": ticket, "phase": record["phase"], "proven": proven}
 
 

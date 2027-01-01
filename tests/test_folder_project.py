@@ -222,3 +222,29 @@ def test_a_break_that_names_no_file_of_the_project_is_refused(app: Path):
     git(app, "checkout", "-q", "app.py")
     assert planted._touched(app, patches[0]) == ["app.py"]
     assert "names no file of the project" in planted._touched(app, patches[1])
+
+
+@pytest.mark.parametrize("outside", [True, False])
+def test_an_imported_batch_in_a_folder_stays_with_its_source(app, cli, outside):
+    from test_queue import ticket
+
+    assert begin(cli, app)[0] == 0
+    assert change_and_finish(cli, app)["phase"] == "done"
+    for name in ("fare", "map"):
+        ticket(app, name, name.title(), "Draw the route.")
+    git(app, "add", "backlog")
+    if outside:
+        ticket(app.parent, "fare", "Other fare", "Price a different trip.")
+        git(app.parent, "add", "backlog")
+    git(app, "commit", "-qm", "Receive assignments")
+    head = git(app, "rev-parse", "HEAD")
+    assert cli(app, "queue", "sync")[0] == 0
+    code, result, _ = cli(app, "begin", "fare", "--session", "later")
+    if outside:
+        assert code == 1 and result["error"]["code"] == "queue_base"
+        assert git(app, "branch", "--show-current") == "factory/t1"
+        assert not (app / ".factory/runs/fare.json").exists()
+    else:
+        assert code == 0 and result["base_sha"] == head
+    assert git(app, "rev-parse", "HEAD") == head
+    assert (app / "backlog/fare.md").is_file()

@@ -21,7 +21,8 @@ applied.
 1. **Scope.** Take the diff or path the director named. With none, use the current
    branch's diff against its base (`git diff <base>...HEAD` plus uncommitted changes).
    Read the touched modules in full, not only the hunks, so you know the owners and the
-   naming already there. If `.factory/intent/INTENT.md` exists, read it.
+   naming already there. In a factory project, read the active entries from `factory intent show`.
+   For standalone use without the kernel, read `.factory/intent/INTENT.md` if present.
 2. **Find.** Check each kind in `references/slop-kinds.md`. Confirm every finding with a
    search for callers (`grep` for the name across the repo, including tests and entry
    points) before you call it dead or one-caller.

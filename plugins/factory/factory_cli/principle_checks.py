@@ -287,12 +287,15 @@ def evidence(ctx: Context, base, timeout: int) -> tuple[list[dict], dict, dict]:
     """Return gating evidence and the advisory report from the same check snapshot."""
     state = show(ctx)
     items = []
+    lines = None
     for check in state["enforced"]:
         name = f"{PREFIX}{check['principle']}"
         if "grep" in check:
-            hits = grep(ctx.project, base.sha, check)
-            items.append(_grep_item(name, check, hits))
+            if lines is None:
+                lines = added_lines(ctx.project, base.sha)
+            items.append(_grep_item(name, check, _matches(lines, check)))
             continue
+        lines = None  # A command can change the files the next grep must inspect.
         items.append(command_item(ctx.project, name, check["command"], base, timeout))
     report = {"advisory": state["advisory"], "coverage_gaps": state["coverage_gaps"]}
     return items, report, definitions(state["enforced"])
