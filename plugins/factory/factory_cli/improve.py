@@ -258,13 +258,17 @@ def report(ctx: Context, *, brief: bool = False, ticket: str | None = None,
     }
 
 
-def on_failure(ctx: Context, ticket: str, evidence: list[dict]) -> dict | None:
+def on_failure(ctx: Context, ticket: str, evidence: list[dict] | None, *,
+               records: list[dict] | None = None) -> dict | None:
     """Offer a comparison only for this failure. A repeat must not block recovery."""
-    failed = {row["check"] for row in evidence if row["result"] == "fail"}
+    if not isinstance(evidence, list):
+        return None
+    failed = {row["check"] for row in evidence if isinstance(row, dict) and row.get("result") == "fail"
+              and isinstance(row.get("check"), str)}
     if not failed:
         return None
     try:
-        brief = report(ctx, brief=True, ticket=ticket, failed_now=failed)
+        brief = report(ctx, brief=True, ticket=ticket, failed_now=failed, records=records)
     except (FactoryError, OSError):
         return None
     for lead in brief["recommendations"]:

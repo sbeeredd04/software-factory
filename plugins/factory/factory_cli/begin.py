@@ -532,6 +532,13 @@ def _open(
     if context and not created_run and not approval and record["phase"] in ("build", "verify"):
         from factory_cli import retire
 
+        if record["phase"] == "build" and record.get("attempts"):
+            last = runs.latest_verification(record).get("detail", {})
+            if last.get("verdict") == "fail":
+                from factory_cli import improve
+
+                if hint := improve.on_failure(ctx, ticket, last.get("evidence"), records=records):
+                    result["improvement"] = hint
         snapshot = result["context"]
         retired = retire.handoff(ticket, records, snapshot.get("intent", {}))
         if retired:
