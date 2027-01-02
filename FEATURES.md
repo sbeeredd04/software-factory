@@ -41,6 +41,9 @@ the old generated entries, the current project and the new release.
 An edited retirement stays visible even when the current installation
 check finds every expected entry. The [portable upgrade guide](docs/hosts/upgrade.md)
 rechecks the starting point before staging a reviewed change.
+After an interruption, `preview --staged` separates staged upgrades
+from pending ones. The tests cover hidden index edits, competing paths,
+a changed baseline and unrelated work.
 
 ## Return to a failed check
 

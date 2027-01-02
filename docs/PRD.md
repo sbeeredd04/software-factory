@@ -668,6 +668,11 @@ installer can [distinguish version changes from other differences](../tests/test
 The [read-only upgrade preview](hosts/upgrade.md) compares the generated
 entries from a trusted old release with the current project and the
 proposed release. It can identify a local edit to a retired entry.
+After an interruption, developers need to know which entries they can
+finish and how to reverse only their new work. For a tracked upgrade
+with the same entry names, [review the staged subset](hosts/upgrade.md#stage-or-resume)
+before applying the remaining changes. A private edit staged behind an
+unchanged working file must remain intact and require review.
 File differences alone cannot establish who made a change or whether it
 still helps. [Handoff detail](DEVELOPER.md#choose-how-much-to-see) can
 follow a process setting or one explicit display choice in a private

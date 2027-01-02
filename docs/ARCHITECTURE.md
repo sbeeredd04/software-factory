@@ -514,6 +514,14 @@ describes the result groups and how to review a same-path change.
 A clean preview can include retirements. The kernel owns project state
 independently of these generated host entries.
 
+With `--staged`, the adapter requires the same entry names in both releases.
+It compares tracked host paths in HEAD with the prior entries and the
+index with the working files, including modes and competing paths.
+An unresolved difference leaves `staged` empty and returns exit 1.
+Otherwise `staged` lists changes already at the new version and `update`
+lists the remaining entries. This optional check neither writes changes
+nor verifies editor discovery.
+
 ## Kernel CLI
 
 For a known command, the dispatcher registers its area and gives the original arguments to the same parser. Top-level help, unknown commands and unusual option prefixes use the full command list.

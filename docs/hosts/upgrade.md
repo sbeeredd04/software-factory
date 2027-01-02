@@ -1,7 +1,7 @@
 # Review a portable upgrade as one change
 
 Start with a **read-only preview** for Codex and Cursor project entries.
-Only the later staging steps require tracked, unmodified entries.
+It compares files on disk. The staging review below also checks what Git would commit.
 Keep the old trusted sstack source available until the project works on
 the new release. Use a clean, dedicated upgrade branch with no other
 writer. Start in a fresh shell without Git repository, worktree or index
@@ -54,37 +54,94 @@ The report neither changes the project nor authorizes a change.
 
 ## Review a same-path upgrade
 
-Continue only for tracked entries on the old release. Handle added or
-retired paths separately. Inspect the generated diff and approve each
-change before staging. Git returns 1 for a difference. A return of 0
-means there is nothing to apply.
+Use this route when the two releases supply the same names and the last
+commit contains the old entries. It also works if an earlier attempt
+staged some of the proposed entries and stopped before committing.
+Keep the trusted sources and the temporary directory unchanged.
 
 ```sh
-python3 "$OLD/scripts/host_pack.py" check --project "$PROJECT"
+review_entries() {
+  python3 "$NEW/scripts/host_pack.py" preview --staged --project "$PROJECT" --previous "$STAGE/old"
+}
+review_entries > "$STAGE/reviewed.json" && cat "$STAGE/reviewed.json"
+```
+
+On failure, inspect the saved report privately. `base_conflicts` marks
+entries where HEAD differs from the old release. `index_conflicts` marks
+entries where Git would commit different content, modes or unexpected
+paths, or where index flags hide changes. Resolve these and any local
+edits, missing entries or inventory changes separately. A successful
+check covers the managed entries only. Review unrelated staged work
+before committing.
+
+On success, `staged` names exactly the changed entries already staged
+at the new version. `update` names what remains. If `update` is empty,
+skip the patch and run the new release's `check`. Otherwise generate
+the full change. Git returns 1 for a difference.
+
+```sh
 git init -q "$STAGE/new"
 python3 "$NEW/scripts/host_pack.py" install --project "$STAGE/new"
 git -C "$STAGE" diff --no-index --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ old/.agents new/.agents > "$STAGE/entries.patch"
 ```
 
-Inspect `$STAGE/entries.patch`. Stop if the generated paths differ.
+Inspect `$STAGE/entries.patch` and approve the exact changes, including
+any already staged. Stop if the paths differ or a change is unexpected.
 
-## Stage and verify
+## Stage or resume
 
-Check the trusted baseline again immediately before staging. Git alone
-can accept a newly staged edit outside the changed lines. If another
-writer has intervened, start the review again. These checks cannot lock
-out concurrent edits.
+Use a dedicated shell. Select **one** of these argument lists. Keep it
+for reversal. With an empty `staged` list, first check the old install.
 
 ```sh
 python3 "$OLD/scripts/host_pack.py" check --project "$PROJECT" &&
-git -C "$PROJECT" apply --index -p2 "$STAGE/entries.patch" &&
+set -- --index -p2 "$STAGE/entries.patch"
+```
+
+For an interrupted upgrade, exclude exactly the original `staged` paths.
+This example applies only when `sstack` and `sstack-audit` were staged.
+
+```sh
+set -- --index -p2 \
+  --exclude=.agents/skills/sstack/SKILL.md \
+  --exclude=.agents/skills/sstack-audit/SKILL.md \
+  "$STAGE/entries.patch"
+```
+
+Recheck the reviewed state immediately before staging. Stop on a
+difference. The checks cannot lock out another writer or grant write
+permission. If the patch fails, preserve the files and index for review.
+
+```sh
+review_entries > "$STAGE/latest.json" &&
+cmp "$STAGE/reviewed.json" "$STAGE/latest.json" &&
+git -C "$PROJECT" apply --check "$@" &&
+git -C "$PROJECT" apply "$@" &&
+review_entries > "$STAGE/finished.json" &&
 python3 "$NEW/scripts/host_pack.py" check --project "$PROJECT"
 ```
 
-Inspect the staged diff. Before committing, an unchanged staged upgrade
-can be reversed with `git -C "$PROJECT" apply --index -R -p2 "$STAGE/entries.patch"`.
-Recheck with the old release. If a file changed, preserve it and review
-the diff before recovery. Never force a reversal.
+Inspect the staged diff and confirm `update` is empty in `finished.json`.
+
+## Reverse only this step
+
+Before committing, use the **same arguments** and unchanged patch to
+undo just the work above. Recomputing exclusions from the completed
+upgrade loses the original boundary. The final comparison should restore
+the original lists, including any entries staged before this step.
+
+```sh
+review_entries > "$STAGE/before-reverse.json" &&
+cmp "$STAGE/finished.json" "$STAGE/before-reverse.json" &&
+git -C "$PROJECT" apply --check -R "$@" &&
+git -C "$PROJECT" apply -R "$@" &&
+review_entries > "$STAGE/reversed.json" &&
+cmp "$STAGE/reviewed.json" "$STAGE/reversed.json"
+```
+
+If a file changed, preserve it and review the diff. Never force a reversal.
+
+## Finish a reviewed upgrade
 
 Commit approved entries separately from feature work. Point the host to
 the matching trusted release. Review the [portable setup](../../INSTALL.md#codex-and-cursor-portable-installation)

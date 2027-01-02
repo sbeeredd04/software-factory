@@ -304,7 +304,7 @@
       "history": [],
       "link_checks": [
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline",
           "data": "host.skills",
           "writer": "hosts"
         }
@@ -315,10 +315,10 @@
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_list_matches_canonical_skills_and_check_only_reports_missing tests/test_host_pack.py::test_install_only_adds_portable_skills_and_repeat_is_read_only tests/test_host_pack.py::test_upgrade_distinguishes_version_only_changes_without_replacing_local_skills tests/test_host_pack.py::test_local_version_pin_blocks_otherwise_missing_installation",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline"
       ],
       "title": "Check plugin manifests and install portable skill entries",
-      "updated": "2027-01-02T07:42:25Z",
+      "updated": "2027-01-02T10:09:53Z",
       "writes": [
         "host.skills"
       ]

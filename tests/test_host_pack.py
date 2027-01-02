@@ -468,3 +468,31 @@ def test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling(target, al
     result = staged_preview(target, old, success=sibling)
     if not sibling:
         assert "directory" in result["error"] and not result["staged"]
+
+
+def test_staged_preview_refuses_changed_inventory_even_after_clean_retirement(target):
+    old, _ = interrupted_upgrade(target)
+    receipt = old / "entries.json"
+    manifest = json.loads(receipt.read_text())
+    manifest["created"].append("sstack-earlier")
+    manifest["expected"] += 1
+    receipt.write_text(json.dumps(manifest))
+    folder = old / ".agents/skills/sstack-earlier"
+    folder.mkdir()
+    (folder / "SKILL.md").write_text("---\nname: sstack-earlier\n---\nEarlier skill.\n")
+    assert preview(target, old, success=True)["retired"] == ["sstack-earlier"]
+    result = staged_preview(target, old, success=False)
+    assert result["staged"] == [] and "inventory" in result["error"]
+
+
+def test_staged_preview_does_not_certify_an_alternate_index(target, monkeypatch):
+    old, _ = interrupted_upgrade(target)
+    monkeypatch.setenv("GIT_INDEX_FILE", str(target / "private note"))
+    assert "index" in staged_preview(target, old, success=False)["error"]
+
+
+def test_staged_preview_needs_a_committed_baseline(target):
+    old = previous_pack(target)
+    run_pack(target, "install")
+    git(target, "add", ".agents")
+    assert "HEAD" in staged_preview(target, old, success=False)["error"]

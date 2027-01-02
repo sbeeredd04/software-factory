@@ -38,6 +38,8 @@ from the new files only in the version label. This includes intentional pins.
 The `other_conflicts` list includes edits, extra files and same-name skills.
 Compare against the original trusted release before replacing anything.
 For tracked, unmodified entries, [review one reversible upgrade](docs/hosts/upgrade.md).
+If you already staged part of it, [check what remains](docs/hosts/upgrade.md#stage-or-resume)
+with `preview --staged` before resuming.
 Neither group authorizes an overwrite. The kernel version in
 `.factory/installed.json` does not verify the portable entries.
 
