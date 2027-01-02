@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import os
 import re
 import shlex
 import tempfile
@@ -50,8 +51,17 @@ def recorded(record: dict) -> list[tuple[int, dict]]:
     """(its place in the history, the finding) for each, with the status that the old code gave it since."""
     history = record.get("history") or []
     settled = {n: status for entry in history if entry.get("event") == SETTLED for status, numbers in entry["detail"].items() for n in numbers}
-    return [(index, {**entry["detail"], "status": settled.get(entry["detail"].get("n"), entry["detail"].get("status"))})
-            for index, entry in enumerate(history) if entry.get("event") == "finding" and isinstance(entry.get("detail"), dict)]
+    # A file already in the verified patch is product input, even in a legacy review snapshot.
+    result, loose = [], ()
+    for index, entry in enumerate(history):
+        detail = entry.get("detail")
+        if not isinstance(detail, dict):
+            continue
+        if entry.get("event") == "verdict" and detail.get("verdict") == "pass":
+            loose = (detail.get("binding") or {}).get("loose", ())
+        if entry.get("event") == "finding":
+            result.append((index, {**detail, "_loose": loose, "status": settled.get(detail.get("n"), detail.get("status"))}))
+    return result
 
 
 def open_ones(record: dict, status: str, after: int = -1) -> list[dict]:
@@ -96,6 +106,10 @@ def _discovery(words: list[str]) -> tuple[str, str] | None:
     return None
 
 
+def _metadata(name: str) -> bool:
+    return any(part.casefold() in (".git", ".factory") for part in Path(name).parts)
+
+
 def _tests(ctx: Context, command: str, newer: list[str]) -> dict[str, str]:
     """{path: text} of what a finding brings along: the files newer than the pass in the project, and those its command names there
     that git does not track, or in a temporary folder. The builder, the reviewer or a clean-up of the machine can remove them. A
@@ -120,6 +134,8 @@ def _tests(ctx: Context, command: str, newer: list[str]) -> dict[str, str]:
                 names.add(str(path))
     found = {}
     for name in names:
+        if _metadata(name):
+            continue
         with contextlib.suppress(OSError, UnicodeDecodeError):
             if (ctx.project / name).stat().st_size <= KEPT:
                 found[name] = (ctx.project / name).read_text(encoding="utf-8")
@@ -169,8 +185,23 @@ def _capture(ctx: Context, command: str, files: dict[str, str], out: dict, timeo
     return {"discovery": str(path), "required_count": max(1, count.passed + count.failed)}
 
 
+def _review_inputs(project: Path, command: str) -> set[Path]:
+    """A reviewer can name a file, a runner selector or a directory containing helpers."""
+    words = shlex.split(command)
+    discovery = _discovery(words)
+    if discovery:
+        words = [discovery[0], str(Path(*discovery))]
+    paths = {Path(os.path.normpath(project / word.partition("::")[0])) for word in words}
+    if ("-m", "unittest") in zip(words, words[1:]):
+        for word in words[words.index("unittest") + 1:]:
+            parts = word.split(".")
+            if all(part.isidentifier() for part in parts):
+                paths.update(project.joinpath(*parts[:end]).with_suffix(".py") for end in range(1, len(parts) + 1))
+    return {path for path in paths if project in path.parents}
+
+
 @contextlib.contextmanager
-def with_its_tests(ctx: Context, ticket: str, detail: dict) -> Iterator[str]:
+def with_its_tests(ctx: Context, ticket: str, detail: dict, *, base: str | None = None) -> Iterator[str]:
     kept = _kept(ctx, ticket, detail["n"])
     files = read_json(kept) if kept.is_file() else {}
     command = detail["command"]
@@ -180,28 +211,32 @@ def with_its_tests(ctx: Context, ticket: str, detail: dict) -> Iterator[str]:
             if source is None:
                 raise _unrepeatable()
             command = stack.enter_context(_isolated(command, source))
-        stack.enter_context(_lend(ctx, files))
+        local = {}
+        inputs = _review_inputs(ctx.project, command) if files else set()
+        for name, text in files.items():
+            if _metadata(name) or name in detail.get("_loose", ()):
+                continue
+            path = Path(name)
+            if not path.is_absolute():
+                # Earlier snapshots can include incidental untracked files from the checkout.
+                target = ctx.project / path
+                if (any(target.is_relative_to(root) for root in inputs) or fair_base.testish(name)
+                        or not target.exists()):
+                    local[name] = text
+            else:
+                with contextlib.suppress(OSError):
+                    if not path.is_file() or path.read_text(encoding="utf-8", errors="replace") != text:
+                        atomic_write(path, text)
+        if base or local:
+            paths = fair_base.plan(ctx.project, base, keep_tests=True) if base else []
+            stack.enter_context(fair_base.reverted(ctx, ticket, base, paths, retained=local))
         yield command
 
 
-@contextlib.contextmanager
-def _lend(ctx: Context, files: dict[str, str]) -> Iterator[None]:
-    """The block reruns a finding with the tests it was filed with, whatever became of them since. One in the project is put back only
-    when it is gone, and for this run alone: it would become part of the change."""
-    lent = []
-    for name, text in files.items():
-        path, inside = ctx.project / name, not Path(name).is_absolute()
-        with contextlib.suppress(OSError):  # it then runs without, and the brief says that it could not be run
-            if not path.is_file() or not inside and path.read_text(encoding="utf-8", errors="replace") != text:
-                atomic_write(path, text)
-                lent += [path] * inside
-    try:
-        yield
-    finally:
-        for path in lent:
-            path.unlink(missing_ok=True)
-            with contextlib.suppress(OSError):  # the reviewer's folder goes with its last file
-                path.parent.rmdir()
+def on_base(ctx: Context, ticket: str, detail: dict, sha: str, timeout: int) -> str:
+    with with_its_tests(ctx, ticket, detail, base=sha) as replay:
+        out = run_shell(replay, ctx.project, timeout, env=fair_base.base_env(ctx))
+    return on_old_code(detail, out)
 
 
 def check_reviewer(record: dict, session: str, tree: str | None) -> None:
@@ -227,7 +262,7 @@ def in_turn(ctx: Context) -> Iterator[None]:
 
 
 def _shown(detail: dict) -> dict:
-    return {key: value for key, value in detail.items() if key not in ("why", "discovery", "required_count")}
+    return {key: value for key, value in detail.items() if key not in ("why", "discovery", "required_count", "_loose")}
 
 
 def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeout: int | None, *, tree: str | None = None) -> dict:
@@ -252,6 +287,8 @@ def add(ctx: Context, ticket: str, session: str, command: str, claim: str, timeo
         files = {}
         if detail["status"] == PROVEN:
             files = _tests(ctx, command, newer)
+            for name in (binding.latest(record) or {}).get("loose", ()):
+                files.pop(name, None)
             detail.update(_capture(ctx, command, files, out, limit, newer))
         with runs._open_record(ctx, ticket) as live:
             check_reviewer(live, session, tree)
@@ -293,14 +330,14 @@ def evidence(ctx: Context, record: dict, base, timeout: int) -> list[dict]:
             items.append(item(name, command, "skipped", gone[detail["n"]]))
             continue
         with with_its_tests(ctx, record["ticket"], detail) as replay:
-            out = run_shell(replay, ctx.project, timeout)
+            out = run_shell(replay, ctx.project, timeout, env=fair_base.base_env(ctx))
             if "discovery" in detail and out["result"] == "pass":
                 count = tally.of(out)
                 if not count or count.passed < detail["required_count"]:
                     items.append(item(name, command, "fail", "Discovery did not pass as many tests as originally ran without skips."))
                     continue
-            failed = out["result"] != "pass" and _reproduced(out)
-            old = failed and detail["status"] == PROVEN and on_old_code(detail, base.run(replay, timeout)) == "pre-existing"
+        failed = out["result"] != "pass" and _reproduced(out)
+        old = failed and detail["status"] == PROVEN and on_base(ctx, record["ticket"], detail, base.sha, timeout) == "pre-existing"
         result = "pass" if out["result"] == "pass" else "skipped" if old else "fail" if failed else "inconclusive"
         items.append(item(name, command, result, ("fails in the same way on the old code: " if old else "")
                           + f"{detail['claim'][:120]}: " + clip(out.get("output", "") or out.get("detail", ""))))

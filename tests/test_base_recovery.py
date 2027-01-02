@@ -409,3 +409,30 @@ def test_checkout_patch_can_temporarily_replace_a_directory_link(project: Path, 
     assert planted.run_patch(project, patch, "true", 30, {}, window) == {"code": 0}
     assert (real / "child").read_text() == "untouched\n"
     assert link.is_symlink() and os.readlink(link) == target and not fair_base.kept
+
+
+def test_interrupted_review_replay_restores_the_replacement_and_keeps_new_work(project):
+    script = """
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from factory_cli import fair_base
+from factory_cli.common import Context
+ctx = Context(project=Path.cwd(), plugin_root=Path(sys.argv[1]))
+with fair_base.reverted(ctx, "item", None, [], retained={"probe.py": "original", "helper.py": "captured"}):
+    os._exit(9)
+"""
+    target = project / "probe.py"
+    target.write_text("replacement")
+    target.chmod(0o640)
+    git(project, "add", "probe.py")
+    staged = git(project, "ls-files", "--stage", "probe.py")
+    proc = subprocess.run([sys.executable, "-c", script, str(PLUGIN)], cwd=project, capture_output=True)
+    assert proc.returncode == 9 and target.read_text() == "original", proc.stderr
+    helper = project / "helper.py"
+    assert helper.read_text() == "captured"
+    helper.write_text("new work")
+    result = fair_base.recover(ctx_for(project))
+    assert result["restored"] == ["probe.py"] and result["kept"] == ["helper.py"]
+    assert target.read_text() == "replacement" and target.stat().st_mode & 0o777 == 0o640
+    assert helper.read_text() == "new work" and git(project, "ls-files", "--stage", "probe.py") == staged

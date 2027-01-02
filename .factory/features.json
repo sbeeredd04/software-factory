@@ -507,7 +507,9 @@
         "tests/test_feature_chain.py",
         "tests/test_feature_evidence.py",
         "tests/test_leftovers.py",
-        "tests/test_change_runner.py"
+        "tests/test_change_runner.py",
+        "tests/test_findings.py",
+        "tests/test_review.py"
       ],
       "history": [],
       "link_checks": [
@@ -530,6 +532,11 @@
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_seal_waits_for_a_pass_after_the_strike tests/test_strike.py::test_a_lane_does_not_land_before_that_pass_either tests/test_strike.py::test_a_replaced_ruling_allows_only_the_receipt_of_an_already_merged_lane tests/test_strike.py::test_revised_limits_cannot_redirect_a_number_read_in_assumed tests/test_strike.py::test_a_missing_list_cannot_redirect_a_correction_to_another_limit tests/test_strike.py::test_sparse_numbers_preserve_the_upgrade_layout_and_survive_markdown tests/test_say.py::test_the_session_keeps_numbers_when_grouping_choices_across_a_limit",
           "data": "intent.rulings",
           "writer": "intent"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal tests/test_findings.py::test_land_refuses_an_open_finding_newer_than_the_last_pass",
+          "data": "review.findings",
+          "writer": "review"
         },
         {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_land.py::test_expect_merge_respects_another_marked_session",
@@ -562,10 +569,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_seal_waits_for_a_pass_after_the_strike tests/test_strike.py::test_a_lane_does_not_land_before_that_pass_either tests/test_strike.py::test_a_replaced_ruling_allows_only_the_receipt_of_an_already_merged_lane tests/test_strike.py::test_revised_limits_cannot_redirect_a_number_read_in_assumed tests/test_strike.py::test_a_missing_list_cannot_redirect_a_correction_to_another_limit tests/test_strike.py::test_sparse_numbers_preserve_the_upgrade_layout_and_survive_markdown tests/test_say.py::test_the_session_keeps_numbers_when_grouping_choices_across_a_limit",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_plan_draft.py::test_frozen_refactor_reports_the_missing_comparison_through_seal tests/test_land.py::test_expect_merge_land_still_checks_the_merged_tree tests/test_land.py::test_merged_example_cannot_commit_an_unreviewed_file tests/test_land.py::test_expect_merge_rechecks_the_pair_after_running_examples",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_land.py::test_expect_merge_respects_another_marked_session",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_change_runner.py::test_a_focused_pass_outside_the_project_suite_is_visible"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_change_runner.py::test_a_focused_pass_outside_the_project_suite_is_visible",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal tests/test_findings.py::test_land_refuses_an_open_finding_newer_than_the_last_pass"
       ],
       "title": "Bind a pass to the patch and check local integration",
-      "updated": "2027-01-01T20:02:47Z",
+      "updated": "2027-01-02T00:25:03Z",
       "writes": [
         "run.landed",
         "run.merge_ready"
@@ -594,7 +602,8 @@
         "plugins/factory/evals/intake-behaviour/fixture/.factory/installed.json",
         "plugins/factory/evals/loop-behaviour-bug/fixture/.factory/installed.json",
         "plugins/factory/evals/loop-behaviour/fixture/.factory/installed.json",
-        "tests/test_evals.py"
+        "tests/test_evals.py",
+        "docs/PRD.md"
       ],
       "history": [],
       "reads": [],
@@ -605,7 +614,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_evals.py::test_scaffold_seeds_a_git_repository"
       ],
       "title": "Review release metadata and check contributor tooling",
-      "updated": "2027-01-01T22:02:20Z",
+      "updated": "2027-01-02T00:25:25Z",
       "writes": []
     },
     "progress": {
@@ -1319,7 +1328,8 @@
         "tests/test_unrecorded_checks.py",
         "tests/test_go_change_scope.py",
         "tests/test_verify_units.py",
-        "tests/test_run_earns.py"
+        "tests/test_run_earns.py",
+        "tests/test_findings.py"
       ],
       "history": [],
       "link_checks": [
@@ -1357,6 +1367,11 @@
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_principle_checks.py::test_verify_blocks_a_proven_violation_with_file_and_line tests/test_principle_checks.py::test_grep_rules_share_one_diff_until_a_command_changes_the_tree",
           "data": "principle.checks",
           "writer": "intent"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_findings.py::test_reused_review_paths_do_not_change_the_finding tests/test_findings.py::test_replay_preserves_a_separate_product_edit_and_runner_access tests/test_findings.py::test_review_replay_cannot_follow_a_replaced_path tests/test_base_recovery.py::test_interrupted_review_replay_restores_the_replacement_and_keeps_new_work tests/test_findings.py::test_a_loose_product_named_in_the_command_still_belongs_to_the_change tests/test_findings.py::test_replay_does_not_capture_project_state_or_use_replacements_for_module_names",
+          "data": "review.findings",
+          "writer": "review"
         }
       ],
       "reads": [
@@ -1388,10 +1403,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_leftovers.py::test_a_rewritten_test_cannot_certify_the_restored_checkout",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_leftovers.py::test_a_temporary_test_must_not_suppress_the_ordinary_regression",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_leftovers.py::test_a_direct_check_cannot_replace_the_next_test_and_put_it_back tests/test_go_change_scope.py::test_a_narrowed_run_failing_alone_is_judged_whole_on_both_sides",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_verify_units.py::test_frozen_example_records_only_skips_beside_passes tests/test_run_earns.py::test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_verify_units.py::test_frozen_example_records_only_skips_beside_passes tests/test_run_earns.py::test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_findings.py::test_reused_review_paths_do_not_change_the_finding tests/test_findings.py::test_replay_preserves_a_separate_product_edit_and_runner_access tests/test_findings.py::test_review_replay_cannot_follow_a_replaced_path tests/test_base_recovery.py::test_interrupted_review_replay_restores_the_replacement_and_keeps_new_work tests/test_findings.py::test_a_loose_product_named_in_the_command_still_belongs_to_the_change tests/test_findings.py::test_replay_does_not_capture_project_state_or_use_replacements_for_module_names"
       ],
       "title": "Check a patch against its base, examples and related tests",
-      "updated": "2027-01-01T20:02:46Z",
+      "updated": "2027-01-02T00:25:02Z",
       "writes": [
         "run.verdict"
       ]

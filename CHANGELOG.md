@@ -10,6 +10,7 @@ number covers the marketplace and every plugin in it.
 
 ## [1.1.0-rc.5] - 2027-01-01
 
+- Replay the original reviewer test when a project reuses its filename. Restore the replacement after the check and recover it after an interruption.
 - Recover the original question, current ruling and progress after a handoff. Check whether prior work already answers a new request before rebuilding it.
 - Surface missing comparisons, skipped tests and changed evidence. Preserve the review history when examples are corrected, retired or restored.
 - Show which checks a changed feature map may lose and whether active local rulings need a private review before sharing. The files view reveals no ruling text.

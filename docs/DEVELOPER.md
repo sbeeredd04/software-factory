@@ -933,6 +933,21 @@ to abort the merge. The `tree_changed` error names the Git tree containing
 the staged content. Inspect it with `git ls-tree -r TREE` while it is still
 available locally. Correct the check before trying again.
 
+## Did the repair pass the original review check?
+
+After a reviewer reproduces a fault, someone else may reuse the test filename.
+Use `sstack finding list ID` to identify the original command. Read the
+corresponding `finding N` result in `sstack verify`. A separate test at the same
+path can pass while the original fault remains.
+
+For a retained project test, sstack temporarily restores the reviewer's copy.
+Use a dedicated review directory and name the file or discovery directory in
+the command so the runner can find its helpers. The checkout journal restores
+the replacement and its permissions. Staged edits remain separate. If a link
+or directory obstructs the file, move the conflicting path aside before retrying.
+After an interruption, check `sstack doctor` and recover with `sstack repair`.
+A successful replay answers just that finding. The ordinary checks still apply.
+
 ## My change passed. Why did the local merge stop?
 
 Suppose a preview uses a sorting helper from another worker's branch. That helper passed last

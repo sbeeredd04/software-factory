@@ -136,6 +136,14 @@ stays inconclusive. Check the unchanged target and the repaired result.
 [Evidence controls](tests/test_feature_evidence.py) distinguish the latest
 observation from a superseded or ambiguous pass.
 
+Follow `review.findings` from `review` to `verify` and `land`.
+The [replay checks](tests/test_findings.py) reuse a reviewer's test path
+for a different assertion. Look at the original finding on broken and
+repaired code, then check the replacement's contents, mode and staged
+version. [Interruption recovery](tests/test_base_recovery.py) also
+protects an edit made after a process exit. The [seal check](tests/test_review.py)
+keeps an unsettled finding open even after an earlier pass.
+
 ## Check a refactor with more than one promise
 
 The [invoice example](tests/test_plan_draft.py) follows a frozen requirement

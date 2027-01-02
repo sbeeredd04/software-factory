@@ -447,7 +447,8 @@ def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str], left: set[s
     return folder, manifest
 
 
-def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict, small: dict[str, tuple[str, int]]) -> None:
+def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict,
+           small: dict[str, tuple[str, int]], retained: dict[str, str]) -> None:
     """The base's files in place of the change's. What the base lacks goes first, so that a folder can make room for a
     file or a link, and the other way round."""
     names = list(base)
@@ -457,6 +458,11 @@ def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict, sm
         for path in group:
             data = plain[path] if path in plain else checked_out(project, manifest["sha"], path, base[path])
             note(folder, path, data, base[path])
+    for path, text in retained.items():
+        saved = folder / _OURS / path
+        executable = saved.is_file() and saved.stat().st_mode & 0o100
+        note(folder, path, text.encode("utf-8"), access=0o700 if executable else 0o600)
+        base[path] = "100644"
     for path in (entry["path"] for entry in manifest["paths"] if entry["path"] not in base and entry["existed"]):
         (project / path).unlink()
         _prune(project, (project / path).parent)
@@ -535,14 +541,25 @@ def base_env(ctx: Context) -> dict[str, str]:
 
 
 @contextmanager
-def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[Path]:
-    """The project with paths put back to their content at sha; restored on the way out, always."""
+def reverted(ctx: Context, ticket: str, sha: str | None, paths: list[str], *,
+             retained: dict[str, str] | None = None) -> Iterator[Path]:
+    """Run against a commit or the current change. Restore retained review files in the same journal."""
+    retained = retained or {}
     small: dict[str, tuple[str, int]] = {}
-    base = _entries(sha, paths, ctx.project, small if len(paths) >= 5 else None)
+    base = _entries(sha, paths, ctx.project, small if len(paths) >= 5 else None) if sha else {}
+    for name in retained:
+        path = PurePosixPath(name)
+        target = ctx.project / name
+        if (path.is_absolute() or ".." in path.parts or path.as_posix() != name
+                or _blocked(ctx.project, name) or target.is_symlink() or (target.exists() and not target.is_file())
+                or any(str(parent) in base for parent in path.parents)
+                or any(p.startswith(name + "/") for p in base)):
+            raise FactoryError("finding_path", f"Cannot replay the review file at {name}. Move the conflicting path and retry.")
+        base.pop(name, None)
     obstacles = {more for path in base for more in _obstacles(ctx.project, path)}
-    left = untracked.left_by_runs(ctx.project)  # what the change side wrote in an earlier run is not the base's
-    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles, *left}), left) as (folder, manifest):
-        _apply(ctx.project, base, folder, manifest, small)
+    left = untracked.left_by_runs(ctx.project) if sha else set()
+    with journaled(ctx, ticket, sha or "HEAD", sorted({*paths, *obstacles, *left, *retained}), left) as (folder, manifest):
+        _apply(ctx.project, base, folder, manifest, small, retained)
         yield ctx.project
 
 

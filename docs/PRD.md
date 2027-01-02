@@ -189,6 +189,24 @@ At a meaningful transition, the worker should be able to answer five questions. 
 | A required reviewer or permission is missing | Identify the exact missing gate and proceed only on authorized independent work | Reporting an unperformed review as passed fails the release |
 | A fresh clone includes a handoff | Show the reviewed brief and its revision. Recheck everything that might have changed | No imported claim, pass, preference or permission is binding |
 
+### Preserve what a reviewer demonstrated
+
+A reviewer can supply a regression test for a fault the original suite missed.
+The test may be deleted after review or its path reused by another worker.
+Run the retained test against the current product. A replacement check can
+pass while the fault remains, or fail after the repair. Preserve the new
+owner's work through ordinary execution and interruption. A fresh reviewer
+can withdraw a finding under the existing rules.
+
+In one local dispatch project, a check for duplicates replaced a check for
+held inventory. The previous verifier merged a list that still included held
+stock. The [replay checks](../tests/test_findings.py) require both refusal
+of an incomplete repair and acceptance of a genuine repair. A second project
+used a nested discovery directory with a helper. The original check and
+an independent product requirement each caught their own regression.
+These cases exercise retained local files. They leave indirect dependencies
+and recovery on a different machine open.
+
 ### Conditions for accepting a replacement brief
 
 For a given ticket, compare a proposed brief against the local and shared records.
