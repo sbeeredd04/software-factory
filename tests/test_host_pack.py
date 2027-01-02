@@ -496,3 +496,15 @@ def test_staged_preview_needs_a_committed_baseline(target):
     run_pack(target, "install")
     git(target, "add", ".agents")
     assert "HEAD" in staged_preview(target, old, success=False)["error"]
+
+
+@pytest.mark.parametrize("name", ["sstack-help", "sstack-loop", "sstack-report"])
+def test_staged_preview_protects_local_permissions_on_changed_entries(target, name):
+    old, _ = interrupted_upgrade(target)
+    path = target / ".agents/skills" / name / "SKILL.md"
+    path.chmod(0o400)
+    assert preview(target, old, success=True)["ok"]
+    changed = name != "sstack-report"
+    result = staged_preview(target, old, success=not changed)
+    assert result["permission_conflicts"] == ([name] if changed else [])
+    assert result["staged"] == ([] if changed else ["sstack-loop"])

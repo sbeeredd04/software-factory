@@ -69,7 +69,13 @@ review_entries > "$STAGE/reviewed.json" && cat "$STAGE/reviewed.json"
 On failure, inspect the saved report privately. `base_conflicts` marks
 entries where HEAD differs from the old release. `index_conflicts` marks
 entries where Git would commit different content, modes or unexpected
-paths, or where index flags hide changes. Resolve these and any local
+paths, or where index flags hide changes. `permission_conflicts` marks
+changed skills whose file permissions differ from the fresh install.
+Git can recreate a read-only file as writable even during reversal.
+Keep the same shell and file creation mask throughout. If the project
+relies on special ownership, access lists or other file metadata, use
+its own deployment procedure. This check covers file mode bits only.
+Resolve these differences and any local
 edits, missing entries or inventory changes separately. A successful
 check covers the managed entries only. Review unrelated staged work
 before committing.

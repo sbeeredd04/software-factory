@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -209,7 +210,7 @@ def _previous(previous, project):
     return result
 
 
-def _staged(project, previous, before):
+def _staged(project, previous, before, pending):
     """Check the reviewed starting tree and the actual staged blobs, even for skipped paths."""
     if any(key in os.environ for key in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE")):
         raise ValueError("Choose the project's own index.")
@@ -251,18 +252,25 @@ def _staged(project, previous, before):
     prior = [previous.resolve() / path for path in paths.values()]
     hashes = git("hash-object", "--no-filters", "--", *prior, *paths.values()).splitlines()
     size = len(paths)
-    base_conflicts, index_conflicts, staged = [], [], []
+    base_conflicts, index_conflicts, permission_conflicts, staged = [], [], [], []
     for name, old, current in zip(paths, hashes[:size], hashes[size:], strict=True):
         path = paths[name].encode()
         if old != current:
             staged.append(name)
         if head[name] != [b"100644 blob " + old + b"\t" + path]:
             base_conflicts.append(name)
+        mode = stat.S_IMODE((project / paths[name]).stat().st_mode)
+        # Git can recreate a file on apply and reversal. Its index omits local access bits.
+        if old != current or name in pending:
+            generated = stat.S_IMODE((previous / paths[name]).stat().st_mode)
+            if mode != generated:
+                permission_conflicts.append(name)
         if (index[name] != [b"H 100644 " + current + b" 0\t" + path]
-                or (project / paths[name]).stat().st_mode & 0o111):
+                or mode & 0o111):
             index_conflicts.append(name)
-    ok = not (index_conflicts or base_conflicts)
-    return {"ok": ok, "staged": staged if ok else [], "base_conflicts": base_conflicts, "index_conflicts": index_conflicts}
+    ok = not (index_conflicts or base_conflicts or permission_conflicts)
+    return {"ok": ok, "staged": staged if ok else [], "base_conflicts": base_conflicts, "index_conflicts": index_conflicts,
+            "permission_conflicts": permission_conflicts}
 
 
 def preview(project, previous, entries, *, staged=False):
@@ -293,7 +301,7 @@ def preview(project, previous, entries, *, staged=False):
               "created": [], "removed_upstream": sorted(before.keys() - after.keys()), **groups}
     if staged:
         if report["ok"] and before.keys() == after.keys():
-            report.update(_staged(project, previous, before))
+            report.update(_staged(project, previous, before, groups["update"]))
         else:
             report.update(ok=False, staged=[], error="Resolve entry and inventory differences before a staged review.")
     return report

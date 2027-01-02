@@ -516,7 +516,10 @@ independently of these generated host entries.
 
 With `--staged`, the adapter requires the same entry names in both releases.
 It compares tracked host paths in HEAD with the prior entries and the
-index with the working files, including modes and competing paths.
+index with the working files, including Git modes and competing paths.
+For entries that change between releases it also checks file permission
+bits against the fresh install. Ownership and access lists are outside
+this comparison.
 An unresolved difference leaves `staged` empty and returns exit 1.
 Otherwise `staged` lists changes already at the new version and `update`
 lists the remaining entries. This optional check neither writes changes
