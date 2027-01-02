@@ -217,6 +217,12 @@ requires no change in scope. A revision acknowledges a specific difference and
 carries no approval to act. If a prior export still differs, detect a changed
 shared record before letting the worker export again. Keep receipts private.
 
+If a save would lose a commitment, a developer should be able to find
+the earlier entry without sharing it. Distinguish local work from a
+teammate's portable addition. A refused save must leave both records
+intact. Measure whether the next save keeps both the update and all
+prior obligations. Score the accuracy of the pointer separately.
+
 This is a check on written commitments. An omitted first requirement, a second
 ticket with a contradictory policy or an unsupported claim of completion still
 needs its own evidence. Test for those failures at the affected consumer.

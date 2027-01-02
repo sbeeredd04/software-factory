@@ -262,7 +262,7 @@
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_inspection_distinguishes_missing_commitments_from_scope",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_inspection_distinguishes_missing_commitments_from_scope tests/test_assignment_continuity.py::test_a_refused_save_points_to_the_omitted_task_without_printing_it tests/test_assignment_continuity.py::test_refusal_separates_a_local_loss_from_an_unreviewed_portable_change tests/test_assignment_continuity.py::test_scope_diagnostics_are_bounded_on_long_lists",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_promised_files_at_outgoing_revision tests/test_assignment.py::test_file_check_is_separate_and_literal tests/test_assignment.py::test_mixed_file_queries_keep_invalid_names_unverified tests/test_assignment.py::test_staged_evidence_retained_after_sender_rename tests/test_assignment.py::test_file_checks_batch_unrelated_paths_but_keep_requested_parents_separate",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_uncommitted_intent_distinguishes_local_review_from_portable_tree",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_workflow_approval_and_withdrawal_stale_assignment_at_same_revision",
@@ -279,7 +279,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup.py::test_return_with_a_different_cli_preserves_the_version_choice"
       ],
       "title": "Preserve commitments in private and portable assignments",
-      "updated": "2027-01-02T06:08:01Z",
+      "updated": "2027-01-02T09:45:05Z",
       "writes": [
         "handoff.brief"
       ]

@@ -100,9 +100,12 @@ Keep separate labels for distinct obligations. Repeated items count separately.
 Each list holds up to 128 entries. Agree on a summary before combining older
 completed items. Update the next step, questions and working notes as you go.
 
-If `scope_changed` names fields, restore the missing items or check the decision
-that changed them. For an approved revision, update affected tests and record the
-new brief with `--record --revise`. This acknowledges the full replacement.
+On `scope_changed`, use the named location in the earlier brief. For example,
+`local.brief.remaining[1]` is the second open task in the local record.
+Check the private `sstack assignment ID` response for both sources. Restore
+omitted items or check the decision that changed them. For an approved
+revision, update affected tests and record the new brief with
+`--record --revise`. This acknowledges the full replacement.
 Compare both briefs first, including any unrelated obligations. Use the same
 path to retire a job ID after checking its actual state. On upgrade, an old
 brief missing a shared commitment needs a fresh review before export.

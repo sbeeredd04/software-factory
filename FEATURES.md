@@ -54,6 +54,11 @@ The same [handoff tests](tests/test_work_handoff.py) follow `run.claim` from
 `runs` into `status` across two homes. Changing the display leaves the owner
 and next action intact. A private file supplies no project state or permission.
 
+Before sharing, try to save progress with one local job and one portable
+decision missing. The [handoff checks](tests/test_assignment_continuity.py)
+locate the omissions without quoting them. A corrected save must keep the
+completed work. Repeating a decision or job requires accounting for each copy.
+
 Follow `handoff.brief` from `handoff` into `status`. A new clone
 can carry an open question while the original run stays on the other machine.
 [Status](tests/test_work_status.py) and [start context](tests/test_begin_advice.py)
