@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -160,3 +161,50 @@ def test_retry_checks_a_supplied_base_against_the_existing_run(cli, tmp_path):
     assert code == 0 and data["base_sha"] == base
     assert git(other, "rev-parse", "HEAD") == base
     assert git(project, "rev-parse", "HEAD") == later
+
+
+def test_busy_retry_rechecks_a_branch_created_after_the_hint(cli, tmp_path):
+    project = repository(tmp_path / "market", "main")
+    set_up(cli, project)
+    git(project, "switch", "-qc", "review")
+    git(project, "commit", "-qm", "reviewed start", "--allow-empty")
+    pin = git(project, "rev-parse", "HEAD")
+    git(project, "commit", "-qm", "more work", "--allow-empty")
+    tip = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "main")
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix greeting", env=A)[0] == 0
+    branch = "feature/labels"
+    lane, retry = refused(cli, project, "--ask", "fix labels", "--branch", branch, "--base-sha", pin)
+    subprocess.run(lane, shell=True, capture_output=True, check=True)
+    place = project.parent / "market.lanes" / "t2"
+    start = git(place, "rev-parse", "HEAD")
+    args = shlex.split(retry)[1:]
+    git(project, "branch", branch, "main")
+    code, data, _ = cli(place, *args, env=B)
+    assert code == 1 and data["error"]["code"] == "branch_base_mismatch", data
+    assert git(place, "rev-parse", "HEAD") == start and not git(place, "branch", "--show-current")
+    assert git(project, "rev-parse", branch) == git(project, "rev-parse", "main")
+    assert not (project / ".factory/tickets/t2").exists()
+    assert not (project / ".factory/runs/t2.json").exists()
+    assert not (project / ".factory/runs/t2.lock").exists()
+    git(project, "branch", "-f", branch, tip)
+    code, data, _ = cli(place, *args, env=B)
+    assert code == 0 and data["base_sha"] == pin and data["branch"] == branch, data
+    assert git(place, "rev-parse", "HEAD") == tip
+
+
+def test_explicit_base_on_the_current_branch_must_be_present_before_saving_the_ask(cli, tmp_path):
+    project = repository(tmp_path / "post", "main")
+    set_up(cli, project)
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-qc", "sibling")
+    git(project, "commit", "-qm", "unrelated", "--allow-empty")
+    other = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-qc", "feature/post", "main")
+    git(project, "commit", "-qm", "reviewed work", "--allow-empty")
+    args = ("begin", "post", "--session", "host-b", "--ask", "fix post", "--base-sha")
+    code, data, _ = cli(project, *args, other[:12], "--after", "missing", env=B)
+    assert code == 1 and data["error"]["code"] == "branch_base_mismatch", data
+    assert not (project / ".factory/tickets/post").exists()
+    code, data, _ = cli(project, *args, base[:12].upper(), env=B)
+    assert code == 0 and data["base_sha"] == base and data["branch"] == "feature/post", data

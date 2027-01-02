@@ -494,6 +494,9 @@ The [busy checkout checks](tests/test_lane_command.py) follow `run.claim`
 from `runs` to `start`. Follow the suggested commands in a second working
 tree and compare its actual branch, commit, lane and context with the request.
 Check that a named checkout is reused and missing prerequisites still wait.
+Create a conflicting branch after the retry was suggested. The new start
+should leave the checkout and claim alone. Retry with a branch that contains
+the requested commit and check that its later work survives.
 On resume a supplied base must match the original verification range.
 
 The [reply checks](tests/test_begin_reply.py) follow `run.reply` from

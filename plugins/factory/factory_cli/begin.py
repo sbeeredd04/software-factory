@@ -189,7 +189,14 @@ def _left_behind(ctx: Context, was_on: str | None, head: str, branch: str, base_
     return {"branch": was_on, "commits": int(count)}
 
 
-def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | None, *, exact: bool = False) -> None:
+def _require_pin(ctx: Context, branch: str, tip: str, pin: str) -> None:
+    if tip != pin and not unmerged.holds(ctx, tip, pin):
+        raise FactoryError("branch_base_mismatch", f"Branch {branch!r} at {tip[:12]} does not contain {pin[:12]}. "
+                           f"Review its work or use a fresh --branch with --base-sha {pin}.")
+
+
+def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | None, *,
+          exact: bool = False, pinned: bool = False) -> None:
     """Put this checkout on branch, cut from start when it is not here: a new one, or one brought back from the remote.
     Where another checkout has it checked out, say where the command works: git would refuse in words of its own."""
     current = _current_branch(ctx.project) == branch
@@ -197,9 +204,11 @@ def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | Non
         raise FactoryError("wrong_checkout", f"branch '{branch}', where '{ticket}' is worked, is checked out in another checkout, "
                            f"and git lets no second one have it: run `{unmerged.begin_step(ctx, ticket, session, branch)}`")
     here = current or _branch_exists(ctx.project, branch)
-    if exact and here and start:
+    if here and start and (exact or pinned):
         tip = _git_ok(ctx.project, "rev-parse", f"refs/heads/{branch}")
-        if tip != start:
+        if pinned:
+            _require_pin(ctx, branch, tip, start)
+        elif tip != start:
             raise FactoryError("branch_base_mismatch", f"local branch {branch!r} is at {tip[:12]}, but {ticket} needs "
                                f"{start[:12]}. Leave that branch intact. Use a fresh --branch with --base-sha {start} "
                                "or explicitly choose the existing branch after reviewing its work")
@@ -226,8 +235,8 @@ def _take_up(ctx: Context, run: dict, session: str, ask: str) -> None:
                            "director's ask again with --ask")
 
 
-def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | None, base_sha: str,
-                   automatic_head: str | None = None) -> str:
+def _destination(ctx: Context, ticket: str, requested: str | None, base_sha: str,
+                 automatic_head: str | None = None) -> tuple[str, bool]:
     """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch, nor work on the
     current one while nothing tells whether it is the branch the repository starts from."""
     shared = unmerged._names(ctx)
@@ -244,9 +253,7 @@ def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | Non
             "invalid_branch",
             f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
         )
-    _onto(ctx, ticket, session, branch, base_sha, exact=automatic_head is not None and
-          (branch != current or base_sha != automatic_head))
-    return branch
+    return branch, automatic_head is not None and (branch != current or base_sha != automatic_head)
 
 
 def _steps(current: str, target: str) -> list[str]:
@@ -423,6 +430,16 @@ def _open(
             raise FactoryError("invalid_reply", f"Use factory run show {ticket} and follow the full decision path.")
         # A competing owner must stop this reply before refresh or project recipe execution.
         runs.claim(ctx, ticket, session, int(config.load(ctx)["run"]["lease_minutes"]), reply_id=reply[0])
+    pinned = existing is None and base_sha is not None
+    if pinned:
+        pin = runs.resolve_base(ctx, base_sha)
+        if not pin:
+            raise FactoryError("invalid_base", "Use a commit ID available in this checkout for --base-sha.")
+        base_sha = pin
+        # A refused start should leave a new --after request replayable. Recheck at checkout after refresh.
+        target, _ = _destination(ctx, ticket, branch, pin)
+        if tip := unmerged._tip(ctx, f"refs/heads/{target}"):
+            _require_pin(ctx, target, tip, pin)
     created_ticket = kind is None and (existing is None or bool(ask.strip()))
     if created_ticket:
         if existing is None:
@@ -444,7 +461,8 @@ def _open(
             base_sha = base_sha.lower()
             if unmerged._tip(ctx, base_sha) != base_sha:
                 raise FactoryError("invalid_base", "Use the full commit ID for --base-sha. " + runs.retry_reason(retry))
-        use_branch = _ensure_branch(ctx, ticket, session, branch or found[0], base_sha, automatic_head)
+        use_branch, exact = _destination(ctx, ticket, branch or found[0], base_sha, automatic_head)
+        _onto(ctx, ticket, session, use_branch, base_sha, exact=exact, pinned=pinned)
         record = runs.create(ctx, ticket, use_branch, base_sha, None, retry=retry)
         created_run = True
     else:
