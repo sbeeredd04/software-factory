@@ -209,7 +209,50 @@ def _previous(previous, project):
     return result
 
 
-def preview(project, previous, entries):
+def _staged(project, previous, before):
+    """Check the reviewed starting tree and the actual staged blobs, even for skipped paths."""
+    if any(key in os.environ for key in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE")):
+        raise ValueError("Choose the project's own index.")
+
+    def git(*args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        command = ["git", "--no-replace-objects", "-c", "core.fsmonitor=false", *args]
+        result = subprocess.run(command, cwd=project, capture_output=True,
+                                env={**env, "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"})
+        if result.returncode:
+            raise ValueError("Cannot read tracked entries.")
+        return result.stdout
+
+    def inventory_at(*args):
+        rows = {name: [] for name in before}
+        for row in git(*args, "--", ".agents/skills", ".cursor/skills").split(b"\0"):
+            if not row:
+                continue
+            parts = row.split(b"\t", 1)[1].split(b"/")
+            if len(parts) >= 3 and (name := os.fsdecode(parts[2]).casefold()) in rows:
+                rows[name].append(row)
+        return rows
+
+    head = inventory_at("ls-tree", "-rz", "HEAD")
+    index = inventory_at("ls-files", "-v", "--stage", "-z")
+    paths = {name: f".agents/skills/{name}/SKILL.md" for name in sorted(before)}
+    prior = [previous.resolve() / path for path in paths.values()]
+    hashes = git("hash-object", "--no-filters", "--", *prior, *paths.values()).splitlines()
+    size = len(paths)
+    base_conflicts, index_conflicts = [], []
+    for name, old, current in zip(paths, hashes[:size], hashes[size:], strict=True):
+        path = paths[name].encode()
+        if head[name] != [b"100644 blob " + old + b"\t" + path]:
+            base_conflicts.append(name)
+        if (index[name] != [b"H 100644 " + current + b" 0\t" + path]
+                or (project / paths[name]).stat().st_mode & 0o111):
+            index_conflicts.append(name)
+    ok = not (index_conflicts or base_conflicts)
+    staged = [name for name, old, current in zip(paths, hashes[:size], hashes[size:]) if old != current] if ok else []
+    return {"ok": ok, "staged": staged, "base_conflicts": base_conflicts, "index_conflicts": index_conflicts}
+
+
+def preview(project, previous, entries, *, staged=False):
     """A comparison only. No category grants permission to change a file."""
     root = _project(project)
     before = _previous(previous, project.resolve())
@@ -233,8 +276,14 @@ def preview(project, previous, entries):
         else:
             key = "local" if before[name] == after.get(name) else "conflicts"
         groups[key].append(name)
-    return {"schema": 1, "ok": not any(groups[k] for k in review), "discovery": "unverified",
-            "created": [], "removed_upstream": sorted(before.keys() - after.keys()), **groups}
+    report = {"schema": 1, "ok": not any(groups[k] for k in review), "discovery": "unverified",
+              "created": [], "removed_upstream": sorted(before.keys() - after.keys()), **groups}
+    if staged:
+        if report["ok"] and before.keys() == after.keys():
+            report.update(_staged(project, previous, before))
+        else:
+            report.update(ok=False, staged=[], error="Resolve entry and inventory differences before a staged review.")
+    return report
 
 
 def main():
@@ -242,7 +291,10 @@ def main():
     parser.add_argument("action", choices=("list", "check", "install", "preview"))
     parser.add_argument("--project", type=Path, help="target Git root for check, install or preview")
     parser.add_argument("--previous", type=Path, help="fresh generated prior snapshot with entries.json for preview")
+    parser.add_argument("--staged", action="store_true", help="also compare HEAD and the index for a same-path upgrade")
     args = parser.parse_args()
+    if args.staged and args.action != "preview":
+        parser.error("supply --staged only with preview")
     if (args.action == "preview") != (args.previous is not None):
         parser.error("supply --previous only with preview")
     if args.action != "list" and args.project is None:
@@ -252,7 +304,7 @@ def main():
         if args.action == "list":
             out = {"schema": 1, "ok": True, "skills": entries}
         elif args.action == "preview":
-            out = preview(args.project, args.previous, entries)
+            out = preview(args.project, args.previous, entries, staged=args.staged)
         else:
             out = project_pack(args.project, entries, args.action == "install")
     except (FactoryError, KeyError, TypeError, ValueError, OSError, RuntimeError) as exc:

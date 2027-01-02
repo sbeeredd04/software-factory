@@ -351,3 +351,85 @@ def test_preview_treats_a_second_host_or_extra_file_as_a_collision(target):
     path = target / ".agents/skills/sstack-report/SKILL.md"
     path.symlink_to(path.rename(target.parent / "outside"))
     assert preview(target, old, success=False)["collisions"] == ["sstack-help", "sstack-loop", "sstack-report"]
+
+
+def interrupted_upgrade(target):
+    old = previous_pack(target)
+    run_pack(target, "install")
+    git(target, "config", "user.name", "Test")
+    git(target, "config", "user.email", "test@example.invalid")
+    files = [".agents/skills/" + n + "/SKILL.md" for n in ("sstack-loop", "sstack-help", "sstack-design")]
+    contents = {path: (target / path).read_bytes() for path in files}
+    for path in files:
+        earlier = contents[path] + b"previous default\n"
+        (old / path).write_bytes(earlier)
+        (target / path).write_bytes(earlier)
+    git(target, "add", ".agents")
+    git(target, "commit", "-qm", "Reviewed old release")
+    (target / files[0]).write_bytes(contents[files[0]])
+    git(target, "add", files[0])
+    return old, contents
+
+
+def staged_preview(target, previous, *, success):
+    before = snapshot(target.parent)
+    result = subprocess.run([sys.executable, "-B", SCRIPT, "preview", "--staged", "--previous", previous,
+                             "--project", target], cwd=target, capture_output=True, text=True)
+    assert snapshot(target.parent) == before
+    assert result.returncode == (0 if success else 1), (result.stdout, result.stderr)
+    assert "private note" not in result.stdout + result.stderr
+    data = json.loads(result.stdout)
+    assert data["ok"] is success
+    return data
+
+
+def test_preview_identifies_the_staged_subset_and_remaining_entries(target):
+    old, contents = interrupted_upgrade(target)
+    (target / "unrelated").write_text("private note")
+    git(target, "add", "unrelated")
+    result = staged_preview(target, old, success=True)
+    assert result["staged"] == ["sstack-loop"]
+    assert result["update"] == ["sstack-design", "sstack-help"]
+    assert result["index_conflicts"] == result["base_conflicts"] == []
+    for path, body in contents.items():
+        (target / path).write_bytes(body)
+    git(target, "add", ".agents")
+    result = staged_preview(target, old, success=True)
+    assert result["staged"] == ["sstack-design", "sstack-help", "sstack-loop"] and result["update"] == []
+
+
+@pytest.mark.parametrize("change", ["hidden", "assume", "skip", "mode", "unstaged", "sibling", "other-host"])
+def test_staged_preview_checks_every_copy_before_resuming(target, change):
+    old, contents = interrupted_upgrade(target)
+    name = "sstack-loop"
+    path = next(iter(contents))
+    if change == "mode":
+        git(target, "config", "core.filemode", "false")
+        git(target, "update-index", "--chmod=+x", path)
+    elif change == "unstaged":
+        name = "sstack-design"
+        path = list(contents)[2]
+        (target / path).write_bytes(contents[path])
+    elif change in ("sibling", "other-host"):
+        extra = target / (".cursor" if change == "other-host" else ".agents") / "skills" / name / "extra.md"
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        extra.write_text("private note")
+        git(target, "add", str(extra))
+        extra.unlink()
+        if change == "other-host":
+            extra.parent.rmdir()
+    else:
+        (target / path).write_text("private note")
+        git(target, "add", path)
+        (target / path).write_bytes(contents[path])
+        if change != "hidden":
+            git(target, "update-index", "--assume-unchanged" if change == "assume" else "--skip-worktree", path)
+    assert preview(target, old, success=True)["ok"]
+    result = staged_preview(target, old, success=False)
+    assert result["index_conflicts"] == [name] and not result["staged"]
+
+
+def test_staged_preview_requires_the_reviewed_starting_release(target):
+    old, _ = interrupted_upgrade(target)
+    git(target, "commit", "-qm", "Unexpected partial commit")
+    assert staged_preview(target, old, success=False)["base_conflicts"] == ["sstack-loop"]
