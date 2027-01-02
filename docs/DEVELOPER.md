@@ -256,6 +256,13 @@ at the next start or on a matching investigation. A lesson outside those
 short lists still appears in the active intent. Review again after each change.
 The comparison and withdrawal are separate decisions.
 
+An older branch can still offer advice that the local integration branch
+has withdrawn. A `notice` on the lesson flags that exact approval. Two
+lessons about the same check may have different approvals. A requirement
+on the working branch still applies. The review uses local commits only.
+No notice means no conflict was confirmed, including when there is no
+readable local destination. The review leaves both branches unchanged.
+
 Compare the lesson’s `approved_at` with `created_at` from the filtered check
 history. Only a later start can show what happened after approval. Leave tied
 or missing times unresolved. Even a later success leaves open whether the
@@ -582,6 +589,13 @@ For example, a running verification job needs time on GitHub. A required review 
 a reviewer. If the expected `factory/verify` job is missing, the agent should check
 workflow registration. A different passing job cannot satisfy that requirement.
 
+Two things can hold the same pull request. After a refresh, **wait.check**
+can show what happened to verification during a review. For example, if
+`factory/verify` failed, inspect the job now. The reviewer still decides
+approval. A passing check needs no further work on the job. An older record
+may group cancellation with failure or leave the check unconfirmed.
+Refresh before acting. The new detail leaves ticket selection unchanged.
+
 After a result arrives, **attention** describes what changed and who can act. Treat
 **merge_authority_pending** separately. For example, the agent can investigate a
 failed test while the director still controls the merge. Once the check passes,
@@ -885,7 +899,17 @@ log privately before deciding whether to share anything. A pending suggestion
 alone does not trigger this reminder. If the logs cannot be compared, inspect
 them privately, including the shared log in a linked worktree. Silence does not
 certify a clean checkout or authorize publication.
-Check `healthy` and `faults` in doctor. The assignment shows the
+
+Check `healthy` and `faults` in doctor. With `version_mismatch`, a live claim can
+still appear as degraded. Compare the recorded and loaded versions. Use a trusted
+CLI matching the project to resume without rewriting the record. Setup and repair
+record the loaded version, even when it is older. For an authorized portable
+version change with no other faults, use `sstack setup --portable` and review the
+diff. Leave Claude settings to the project owner. Recheck `sstack doctor` and
+`sstack assignment ID --session S` with your own worker label. Check ownership and
+outstanding jobs before starting work again.
+
+The assignment shows the
 available brief and local work. A missing local run is expected in a new clone. For frozen examples,
 `sstack verify-lock preview-order` checks file hashes. Inspect `ok` and `mismatches`. It does not run the tests.
 

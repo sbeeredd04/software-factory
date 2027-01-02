@@ -131,6 +131,44 @@ def wait_info(pr: int, reason: str) -> dict:
     return {"pr": pr, "reason": reason, "owner": owner, "next": f"Pull request {pr} {step}"}
 
 
+_CHECK_WAITS = ("ci_pending", "ci_running", "ci_queued", "check_missing", "check_unverified")
+
+
+def _red_result(entry: dict) -> tuple[str, str]:
+    """Older check snapshots grouped cancellation with failure."""
+    if entry.get("check_failure") == "failed":
+        return "failed", "failed"
+    if entry.get("check_failure") == "cancelled":
+        return "cancelled", "was cancelled"
+    return "unsuccessful", "failed or was cancelled"
+
+
+def _review_info(entry: dict, reason: str, pending: str | None) -> dict:
+    """Keep the review hold and show what can be checked independently."""
+    pr = entry["pr"]
+    info = wait_info(pr, reason)
+    check = entry.get("check")
+    if entry.get("state") != "OPEN":
+        return info
+    if check == "pass":
+        info["check"] = {"reason": "passed", "owner": None}
+        info["next"] += f" {remote.CHECK} passed."
+        return info
+    if check == "fail":
+        cause, result = _red_result(entry)
+        info["check"] = {"reason": cause, "owner": "agent"}
+        step = f"{remote.CHECK} {result} on pull request {pr}. Inspect the job now."
+    elif check == "pending":
+        other = wait_info(pr, pending if pending in _CHECK_WAITS else "check_unverified")
+        info["check"] = {"reason": other["reason"], "owner": other["owner"]}
+        step = other["next"]
+    else:
+        return info
+    info["next"] = step + (" Reviewer approval is still required." if reason == "review_required"
+                           else " Review is unconfirmed. Recheck access, head and threads.")
+    return info
+
+
 def _wait_index(record: dict, *, include_open: bool = False) -> int | None:
     if record.get("phase") == "integrate":
         history = record.get("history") or []
@@ -184,16 +222,20 @@ def recorded_wait(record: dict, snapshot: dict, *, authority_pending: bool = Fal
             return wait_info(pr, "unknown")
         signal = _signal(entry)
         if signal == "pr_merged":
-            return _outcome(pr, signal)
+            return _outcome(entry, signal)
         if not signal:
-            observed = (entry.get("wait") or {}).get("reason")
+            wait = entry.get("wait")
+            if not isinstance(wait, dict) or wait.get("pr") != pr:
+                wait = {}
+            observed = wait.get("reason")
             if entry.get("review") == "pending":
-                if observed == "review_required" and entry.get("state") == "OPEN":
-                    return wait_info(pr, observed)
-                return wait_info(pr, "review_unverified")
-            if entry.get("state") == "OPEN" and entry.get("check") == "pending" and observed in (
-                "ci_pending", "ci_running", "ci_queued", "check_missing", "check_unverified"
-            ):
+                if entry.get("state") != "OPEN":
+                    return wait_info(pr, "review_unverified")
+                required = observed == "review_required" and entry.get("threads") == 0
+                reason = "review_required" if required else "review_unverified"
+                detail = wait.get("check")
+                return _review_info(entry, reason, detail.get("reason") if isinstance(detail, dict) else None)
+            if entry.get("state") == "OPEN" and entry.get("check") == "pending" and observed in _CHECK_WAITS:
                 return wait_info(pr, observed)
             return wait_info(pr, "unknown")
         if entry.get("state") != "OPEN":
@@ -204,14 +246,15 @@ def recorded_wait(record: dict, snapshot: dict, *, authority_pending: bool = Fal
             if kind == "merge_ready" and authority_pending:
                 return {"pr": pr, "reason": "merge_authority", "owner": "director",
                         "next": f"Pull request {pr} passed {remote.CHECK}. The director decides whether to merge."}
-        return _outcome(pr, signal)
+        return _outcome(entry, signal)
     if kind in ("merge_ready", "pr_opened"):
         return wait_info(pr, "unknown")
     detail = event.get("detail") or {}
     return wait_info(pr, detail.get("wait_reason", kind if kind != "ci_pending" else "unknown"))
 
 
-def _outcome(pr: int, signal: str) -> dict:
+def _outcome(entry: dict, signal: str) -> dict:
+    pr = entry["pr"]
     steps = {
         "pr_merged": "was merged. Confirm the revision and reconcile the local run.",
         "pr_behind": "is behind or conflicts with its base. Check the base and verify the reconciliation.",
@@ -219,7 +262,10 @@ def _outcome(pr: int, signal: str) -> dict:
         "pr_red": f"failed {remote.CHECK}. Inspect the failing job before retrying.",
         "pr_green": f"passed {remote.CHECK}. Recheck the revision and merge authority before proceeding.",
     }
-    return {"pr": pr, "reason": signal, "owner": "agent", "next": f"Pull request {pr} {steps[signal]}"}
+    step = f"Pull request {pr} {steps[signal]}"
+    if signal == "pr_red" and entry.get("check_failure") != "failed":
+        step = f"{remote.CHECK} {_red_result(entry)[1]} on pull request {pr}. Inspect the job before retrying."
+    return {"pr": pr, "reason": signal, "owner": "agent", "next": step}
 
 
 def merged_oid(data: dict, head: str | None = None) -> str | None:
@@ -244,8 +290,11 @@ def _status(where: Path, ticket: str, pr: int, heads: list[str]) -> dict | None:
     behind = current and data.get("mergeStateStatus") in ("BEHIND", "DIRTY")
     result = {"ticket": ticket, "pr": pr, "state": "MERGED" if merged else "OPEN" if current else "UNKNOWN",
               "check": check, "review": review, "behind": behind, "threads": count}
+    if check == "fail":
+        result["check_failure"] = "failed" if any(item["bucket"] == "fail" for item in checks) else "cancelled"
     if not behind and review == "pending":
-        result["wait"] = wait_info(pr, review_wait(data, count))
+        pending = remote.check_wait(checks) if current and check == "pending" else None
+        result["wait"] = _review_info(result, review_wait(data, count), pending)
     elif current and not behind and not review and not count and check == "pending":
         result["wait"] = wait_info(pr, remote.check_wait(checks))
     return result
@@ -308,7 +357,7 @@ def reason(ctx: Context, record: dict) -> str | None:
         return (f"pr_review: changes were requested or a review thread is open on pull request {pr}; {land}, "
                 "which sends it back to build")
     if signal == "pr_red":
-        return f"pr_red: {remote.CHECK} failed on pull request {pr}; {land}, which reruns it once or sends it back to build"
+        return f"pr_red: {remote.CHECK} {_red_result(entry)[1]} on pull request {pr}; {land}, which reruns it once or sends it back to build"
     if signal == "pr_green" and waiting(record) in ("ci_pending", "check_rerun"):
         return f"pr_green: {remote.CHECK} passed on pull request {pr}; {land} to merge it"
     return None

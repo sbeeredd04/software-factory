@@ -29,6 +29,9 @@ grants no approval. Continue ready work within scope.
 After an interruption, `run.last_reply` can show which ordinary question
 the director answered. Check the answer against current intent before
 continuing. It describes a prior exchange and grants no approval.
+When an answer changes before the first pass, the current owner's
+`run.correction_review` can show the replacement alongside the old brief.
+A pending proposal leaves the accepted decision in force.
 If another goal holds the session focus, inspection shows that goal in
 `selection.focus_conflict` and leaves the selected ticket empty.
 

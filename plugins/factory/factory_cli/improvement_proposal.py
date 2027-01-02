@@ -9,7 +9,7 @@ import re
 from collections.abc import Callable
 
 from factory_cli import improve, improvement_trial, intent, project, runs
-from factory_cli.common import Context, FactoryError, given, parse_time
+from factory_cli.common import Context, FactoryError, given, local_branch_file, parse_time
 
 _SCOPES = ("workflow", "improve")
 WORKFLOW_LIMIT = 3
@@ -83,10 +83,49 @@ def _approved_at(entry: dict) -> str | None:
         return None
 
 
+def _withdrawal_text(digest: str) -> str:
+    return f"Revoked improvement {digest}."
+
+
+def _withdrawals(entries: list[dict]) -> set[str]:
+    """A carried withdrawal can lack an ID for an approval absent on the target."""
+    approvals, withdrawn = {}, set()
+    for entry in entries:
+        if "adaptation" in entry:
+            if not any(_lesson(entry, scope) for scope in _SCOPES):
+                return set()
+            approvals[entry["adaptation"]["digest"]] = entry["id"]
+        digest = entry.get("revokes")
+        if (digest and entry.get("type") == "note" and entry.get("source") == "developer"
+                and entry.get("status") == "active" and entry.get("text") == _withdrawal_text(digest)
+                and entry.get("supersedes") == ([approvals[digest]] if digest in approvals else [])):
+            withdrawn.add(digest)
+    return withdrawn
+
+
+def _target_withdrawals(ctx: Context) -> set[str]:
+    """An unreadable target leaves the local review unchanged."""
+    from factory_cli import setup_commit, unmerged
+
+    try:
+        branch, tip = unmerged.into(ctx, setup_commit.branches(ctx, known=[]))
+        if not tip:
+            return set()
+        root = ctx.home or ctx.project
+        path = intent.log_path(ctx)
+        source = local_branch_file(root, branch, path.relative_to(root).as_posix(), 1024 * 1024)
+        if source and source[0] == tip:
+            return _withdrawals(intent.validated_entries(source[1], path) or [])
+    except (FactoryError, OSError, ValueError, TypeError, LookupError, AttributeError, RecursionError):
+        pass
+    return set()
+
+
 def review(ctx: Context) -> dict:
     """Preview each withdrawal independently, without reading run histories."""
     live, _ = intent.current(intent.read_entries(ctx))
     rows, groups, unbound = [], {}, set()
+    withdrawn = None
     for entry in live:
         for scope in _SCOPES:
             lesson = _lesson(entry, scope)
@@ -95,6 +134,11 @@ def review(ctx: Context) -> dict:
             digest = entry["adaptation"]["digest"]
             row = {**lesson, "scope": scope, "approved_at": _approved_at(entry),
                    "eligible": False, "resurfaces": None, "rollback": f"sstack improve --revoke {digest}"}
+            if withdrawn is None:
+                withdrawn = _target_withdrawals(ctx)
+            if digest in withdrawn:
+                row["notice"] = ("The local target records a withdrawal for this approval. "
+                                 "Check which advice applies here. Required checks still apply.")
             rows.append(row)
             key = lesson["check"] if scope == "improve" else None
             if scope == "improve" and "command_set" not in entry["adaptation"]:
@@ -161,7 +205,7 @@ def _revoke(ctx: Context, entries: list[dict], digest: str) -> dict:
     if len(targets) != 1:
         raise FactoryError("invalid_proposal", "Choose one active improvement digest from improve --review.")
     target = targets[0]
-    result = intent.append(ctx, "note", f"Revoked improvement {digest}.", supersedes=[target],
+    result = intent.append(ctx, "note", _withdrawal_text(digest), supersedes=[target],
                            expected_entries=entries, revokes=digest)
     return {**result, "revoked": target, "changed": True}
 

@@ -115,6 +115,25 @@ def test_refuse_idle_runs(cli, project, tmp_path, phase):
     assert record_file(project).read_bytes() == saved
 
 
+@pytest.mark.parametrize("phase", ["done", "closed"])
+def test_a_late_result_cannot_be_recorded_by_reclaiming_final_work(cli, project, tmp_path, phase):
+    start(cli, project)
+    assert report(cli, project)[0] == 0
+    walk(cli, project, tmp_path, phase)
+    path = record_file(project)
+    lock = path.with_suffix(".lock")
+    for released in (False, True):
+        if released:
+            assert cli(project, "run", "release", T, "--session", S)[0] == 0
+        history, lease = path.read_bytes(), None if released else lock.read_bytes()
+        code, result = report(cli, project, state="failed", exit_code=3, env=LATER)
+        assert code == 1 and result["error"]["code"] == "idle_run"
+        message = result["error"]["message"]
+        assert phase in message and "eval-1" in message and "run claim" not in message
+        assert path.read_bytes() == history
+        assert (lock.read_bytes() if lock.exists() else None) == lease
+
+
 def test_summary_does_not_repeat_untrusted_text():
     events = [{"event": "job", "detail": detail} for detail in [
         {"job": "one", "state": "finished", "exit_code": 0, "note": "private output"},

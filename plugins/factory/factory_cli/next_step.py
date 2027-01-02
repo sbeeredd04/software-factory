@@ -81,9 +81,17 @@ def correction(ctx: Context, record: dict, session: str) -> str:
     return ", then ".join(_work(ctx, record, session, here=True, action=action))
 
 
-def _work(ctx: Context, record: dict, session: str | None, here: bool, *, action: str | None = None) -> list[str]:
+def _work(ctx: Context, record: dict, session: str | None, here: bool, *,
+          action: str | None = None, renew: bool = False) -> list[str]:
     """What the phase asks for, once the session holds the run. here: its branch is checked out in this checkout."""
     ticket, phase = record["ticket"], record["phase"]
+
+    def before_close() -> str:
+        pending = runs.before_close(record)
+        if pending and renew:
+            return f"factory run claim {ticket} {project.session_arg(session)}, then {pending}"
+        return pending
+
     if action is None:
         action = assume.rework(ctx, record, "hold what the director ruled")
     verify = f"factory verify {ticket} {project.session_arg(session)}"
@@ -99,7 +107,7 @@ def _work(ctx: Context, record: dict, session: str | None, here: bool, *, action
     if phase not in ("build", "verify", "integrate"):
         return [f"factory run show {ticket}", f"go on with phase {phase}", *later]
     if phase == "integrate" and rework and not assume.unheld(record) and _receipt_only(ctx, record, here):
-        return [f"record the existing merge with {ending.command(ctx, record, session)}",
+        return [f"{before_close()}record the existing merge with {ending.command(ctx, record, session)}",
                 "track the changed decision in a follow-up ticket"]
     if record.get("approved_plan") and not here:
         return ["check approval_required from begin on the run's branch before editing"]
@@ -135,7 +143,7 @@ def _work(ctx: Context, record: dict, session: str | None, here: bool, *, action
             steps.append(f"{ending.COMMIT} ({ending.PRESERVE})")
         else:
             steps.append("preserve unrelated edits in place and use a clean checkout for the ticket if any remain")
-    steps.append(ending.command(ctx, record, session) if covered else verify)
+    steps.append(before_close() + ending.command(ctx, record, session) if covered else verify)
     return steps
 
 
@@ -164,4 +172,4 @@ def candidate(ctx: Context, record: dict, session: str | None, me: str | None) -
         first = [unmerged.begin_step(ctx, ticket, value, record.get("branch"))]  # it claims, and puts the branch in the tree
     elif not mine:
         first = [f"factory run claim {ticket} {project.session_arg(value)}"]
-    return ", then ".join([*first, *_work(ctx, record, value, here)])
+    return ", then ".join([*first, *_work(ctx, record, value, here, renew=here and mine and not live)])

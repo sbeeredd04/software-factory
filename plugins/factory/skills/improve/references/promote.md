@@ -112,6 +112,8 @@ you whether anyone used the lesson or whether it helped.
 Use `factory improve --review` to preview each withdrawal separately. Check
 `resurfaces` for older advice that would become eligible. All active lessons
 remain in the project intent even when they fall outside the next brief.
+A `notice` flags a withdrawal on the local target. The working branch can
+still require the check. The notice grants no permission to change advice.
 Show the exact text, evidence, effect on future work and any need to renew
 high-risk approvals. Ask for one decision on that change.
 Recheck the preview before acting. If its effect changed, renew consent.

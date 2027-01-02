@@ -94,7 +94,7 @@ def _blocker(ctx: Context, chosen: str | None, active: list[dict]) -> str | None
     return None
 
 
-def _action(view: dict, correction: bool = False) -> str:
+def _action(view: dict, correction: bool = False, session: str | None = None) -> str:
     if view["runtime"] != "configured":
         return "Inspect setup with sstack doctor before taking work."
     if view["blocker"] == "no_session":
@@ -125,8 +125,6 @@ def _action(view: dict, correction: bool = False) -> str:
         if view["selection"].get("needs_examples"):
             return "Confirm scope, then use sstack begin ID --session S if authorized. Freeze examples before editing."
         return "Confirm scope and inspect frozen examples before creating a run."
-    if row["jobs"]["started_without_exit"]:
-        return "Check the outstanding job receipts before repeating any work."
     if row["claim"] in ("live", "held_elsewhere"):
         return "Confirm the live owner before continuing."
     if row["branch"] != view["branch"] or (row["claim"] == "owned" and row["checkout"] != "."):
@@ -150,6 +148,9 @@ def _action(view: dict, correction: bool = False) -> str:
                           f"Inspect privately with sstack run show {ticket} --check {assume.SAME}. " + advice)
         return advice
     if row["phase"] in ("build", "verify"):
+        if correction:
+            return (f"Check the changed decision privately with sstack assignment {ticket} {project.session_arg(session)}. "
+                    "Verify a case where the answers differ.")
         return "Review the change against the named ticket and verify it before integration."
     return "Inspect the named run and continue its recorded phase only within scope."
 
@@ -179,6 +180,7 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
     head = assignment._head(ctx)
     identity = None if not host and project.unattended(ctx) else session
     active, snapshot = [], None
+    draft = None
     correction = False
     intent_cache = {}
     for record in records:
@@ -190,6 +192,8 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
         row = _row(ctx, record, identity, head, intent_cache)
         pr = record["phase"] == "integrate" and pr_tend.pr_of(record)
         selected = record["ticket"] == selection["ticket"]
+        if selected and record["phase"] in ("build", "verify") and row["claim"] == "owned" and row["checkout"] == ".":
+            draft = record
         if selected and record["phase"] == "integrate" and assume.repeated_answer_check(record):
             correction = True
         if record["phase"] == "integrate" and (pr or selected) and assume.unheld(record, ctx):
@@ -224,9 +228,16 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
             continue
         view["notice"] += f" Review portable.brief.jobs in sstack assignment {name} before reusing a result or retrying."
     view["blocker"] = _blocker(ctx, selection["ticket"], active) or selection.get("checkout_blocker")
-    view["action"] = _action(view, correction)
+    if draft and not view["blocker"] and view["branch"] and draft.get("branch") == view["branch"]:
+        try:
+            correction = bool(assume.replacement_rulings(ctx, draft))
+        except (AttributeError, LookupError, TypeError):
+            correction = False  # Incomplete historical entries must not hide the work summary.
+    view["action"] = _action(view, correction, identity)
     for row in active:
         if row["ticket"] == selection["ticket"] and not view["blocker"]:
+            if row["jobs"]["started_without_exit"]:
+                view["action"] = "Check for a result before repeating an outstanding job. " + view["action"]
             if info := row.get("attention") or row.get("wait"):
                 view["action"] = info["next"] + " " + view["action"]
     if scan and view["branch"] and not view["blocker"]:

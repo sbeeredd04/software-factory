@@ -474,15 +474,16 @@ def test_verify_keeps_recipe_proof_with_its_command(cli, tmp_path):
     code, proof, _ = cli(project, "profile", "prove", "--test", command)
     assert code == 0 and proof["recipe"]["commands"][0]["break"]["seen_failing"], proof
     assert cli(project, "setup")[0] == 0
-    assert cli(project, "config", "set-checks", "--test", command, "--test", added)[0] == 0
+    assert cli(project, "config", "set-checks", "--test", command, "--test", added, "--lint", command)[0] == 0
     assert cli(project, "setup", "--commit")[0] == 0
     assert begin(cli, project)[0] == 0
 
     missing = verify_change(cli, project, "VALUE = 2\n", add_test=False)
     assert missing["verdict"] == "fail" and results(missing, "discriminate") == ["fail"]
     fixed = verify_change(cli, project, "VALUE = 2\n")
-    assert fixed["verdict"] == "pass" and fixed["unproven_checks"] == [added], fixed
-    assert "Advisory" in fixed["brief"] and added in fixed["brief"]
+    assert fixed["verdict"] == "pass" and fixed["unproven_checks"] == [added, command], fixed
+    assert "Advisory" in fixed["brief"] and f"test {added}" in fixed["brief"]
+    assert f"lint {command}" in fixed["brief"]
 
 
 def test_configured_suite_red_on_the_base_is_inconclusive(cli, project):

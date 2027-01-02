@@ -20,16 +20,24 @@
         "tests/test_audit.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_audit.py::test_setup_reports_a_red_base_beside_an_earlier_detection",
+          "data": "profile.recipe",
+          "writer": "checks"
+        }
+      ],
       "reads": [
         "checks.config",
         "profile.recipe"
       ],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_audit.py::test_harness_names_keys_and_never_values tests/test_audit.py::test_save_rejects_a_finding_that_skips_its_citation"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_audit.py::test_harness_names_keys_and_never_values tests/test_audit.py::test_save_rejects_a_finding_that_skips_its_citation",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_audit.py::test_setup_reports_a_red_base_beside_an_earlier_detection"
       ],
       "title": "Collect repository facts and validate cited findings",
-      "updated": "2026-12-30T15:34:17Z",
+      "updated": "2027-01-02T01:09:14Z",
       "writes": [
         "audit.report"
       ]
@@ -69,10 +77,13 @@
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_config_set_checks.py::test_effective_config_sees_the_checks tests/test_profile.py::test_prove_writes_a_recipe_with_input_hashes_that_tomllib_reads",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_planted.py::test_explicit_break_reports_this_attempt_without_losing_previous_proof tests/test_planted.py::test_explicit_break_distinguishes_a_draft_test_from_the_committed_suite"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_planted.py::test_explicit_break_reports_this_attempt_without_losing_previous_proof tests/test_planted.py::test_explicit_break_distinguishes_a_draft_test_from_the_committed_suite",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_planted.py::test_default_proof_distinguishes_a_miss_from_a_prior_detection tests/test_profile.py::test_only_skips_are_distinct_from_mixed_and_unknown_results",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_profile.py::test_plan_previews_replacement_without_touching_saved_checks tests/test_profile.py::test_plan_never_runs_a_project_command_or_creates_state tests/test_profile.py::test_prove_replaces_bad_check_identities_and_retains_only_matching_evidence",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_profile.py::test_shared_recipe_input_is_read_once_per_view_against_every_record"
       ],
       "title": "Discover commands, configure project checks and prove a recipe",
-      "updated": "2026-12-31T21:08:47Z",
+      "updated": "2027-01-02T06:15:59Z",
       "writes": [
         "checks.config",
         "profile.recipe"
@@ -171,7 +182,8 @@
         "tests/test_strike.py",
         "tests/test_assignment_session.py",
         "tests/test_worker_discovery.py",
-        "tests/test_begin_reply.py"
+        "tests/test_begin_reply.py",
+        "tests/test_setup.py"
       ],
       "history": [],
       "link_checks": [
@@ -186,7 +198,7 @@
           "writer": "intent"
         },
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_owner_can_find_changed_ruling_after_a_branch_and_worker_switch tests/test_assignment.py::test_assignment_shows_both_live_replacements_before_first_pass tests/test_assignment.py::test_note_replacing_one_duplicate_is_not_a_new_ruling",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_owner_can_find_changed_ruling_after_a_branch_and_worker_switch tests/test_assignment.py::test_assignment_shows_both_live_replacements_before_first_pass tests/test_assignment.py::test_note_replacing_one_duplicate_is_not_a_new_ruling tests/test_assignment.py::test_direct_answer_reaches_successor_before_first_pass tests/test_assignment.py::test_prepass_advice_tracks_only_replaced_answers_on_this_ticket",
           "data": "intent.rulings",
           "writer": "intent"
         },
@@ -206,7 +218,7 @@
           "writer": "queue"
         },
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_worker_discovery.py::test_host_can_check_its_focused_worker_without_changing_selection tests/test_worker_discovery.py::test_host_can_check_a_focused_worker_even_when_no_ticket_was_selected",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_worker_discovery.py::test_host_can_check_its_focused_worker_without_changing_selection tests/test_worker_discovery.py::test_host_can_check_a_focused_worker_even_when_no_ticket_was_selected tests/test_assignment_continuity.py::test_live_lease_extensions_keep_the_reviewed_handoff tests/test_assignment_continuity.py::test_live_extension_does_not_hide_an_earlier_change tests/test_assignment_continuity.py::test_ambiguous_renewal_stays_in_the_handoff_evidence",
           "data": "run.claim",
           "writer": "runs"
         },
@@ -226,6 +238,11 @@
           "writer": "runs"
         },
         {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup.py::test_return_with_a_different_cli_preserves_the_version_choice",
+          "data": "installed.json",
+          "writer": "setup"
+        },
+        {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_fresh_clone_has_brief_no_authority_or_private_history",
           "data": "ticket.text",
           "writer": "start"
@@ -240,7 +257,8 @@
         "intent.rulings",
         "queue.selection",
         "run.question",
-        "run.reply"
+        "run.reply",
+        "installed.json"
       ],
       "status": "verified",
       "tests": [
@@ -250,17 +268,18 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment_continuity.py::test_workflow_approval_and_withdrawal_stale_assignment_at_same_revision",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_deferred_findings_do_not_erase_the_work_handoff",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_job_handoff.py::test_successor_resolves_one_job_while_another_remains_open tests/test_job_handoff.py::test_job_note_limits_earlier_failures_and_keeps_latest_exit_separate tests/test_assignment.py::test_handoff_warns_locally_about_omitted_jobs_without_exporting_them",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_owner_can_find_changed_ruling_after_a_branch_and_worker_switch tests/test_assignment.py::test_assignment_shows_both_live_replacements_before_first_pass tests/test_assignment.py::test_note_replacing_one_duplicate_is_not_a_new_ruling",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_owner_can_find_changed_ruling_after_a_branch_and_worker_switch tests/test_assignment.py::test_assignment_shows_both_live_replacements_before_first_pass tests/test_assignment.py::test_note_replacing_one_duplicate_is_not_a_new_ruling tests/test_assignment.py::test_direct_answer_reaches_successor_before_first_pass tests/test_assignment.py::test_prepass_advice_tracks_only_replaced_answers_on_this_ticket",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_python_cache_does_not_stale_a_review_but_sources_and_staged_files_do tests/test_strike.py::test_note_does_not_promote_a_duplicate_after_a_pass tests/test_strike.py::test_reverting_a_verified_replacement_is_a_new_ruling",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_handoff_separates_known_decisions_from_absent_work tests/test_assignment_session.py::test_session_inventory_only_adds_focus_and_candidate tests/test_assignment_session.py::test_session_host_scope_and_no_identity tests/test_assignment_session.py::test_bad_focus_preserves_inventory_without_queue_fallback tests/test_assignment_session.py::test_unreadable_preview_keeps_the_handoff_list",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_worker_discovery.py::test_host_can_check_its_focused_worker_without_changing_selection tests/test_worker_discovery.py::test_host_can_check_a_focused_worker_even_when_no_ticket_was_selected",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_worker_discovery.py::test_host_can_check_its_focused_worker_without_changing_selection tests/test_worker_discovery.py::test_host_can_check_a_focused_worker_even_when_no_ticket_was_selected tests/test_assignment_continuity.py::test_live_lease_extensions_keep_the_reviewed_handoff tests/test_assignment_continuity.py::test_live_extension_does_not_hide_an_earlier_change tests/test_assignment_continuity.py::test_ambiguous_renewal_stays_in_the_handoff_evidence",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_handoff_keeps_decision_locations_without_selecting_another_goal tests/test_assignment.py::test_handoff_keeps_queue_waits_when_the_day_is_spent",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_fresh_clone_has_brief_no_authority_or_private_history",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_assignment.py::test_parked_prerequisite_is_visible_until_approval_without_changing_focus",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_reply.py::test_resume_recovers_what_yes_meant_before_the_ruling_was_written tests/test_begin_reply.py::test_only_the_latest_return_from_parked_can_explain_an_answer"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_reply.py::test_resume_recovers_what_yes_meant_before_the_ruling_was_written tests/test_begin_reply.py::test_only_the_latest_return_from_parked_can_explain_an_answer",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup.py::test_return_with_a_different_cli_preserves_the_version_choice"
       ],
       "title": "Preserve commitments in private and portable assignments",
-      "updated": "2027-01-01T19:44:44Z",
+      "updated": "2027-01-02T06:08:01Z",
       "writes": [
         "handoff.brief"
       ]
@@ -370,6 +389,11 @@
       "history": [],
       "link_checks": [
         {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_retire.py::test_a_ruling_from_before_the_run_or_a_note_does_not_count tests/test_retire.py::test_merge_lock_serializes_retirement_and_restoration tests/test_retire.py::test_merge_blocks_new_rulings_but_keeps_notes_and_proposals_available",
+          "data": "intent.log",
+          "writer": "intent"
+        },
+        {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_plan.py::test_review_lasts_through_a_new_checkout_and_the_dependency tests/test_plan_draft.py::test_imported_feature_can_freeze_its_first_examples_on_the_full_plan",
           "data": "ticket.text",
           "writer": "queue"
@@ -396,7 +420,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_ticket_draft.py::test_missing_example_command_can_be_fixed_on_the_same_ticket"
       ],
       "title": "Plan work, freeze acceptance examples and check approval",
-      "updated": "2027-01-01T16:03:03Z",
+      "updated": "2027-01-01T23:28:20Z",
       "writes": [
         "examples.lock",
         "examples.retired"
@@ -474,11 +498,11 @@
       "reads": [],
       "status": "verified",
       "tests": [
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_cli_session_flag.py::test_every_command_accepts_session tests/test_common.py::test_atomic_write_failure_keeps_target_and_leaves_no_temp tests/test_sstack_startup.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_cli_session_flag.py::test_every_command_accepts_session tests/test_common.py::test_atomic_write_failure_keeps_target_and_leaves_no_temp tests/test_sstack_startup.py tests/test_common.py::test_local_branch_file_requires_a_bounded_regular_file",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_git_reads.py::test_main_checkout_needs_one_git_read_including_the_project_prefix tests/test_git_reads.py::test_linked_folder_keeps_its_prefix_and_rechecks_shared_state tests/test_git_reads.py::test_a_git_directory_symlink_does_not_establish_the_main_checkout tests/test_git_reads.py::test_a_custom_work_tree_can_give_the_listed_root_a_prefix tests/test_git_reads.py::test_a_failed_combined_read_falls_back_to_the_original_queries"
       ],
       "title": "Resolve project state and dispatch both CLI entry points",
-      "updated": "2027-01-01T18:28:49Z",
+      "updated": "2027-01-01T23:50:03Z",
       "writes": [
         "project.root"
       ]
@@ -573,7 +597,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal tests/test_findings.py::test_land_refuses_an_open_finding_newer_than_the_last_pass"
       ],
       "title": "Bind a pass to the patch and check local integration",
-      "updated": "2027-01-02T00:25:03Z",
+      "updated": "2027-01-02T00:18:44Z",
       "writes": [
         "run.landed",
         "run.merge_ready"
@@ -603,7 +627,8 @@
         "plugins/factory/evals/loop-behaviour-bug/fixture/.factory/installed.json",
         "plugins/factory/evals/loop-behaviour/fixture/.factory/installed.json",
         "tests/test_evals.py",
-        "docs/PRD.md"
+        "docs/PRD.md",
+        "docs/paper/research/diagnosis/next.md"
       ],
       "history": [],
       "reads": [],
@@ -614,7 +639,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_evals.py::test_scaffold_seeds_a_git_repository"
       ],
       "title": "Review release metadata and check contributor tooling",
-      "updated": "2027-01-02T00:25:25Z",
+      "updated": "2027-01-01T23:02:42Z",
       "writes": []
     },
     "progress": {
@@ -712,7 +737,8 @@
         "tests/test_queue_source.py",
         "tests/test_next_step.py",
         "tests/test_focus.py",
-        "tests/test_feature_evidence.py"
+        "tests/test_feature_evidence.py",
+        "tests/test_pr_tend.py"
       ],
       "history": [],
       "link_checks": [
@@ -732,6 +758,11 @@
           "writer": "land"
         },
         {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_pr_tend.py::test_only_fresh_review_requests_displace_a_ready_sibling",
+          "data": "pr.state",
+          "writer": "pull-requests"
+        },
+        {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_revision.py::test_a_held_dependency_does_not_hide_an_eligible_sibling tests/test_queue_dependencies.py::test_ready_sibling_survives_an_interrupted_dependency tests/test_queue_source.py tests/test_priority_study.py",
           "data": "ticket.text",
           "writer": "queue"
@@ -739,6 +770,11 @@
         {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_focus.py::test_event_only_resume_orders_claims_by_age_and_skips_the_spent_worker tests/test_next_step.py::test_recovery_renders_the_claim_label_once",
           "data": "run.claim",
+          "writer": "runs"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_next_step.py::test_check_pending_results_before_closing_a_verified_run",
+          "data": "run.jobs",
           "writer": "runs"
         },
         {
@@ -759,7 +795,8 @@
         "intent.rulings",
         "ticket.text",
         "run.verdict",
-        "feature.selection"
+        "feature.selection",
+        "run.jobs"
       ],
       "status": "verified",
       "tests": [
@@ -777,10 +814,13 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_revision.py::test_a_held_dependency_does_not_hide_an_eligible_sibling tests/test_queue_dependencies.py::test_ready_sibling_survives_an_interrupted_dependency tests/test_queue_source.py tests/test_priority_study.py",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_next_step.py::test_after_an_edit_the_note_names_verify_and_before_the_commit_no_bare_seal tests/test_next_step.py::test_unreadable_coverage_keeps_work_until_the_next_successful_read",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_next_step.py::test_unreadable_feature_history_preserves_a_verified_draft tests/test_next_step.py::test_unreadable_feature_history_allows_only_an_existing_merge_receipt tests/test_feature_evidence.py::test_stale_pass_names_only_previously_checked_readers_off_the_current_route",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_focus.py::test_event_only_resume_orders_claims_by_age_and_skips_the_spent_worker tests/test_next_step.py::test_recovery_renders_the_claim_label_once"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_focus.py::test_event_only_resume_orders_claims_by_age_and_skips_the_spent_worker tests/test_next_step.py::test_recovery_renders_the_claim_label_once",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_pr_tend.py::test_only_fresh_review_requests_displace_a_ready_sibling",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_next_step.py::test_check_pending_results_before_closing_a_verified_run",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_next_step.py::test_expired_owner_can_record_the_result_before_sealing"
       ],
       "title": "Select a focused ticket and check prerequisites",
-      "updated": "2027-01-01T16:33:13Z",
+      "updated": "2027-01-02T02:01:03Z",
       "writes": [
         "queue.selection",
         "ticket.text"
@@ -797,21 +837,28 @@
       "history": [],
       "link_checks": [
         {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_clean_review_preserves_pending_job_advice",
+          "data": "run.jobs",
+          "writer": "runs"
+        },
+        {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_delayed_review_only_counts_on_the_tree_it_read tests/test_review.py::test_a_new_pass_before_recording_invalidates_the_review",
           "data": "run.verdict",
           "writer": "verify"
         }
       ],
       "reads": [
-        "run.verdict"
+        "run.verdict",
+        "run.jobs"
       ],
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_delayed_review_only_counts_on_the_tree_it_read tests/test_review.py::test_a_new_pass_before_recording_invalidates_the_review"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_a_delayed_review_only_counts_on_the_tree_it_read tests/test_review.py::test_a_new_pass_before_recording_invalidates_the_review",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_review.py::test_clean_review_preserves_pending_job_advice"
       ],
       "title": "Reproduce and settle findings on a reviewed revision",
-      "updated": "2027-01-01T11:03:38Z",
+      "updated": "2027-01-02T01:40:33Z",
       "writes": [
         "review.findings"
       ]
@@ -891,10 +938,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_after.py::test_a_pending_ask_survives_handoff_and_starts_on_the_sealed_commit tests/test_begin_recovery.py tests/test_begin_reply.py::test_reply_invalidated_by_ticket_edit",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_runs.py::test_show_check_keeps_mixed_commands_and_omissions_without_raw_diagnostics tests/test_runs.py::test_show_check_selected_runs_match_single_reads_in_requested_order tests/test_runs.py::test_show_check_stops_on_corrupt_selected_record tests/test_runs.py::test_show_check_does_not_attribute_another_tickets_history_to_this_one tests/test_runs.py::test_show_check_reads_the_reader_result_from_kernel_verification tests/test_plan_draft.py::test_frozen_refactor_reports_the_missing_comparison_through_seal tests/test_runs.py::test_show_check_recovers_only_the_frozen_gap_on_its_own_verdict tests/test_runs.py::test_show_check_never_guesses_missing_examples tests/test_runs.py::test_saved_comparison_never_points_to_unverified_rows tests/test_runs.py::test_changed_test_names_belong_only_to_their_own_kernel_pass tests/test_runs.py::test_private_changed_test_names_round_trip_unusual_bound_paths tests/test_runs.py::test_frozen_counts_belong_to_the_recorded_revision_and_comparison",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_revision.py::test_late_result_explains_why_a_claim_would_fail tests/test_queue_revision.py::test_a_conflicting_update_preserves_work_and_accepts_late_evidence tests/test_run_job.py::test_unconfirmed_queue_preserves_job_refusal",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_reply.py::test_reply_invalidated_by_new_example_lock"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_reply.py::test_reply_invalidated_by_new_example_lock",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_run_job.py::test_a_late_result_cannot_be_recorded_by_reclaiming_final_work"
       ],
       "title": "Own runs, recover leases and track background jobs",
-      "updated": "2027-01-01T20:02:46Z",
+      "updated": "2027-01-02T02:17:56Z",
       "writes": [
         "run.claim",
         "run.jobs",
@@ -912,19 +960,29 @@
         "plugins/factory/skills/help",
         "plugins/factory/skills/setup",
         "tests/test_portable_profile.py",
-        "tests/test_setup_again.py"
+        "tests/test_setup_again.py",
+        "tests/test_diagnose.py"
       ],
       "history": [],
+      "link_checks": [
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_diagnose.py::test_diagnose_keeps_the_skip_warning_from_the_recipe",
+          "data": "profile.recipe",
+          "writer": "checks"
+        }
+      ],
       "reads": [
-        "project.root"
+        "project.root",
+        "profile.recipe"
       ],
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_portable_setup_repair_resume_and_fresh_checkout",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup_again.py::test_verify_names_edits_to_an_existing_setup_file tests/test_setup_again.py::test_setup_advice_distinguishes_new_files_and_discarded_edits"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup_again.py::test_verify_names_edits_to_an_existing_setup_file tests/test_setup_again.py::test_setup_advice_distinguishes_new_files_and_discarded_edits",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_diagnose.py::test_diagnose_keeps_the_skip_warning_from_the_recipe"
       ],
       "title": "Set up, repair and diagnose project settings",
-      "updated": "2027-01-01T18:11:02Z",
+      "updated": "2027-01-02T00:54:24Z",
       "writes": [
         "installed.json"
       ]
@@ -985,7 +1043,8 @@
         "tests/test_begin_reply.py",
         "tests/test_next_step.py",
         "tests/test_review.py",
-        "tests/test_retire.py"
+        "tests/test_retire.py",
+        "tests/test_portable_profile.py"
       ],
       "history": [],
       "link_checks": [
@@ -1035,6 +1094,11 @@
           "writer": "runs"
         },
         {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_no_label_only_renewal_of_an_identified_claim",
+          "data": "installed.json",
+          "writer": "setup"
+        },
+        {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_verify_draft.py::test_begin_inherits_a_verified_draft_only_once_committed tests/test_verify_draft.py::test_an_unsealed_pass_does_not_cover_later_edits_to_its_branch tests/test_verify_brief.py::test_a_missing_limits_check_is_distinct_from_a_check_with_nothing_to_list tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal tests/test_limits.py::test_seal_says_when_a_list_was_asked_for_and_nobody_made_it tests/test_limits.py::test_a_list_that_was_made_is_not_called_missing tests/test_verify_brief.py::test_a_first_pass_does_not_offer_to_replace_a_choice_that_does_not_exist tests/test_first_run.py::test_the_first_run_reaches_done_on_a_branch_of_its_own tests/test_land.py::test_seal_in_a_lane_lands_with_a_merge_commit_and_only_then_is_done tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal tests/test_strike.py::test_a_replaced_ruling_allows_only_the_receipt_of_an_already_merged_lane",
           "data": "run.verdict",
           "writer": "verify"
@@ -1072,10 +1136,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_verify_draft.py::test_begin_inherits_a_verified_draft_only_once_committed tests/test_verify_draft.py::test_an_unsealed_pass_does_not_cover_later_edits_to_its_branch tests/test_verify_brief.py::test_a_missing_limits_check_is_distinct_from_a_check_with_nothing_to_list tests/test_limits.py::test_the_brief_puts_the_reviewer_before_the_list_and_both_before_seal tests/test_limits.py::test_seal_says_when_a_list_was_asked_for_and_nobody_made_it tests/test_limits.py::test_a_list_that_was_made_is_not_called_missing tests/test_verify_brief.py::test_a_first_pass_does_not_offer_to_replace_a_choice_that_does_not_exist tests/test_first_run.py::test_the_first_run_reaches_done_on_a_branch_of_its_own tests/test_land.py::test_seal_in_a_lane_lands_with_a_merge_commit_and_only_then_is_done tests/test_review.py::test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal tests/test_strike.py::test_a_replaced_ruling_allows_only_the_receipt_of_an_already_merged_lane",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py::test_begin_context_keeps_current_pending_and_configured_checks_together tests/test_begin_advice.py::test_an_incomplete_context_leaves_the_original_lookups_available",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_begin_advice.py tests/test_intent.py::test_switch_keeps_proposals_separate_from_rules_with_the_same_words tests/test_intent.py::test_begin_finishes_an_interrupted_switch_before_reusing_the_current_branch tests/test_intent.py::test_restart_before_switch_restores_only_the_prepared_index",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_retire.py::test_only_the_run_that_retired_an_example_gets_it_at_handoff tests/test_retire.py::test_retirement_context_uses_the_same_inventory_for_restoration_and_links_only_matching_rulings tests/test_retire.py::test_large_retirement_list_reuses_the_branch_inventory_and_returns_no_partial_paths tests/test_retire.py::test_handoff_keeps_identically_named_examples_from_different_tickets"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_retire.py::test_only_the_run_that_retired_an_example_gets_it_at_handoff tests/test_retire.py::test_retirement_context_uses_the_same_inventory_for_restoration_and_links_only_matching_rulings tests/test_retire.py::test_large_retirement_list_reuses_the_branch_inventory_and_returns_no_partial_paths tests/test_retire.py::test_handoff_keeps_identically_named_examples_from_different_tickets",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_no_label_only_renewal_of_an_identified_claim"
       ],
       "title": "Clarify outcomes, compare models and open a lane",
-      "updated": "2027-01-01T21:01:02Z",
+      "updated": "2027-01-01T22:29:37Z",
       "writes": [
         "ticket.text"
       ]
@@ -1117,7 +1182,7 @@
           "writer": "intent"
         },
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_a_rule_replaced_while_verifying_an_earlier_strike_needs_a_fresh_pass tests/test_strike.py::test_only_a_live_successor_of_the_struck_rule_reopens_an_unchanged_pass tests/test_workspace_files.py::test_files_distinguishes_active_local_rulings_from_an_identical_git_inventory",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_a_rule_replaced_while_verifying_an_earlier_strike_needs_a_fresh_pass tests/test_strike.py::test_only_a_live_successor_of_the_struck_rule_reopens_an_unchanged_pass tests/test_workspace_files.py::test_files_distinguishes_active_local_rulings_from_an_identical_git_inventory tests/test_work_status.py::test_owner_can_follow_a_replaced_answer_before_the_first_pass tests/test_work_status.py::test_incomplete_correction_cannot_hide_the_work_summary",
           "data": "intent.rulings",
           "writer": "intent"
         },
@@ -1125,6 +1190,11 @@
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_progress_marks_the_brief_stale_but_keeps_the_next_check_private",
           "data": "progress.notes",
           "writer": "progress"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_release_status.py tests/test_mixed_waits.py",
+          "data": "pr.state",
+          "writer": "pull-requests"
         },
         {
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_focused_views_scan_once_and_recheck_the_next_call tests/test_queue_decisions.py::test_focus_reaches_a_decision_beyond_the_inbox_without_exposing_other_requests tests/test_queue_decisions.py::test_check_the_existing_change_before_rebuilding tests/test_queue_waits.py tests/test_queue_branch.py::test_named_goal_prefers_a_ready_sibling_only_after_a_mixed_assignment tests/test_queue_branch.py::test_named_goal_keeps_queue_and_grants_on_its_branch tests/test_queue_branch.py::test_released_run_cannot_restore_an_older_grant_on_resume tests/test_begin_recovery.py::test_new_worker_cannot_drop_an_existing_branch_and_high_review tests/test_begin_recovery.py::test_pending_checkout_yields_to_ready_work_within_scope tests/test_begin_recovery.py::test_retry_instruction_reflects_the_tickets_required_review tests/test_begin_recovery.py::test_direct_checkout_tracks_the_request_and_allows_acceptance_notes tests/test_work_status.py::test_inventory_uses_one_scan_for_the_selection_and_rows tests/test_work_status.py::test_work_summary_keeps_the_selected_phase_until_the_next_read tests/test_work_status.py::test_session_inventory_points_to_live_work_without_inheriting_it",
@@ -1137,7 +1207,7 @@
           "writer": "runs"
         },
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_job_handoff.py::test_success_does_not_hide_another_jobs_failure_at_handoff",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_job_handoff.py::test_success_does_not_hide_another_jobs_failure_at_handoff tests/test_work_status.py::test_missing_job_exit_keeps_the_next_step_across_release_and_reclaim tests/test_work_status.py::test_changed_test_lookup_yields_to_live_obligations",
           "data": "run.jobs",
           "writer": "runs"
         },
@@ -1171,10 +1241,10 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_inventory_separates_claim_from_scheduling tests/test_workspace_files.py::test_no_setup_no_changes_and_no_hook_side_effects",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_release_status.py tests/test_mixed_waits.py",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_focused_views_scan_once_and_recheck_the_next_call",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_job_handoff.py::test_success_does_not_hide_another_jobs_failure_at_handoff",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_job_handoff.py::test_success_does_not_hide_another_jobs_failure_at_handoff tests/test_work_status.py::test_missing_job_exit_keeps_the_next_step_across_release_and_reclaim tests/test_work_status.py::test_changed_test_lookup_yields_to_live_obligations",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_inventory_hashes_unchanged_intent_once_per_view tests/test_begin_advice.py::test_lane_reads_live_intent_after_workflow_withdrawal tests/test_workspace_files.py::test_files_with_an_uncertain_history_never_repeats_private_material",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_portable_jobs_prompt_review_until_local_reconciliation tests/test_work_status.py::test_no_setup_or_portable_brief_grants_no_action",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_a_rule_replaced_while_verifying_an_earlier_strike_needs_a_fresh_pass tests/test_strike.py::test_only_a_live_successor_of_the_struck_rule_reopens_an_unchanged_pass tests/test_workspace_files.py::test_files_distinguishes_active_local_rulings_from_an_identical_git_inventory",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_strike.py::test_a_rule_replaced_while_verifying_an_earlier_strike_needs_a_fresh_pass tests/test_strike.py::test_only_a_live_successor_of_the_struck_rule_reopens_an_unchanged_pass tests/test_workspace_files.py::test_files_distinguishes_active_local_rulings_from_an_identical_git_inventory tests/test_work_status.py::test_owner_can_follow_a_replaced_answer_before_the_first_pass tests/test_work_status.py::test_incomplete_correction_cannot_hide_the_work_summary",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_progress_marks_the_brief_stale_but_keeps_the_next_check_private",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_say.py::test_a_struck_line_keeps_its_number_and_reports_the_decision_at_the_time",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_focused_views_scan_once_and_recheck_the_next_call tests/test_queue_decisions.py::test_focus_reaches_a_decision_beyond_the_inbox_without_exposing_other_requests",
@@ -1188,7 +1258,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_work_status.py::test_pass_is_historical_even_when_the_head_still_matches tests/test_plan_draft.py::test_frozen_refactor_reports_the_missing_comparison_through_seal tests/test_work_status.py::test_only_the_latest_kernel_pass_can_prompt_a_comparison_review tests/test_work_status.py::test_return_to_a_pass_recovers_private_test_names_without_verifying_again tests/test_work_status.py::test_changed_test_lookup_yields_to_live_obligations tests/test_run_earns.py::test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked"
       ],
       "title": "Inspect ownership, ticket selection and Git visibility",
-      "updated": "2027-01-01T21:59:51Z",
+      "updated": "2027-01-02T02:32:48Z",
       "writes": []
     },
     "unattended": {
@@ -1372,6 +1442,11 @@
           "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_findings.py::test_reused_review_paths_do_not_change_the_finding tests/test_findings.py::test_replay_preserves_a_separate_product_edit_and_runner_access tests/test_findings.py::test_review_replay_cannot_follow_a_replaced_path tests/test_base_recovery.py::test_interrupted_review_replay_restores_the_replacement_and_keeps_new_work tests/test_findings.py::test_a_loose_product_named_in_the_command_still_belongs_to_the_change tests/test_findings.py::test_replay_does_not_capture_project_state_or_use_replacements_for_module_names",
           "data": "review.findings",
           "writer": "review"
+        },
+        {
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_verify_draft.py",
+          "data": "run.jobs",
+          "writer": "runs"
         }
       ],
       "reads": [
@@ -1382,7 +1457,8 @@
         "principle.checks",
         "review.findings",
         "intent.rulings",
-        "examples.retired"
+        "examples.retired",
+        "run.jobs"
       ],
       "status": "verified",
       "tests": [
@@ -1407,7 +1483,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_findings.py::test_reused_review_paths_do_not_change_the_finding tests/test_findings.py::test_replay_preserves_a_separate_product_edit_and_runner_access tests/test_findings.py::test_review_replay_cannot_follow_a_replaced_path tests/test_base_recovery.py::test_interrupted_review_replay_restores_the_replacement_and_keeps_new_work tests/test_findings.py::test_a_loose_product_named_in_the_command_still_belongs_to_the_change tests/test_findings.py::test_replay_does_not_capture_project_state_or_use_replacements_for_module_names"
       ],
       "title": "Check a patch against its base, examples and related tests",
-      "updated": "2027-01-02T00:25:02Z",
+      "updated": "2027-01-02T02:05:25Z",
       "writes": [
         "run.verdict"
       ]

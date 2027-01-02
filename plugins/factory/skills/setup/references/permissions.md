@@ -8,7 +8,7 @@
    with an empty list; skip to step 6. The template's commented `# [checks]` does not count.
 3. Look in CI workflows, the package manifest, a Makefile or the contributing guide.
 4. Settle each of the two on its own, and without a question where the project settles it:
-   - one command that the project names and that passes when you run it: record it;
+   - one command that the project names and that passes when you run it: record it. If every test skipped, report that gap. Keep a prior detection separate from what this run checked.
    - no linter named anywhere in the project: it has none, so record none and propose none;
    - no code yet: record none for both.
 

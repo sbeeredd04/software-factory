@@ -303,9 +303,11 @@ def test_withdrawal_crosses_a_branch_missing_its_target(monkeypatch, body, histo
     middle = [{**new, "id": "I1"}, {"id": "I2", "text": old["text"]}]
     carried, = intent._moved([old], [old, revoked], middle)
     assert carried["revokes"] == digest and carried["supersedes"] == [] and "replaces" not in carried
+    assert proposal._withdrawals([*middle, carried]) == {digest}
     assert intent._moved([], [old], [*middle, carried]) == []
     target = [*middle, {**old, "id": "I3"}]
     found, = intent._moved(middle, [*middle, carried], target)
+    assert proposal._withdrawals([*target, found]) == {digest}
     assert found["supersedes"] == ["I3"]
     assert [e["id"] for e in intent.current([*target, found])[0]] == ["I1", "I2", "I4"]
 
@@ -464,3 +466,64 @@ def test_investigation_scope_survives_return_to_an_older_branch(cli, monkeypatch
     records[:] = [_incident(t, v, ["other"]) for t, v in (("one", "fail"), ("two", "fail"), ("three", "pass"))]
     assert improve.report(ctx, brief=True)["recommendations"][0]["check"] == "lint"
     assert call(monkeypatch, ctx, None, revoke=digest)["revoked"] == "I1"
+
+
+def test_local_target_withdrew_an_older_approval(monkeypatch, body, history, tmp_path):
+    ctx, _ = history
+    old = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=old)
+    git(ctx.project, "add", ".factory/intent")
+    git(ctx.project, "commit", "-qm", "Record lesson")
+    git(ctx.project, "branch", "older")
+    call(monkeypatch, ctx, None, revoke=old)
+    intent.append(ctx, "note", "Private target detail")
+    git(ctx.project, "commit", "-qam", "Withdraw lesson")
+
+    clone = tmp_path / "copy"
+    git(tmp_path, "clone", "--quiet", "--no-hardlinks", str(ctx.project), str(clone))
+    git(clone, "switch", "-q", "older")
+    other = Context(clone, PLUGIN)
+    initial = snapshot(clone)
+    local = proposal.active(other, "workflow")
+    result = proposal.review(other)
+    row, = result["lessons"]
+    assert result["read_only"] and row["eligible"] and row["rollback"].endswith(old)
+    assert "withdrawal" in row["notice"] and "Private target" not in str(result)
+    assert snapshot(clone) == initial and local == proposal.active(other, "workflow")
+
+    git(clone, "branch", "dev", "HEAD")
+    assert "notice" not in proposal.review(other)["lessons"][0]
+
+
+def test_only_consistent_approval_links_warn(monkeypatch, body, history):
+    ctx, _ = history
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    call(monkeypatch, ctx, None, revoke=digest)
+    old, note = intent.read_entries(ctx)
+    assert proposal._withdrawals([old, note]) == {digest}
+    assert not proposal._withdrawals([{**old, "text": old["text"] + "!"}, {**note, "supersedes": []}])
+    for fields in [{"status": "pending"}, {"source": "event"}, {"type": "preference"},
+                   {"text": "An unrelated note"}, {"supersedes": []},
+                   {"supersedes": ["I9"]}, {"supersedes": ["I1", "I1"]},
+                   {"supersedes": ["I1", "I7"]}, {"revokes": "a" * 64}]:
+        assert not proposal._withdrawals([old, {**note, **fields}]), fields
+
+
+def test_target_failure_keeps_local_review_available(monkeypatch, body, history):
+    ctx, _ = history
+
+    def unexpected(*args):
+        pytest.fail("no active approval to compare")
+
+    monkeypatch.setattr(proposal, "local_branch_file", unexpected)
+    assert proposal.review(ctx)["lessons"] == []
+    digest = call(monkeypatch, ctx, body)["digest"]
+    call(monkeypatch, ctx, body, approve=digest)
+    tip = git(ctx.project, "rev-parse", "HEAD")
+    entry = json.dumps(intent.read_entries(ctx)[0])
+    for result in [None, (tip, entry.replace("I1", "")), (tip, "bad"), (tip, entry + "\n" + entry),
+                   (tip, '{"id":"I1","id":"I2","text":"X"}')]:
+        monkeypatch.setattr(proposal, "local_branch_file", lambda *args: result)
+        row, = proposal.review(ctx)["lessons"]
+        assert row["eligible"] and row["lesson"] == body["lesson"] and "notice" not in row

@@ -25,7 +25,7 @@ COMMAND_AREAS = {
     "guard": "guard", "context-size": "context", "begin": "begin", "verify": "verify_run",
     "regress": "regress", "seal": "seal", "land": "land", "stop": "stop", "fuel": "fuel",
     "checkpoint": "resume", "remote": "remote", "pr": "pr_tend", "feature": "features",
-    "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
+    "help": "diagnose", "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
     "finding": "findings", "review": "review", "ask": "ask", "authority": "authority",
     "queue": "queue", "preflight": "preflight", "assume": "assume", "assumed": "assume",
     "strike": "strike", "retire": "retire", "autopilot": "autopilot", "improve": "improve",

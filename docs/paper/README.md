@@ -1031,7 +1031,13 @@ $$
 
 This accounting identity tells us which measurements are missing. In H58, 3,966 extra words across sstack's opening and closing messages accompanied sixteen fewer revisions than pstack. At $r$ seconds per extra word, the implied break-even cost per revision is $(3966/16)r$, approximately $248r$ seconds, assuming all extra words were read. Nobody measured how many words a developer read. We cannot convert that ratio to saved hours.
 
-**Which steps could a stronger model retire?** A test of routing can require an agent to invoke a cleanup skill. That same test would disqualify an agent that produced an equally good change unaided. We propose comparing automatic cleanup, optional access and removal on a fixed model, then repeating the comparison after a model upgrade. Use the same independent checks for useful removals, preserved documentation and regressions. Record actual use, review time and compute. Separate the decision to offer advice from the authority to change project state. The former can be replaced while verification and permission checks remain in force. [Proposed removal trial](research/diagnosis/next.md)
+**When can an agent skip a review step?** One project imported a module without calling it. Loading the module registered a renderer. Deleting that line broke the product. In a different project, a helper left over from debugging had no callers and no effect. A useful cleanup review should distinguish the two. A test that awards credit for invoking a skill cannot tell us whether the agent needed it.
+
+We ran two local comparisons. For each of seven small projects, three fresh workers received the same request and starting files. One had to use the cleanup skill, one could consult it, and one received no skill. We checked the first submissions independently and reviewed the code with the assignments hidden. All three methods passed on all seven projects. The second comparison also scored unnecessary edits and leftover clutter explicitly. All twelve submissions passed both checks. All three workers left the registration intact.
+
+Median worker times in seconds for required, optional and absent guidance were 39, 49 and 30 across the first three projects, then 32.5, 36 and 24 across the next four. Six of seven workers offered the skill reported using it. That leaves just one observation of a worker choosing to skip it.
+
+The result warrants a larger omission trial. One worker per condition per project and shared machine load leave substantial uncertainty about speed and rare failures. These are worker clocks. We did not measure active developer time or compare model generations. A change in defaults would need fresh evidence on larger projects, with the same verification and permission checks. [Comparison and limits](research/diagnosis/next.md#two-local-cleanup-comparisons)
 
 ### Why the next project matters
 

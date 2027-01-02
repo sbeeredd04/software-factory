@@ -285,10 +285,27 @@ def _committed(ctx: Context, ref: str = "HEAD") -> str:
     raise FactoryError("git_failed", f"Cannot read committed project intent at {ref}. Check the checkout before continuing.")
 
 
-def uncommitted_rulings(ctx: Context) -> bool | None:
-    """Compare live human rulings with HEAD. The index is not evidence of a commit."""
+def validated_entries(text: str, path: Path) -> list[dict] | None:
+    """Use a log as comparison evidence only if its records and references are well formed."""
     from factory_cli.common import parse_time
 
+    entries = _parse(text, path, unique=True)
+    seen = set()
+    for entry in entries:
+        parents = entry.get("supersedes")
+        if (not re.fullmatch("I[1-9][0-9]*", entry["id"]) or entry["id"] in seen
+                or not isinstance(entry.get("at"), str) or parse_time(entry["at"]).tzinfo is None
+                or entry.get("status") not in ("active", "pending")
+                or entry.get("source") not in SOURCES or entry.get("type") not in TYPES
+                or not isinstance(entry.get("text"), str) or not entry["text"].strip()
+                or not isinstance(parents, list) or not all(isinstance(p, str) and p in seen for p in parents)):
+            return None
+        seen.add(entry["id"])
+    return entries
+
+
+def uncommitted_rulings(ctx: Context) -> bool | None:
+    """Compare live human rulings with HEAD. The index is not evidence of a commit."""
     def rulings(entries: list[dict]) -> set[tuple]:
         active, _ = current(entries)
         return {_identity(e) for e in active if e["type"] in RULINGS and e["source"] in ("developer", "prompt")
@@ -306,18 +323,9 @@ def uncommitted_rulings(ctx: Context) -> bool | None:
             return False
         if base and not here.startswith(base.removesuffix("\n") + "\n"):
             return None
-        entries = _parse(here, path, unique=True)
-        seen = set()
-        for entry in entries:
-            parents = entry.get("supersedes")
-            if (not re.fullmatch("I[1-9][0-9]*", entry["id"]) or entry["id"] in seen
-                    or not isinstance(entry.get("at"), str) or parse_time(entry["at"]).tzinfo is None
-                    or entry.get("status") not in ("active", "pending")
-                    or entry.get("source") not in SOURCES or entry.get("type") not in TYPES
-                    or not isinstance(entry.get("text"), str) or not entry["text"].strip()
-                    or not isinstance(parents, list) or not all(isinstance(p, str) and p in seen for p in parents)):
-                return None
-            seen.add(entry["id"])
+        entries = validated_entries(here, path)
+        if entries is None:
+            return None
         # A pasted string may contain Unicode line separators. Only LF separates records.
         count = base.count("\n") + int(bool(base) and not base.endswith("\n"))
         return bool(rulings(entries) - rulings(entries[:count]))

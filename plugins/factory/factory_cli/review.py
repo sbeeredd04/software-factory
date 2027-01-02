@@ -116,8 +116,13 @@ def settle(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
     shown = [{key: detail[key] for key in ("n", "status", "claim", "command")} for _index, detail in findings.recorded(live)
              if detail["n"] in {one["n"] for one in waiting}]
     count = len(found["blocking"])
-    step = (f"{count} proven fault{'s hold' if count != 1 else ' holds'} up the run: repair all of it, commit, then factory verify {ticket} --session {session}"
-            if count else f"nothing holds up the run: go on with the rest that verify named, then factory seal {ticket} --session {session}")
+    if count:
+        step = (f"{count} proven fault{'s hold' if count != 1 else ' holds'} up the run: "
+                f"repair all of it, commit, then factory verify {ticket} --session {session}")
+    else:
+        pending = runs.before_close(live)
+        prefix = "review complete. Continue" if pending else "nothing holds up the run: go on"
+        step = f"{prefix} with the rest that verify named, then {pending}factory seal {ticket} --session {session}"
     return {"ticket": ticket, "phase": live["phase"], "reviewers": len(readers), "findings": shown, "next_step": step}
 
 
