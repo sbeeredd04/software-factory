@@ -1339,6 +1339,18 @@ Independent review found another failure after those checks passed. Restoring an
 
 The repository suite exposed a further gap. A linked worker could share the ticket index while reading a different backlog. An absent copy blocked a valid start. An old copy could undo a correction on the next sync. We made workers read the backlog from the checkout that owns the shared index. Both writeback settings passed the new regression test. Yet the full suite exposed a cost of sharing too much. A worker reporting progress overwrote the main checkout's claim and left its own branch unchanged. We restored branch-local progress updates while keeping assignment checks shared. The original merge test and a new test of ownership and permissions passed. These checks concern sequential access from two checkouts. Whether two simultaneous writers can preserve the same correction remains open.
 
+### Does a changed decision reach the worker in time?
+
+A museum changes its floor plan while a worker draws the map legend. The worker still owns the right task and has the right files. The instruction to finish the legend now risks wasting the next hour. Can the worker see the revised decision before the instruction to continue?
+
+We replayed nine museum workflows and three new shipping-label workflows on sstack 1.1.0-rc.6 and the rc.7 candidate. Four workflows replaced an active decision on the path from the goal to the assigned task. Eight served as controls, including a change on a sibling task and a proposal awaiting approval. For each workflow we read both the session-start message and the message before context compaction. We counted a reminder only when it directed the worker to the right private decision before telling them to proceed.
+
+The earlier release gave the reminder in 0 of 8 eligible messages. The candidate gave it in 8 of 8. Neither gave it in the 16 control messages. A separate request for the next task surfaced the change in 0 of 4 eligible workflows on the earlier release and 4 of 4 on the candidate. Both stayed quiet in all eight controls.
+
+These are four relevant changes observed through three interfaces. Counting the interfaces as independent trials would overstate the evidence. The 36 calls per version took a summed 6.73 seconds on rc.6 and 7.24 seconds on the candidate in one pass, excluding setup. We measured when advice appeared. Whether a worker reads it, changes course or saves time remains open.
+
+[Cases, scoring and replay](research/return-cues/README.md)
+
 ### Who wrote the ticket before the worker stopped?
 
 A mailroom changes its parcel cutoff from 500 to 750 grams. The old ticket still says 500. A worker died after writing that file and before recording it in the queue. Should the next worker replace it?

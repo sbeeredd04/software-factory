@@ -638,7 +638,8 @@
         "plugins/factory/evals/loop-behaviour/fixture/.factory/installed.json",
         "tests/test_evals.py",
         "docs/PRD.md",
-        "docs/paper/research/diagnosis/next.md"
+        "docs/paper/research/diagnosis/next.md",
+        "docs/paper/research/return-cues"
       ],
       "history": [],
       "reads": [],
@@ -649,7 +650,7 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_evals.py::test_scaffold_seeds_a_git_repository"
       ],
       "title": "Review release metadata and check contributor tooling",
-      "updated": "2027-01-01T23:02:42Z",
+      "updated": "2027-01-02T09:34:16Z",
       "writes": []
     },
     "progress": {
